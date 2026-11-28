@@ -414,7 +414,7 @@
   // a finished game's line is kept on this phone, so reopening Slate doesn't refetch every final's game data
   // 3.134.6 (DJ: "Please reset all the one liners so I can test the new ones"): once per phone, the one-liners saved on it (finals'
   // lines and preview lines) are dropped, so every line is worked out again with the current rules. Change the stamp to reset again
-  (function () { try { if (localStorage.getItem("slate-lines-reset") !== "3.195.0") { localStorage.removeItem("slate-hlc"); localStorage.removeItem("slate-pv"); localStorage.setItem("slate-lines-reset", "3.195.0"); } } catch (e) {} })();
+  (function () { try { if (localStorage.getItem("slate-lines-reset") !== "3.195.5") { localStorage.removeItem("slate-hlc"); localStorage.removeItem("slate-pv"); localStorage.setItem("slate-lines-reset", "3.195.5"); } } catch (e) {} })();
   var HLC = (function () { try { var m = JSON.parse(localStorage.getItem("slate-hlc") || "{}") || {}, cut = Date.now() - 3 * 864e5; Object.keys(m).forEach(function (k) { if (!(m[k].at > cut) || !("tm" in m[k]) || /^[^:]{3,40}: \d+ (passing|rushing|receiving) yds/.test(m[k].t || "")) delete m[k]; }); return m; } catch (e) { return {}; } })();
   function hlcPut(id, text, tm) { if (HLC[id] && HLC[id].t === text && HLC[id].tm === tm) return; HLC[id] = { t: text, tm: tm || "", at: Date.now() }; try { localStorage.setItem("slate-hlc", JSON.stringify(HLC)); } catch (e) {} }
   // a line about one team gets that team's abbreviation in front ("TEX: Manning threw 3 interceptions"),
@@ -439,6 +439,23 @@
       if (box !== p) p.appendChild(box);
     });
     if (rows.length > 1) p.classList.add("hl-rows");
+    return p;
+  }
+  // 3.195.5 (DJ: "For live football, maybe the matchup one-liner could show the live yardage line and down?"): while a football game
+  // is on, the italic matchup row is who has the ball and where ("SYR ball · 1st & 10 at SYR 37"), from ESPN's scoreboard. It takes
+  // the place of the matchup line written before the game; it's left off at halftime and between possessions (no ball, no row)
+  function hlSitAdd(g, node) {
+    if (BX_SPORT[g.league] !== "football" || status(g).kind !== "live") return node;
+    var v = scoreRaw(g.id) || {}, m = /^(\S+) ball(?:, (.*))?$/.exec(String(v.sit || ""));
+    if (!m || !v.pos) return node;
+    var tx = abbr(g, v.pos) + " ball" + (m[2] ? " · " + m[2].replace(/ \(red zone\)$/, " · red zone") : "");
+    var p = node || el("p", "hl hl-live"), sit = el("span", "hl-row hl-mu hl-sit", tx);
+    if (!p.classList.contains("hl-rows")) {   // a one-team line becomes a row of its own under the situation
+      if (p.childNodes.length) { var one = el("span", "hl-row"); if (p.dataset.side) { one.dataset.side = p.dataset.side; delete p.dataset.side; }
+        while (p.firstChild) one.appendChild(p.firstChild); p.appendChild(one); }
+      p.classList.add("hl-rows"); }
+    var mu = p.querySelector(".hl-mu"); if (mu) mu.remove();
+    p.insertBefore(sit, p.firstChild);
     return p;
   }
   // the names a line can call a team by ("No. 13 Notre Dame", "the Blues", "Man City"), longest first
@@ -617,9 +634,12 @@
       // 3.195.0 (DJ: "a matchup one-liner or 'headline' for each matchup… All should provide value"): the spread is the matchup's
       // headline (it names both teams, so it gets its own italic row): a tight one, a big one, or anything in between
       var dog0 = T[fav === A ? H : A].name, the0 = /^(nfl|nba|wnba|nhl|mlb)$/.test(lg) ? "the " : "";
-      if (sp <= 2.5) add("tight", 42, T[fav].name + " favored by just " + sp + " over " + the0 + dog0);
-      else if (sp >= (sport === "football" ? 14 : 12)) add("big", 30 + sp / 2, T[fav].name + " favored by " + sp + " over " + the0 + dog0);
-      else add("line", 30, T[fav].name + " favored by " + sp + " over " + the0 + dog0); }
+      // 3.195.5 (DJ: "No. 17 Oklahoma favored by just 1.5 over No. 23 Missouri" doesn't "provide a ton of value"): a plain spread
+      // is left out. Only a lopsided one, or the books favoring the lower-ranked side or the side with the worse record
+      var dg = oth(fav), rkF = +T[fav].rank || 99, rkD = +T[dg].rank || 99, wl = function (i) { var r = String(T[i].rec.total || "").split("-"); return (+r[0] || 0) - (+r[1] || 0); };
+      if (sp >= (sport === "football" ? 14 : 12)) add("big", 30 + sp / 2, T[fav].name + " favored by " + sp + " over " + the0 + dog0);
+      else if (rkF > rkD && rkD < 99) add("line", 40, T[fav].name + " favored by " + sp + " over higher-ranked " + dog0);
+      else if (wl(dg) - wl(fav) >= 4) add("line", 38, T[fav].name + " (" + T[fav].rec.total + ") favored by " + sp + " over " + the0 + dog0 + " (" + T[dg].rec.total + ")"); }
     if (m && byAbbr[m[1]] && byAbbr[m[1]] !== H && parseFloat(m[2]) <= -1 && sport !== "football" && sport !== "bball") {}
     // 3.144.1 (DJ: "I expect more with the one liners"): how the betting line has moved since it opened (DraftKings, in ESPN's pick center)
     var psp = (pk && pk.pointSpread) || {}, oH = parseFloat(((psp.home || {}).open || {}).line), cH = parseFloat(((psp.home || {}).close || {}).line);
@@ -640,8 +660,9 @@
     var tto = (pk && pk.total && pk.total.over) || {}, tO = parseFloat(String(((tto.open || {}).line) || "").replace(/^[ou]/, "")), tC = parseFloat(String(((tto.close || {}).line) || "").replace(/^[ou]/, ""));
     if (!isNaN(tO) && !isNaN(tC) && Math.abs(tC - tO) >= (sport === "football" ? 3 : sport === "bball" ? 4 : 99)) add("tot", 32, "The over/under has " + (tC > tO ? "climbed" : "dropped") + " from " + tO + " to " + tC);
     var pr = sum.predictor; if (pr && pr.homeTeam && pr.awayTeam) { var ph = parseFloat(pr.homeTeam.gameProjection), pa = parseFloat(pr.awayTeam.gameProjection);
-      if (!isNaN(ph) && !isNaN(pa)) { if (Math.abs(ph - pa) <= 8) add("coin", 40, "ESPN's predictor calls it a coin flip"); else { var pf = ph > pa ? H : A, pp = Math.min(99, Math.round(Math.max(ph, pa))); var pdx = "ESPN's predictor: " + T[pf].name + " " + pp + "%, " + T[oth(pf)].name + " " + (100 - pp) + "%";
-        add("pred", pp >= 85 ? 26 + (pp - 85) : 28, pdx); } } }   // 3.195.0: names both teams, so it's the matchup headline when there's no line
+      if (!isNaN(ph) && !isNaN(pa)) { if (Math.abs(ph - pa) <= 8) {} /* 3.195.5: a coin flip says no more than a close spread (DJ: low value) */ else { var pf = ph > pa ? H : A, pp = Math.min(99, Math.round(Math.max(ph, pa))); var pdx = "ESPN's predictor: " + T[pf].name + " " + pp + "%, " + T[oth(pf)].name + " " + (100 - pp) + "%";
+        // 3.195.5: only when it says something: a lopsided call, or ESPN picking the side the books have as the underdog
+        var bf = m && byAbbr[m[1]]; if (pp >= 85 || (bf && bf !== pf)) add("pred", bf && bf !== pf ? 40 : 26 + (pp - 85), pdx + (bf && bf !== pf ? ", against the betting line" : "")); } } }   // 3.195.0: names both teams, so it's the matchup headline
     // the table: leaders, top-of-table and relegation clashes
     var pos = {}, grp = (((sum.standings || {}).groups || [])[0] || {}), ent = ((grp.standings || {}).entries || []);
     if (sport === "soccer" && ent.length >= 10) { var PT = [], GPn = 0; ent.forEach(function (e, n) { var id = String(e.id || ""), sv = {}; (e.stats || []).forEach(function (x) { sv[x.abbreviation] = x.displayValue; });
@@ -652,17 +673,26 @@
       var N = ent.length, ptsOf = function (i) { return PT[pos[i] - 1]; }, pw = function (n) { return n === 1 ? "a point" : NW[n] && n <= 6 ? NW[n] + " points" : n + " points"; };
       var DZ = { epl: 3, laliga: 3, seriea: 3, bundesliga: 2, ligue1: 2 }[lg] || 0, drop = DZ && N >= 18 ? N - DZ + 1 : 0;   // the first place in the drop zone (direct relegation; no relegation in MLS or Europe)
       if (pos[A] && pos[H] && GPn >= 5 && PT.every(function (x) { return !isNaN(x); })) {
+        // 3.195.5 (DJ: the Arsenal and Man City lines "are kind of the same thing"): when the leaders play a side chasing them, the gap
+        // is one matchup headline (it names both teams) instead of "six points clear" on one row and "six points behind" on the other
+        var ld0 = pos[A] === 1 ? A : pos[H] === 1 ? H : "", ch0 = ld0 ? oth(ld0) : "", lead2 = ld0 && pos[ch0] <= 3 && PT[0] - ptsOf(ch0) <= 6;
+        if (lead2) { var gp = PT[0] - ptsOf(ch0), Ln = T[ld0].name, Cn = T[ch0].name;
+          add("lead2", 56, gp === 0 ? Ln + " and " + Cn + " are level on points at the top, " + Ln + " ahead on goal difference"
+            : Ln + " lead " + Cn + " by " + pw(gp) + " at the top, and " + (gp > 3 ? "a " + Cn + " win would cut it to " + pw(gp - 3) : gp === 3 ? "a " + Cn + " win would bring them level on points" : "a " + Cn + " win would take them past " + Ln)); }
         ids.forEach(function (i) { var p0 = pos[i], me = ptsOf(i);
-          if (p0 === 1) { var g1 = me - PT[1]; if (g1 > 0) add("top|" + i, 50 + Math.min(g1, 6), T[i].name + " are " + pw(g1) + " clear at the top"); else add("top|" + i, 50, T[i].name + " lead the table on goal difference"); }
+          if (lead2 && (i === ld0 || i === ch0)) {}
+          else if (p0 === 1) { var g1 = me - PT[1]; if (g1 > 0) add("top|" + i, 50 + Math.min(g1, 6), T[i].name + " are " + pw(g1) + " clear at the top"); else add("top|" + i, 50, T[i].name + " lead the table on goal difference"); }
           else if (p0 <= 3) { var gb = PT[0] - me; if (gb <= 6) add("chase|" + i, 46 - gb, T[i].name + " are " + (gb ? pw(gb) + " behind" : "level on points with") + " the leaders"); }
           if (drop && p0 >= drop) { var safe = PT[drop - 2] - me; add("drop|" + i, 48, T[i].name + (safe > 0 ? " are " + pw(safe) + " from safety" : " are in the drop zone on goal difference")); }
           else if (drop && p0 >= drop - 3) { var ab = me - PT[drop - 1]; if (ab >= 0 && ab <= 3) add("drop|" + i, 44, T[i].name + (ab ? " are only " + pw(ab) + " above the drop zone" : " are level on points with the drop zone")); } });
-        var dp = Math.abs(ptsOf(A) - ptsOf(H)); if (Math.abs(pos[A] - pos[H]) <= 4 && dp <= 2) add("close", 40, dp ? "Only " + pw(dp) + " between them in the table" : "Level on points in the table");
+        var dp = Math.abs(ptsOf(A) - ptsOf(H)); if (lead2) {} else if (Math.abs(pos[A] - pos[H]) <= 4 && dp <= 2) add("close", 40, dp ? "Only " + pw(dp) + " between them in the table" : "Level on points in the table");
         else if (Math.abs(pos[A] - pos[H]) <= 4 && dp <= 3) add("close", 34, "A win would lift " + T[ptsOf(A) < ptsOf(H) ? A : H].name + " level on points with " + T[ptsOf(A) < ptsOf(H) ? H : A].name); } }
     // 3.100.9: "still unbeaten" / "looking for a first win" are on the card's record already, so these two stay off
     if (false) ids.forEach(function (i) { var r = String(T[i].rec.total || "").split("-"); if (r.length === 3 && +r[2] === 0 && (+r[0] + +r[1]) >= 6) add("unbs|" + i, 50, T[i].name + " are still unbeaten this season"); if (r.length === 3 && +r[0] === 0 && (+r[1] + +r[2]) >= 6) add("winless|" + i, 46, T[i].name + " are still looking for a first win"); });
-    // records: perfect or awful at home and on the road, unbeaten seasons
-    ids.forEach(function (i) { var w = String(T[i].rec[i === H ? "home" : "road"] || "").split("-"), W = +w[0], Lw = +w[1];
+    // records: perfect or awful at home and on the road, unbeaten seasons. 3.195.5 (DJ: "the team might've been considered the 'home'
+    // team but it was really a neutral site, like these CBB tournaments"): never at a neutral site, where neither record is tonight's
+    // (ESPN's own home and road records already leave neutral-site games out: Dayton 2-3 at home, 1-1 neutral, checked Nov 28)
+    ids.forEach(function (i) { var w = String(T[i].rec[comp.neutralSite ? "-" : i === H ? "home" : "road"] || "").split("-"), W = +w[0], Lw = +w[1];
       if (sport !== "soccer" && w.length >= 2 && W + Lw >= 4 && !pvAllHome(T[i], W, Lw)) { if (!Lw) add("perf|" + i, 40, T[i].name + " are " + W + "-0 " + (i === H ? "at home" : "on the road")); else if (!W || W / (W + Lw) <= 0.2) add("bad|" + i, 32, T[i].name + " are " + W + "-" + Lw + " " + (i === H ? "at home" : "on the road")); }
       var tot = String(T[i].rec.total || "").split("-"); if (false && tot.length >= 2 && +tot[0] >= 5 && +tot[1] === 0) add("unb0|" + i, 52, T[i].name + " are still unbeaten at " + tot[0] + "-0"); });
     // (no "ranked showdown" line: the ranks are already on the matchup)
@@ -674,10 +704,10 @@
       else if (sm && who && ss.type !== "head-to-head" && +sm[2] >= 2) add("ser", 30, T[who].name + " lead the season series " + sm[2] + "-" + sm[3]); }
     // quieter form: four wins from the last five without a current streak. 3.113.2 (DJ: accuracy review): never "five of its last five"
     // (High Point at 6-0: the streak line is left out on an unbeaten record, and this one stepped in with it)
-    ids.forEach(function (i) { var f = form[i] || [], w = f.filter(function (x) { return x === "W"; }).length; if (f.length >= 5 && w >= 4 && w < f.length && !T[i].hot) add("form5|" + i, 28 + w, T[i].name + " have won " + NW[w] + " of their last five" + odd(i, "W")); });
+    ids.forEach(function (i) { var f = form[i] || [], w = f.filter(function (x) { return x === "W"; }).length; /* 3.195.5 (DJ: "Won four of its last five, losing only to South Carolina" adds little): off */ if (false && f.length >= 5 && w >= 4 && w < f.length && !T[i].hot) add("form5|" + i, 28 + w, T[i].name + " have won " + NW[w] + " of their last five" + odd(i, "W")); });
     // 3.91.2 (DJ: "Pistons (8-4) at Pelicans (5-10)" is not informative): quieter facts that only win when nothing above stands out
     // a slump: one or no wins in the last five, without a current four-game skid
-    ids.forEach(function (i) { var f = form[i] || [], w = f.filter(function (x) { return x === "W"; }).length; if (f.length >= 5 && w <= 1 && w > 0 && f.indexOf("D") < 0 && !T[i].cold) add("slump|" + i, 31, T[i].name + " have lost " + NW[5 - w] + " of their last five" + odd(i, "L")); });
+    ids.forEach(function (i) { var f = form[i] || [], w = f.filter(function (x) { return x === "W"; }).length; if (false && f.length >= 5 && w <= 1 && w > 0 && f.indexOf("D") < 0 && !T[i].cold) add("slump|" + i, 31, T[i].name + " have lost " + NW[5 - w] + " of their last five" + odd(i, "L")); });
     // the division race (pro leagues; ESPN's summary carries each team's division): first place by how much, or last place
     if (/^(nba|wnba|nhl|nfl|mlb)$/.test(lg)) (((sum.standings || {}).groups) || []).forEach(function (gr) {
       var es = ((gr.standings || {}).entries || []), dv = String(gr.header || "").replace(/^\d{4}(-\d{2,4})?\s+/, "").replace(/\s+Standings$/i, "").trim();
@@ -693,7 +723,7 @@
         // Nov 20, 2026 (DJ: a line on every slate game): the place in the division, a real fact the card doesn't show
         else add("place|" + i, 16 - n / 10, T[i].name + " are " + ORD(n + 1) + " in the " + dv); }); });
     // a strong home or road record that the perfect-record line above doesn't cover
-    ids.forEach(function (i) { var w = String(T[i].rec[i === H ? "home" : "road"] || "").split("-"), W = +w[0], Lw = +w[1];
+    ids.forEach(function (i) { var w = String(T[i].rec[comp.neutralSite ? "-" : i === H ? "home" : "road"] || "").split("-"), W = +w[0], Lw = +w[1];
       if (sport !== "soccer" && w.length >= 2 && Lw > 0 && W + Lw >= 6 && !pvAllHome(T[i], W, Lw) && W / (W + Lw) >= 0.7) add("good|" + i, 30, T[i].name + " are " + W + "-" + Lw + " " + (i === H ? "at home" : "on the road")); });
     // the better team's top scorer (basketball)
     if (sport === "bball") { var bt = (parseFloat(String(T[A].rec.total).split("-")[0]) || 0) - (parseFloat(String(T[A].rec.total).split("-")[1]) || 0) >= (parseFloat(String(T[H].rec.total).split("-")[0]) || 0) - (parseFloat(String(T[H].rec.total).split("-")[1]) || 0) ? A : H;
@@ -722,7 +752,7 @@
     // the soccer table, both places
     // (no "Bournemouth (7th) host Forest (16th)": the card shows each team's place, 3.121.11)
     // a home or road record the lines above didn't use, whatever it is (the card shows only the overall record)
-    ids.forEach(function (i) { var r0 = String(T[i].rec[i === H ? "home" : "road"] || ""), w = r0.split("-").map(Number);
+    ids.forEach(function (i) { var r0 = String(T[i].rec[comp.neutralSite ? "-" : i === H ? "home" : "road"] || ""), w = r0.split("-").map(Number);
       if (sport !== "soccer" && w.length >= 2 && !w.some(isNaN) && w[0] + w[1] >= 3 && !pvAllHome(T[i], w[0], w[1]) && !c.some(function (x) { return x.k === "perf|" + i || x.k === "bad|" + i || x.k === "good|" + i; }))
         add("split|" + i, 12 + Math.abs(w[0] / (w[0] + w[1]) - 0.5) * 6, T[i].name + " are " + r0 + " " + (i === H ? "at home" : "on the road")); });
     // ESPN's preview headline: a solid fallback
@@ -732,6 +762,8 @@
     ids.forEach(function (i) { var w = String(T[i].full || "").split(" "), nms = [w.slice(0, -1).join(" "), w.slice(0, -2).join(" "), T[i].full, w[0]].filter(function (x) { return x && x.length >= 3; });
       nms.sort(function (a, b) { return b.length - a.length; }).some(function (nm0) { var re = new RegExp("\\bNo\\. \\d+ (?=" + nm0.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b)"); if (!re.test(hd)) return false;
         hd = hd.replace(re, T[i].rank ? "No. " + T[i].rank + " " : ""); return true; }); });
+    // 3.195.5 (DJ: "the Indiana one is confusing 'bucket'"): a headline quoting a nickname or trophy it doesn't explain ("winning 'Bucket'") is left out
+    if (/(^|\s)['‘"“][A-Z][^'’"”]{0,24}['’"”](\s|$|[.,!?])/.test(hd)) hd = "";
     if (hd && hd.length <= 120 && !pvBlandHead(hd, ids.reduce(function (a, i) { var w = String(T[i].full || "").split(" "); return a.concat([T[i].name, T[i].full, T[i].abbr, w.length > 1 ? w[w.length - 1] : "", w.length > 2 ? w.slice(-2).join(" ") : "", w.length > 1 ? w.slice(0, -1).join(" ") : ""]); }, []))) add("art", 44, hd);   // 3.144.1: ESPN's preview headline is the storyline (rivalry, holiday, what's at stake)
     // a playoff game (3.92.0): the regular-season table, division race and season series no longer decide anything
     if (post) c = c.filter(function (x) { return !/^(div|divlast|topclash|relclash|leader|gap|unbs|winless|unb0|ser|top|chase|drop|close)(\||$)/.test(x.k); });

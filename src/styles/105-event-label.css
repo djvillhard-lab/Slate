@@ -10,3 +10,6 @@
 .g .g-lg .lgt { display: none; }
 html.iphone .g .g-lg:has(.nt) .lgn { display: none; }
 html.iphone .g .g-lg .lgt { display: inline; margin-right: 4px; }
+
+/* 3.195.5: a live football card whose only row is the down and distance has no divider under it */
+.hl.hl-rows .hl-row.hl-mu:last-child { border-bottom: 0; padding-bottom: 0; margin-bottom: 0; }

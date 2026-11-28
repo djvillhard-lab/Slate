@@ -168,6 +168,7 @@
         if (pk && ll) hlTeamInk(g, pk);
         if (pk) row.appendChild(pk);
       }
+      if (st.kind === "live") { var hl0 = row.querySelector(":scope > p.hl"), hs = hlSitAdd(g, hl0); if (hs && !hl0) row.appendChild(hs); }   // 3.195.5: down and distance on top
     }
     else if (mode === "lineup" && !g.custom && st.kind === "upcoming") { var pn = pvNode(g); if (pn) row.appendChild(pn); var nn = pvNewsNode(g); if (nn) row.appendChild(nn); var lut = socLuTag(g); if (lut) row.appendChild(lut); }   // 3.188.0: 📋 Lineups once a soccer lineup is out   // 3.89.1: Claude's news note on its own line
     else if (mode === "games" && !g.custom) { var agl = agLine(g, st.kind, row); if (agl) row.appendChild(agl); if (st.kind === "upcoming") {

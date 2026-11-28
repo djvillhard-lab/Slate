@@ -114,7 +114,8 @@
     }
     // home and road this season
     var home = all.filter(function (gm) { return !gm.away; }), road = all.filter(function (gm) { return gm.away; });
-    if (home.length >= 3 && road.length >= 3) {
+    // 3.195.5: not at a neutral site, where tonight is neither (ESPN's game logs also list a neutral-site game as home or away)
+    if (home.length >= 3 && road.length >= 3 && !c.nt) {
       var hA = mean(home), rA = mean(road), away = c.sd === "away", here = away ? rA : hA, there = away ? hA : rA;
       if (Math.abs(here - there) >= Math.max(big ? 10 : 1, 0.15 * Math.max(here, there)) && (here > L) === (here > there))
         f.push([fmt(hA) + " a game at home, " + fmt(rA) + " on the road. Tonight is " + (away ? "on the road." : "at home."), here > L ? 1 : -1, 0.35]);
@@ -194,7 +195,7 @@
               var all = glGames(gl, start), games = all.slice(0, 6), names = (gl && gl.names) || [];
               if (games.length < 4) return;
               var sd = side[tid], oSd = sd === "home" ? "away" : "home", oppTid = Object.keys(side).filter(function (t) { return t !== tid; })[0] || "";
-              var c = { pos: ((a.position || {}).abbreviation) || "", q: !!qst[aid], sport: sport, start: start, sd: sd, tid: tid, oppTid: oppTid, oppAb: abbr(g, oSd), ou: isNaN(ou) ? 0 : ou, recTot: recTot, spread: spread, wx: wx, out: keyOut };
+              var c = { nt: !!g.neutral, pos: ((a.position || {}).abbreviation) || "", q: !!qst[aid], sport: sport, start: start, sd: sd, tid: tid, oppTid: oppTid, oppAb: abbr(g, oSd), ou: isNaN(ou) ? 0 : ou, recTot: recTot, spread: spread, wx: wx, out: keyOut };
               by[aid].forEach(function (x) {
                 var d = (BET_DEF[sport] || []).filter(function (d) { return d.k === x.k; })[0];
                 if (!d || !d.has.some(function (h) { return names.indexOf(h) !== -1; })) return;

@@ -5,6 +5,13 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.195.5 (Nov 30, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- Slate: while a football game is on, its matchup line (the italic one on top) shows who has the ball and where ("SYR ball · 1st & 10 at SYR 37"), updating live. It's left off at halftime and between possessions.
+- Slate: when the league leaders play a team chasing them, the two team lines no longer say the same thing ("Six points clear at the top" / "Six points behind the leaders"). The gap is one matchup line instead, with what a win would do ("Arsenal lead Man City by six points at the top, and a Man City win would cut it to three points").
+- Slate: fewer lines that say little. Plain or close betting spreads ("favored by just 1.5"), "ESPN's predictor calls it a coin flip" and "Won four of its last five, losing only to…" are gone. A spread shows only when it's lopsided or the books favor the lower-ranked team or the one with the worse record. ESPN headlines with a nickname they don't explain ("winning 'Bucket'") are left out.
+- Slate and Best bets: a game at a neutral site (the college basketball tournaments, for example) no longer gets a home or road record line ("Dayton is 2-3 at home"), because neither record applies there. ESPN's home and road records themselves were checked and already leave neutral-site games out.
+
 ## 3.195.4 (Nov 30, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - Quick look, finished soccer games: each goal scorer column now has its team's badge and name on top ("No goals" when a team didn't score), so it's clear whose goals they are. The line on top reads better for big wins and braces: "Callum Wilson scored twice as Brentford won 4-0 away."
