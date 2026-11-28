@@ -298,7 +298,7 @@ function laState(s, id) {
     }
   }
   // 3.68.0: the slate card's tag for the header ("Slate • CBB  Upset watch"); app builds before 44 ignore it
-  if (s.state === "in" && id && TGL[id]) st.tag = String(TGL[id]).slice(0, 24);
+  // DJ (Nov 28): no slate tag ("Ranked", "All EPL") on live notifications any more; the down and spot (sit) stay
   // 3.75.1: the Dynamic Island shows win chance on a line of its own; leave it off when the one-liner is there, so the
   // island has two lines under the scores (the last play and the one-liner)
   if (st.pv && st.wp) delete st.wp;
@@ -313,7 +313,6 @@ function preState(g, kick, id) {
   if (tv) st.line = `On ${tv}`.slice(0, 60);
   // the slate's preview line (3.58.0): its own field for new builds, and the one-liner for older ones
   if (id && PVL[id]) { st.pv = fitLine(PVL[id], 80); st.line = fitLine(st.pv, 60); }
-  if (id && TGL[id]) st.tag = String(TGL[id]).slice(0, 24);
   return st;
 }
 async function sendLive(env, tok, event, body, prio) {

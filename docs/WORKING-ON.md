@@ -6,4 +6,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
-| DJ | Live notifications: no slate tag, team lines kept apart | worker/alerts.js (laState, preState), src/app/100-highlights.js (pvShare only), docs/pages/notifications.md | 2026-11-28 18:40 |

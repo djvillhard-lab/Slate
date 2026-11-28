@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.195.2 (Nov 28, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- Live notifications: the slate's tag ("Ranked", "All EPL", "Upset watch") no longer shows under the clock. A live football game still shows the down and the spot there ("2nd & 10 · MICH 40").
+- Live notifications: when the one-liner has a line for each team, the two now read apart ("ND: Jordan Faison 72 rec yds, 1 TD · SYR: Ahmad Miller…") instead of running together.
+
 ## 3.195.1 (Nov 28, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - Worth a look: on a live game, the Feed button no longer runs into the channel name (like ESPN) above it on the folded Duo. The card leaves a little room under its one line, so the Feed button sits clear below the clock, the channel and the +.
