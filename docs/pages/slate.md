@@ -196,3 +196,6 @@ tick.py slates_work: after the morning check, any slates/D-ncaa* document 2-7 da
 - 3.191.2 (DJ: "News tag here doesn't provide value", on Michigan at Ohio State: "Rivalry meets in Columbus at noon ET on FOX…"): 105-pv-notes.js PVN_TOP drops storyline/rivalry/revenge/history, PVN_WOW drops rivalry, and pvNoteScore rejects notes naming noon/midnight ET or a TV network ("on FOX").
 - 3.191.4 (DJ: "make the player stat one liners shorter without filler words"): display only, `pcomp` in hlRows: "Name has/had N …" -> "Name N …", " and " -> ", ", pass/rush/rec yds, "N pass TD", "a TD" -> "1 TD", "averages X points" -> "X ppg". The underlying text (notifications, lines_check) is unchanged.
 - 3.194.2 (DJ: "separate the matchup one liner from the team one-liners… feels crowded"; picked A of three mockups in /mnt/project-files/one-liner-layout/): in hlLine, a row with no team gets `.hl-mu` (italic, var(--head), thin var(--hair) line under it, 050-ux-review.css).
+- 3.195.1 (DJ, Nov 28): Worth a look's live card has only one line under the teams, so the 32px corner Feed button
+  (button kit) overlapped the channel on the folded Duo. `.wal-item .g.panel.has-feed > .hl { padding-bottom: 16px }`
+  in 050-ux-review.css. Slate and All games cards measured clear (two lines, or #games-body's 40px).
