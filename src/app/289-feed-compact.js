@@ -51,7 +51,7 @@
     }
     function placeSoon() { requestAnimationFrame(place); setTimeout(place, 350); }
     build(); apply(); placeSoon();
-    new MutationObserver(function () { if (root.getAttribute("data-view") === "feed") placeSoon(); }).observe(root, { attributes: true, attributeFilter: ["data-view", "class"] });
+    new MutationObserver(function () { apply(); /* the two-page screen gets its "panes" class after load */ if (root.getAttribute("data-view") === "feed") placeSoon(); }).observe(root, { attributes: true, attributeFilter: ["data-view", "class"] });
     window.addEventListener("resize", placeSoon);
     // reading down hides the button with the others (DJ's rule for every floating button); any scroll up brings it back
     var y0 = 0;

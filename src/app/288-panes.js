@@ -153,6 +153,11 @@
       var was = d.className;
       d.classList.toggle("pn-left", left); d.classList.toggle("pn-fwd", left && !PN.lock && !PN.full); d.classList.toggle("pn-right", !left);
       d.classList.toggle("pn-full", !!PN.full && !left); d.classList.toggle("pn-beside", !!PN.beside && !left);
+      // DJ (Nov 28): "Buttons in top corner are covered in this view". The clock and Wi-Fi sit over the top right of the
+      // right side (and of a full-screen page). This page knows how wide they are (--strip-w, from the app); the side
+      // under them gets it as --pn-isl, and 097-panes.css keeps the header's Settings and Search buttons left of it.
+      var isl = left ? 0 : (parseFloat(document.documentElement.style.getPropertyValue("--strip-w")) || 0);
+      if (d.style.getPropertyValue("--pn-isl") !== isl + "px") d.style.setProperty("--pn-isl", isl + "px");
       if (was !== d.className) { var mw = pnWin(id); try { if (mw && mw.SlateApp.paneMark) mw.SlateApp.paneMark(); } catch (e) {} }
       // the app draws the menu capsule over the right side: that side hides its own, like the app's floating menu does
       if (!left && nm) d.setAttribute("data-float", ""); else d.removeAttribute("data-float");
@@ -300,7 +305,7 @@
     };
   });
   // the app's floating menu or side-column menu turning on or off: the right side hides or shows its own
-  ["setFloat", "setStrip"].forEach(function (k) {
+  ["setFloat", "setStrip", "setInset"].forEach(function (k) {  /* setInset: the clock and Wi-Fi width changed (--pn-isl) */
     var f0 = window.SlateApp[k];
     window.SlateApp[k] = function () { var r = f0.apply(window.SlateApp, arguments); pnMark(); return r; };
   });

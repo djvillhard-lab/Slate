@@ -140,3 +140,18 @@ html.in-pane.pn-full .nl.nf > .nf-recap:nth-child(odd of .nf-recap):not(:has(+ .
 @media (orientation: portrait) {
   html.corner:not(.iphone):not(.side-col):not(.duo):not(.in-pane) #main-wrap { padding-left: calc(30px / var(--z, 1)); }
 }
+
+/* DJ (Nov 28, 2026, unfolded sideways, one page full screen): "Buttons in top corner are covered in this view".
+   The clock and Wi-Fi sit over the top right corner of the right side, which is also the corner of a full-screen page.
+   --pn-isl is their width (288-panes.js, pnMark). The header row stops short of them, the same way the folded Duo's
+   header does with --strip-w. */
+html.in-pane.pn-right #app .toprow:not(#_):not(#_) { padding-right: calc(16px + var(--pn-isl, 0px) / var(--z, 1)) !important; }  /* the ids only outrank the slate header's own !important padding */
+html.in-pane.pn-right .toprow.lineup-top > .pillgroup { right: calc(10px + var(--pn-isl, 0px) / var(--z, 1)) !important; }  /* the slate and All games place these buttons from the right edge in a browser */
+
+/* DJ (Nov 28, 2026, a team page full screen on the unfolded Duo): "I'm stuck here can't go back or select menu".
+   When the app says it draws its own menu (side strip or floating capsule), 288-panes.js marks the right side
+   data-float, and 050-ux-review.css then hides that side's Back because the app's capsule has one. With Three pages
+   the app draws no capsule there, so a page without the bar (a team, a matchup, the Live feed, an opened story, a
+   Settings sub-page) had no Back and no bar at all. Whenever Three pages is on and the bar is not showing, the
+   page's own Back shows, whatever the app reports. */
+html.in-pane.pn-right[data-nav3]:not([data-n3bar]) nav.dock #dock-back:not([hidden]) { display: flex !important; }  /* the right side only: the left side never has its own Back */

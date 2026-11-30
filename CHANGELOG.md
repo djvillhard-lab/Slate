@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.195.6 (Nov 30, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- Unfolded iPhone Duo: you could get stuck on a team page (or a matchup, the Live feed or a Settings sub-page) with no Back button and no bar. The Back button is back at the bottom right on every page that does not show the bar.
+- Unfolded iPhone Duo held sideways: the Settings and Search buttons at the top right no longer sit under the clock and Wi-Fi. On a full-screen page, and on the right side of two pages, they now stop just left of that corner, on every page. The folded Duo and a regular iPhone are unchanged.
+
 ## 3.195.5 (Nov 30, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - Slate: while a football game is on, its matchup line (the italic one on top) shows who has the ball and where ("SYR ball · 1st & 10 at SYR 37"), updating live. It's left off at halftime and between possessions.
