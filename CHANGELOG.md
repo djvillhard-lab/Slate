@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.197.0 (Nov 30, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- Live feed, NFL: plays now read in Slate's own words, the same as college football. ESPN's sentence shows first on a play that has just happened, and 3 seconds later it changes. "(Shotgun) C.Stroud pass short right to X.Hutchinson to BLT 42 for 11 yards (M.Starks; M.Green)." becomes "Stroud connects with Hutchinson short to the right for 11 yards to the BAL 42. Starks and Green combine on the tackle. Fresh set of downs." Passes, runs, scrambles, incompletions, sacks, interceptions, punts, kickoffs and field goals are covered. A play with a flag, a fumble, a kneel or a two-point try keeps ESPN's line.
+- Live feed, football: older plays that appear when you turn a filter off or tap Show more read in Slate's words right away. Only a play from the last two minutes shows ESPN's sentence first.
+
 ## 3.196.0 (Nov 30, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - Live feed, college football: each play now reads in Slate's own words. ESPN's sentence still shows first so nothing is held up, and 3 seconds later it changes to a clear one. "#13 Simmons pass complete short left to #0 Montgomery caught at OKLA09,, 13 yds to the OKLA00 touchdown, clock 00:52, 1ST down" becomes "Simmons hits Montgomery short to the left at the OU 9, and Montgomery gets into the end zone. A 13-yard touchdown. Robbins adds the extra point." Passes, runs, incompletions, sacks, interceptions, punts, kickoffs and field goals are covered, with who made the tackle and first downs. Every word comes from what ESPN reported; a play with a flag or a fumble keeps ESPN's line. NFL games keep their current wording for now.

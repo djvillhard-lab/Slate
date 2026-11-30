@@ -321,3 +321,13 @@ Also 3.81.3: `fdList` no longer pins the on-screen game first once a filter was 
 - Button row (DJ, Nov 28: "These buttons don't fit here with delay moving to the next line", hockey, 4 buttons): `.fd-bar .fd-ago` is now
   `flex: 1 1 52px` and may wrap to two lines, so it yields before a button wraps; gap 5px, button padding 9px (end of `040-components.css`).
   Hockey's filter label is "Key events" (aria-label keeps "Goals and penalties only"). One row measured at 358px (iPhone) and 434px (folded).
+
+## 3.197.0 (Nov 30): NFL plays in Slate's words
+- DJ: "YEs nfl plays should get same treatement". `fdWordsNfl(pl)` in `145-live-feed.js`; `fdWords` hands it any text without the college "#13 "
+  numbers. It reads `fdClean(pl.text)` (so BLT/HST/ARZ are already BAL/HOU/ARI; WAS becomes WSH here), strips Center-/Holder-, and returns ""
+  on PENALTY, FUMBLES, MUFFS, BLOCKED, TWO-POINT, REVERSED, Aborted, onside, kneels, spiked, safety. "First down" comes from ESPN's own
+  start/end down and team, since the NFL sentence doesn't say it. "(X)" after an incompletion is the defender, "[X]" is the pass rusher.
+- The 3-second wait before the swap now applies only to plays whose `wallclock` is under two minutes old (plays uncovered by a filter or
+  Show more used to all flip together 3 seconds later).
+- Checked on 8 games from Nov 29 (1,089 of 1,235 plays got a sentence; the rest are flags, fumbles, kneels) and on screen on BAL at HOU.
+  Not yet seen during a live NFL game.
