@@ -305,6 +305,40 @@ def run(dates, on_demand):
     print("; ".join(summary))
     return summary
 
+def starts(day):
+    """Start times only, for a day already built: ESPN often sets or moves a kickoff after the 4 AM build (Nov 30, 2026: St. Louis
+    CITY's playoff game on Dec 2 was saved at 7:00 PM CT and ESPN moved it to 7:30 an hour later, and the app kept showing 7:00 until
+    that morning). Matches each saved game to ESPN by its two teams on that date and changes nothing else. Returns the games moved."""
+    paths = [f"slates/{day}", f"slates/{day}-ncaam", f"slates/{day}-ncaaw", f"slates/{day}-ncaaf"]
+    docs = {p: v for p, v in sb_get(paths).items() if v and v.get("games")}
+    lgs = sorted({g.get("league") for v in docs.values() for g in v["games"] if g.get("league") in FEEDS})
+    if not lgs: return []
+    with cf.ThreadPoolExecutor(4) as ex: evmap = dict(zip(lgs, ex.map(lambda lg: events(lg, day), lgs)))
+    def n(x): return re.sub(r"[^a-z0-9]", "", str(x or "").lower())
+    def team(g, side, t): return n(t.get("displayName")) == n(g.get(side)) or (bool(g.get(side + "Abbr")) and (t.get("abbreviation") or "").upper() == g[side + "Abbr"].upper())
+    moved = []
+    for p, v in docs.items():
+        changed = False
+        for g in v["games"]:
+            evs = evmap.get(g.get("league")) or []
+            if not evs: continue   # a feed that failed or came back empty never touches its games
+            hits = []
+            for e in evs:
+                cs = {c.get("homeAway"): c.get("team") or {} for c in ((e.get("competitions") or [{}])[0].get("competitors") or [])}
+                if "away" not in cs or "home" not in cs: continue
+                if (team(g, "away", cs["away"]) and team(g, "home", cs["home"])) or (team(g, "away", cs["home"]) and team(g, "home", cs["away"])): hits.append(e)
+            if len(hits) != 1: continue   # not found, or the same two teams twice that day: leave it to the morning build
+            e = hits[0]
+            if (((e.get("status") or {}).get("type") or {}).get("state")) != "pre": continue
+            et, gt = parse(e.get("date")), parse(g.get("start"))
+            if not et or not gt or abs((et - gt).total_seconds()) < 60: continue
+            moved.append(f'{g.get("away")} at {g.get("home")}: {gt.astimezone(CT):%-I:%M} -> {et.astimezone(CT):%-I:%M %p} CT')
+            g["start"] = iso(et); changed = True
+        if changed:
+            if p == f"slates/{day}": v["games"].sort(key=lambda g: g.get("start") or "")
+            v["startsAt"] = iso(datetime.datetime.now(UTC)); sb_put(p, v)
+    return moved
+
 if __name__ == "__main__":
     if not KEY: sys.exit("SUPABASE_SECRET is not set")
     args = [a for a in sys.argv[1:] if re.match(r"^\d{4}-\d{2}-\d{2}$", a)]

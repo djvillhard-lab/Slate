@@ -199,3 +199,9 @@ tick.py slates_work: after the morning check, any slates/D-ncaa* document 2-7 da
 - 3.195.1 (DJ, Nov 28): Worth a look's live card has only one line under the teams, so the 32px corner Feed button
   (button kit) overlapped the channel on the folded Duo. `.wal-item .g.panel.has-feed > .hl { padding-bottom: 16px }`
   in 050-ux-review.css. Slate and All games cards measured clear (two lines, or #games-body's 40px).
+
+## Start times (3.201.1, Nov 30, 2026)
+- Day documents (`slates/D` and the college parts) are built at 4 AM CT for today and the next three days. ESPN often sets or moves kickoffs later (St. Louis CITY vs LAFC on Dec 2 was saved at 7:00 CT, ESPN moved it to 7:30).
+- Now `slates.starts(day)` (called from `tick.py` `slates_work`, two days per tick, so each day about every 20 minutes) matches each saved game to ESPN by its two teams on that date and fixes only `start`, for games not yet started. A failed or empty feed, or the same two teams twice that day, changes nothing. A day moved to another date is left to the next morning build.
+- The app still fixes times itself within 3 hours of a start (livePoll) and from `scores/D` on game day.
+- Open: days 4+ ahead aren't built until they're 3 days out, so they have no times to be wrong yet.

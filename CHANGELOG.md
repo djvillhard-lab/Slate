@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.201.1 (Nov 30, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- Game times: a start time ESPN sets or moves during the day now shows within about 20 minutes, on every day already loaded (today and the next three). Before, a day's times were saved once each morning and stayed that way until the next morning, so Wednesday's St. Louis CITY vs LAFC playoff game showed 7:00 PM when it's 7:30 PM Central. A check of all 246 games loaded for today through Thursday against ESPN found that was the only wrong time.
+
 ## 3.201.0 (Nov 30, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - Quick look, hockey (DJ's pick, "Goals + stats"): before puck drop, the line, each team's last five results and its points leader ("Sebastian Aho, 35 pts (14 G, 21 A)"). During and after: every goal in order on its own line, with the period and time, the team, PP or SH, and the running score, then shots, power play and faceoff bars. Finished games get a line on how it was won ("Morgan Geekie scored on the power play 2:47 into overtime.").

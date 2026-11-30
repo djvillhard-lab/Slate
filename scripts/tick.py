@@ -882,6 +882,15 @@ def slates_work(now):
     if loc.hour >= 4 and (not up or up < morning):
         SL.run([(loc.date() + datetime.timedelta(days=k)).isoformat() for k in range(4)], False)
         return
+    # start times between builds (Nov 30, 2026): ESPN sets or moves kickoffs during the day, and a day built at 4 AM kept the old
+    # time until the next morning. Two of today's four built days per tick, so each is checked about every 20 minutes
+    pair = (loc.hour * 6 + loc.minute // 10) % 2
+    for k in (pair, pair + 2):
+        day = (loc.date() + datetime.timedelta(days=k)).isoformat()
+        try:
+            mv = SL.starts(day)
+            if mv: print("start times moved", day, "; ".join(mv))
+        except Exception as e: print("start time check failed", day, e)
     # days loaded in full ahead of time (their own college documents) get fresh records at least every 6 hours (Nov 20, 2026:
     # SIUE's women showed 2-1 from a Nov 11 load while they were 4-2). Checked every tick; one day per tick, oldest first
     ahead = [(loc.date() + datetime.timedelta(days=k)).isoformat() for k in range(2, 8)]
