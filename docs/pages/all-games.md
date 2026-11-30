@@ -3,6 +3,11 @@ Last updated: Nov 25, 2026, 3.132.0
 Code: `src/app/160-all-games.js`, the card in `150-game-row.js`, styles in `src/styles/040-components.css`.
 
 ## Done
+- Opens on ALL with every league folded (3.197.3, DJ Nov 30: "default to All games with the league filter dropdowns
+  collapsed"). `firstOpt` always answers "all" (it used to pick the star tab when your teams play, else the first league;
+  DJ had already said on Nov 23 it must not open on favorites). A tab you pick stays picked while the app is open. A league
+  you open on ALL stays open only until the app is next opened: at load, the "opened by hand" entries (value 0) are dropped
+  from `slate-collapsed`. On TV's and Box Office's folds (`tv:` / `rk:` keys) are untouched.
 - Standings (3.174.0, DJ): a Standings button in the Live row flips the page to the league's standings; code in
   `132-standings.js` (`sdgBtn`, `sdgGames`, `sdgShowing`), notes in docs/pages/teams.md.
 - Two columns, simpler small cards (3.151.1, DJ: "Trying to fit too much ... removing things on the card outside of the one

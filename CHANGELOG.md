@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.197.3 (Nov 30, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- All games: the page now opens on ALL, with every league folded, so you see the list of leagues and how many games each has. It used to open on your teams' tab when they were playing, or on the first league. Tap a league to open it; a tab you pick still stays picked while the app is open. Each time you open the app, the leagues start folded again.
+
 ## 3.197.2 (Nov 30, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - Slate: one-liners no longer repeat what the card already shows (DJ's rules). No ranking in front of a team's name ("UConn", not "No. 10 UConn"). No betting spread on its own, since the line is one tap away; it stays only when there's more to it, like the lower-ranked team or the one with the worse record being favored. ESPN's predictor ("UConn 99%") shows only when ESPN picks the betting underdog, and a moved over/under is left out. No ESPN headline that opens with the matchup ("Rockets face the Lakers…", "Dallas takes on Boston…"); the team facts fill in instead. Headlines that say something new ("Buccaneers will need more from Baker…") stay.

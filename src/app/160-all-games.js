@@ -39,7 +39,9 @@
     }
     return opts;
   }
-  function firstOpt(opts) { var o = opts.filter(function (x) { return !x[2]; })[0]; return o ? o[0] : "all"; }
+  // 3.197.3 (DJ: "I want all games page to default to All games with the league filter dropdowns collapsed"): the page
+  // opens on ALL, not on the star tab or the first league. A tab you pick still stays picked while the app is open.
+  function firstOpt(opts) { return "all"; }
   function pickFilter(k, dir) {
     if (state.league === k) return;
     state.league = k; state.conf = "all"; state.leagueAuto = false;
@@ -292,6 +294,9 @@
   var AG_PAGE = 16, AG_LIVE = 10, AG_PG = { key: "", starts: [0] };
   function agPageKey() { return [state.date, state.league, state.gamesLive ? 1 : 0, state.q || "", typeof state.gamesFilter === "string" ? state.gamesFilter : ""].join("|"); }
   var COLLAPSED = (function () { try { return JSON.parse(localStorage.getItem("slate-collapsed") || "{}") || {}; } catch (e) { return {}; } })();
+  // 3.197.3 (DJ): every league on ALL is folded each time the app opens. A league you open stays open only until then
+  // (0 = "opened by hand", the only way a league section is open on ALL; On TV and Box Office use their own keys and only store 1)
+  Object.keys(COLLAPSED).forEach(function (k) { if (!COLLAPSED[k] && !/^(rk|tv):/.test(k)) delete COLLAPSED[k]; });
   function section(body, title, list) {
     var many = state.league === "all" || state.league === "live" || (state.league !== "fav" && title === "My teams");
     // 3.100.1 (DJ): on the ALL tab every league starts folded (My teams starts open); a section you open or fold stays
