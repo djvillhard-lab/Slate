@@ -4,6 +4,12 @@ Code: `src/app/200-news.js`, styles under "News (3.45.0)" at the end of `src/sty
 server prompts and saving in `worker/index.js` (kind `news` key `page`, and kind `deep`). Mockups DJ approved:
 https://claude.ai/artifact/AhuwhXUWpb47z1e13SGP7C
 
+## Best games of the day in the feature card (3.195.3)
+DJ, Nov 28: "I'd like to see the biggest games of the day all shown at once, whether finished live or upcoming"; shown three new layouts, he answered "I like the current structure and layout, just include all of the best games of the day, like only up to 4-5 games". So no new block: the feature card's "games" (prompt in worker/index.js) are the day's best 4-5 of any status, and a featured game stays after it ends.
+
+## Present tense (3.195.3)
+DJ, Nov 28: "I think the news page should write in the present tense. Something about reading the top paragraph right now doesn't quite read right." The w prompt in worker/index.js has a Tense rule: everything in the present (headline style for finished games), never a reference to the moment of writing; the prompt also gives the current ET time.
+
 ## Live Now section (3.183.0)
 3.183.1 (DJ: "Don't highlight winning teams scores in live games. Makes it seem like the game is over"): no leader styling on a live game anywhere on News; only a final may mark a winner.
 DJ, Nov 27: "News should have a live section showing the biggest games happening then. Seeing it already previewing tomorrow made me think that I'd still want to know what's happening now." `nlLive()` / `nlLiveTile()` in 203-news-front.js: first thing on Home, a two-up wheel of up to 8 live games from the app's own games() and live scores (no Claude, no extra fetch). Order: favorites +6, on the slate +4, ranked +2/+4, national TV +2, league weight, close and late +3. Hidden when nothing is live or the app's day isn't today. The feature card sits right under it.

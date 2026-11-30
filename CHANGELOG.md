@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.195.3 (Nov 30, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- News: Claude now writes the whole page in the present tense, like a newspaper front page: "Ohio State routs Michigan", "USC leads UCLA in the third quarter", "Alabama hosts Auburn tonight". The top paragraph used to mix past and present and mention when it was written, which read oddly a few hours later.
+- News: the featured day's matchups now hold the best games of the whole day, up to 5, whether they are finished, live or still to come. Before, Claude listed only the games left to play, so by evening the day's biggest finished games had dropped out. The layout is unchanged, and each card still shows its live or final score.
+- Both start with the next write-up.
+
 ## 3.195.2 (Nov 28, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - Live notifications: the slate's tag ("Ranked", "All EPL", "Upset watch") no longer shows under the clock. A live football game still shows the down and the spot there ("2nd & 10 · MICH 40").
