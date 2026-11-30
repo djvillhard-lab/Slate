@@ -20,3 +20,30 @@
 #mm-body .mm-card .rk-mark { transform: scale(.45); right: -7px; bottom: -4px; }
 /* Power conferences only (3.79.0): the All / Power conferences row on the college tabs, the same row as All games filters */
 #mm-body .mm-pw { margin: 4px -16px 8px; }
+/* Premier League Box Office (3.198.0): results with scorers, the table and the Golden Boot race (122-box-office-epl.js) */
+#mm-body .pl-res { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); column-gap: 16px; }
+#mm-body .pl-g { cursor: pointer; }
+#mm-body .pl-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px; }
+.pl-sc { display: grid; gap: 4px; min-width: 0; }
+.pl-t { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; color: var(--ink); }
+.pl-t.lose { color: var(--muted); }
+.pl-nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-num { font-size: 20px; font-stretch: 66%; min-width: 16px; text-align: right; }
+.pl-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; font-size: 12px; font-weight: 700; color: var(--dim); white-space: nowrap; padding-top: 3px; }
+.pl-meta .rk-dot { display: inline-block; }
+.pl-meta:has(.rk-dot) { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; }
+#mm-body .pl-gl { margin: 6px 0 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
+#mm-body .pl-gl b { color: var(--dim); font-weight: 800; }
+.mm-tag.t-late-winner, .mm-tag.t-late-equaliser { background: var(--accent-fill, var(--accent)); color: var(--on-accent, #0b1a10); }
+/* the table: the All games standings rows (sdg-), with that day's result beside a club that played */
+#mm-body .pl-tbl { margin-top: 0; }
+.pl-day { display: inline-flex; align-items: center; gap: 4px; flex: none; margin-left: 2px; font-size: 12px; font-weight: 700; color: var(--dim); }
+.pl-day.live span { color: var(--live); }
+.pl-day .rk-wl { font-size: 11px; }
+#mm-body .pl-more { display: block; margin: 4px 0 0 auto; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--accent); font: inherit; font-size: 13px; font-weight: 700; }
+/* Golden Boot race and assists: two lists side by side when there's room */
+#mm-body .pl-boot { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); column-gap: 16px; }
+#mm-body .pl-bc.tp { grid-template-columns: 18px auto minmax(0, 1fr) auto; }
+.pl-v { display: flex; align-items: baseline; gap: 4px; }
+.pl-v b { font-size: 22px; font-weight: 800; font-stretch: 66%; color: var(--ink); }
+.pl-v span { font-size: 12px; color: var(--dim); }

@@ -481,7 +481,7 @@
   function mmTodayLgs() {
     var today = todayInHome(); if (state.date !== today || (state.slateStatus !== "ready" && state.slateStatus !== "empty")) return null;
     // a postponed or canceled game comes back as "over" with no score: it doesn't count as played
-    var on = {}; games().forEach(function (g) { var k = status(g).kind, sc0 = scoreRaw(g.id); if (sc0 && /postpon|cancel|suspend|forfeit/i.test(sc0.detail || "")) return; if ((k === "live" || k === "over") && !MM_SOCCER[g.league]) on[g.league] = 1; });
+    var on = {}; games().forEach(function (g) { var k = status(g).kind, sc0 = scoreRaw(g.id); if (sc0 && /postpon|cancel|suspend|forfeit/i.test(sc0.detail || "")) return; if ((k === "live" || k === "over") && (!MM_SOCCER[g.league] || plOn(g.league))) on[g.league] = 1; });  // the Premier League has live top performers (3.198.0)
     MM_LGS.forEach(function (o) { var d = rkData(o[0]); if (d && d.rows && d.rows.length && !MM_SOCCER[o[0]]) on[o[0]] = 1; });
     return on;
   }
@@ -526,6 +526,7 @@
     var out = { id: {}, team: {} }, add = function (r) { if (!r) return; if (r.id) out.id[r.id] = r; if (r.team && !out.team[r.team]) out.team[r.team] = r; };
     (((mm.docs["standouts/" + day] || {}).leagues || {})[lg] || []).forEach(add);
     var lv = rk.live[day + "|" + lg]; ((lv && lv.rows) || []).forEach(add);
+    if (plOn(lg) && PL.day[day]) PL.day[day].rows.forEach(add);  // Premier League: the box-score rows read on the phone
     return out;
   }
   // the night's leaders in the list (DJ, 3.77.3): one tag per category, given only to the leader. A tie of three or more gets no tag.
@@ -534,7 +535,8 @@
     bball: [["🪣 Top scorer", "PTS"], ["🧲 Most boards", "REB"], ["🪄 Most assists", "AST"], ["🎯 Most threes", "3PT"], ["🔒 Most steals + blocks", ["STL", "BLK"]]],
     football: [["🎯 Most passing yds", "passing.YDS"], ["💨 Most rushing yds", "rushing.YDS"], ["🙌 Most receiving yds", "receiving.YDS"], ["🏈 Most TDs", ["rushing.TD", "receiving.TD"]]],
     hockey: [["🚨 Most goals", "G"], ["🍎 Most points", ["G", "A"]], ["🧱 Most saves", "SV"]],
-    baseball: [["🔥 Most hits", "H"], ["💣 Most homers", "HR"], ["🏃 Most RBI", "RBI"], ["⚡ Most strikeouts", "K", "IP"]]
+    baseball: [["🔥 Most hits", "H"], ["💣 Most homers", "HR"], ["🏃 Most RBI", "RBI"], ["⚡ Most strikeouts", "K", "IP"]],
+    soccer: [["⚽ Most goals", "G"], ["🅰️ Most assists", "A"], ["🧤 Most saves", "SV"]]  // Premier League (3.198.0)
   };
   function mmLeaders(rows, sport) {
     var out = {}, defs = MM_LEAD[sport]; if (!defs) return out;
@@ -606,6 +608,9 @@
       var st = r.st || {};
       if (sport === "bball" && ["PTS", "REB", "AST", "STL", "BLK"].filter(function (k) { return (parseFloat(st[k]) || 0) >= 10; }).length >= 3) add(r, "👑 Triple-double");
       var jump = sport === "bball" ? mmSeasonHigh(lg, day, r) : false; if (jump) hi.push([r, jump]);
+      // Premier League (3.198.0): a hat-trick, and the scorer of a winner from the 85th minute on (from ESPN's goal list)
+      if (sport === "soccer" && (parseFloat(st.G) || 0) >= 3) add(r, "🎩 Hat-trick");
+      if (sport === "soccer" && r.lw) add(r, "🏆 Late winner");
     });
     // early in a season lots of players set season highs, so only the night's biggest jump past an old high gets the tag
     var top = Math.max.apply(null, hi.map(function (x) { return x[1]; }).concat([0]));
@@ -677,6 +682,7 @@
     var k = RK_KIND[lg];
     return el("p", "mm-how", k === "bball" ? "How they're ranked: Game Score, a one-number grade for a night's box score. Points, plus credit for rebounds, assists, steals and blocks, minus missed shots, turnovers and fouls."
       : k === "football" ? "How they're ranked: total production. Yards, touchdowns and catches add up and interceptions count against; defenders earn credit for tackles, sacks and picks."
+      : plOn(lg) ? "How they're ranked: from each match's ESPN box score. A goal counts most, then an assist, then a shot on target. Keepers earn credit for saves and a clean sheet, defenders for a clean sheet; own goals and red cards count against."
       : MM_SOCCER[lg] ? "How they're picked: Claude weighs goals, assists and the key moments of each match."
       : "How they're ranked: a one-number grade built from the box score.");
   }
@@ -723,6 +729,7 @@
       // tonight: the live top performers, straight from the box scores; the rest is written tomorrow morning
       body.appendChild(el("p", "mm-when", "Today, " + fmtDate(day, { weekday: "long", month: "short", day: "numeric" })));
       rk.date = day; rkSub();  // safe to repeat: it only subscribes once per day, and retries if the database wasn't ready yet
+      if (plOn(mm.lg)) { plTop(body, day, true); plResults(body, day); plTable(body, day); plBoot(body); body.appendChild(el("p", "pv-at", "Live from ESPN box scores, the table and league stats. Claude can pick the over and underachievers tomorrow when you ask.")); return; }
       if (MM_SOCCER[mm.lg]) { body.appendChild(el("div", "notice", "Live player rankings aren't available for soccer. Tonight's finishes show up tomorrow morning.")); return; }
       rkPollL(mm.lg, false);
       var dk = rkData(mm.lg), rows = mmPowerOnly(dk ? dk.rows : [], day, mm.lg);
@@ -766,7 +773,8 @@
     var pwN = mmPowerBar(mm.lg); if (pwN) body.appendChild(pwN);
     var all = mmPowerOnly(MM_SOCCER[mm.lg] ? ((L && L.top) || []) : (((mm.docs[sp] || {}).leagues || {})[mm.lg] || []), night, mm.lg), top = all.slice(0, 20);
     if (!top.length && mmPowerOn(mm.lg) && !MM_SOCCER[mm.lg] && (((mm.docs[sp] || {}).leagues || {})[mm.lg] || []).length) body.appendChild(el("div", "notice", gcBoard(night, mm.lg) ? "No top performers from the power conferences this night. Tap All for everyone." : "Loading…"));
-    if (top.length) {
+    if (plOn(mm.lg)) plTop(body, night, false);  // Premier League: from the box scores on the phone (3.198.0), not Claude's list
+    else if (top.length) {
       body.appendChild(mmSec("Top performers", gamesLine(night, mm.lg, 0) || "Top " + top.length));
       var tl = el("div", "bs-list mm-top mm-cards"), lk0 = MM_SOCCER[mm.lg] ? mmLookup(mm.lg, night) : null, ld0 = mmTags(all, top, mm.lg, night);
       top.forEach(function (r, i) { if (MM_SOCCER[mm.lg]) tl.appendChild(mmCard(r, i + 1, "", lk0)); else mmPlayer(tl, mmCard(r, i + 1, "", null, ld0), r); });
@@ -801,19 +809,24 @@
     if (wrote) { var mst = clStamp(L.at, "mm-at"); if (mst) body.appendChild(mst); }
     if (wrote && mmPowerOnly(L.over || [], night, mm.lg).length) { body.appendChild(mmSec("Overachievers", "Beat their norm")); var ol = el("div", "bs-list mm-list mm-cards"); mmPowerOnly(L.over, night, mm.lg).forEach(function (r) { ol.appendChild(mmCard(r, "▲", "over", lk)); }); ol.style.setProperty("--rows", Math.ceil(L.over.length / 2)); body.appendChild(ol); }
     if (wrote && mmPowerOnly(L.under || [], night, mm.lg).length) { body.appendChild(mmSec("Underachievers", "Off nights")); var ul = el("div", "bs-list mm-list mm-cards"); mmPowerOnly(L.under, night, mm.lg).forEach(function (r) { ul.appendChild(mmCard(r, "▼", "under", lk)); }); ul.style.setProperty("--rows", Math.ceil(L.under.length / 2)); body.appendChild(ul); }
-    var fins = wrote && (L.games || []).length ? L.games : ((L && L.auto && L.auto.games) || []);
+    var fins = plOn(mm.lg) ? [] : wrote && (L.games || []).length ? L.games : ((L && L.auto && L.auto.games) || []);
+    if (plOn(mm.lg)) plResults(body, night);  // every match with its scorers, in place of Wild finishes
     if (fins.length) {
       body.appendChild(mmSec("Wild finishes", "Upsets and close calls"));
       var gl = el("div", "mm-list");
       fins.forEach(function (g) {
         var c = el("div", "mm-g"), top2 = el("div", "mm-gtop");
         if (g.tag) top2.appendChild(el("span", "mm-tag t-" + String(g.tag).toLowerCase(), g.tag));
-        top2.appendChild(el("b", null, g.score || ((g.away || "") + " @ " + (g.home || ""))));
+        // soccer reads home team first (DJ, 3.130.5): "AVL 2, IPS 2" with Ipswich at home becomes "IPS 2, AVL 2"
+        var gsc = String(g.score || ""), gm2 = MM_SOCCER[mm.lg] && g.home && g.away && /^(\S+) (\d+), (\S+) (\d+)$/.exec(gsc);
+        if (gm2 && gm2[1] === g.away && gm2[3] === g.home) gsc = gm2[3] + " " + gm2[4] + ", " + gm2[1] + " " + gm2[2];
+        top2.appendChild(el("b", null, gsc || ((g.away || "") + " @ " + (g.home || ""))));
         c.appendChild(top2); if (g.why) c.appendChild(el("p", null, g.why)); gl.appendChild(c);
       });
       gl.style.setProperty("--rows", Math.ceil(fins.length / 2));
       body.appendChild(gl);
     }
+    if (plOn(mm.lg)) { plTable(body, night); plBoot(body); body.appendChild(el("p", "pv-at", "Top performers, results, the table and the Golden Boot race from ESPN." + (wrote ? " Over and underachievers picked by Claude from ESPN box scores." : ""))); return; }
     if (wrote) body.appendChild(el("p", "pv-at", "Over and underachievers picked by Claude from ESPN box scores. Finishes come straight from the box scores."));
     else if (fins.length) body.appendChild(el("p", "pv-at", "Top performers and finishes from ESPN box scores."));
   }
