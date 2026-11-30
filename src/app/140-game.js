@@ -15,7 +15,10 @@
       ln2.classList.add("tm-link"); ln2.setAttribute("role", "button"); ln2.setAttribute("tabindex", "0"); ln2.setAttribute("aria-label", "Open the " + g[s2] + " team page");
       ln2.addEventListener("click", function (ev) { ev.stopPropagation(); openTeam(g[s2], g.league); });
     });
-    row.appendChild(teams); row.appendChild(statusSide(g, "lineup")); hd.appendChild(row);
+    // 3.193.2 (DJ: "Team names not fitting here"): the clock or start time, the bell and the TV channel get their own line under
+    // the teams, so a long name ("Notre Dame") has the whole width on every screen (gvStatCss below)
+    row.appendChild(teams); hd.appendChild(row);
+    var gst = el("div", "gv-stat"); gst.appendChild(statusSide(g, "lineup")); hd.appendChild(gst); gvStatCss();
     var meta = [];
     // 3.190.0 (DJ: "Doesn't make sense to show team league rankings twice"): soccer's table place is already beside each name (060-cards.js), so it isn't repeated here
     sideOrder(g).forEach(function (sd) { var x = g[sd + "Standing"] || g[sd + "Conf"]; if (x && BX_SPORT[g.league] === "soccer" && !g.post && /^\d+(st|nd|rd|th)\b/.test(String(g[sd + "Standing"] || "")) && x === g[sd + "Standing"]) return; if (x) meta.push(abbr(g, sd) + " " + x); });
@@ -366,4 +369,11 @@
       tb.appendChild(tr);
     });
     c.appendChild(tb); return c;
+  }
+  function gvStatCss() {
+    if (document.getElementById("gv-stat-css")) return;
+    var st = document.createElement("style"); st.id = "gv-stat-css";
+    st.textContent = ".gv-stat{margin:6px 0 2px}.gv-stat .g-side{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:4px 14px;text-align:left;min-width:0}" +
+      ".gv-stat .g-side>*{margin:0}.gv-stat .s-row{display:inline-flex;align-items:center;gap:8px}";
+    document.head.appendChild(st);
   }

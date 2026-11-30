@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.195.4 (Nov 30, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- Quick look, finished soccer games: each goal scorer column now has its team's badge and name on top ("No goals" when a team didn't score), so it's clear whose goals they are. The line on top reads better for big wins and braces: "Callum Wilson scored twice as Brentford won 4-0 away."
+- Matchup page: the game clock and TV channel moved to their own line under the teams, so long names like Notre Dame are no longer cut off on the folded Duo.
+
 ## 3.195.3 (Nov 30, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - News: Claude now writes the whole page in the present tense, like a newspaper front page: "Ohio State routs Michigan", "USC leads UCLA in the third quarter", "Alabama hosts Auburn tonight". The top paragraph used to mix past and present and mention when it was written, which read oddly a few hours later.

@@ -20,6 +20,8 @@
     ".ql-mini em{display:block;font-style:normal;font-size:10.5px;font-weight:800;color:var(--dim);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}" +
     ".ql-mini b{display:block;font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ql-mini small{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap}" +
     ".ql-gs{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}" +
+    ".ql-gt{display:flex;align-items:center;gap:6px;margin:0 0 2px!important;font-size:12px!important;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.ql-gs .r .ql-gt{flex-direction:row-reverse}" +
+    ".ql-gt .badge,.ql-gt img,.ql-gt>span:first-child{width:20px!important;height:20px!important;font-size:9px}.ql-gt b{font-weight:800}.ql-ng{color:var(--dim)!important;font-weight:700!important}" +
     ".ql-gs p{margin:0;font-size:14px;line-height:1.5;font-weight:800;white-space:nowrap}.ql-gs p span{color:var(--muted);font-weight:700}.ql-gs .r{text-align:right}" +
     ".qlf .pg-st{padding:5px 0 6px;border-top:0;grid-template-columns:44px 1fr 44px}.qlf .pg-st.none .pg-bar{height:2px;background:var(--hair)}";
   (function () { var st = document.createElement("style"); st.id = "ql-css"; st.textContent = QL_CSS; document.head.appendChild(st); })();
@@ -47,15 +49,22 @@
     var lose = win === "home" ? "away" : "home", W = short(g, win), L = short(g, lose);
     if (sport === "soccer") {
       var ids = {}; (b.teams || []).forEach(function (t) { ids[t.side] = t.id; });
-      var sc = { away: 0, home: 0 }, first = null, trailed = false;
+      var sc = { away: 0, home: 0 }, first = null, trailed = false, mine = {};
       (b.ev || []).forEach(function (e) {
         if (e.k !== "goal" && e.k !== "pen" && e.k !== "og") return;
         var sd = e.tid === ids.home ? "home" : e.tid === ids.away ? "away" : ""; if (!sd) return;
         sc[sd]++; if (!first) first = { sd: sd, m: e.m };
         if (sc[lose] > sc[win]) trailed = true;
+        if (sd === win && e.k !== "og" && e.a) { mine[e.a] = (mine[e.a] || 0) + 1; }
       });
       if (!first) return "";
-      if (trailed) return W + " came from behind to win.";
+      // 3.193.2 (DJ: the 4-0 at United read "scored in the 19th minute and kept a clean sheet"): a big win, or a player
+      // with two or more, leads with that
+      var fs = sc[win] + "-" + sc[lose], away = win === "away" && !g.neutral ? " away" : "", multi = Object.keys(mine).filter(function (k) { return mine[k] >= 2; })[0];
+      var times = function (n) { return n === 2 ? "twice" : n === 3 ? "a hat trick" : n + " times"; };
+      if (trailed) return W + " came from behind to win " + fs + away + (multi ? ", with " + multi + " scoring " + times(mine[multi]) : "") + ".";
+      if (multi) return multi + " scored " + times(mine[multi]) + " as " + W + " won " + fs + away + ".";
+      if (sc[win] - sc[lose] >= 3) return W + " won " + fs + away + (sc[lose] === 0 ? " and kept a clean sheet." : ".");
       if (first.sd === win && sc[lose] === 0) return W + " scored in the " + qlOrd(parseInt(first.m, 10)) + " minute and kept a clean sheet.";
       if (first.sd === win) return W + " scored in the " + qlOrd(parseInt(first.m, 10)) + " minute and never trailed.";
       return "";
@@ -164,9 +173,12 @@
     });
     var box = el("div");
     if (goals.away.length || goals.home.length) {
+      // 3.193.2 (DJ: "not obvious what team the goal scorers are for"): each column is headed by its team's badge and name
       var gs = el("div", "ql-gs");
       so.forEach(function (sd, i) {
-        var col = el("div", i ? "r" : null);
+        var col = el("div", i ? "r" : null), hd = el("p", "ql-gt"); hd.appendChild(pdBadge(g, sd)); hd.appendChild(el("b", null, short(g, sd)));
+        col.appendChild(hd);
+        if (!goals[sd].length) col.appendChild(el("p", "ql-ng", "No goals"));
         goals[sd].forEach(function (who) {
           var p = el("p"), mins = el("span", null, by[sd][who].join(", "));
           if (i) { p.appendChild(mins); p.appendChild(document.createTextNode(" " + who + " ⚽")); }
