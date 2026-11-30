@@ -26,14 +26,14 @@
     ".qlf .pg-st{padding:5px 0 6px;border-top:0;grid-template-columns:44px 1fr 44px}.qlf .pg-st.none .pg-bar{height:2px;background:var(--hair)}";
   (function () { var st = document.createElement("style"); st.id = "ql-css"; st.textContent = QL_CSS; document.head.appendChild(st); })();
 
-  var QL_SPORTS = { football: 1, soccer: 1, bball: 1 };   // the sports DJ has picked a design for so far
+  var QL_SPORTS = { football: 1, soccer: 1, bball: 1, hockey: 1 };   // the sports DJ has picked a design for so far
   function qlFinal(g, b) {
     var sport = BX_SPORT[g.league] || "", cur = bx.live[g.id], sum = cur && cur.sum;
     if (!QL_SPORTS[sport] || !b || b.state !== "post" || !sum) return null;
     var d; try { d = pdParse(g, sum); } catch (e) { return null; }
     var sa = parseFloat(d.score.away), sh = parseFloat(d.score.home); if (isNaN(sa) || isNaN(sh)) return null;
     var win = sa === sh ? "" : sa > sh ? "away" : "home";
-    var snap = sport === "football" ? qlPotg(g, b, sum, win) : sport === "bball" ? qlBbPotg(g, b, sum, win) : qlSoccer(g, b, d);
+    var snap = sport === "football" ? qlPotg(g, b, sum, win) : sport === "bball" ? qlBbPotg(g, b, sum, win) : sport === "hockey" ? qlHockey(g, b, sum, d) : qlSoccer(g, b, d);
     if (!snap) return null;
     var wrap = el("div", "qlf");
     var line = qlLine(g, d, b, win, sport); if (line) wrap.appendChild(el("p", "ql-line", line));
@@ -46,6 +46,7 @@
     var rc = ((state.previews || {})[g.id] || {}).recap, hd = rc && rc.deep && rc.deep.question;
     if (hd) return String(hd);
     if (!win) return "";
+    if (sport === "hockey") return qlHkLine(g, d, b, win);
     var lose = win === "home" ? "away" : "home", W = short(g, win), L = short(g, lose);
     if (sport === "soccer") {
       var ids = {}; (b.teams || []).forEach(function (t) { ids[t.side] = t.id; });
@@ -87,7 +88,7 @@
     var m = /^([A-Z0-9&]{2,6})\s*([-+]?\d+(?:\.\d+)?)$/.exec(String(o.spread || "").trim());
     if (m) {
       var fav = ["away", "home"].filter(function (sd) { return String(abbr(g, sd)).toUpperCase() === m[1] || String(g[sd + "Abbr"] || "").toUpperCase() === m[1]; })[0];
-      if (fav) {
+      if (fav && Math.abs(parseFloat(m[2])) < 50) {
         var dog = fav === "home" ? "away" : "home", ln = parseFloat(m[2]), sc = { away: sa, home: sh }, net = sc[fav] - sc[dog] + ln;
         var fmt = function (x) { return (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x); };
         if (net > 0) chip("✓ " + abbr(g, fav) + " " + fmt(ln) + " covered", true);
@@ -197,7 +198,7 @@
       var row = el("div", "pg-st" + (!na || !nb ? " none" : "")); row.appendChild(el("span", "c", st[1]));
       row.appendChild(el("b", nb > na ? "lo" : null, fa));
       var bar = el("div", "pg-bar");
-      if (na && nb) [[na, tc[so[0]]], [nb, tc[so[1]]]].forEach(function (p) { var i3 = el("i"); i3.style.flex = String(p[0]); i3.style.background = p[1]; bar.appendChild(i3); });
+      if (na && nb) [[na, qlBarC(g, so[0], tc)], [nb, qlBarC(g, so[1], tc)]].forEach(function (p) { var i3 = el("i"); i3.style.flex = String(p[0]); i3.style.background = p[1]; bar.appendChild(i3); });
       row.appendChild(bar); row.appendChild(el("b", "r" + (na > nb ? " lo" : ""), fb)); ms.appendChild(row); rows++;
     });
     if (rows) box.appendChild(ms);
@@ -209,7 +210,7 @@
   // season stat) between the line and Claude's quick read; during the game, who has the ball and where, the last play, and
   // the two players having the best day so far. The longer lists (players to watch, injuries, headlines) stay on the full
   // matchup page.
-  var QL_PRE = { football: 1, bball: 1, soccer: 1 };   // sports with the new before and during quick look
+  var QL_PRE = { football: 1, bball: 1, soccer: 1, hockey: 1 };   // sports with the new before and during quick look
   var QLW = {};   // game id -> { at, busy, data: { away, home } } season leaders from ESPN's game summary
   function qlWatchData(g) {
     var c = QLW[g.id];
@@ -225,7 +226,7 @@
   // each team's player to watch: the biggest of its passing (counted at a third), rushing and receiving leaders
   function qlWatchParse(g, j) {
     if (BX_SPORT[g.league] === "bball") return qlBbWatch(g, j);
-    if (BX_SPORT[g.league] === "soccer") return qlSocWatch(g, j);
+    if (BX_SPORT[g.league] === "soccer" || BX_SPORT[g.league] === "hockey") return qlSocWatch(g, j);
     var out = {}, W = { passingYards: [1 / 3, " pass yds"], rushingYards: [1, " rush yds"], receivingYards: [1, " rec yds"] };
     (j.leaders || []).forEach(function (t) {
       var sd = pdSide(g, j, t.team); if (!sd) return; var best = null;
@@ -242,7 +243,7 @@
   function qlWatch(g) {
     if (!QL_PRE[BX_SPORT[g.league]] || g.custom) return null;
     var d = qlWatchData(g); if (!d) return null;
-    if (BX_SPORT[g.league] === "soccer") return qlSocWatchBox(g, d);
+    if (BX_SPORT[g.league] === "soccer" || BX_SPORT[g.league] === "hockey") return qlSocWatchBox(g, d);
     var w = el("div", "ql-mini ql-watch");
     sideOrder(g).forEach(function (sd) { if (d[sd]) w.appendChild(qlMini(g, d[sd], d[sd].stat)); });
     return w.childNodes.length ? w : null;
@@ -258,6 +259,7 @@
   function qlLive(g, b) {
     if (BX_SPORT[g.league] === "bball") return qlBbLive(g, b);
     if (BX_SPORT[g.league] === "soccer") return qlSocLive(g, b);
+    if (BX_SPORT[g.league] === "hockey") return qlHkLive(g, b);
     if (BX_SPORT[g.league] !== "football" || !b || b.state !== "in") return null;
     var cur = bx.live[g.id], sum = cur && cur.sum, wrap = el("div", "qlf");
     var sit = String((scoreRaw(g.id) || {}).sit || "").replace(/^(\S+ ball), /, "$1 · ");
@@ -365,6 +367,7 @@
       var sd = pdSide(g, j, t.team); if (!sd) return;
       get(sd).form = (t.events || []).filter(function (e) { var d = Date.parse(e.gameDate); return !d || d < gd; }).map(function (e) { return String(e.gameResult || ""); }).filter(function (r) { return /^[WDL]$/.test(r); }).slice(-5);
     });
+    if (BX_SPORT[g.league] === "hockey") { qlHkLeaders(g, j, get); return out.away || out.home ? out : null; }
     (j.leaders || []).forEach(function (t) {
       var sd = pdSide(g, j, t.team); if (!sd) return;
       var c = (t.leaders || []).filter(function (x) { return x.name === "goalsLeaders"; })[0], l = c && (c.leaders || [])[0], a = l && l.athlete || {};
@@ -412,5 +415,105 @@
       ".ql-fr>:first-child{width:24px!important;height:24px!important}.ql-dots{display:flex;gap:4px}" +
       ".ql-dots i{width:22px;height:22px;border-radius:5px;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:800}" +
       ".ql-W{background:var(--accent);color:#06210f}.ql-D{background:var(--muted);color:var(--bg)}.ql-L{background:var(--live);color:#fff}";
+    document.head.appendChild(st);
+  })();
+
+  // ---------- hockey, all day (3.201.0) ----------
+  // DJ (Nov 30) picked "B · Goals + stats": before, the line, last five and each team's points leader (as soccer); during
+  // and after, every goal in order on its own line (period and time, team badge, scorer, PP or SH tag, running score),
+  // then shots, power play and faceoff bars.
+  function qlHkLeaders(g, j, get) {
+    (j.leaders || []).forEach(function (t) {
+      var sd = pdSide(g, j, t.team); if (!sd) return;
+      var cat = {}; (t.leaders || []).forEach(function (c) { var l = (c.leaders || [])[0]; if (l && l.athlete) cat[c.name] = l; });
+      var p = cat.points, a = p && p.athlete || {}, pts = p && parseInt(p.displayValue, 10); if (!a.displayName || isNaN(pts) || !pts) return;
+      var same = function (k) { return cat[k] && String((cat[k].athlete || {}).id) === String(a.id) ? parseInt(cat[k].displayValue, 10) : NaN; };
+      var G = same("goals"), A = same("assists"); if (isNaN(G) && !isNaN(A)) G = pts - A; if (isNaN(A) && !isNaN(G)) A = pts - G;
+      var o = get(sd); o.id = String(a.id || ""); o.full = a.displayName; o.pos = ((a.position || {}).abbreviation) || ""; o.head = ((a.headshot || {}).href) || "";
+      o.stat = pts + " pts" + (!isNaN(G) && !isNaN(A) && G >= 0 && A >= 0 ? " (" + G + " G, " + A + " A)" : "");
+    });
+  }
+  function qlHkPer(n) { return n <= 3 ? qlOrd(n) : n === 4 ? "OT" : n === 5 ? "SO" : (n - 3) + "OT"; }
+  // the goals in order, from ESPN's play by play (shootout attempts are left out: the score line already says SO)
+  function qlHkGoals(g, b, sum) {
+    var ids = {}; (b.teams || []).forEach(function (t) { ids[t.id] = t.side; });
+    var sc = { away: 0, home: 0 }, out = [];
+    ((sum && sum.plays) || []).forEach(function (p) {
+      if (!p || !p.scoringPlay) return; var per = Number((p.period || {}).number) || 0; if (per >= 5 && g.league === "nhl") return;
+      var sd = ids[String((p.team || {}).id || "")]; if (!sd) return;
+      sc[sd]++;
+      var who = (/^(.+?) Goal\b/.exec(String(p.text || "")) || [])[1] || "Goal", str = String(((p.strength || {}).text) || "");
+      var lead = sc.home === sc.away ? sc.home + "-" + sc.away : Math.max(sc.home, sc.away) + "-" + Math.min(sc.home, sc.away) + " " + abbr(g, sc.home > sc.away ? "home" : "away");
+      out.push({ t: qlHkPer(per) + " " + String((p.clock || {}).displayValue || ""), sd: sd, who: who, tag: /power/i.test(str) ? "PP" : /short/i.test(str) ? "SH" : /empty/i.test(String(p.text || "")) ? "EN" : "", sc: lead });
+    });
+    return out;
+  }
+  var QL_HK = [["shotsTotal", "Shots"], ["pp", "Power play"], ["faceoffPercent", "Faceoffs", "%"]];
+  function qlHkBody(g, b, sum, d) {
+    var box = el("div"), goals = qlHkGoals(g, b, sum);
+    if (goals.length) {
+      var gl = el("div", "ql-gl");
+      goals.forEach(function (x) {
+        var r = el("div"); r.appendChild(el("span", "t", x.t)); r.appendChild(pdBadge(g, x.sd)); r.appendChild(el("b", null, x.who));
+        r.appendChild(x.tag ? el("i", "ql-tag", x.tag) : el("span")); r.appendChild(el("span", "sc", x.sc)); gl.appendChild(r);
+      });
+      box.appendChild(gl);
+    }
+    var so = sideOrder(g), tc = pdColors(g), ms = el("div"), rows = 0; ms.style.marginTop = "6px";
+    QL_HK.forEach(function (st) {
+      var va = {}, ok = true;
+      so.forEach(function (sd) {
+        var S = d.stats[sd] || {};
+        if (st[0] === "pp") { var gg = parseFloat((S.powerPlayGoals || {}).v), op = parseFloat((S.powerPlayOpportunities || {}).v); if (isNaN(gg) || isNaN(op)) ok = false; else va[sd] = { n: gg, f: gg + " of " + op }; }
+        else { var x = parseFloat((S[st[0]] || {}).v); if (isNaN(x)) ok = false; else va[sd] = { n: x, f: st[2] ? Math.round(x) + st[2] : String(x) }; }
+      });
+      if (!ok) return;
+      var na = va[so[0]].n, nb = va[so[1]].n, row = el("div", "pg-st" + (!na || !nb ? " none" : "")); row.appendChild(el("span", "c", st[1]));
+      row.appendChild(el("b", nb > na ? "lo" : null, va[so[0]].f));
+      var bar = el("div", "pg-bar");
+      if (na && nb) [[na, qlBarC(g, so[0], tc)], [nb, qlBarC(g, so[1], tc)]].forEach(function (p) { var i3 = el("i"); i3.style.flex = String(p[0]); i3.style.background = p[1]; bar.appendChild(i3); });
+      row.appendChild(bar); row.appendChild(el("b", "r" + (na > nb ? " lo" : ""), va[so[1]].f)); ms.appendChild(row); rows++;
+    });
+    if (rows) box.appendChild(ms);
+    return box.childNodes.length ? box : null;
+  }
+  function qlLum(h) { if (!hexOk(h)) return 1; var v = [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16) / 255; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; }
+  function qlBarC(g, sd, tc) { var c = tc[sd]; if (qlLum(c) >= 0.22) return c; var a = g[sd + "Alt"]; if (a && a.charAt(0) !== "#") a = "#" + a; return hexOk(a) && qlLum(a) >= 0.22 ? a : "var(--muted)"; }
+  function qlHockey(g, b, sum, d) { return qlHkBody(g, b, sum, d); }
+  function qlHkLine(g, d, b, win) {
+    var lose = win === "home" ? "away" : "home", W = short(g, win), la = d.lines[win].map(Number), lb = d.lines[lose].map(Number);
+    if (la.some(isNaN) || lb.some(isNaN) || la.length < 3) return "";
+    if (la.length >= 5) return W + " won in a shootout.";
+    if (la.length === 4) {
+      var cur = bx.live[g.id], gs = qlHkGoals(g, b, cur && cur.sum), ot = gs.filter(function (x) { return /^OT /.test(x.t); }).pop();
+      if (!ot) return W + " won in overtime.";
+      var into = (/^OT (\d+:\d\d)$/.exec(ot.t) || [])[1] || "";   // ESPN's hockey play clock is time elapsed in the period
+      return ot.who + " scored" + (ot.tag === "PP" ? " on the power play" : "") + (into ? " " + into + " into overtime." : " in overtime.");
+    }
+    var two = function (a) { return (a[0] || 0) + (a[1] || 0); }, aW = two(la), aL = two(lb);
+    if (aW < aL) return W + " came back from " + aL + "-" + aW + " down after two periods with " + la[2] + " in the 3rd.";
+    if (aW === aL) return W + " broke a " + aW + "-" + aL + " tie in the 3rd.";
+    return W + " led " + aW + "-" + aL + " after two periods and " + (la[2] >= lb[2] ? "pulled away." : "held on.");
+  }
+  function qlHkLive(g, b) {
+    if (!b || b.state !== "in") return null;
+    var cur = bx.live[g.id], sum = cur && cur.sum, wrap = el("div", "qlf"), r = scoreRaw(g.id) || {};
+    var a = Number(r.a), h = Number(r.h);
+    if (!isNaN(a) && !isNaN(h)) {
+      var lead = a === h ? "Tied " + a + "-" + h : abbr(g, a > h ? "away" : "home") + " lead " + Math.max(a, h) + "-" + Math.min(a, h);
+      var dt = String(r.detail || "").replace(/\s+-\s+/, " · ");
+      var s = el("div", "ql-sit"); s.appendChild(el("i")); s.appendChild(el("b", null, lead)); if (dt) s.appendChild(el("span", null, "· " + dt)); wrap.appendChild(s);
+    }
+    var d = null; try { d = sum ? pdParse(g, sum) : null; } catch (e) { d = null; }
+    var body = d ? qlHkBody(g, b, sum, d) : null; if (body) wrap.appendChild(body);
+    return wrap.childNodes.length ? wrap : null;
+  }
+  (function () {
+    var st = document.createElement("style"); st.id = "ql-css4";
+    st.textContent = ".ql-gl{margin-top:8px;padding:4px 0;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}" +
+      ".ql-gl>div{display:grid;grid-template-columns:auto 20px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:4px 0;font-size:14px}" +
+      ".ql-gl>div>:nth-child(2){width:20px!important;height:20px!important;font-size:8px}.ql-gl .t{color:var(--muted);font-size:12.5px;min-width:64px}" +
+      ".ql-gl b{font-weight:800;overflow-wrap:anywhere}.ql-gl .sc{color:var(--muted);font-size:12.5px;text-align:right;white-space:nowrap}" +
+      ".ql-tag{font-style:normal;font-size:10px;font-weight:800;padding:1px 5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 12%,transparent);color:var(--ink)}";
     document.head.appendChild(st);
   })();
