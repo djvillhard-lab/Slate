@@ -209,7 +209,7 @@
   // season stat) between the line and Claude's quick read; during the game, who has the ball and where, the last play, and
   // the two players having the best day so far. The longer lists (players to watch, injuries, headlines) stay on the full
   // matchup page.
-  var QL_PRE = { football: 1, bball: 1 };   // sports with the new before and during quick look
+  var QL_PRE = { football: 1, bball: 1, soccer: 1 };   // sports with the new before and during quick look
   var QLW = {};   // game id -> { at, busy, data: { away, home } } season leaders from ESPN's game summary
   function qlWatchData(g) {
     var c = QLW[g.id];
@@ -225,6 +225,7 @@
   // each team's player to watch: the biggest of its passing (counted at a third), rushing and receiving leaders
   function qlWatchParse(g, j) {
     if (BX_SPORT[g.league] === "bball") return qlBbWatch(g, j);
+    if (BX_SPORT[g.league] === "soccer") return qlSocWatch(g, j);
     var out = {}, W = { passingYards: [1 / 3, " pass yds"], rushingYards: [1, " rush yds"], receivingYards: [1, " rec yds"] };
     (j.leaders || []).forEach(function (t) {
       var sd = pdSide(g, j, t.team); if (!sd) return; var best = null;
@@ -241,6 +242,7 @@
   function qlWatch(g) {
     if (!QL_PRE[BX_SPORT[g.league]] || g.custom) return null;
     var d = qlWatchData(g); if (!d) return null;
+    if (BX_SPORT[g.league] === "soccer") return qlSocWatchBox(g, d);
     var w = el("div", "ql-mini ql-watch");
     sideOrder(g).forEach(function (sd) { if (d[sd]) w.appendChild(qlMini(g, d[sd], d[sd].stat)); });
     return w.childNodes.length ? w : null;
@@ -255,6 +257,7 @@
   // during the game
   function qlLive(g, b) {
     if (BX_SPORT[g.league] === "bball") return qlBbLive(g, b);
+    if (BX_SPORT[g.league] === "soccer") return qlSocLive(g, b);
     if (BX_SPORT[g.league] !== "football" || !b || b.state !== "in") return null;
     var cur = bx.live[g.id], sum = cur && cur.sum, wrap = el("div", "qlf");
     var sit = String((scoreRaw(g.id) || {}).sit || "").replace(/^(\S+ ball), /, "$1 · ");
@@ -350,3 +353,64 @@
     if (mini.childNodes.length) wrap.appendChild(mini);
     return wrap.childNodes.length ? wrap : null;
   }
+
+  // ---------- soccer before and during (3.200.0) ----------
+  // DJ (Nov 30) picked A for both. Before: the line, each team's last five results (oldest to newest), then each team's
+  // top league scorer on a full-width line. During: the score situation and the last goal or card, then the goal scorers
+  // under each team's name and the possession, shots and on-target bars, the same block the finished match shows.
+  function qlSocWatch(g, j) {
+    var out = {}, gd = Date.parse((((j.header || {}).competitions || [])[0] || {}).date || g.start) || Date.now();
+    var get = function (sd) { return out[sd] || (out[sd] = { sd: sd, form: [] }); };
+    (j.lastFiveGames || []).forEach(function (t) {
+      var sd = pdSide(g, j, t.team); if (!sd) return;
+      get(sd).form = (t.events || []).filter(function (e) { var d = Date.parse(e.gameDate); return !d || d < gd; }).map(function (e) { return String(e.gameResult || ""); }).filter(function (r) { return /^[WDL]$/.test(r); }).slice(-5);
+    });
+    (j.leaders || []).forEach(function (t) {
+      var sd = pdSide(g, j, t.team); if (!sd) return;
+      var c = (t.leaders || []).filter(function (x) { return x.name === "goalsLeaders"; })[0], l = c && (c.leaders || [])[0], a = l && l.athlete || {};
+      var m = /Matches:\s*(\d+),\s*Goals:\s*(\d+)/.exec(String(l && l.displayValue || "")); if (!a.displayName || !m || m[2] === "0") return;
+      var o = get(sd); o.id = String(a.id || ""); o.full = a.displayName; o.pos = ((a.position || {}).abbreviation) || ""; o.head = ((a.headshot || {}).href) || "";
+      o.stat = m[2] + (m[2] === "1" ? " goal" : " goals") + " in " + m[1] + (m[1] === "1" ? " game" : " games");
+    });
+    return out.away || out.home ? out : null;
+  }
+  function qlSocWatchBox(g, d) {
+    var box = el("div", "ql-watch"), so = sideOrder(g), fm = el("div", "ql-form");
+    so.forEach(function (sd) {
+      var f = d[sd] && d[sd].form; if (!f || !f.length) return;
+      var row = el("div", "ql-fr"); row.appendChild(pdBadge(g, sd)); row.appendChild(el("span", null, abbr(g, sd) + " last " + f.length));
+      var dots = el("span", "ql-dots"); f.forEach(function (r) { dots.appendChild(el("i", "ql-" + r, r)); }); row.appendChild(dots); fm.appendChild(row);
+    });
+    if (fm.childNodes.length) box.appendChild(fm);
+    var mini = el("div", "ql-mini"); so.forEach(function (sd) { var p = d[sd]; if (p && p.full) mini.appendChild(qlMini(g, p, p.stat)); });
+    if (mini.childNodes.length) box.appendChild(mini);
+    return box.childNodes.length ? box : null;
+  }
+  function qlSocLive(g, b) {
+    if (!b || b.state !== "in") return null;
+    var cur = bx.live[g.id], sum = cur && cur.sum, wrap = el("div", "qlf"), r = scoreRaw(g.id) || {}, so = sideOrder(g);
+    var sc = { away: Number(r.a), home: Number(r.h) }, dt = String(r.detail || "").trim();
+    if (!isNaN(sc.away) && !isNaN(sc.home)) {
+      var hi = sc.home >= sc.away ? "home" : "away", lo = hi === "home" ? "away" : "home";
+      var lead = sc.home === sc.away ? "Level at " + sc.home + "-" + sc.away : abbr(g, hi) + " lead " + sc[hi] + "-" + sc[lo];
+      var s = el("div", "ql-sit"); s.appendChild(el("i")); s.appendChild(el("b", null, lead)); if (dt) s.appendChild(el("span", null, "· " + dt)); wrap.appendChild(s);
+    }
+    var ids = {}; (b.teams || []).forEach(function (t) { ids[t.id] = t.side; });
+    var KN = { goal: "Goal", pen: "Penalty goal", og: "Own goal", yc: "Yellow card", rc: "Red card" };
+    var ev = (b.ev || []).filter(function (e) { return KN[e.k]; }), last = ev[ev.length - 1];
+    if (last) {
+      var lp = el("p", "ql-lp"); lp.appendChild(el("b", null, "Last: "));
+      lp.appendChild(document.createTextNode(last.m + "' " + KN[last.k] + (last.a ? ", " + last.a : "") + (ids[last.tid] ? " (" + abbr(g, ids[last.tid]) + ")" : ""))); wrap.appendChild(lp);
+    }
+    var d = null; try { d = sum ? pdParse(g, sum) : null; } catch (e) { d = null; }
+    var snap = d && d.stats ? qlSoccer(g, b, d) : null; if (snap) wrap.appendChild(snap);
+    return wrap.childNodes.length ? wrap : null;
+  }
+  (function () {
+    var st = document.createElement("style"); st.id = "ql-css3";
+    st.textContent = ".ql-form{display:grid;gap:6px;margin-bottom:6px}.ql-fr{display:grid;grid-template-columns:24px 1fr auto;gap:8px;align-items:center;font-size:13px;color:var(--muted)}" +
+      ".ql-fr>:first-child{width:24px!important;height:24px!important}.ql-dots{display:flex;gap:4px}" +
+      ".ql-dots i{width:22px;height:22px;border-radius:5px;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:800}" +
+      ".ql-W{background:var(--accent);color:#06210f}.ql-D{background:var(--muted);color:var(--bg)}.ql-L{background:var(--live);color:#fff}";
+    document.head.appendChild(st);
+  })();
