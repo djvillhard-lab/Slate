@@ -432,12 +432,19 @@
         // pieces never lead. Nothing passes = no photo.
         var fkey = (String(F.title).toLowerCase().match(/[a-z]{6,}/) || [""])[0], fwd = function (t) { return String(t || "").toLowerCase().split(" ").pop(); }, fbest = null, fsc = 0;
         var fesc = function (t) { return String(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }, fin = function (txt, w) { return !!w && new RegExp("(^|[^a-z0-9])" + fesc(w) + "($|[^a-z0-9])").test(txt); };
-        F.games.map(function (g) { return g.lg; }).filter(function (k, ki, ka) { return k && ka.indexOf(k) === ki; }).forEach(function (lg) { (M.per[lg] || []).forEach(function (a) {
+        // 3.198.1 (DJ: "slate news uses football headline but a basketball picture"): the card said Monday Night in Tampa and
+        // wore an NBA photo, because every featured game counted the same. The photo now has to be about the game the
+        // headline is about: the one Claude names (F.main), else the game whose team or city is in the title. When the
+        // title names no game, only the biggest league among the featured games is looked at, never a mix of sports.
+        var ftl = " " + String(F.title).toLowerCase().replace(/[^a-z0-9]+/g, " ") + " ", fnm = function (g) { return (g.away + " " + g.home).toLowerCase().split(/[^a-z0-9]+/).filter(function (w) { return w.length >= 4 && !/^(state|city|saint|north|south|east|west|university|college|united|real|club)$/.test(w); }); };
+        var fmain = F.games.filter(function (g) { return F.main && g.ev === F.main; }); if (!fmain.length) fmain = F.games.filter(function (g) { return fnm(g).some(function (w) { return ftl.indexOf(" " + w + " ") !== -1; }); });
+        if (!fmain.length) { var flg = F.games.map(function (g) { return g.lg; }).sort(function (x, y) { return (NL_LVW[y] || 2) - (NL_LVW[x] || 2); })[0]; fmain = F.games.filter(function (g) { return g.lg === flg; }); }
+        fmain.map(function (g) { return g.lg; }).filter(function (k, ki, ka) { return k && ka.indexOf(k) === ki; }).forEach(function (lg) { (M.per[lg] || []).forEach(function (a) {
           if (!a.img || a.kind === "Media" || /fantasy|betting|\bodds\b|\bDFS\b/i.test(a.title)) return;
           var nm = String(a.inm || "").toLowerCase(), tl = (a.title + " " + (a.events || []).join(" ")).toLowerCase(), tg = (a.teams || []).filter(function (t, ti, ta) { return ta.indexOf(t) === ti; }), sc = 0;
           if (tg.length > 4) tg = []; tg = tg.map(function (t) { return String(t).toLowerCase(); });
           var side = function (n) { n = String(n || "").toLowerCase(); if (!n) return 0; if (fin(nm, n) || fin(nm, fwd(n))) return 2; return tg.indexOf(n) !== -1 ? 1 : 0; };
-          F.games.forEach(function (g) { var x = side(g.away), y = side(g.home); sc = Math.max(sc, x && y ? (x === 2 && y === 2 ? 4 : 3) : Math.max(x, y)); });
+          fmain.filter(function (g) { return g.lg === lg; }).forEach(function (g) { var x = side(g.away), y = side(g.home); sc = Math.max(sc, x && y ? (x === 2 && y === 2 ? 4 : 3) : Math.max(x, y)); });
           if (sc && fkey && tl.indexOf(fkey) !== -1) sc += 3;
           if (sc > fsc) { fsc = sc; fbest = a; }
         }); });

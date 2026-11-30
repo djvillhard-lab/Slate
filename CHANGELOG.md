@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.198.1 (Nov 30, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- News: the featured day's photo now matches its headline. Today's card said Monday Night in Tampa, a football game, over a basketball photo, because the photo could come from any of the featured games. It now comes from the game the headline is about. When the headline is about the whole day, it comes from one sport only, the biggest one featured.
+
 ## 3.198.0 (Nov 30, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - Box Office, Premier League: the page now works like the other leagues, and it's free. Top performers are ranked straight from each match's ESPN box score (goals, then assists, then shots on target; keepers get credit for saves and a clean sheet, defenders for a clean sheet), with the same cards and headshots as the NBA or NFL. They show live on match days too, where before the page said soccer had no live rankings. Tags: ⚽ most goals, 🅰️ most assists, 🧤 most saves, 🎩 hat-trick and 🏆 late winner (a winning goal from the 85th minute on).
