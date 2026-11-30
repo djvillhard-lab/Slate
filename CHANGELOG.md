@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.199.0 (Nov 30, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- Quick look, basketball (NBA, WNBA, men's and women's college): the new design DJ picked. Before tip-off: the line, then each team's leading scorer with photo, position and points a game, then Claude's quick read cut to three lines. During the game: who leads and by how much, the last play, and each team's best player so far. After: one line on how it was won, which side covered and over or under, then Player of the game and the next two best.
+- Quick look, every sport: each player now gets a full-width line, so long names are never cut off (football too).
+
 ## 3.198.1 (Nov 30, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - News: the featured day's photo now matches its headline. Today's card said Monday Night in Tampa, a football game, over a basketball photo, because the photo could come from any of the featured games. It now comes from the game the headline is about. When the headline is about the whole day, it comes from one sport only, the biggest one featured.

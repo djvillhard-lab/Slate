@@ -14,11 +14,11 @@
     ".ql-hero .pd-face{width:60px;height:60px}.ql-hero .pd-face img{width:72px;left:-6px}.ql-hero .pd-face i{font-size:18px}" +
     ".ql-hero .k{display:block;font-size:11px;font-weight:800;color:var(--accent);letter-spacing:.08em;text-transform:uppercase;font-stretch:85%}" +
     ".ql-hero b{display:block;font-size:19px;font-weight:800;line-height:1.15}.ql-hero p{margin:2px 0 0;font-size:14px;color:var(--head)}" +
-    ".ql-mini{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}" +
+    ".ql-mini{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:8px}" +
     ".ql-mini>div{display:flex;align-items:center;gap:8px;min-width:0;padding:6px 8px;border-radius:8px;border:1px solid var(--hair);background:var(--bg)}" +
     ".ql-mini .pd-face{width:32px;height:32px}.ql-mini .pd-face img{width:40px}.ql-mini span{min-width:0}" +
     ".ql-mini em{display:block;font-style:normal;font-size:10.5px;font-weight:800;color:var(--dim);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}" +
-    ".ql-mini b{display:block;font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ql-mini small{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap}" +
+    ".ql-mini b{display:block;font-size:14.5px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}.ql-mini small{display:block;font-size:13px;color:var(--muted)}" +
     ".ql-gs{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}" +
     ".ql-gt{display:flex;align-items:center;gap:6px;margin:0 0 2px!important;font-size:12px!important;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.ql-gs .r .ql-gt{flex-direction:row-reverse}" +
     ".ql-gt .badge,.ql-gt img,.ql-gt>span:first-child{width:20px!important;height:20px!important;font-size:9px}.ql-gt b{font-weight:800}.ql-ng{color:var(--dim)!important;font-weight:700!important}" +
@@ -26,14 +26,14 @@
     ".qlf .pg-st{padding:5px 0 6px;border-top:0;grid-template-columns:44px 1fr 44px}.qlf .pg-st.none .pg-bar{height:2px;background:var(--hair)}";
   (function () { var st = document.createElement("style"); st.id = "ql-css"; st.textContent = QL_CSS; document.head.appendChild(st); })();
 
-  var QL_SPORTS = { football: 1, soccer: 1 };   // the sports DJ has picked a design for so far
+  var QL_SPORTS = { football: 1, soccer: 1, bball: 1 };   // the sports DJ has picked a design for so far
   function qlFinal(g, b) {
     var sport = BX_SPORT[g.league] || "", cur = bx.live[g.id], sum = cur && cur.sum;
     if (!QL_SPORTS[sport] || !b || b.state !== "post" || !sum) return null;
     var d; try { d = pdParse(g, sum); } catch (e) { return null; }
     var sa = parseFloat(d.score.away), sh = parseFloat(d.score.home); if (isNaN(sa) || isNaN(sh)) return null;
     var win = sa === sh ? "" : sa > sh ? "away" : "home";
-    var snap = sport === "football" ? qlPotg(g, b, sum, win) : qlSoccer(g, b, d);
+    var snap = sport === "football" ? qlPotg(g, b, sum, win) : sport === "bball" ? qlBbPotg(g, b, sum, win) : qlSoccer(g, b, d);
     if (!snap) return null;
     var wrap = el("div", "qlf");
     var line = qlLine(g, d, b, win, sport); if (line) wrap.appendChild(el("p", "ql-line", line));
@@ -69,11 +69,11 @@
       if (first.sd === win) return W + " scored in the " + qlOrd(parseInt(first.m, 10)) + " minute and never trailed.";
       return "";
     }
-    var la = d.lines[win].map(Number), lb = d.lines[lose].map(Number), reg = 4;
+    var la = d.lines[win].map(Number), lb = d.lines[lose].map(Number), reg = g.league === "ncaam" ? 2 : 4, hf = reg / 2;   // men's college hoops plays two halves
     if (la.length < 2 || la.some(isNaN) || lb.some(isNaN)) return "";
     if (la.length > reg) return W + " won in overtime.";
     var sumTo = function (a, i, j) { var s = 0; for (var k = i; k < j; k++) s += a[k] || 0; return s; };
-    var hW = sumTo(la, 0, 2), hL = sumTo(lb, 0, 2), sW = sumTo(la, 2, la.length), sL = sumTo(lb, 2, lb.length);
+    var hW = sumTo(la, 0, hf), hL = sumTo(lb, 0, hf), sW = sumTo(la, hf, la.length), sL = sumTo(lb, hf, lb.length);
     if (hW < hL) return W + " scored " + sW + " second-half points after trailing " + hL + "-" + hW + " at the break.";
     if (hW === hL) return W + " broke a " + hW + "-" + hL + " halftime tie, outscoring " + L + " " + sW + "-" + sL + " after the break.";
     return W + " led " + hW + "-" + hL + " at the half and " + (sW >= sL ? "pulled away." : "held on.");
@@ -209,6 +209,7 @@
   // season stat) between the line and Claude's quick read; during the game, who has the ball and where, the last play, and
   // the two players having the best day so far. The longer lists (players to watch, injuries, headlines) stay on the full
   // matchup page.
+  var QL_PRE = { football: 1, bball: 1 };   // sports with the new before and during quick look
   var QLW = {};   // game id -> { at, busy, data: { away, home } } season leaders from ESPN's game summary
   function qlWatchData(g) {
     var c = QLW[g.id];
@@ -223,6 +224,7 @@
   }
   // each team's player to watch: the biggest of its passing (counted at a third), rushing and receiving leaders
   function qlWatchParse(g, j) {
+    if (BX_SPORT[g.league] === "bball") return qlBbWatch(g, j);
     var out = {}, W = { passingYards: [1 / 3, " pass yds"], rushingYards: [1, " rush yds"], receivingYards: [1, " rec yds"] };
     (j.leaders || []).forEach(function (t) {
       var sd = pdSide(g, j, t.team); if (!sd) return; var best = null;
@@ -237,7 +239,7 @@
     return out.away || out.home ? out : null;
   }
   function qlWatch(g) {
-    if (BX_SPORT[g.league] !== "football" || g.custom) return null;
+    if (!QL_PRE[BX_SPORT[g.league]] || g.custom) return null;
     var d = qlWatchData(g); if (!d) return null;
     var w = el("div", "ql-mini ql-watch");
     sideOrder(g).forEach(function (sd) { if (d[sd]) w.appendChild(qlMini(g, d[sd], d[sd].stat)); });
@@ -245,13 +247,14 @@
   }
   // before kickoff: slim the preview block down (the quick read keeps three lines) and put the two players in
   function qlPre(g, pvb) {
-    if (BX_SPORT[g.league] !== "football" || !pvb) return;
+    if (!QL_PRE[BX_SPORT[g.league]] || !pvb) return;
     pvb.querySelectorAll(":scope > .pv-watch, :scope > .pv-inj, :scope > .pv-hl").forEach(function (n) { n.remove(); });
     pvb.querySelectorAll(":scope > .pv-sum").forEach(function (n) { n.classList.add("ql-clamp"); });
     var w = qlWatch(g); if (w) pvb.appendChild(w);   // trayBlock puts it right under the line
   }
   // during the game
   function qlLive(g, b) {
+    if (BX_SPORT[g.league] === "bball") return qlBbLive(g, b);
     if (BX_SPORT[g.league] !== "football" || !b || b.state !== "in") return null;
     var cur = bx.live[g.id], sum = cur && cur.sum, wrap = el("div", "qlf");
     var sit = String((scoreRaw(g.id) || {}).sit || "").replace(/^(\S+ ball), /, "$1 · ");
@@ -275,3 +278,75 @@
       ".ql-lp{margin:6px 0 0;font-size:14px;line-height:1.35;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ql-lp b{color:var(--head)}";
     document.head.appendChild(st);
   })();
+
+  // ---------- basketball, all day (3.199.0) ----------
+  // DJ (Nov 30) picked "A · Faces": before tip, each team's leading scorer (points a game); during, who leads and by how
+  // much, the last play and each team's best player so far; after, the one line, bet results, Player of the game and the
+  // next two. Each player gets a full-width line so long names never cut off (DJ, Nov 30).
+  function qlBbWatch(g, j) {
+    var out = {};
+    (j.leaders || []).forEach(function (t) {
+      var sd = pdSide(g, j, t.team); if (!sd) return;
+      var c = (t.leaders || []).filter(function (x) { return x.name === "pointsPerGame"; })[0], l = c && (c.leaders || [])[0], a = l && l.athlete || {};
+      var v = l && parseFloat(l.displayValue); if (!a.displayName || isNaN(v)) return;
+      out[sd] = { sd: sd, id: String(a.id || ""), full: a.displayName, pos: ((a.position || {}).abbreviation) || "", head: ((a.headshot || {}).href) || "", stat: v.toFixed(1) + " pts a game" };
+    });
+    return out.away || out.home ? out : null;
+  }
+  // every player's line from the box score, best game first (points, plus rebounds, assists, steals and blocks, less turnovers)
+  function qlBbList(g, b, sum) {
+    if (!b || !b.teams) return [];
+    var full = {}; ((sum && sum.boxscore || {}).players || []).forEach(function (t) { (t.statistics || []).forEach(function (gr) { (gr.athletes || []).forEach(function (r) { var a = r.athlete || {}; if (a.id) full[String(a.id)] = a.displayName || ""; }); }); });
+    var list = [];
+    b.teams.forEach(function (t) {
+      var gr = (t.groups || [])[0]; if (!gr) return; var cols = gr.cols || [];
+      (gr.rows || []).forEach(function (r) {
+        if ("dnp" in r) return;
+        var v = {}; cols.forEach(function (c, i) { v[c] = r.s[i]; });
+        var n = function (k) { var x = parseFloat(String(v[k] == null ? "" : v[k])); return isNaN(x) ? 0 : x; };
+        var tp = String(v["3PT"] || "").split("-"), fg = String(v.FG || "");
+        var p = { sd: t.side, id: r.id, n: r.n, pos: r.p || "", full: full[r.id] || r.n, pts: n("PTS"), reb: n("REB"), ast: n("AST"), stl: n("STL"), blk: n("BLK"), tpm: Number(tp[0]) || 0, tp: v["3PT"] || "", fg: /^\d+-\d+$/.test(fg) ? fg : "" };
+        p.score = p.pts + p.reb * 1.2 + p.ast * 1.5 + (p.stl + p.blk) * 2 - n("TO");
+        if (p.pts || p.reb || p.ast) list.push(p);
+      });
+    });
+    list.sort(function (a, c) { return c.score - a.score; });
+    return list;
+  }
+  function qlBbLine(p) {
+    var bits = [p.pts + " pts"];
+    if (p.reb >= 3) bits.push(p.reb + " reb"); if (p.ast >= 3) bits.push(p.ast + " ast");
+    if (p.stl >= 3) bits.push(p.stl + " stl"); if (p.blk >= 3) bits.push(p.blk + " blk");
+    return bits.join(" · ");
+  }
+  function qlBbShort(p) {
+    var x = p.reb >= 5 && p.reb >= p.ast ? p.reb + " reb" : p.ast >= 5 ? p.ast + " ast" : p.tpm >= 3 ? p.tp + " 3PT" : p.fg ? p.fg + " FG" : "";
+    return p.pts + " pts" + (x ? ", " + x : "");
+  }
+  function qlBbPotg(g, b, sum, win) {
+    var list = qlBbList(g, b, sum); if (!list.length) return null;
+    var star = list.filter(function (p) { return p.sd === win; })[0] || list[0], rest = list.filter(function (p) { return p !== star; }).slice(0, 2);
+    var tc = pdColors(g), box = el("div"), hero = el("div", "ql-hero"); hero.style.setProperty("--qc", hexOk(tc[star.sd]) ? tc[star.sd] : "var(--raise)");
+    hero.appendChild(pdFace({ name: star.full, head: qlHead(g, star.id) }, star.sd, g)); var tx = el("div");
+    tx.appendChild(el("span", "k", "⭐ Player of the game")); tx.appendChild(el("b", null, star.full));
+    tx.appendChild(el("p", null, [star.pos ? star.pos + " · " + abbr(g, star.sd) : abbr(g, star.sd), qlBbLine(star)].join(" · "))); hero.appendChild(tx); box.appendChild(hero);
+    if (rest.length) { var mini = el("div", "ql-mini"); rest.forEach(function (p) { mini.appendChild(qlMini(g, p, qlBbShort(p))); }); box.appendChild(mini); }
+    return box;
+  }
+  function qlBbLive(g, b) {
+    if (!b || b.state !== "in") return null;
+    var cur = bx.live[g.id], sum = cur && cur.sum, wrap = el("div", "qlf"), r = scoreRaw(g.id) || {};
+    var a = Number(r.a), h = Number(r.h);
+    if (!isNaN(a) && !isNaN(h) && (a || h)) {
+      var lead = a === h ? "Tied " + a + "-" + h : abbr(g, a > h ? "away" : "home") + " up " + Math.abs(a - h);
+      var dt = String(r.detail || "").replace(/\s+-\s+/, " · ");
+      var s = el("div", "ql-sit"); s.appendChild(el("i")); s.appendChild(el("b", null, lead)); if (dt) s.appendChild(el("span", null, "· " + dt)); wrap.appendChild(s);
+    }
+    var pl = (sum && sum.plays) || [], last = null;
+    for (var i = pl.length - 1; i >= 0 && !last; i--) if (pl[i] && pl[i].text && !/^(End of|Start of|.*timeout|Jump ball)/i.test(String(pl[i].text).trim())) last = pl[i];
+    if (last) { var lp = el("p", "ql-lp"); lp.appendChild(el("b", null, "Last play: ")); lp.appendChild(document.createTextNode(String(last.text).trim())); wrap.appendChild(lp); }
+    var list = qlBbList(g, b, sum), mini = el("div", "ql-mini");
+    sideOrder(g).forEach(function (sd) { var p = list.filter(function (x) { return x.sd === sd; })[0]; if (p) mini.appendChild(qlMini(g, p, qlBbShort(p))); });
+    if (mini.childNodes.length) wrap.appendChild(mini);
+    return wrap.childNodes.length ? wrap : null;
+  }
