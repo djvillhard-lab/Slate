@@ -414,13 +414,15 @@
   // a finished game's line is kept on this phone, so reopening Slate doesn't refetch every final's game data
   // 3.134.6 (DJ: "Please reset all the one liners so I can test the new ones"): once per phone, the one-liners saved on it (finals'
   // lines and preview lines) are dropped, so every line is worked out again with the current rules. Change the stamp to reset again
-  (function () { try { if (localStorage.getItem("slate-lines-reset") !== "3.195.5") { localStorage.removeItem("slate-hlc"); localStorage.removeItem("slate-pv"); localStorage.setItem("slate-lines-reset", "3.195.5"); } } catch (e) {} })();
+  (function () { try { if (localStorage.getItem("slate-lines-reset") !== "3.197.2") { localStorage.removeItem("slate-hlc"); localStorage.removeItem("slate-pv"); localStorage.setItem("slate-lines-reset", "3.197.2"); } } catch (e) {} })();
   var HLC = (function () { try { var m = JSON.parse(localStorage.getItem("slate-hlc") || "{}") || {}, cut = Date.now() - 3 * 864e5; Object.keys(m).forEach(function (k) { if (!(m[k].at > cut) || !("tm" in m[k]) || /^[^:]{3,40}: \d+ (passing|rushing|receiving) yds/.test(m[k].t || "")) delete m[k]; }); return m; } catch (e) { return {}; } })();
   function hlcPut(id, text, tm) { if (HLC[id] && HLC[id].t === text && HLC[id].tm === tm) return; HLC[id] = { t: text, tm: tm || "", at: Date.now() }; try { localStorage.setItem("slate-hlc", JSON.stringify(HLC)); } catch (e) {} }
   // a line about one team gets that team's abbreviation in front ("TEX: Manning threw 3 interceptions"),
   // unless the line already names the team
   function hlLine(g, text, tm, cls) {
     var p = el("p", cls || "hl");
+    // 3.197.2 (DJ): the card already shows each team's ranking, so a line never repeats it ("No. 10 UConn" -> "UConn")
+    text = String(text || "").replace(/\bNo\. \d{1,2} (?=[A-Z])/g, "");
     // lines saved on this phone before abbreviations (or written by Claude) don't carry a team: work it out from the names in them
     if (!tm) { try { tm = teamOfText(g, text); } catch (e) {} }
     tm = String(tm || "").toUpperCase();
@@ -559,7 +561,8 @@
     if (g && (Number(g.awayRank) > 0 || Number(g.homeRank) > 0)) ids.forEach(function (i) { var r = Number(g[T[i].side + "Rank"]); T[i].rank = r > 0 && r <= 25 ? r : 0; });
     // 3.89.6 (DJ: "Michigan St"): the card's own name for each team ("Michigan State", "Central Michigan", "Pistons")
     if (g) ids.forEach(function (i) { var cn = String(g[T[i].side + "Short"] || "").trim(); if (cn && cn.length <= 22) T[i].name = cn; });
-    ids.forEach(function (i) { if (T[i].rank) T[i].name = "No. " + T[i].rank + " " + T[i].name; });
+    // 3.197.2 (DJ: "I know UConn is number 10 so I don't want to be told that again in the one-liner"): the card shows the ranking,
+    // so the line never repeats it (names stay plain; T[i].rank still drives the ranked comparisons)
     var H = ids.filter(function (i) { return T[i].side === "home"; })[0] || ids[1], A = ids[0] === H ? ids[1] : ids[0], oth = function (i) { return i === H ? A : H; };
     // 3.120.x (DJ: "SIU Edwardsville is 4-0 at home" on a card that said 2-1 — "NEED these to be accurate always"): the records the line
     // was built from, so the card can refuse a line it can't check against its own record (pvRecOff); and a home or road record
@@ -637,8 +640,9 @@
       // 3.195.5 (DJ: "No. 17 Oklahoma favored by just 1.5 over No. 23 Missouri" doesn't "provide a ton of value"): a plain spread
       // is left out. Only a lopsided one, or the books favoring the lower-ranked side or the side with the worse record
       var dg = oth(fav), rkF = +T[fav].rank || 99, rkD = +T[dg].rank || 99, wl = function (i) { var r = String(T[i].rec.total || "").split("-"); return (+r[0] || 0) - (+r[1] || 0); };
-      if (sp >= (sport === "football" ? 14 : 12)) add("big", 30 + sp / 2, T[fav].name + " favored by " + sp + " over " + the0 + dog0);
-      else if (rkF > rkD && rkD < 99) add("line", 40, T[fav].name + " favored by " + sp + " over higher-ranked " + dog0);
+      // 3.197.2 (DJ: "I'm one-click away from seeing the line, so not really helpful… unless there is something more to it"): a big
+      // spread alone is gone too; only the surprising favorite stays
+      if (rkF > rkD && rkD < 99) add("line", 40, T[fav].name + " favored by " + sp + " over higher-ranked " + dog0);
       else if (wl(dg) - wl(fav) >= 4) add("line", 38, T[fav].name + " (" + T[fav].rec.total + ") favored by " + sp + " over " + the0 + dog0 + " (" + T[dg].rec.total + ")"); }
     if (m && byAbbr[m[1]] && byAbbr[m[1]] !== H && parseFloat(m[2]) <= -1 && sport !== "football" && sport !== "bball") {}
     // 3.144.1 (DJ: "I expect more with the one liners"): how the betting line has moved since it opened (DraftKings, in ESPN's pick center)
@@ -658,11 +662,11 @@
       else if (oH * cH > 0 && Math.abs(cH - oH) >= 2) { var fv = cH < 0 ? H : A, o1 = Math.abs(oH), c1 = Math.abs(cH), wy2 = why(c1 > o1 ? fv : oth(fv));
         if (wy2) add("move|" + fv, 46, T[fv].name + " are now " + c1 + "-point favorites, " + (c1 > o1 ? "up" : "down") + " from " + o1 + " when the line opened" + wy2); } }
     var tto = (pk && pk.total && pk.total.over) || {}, tO = parseFloat(String(((tto.open || {}).line) || "").replace(/^[ou]/, "")), tC = parseFloat(String(((tto.close || {}).line) || "").replace(/^[ou]/, ""));
-    if (!isNaN(tO) && !isNaN(tC) && Math.abs(tC - tO) >= (sport === "football" ? 3 : sport === "bball" ? 4 : 99)) add("tot", 32, "The over/under has " + (tC > tO ? "climbed" : "dropped") + " from " + tO + " to " + tC);
+    /* 3.197.2: the betting numbers are one tap away (DJ), so a moved total is left out */ if (false && !isNaN(tO) && !isNaN(tC) && Math.abs(tC - tO) >= (sport === "football" ? 3 : sport === "bball" ? 4 : 99)) add("tot", 32, "The over/under has " + (tC > tO ? "climbed" : "dropped") + " from " + tO + " to " + tC);
     var pr = sum.predictor; if (pr && pr.homeTeam && pr.awayTeam) { var ph = parseFloat(pr.homeTeam.gameProjection), pa = parseFloat(pr.awayTeam.gameProjection);
       if (!isNaN(ph) && !isNaN(pa)) { if (Math.abs(ph - pa) <= 8) {} /* 3.195.5: a coin flip says no more than a close spread (DJ: low value) */ else { var pf = ph > pa ? H : A, pp = Math.min(99, Math.round(Math.max(ph, pa))); var pdx = "ESPN's predictor: " + T[pf].name + " " + pp + "%, " + T[oth(pf)].name + " " + (100 - pp) + "%";
-        // 3.195.5: only when it says something: a lopsided call, or ESPN picking the side the books have as the underdog
-        var bf = m && byAbbr[m[1]]; if (pp >= 85 || (bf && bf !== pf)) add("pred", bf && bf !== pf ? 40 : 26 + (pp - 85), pdx + (bf && bf !== pf ? ", against the betting line" : "")); } } }   // 3.195.0: names both teams, so it's the matchup headline
+        // 3.195.5: only when it says something; 3.197.2 (DJ: a 44.5-point favorite isn't news): only ESPN picking the books' underdog
+        var bf = m && byAbbr[m[1]]; if (bf && bf !== pf) add("pred", bf && bf !== pf ? 40 : 26 + (pp - 85), pdx + (bf && bf !== pf ? ", against the betting line" : "")); } } }   // 3.195.0: names both teams, so it's the matchup headline
     // the table: leaders, top-of-table and relegation clashes
     var pos = {}, grp = (((sum.standings || {}).groups || [])[0] || {}), ent = ((grp.standings || {}).entries || []);
     if (sport === "soccer" && ent.length >= 10) { var PT = [], GPn = 0; ent.forEach(function (e, n) { var id = String(e.id || ""), sv = {}; (e.stats || []).forEach(function (x) { sv[x.abbreviation] = x.displayValue; });
@@ -761,9 +765,12 @@
     // (here the playoff committee's); its "No. N Team" is rewritten to the card's ranking, or dropped when the card shows none
     ids.forEach(function (i) { var w = String(T[i].full || "").split(" "), nms = [w.slice(0, -1).join(" "), w.slice(0, -2).join(" "), T[i].full, w[0]].filter(function (x) { return x && x.length >= 3; });
       nms.sort(function (a, b) { return b.length - a.length; }).some(function (nm0) { var re = new RegExp("\\bNo\\. \\d+ (?=" + nm0.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b)"); if (!re.test(hd)) return false;
-        hd = hd.replace(re, T[i].rank ? "No. " + T[i].rank + " " : ""); return true; }); });
+        hd = hd.replace(re, ""); return true; }); });
     // 3.195.5 (DJ: "the Indiana one is confusing 'bucket'"): a headline quoting a nickname or trophy it doesn't explain ("winning 'Bucket'") is left out
     if (/(^|\s)['‘"“][A-Z][^'’"”]{0,24}['’"”](\s|$|[.,!?])/.test(hd)) hd = "";
+    // 3.197.2 (DJ: "'Dallas Takes on Boston' is extremely repetitive"): a headline that opens with the matchup ("Rockets face the
+    // Lakers…", "Dallas takes on Boston, aims…") is left out; the streak or stake it mentions comes from the facts below instead
+    if (hd && pvMatchOpen(hd, ids.reduce(function (a, i) { var w = String(T[i].full || "").split(" "); return a.concat([T[i].name, T[i].full, T[i].abbr, w.length > 1 ? w[w.length - 1] : "", w.length > 1 ? w.slice(0, -1).join(" ") : ""]); }, []))) hd = "";
     if (hd && hd.length <= 120 && !pvBlandHead(hd, ids.reduce(function (a, i) { var w = String(T[i].full || "").split(" "); return a.concat([T[i].name, T[i].full, T[i].abbr, w.length > 1 ? w[w.length - 1] : "", w.length > 2 ? w.slice(-2).join(" ") : "", w.length > 1 ? w.slice(0, -1).join(" ") : ""]); }, []))) add("art", 44, hd);   // 3.144.1: ESPN's preview headline is the storyline (rivalry, holiday, what's at stake)
     // a playoff game (3.92.0): the regular-season table, division race and season series no longer decide anything
     if (post) c = c.filter(function (x) { return !/^(div|divlast|topclash|relclash|leader|gap|unbs|winless|unb0|ser|top|chase|drop|close)(\||$)/.test(x.k); });
@@ -853,6 +860,14 @@
   // 3.113.10 (DJ: "some of these one-liners provide no value"): a line that only restates the matchup. ESPN's preview headline
   // "Notre Dame Fighting Irish take on the Auburn Tigers", "Penguins take on the Blues, look to end home slide": it starts with a team
   // and take on / host / visit / face…, and past the team names it has no number and no other name (a player, a coach)
+  // 3.197.2: does the headline open with "<team> faces/takes on/hosts… <team>"?
+  function pvMatchOpen(t, names) {
+    t = String(t || "").trim().replace(/\b(?:No\.|#)\s*\d+\s+/gi, "");
+    names = (names || []).filter(function (x) { return x && String(x).length >= 2; }).map(function (x) { return String(x).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).sort(function (a, b) { return b.length - a.length; });
+    if (!names.length) return false;
+    var N = "(?:" + names.join("|") + ")";
+    return new RegExp("^(the )?" + N + "('s?)? (take on|takes on|face|faces|host|hosts|visit|visits|meet|meets|battle|battles|play|plays|welcome|welcomes|square off( with| against)?|squares off( with| against)?|face off( with| against)?|faces off( with| against)?|clash with|clashes with|vs\\.?|at) ", "i").test(t);
+  }
   function pvBlandHead(t, names) {
     // ranks are on the card already (DJ, Nov 19: "No. 8 Houston faces No. 11 Kansas" is repetitive): "No. 8", "#8", "8th-ranked" don't count as a number
     t = String(t || "").trim().replace(/\b(?:No\.|#)\s*\d+\s+/gi, "").replace(/\b\d+(?:st|nd|rd|th)[- ]ranked\s+/gi, "").replace(/^(?:top-\d+|ranked)\s+/i, ""); if (!t || /\d/.test(t)) return false;

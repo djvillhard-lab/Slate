@@ -15,7 +15,7 @@ function grab(file, name) {
 }
 const vline = (file, name, opt) => { const m = new RegExp("var " + name + " = (.*);\\n").exec(read(file)); if (!m) { if (opt) return "var " + name + " = /$^/;"; throw new Error(name); } return "var " + name + " = " + m[1] + ";"; };
 globalThis.window = globalThis; new Function(fs.readFileSync(path.join(__dirname, "../src/data/teams.js"), "utf8"))();
-const app = new Function([vline("090-box-data.js", "BX_SPORT"), grab("080-claude.js", "l5Season"), grab("100-highlights.js", "pvCompute"), grab("100-highlights.js", "pvBlandHead"), grab("100-highlights.js", "pvAllHome"),
+const app = new Function([vline("090-box-data.js", "BX_SPORT"), grab("080-claude.js", "l5Season"), grab("100-highlights.js", "pvCompute"), grab("100-highlights.js", "pvBlandHead"), grab("100-highlights.js", "pvMatchOpen"), grab("100-highlights.js", "pvAllHome"),
   vline("105-pv-notes.js", "PVN_BRK"), vline("105-pv-notes.js", "PVN_DANGLE", true), grab("105-pv-notes.js", "pvCuts"), grab("105-pv-notes.js", "pvStatAlts"),
   "return { pvCompute: pvCompute, pvStatAlts: pvStatAlts, l5Season: l5Season, pvBlandHead: pvBlandHead };"].join("\n"))();
 
