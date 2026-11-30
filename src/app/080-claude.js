@@ -310,7 +310,7 @@
       var ctl = gameClaudeCtl(g); if (ctl) box.appendChild(ctl);
       return box;
     }
-    var o = inTray ? (pv.odds || {}) : {};
+    var o = {};  // the quick look adds the line itself (oddsStrip), newest first
     if (o.spread || o.total || (o.ml && (o.ml.away != null || o.ml.home != null))) {
       var od = el("div", "pv-odds");
       if (o.spread) od.appendChild(el("span", null, o.spread));

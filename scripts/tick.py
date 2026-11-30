@@ -335,29 +335,38 @@ def season_only(evs):
     now = datetime.now(timezone.utc).timestamp()
     return [e for e in out if not at(e) or now - at(e) < 60 * 86400]
 
+def odds_of(g, pc):
+    """The sportsbook line from an ESPN pickcenter or scoreboard odds entry, or None."""
+    if not pc: return None
+    lg = g["league"]
+    ml = {}
+    for side in ("away", "home"):
+        v = (pc.get(side + "TeamOdds") or {}).get("moneyLine")
+        if v is None:  # the scoreboard's entry keeps the moneyline here instead ("close" = the latest price)
+            m = (pc.get("moneyline") or {}).get(side) or {}
+            try: v = int(str((m.get("close") or m.get("open") or {}).get("odds")).replace("+", ""))
+            except (TypeError, ValueError): v = None
+        if v is not None: ml[side] = v
+    o = {"provider": {"Draft Kings": "DraftKings", "Fan Duel": "FanDuel"}.get((pc.get("provider") or {}).get("name"), (pc.get("provider") or {}).get("name"))}
+    det = pc.get("details"); sp = pc.get("spread")
+    if SPORT.get(lg) in ("bb", "fb"):
+        if det: o["spread"] = det
+    elif sp not in (None, "") and det:
+        mla, mlh = ml.get("away"), ml.get("home")
+        fav = "home" if (mlh or 0) < (mla or 0) else "away"
+        o["spread"] = f"{abbr(g, fav)} -{abs(float(sp)):g}"
+    if pc.get("overUnder") is not None: o["total"] = pc["overUnder"]
+    if ml: o["ml"] = ml
+    o = {k: v for k, v in o.items() if v not in (None, "", {})}
+    return o if len(o) > 1 else None
+
 def summary_facts(g, ev):
     lg = g["league"]; s = get(f"https://site.api.espn.com/apis/site/v2/sports/{base(lg)}/summary?event={ev['id']}")
     comp = ev["competitions"][0]; cs = {c["homeAway"]: c for c in comp["competitors"]}
     ids = {cs[k]["team"]["id"]: k for k in cs}
     f = {"event": ev["id"], "start": ev.get("date")}
-    pc = (s.get("pickcenter") or [None])[0] or ((comp.get("odds") or [None])[0])
-    if pc:
-        o = {"provider": {"Draft Kings": "DraftKings", "Fan Duel": "FanDuel"}.get((pc.get("provider") or {}).get("name"), (pc.get("provider") or {}).get("name"))}
-        det = pc.get("details"); sp = pc.get("spread")
-        if SPORT.get(lg) in ("bb", "fb"):
-            if det: o["spread"] = det
-        elif sp not in (None, "") and det:
-            mla, mlh = (pc.get("awayTeamOdds") or {}).get("moneyLine"), (pc.get("homeTeamOdds") or {}).get("moneyLine")
-            fav = "home" if (mlh or 0) < (mla or 0) else "away"
-            o["spread"] = f"{abbr(g, fav)} -{abs(float(sp)):g}"
-        if pc.get("overUnder") is not None: o["total"] = pc["overUnder"]
-        ml = {}
-        for side in ("away", "home"):
-            v = (pc.get(side + "TeamOdds") or {}).get("moneyLine")
-            if v is not None: ml[side] = v
-        if ml: o["ml"] = ml
-        o = {k: v for k, v in o.items() if v not in (None, "", {})}
-        if len(o) > 1: f["odds"] = o
+    o = odds_of(g, (s.get("pickcenter") or [None])[0] or ((comp.get("odds") or [None])[0]))
+    if o: f["odds"] = o
     inj = []
     for blk in s.get("injuries", []):
         side = ids.get(blk.get("team", {}).get("id")); a = abbr(g, side) if side else blk.get("team", {}).get("abbreviation", "")
@@ -980,6 +989,12 @@ def main():
         e = pv.get(i) or {}
         if f.get("odds") and f["odds"] != e.get("odds") and state.get(i) == "pre": patch.setdefault(i, {})["odds"] = f["odds"]
         if e.get("summary") and not e.get("basis"): patch.setdefault(i, {})["basis"] = basis_of(f)  # first time: treat as current
+    # every other game that already shows a line (asked for earlier, or no longer in the top 12) keeps it current
+    # up to kickoff from the scoreboard ESPN already sent (DJ, Nov 30, 2026: Oklahoma at Missouri kept an old line)
+    for i, e in pv.items():
+        if i in facts or i not in evs or state.get(i) != "pre" or not e.get("odds"): continue
+        o = odds_of(byid[i], ((evs[i].get("competitions") or [{}])[0].get("odds") or [None])[0])
+        if o and o != e.get("odds"): patch.setdefault(i, {})["odds"] = o
 
     # ---- 3. recaps: freeze 50 minutes after writing; flag missing ones
     todo = []

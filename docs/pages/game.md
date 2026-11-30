@@ -125,3 +125,10 @@ Code: `src/app/146-game-graphics.js` (styles inside, `GFX_CSS`), two `section("g
 - Next (DJ, Nov 28): redesign the quick look before, during and after the game for every sport, one sport at a time with mockups, football first.
 - 3.193.0: football before (qlPre: line, one player to watch per team from ESPN season leaders, quick read clamped to 3 lines; pv-watch, injuries, headlines removed from the tray) and during (qlLive: situation from LIVE sit, last real play, top two by the Top performers score). Positions come from ESPN leaders (box score has none). DJ picked "A · Faces" + positions.
 - 3.193.2: soccer scorer columns headed by team badge + name; soccer line leads with a brace/hat trick or a 3+ goal win.
+
+## Betting lines kept current to kickoff (3.197.1, Nov 30)
+- DJ: Oklahoma at Missouri showed an old line. ESPN's DraftKings feed: opened MIZ -1.5, closed OU -1.5 / O/U 42.5; Slate's saved line was OU -1.5 / 41.5. Cause: scripts/tick.py refreshed `previews/D` odds only for the top 12 slate games, other people's slates and today's requests (summary pickcenter); a game opened earlier kept whatever line it had. And the app ranked that saved line above its own fresh fetch.
+- Now: tick.py refreshes every pre-game entry in `previews/D` that has odds from the scoreboard it already fetched (`odds_of`, no extra requests; the scoreboard keeps moneylines under `moneyline.<side>.close.odds`). Only while ESPN says "pre", so the saved line freezes at kickoff as the closing line.
+- App (`oddsStrip`, 110-box-score.js): before kickoff the game's own ESPN fetch (`b.odds`, refreshed every 20 min) wins; after kickoff the saved line wins. `previewBlock` (080-claude.js) no longer draws its own line in the quick look; `oddsStrip` does.
+- Open: tick runs every 10 min, so a move in the last ~10 minutes before kickoff can be missed. ESPN only carries one book (DraftKings); no paid odds service (DJ's rule).
+

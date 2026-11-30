@@ -433,7 +433,10 @@
     return null;
   }
   function oddsStrip(g, b) {
-    var pv = (state.previews || {})[g.id] || {}, o = (pv.odds && (pv.odds.spread || pv.odds.total)) ? pv.odds : (b && b.odds && (b.odds.spread || b.odds.total)) ? b.odds : sbOdds(g);
+    // before kickoff the game's own data (fetched from ESPN when it's opened, again every 20 minutes) has the newest line, so it wins;
+    // once the game starts, the saved line (refreshed every 10 minutes up to kickoff) is the closing one (DJ, Nov 30, 2026: an old Oklahoma at Missouri line)
+    var pv = (state.previews || {})[g.id] || {}, has = function (x) { return !!(x && (x.spread || x.total)); }, bo = b && b.odds;
+    var o = (b && b.state === "pre" && has(bo)) ? bo : has(pv.odds) ? pv.odds : has(bo) ? bo : sbOdds(g);
     var wp = b && b.state === "in" && typeof b.wp === "number" ? b.wp : null;
     if (!o && wp == null) return null;
     var w = el("div", "odds-strip");
