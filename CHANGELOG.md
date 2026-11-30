@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.196.0 (Nov 30, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- Live feed, college football: each play now reads in Slate's own words. ESPN's sentence still shows first so nothing is held up, and 3 seconds later it changes to a clear one. "#13 Simmons pass complete short left to #0 Montgomery caught at OKLA09,, 13 yds to the OKLA00 touchdown, clock 00:52, 1ST down" becomes "Simmons hits Montgomery short to the left at the OU 9, and Montgomery gets into the end zone. A 13-yard touchdown. Robbins adds the extra point." Passes, runs, incompletions, sacks, interceptions, punts, kickoffs and field goals are covered, with who made the tackle and first downs. Every word comes from what ESPN reported; a play with a flag or a fumble keeps ESPN's line. NFL games keep their current wording for now.
+- Live feed: the row of buttons under the score stays on one line, so Delay no longer drops to a line of its own. The "Last play 1:43 ago" text gives up its room first and goes to two short lines when it is tight, the buttons are a little tighter, and hockey's "Goals & penalties" button now reads "Key events", the same as soccer.
+- Live feed, football: a touchdown no longer gets the "Stopped on 3rd" tag, and its headline says TD. ESPN sometimes files a touchdown as a plain catch or run for a while; the feed now reads it as a touchdown right away.
+
 ## 3.195.6 (Nov 30, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - Unfolded iPhone Duo: you could get stuck on a team page (or a matchup, the Live feed or a Settings sub-page) with no Back button and no bar. The Back button is back at the bottom right on every page that does not show the bar.

@@ -2001,3 +2001,10 @@ html.pn-right #view-feed.fd-isl #feed-body .fd-strip.fd-filt { margin-right: cal
 .fd-lg > .fd-rk { position: absolute; right: -7px; bottom: -6px; min-width: 15px; height: 15px; padding: 0 3px; box-sizing: border-box; display: grid; place-items: center; border-radius: 4px; background: var(--card); border: 1px solid var(--hair); font-size: 10px; line-height: 1; color: var(--ink); }
 /* the tag sits on the logo's outside corner, away from the record: bottom left for the left team, bottom right for the right team */
 .fd-tm:not(.fd-tm-home) > .fd-lg > .fd-rk { right: auto; left: -7px; }
+
+/* Live feed button row (DJ, Nov 28: "These buttons don't fit here with delay moving to the next line"): the "Last play 1:43 ago" text gives up
+   its room first. It takes whatever is left and drops to two short lines when squeezed, so four buttons stay on one row; tighter buttons too. */
+.fd-bar { gap: 5px; }
+.fd-bar .fd-ago { flex: 1 1 52px; margin-left: 0; min-width: 52px; margin-right: 0; white-space: normal; overflow: visible; text-overflow: clip; }
+.fd-bar .fd-scf { padding: 0 9px; }
+.fd-bar .fd-scf.fd-dlx { padding: 0; }

@@ -304,3 +304,20 @@ Also 3.81.3: `fdList` no longer pins the on-screen game first once a filter was 
 - DJ on 3.182.2: "It doesn't look good here for Texas. Need it to be smaller and bottom corner of the logo", then "or just on the outside of the
   logo away from the team record". Both: `fdRkAdd` wraps the score bar badge in `span.fd-lg` and hangs `em.fd-rk` on its outside bottom corner
   (left for the left team, right for the right team). Because it rides on the logo, the focus view shows it too. Do not put it back beside the record.
+
+## 3.196.0 (built Nov 28 as 3.183.0, shipped Nov 30 once GitHub pushes worked again): Slate's own play wording (college), touchdown type fix
+- DJ: "Touchdown shouldn't get stopped on 3rd tag", the play text "is confusing to follow", and "okay to show exactly what espn says so that the
+  updates come as quickly as possible, but then they should be edited and made slate specific being creative informative and fun".
+- `fdNorm` (called at the top of `fdTags`): a play with `scoringType.name === "touchdown"` whose type lacks "Touchdown" gets its type corrected
+  in place (Pass Reception to Passing Touchdown, Rush to Rushing Touchdown). ESPN files it late; that caused the wrong tag and headline.
+- `fdWords(pl, FD_SPOTS)`: one sentence built from the college text format ("#13 A.Simmons pass complete short left to #0 N.Montgomery caught at
+  OKLA09, for 13 yards to the OKLA00 TOUCHDOWN ..."). Returns "" for anything it can't read fully (PENALTY, fumble, muffed, blocked, kneel, the
+  finalized "Cam Coleman 3 Yd pass from ..." form) and the card keeps `fdLines`. Verb variety is picked by play id, so it never changes on redraw.
+  Only verbs that claim nothing extra ("finds", "hits", "breaks loose" at 15+ yards). `fdSpotMap` learns ESPN's field tokens (OKLA, MIZZOU) to the
+  score abbreviations by matching "to the TOKNN" with `end.possessionText`; an unknown token just drops the spot.
+- In `fdPlayCard` a new play shows ESPN's line, then swaps to the sentence after 3 seconds (`FD_WD_AT`). Older plays show the sentence at once.
+- Checked on 797 plays from 8 games (683 got a sentence; the rest are flags, fumbles and kneels). Open: the NFL text format is not covered yet,
+  and the fun sayings stay off (3.177.1).
+- Button row (DJ, Nov 28: "These buttons don't fit here with delay moving to the next line", hockey, 4 buttons): `.fd-bar .fd-ago` is now
+  `flex: 1 1 52px` and may wrap to two lines, so it yields before a button wraps; gap 5px, button padding 9px (end of `040-components.css`).
+  Hockey's filter label is "Key events" (aria-label keeps "Goals and penalties only"). One row measured at 358px (iPhone) and 434px (folded).
