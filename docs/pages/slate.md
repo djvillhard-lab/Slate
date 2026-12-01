@@ -205,3 +205,17 @@ tick.py slates_work: after the morning check, any slates/D-ncaa* document 2-7 da
 - Now `slates.starts(day)` (called from `tick.py` `slates_work`, two days per tick, so each day about every 20 minutes) matches each saved game to ESPN by its two teams on that date and fixes only `start`, for games not yet started. A failed or empty feed, or the same two teams twice that day, changes nothing. A day moved to another date is left to the next morning build.
 - The app still fixes times itself within 3 hours of a start (livePoll) and from `scores/D` on game day.
 - Open: days 4+ ahead aren't built until they're 3 days out, so they have no times to be wrong yet.
+
+## College ranks (3.201.2, Dec 1, 2026)
+DJ: "Need to ensure college rankings are updated as AP poll comes out."
+- Every college rank Slate saves is the AP Top 25 from ESPN's rankings feed (`slates.py` RANK_POLL, `team_rank`). ESPN's scoreboard
+  rank (curatedRank) is only the fallback when that feed fails: from November it is college football's playoff committee ranking.
+  To switch football to the playoff ranking, the feed has no CFP list, so it would mean using curatedRank for ncaaf again.
+- `slates.ranks(day)` runs beside `starts(day)` in tick.py, so each of today's four built days gets the newest poll about every
+  20 minutes. Only games that haven't started change (a game keeps the rank it was played under). Matching is by full team name,
+  then abbreviation if the card's short name starts the ranked team's name.
+- Open: on days 2-3 (built "light", only big college games), a game that just became big because of a new rank appears at the
+  next 4 AM build. Early-loaded days 4-7 pick up a new poll at their 6-hour refresh.
+- One-liners use the card's ranks for every college game (100-highlights.js), news scores use the AP poll (worker/newswire.js),
+  and the poll in Claude's league facts is AP (tick.py `poll`).
+

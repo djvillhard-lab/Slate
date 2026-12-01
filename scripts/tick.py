@@ -514,9 +514,8 @@ def standings(lg, team_abbrs, conf_names):
 def poll(lg):
     d = get(f"https://site.api.espn.com/apis/site/v2/sports/{base(lg)}/rankings")
     rks = d.get("rankings") or []
-    pick = None
-    if lg == "ncaaf": pick = next((r for r in rks if "playoff" in str(r.get("name", "")).lower()), None)
-    pick = pick or next((r for r in rks if "ap" in str(r.get("name", "")).lower()), None) or (rks[0] if rks else None)
+    # the same poll the cards show (slates.RANK_POLL: the AP Top 25, Dec 1, 2026); before, football picked the playoff ranking
+    pick = next((r for r in rks if r.get("type") == "ap"), None) or next((r for r in rks if "ap" in str(r.get("name", "")).lower()), None) or (rks[0] if rks else None)
     if not pick: return None, None
     rows = [{"rank": r.get("current"), "abbr": r.get("team", {}).get("abbreviation"), "team": r.get("team", {}).get("nickname") or r.get("team", {}).get("location"),
              "record": r.get("recordSummary", "")} for r in pick.get("ranks", [])[:25]]
@@ -891,6 +890,12 @@ def slates_work(now):
             mv = SL.starts(day)
             if mv: print("start times moved", day, "; ".join(mv))
         except Exception as e: print("start time check failed", day, e)
+        # college ranks the same way (Dec 1, 2026): a new AP poll (football Sunday afternoon, hoops Monday) reaches the saved games
+        # within about 20 minutes, instead of the next 4 AM build (Nov 30: UConn showed No. 10 all evening after dropping to 16)
+        try:
+            rk = SL.ranks([day])
+            if rk: print("ranks updated", day, "; ".join(rk))
+        except Exception as e: print("rank check failed", day, e)
     # days loaded in full ahead of time (their own college documents) get fresh records at least every 6 hours (Nov 20, 2026:
     # SIUE's women showed 2-1 from a Nov 11 load while they were 4-2). Checked every tick; one day per tick, oldest first
     ahead = [(loc.date() + datetime.timedelta(days=k)).isoformat() for k in range(2, 8)]

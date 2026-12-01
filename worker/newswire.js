@@ -43,15 +43,27 @@ async function feed(lg, path, slug, now) {
     .sort((x, y) => (x.kind === "HeadlineNews" ? 0 : 1) - (y.kind === "HeadlineNews" ? 0 : 1) || y.ts - x.ts);
 }
 
+// Web 3.201.2 (DJ, Dec 1, 2026): college ranks are the AP Top 25, the same poll the app's cards show (scripts/slates.py RANK_POLL).
+// The scoreboard's own rank (curatedRank) switches college football to the playoff ranking in November. {ESPN team id: rank}, or
+// null when the feed fails (the scoreboard rank is used then)
+async function apPoll(lg, path) {
+  if (!/^(ncaaf|ncaam|ncaaw)$/.test(lg)) return null;
+  const d = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/rankings`, { cf: { cacheTtl: 300 } }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  const p = ((d || {}).rankings || []).find((r) => r.type === "ap");
+  if (!p || (p.ranks || []).length < 20) return null;
+  const m = {}; p.ranks.forEach((r) => { const n = Number(r.current); if (n > 0 && n <= 25 && r.team) m[String(r.team.id)] = n; });
+  return m;
+}
+
 // one league's games on one ESPN (Eastern) date, as plain facts
 async function board(lg, path, weight, ymd) {
-  const d = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/scoreboard?dates=${ymd}`, { cf: { cacheTtl: 60 } }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  const [d, ap] = await Promise.all([fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/scoreboard?dates=${ymd}`, { cf: { cacheTtl: 60 } }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})), apPoll(lg, path)]);
   return ((d || {}).events || []).map((ev) => {
     const c = (ev.competitions || [])[0] || {}, cs = c.competitors || [], A = cs.find((x) => x.homeAway === "away"), H = cs.find((x) => x.homeAway === "home");
     if (!A || !H || !A.team || !H.team) return null;
     const st = ((ev.status || {}).type || {}), state = st.state === "post" ? "final" : st.state === "in" ? "live" : "not started";
     if (/postponed|canceled|cancelled/i.test(st.description || "")) return null;
-    const rank = (x) => { const r = Number((x.curatedRank || {}).current); return r > 0 && r <= 25 ? r : 0; };
+    const rank = (x) => { if (ap) return ap[String(x.team.id)] || 0; const r = Number((x.curatedRank || {}).current); return r > 0 && r <= 25 ? r : 0; };
     const rec = (x) => ((x.records || [])[0] || {}).summary || "";
     const lead = (x) => { const l = ((x.leaders || [])[0] || {}), p = (l.leaders || [])[0]; return p && p.athlete ? `${x.team.abbreviation}: ${p.athlete.displayName} ${p.displayValue}` : ""; };
     const tv = [].concat(...(c.broadcasts || []).map((b) => b.names || [])).slice(0, 3);

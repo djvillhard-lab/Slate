@@ -185,6 +185,80 @@ def playoff_round(lg, e, c):
         return "Bowl game" if lg == "ncaaf" else "Postseason" if lg in COLLEGE else "Playoffs"
     return ""
 
+# College rankings (DJ, Dec 1, 2026: "Need to ensure college rankings are updated as AP poll comes out"). Every college rank
+# Slate saves comes from the AP Top 25 in ESPN's rankings feed. ESPN's scoreboard rank (curatedRank) is not the AP poll all year:
+# from November it shows college football's playoff committee ranking (Dec 1, 2026: Texas Tech 11 on the scoreboard, 8 in the AP
+# poll; AP No. 22 Liberty and No. 23 Boise State had no rank at all). The scoreboard rank is only the fallback when the feed fails.
+RANK_POLL = {"ncaaf": "ap", "ncaam": "ap", "ncaaw": "ap"}
+_polls = {}
+def nkey(x): return re.sub(r"[^a-z0-9]", "", str(x or "").lower())
+def poll_ranks(lg):
+    """{"id:<ESPN team id>": rank, "nm:<location+name>": rank, "ab:<ABBR>": rank} from the league's AP Top 25, or None if the
+    feed failed or came back short (callers then keep what they have). Fetched once per run."""
+    if lg in _polls: return _polls[lg]
+    d = get(f"https://site.api.espn.com/apis/site/v2/sports/{FEEDS[lg][0].split('&')[0]}/rankings")
+    p = next((r for r in d.get("rankings") or [] if r.get("type") == RANK_POLL.get(lg)), None)
+    out = None
+    if p and len(p.get("ranks") or []) >= 20:
+        out = {}
+        for r in p["ranks"]:
+            n, tm = int(r.get("current") or 0), r.get("team") or {}
+            if not 0 < n < 26: continue
+            out["id:" + str(tm.get("id"))] = n
+            out["nm:" + nkey(f'{tm.get("location", "")} {tm.get("name", "")}')] = n
+            if tm.get("abbreviation"): out["ab:" + tm["abbreviation"].upper()] = n
+    _polls[lg] = out
+    return out
+
+def team_rank(lg, tm, comp=None):
+    """A college team's AP rank (0 = unranked). tm: an ESPN team block; comp: its scoreboard competitor (fallback only)."""
+    p = poll_ranks(lg)
+    if p is None:
+        rk = ((comp or {}).get("curatedRank") or {}).get("current") or 99
+        return rk if rk < 26 else 0
+    return p.get("id:" + str(tm.get("id"))) or 0
+
+def saved_rank(lg, g, side):
+    """The AP rank for a team on a saved game (saved games keep names, not ESPN ids); None if the poll isn't available.
+    By full name ("Georgia Bulldogs"); the abbreviation only counts when the card's short name starts the ranked team's name."""
+    p = poll_ranks(lg)
+    if p is None: return None
+    r = p.get("nm:" + nkey(g.get(side)))
+    if r: return r
+    ab = str(g.get(side + "Abbr") or "").upper()
+    r = p.get("ab:" + ab) if ab else 0
+    if r:
+        full = next((k for k, v in p.items() if k.startswith("nm:") and v == r), "")[3:]
+        sh = nkey(g.get(side + "Short"))
+        if sh and full.startswith(sh): return r
+    return 0
+
+def ranks(days):
+    """New AP ranks onto games already saved, as soon as ESPN publishes a poll (football Sunday afternoon, hoops Monday), instead
+    of waiting for the next 4 AM build. Only games that haven't started: a game keeps the rank it was played under. Changes nothing
+    else; a league whose poll can't be read is left alone. Returns the ranks changed."""
+    now = datetime.datetime.now(UTC)
+    paths = [f"slates/{d}{x}" for d in days for x in ("", "-ncaam", "-ncaaw", "-ncaaf")]
+    docs = {p: v for p, v in sb_get(paths).items() if v and v.get("games")}
+    out = []
+    for p, v in docs.items():
+        changed = False
+        for g in v["games"]:
+            lg = g.get("league")
+            if lg not in COLLEGE: continue
+            t = parse(g.get("start"))
+            if not t or t <= now: continue
+            for s in ("away", "home"):
+                r = saved_rank(lg, g, s)
+                if r is None: break
+                if (g.get(s + "Rank") or 0) == r: continue
+                out.append(f'{g.get(s)}: {g.get(s + "Rank") or "-"} -> {r or "-"}')
+                if r: g[s + "Rank"] = r
+                else: g.pop(s + "Rank", None)
+                changed = True
+        if changed: v["ranksAt"] = iso(now); sb_put(p, v)
+    return out
+
 def build(lg, day, teams, old_ids):
     st = standings(lg)
     games = []
@@ -211,8 +285,8 @@ def build(lg, day, teams, old_ids):
             rec = ((t.get("records") or [{}])[0] or {}).get("summary")
             if rec: g[s + "Record"] = rec
             if lg in COLLEGE:
-                rk = ((t.get("curatedRank") or {}).get("current")) or 99
-                if rk and rk < 26: g[s + "Rank"] = rk
+                rk = team_rank(lg, tm, t)
+                if rk: g[s + "Rank"] = rk
                 conf = (st.get(tm.get("id")) or ("", ""))[0]
                 if conf: g[s + "Conf"] = conf
             else:
