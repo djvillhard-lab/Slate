@@ -438,14 +438,24 @@
         // title names no game, only the biggest league among the featured games is looked at, never a mix of sports.
         var ftl = " " + String(F.title).toLowerCase().replace(/[^a-z0-9]+/g, " ") + " ", fnm = function (g) { return (g.away + " " + g.home).toLowerCase().split(/[^a-z0-9]+/).filter(function (w) { return w.length >= 4 && !/^(state|city|saint|north|south|east|west|university|college|united|real|club)$/.test(w); }); };
         var fmain = F.games.filter(function (g) { return F.main && g.ev === F.main; }); if (!fmain.length) fmain = F.games.filter(function (g) { return fnm(g).some(function (w) { return ftl.indexOf(" " + w + " ") !== -1; }); });
-        if (!fmain.length) { var flg = F.games.map(function (g) { return g.lg; }).sort(function (x, y) { return (NL_LVW[y] || 2) - (NL_LVW[x] || 2); })[0]; fmain = F.games.filter(function (g) { return g.lg === flg; }); }
+        // 3.201.4 (DJ: "Once again, this picture makes no sense with the main news headline"): SEC/ACC Challenge Night, a college
+        // basketball headline, wore the Knicks' title photo. The title named no team, so the old fallback took the "biggest"
+        // league among the featured games, and the NBA outranked college basketball. The fallback is now the league Claude says
+        // the headline is about (F.lg), else the league most of the featured games are in; an even split means no photo.
+        if (!fmain.length) {
+          var flgs = F.games.map(function (g) { return g.lg; }), flg = F.lg && flgs.indexOf(F.lg) !== -1 ? F.lg : "";
+          if (!flg) { var fct = {}, ftop = 0, ftie = false; flgs.forEach(function (k) { fct[k] = (fct[k] || 0) + 1; }); Object.keys(fct).forEach(function (k) { if (fct[k] > ftop) { ftop = fct[k]; flg = k; ftie = false; } else if (fct[k] === ftop) ftie = true; }); if (ftie) flg = ""; }
+          fmain = flg ? F.games.filter(function (g) { return g.lg === flg; }) : [];
+        }
+        // a story about the day by name: every telling word of the headline is in the story's own headline
+        var fkw = ftl.trim().split(" ").filter(function (w) { return w.length >= 3 && !/^(the|and|for|day|night|today|tonight|monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekend|week|big|game|games|slate|full|all|its|with|from)$/.test(w); });
         fmain.map(function (g) { return g.lg; }).filter(function (k, ki, ka) { return k && ka.indexOf(k) === ki; }).forEach(function (lg) { (M.per[lg] || []).forEach(function (a) {
           if (!a.img || a.kind === "Media" || /fantasy|betting|\bodds\b|\bDFS\b/i.test(a.title)) return;
           var nm = String(a.inm || "").toLowerCase(), tl = (a.title + " " + (a.events || []).join(" ")).toLowerCase(), tg = (a.teams || []).filter(function (t, ti, ta) { return ta.indexOf(t) === ti; }), sc = 0;
           if (tg.length > 4) tg = []; tg = tg.map(function (t) { return String(t).toLowerCase(); });
           var side = function (n) { n = String(n || "").toLowerCase(); if (!n) return 0; if (fin(nm, n) || fin(nm, fwd(n))) return 2; return tg.indexOf(n) !== -1 ? 1 : 0; };
           fmain.filter(function (g) { return g.lg === lg; }).forEach(function (g) { var x = side(g.away), y = side(g.home); sc = Math.max(sc, x && y ? (x === 2 && y === 2 ? 4 : 3) : Math.max(x, y)); });
-          if (sc && fkey && tl.indexOf(fkey) !== -1) sc += 3;
+          var ttl = " " + String(a.title).toLowerCase().replace(/[^a-z0-9]+/g, " ") + " "; if (fkw.length && fkw.every(function (w) { return ttl.indexOf(" " + w + " ") !== -1; })) sc += 3;
           if (sc > fsc) { fsc = sc; fbest = a; }
         }); });
         var fp = fbest, fi = fp ? nwImg(nwPic(fp.img, 800), "nf-ftp") : null; if (fi) { fh.classList.add(F.big === false ? "cl" : "ph"); fh.insertBefore(fi, fh.firstChild); }
