@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.202.0 (Dec 1, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- Discover (DJ only for now): a new feed to try in place of News. At the top of News, DJ sees "Try the new Discover page"; tapping it swaps News for Discover on that phone, and "Back to the News page" at the bottom of Discover swaps it back. Nobody else sees the button, and News is unchanged for everyone.
+- Discover's feed, top to bottom: The rundown (the biggest stories lately and today, closed until tapped, rewritten with every News write-up, no button to generate it), the day's theme with its photo and its games drawn as matchups, Headlines (the breaking story big, then photo tiles), Live now, the big games, Your teams, more on the stories, finished games with Claude's recap, Stats, and Games. Filters are the app's own tab row (Explore, My teams, Live, Games) with a second row under it (All, Big games, News, Stats).
+- Discover's games: pick who wins before a game starts (+10), say whether the favorite covers the line (+10), make a live call while a game is on (+15), and get +50 for a perfect night (five or more winners in one day, all right). Everyone's points go on a leaderboard that starts over every Monday, with last week one tap away. Another person's pick shows on a game only once they have made it. Start times, lines and final scores come from ESPN, and the server checks the game has not started before it takes a pick.
+
 ## 3.201.4 (Dec 1, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - News: the featured day's photo was wrong again. SEC/ACC Challenge Night, a college basketball headline, showed the Knicks' championship photo. When the headline named no team, the photo came from the "biggest" league among the featured games, and the NBA outranked college basketball. Now the photo can only come from the sport the headline is about: the league Claude names for it, or the league most of the featured games are in. A story about the day by name, such as one on the SEC/ACC Challenge, counts as a match. If nothing fits, or the games are split evenly between sports, the card stays plain.

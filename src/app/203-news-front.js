@@ -205,7 +205,8 @@
   // time left"): every game card on News reads ESPN's scoreboard for its own game (by ESPN's event number, so it works for
   // games the slate doesn't carry too). While News is open, the scoreboards of games that have started and aren't final
   // are read again every 20 seconds; the card shows the live score with the time left, then the final.
-  nl.sb = {}; nl.sbWant = {}; nl.sbAt = {};
+  nl.sb = {}; nl.sbWant = {}; nl.sbAt = {}; nl.sbBy = {};
+  function nlNorm(x) { return String(x || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
   function nlSbDay(ms, add) { var p = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ms + (add || 0) * 86400000)); return p.replace(/-/g, ""); }
   function nlScore(o) {
     if (!o.ev || !o.lg || !(ESPN_URLS[o.lg] || []).length) return null;
@@ -224,7 +225,12 @@
           var ch = false; ((d || {}).events || []).forEach(function (e) {
             var c = (e.competitions || [])[0] || {}, cs = c.competitors || [], A = cs.filter(function (x) { return x.homeAway === "away"; })[0], H = cs.filter(function (x) { return x.homeAway === "home"; })[0], st = ((c.status || e.status || {}).type) || {};
             if (!A || !H) return; var v = { a: String(A.score == null ? "" : A.score), h: String(H.score == null ? "" : H.score), state: st.state || "", detail: st.shortDetail || st.detail || "" }, old = nl.sb[e.id];
-            if (!old || old.a !== v.a || old.h !== v.h || old.state !== v.state || old.detail !== v.detail) { nl.sb[e.id] = v; if (v.state !== "pre" || (old && old.state !== "pre")) ch = true; }
+            // 3.202.0, for Discover: the betting line as ESPN gives it ("LOU -4.5"), which side it favors and by how much, and
+            // who is playing, so a live game from the app's own list can be matched to ESPN's event number
+            var od = (c.odds || [])[0] || {}, dt = String(od.details || ""), dm = dt.match(/^([A-Z0-9&'.\- ]+?)\s+-(\d+(?:\.\d)?)$/i), aab = String((A.team || {}).abbreviation || ""), hab = String((H.team || {}).abbreviation || "");
+            if (dm && st.state === "pre") { v.line = dt; var fv = dm[1].toUpperCase() === aab.toUpperCase() ? "a" : dm[1].toUpperCase() === hab.toUpperCase() ? "h" : ""; if (fv) { v.fav = fv; v.pts = Number(dm[2]); } }
+            nl.sbBy[lg + "|" + nlNorm((A.team || {}).displayName) + "|" + nlNorm((H.team || {}).displayName)] = e.id;
+            if (!old || old.a !== v.a || old.h !== v.h || old.state !== v.state || old.detail !== v.detail || old.line !== v.line) { nl.sb[e.id] = v; if (v.state !== "pre" || (old && old.state !== "pre") || (dvOn() && (!old || old.line !== v.line))) ch = true; }
           });
           if (ch) nwRedraw();
         });
@@ -322,7 +328,7 @@
   }
   // 3.145.0 (DJ picked "Section button"): with the three-page bar on screen the sections live in its bottom-right button
   // (283-three-pages.js draws the button and its list from nlTabs); the pills on top stay only where that bar isn't shown
-  function nlTabs() { return nl.story ? [] : (nl.opts || []).map(function (o) { return [o[0], o[1], o[3], !!o[4], nl.f === o[0]]; }); }
+  function nlTabs() { return nl.story || dvOn() ? [] : (nl.opts || []).map(function (o) { return [o[0], o[1], o[3], !!o[4], nl.f === o[0]]; }); }
   function nlTabNow() { var t = ""; (nl.opts || []).forEach(function (o) { if (o[0] === nl.f && o[0] !== "home") t = o[1]; }); return t; }
   function nlBarTabs() { return typeof n3On === "function" && n3On() && !n3Left() && !(typeof panesOn === "function" && panesOn()); }   // the three-page bar is this page's menu (even while Back stands in for it)
   function nlPills(body, M) {
@@ -363,7 +369,44 @@
     ["touchstart", "touchmove", "touchend"].forEach(function (k) { w.addEventListener(k, function (e) { e.stopPropagation(); }, { passive: true }); });
   }
   // the page. Always draws (returns true), so the old News below it in renderNews is no longer reached.
+  // the photo for the day's theme, pulled out of nlRender in 3.202.0 so Discover's theme card picks the same one
+  function nlFeaturePic(F, M) {
+    var fkey = (String(F.title).toLowerCase().match(/[a-z]{6,}/) || [""])[0], fwd = function (t) { return String(t || "").toLowerCase().split(" ").pop(); }, fbest = null, fsc = 0;
+    var fesc = function (t) { return String(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }, fin = function (txt, w) { return !!w && new RegExp("(^|[^a-z0-9])" + fesc(w) + "($|[^a-z0-9])").test(txt); };
+    // 3.198.1 (DJ: "slate news uses football headline but a basketball picture"): the card said Monday Night in Tampa and
+    // wore an NBA photo, because every featured game counted the same. The photo now has to be about the game the
+    // headline is about: the one Claude names (F.main), else the game whose team or city is in the title. When the
+    // title names no game, only the biggest league among the featured games is looked at, never a mix of sports.
+    var ftl = " " + String(F.title).toLowerCase().replace(/[^a-z0-9]+/g, " ") + " ", fnm = function (g) { return (g.away + " " + g.home).toLowerCase().split(/[^a-z0-9]+/).filter(function (w) { return w.length >= 4 && !/^(state|city|saint|north|south|east|west|university|college|united|real|club)$/.test(w); }); };
+    var fmain = F.games.filter(function (g) { return F.main && g.ev === F.main; }); if (!fmain.length) fmain = F.games.filter(function (g) { return fnm(g).some(function (w) { return ftl.indexOf(" " + w + " ") !== -1; }); });
+    // 3.201.4 (DJ: "Once again, this picture makes no sense with the main news headline"): SEC/ACC Challenge Night, a college
+    // basketball headline, wore the Knicks' title photo. The title named no team, so the old fallback took the "biggest"
+    // league among the featured games, and the NBA outranked college basketball. The fallback is now the league Claude says
+    // the headline is about (F.lg), else the league most of the featured games are in; an even split means no photo.
+    if (!fmain.length) {
+    var flgs = F.games.map(function (g) { return g.lg; }), flg = F.lg && flgs.indexOf(F.lg) !== -1 ? F.lg : "";
+    if (!flg) { var fct = {}, ftop = 0, ftie = false; flgs.forEach(function (k) { fct[k] = (fct[k] || 0) + 1; }); Object.keys(fct).forEach(function (k) { if (fct[k] > ftop) { ftop = fct[k]; flg = k; ftie = false; } else if (fct[k] === ftop) ftie = true; }); if (ftie) flg = ""; }
+    fmain = flg ? F.games.filter(function (g) { return g.lg === flg; }) : [];
+    }
+    // a story about the day by name: every telling word of the headline is in the story's own headline
+    var fkw = ftl.trim().split(" ").filter(function (w) { return w.length >= 3 && !/^(the|and|for|day|night|today|tonight|monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekend|week|big|game|games|slate|full|all|its|with|from)$/.test(w); });
+    fmain.map(function (g) { return g.lg; }).filter(function (k, ki, ka) { return k && ka.indexOf(k) === ki; }).forEach(function (lg) { (M.per[lg] || []).forEach(function (a) {
+    if (!a.img || a.kind === "Media" || /fantasy|betting|\bodds\b|\bDFS\b/i.test(a.title)) return;
+    var nm = String(a.inm || "").toLowerCase(), tl = (a.title + " " + (a.events || []).join(" ")).toLowerCase(), tg = (a.teams || []).filter(function (t, ti, ta) { return ta.indexOf(t) === ti; }), sc = 0;
+    if (tg.length > 4) tg = []; tg = tg.map(function (t) { return String(t).toLowerCase(); });
+    var side = function (n) { n = String(n || "").toLowerCase(); if (!n) return 0; if (fin(nm, n) || fin(nm, fwd(n))) return 2; return tg.indexOf(n) !== -1 ? 1 : 0; };
+    fmain.filter(function (g) { return g.lg === lg; }).forEach(function (g) { var x = side(g.away), y = side(g.home); sc = Math.max(sc, x && y ? (x === 2 && y === 2 ? 4 : 3) : Math.max(x, y)); });
+    var ttl = " " + String(a.title).toLowerCase().replace(/[^a-z0-9]+/g, " ") + " "; if (fkw.length && fkw.every(function (w) { return ttl.indexOf(" " + w + " ") !== -1; })) sc += 3;
+    if (sc > fsc) { fsc = sc; fbest = a; }
+    }); });
+    return fbest;
+  }
+  // 3.202.0: with DJ's Discover switch on, the page is Discover (204-discover.js); otherwise News, with the switch under it for DJ
   function nlRender(body) {
+    if (dvOn()) return dvRender(body);
+    var done = nlRenderNews(body), sw = done && body.querySelector(".nl") ? dvSwitch(false) : null; if (sw) { var nw0 = body.querySelector(".nl"); nw0.insertBefore(sw, nw0.firstChild); } return done;
+  }
+  function nlRenderNews(body) {
     nl.sbWant = {}; var M = nlModel(), wrap = nlWrap(body, "nf"), f;
     // 3.140.2 (DJ): the Dynamic Island covers the top right of the folded Duo and of the unfolded Duo's right half. The
     // pills, the "Generated by Claude" line and the lead's tag row stop short of it (--nf-isl, used in 103-news-front.css).
@@ -430,34 +473,7 @@
         // photo (4 = both teams of one game, 2 = one), or tags the story with it (3 = both, 1 = one; stories tagged with more
         // than 4 teams are lists, not about anyone). The day's word only adds to a story that passes. Fantasy and betting
         // pieces never lead. Nothing passes = no photo.
-        var fkey = (String(F.title).toLowerCase().match(/[a-z]{6,}/) || [""])[0], fwd = function (t) { return String(t || "").toLowerCase().split(" ").pop(); }, fbest = null, fsc = 0;
-        var fesc = function (t) { return String(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }, fin = function (txt, w) { return !!w && new RegExp("(^|[^a-z0-9])" + fesc(w) + "($|[^a-z0-9])").test(txt); };
-        // 3.198.1 (DJ: "slate news uses football headline but a basketball picture"): the card said Monday Night in Tampa and
-        // wore an NBA photo, because every featured game counted the same. The photo now has to be about the game the
-        // headline is about: the one Claude names (F.main), else the game whose team or city is in the title. When the
-        // title names no game, only the biggest league among the featured games is looked at, never a mix of sports.
-        var ftl = " " + String(F.title).toLowerCase().replace(/[^a-z0-9]+/g, " ") + " ", fnm = function (g) { return (g.away + " " + g.home).toLowerCase().split(/[^a-z0-9]+/).filter(function (w) { return w.length >= 4 && !/^(state|city|saint|north|south|east|west|university|college|united|real|club)$/.test(w); }); };
-        var fmain = F.games.filter(function (g) { return F.main && g.ev === F.main; }); if (!fmain.length) fmain = F.games.filter(function (g) { return fnm(g).some(function (w) { return ftl.indexOf(" " + w + " ") !== -1; }); });
-        // 3.201.4 (DJ: "Once again, this picture makes no sense with the main news headline"): SEC/ACC Challenge Night, a college
-        // basketball headline, wore the Knicks' title photo. The title named no team, so the old fallback took the "biggest"
-        // league among the featured games, and the NBA outranked college basketball. The fallback is now the league Claude says
-        // the headline is about (F.lg), else the league most of the featured games are in; an even split means no photo.
-        if (!fmain.length) {
-          var flgs = F.games.map(function (g) { return g.lg; }), flg = F.lg && flgs.indexOf(F.lg) !== -1 ? F.lg : "";
-          if (!flg) { var fct = {}, ftop = 0, ftie = false; flgs.forEach(function (k) { fct[k] = (fct[k] || 0) + 1; }); Object.keys(fct).forEach(function (k) { if (fct[k] > ftop) { ftop = fct[k]; flg = k; ftie = false; } else if (fct[k] === ftop) ftie = true; }); if (ftie) flg = ""; }
-          fmain = flg ? F.games.filter(function (g) { return g.lg === flg; }) : [];
-        }
-        // a story about the day by name: every telling word of the headline is in the story's own headline
-        var fkw = ftl.trim().split(" ").filter(function (w) { return w.length >= 3 && !/^(the|and|for|day|night|today|tonight|monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekend|week|big|game|games|slate|full|all|its|with|from)$/.test(w); });
-        fmain.map(function (g) { return g.lg; }).filter(function (k, ki, ka) { return k && ka.indexOf(k) === ki; }).forEach(function (lg) { (M.per[lg] || []).forEach(function (a) {
-          if (!a.img || a.kind === "Media" || /fantasy|betting|\bodds\b|\bDFS\b/i.test(a.title)) return;
-          var nm = String(a.inm || "").toLowerCase(), tl = (a.title + " " + (a.events || []).join(" ")).toLowerCase(), tg = (a.teams || []).filter(function (t, ti, ta) { return ta.indexOf(t) === ti; }), sc = 0;
-          if (tg.length > 4) tg = []; tg = tg.map(function (t) { return String(t).toLowerCase(); });
-          var side = function (n) { n = String(n || "").toLowerCase(); if (!n) return 0; if (fin(nm, n) || fin(nm, fwd(n))) return 2; return tg.indexOf(n) !== -1 ? 1 : 0; };
-          fmain.filter(function (g) { return g.lg === lg; }).forEach(function (g) { var x = side(g.away), y = side(g.home); sc = Math.max(sc, x && y ? (x === 2 && y === 2 ? 4 : 3) : Math.max(x, y)); });
-          var ttl = " " + String(a.title).toLowerCase().replace(/[^a-z0-9]+/g, " ") + " "; if (fkw.length && fkw.every(function (w) { return ttl.indexOf(" " + w + " ") !== -1; })) sc += 3;
-          if (sc > fsc) { fsc = sc; fbest = a; }
-        }); });
+        var fbest = nlFeaturePic(F, M);
         var fp = fbest, fi = fp ? nwImg(nwPic(fp.img, 800), "nf-ftp") : null; if (fi) { fh.classList.add(F.big === false ? "cl" : "ph"); fh.insertBefore(fi, fh.firstChild); }
         fh.appendChild(el("h2", null, (F.emoji ? F.emoji + " " : "") + F.title)); if (F.text) fh.appendChild(el("p", null, F.text)); fc.appendChild(fh);
         if (F.games.length) { fc.appendChild(el("h5", null, F.games.length === 1 ? "The matchup" : "The " + (["", "", "two", "three", "four", "five"][F.games.length] || "") + " matchups")); F.games.forEach(function (o) { fc.appendChild(nlGameCard(o, o.as != null && o.as !== "" ? "recap" : "preview")); }); }

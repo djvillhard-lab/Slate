@@ -284,3 +284,5 @@ Code: `src/app/201-news-custom.js` (`nc*`), styles `src/styles/102-news-custom.c
   never sits under the folded Duo's clock). Open to start; remembered per phone in localStorage `slate-newscustom` ("0" = folded).
   Folded it keeps one line: when the page was generated, or that Claude is writing it.
 - 3.131.3 (DJ: "Default it closed"): the card starts folded; `slate-newscustom` "1" = open.
+
+- 3.202.0: Discover, the feed meant to replace this page, is on trial behind a switch only DJ sees. See `docs/pages/discover.md`.

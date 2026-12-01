@@ -400,3 +400,142 @@
 .nf-lvr > .badge { flex: none; }
 .nf-lvr span { flex: 1; min-width: 0; font-size: 16px; font-weight: 800; font-stretch: 80%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nf-lvr b { flex: none; font-size: 20px; font-weight: 800; font-stretch: 76%; line-height: 1; }
+
+/* ---------- Discover (3.202.0, DJ Dec 1, 2026). Code: src/app/204-discover.js. Only DJ sees it for now. ----------
+   DJ's rules: vertical scrolling only and nothing cut off (every text wraps, no sideways strips but the app's own filter
+   rows); cards share one header (league, team, kind); team colors tint the cards; red is live only. */
+.dv { gap: 12px; }
+html body .dv .dv-strip { margin: 0 calc(var(--nf-isl, 0px) / var(--z, 1)) 0 0 !important; align-self: start; max-width: 100%; }
+.dv .dv-strip button { display: inline-flex; align-items: center; gap: 6px; }
+.dv-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--live); flex: none; }
+.dv .dv-sub { margin: -4px calc(0px - var(--pad)) 0; padding: 0 var(--pad) !important; border-bottom: 0; flex-wrap: wrap; gap: 4px 18px; overflow: visible; }
+.dv .dv-sub button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 14px; font-weight: 800; }
+.dv-sec { display: flex; align-items: baseline; gap: 8px; margin: 10px 0 -2px; }
+.dv-sec h3 { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; font-size: 22px; line-height: 1.05; font-weight: 900; font-stretch: 76%; text-transform: uppercase; color: var(--ink); }
+.dv-sec > span { flex: none; font-size: 12px; font-weight: 700; color: var(--dim); }
+.dv-card { --c1: transparent; --c2: transparent; display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); }
+.dv-card.tint { background: linear-gradient(120deg, color-mix(in srgb, var(--c1) 26%, var(--card)), var(--card) 46%, var(--card) 54%, color-mix(in srgb, var(--c2) 26%, var(--card))); border-color: color-mix(in srgb, var(--c1) 40%, var(--line)); }
+.dv-card.grp { padding: 0; gap: 0; overflow: hidden; }
+.dv-card.lv { border-color: color-mix(in srgb, var(--live) 60%, var(--line)); }
+.dv-card.tap, .dv-m.tap, .dv-mb.tap { cursor: pointer; }
+.dv-part { display: flex; flex-direction: column; gap: 10px; padding: 12px; min-width: 0; }
+.dv-part + .dv-part, .dv-th + .dv-part { border-top: 1px solid var(--line); }
+.dv-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-height: 24px; min-width: 0; }
+.dv-h .badge, .dv-h .tb { flex: none; }
+.dv-lg, .dv-play { flex: none; padding: 3px 6px; border-radius: 4px; background: var(--raise); color: var(--ink); font-size: 10.5px; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; line-height: 1.2; }
+.dv-play { background: var(--accent-fill); color: var(--on-accent, #fff); }
+.dv-hn { flex: 1 1 auto; min-width: min-content; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; font-size: 13px; line-height: 1.2; color: var(--ink); }
+.dv-hn b { font-weight: 800; }
+.dv-hn em { font-style: normal; font-size: 12px; font-weight: 600; color: var(--muted); }
+.dv-kind { flex: none; display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.dv-kind i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.dv-kind.red { color: var(--live); } .dv-kind.gold { color: var(--accent); } .dv-kind.dim { color: var(--dim); }
+.dv-star { display: inline-flex; flex: none; color: var(--accent); }
+.dv-star svg { width: 13px; height: 13px; }
+.dv-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.dv-btn { flex: 1 1 130px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--raise); color: var(--ink); font: inherit; font-size: 14px; font-weight: 800; }
+.dv-btn.main { background: var(--accent-fill); border-color: transparent; color: var(--on-accent, #fff); }
+.dv-btn svg { width: 15px; height: 15px; flex: none; }
+.dv-cl { padding: 10px 12px; border-radius: 6px; border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--card)); display: flex; flex-direction: column; gap: 4px; }
+.dv-cl b { font-size: 11px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.dv .dv-cl p, .dv .dv-tx { font-size: 14px; line-height: 1.45; font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+.dv .dv-tx.mu { color: var(--muted); }
+.dv .dv-gen { font-size: 11px; font-weight: 500; color: var(--dim); }
+.dv .dv-note { font-size: 12px; color: var(--dim); }
+/* a matchup: two stacked teams, time / channel / line or the score on the right */
+.dv-m { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.dv-mt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.dv-tr { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.dv-tr > :first-child { flex: none; }
+.dv-tn { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+.dv-tn b { display: inline-flex; align-items: center; gap: 5px; font-size: 17px; line-height: 1.15; font-weight: 800; font-stretch: 88%; color: var(--ink); overflow-wrap: anywhere; }
+.dv-tn em { font-style: normal; font-size: 12px; font-weight: 600; color: var(--muted); }
+.dv-tr strong { flex: none; font-size: 24px; font-weight: 900; font-stretch: 80%; color: var(--ink); font-variant-numeric: tabular-nums; }
+.dv-mr, .dv-st { flex: none; max-width: 42%; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; text-align: right; }
+.dv-mr b, .dv-st b { font-size: 15px; font-weight: 800; color: var(--ink); }
+.dv-st b.live { color: var(--live); }
+.dv-mr em, .dv-mr span, .dv-st span { font-style: normal; font-size: 12px; font-weight: 700; color: var(--muted); overflow-wrap: anywhere; }
+.dv-mb { --c1: transparent; --c2: transparent; display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 6px; border: 1px solid var(--line); background: linear-gradient(120deg, color-mix(in srgb, var(--c1) 30%, var(--raise)), var(--raise) 45%, var(--raise) 55%, color-mix(in srgb, var(--c2) 30%, var(--raise))); }
+.dv-ml { font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); }
+/* a game to play */
+.dv-ph { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.dv-ph b { flex: 1; min-width: 0; font-size: 15px; line-height: 1.2; font-weight: 800; color: var(--ink); overflow-wrap: anywhere; }
+.dv-pts { flex: none; padding: 3px 7px; border-radius: 4px; background: color-mix(in srgb, var(--accent) 18%, var(--card)); color: var(--accent); font-size: 12px; font-weight: 900; }
+.dv-pts.no { background: var(--raise); color: var(--dim); }
+.dv-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.dv-opt { --c: var(--accent); flex: 1 1 130px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--raise); color: var(--ink); font: inherit; font-size: 15px; font-weight: 800; text-align: center; }
+.dv-opt { min-width: min-content; }
+.dv-opt span { font-stretch: 90%; }
+.dv-opt > :first-child:not(span) { flex: none; }
+.dv-opt.on { border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--card)); }
+.dv-opt:disabled { opacity: 1; color: var(--muted); } .dv-opt.on:disabled { color: var(--ink); }
+.dv-fr { display: flex; flex-direction: column; gap: 6px; }
+.dv .dv-fr p { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.dv-fr i, .dv-lb > i { flex: none; width: 24px; height: 24px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--raise); color: var(--ink); font-style: normal; font-size: 10px; font-weight: 900; text-transform: uppercase; }
+.dv-fr i.me { background: var(--accent-fill); color: var(--on-accent, #fff); font-size: 8.5px; }
+/* the rundown */
+.dv-run { display: flex; flex-direction: column; gap: 10px; padding: 4px 14px 14px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line)); background: linear-gradient(120deg, color-mix(in srgb, var(--accent) 16%, var(--card)), var(--card) 60%); }
+.dv-runh { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; }
+.dv-runh > i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent); margin: 0 4px; }
+.dv-runh b { flex: 1; font-size: 11px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+.dv-runh span { font-size: 12px; font-weight: 600; color: var(--muted); }
+.dv-runh svg { width: 16px; height: 16px; flex: none; transform: rotate(90deg); color: var(--muted); }
+.dv-run.open .dv-runh svg { transform: rotate(-90deg); }
+.dv .dv-runl { font-size: 15px; line-height: 1.4; font-weight: 700; color: var(--ink); }
+.dv-runm { align-self: flex-start; min-height: 44px; margin: -8px 0 -10px; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 12px; font-weight: 800; text-align: left; }
+.dv .dv-run h4 { font-size: 11px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.dv-runi { display: flex; flex-direction: column; gap: 6px; }
+.dv-runi + .dv-runi { padding-top: 12px; border-top: 1px solid var(--line); }
+.dv-runi .dv-hn b { font-size: 15px; font-stretch: 90%; }
+.dv .dv-runi p { font-size: 14px; line-height: 1.45; font-weight: 500; color: var(--ink); }
+/* the day's theme */
+.dv-card.theme { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.dv-th { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 120px; background: linear-gradient(120deg, color-mix(in srgb, var(--accent) 30%, var(--card)), var(--card)); }
+.dv-th.ph { min-height: 0; }
+.dv-thp { width: 100%; aspect-ratio: 16 / 11; object-position: center 20%; }
+.dv-tht { display: flex; flex-direction: column; gap: 6px; padding: 14px; }
+.dv-th.ph .dv-tht { position: absolute; left: 0; right: 0; bottom: 0; padding-top: 70px; background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.88) 62%); }
+.dv-tht span { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.dv-th.ph .dv-tht span { color: rgba(255,255,255,.85); }
+.dv .dv-tht h2 { margin: 0; font-size: 32px; line-height: 1; font-weight: 900; font-stretch: 74%; text-transform: uppercase; color: var(--ink); overflow-wrap: anywhere; }
+.dv .dv-th.ph h2 { color: #fff; }
+/* headlines and stories */
+.dv-bk { display: flex; flex-direction: column; min-width: 0; }
+.dv-phw { position: relative; }
+.dv-ph16 { width: 100%; aspect-ratio: 16 / 9; object-position: center 22%; }
+.dv-flag { position: absolute; left: 12px; top: 12px; padding: 4px 8px; border-radius: 4px; background: var(--accent-fill); color: var(--on-accent, #fff); font-size: 11px; font-weight: 900; letter-spacing: .08em; }
+.dv .dv-big { font-size: 24px; line-height: 1.08; font-weight: 900; font-stretch: 82%; color: var(--ink); overflow-wrap: anywhere; }
+.dv .dv-hl { font-size: 19px; line-height: 1.15; font-weight: 800; font-stretch: 88%; color: var(--ink); overflow-wrap: anywhere; }
+.dv-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; }
+.dv-two.one { grid-template-columns: 1fr; }
+.dv-two > * { min-width: 0; }
+.dv-card.dv-tile { padding: 0; gap: 0; overflow: hidden; }
+.dv-card.dv-tile.tint { background: linear-gradient(170deg, color-mix(in srgb, var(--c1) 42%, var(--card)), var(--card) 75%); border-color: color-mix(in srgb, var(--c1) 55%, var(--line)); }
+.dv-ph43 { width: 100%; aspect-ratio: 4 / 3; object-position: center 22%; }
+.dv-two.one .dv-ph43 { aspect-ratio: 16 / 9; }
+.dv-tb { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 12px; min-width: 0; }
+.dv .dv-tb h4 { font-size: 15px; line-height: 1.2; font-weight: 800; font-stretch: 88%; }
+.dv-num { font-size: 34px; line-height: 1; font-weight: 900; font-stretch: 76%; color: var(--ink); overflow-wrap: anywhere; }
+.dv-ago { margin-top: auto; font-style: normal; font-size: 11px; font-weight: 600; color: var(--muted); }
+/* your score, the leaderboard, results, rules */
+.dv-card.me { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); background: linear-gradient(120deg, color-mix(in srgb, var(--accent) 14%, var(--card)), var(--card) 70%); }
+.dv-me3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.dv-me3 > div { display: flex; flex-direction: column; gap: 2px; padding: 10px 6px; border-radius: 6px; background: var(--raise); text-align: center; min-width: 0; }
+.dv-me3 b { font-size: 26px; line-height: 1; font-weight: 900; font-stretch: 80%; color: var(--ink); }
+.dv-me3 span { font-size: 11px; font-weight: 700; color: var(--muted); }
+.dv-lb, .dv-rs { display: flex; align-items: center; gap: 10px; min-height: 44px; padding-top: 8px; border-top: 1px solid var(--line); min-width: 0; }
+.dv-lb .rk { flex: none; width: 16px; font-size: 14px; font-weight: 900; color: var(--muted); text-align: center; }
+.dv-lb.me .rk { color: var(--accent); }
+.dv-lb .nm, .dv-rs .nm { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dv-lb .nm b, .dv-rs .nm b { font-size: 15px; line-height: 1.2; font-weight: 800; color: var(--ink); overflow-wrap: anywhere; }
+.dv-lb .nm em, .dv-rs .nm em { font-style: normal; font-size: 12px; font-weight: 600; color: var(--muted); }
+.dv-lb .bar { flex: none; height: 6px; border-radius: 3px; background: var(--accent); opacity: .7; }
+.dv-lb > strong { flex: none; min-width: 28px; text-align: right; font-size: 18px; font-weight: 900; color: var(--ink); font-variant-numeric: tabular-nums; }
+.dv-done { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px 12px 6px; text-align: center; }
+.dv-done b { font-size: 15px; font-weight: 800; color: var(--ink); }
+.dv-done span { font-size: 12px; color: var(--dim); }
+.dv-sw { justify-self: center; align-self: center; height: 44px !important; margin: 8px 0 4px; padding: 0 16px; }
+.dv-sw svg { width: 14px; height: 14px; }
+/* the folded Duo and the unfolded right half: the tab row already stops short of the Dynamic Island (its right margin), so the app's fade over that corner is not added on top, and all four tabs stay readable */
+html body .dv .dv-strip { -webkit-mask-image: none !important; mask-image: none !important; }
+html body .dv .dv-strip > button { padding: 0 10px !important; }
