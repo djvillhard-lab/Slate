@@ -207,6 +207,9 @@ tick.py slates_work: after the morning check, any slates/D-ncaa* document 2-7 da
 - Open: days 4+ ahead aren't built until they're 3 days out, so they have no times to be wrong yet.
 
 ## College ranks (3.201.2, Dec 1, 2026)
+UPDATE 3.201.3: DJ picked "Playoff ranking once it's out" for football on a card. Football = ESPN's scoreboard rank (curatedRank:
+AP until the first CFP ranking, CFP after); RANK_POLL ncaaf = "espn", and `ranks(day)` reads that day's scoreboard for it.
+Basketball stays the AP Top 25 from the rankings feed. News scores and Claude's poll follow the same split. The notes below are for basketball.
 DJ: "Need to ensure college rankings are updated as AP poll comes out."
 - Every college rank Slate saves is the AP Top 25 from ESPN's rankings feed (`slates.py` RANK_POLL, `team_rank`). ESPN's scoreboard
   rank (curatedRank) is only the fallback when that feed fails: from November it is college football's playoff committee ranking.

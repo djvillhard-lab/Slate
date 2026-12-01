@@ -43,11 +43,11 @@ async function feed(lg, path, slug, now) {
     .sort((x, y) => (x.kind === "HeadlineNews" ? 0 : 1) - (y.kind === "HeadlineNews" ? 0 : 1) || y.ts - x.ts);
 }
 
-// Web 3.201.2 (DJ, Dec 1, 2026): college ranks are the AP Top 25, the same poll the app's cards show (scripts/slates.py RANK_POLL).
-// The scoreboard's own rank (curatedRank) switches college football to the playoff ranking in November. {ESPN team id: rank}, or
-// null when the feed fails (the scoreboard rank is used then)
+// Web 3.201.2 (DJ, Dec 1, 2026): college basketball ranks are the AP Top 25, the same poll the app's cards show (scripts/slates.py
+// RANK_POLL). Football keeps the scoreboard's own rank (curatedRank): AP, then the playoff ranking once it's out (DJ's pick, 3.201.3).
+// {ESPN team id: rank}, or null when the feed fails (the scoreboard rank is used then)
 async function apPoll(lg, path) {
-  if (!/^(ncaaf|ncaam|ncaaw)$/.test(lg)) return null;
+  if (!/^(ncaam|ncaaw)$/.test(lg)) return null;
   const d = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/rankings`, { cf: { cacheTtl: 300 } }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   const p = ((d || {}).rankings || []).find((r) => r.type === "ap");
   if (!p || (p.ranks || []).length < 20) return null;

@@ -218,7 +218,7 @@ export function slateKit(opts) {
     // 3.71.0: the card's own ranks win. ESPN's game summary can still carry last week's poll (UCLA "No. 7" on a card that
     // says 9 the Monday a new poll came out), so when the card has ranks, the line uses the same ones
     // 3.201.2: a college card's ranks always win, even when neither team is ranked: ESPN's summary carries college football's
-    // playoff ranking from November, and the cards show the AP poll (DJ, Dec 1, 2026)
+    // poll of the day it was fetched, and the cards are the ones kept current (DJ, Dec 1, 2026)
     if (g && (Number(g.awayRank) > 0 || Number(g.homeRank) > 0 || (LEAGUES[g.league] || {}).college)) ids.forEach(function (i) { var r = Number(g[T[i].side + "Rank"]); T[i].rank = r > 0 && r <= 25 ? r : 0; });
     // 3.89.6 (DJ: "Michigan St"): the card's own name for each team ("Michigan State", "Central Michigan", "Pistons")
     if (g) ids.forEach(function (i) { var cn = String(g[T[i].side + "Short"] || "").trim(); if (cn && cn.length <= 22) T[i].name = cn; });

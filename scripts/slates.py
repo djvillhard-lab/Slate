@@ -185,16 +185,32 @@ def playoff_round(lg, e, c):
         return "Bowl game" if lg == "ncaaf" else "Postseason" if lg in COLLEGE else "Playoffs"
     return ""
 
-# College rankings (DJ, Dec 1, 2026: "Need to ensure college rankings are updated as AP poll comes out"). Every college rank
-# Slate saves comes from the AP Top 25 in ESPN's rankings feed. ESPN's scoreboard rank (curatedRank) is not the AP poll all year:
-# from November it shows college football's playoff committee ranking (Dec 1, 2026: Texas Tech 11 on the scoreboard, 8 in the AP
-# poll; AP No. 22 Liberty and No. 23 Boise State had no rank at all). The scoreboard rank is only the fallback when the feed fails.
-RANK_POLL = {"ncaaf": "ap", "ncaam": "ap", "ncaaw": "ap"}
+# College rankings (DJ, Dec 1, 2026: "Need to ensure college rankings are updated as AP poll comes out").
+# Basketball: the AP Top 25 from ESPN's rankings feed (the scoreboard rank is only the fallback when that feed fails).
+# Football: ESPN's scoreboard rank (curatedRank), which is the AP poll until the playoff committee's first ranking in November and
+# that ranking after it. DJ picked "Playoff ranking once it's out" on a card (Dec 1, 2026). ESPN's rankings feed has no playoff list,
+# so "espn" reads each day's scoreboard instead.
+RANK_POLL = {"ncaaf": "espn", "ncaam": "ap", "ncaaw": "ap"}
 _polls = {}
 def nkey(x): return re.sub(r"[^a-z0-9]", "", str(x or "").lower())
-def poll_ranks(lg):
-    """{"id:<ESPN team id>": rank, "nm:<location+name>": rank, "ab:<ABBR>": rank} from the league's AP Top 25, or None if the
-    feed failed or came back short (callers then keep what they have). Fetched once per run."""
+def poll_ranks(lg, day=None):
+    """{"id:<ESPN team id>": rank, "nm:<location+name>": rank, "ab:<ABBR>": rank} from the league's poll, or None if the
+    feed failed or came back short (callers then keep what they have). Fetched once per run (per day for "espn")."""
+    if RANK_POLL.get(lg) == "espn":
+        if not day: return None
+        if (lg, day) in _polls: return _polls[(lg, day)]
+        evs, out = events(lg, day), None
+        if evs:
+            out = {}
+            for e in evs:
+                for c in ((e.get("competitions") or [{}])[0].get("competitors") or []):
+                    n, tm = int(((c.get("curatedRank") or {}).get("current")) or 99), c.get("team") or {}
+                    if not 0 < n < 26: continue
+                    out["id:" + str(tm.get("id"))] = n
+                    out["nm:" + nkey(f'{tm.get("location", "")} {tm.get("name", "")}')] = n
+                    if tm.get("abbreviation"): out["ab:" + tm["abbreviation"].upper()] = n
+        _polls[(lg, day)] = out
+        return out
     if lg in _polls: return _polls[lg]
     d = get(f"https://site.api.espn.com/apis/site/v2/sports/{FEEDS[lg][0].split('&')[0]}/rankings")
     p = next((r for r in d.get("rankings") or [] if r.get("type") == RANK_POLL.get(lg)), None)
@@ -211,17 +227,17 @@ def poll_ranks(lg):
     return out
 
 def team_rank(lg, tm, comp=None):
-    """A college team's AP rank (0 = unranked). tm: an ESPN team block; comp: its scoreboard competitor (fallback only)."""
-    p = poll_ranks(lg)
+    """A college team's rank (0 = unranked). tm: an ESPN team block; comp: its scoreboard competitor."""
+    p = None if RANK_POLL.get(lg) == "espn" else poll_ranks(lg)
     if p is None:
         rk = ((comp or {}).get("curatedRank") or {}).get("current") or 99
         return rk if rk < 26 else 0
     return p.get("id:" + str(tm.get("id"))) or 0
 
-def saved_rank(lg, g, side):
-    """The AP rank for a team on a saved game (saved games keep names, not ESPN ids); None if the poll isn't available.
+def saved_rank(lg, g, side, day=None):
+    """The rank for a team on a saved game (saved games keep names, not ESPN ids); None if the poll isn't available.
     By full name ("Georgia Bulldogs"); the abbreviation only counts when the card's short name starts the ranked team's name."""
-    p = poll_ranks(lg)
+    p = poll_ranks(lg, day)
     if p is None: return None
     r = p.get("nm:" + nkey(g.get(side)))
     if r: return r
@@ -234,7 +250,8 @@ def saved_rank(lg, g, side):
     return 0
 
 def ranks(days):
-    """New AP ranks onto games already saved, as soon as ESPN publishes a poll (football Sunday afternoon, hoops Monday), instead
+    """New ranks onto games already saved, as soon as ESPN publishes a poll (hoops AP Monday; football AP Sunday, or the playoff
+    ranking Tuesday night once it's out), instead
     of waiting for the next 4 AM build. Only games that haven't started: a game keeps the rank it was played under. Changes nothing
     else; a league whose poll can't be read is left alone. Returns the ranks changed."""
     now = datetime.datetime.now(UTC)
@@ -249,7 +266,7 @@ def ranks(days):
             t = parse(g.get("start"))
             if not t or t <= now: continue
             for s in ("away", "home"):
-                r = saved_rank(lg, g, s)
+                r = saved_rank(lg, g, s, p.split("/")[1][:10])
                 if r is None: break
                 if (g.get(s + "Rank") or 0) == r: continue
                 out.append(f'{g.get(s)}: {g.get(s + "Rank") or "-"} -> {r or "-"}')
