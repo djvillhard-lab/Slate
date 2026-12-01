@@ -286,3 +286,4 @@ Code: `src/app/201-news-custom.js` (`nc*`), styles `src/styles/102-news-custom.c
 - 3.131.3 (DJ: "Default it closed"): the card starts folded; `slate-newscustom` "1" = open.
 
 - 3.202.0: Discover, the feed meant to replace this page, is on trial behind a switch only DJ sees. See `docs/pages/discover.md`.
+- 3.203.0: Discover replaced this page for everyone. `docs/pages/discover.md` is the current note.

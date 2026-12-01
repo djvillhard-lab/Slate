@@ -1,10 +1,12 @@
-# Discover (the feed that will take News's place)
+# Discover (the page that took News's place)
 
-Shipped as a trial in Web 3.202.0 (Dec 1, 2026). **Only DJ sees it.** News is unchanged for everyone else until DJ says swap.
+Trial in Web 3.202.0 (Dec 1, 2026, behind a switch only DJ saw). **Live for everyone since Web 3.203.0** (DJ: "make live for everyone, replace the current news page, create a new explore icon for the menu"). The view is still called `news` in the code.
 
-## How to see it
-- DJ (admin): the button "Try the new Discover page" at the top of News. It is kept on that phone (`localStorage slate-discover`). "Back to the News page" is at the bottom of Discover.
-- Checks: the test account is not an admin, so shots.py needs an `--eval` that sets `slate-admin` and `slate-discover` to `1` in localStorage, then leaves and re-opens News (on the unfolded Duo, do that inside the right pane's frame). `--readonly` blocks picks from saving.
+## State
+- `dvOn()` returns true, so `nlRender` always draws Discover. The old News page code in `203-news-front.js` (`nlRenderNews` and its helpers) is unused and can be retired; `nlModel`, `nlSbPoll`, `nlFeaturePic`, the story view and the helpers Discover calls must stay.
+- Name and icon: page title (`240-chrome.js`), bottom bar label (`283-three-pages.js`), menu item and compass icon (`body.html`, `#nav-news`, which the bar copies).
+- Still says News: the native side strip on the Duo (`ios/Slate/RootView.swift`, "News" with the newspaper symbol; needs an app build, so it waits for DJ's yes), Simple mode's News button, and Settings wording.
+- Rankings are a small number in front of the team name (`.dv-rk`), never "No. 11".
 
 ## Code
 - `src/app/204-discover.js` (everything, `dv*`), styles at the end of `src/styles/103-news-front.css` (`.dv-*`).
@@ -20,7 +22,4 @@ Games: who wins +10, cover the line +10, live call +15 (only while close: footba
 Vertical scrolling only, no text cut off. Every card says league and team up top; a game card's header is only the league tag. Filters are the app's own. Favorites wear the app's star. Another person's pick shows only once made; never say someone hasn't picked. Sections, not a mix. Headlines and breaking news first. No Claude generate button; the rundown starts closed and updates by itself, and opened it is longer and about the biggest stories lately and today. No "Today's theme" tag; theme games are matchups, not one line. No big rank numbers on headline tiles. Photos must be about the story.
 
 ## Not built yet
-Daily trivia, the full-screen Spotlight, an Ask Claude box, Tune your feed, badges, an all-time board. The page title is set to "Discover" from `dvRender`; the bottom bar's icon and the menu still say News (shared files, wait for the swap).
-
-## The swap, when DJ says so
-Make `dvOn()` true for everyone (or drop the switch), rename News in `240-chrome.js` and `283-three-pages.js` (shared files: claim them), then retire the old News page code.
+Daily trivia, the full-screen Spotlight, an Ask Claude box, Tune your feed, badges, an all-time board.
