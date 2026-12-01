@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.203.1 (Dec 1, 2026)
+TestFlight: 3.203.1, new build (DJ said yes to it on the card, Dec 1)
+- iPhone app: the side strip on the Duo now says Discover with a compass icon, where it said News with a newspaper. It opens the same page.
+
 ## 3.203.0 (Dec 1, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - Discover is now the page for everyone, in place of News. It has the feed (the rundown, the day's theme, headlines, live games, big games, your teams, stories, finals, stats) and the games with a weekly leaderboard. The switch DJ used to try it is gone.

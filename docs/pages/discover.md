@@ -5,7 +5,7 @@ Trial in Web 3.202.0 (Dec 1, 2026, behind a switch only DJ saw). **Live for ever
 ## State
 - `dvOn()` returns true, so `nlRender` always draws Discover. The old News page code in `203-news-front.js` (`nlRenderNews` and its helpers) is unused and can be retired; `nlModel`, `nlSbPoll`, `nlFeaturePic`, the story view and the helpers Discover calls must stay.
 - Name and icon: page title (`240-chrome.js`), bottom bar label (`283-three-pages.js`), menu item and compass icon (`body.html`, `#nav-news`, which the bar copies).
-- Still says News: the native side strip on the Duo (`ios/Slate/RootView.swift`, "News" with the newspaper symbol; needs an app build, so it waits for DJ's yes), Simple mode's News button, and Settings wording.
+- The native side strip on the Duo says Discover with the `safari` (compass) symbol since iPhone 3.203.1 (`ios/Slate/RootView.swift`). Still says News: Simple mode's News button and Settings wording.
 - Rankings are a small number in front of the team name (`.dv-rk`), never "No. 11".
 
 ## Code

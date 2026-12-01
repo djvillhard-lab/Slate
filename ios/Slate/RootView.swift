@@ -57,7 +57,7 @@ private struct Destination: Identifiable {
     var id: String { target }
     static let all = [
         Destination(title: "Settings", symbol: "gearshape", target: "settings"),
-        Destination(title: "News", symbol: "newspaper", target: "news"),
+        Destination(title: "Discover", symbol: "safari", target: "news"),   // 3.203.1 (DJ): Discover took the place of News; the compass matches the web bar
         Destination(title: "On TV", symbol: "tv", target: "tv"),
         Destination(title: "Teams", symbol: "tshirt", target: "teams"),
         Destination(title: "Box Office", symbol: "ticket", target: "moments"),
