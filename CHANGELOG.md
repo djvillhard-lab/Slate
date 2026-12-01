@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.203.2 (Dec 1, 2026)
+TestFlight: 3.203.1, no new build (web only)
+- Discover, Stats: the number cards didn't read right ("25", then "Come with seven rebounds as the Wolverines rout..."; "3rd" on a darts story filed under Manchester United). Claude had been told to write the text as the rest of a sentence the big number starts. Now the line under the number says in plain words what it counts and whose it is, the text is a full sentence that stands by itself, a bare place like "3rd" is not used as the number, and a story is filed under a team only when it is about that team. Cards written before this change put the number back in front of a half sentence, and a fresh write-up runs right away.
+
 ## 3.203.1 (Dec 1, 2026)
 TestFlight: 3.203.1, new build (DJ said yes to it on the card, Dec 1)
 - iPhone app: the side strip on the Duo now says Discover with a compass icon, where it said News with a newspaper. It opens the same page.

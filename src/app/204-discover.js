@@ -215,8 +215,11 @@
     var a = el(x.url ? "a" : "div", "dv-card dv-tile" + (x.c ? " tint" : "")); if (x.c) a.style.setProperty("--c1", x.c); if (x.url) { a.href = safeUrl(x.url); a.target = "_blank"; a.rel = "noopener"; } dvStoryTap(a, x);
     var im = x.img ? nwImg(nwPic(x.img, 400), "dv-ph43") : null; if (im) a.appendChild(im);
     var b = el("div", "dv-tb"), h = el("div", "dv-h"); h.appendChild(dvLg(x.lg)); if (x.t) h.appendChild(teamBadge(x.t)); var nm = el("span", "dv-hn"); if (x.t) { nm.appendChild(el("b", null, dvShort(x.t.name))); if (dvFav(x.t.name, x.lg)) nm.appendChild(dvStar()); } h.appendChild(nm); b.appendChild(h);
-    if (x.value) b.appendChild(el("strong", "dv-num", x.value));
-    b.appendChild(el("h4", null, x.title)); if (x.value && x.text) b.appendChild(el("p", "dv-tx mu", x.text)); b.appendChild(el("em", "dv-ago", dvAgo(x.ms))); a.appendChild(b); return a;
+    // 3.203.2 (DJ: "This united and Michigan cards don't read right"): a number card is the figure, then what it counts as its
+    // label, then the sentence. Write-ups from before this version wrote the text as the rest of a sentence the figure
+    // starts ("25" / "Come with seven rebounds..."), so a text that opens on a verb gets the figure back in front of it.
+    if (x.value) { b.appendChild(el("strong", "dv-num", x.value)); b.appendChild(el("h4", "dv-numl", x.title)); if (x.text) { var half = /^(is|are|was|were|come|comes|came|go|goes|went|make|makes|made|mark|marks|tie|ties|lead|leads|rank|ranks|stand|stands|sit|sits|has|have|had|separate|separates|belong|belongs)\b/i.test(x.text), tp = el("p", "dv-tx mu"); if (half) { tp.appendChild(el("b", null, x.value + " ")); tp.appendChild(document.createTextNode(x.text.charAt(0).toLowerCase() + x.text.slice(1))); } else tp.textContent = x.text; b.appendChild(tp); } }
+    else b.appendChild(el("h4", null, x.title)); b.appendChild(el("em", "dv-ago", dvAgo(x.ms))); a.appendChild(b); return a;
   }
   function dvPairs(wrap, list) { for (var i = 0; i < list.length; i += 2) { var g = el("div", "dv-two" + (i + 1 >= list.length ? " one" : "")); g.appendChild(dvTile(list[i])); if (list[i + 1]) g.appendChild(dvTile(list[i + 1])); wrap.appendChild(g); } }
   // a story with Claude's short version under its photo

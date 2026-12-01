@@ -541,3 +541,6 @@ html body .dv .dv-strip { -webkit-mask-image: none !important; mask-image: none 
 html body .dv .dv-strip > button { padding: 0 10px !important; }
 /* 3.202.1 (DJ: "I want the team ranking to be small and in front of the team name"): the rank as the app draws it elsewhere */
 .dv-rk { font-style: normal; font-size: 11px; font-weight: 800; font-stretch: 100%; color: var(--muted); align-self: center; }
+/* 3.203.2 (DJ: the stat cards "don't read right"): under the big figure, the title is its label */
+.dv .dv-tb h4.dv-numl { margin-top: -4px; font-size: 13px; line-height: 1.25; font-weight: 800; font-stretch: 100%; letter-spacing: .02em; color: var(--accent); }
+.dv .dv-tx.mu b { color: var(--ink); font-weight: 800; }
