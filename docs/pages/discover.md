@@ -24,3 +24,4 @@ Vertical scrolling only, no text cut off. Every card says league and team up top
 ## Not built yet
 Daily trivia, the full-screen Spotlight, an Ask Claude box, Tune your feed, badges, an all-time board.
 - 3.203.2: Stats cards are the figure, its label (the title, which must say what the number counts), then a full sentence. The write-up prompt was changed to match (worker/index.js, "For number and fun items"); older items whose text opens on a verb get the figure put back in front (`dvTile`).
+- 3.203.3: every card is checked before a write-up is saved (`worker/cards.js`, `checkPage`: whole sentences, real figure on number cards, team named on the card, no rank in a number label, no repeats, no clock times on game cards or the theme) and again as it is drawn (`dvClean`, `dvOkNum` in 204-discover.js). A failing piece is left out; the saved doc keeps `cut`, how many were dropped. Keep the two copies of the rules in step.

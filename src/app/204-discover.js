@@ -44,10 +44,23 @@
   function dvPart(card) { var s = el("div", "dv-part"); card.appendChild(s); return s; }
   function dvBtn(label, ic, main, fn) { var b = el("button", "dv-btn" + (main ? " main" : "")); b.type = "button"; if (ic) b.appendChild(icon(ic)); b.appendChild(el("span", null, label)); b.addEventListener("click", function (e) { e.stopPropagation(); fn(e); }); return b; }
   function dvRow() { return el("div", "dv-row"); }
-  function dvClaude(label, text) { var c = el("div", "dv-cl"); c.appendChild(el("b", null, label)); c.appendChild(el("p", null, text)); return c; }
+  function dvClaude(label, text, clock) { text = dvClean(text, clock); if (!text) return el("span"); var c = el("div", "dv-cl"); c.appendChild(el("b", null, label)); c.appendChild(el("p", null, text)); return c; }
   function dvGoGame(g) { if (!g) return; var ow = nlOther(); if (ow && !document.documentElement.classList.contains("pn-fwd")) { ow.SlateApp.paneGo("game:" + g.id); return; } openMatchup(g); }
   function dvStoryTap(a, x) { a.addEventListener("click", function (e) { if (nlOpenStory(x, e)) return; if (!x.url) { e.preventDefault(); nlStoryShow(x); } }); }
   function dvAgo(ms) { var m = Math.max(0, Math.round((Date.now() - ms) / 60000)); return m < 1 ? "just now" : m < 60 ? m + "m ago" : m < 1440 ? Math.round(m / 60) + "h ago" : Math.round(m / 1440) + "d ago"; }
+
+  // ----- checks on what Claude wrote, run again as a card is drawn (3.203.3, DJ: "Review the process for creating these cards
+  // and ensure they will be accurate and read correctly"). The server runs the same checks before a write-up is saved
+  // (worker/cards.js); these cover write-ups saved before that and anything that slips by. A piece that fails is left out. -----
+  var DV_END = /[.!?]["'”’)]?$/, DV_START = /^["'“‘(]?[A-Z0-9$]/, DV_ABBR = /(^|[\s(.])(No|St|vs|Jr|Sr|Dr|Mr|Mrs|Ms|Mt|Ft|Co|Inc|[A-Z])\.$/;
+  // a clock time in the words: the card shows the start in the reader's own time zone, so "9 ET" would be wrong for most people
+  var DV_CLOCK = /\b\d{1,2}(:\d{2})?\s*(a\.?m\.?|p\.?m\.?)?\s*(ET|EST|EDT|CT|CST|CDT|PT|PST|PDT|Eastern|Central|Pacific)\b|\b\d{1,2}(:\d{2})?\s*(a\.m\.|p\.m\.|AM|PM|am|pm)(?![a-z])|\b\d{1,2} o'clock\b|\b(tip|tips|tipoff|kickoff|kicks off|first pitch|puck drop|on [A-Z][A-Za-z0-9+ ]{1,14})\b[^.]{0,20}\bat \d{1,2}(:\d{2})?(?![\d-])/;
+  function dvSents(t) { var out = [], re = /[.!?]["'”’)]?\s+(?=["'“‘(]?[A-Z0-9$])/g, from = 0, m; t = String(t || "").trim(); while ((m = re.exec(t))) { var end = m.index + m[0].length, piece = t.slice(from, end).trim(); if (DV_ABBR.test(piece)) continue; out.push(piece); from = end; } if (from < t.length) out.push(t.slice(from).trim()); return out; }
+  // whole sentences only; "" when nothing usable is left. With clock (words on a game card or the day's theme), a sentence
+  // that states a clock time is left out too; a deadline in a news story ("expires at 11:59 ET") stays.
+  function dvClean(t, clock) { var out = dvSents(t).filter(function (s) { return s && DV_END.test(s) && !(clock && DV_CLOCK.test(s)); }).join(" "); return DV_START.test(out) ? out : ""; }
+  // a number card needs a real figure (never a bare place such as "3rd"), a label and a sentence
+  function dvOkNum(x) { var v = String(x.value || "").trim(); return /\d/.test(v) && !/^\d+(st|nd|rd|th)$/i.test(v) && String(x.title || "").length >= 8 && !!dvClean(x.text); }
 
   // ----- the games: picks and points (worker/play.js keeps the shared document) -----
   function dvWeek(ms) { var p = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ms)), d = new Date(p + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); }
@@ -145,7 +158,7 @@
     var st = dvState(o), c = dvCard("grp" + (st === "live" ? " lv" : ""), nlHex(o.ac), nlHex(o.hc)), p = dvPart(c);
     p.appendChild(dvHead(o.lg, null, "", st === "live" ? "Live" : st === "fin" ? "Final" : kind, st === "live" ? "red" : st === "fin" ? "dim" : kcls, note || o.note || ""));
     var m = dvMatch(o); p.appendChild(m); if (o.game) { m.classList.add("tap"); m.addEventListener("click", function () { dvGoGame(o.game); }); }
-    if (text) p.appendChild(dvClaude(label || "Why watch", text));
+    if (text) p.appendChild(dvClaude(label || "Why watch", text, true));
     var an = dvShort(o.away), hn = dvShort(o.home), bg = function (a) { return badgeFor(a ? o.aa : o.ha, a ? o.away : o.home, nlHex(a ? o.ac : o.hc)); };
     if (st === "pre" || st === "late" || dvMine(o.ev, "win")) { if (st !== "live" || dvMine(o.ev, "win")) dvPlay(dvPart(c), "Who wins?", DV_PTS.win, o, "win", [["a", an, bg(true), nlHex(o.ac)], ["h", hn, bg(false), nlHex(o.hc)]], st !== "pre"); }
     var sb = nl.sb[o.ev];
@@ -176,6 +189,7 @@
       now = top.slice(0, 4).map(function (x) { return { lg: x.lg, team: x.team, head: x.title, text: x.text }; });
       today = M.previews.slice(0, 3).map(function (x) { return { lg: x.lg, team: "", head: x.title || (dvShort(x.away) + " at " + dvShort(x.home)), text: x.text }; });
     }
+    line = dvClean(line); var okIt = function (x) { x = { lg: x.lg, team: x.team, head: x.head, text: dvClean(x.text) }; return x.head && x.text ? x : null; }; now = now.map(okIt).filter(Boolean); today = today.map(okIt).filter(Boolean);
     if (!line) return;
     var c = el("div", "dv-run" + (dv.run ? " open" : "")), h = el("button", "dv-runh"); h.type = "button"; h.setAttribute("aria-expanded", dv.run ? "true" : "false");
     h.appendChild(el("i")); h.appendChild(el("b", null, "The rundown")); if (doc.at) h.appendChild(el("span", null, "Updated " + nlTime(Date.parse(doc.at)))); var ch = icon("more"); h.appendChild(ch);
@@ -196,7 +210,7 @@
     var F = M.page && M.page.feature; if (!F) return {};
     var c = dvCard("grp theme"), hero = el("div", "dv-th"), fp = nlFeaturePic(F, M), fi = fp ? nwImg(nwPic(fp.img, 800), "dv-thp") : null; if (fi) { hero.classList.add("ph"); hero.appendChild(fi); }
     var tx = el("div", "dv-tht"); tx.appendChild(el("span", null, fmtDate((typeof nwx !== "undefined" && nwx.past) || todayInHome(), { weekday: "long", month: "long", day: "numeric" }))); tx.appendChild(el("h2", null, (F.emoji ? F.emoji + " " : "") + F.title)); hero.appendChild(tx); c.appendChild(hero);
-    if (F.text) { var p = dvPart(c); p.appendChild(el("p", "dv-tx", F.text)); if (M.doc && M.doc.at) p.appendChild(el("p", "dv-gen", "Generated by Claude " + nlTime(Date.parse(M.doc.at)))); }
+    var ftx = dvClean(F.text, true); if (ftx) { var p = dvPart(c); p.appendChild(el("p", "dv-tx", ftx)); if (M.doc && M.doc.at) p.appendChild(el("p", "dv-gen", "Generated by Claude " + nlTime(Date.parse(M.doc.at)))); }
     var shown = {};
     if (F.games.length) {
       var gp = dvPart(c), gh = el("div", "dv-h"); gh.appendChild(dvLg(F.lg || F.games[0].lg)); var gn = el("span", "dv-hn"); gn.appendChild(el("b", null, "The games")); gh.appendChild(gn); gh.appendChild(dvKind(String(F.games.length), "gold")); gp.appendChild(gh);
@@ -209,7 +223,7 @@
     var c = dvCard("grp brk", x.c), a = el(x.url ? "a" : "div", "dv-bk"); if (x.url) { a.href = safeUrl(x.url); a.target = "_blank"; a.rel = "noopener"; } dvStoryTap(a, x);
     var im = x.img ? nwImg(nwPic(x.img, 800), "dv-ph16") : null; if (im) { var ph = el("div", "dv-phw"); ph.appendChild(im); if (x.kind === "breaking") ph.appendChild(el("span", "dv-flag", "BREAKING")); a.appendChild(ph); }
     var p = el("div", "dv-part"); p.appendChild(dvHead(x.lg, x.t, x.t ? dvShort(x.t.name) : "", !im && x.kind === "breaking" ? "Breaking" : dvAgo(x.ms), !im && x.kind === "breaking" ? "gold" : "dim"));
-    p.appendChild(el("h3", "dv-big", x.title)); if (x.text) p.appendChild(el("p", "dv-tx mu", x.text)); a.appendChild(p); c.appendChild(a); return c;
+    p.appendChild(el("h3", "dv-big", x.title)); var bt = dvClean(x.text); if (bt) p.appendChild(el("p", "dv-tx mu", bt)); a.appendChild(p); c.appendChild(a); return c;
   }
   function dvTile(x) {
     var a = el(x.url ? "a" : "div", "dv-card dv-tile" + (x.c ? " tint" : "")); if (x.c) a.style.setProperty("--c1", x.c); if (x.url) { a.href = safeUrl(x.url); a.target = "_blank"; a.rel = "noopener"; } dvStoryTap(a, x);
@@ -218,7 +232,7 @@
     // 3.203.2 (DJ: "This united and Michigan cards don't read right"): a number card is the figure, then what it counts as its
     // label, then the sentence. Write-ups from before this version wrote the text as the rest of a sentence the figure
     // starts ("25" / "Come with seven rebounds..."), so a text that opens on a verb gets the figure back in front of it.
-    if (x.value) { b.appendChild(el("strong", "dv-num", x.value)); b.appendChild(el("h4", "dv-numl", x.title)); if (x.text) { var half = /^(is|are|was|were|come|comes|came|go|goes|went|make|makes|made|mark|marks|tie|ties|lead|leads|rank|ranks|stand|stands|sit|sits|has|have|had|separate|separates|belong|belongs)\b/i.test(x.text), tp = el("p", "dv-tx mu"); if (half) { tp.appendChild(el("b", null, x.value + " ")); tp.appendChild(document.createTextNode(x.text.charAt(0).toLowerCase() + x.text.slice(1))); } else tp.textContent = x.text; b.appendChild(tp); } }
+    if (x.value) { b.appendChild(el("strong", "dv-num", x.value)); b.appendChild(el("h4", "dv-numl", String(x.title).replace(/\bNo\. ?\d{1,2} (?=[A-Z])/g, ""))); if (x.text) { var half = /^(is|are|was|were|come|comes|came|go|goes|went|make|makes|made|mark|marks|tie|ties|lead|leads|rank|ranks|stand|stands|sit|sits|has|have|had|separate|separates|belong|belongs)\b/i.test(x.text), tp = el("p", "dv-tx mu"), xt = dvClean(x.text); if (half) { tp.appendChild(el("b", null, x.value + " ")); tp.appendChild(document.createTextNode(x.text.charAt(0).toLowerCase() + x.text.slice(1))); } else tp.textContent = xt; b.appendChild(tp); } }
     else b.appendChild(el("h4", null, x.title)); b.appendChild(el("em", "dv-ago", dvAgo(x.ms))); a.appendChild(b); return a;
   }
   function dvPairs(wrap, list) { for (var i = 0; i < list.length; i += 2) { var g = el("div", "dv-two" + (i + 1 >= list.length ? " one" : "")); g.appendChild(dvTile(list[i])); if (list[i + 1]) g.appendChild(dvTile(list[i + 1])); wrap.appendChild(g); } }
@@ -227,7 +241,7 @@
     var c = dvCard("grp", x.c), a = el(x.url ? "a" : "div", "dv-bk"); if (x.url) { a.href = safeUrl(x.url); a.target = "_blank"; a.rel = "noopener"; } dvStoryTap(a, x);
     var im = x.img ? nwImg(nwPic(x.img, 800), "dv-ph16") : null; if (im) a.appendChild(im);
     var p = el("div", "dv-part"); p.appendChild(dvHead(x.lg, x.t, x.t ? dvShort(x.t.name) : "", x.tag || "Story", "blue", dvAgo(x.ms))); p.appendChild(el("h3", "dv-hl", x.title));
-    if (x.text) p.appendChild(dvClaude("The short version", x.text)); if (x.why) p.appendChild(el("p", "dv-tx mu", x.why)); a.appendChild(p); c.appendChild(a); return c;
+    if (x.text) p.appendChild(dvClaude("The short version", x.text)); var wy = dvClean(x.why); if (wy) p.appendChild(el("p", "dv-tx mu", wy)); a.appendChild(p); c.appendChild(a); return c;
   }
 
   // ----- the games section and tab: your score, the leaderboard, what is open, what was settled, the rules -----
@@ -315,7 +329,7 @@
       // finished games, with Claude's recap
       if (all || sub === "big") { var rc = M.recaps.slice(0, sub === "big" ? 8 : 2); if (rc.length) { dvSec(wrap, "In the books", rc.length + (rc.length === 1 ? " final" : " finals")); rc.forEach(function (o) { wrap.appendChild(dvGame(o, "Final", "dim", "", o.text, o.title || "How it ended")); }); any = true; } }
       // numbers
-      if (all || sub === "stats") { var nums = M.nums.slice(0, sub === "stats" ? 12 : 4); if (nums.length) { dvSec(wrap, "Stats", String(nums.length)); dvPairs(wrap, nums); any = true; } else if (sub === "stats") none("No numbers yet today."); }
+      if (all || sub === "stats") { var nums = M.nums.filter(dvOkNum).slice(0, sub === "stats" ? 12 : 4); if (nums.length) { dvSec(wrap, "Stats", String(nums.length)); dvPairs(wrap, nums); any = true; } else if (sub === "stats") none("No numbers yet today."); }
       // the games
       if (all) { dvSec(wrap, "Games", ""); wrap.appendChild(dvMeCard(rows)); wrap.appendChild(dvBoard(rows)); var rs2 = dvResults(doc); if (rs2) wrap.appendChild(rs2); }
       if (!any && !mineOnly && dv.tab !== "live") none(M.loading ? "Loading Discover…" : "Nothing here yet today.");
