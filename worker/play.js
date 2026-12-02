@@ -1,20 +1,48 @@
-// Discover's games (Web 3.202.0, DJ Dec 1, 2026: "I love the who wins game - would love to incorporate more games into
-// this explore feed and have user leaderboards as well"). People pick a winner before a game starts, whether the
-// favorite covers the line, or make a live call while it is on. Everything goes in one shared document per week,
-// newsdeep/play-<Monday>, so every phone can draw the leaderboard from it without a passcode read of anyone's own data:
-//   picks: { "<user>|<event>|<kind>": { u, n, ev, lg, k: win|cov|live, s, at, st, t, aa, ha, f?, pts?, as?, hs? } }
-//   res:   { "<event>": { a, h, at } }   the final score, read from ESPN here, never taken from the phone
-// The phone works the points out from the two lists (204-discover.js, dvScore), so a rule change needs no rewrite here.
-// The test account's picks go to newsdeep/play-test-<Monday>, so checks never show up on the real leaderboard.
+// Discover's pick 'em (Web 3.202.0; reworked in 3.204.0, DJ Dec 2, 2026: "Three selections for each game (if it makes sense for
+// the sport) - and every user should have the same games and picks to choose from - only the best of the day. Rework the
+// scoring as needed, and keep record of user stats and leaderboard").
+// Three shared documents, all readable by every phone without a passcode read of anyone's own data:
+//   newsdeep/play-day-<day>     the day's list, the same for everyone: up to DAY_MAX games from that day's News write-up (the
+//       day's theme games, then Claude's previews), each with ESPN's spread, total and what each side pays to win (wa, wh, wd) as they stood when the game went on the
+//       list. A line is never changed once it is on the list, so everyone picks against the same number.
+//       { v, day, at, games: [{ ev, lg, away, home, aa, ha, ac, hc, ak, hk, ar, hr, start, tv, soc, fav?, pts?, tot? }] }
+//   newsdeep/play-<Monday>      the week's picks and finals
+//       picks: { "<user>|<event>|<kind>": { u, n, ev, lg, k: win|cov|ou (live = a 3.202.0 live call), s, at, st, aa, ha, f?, pts?, t?, w? } }
+//              { "<user>|lock|<day>": { u, n, k: "lock", ev, lg, day, at, st } }   that person's lock for the day: picks on that game pay double
+//       res:   { "<event>": { a, h, at } }   the final score, read from ESPN here, never taken from the phone
+//   newsdeep/play-stats         every finished week's totals per person, so records outlast the week: w: { "<Monday>": { "<user>": {...} } }
+// The test account's picks and stats go to newsdeep/play-test-..., so checks never show up on the real leaderboard.
+// Points are worked out here (scoreWeek, for the stats) and on the phone (204-discover.js, dvScore, for what is on screen):
+// keep the two in step.
 const PATHS = { nfl: "football/nfl", ncaaf: "football/college-football", nba: "basketball/nba", wnba: "basketball/wnba", ncaam: "basketball/mens-college-basketball",
-  ncaaw: "basketball/womens-college-basketball", nhl: "hockey/nhl", mlb: "baseball/mlb" };
+  ncaaw: "basketball/womens-college-basketball", nhl: "hockey/nhl", mlb: "baseball/mlb", mls: "soccer/usa.1", epl: "soccer/eng.1", ucl: "soccer/uefa.champions",
+  uel: "soccer/uefa.europa", laliga: "soccer/esp.1", seriea: "soccer/ita.1", bundesliga: "soccer/ger.1", ligue1: "soccer/fra.1", facup: "soccer/eng.fa" };
+const SOCCER = (lg) => /^soccer\//.test(PATHS[lg] || "");
+export const PLAY_PTS = { win: 5, cov: 10, ou: 10, live: 15, night: 25 }, DAY_MAX = 5, NIGHT_MIN = 3;
 
+const dayOf = (ms) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ms));
 // the Monday (Central time) of the week a moment falls in, as YYYY-MM-DD
 export function weekKey(ms) {
-  const p = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ms));
-  const d = new Date(p + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10);
+  const d = new Date(dayOf(ms) + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10);
 }
 
+// ESPN's own numbers for one game. The spread and the total come from their own fields: the "details" text is a point spread
+// in football and basketball but the moneyline in soccer and hockey ("CHE -160"), which 3.202.0 read as a 160-point spread.
+export function lineOf(lg, pc) {
+  const o = {}; if (!pc || typeof pc !== "object") return o;
+  const half = (n) => Math.round(n * 2) === n * 2, sp = Math.abs(Number(pc.spread)), tot = Number(pc.overUnder);
+  const fav = pc.homeTeamOdds && pc.homeTeamOdds.favorite === true ? "h" : pc.awayTeamOdds && pc.awayTeamOdds.favorite === true ? "a" : "";
+  if (!SOCCER(lg) && fav && sp > 0 && sp <= 45 && half(sp)) { o.fav = fav; o.pts = sp; }   // soccer has no spread worth the name: a half goal is just "who wins"
+  if (tot > 0 && tot <= 400 && half(tot)) o.tot = tot;
+  // what picking each side to win pays (DJ: "Still more points for spread than picking winner. Unless picking winner is also
+  // basically 50/50"): a clear favorite pays the small prize, an underdog or a toss-up pays the same as the spread
+  const ml = (t) => { const n = Number(t && t.moneyLine); return n && Math.abs(n) >= 100 && Math.abs(n) < 100000 ? n : 0; }, ma = ml(pc.awayTeamOdds), mh = ml(pc.homeTeamOdds);
+  const pay = (m) => (m <= -135 ? PLAY_PTS.win : PLAY_PTS.cov);
+  if (ma && mh) { o.wa = pay(ma); o.wh = pay(mh); }
+  else if (!SOCCER(lg) && o.fav) { const f = o.pts >= 3 ? PLAY_PTS.win : PLAY_PTS.cov; o.wa = o.fav === "a" ? f : PLAY_PTS.cov; o.wh = o.fav === "h" ? f : PLAY_PTS.cov; }
+  if (SOCCER(lg) && o.wa) o.wd = PLAY_PTS.cov;
+  return o;
+}
 async function espnGame(lg, ev) {
   const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${PATHS[lg]}/summary?event=${ev}`, { cf: { cacheTtl: 20 } }).catch(() => null);
   const d = r && r.ok ? await r.json().catch(() => null) : null, c = d && d.header && (d.header.competitions || [])[0];
@@ -22,49 +50,121 @@ async function espnGame(lg, ev) {
   const cs = c.competitors || [], A = cs.find((x) => x.homeAway === "away"), H = cs.find((x) => x.homeAway === "home"), st = (c.status || {}).type || {};
   if (!A || !H || !A.team || !H.team) return null;
   return { start: c.date, state: st.state || "", done: st.completed === true, detail: st.shortDetail || st.detail || "", a: String(A.score ?? ""), h: String(H.score ?? ""),
-    aa: String(A.team.abbreviation || "").slice(0, 6), ha: String(H.team.abbreviation || "").slice(0, 6) };
+    aa: String(A.team.abbreviation || "").slice(0, 6), ha: String(H.team.abbreviation || "").slice(0, 6), line: lineOf(lg, (d.pickcenter || [])[0]) };
+}
+
+// one pick against its final: true right, false wrong, null not decided (no final yet, a push, a tie where a tie can't be picked)
+export function pickRight(p, res) {
+  const r = res && res[p.ev]; if (!r) return null; const a = Number(r.a), h = Number(r.h); if (isNaN(a) || isNaN(h)) return null;
+  if (p.k !== "live" && p.st && Date.parse(p.at) >= Date.parse(p.st)) return null;
+  if (p.k === "cov") { const m = p.f === "a" ? a - h : h - a; if (m === p.pts) return null; return (m > p.pts) === (p.s === "y"); }
+  if (p.k === "ou") { if (a + h === p.t) return null; return (a + h > p.t) === (p.s === "o"); }
+  if (a === h) return p.s === "d" ? true : SOCCER(p.lg) ? false : null;
+  return (a > h ? "a" : "h") === p.s;
+}
+// everyone's week: points, right and wrong by kind, and perfect nights (NIGHT_MIN or more winners in a day, all of them right)
+export function scoreWeek(doc) {
+  const by = {}, res = (doc && doc.res) || {}, all = Object.values((doc && doc.picks) || {}), locks = {};
+  // a lock counts when it was set before its game started: every pick that person has on that game pays double
+  all.forEach((x) => { if (x && x.k === "lock" && x.ev && x.u && !(x.st && Date.parse(x.at) >= Date.parse(x.st))) locks[x.u + "|" + x.ev] = 1; });
+  all.forEach((p) => {
+    if (!p || !p.ev || !p.u || p.k === "lock") return;
+    const u = by[p.u] || (by[p.u] = { n: p.n || p.u, pts: 0, r: 0, w: 0, win: [0, 0], cov: [0, 0], ou: [0, 0], nights: 0, days: {} }), ok = pickRight(p, res), k = p.k === "live" ? "win" : p.k;
+    if (ok === true) { u.pts += ((p.k === "win" ? p.w : 0) || PLAY_PTS[p.k] || 0) * (locks[p.u + "|" + p.ev] ? 2 : 1); u.r++; if (u[k]) u[k][0]++; } else if (ok === false) { u.w++; if (u[k]) u[k][1]++; }
+    if (p.k === "win") { const dk = dayOf(Date.parse(p.st || p.at) || 0), d = u.days[dk] || (u.days[dk] = { n: 0, ok: 0 }); d.n++; if (ok === true) d.ok++; }
+  });
+  Object.values(by).forEach((u) => { Object.values(u.days).forEach((d) => { if (d.n >= NIGHT_MIN && d.ok === d.n) { u.nights++; u.pts += PLAY_PTS.night; } }); delete u.days; });
+  return by;
+}
+
+// the day's list: made the first time a phone asks after the morning write-up, then only ever added to
+export async function daySlate(env, day, now, { getDoc, putDoc }) {
+  const path = "newsdeep/play-day-" + day, doc = (await getDoc(env, path)) || { v: 1, day, at: "", games: [] };
+  const full = doc.games.length >= DAY_MAX && doc.games.every((g) => g.lined || Date.parse(g.start) <= now);
+  if (full || (doc.at && now - Date.parse(doc.at) < 4 * 60000)) return doc;
+  const wire = (await getDoc(env, "newsdeep/" + day + "-w-wire")) || {}, have = {}; doc.games.forEach((g) => { have[g.ev] = 1; });
+  const cands = [].concat(((wire.page || {}).feature || {}).games || [], wire.previews || []).filter((g) => g && /^\d{5,12}$/.test(String(g.ev || "")) && PATHS[g.lg]);
+  let changed = false;
+  for (const g of doc.games) {   // a game that went on the list before its line was posted gets the line once, while it is still to be played
+    if (g.lined || Date.parse(g.start) <= now) continue;
+    const e = await espnGame(g.lg, g.ev); if (!e || e.state !== "pre") continue;
+    if (e.line.pts && !g.pts) { g.fav = e.line.fav; g.pts = e.line.pts; changed = true; } if (e.line.tot && !g.tot) { g.tot = e.line.tot; changed = true; }
+    if (e.line.wa && !g.wa) { g.wa = e.line.wa; g.wh = e.line.wh; if (e.line.wd) g.wd = e.line.wd; changed = true; }
+    if ((g.pts || SOCCER(g.lg)) && g.tot && g.wa) g.lined = 1;
+  }
+  for (const c of cands) {
+    if (doc.games.length >= DAY_MAX) break; if (have[c.ev]) continue; have[c.ev] = 1;
+    const e = await espnGame(c.lg, c.ev); if (!e || e.state !== "pre") continue;
+    const st = Date.parse(e.start) || 0; if (!st || st <= now || dayOf(st) !== day) continue;
+    const S = (v, n) => String(v == null ? "" : v).slice(0, n), g = { ev: String(c.ev), lg: c.lg, away: S(c.away, 60), home: S(c.home, 60), aa: S(c.aa || e.aa, 8), ha: S(c.ha || e.ha, 8), ac: S(c.ac, 7), hc: S(c.hc, 7),
+      ak: Number(c.ak) || 0, hk: Number(c.hk) || 0, ar: S(c.ar, 12), hr: S(c.hr, 12), start: e.start, tv: (Array.isArray(c.tv) ? c.tv : []).slice(0, 2).map((x) => S(x, 24)) };
+    if (SOCCER(c.lg)) g.soc = 1; if (e.line.pts) { g.fav = e.line.fav; g.pts = e.line.pts; } if (e.line.tot) g.tot = e.line.tot;
+    if (e.line.wa) { g.wa = e.line.wa; g.wh = e.line.wh; if (e.line.wd) g.wd = e.line.wd; }
+    if ((g.pts || g.soc) && g.tot && g.wa) g.lined = 1;
+    doc.games.push(g); changed = true;
+  }
+  doc.games.sort((x, y) => Date.parse(x.start) - Date.parse(y.start));
+  doc.at = new Date(now).toISOString(); await putDoc(env, path, doc);   // saved even when nothing changed, so the next ask within four minutes is answered from the copy
+  return doc;
 }
 
 export async function playRoute(req, env, { json, whoIs, getDoc, putDoc, patchDoc }) {
   let p; try { p = await req.json(); } catch { return json({ error: "bad request" }, 400); }
   const me = await whoIs(env, p && p.pass); if (!me) return json({ error: "Wrong passcode" }, 403);
   if (!env.SUPABASE_SECRET) return json({ error: "not set up" }, 503);
-  const ev = String(p.ev || ""), lg = String(p.lg || ""), now = Date.now();
+  const now = Date.now(), test = me.id === "tester", pre = "newsdeep/play-" + (test ? "test-" : ""), pathOf = (wk) => pre + wk;
+  const ready = async (path, body) => { if (!(await getDoc(env, path))) await putDoc(env, path, body); };
+
+  // the day's list of games, the same for everyone
+  if (p.action === "slate") { const doc = await daySlate(env, dayOf(now), now, { getDoc, putDoc }); return json({ ok: true, n: doc.games.length }); }
+
+  const ev = String(p.ev || ""), lg = String(p.lg || "");
   if (!/^\d{5,12}$/.test(ev) || !PATHS[lg]) return json({ error: "That game can't be played yet" }, 400);
-  const test = me.id === "tester", pathOf = (wk) => "newsdeep/play-" + (test ? "test-" : "") + wk;
-  const ready = async (path, wk) => { if (!(await getDoc(env, path))) await putDoc(env, path, { v: 1, wk, picks: {}, res: {} }); };
 
   if (p.action === "pick") {
-    const kind = String(p.kind || ""), side = String(p.side || "");
-    if (!/^(win|cov|live)$/.test(kind) || !(kind === "cov" ? /^(y|n)$/ : /^(a|h)$/).test(side)) return json({ error: "bad pick" }, 400);
+    const kind = String(p.kind || ""), side = String(p.side || ""), day = String(p.day || "");
+    if (!/^(win|cov|ou)$/.test(kind) || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return json({ error: "bad pick" }, 400);
+    const list = (await getDoc(env, "newsdeep/play-day-" + day)) || {}, sg = (list.games || []).find((x) => x.ev === ev && x.lg === lg);
+    if (!sg) return json({ error: "That game isn't on today's list" }, 400);
+    const okSide = kind === "win" ? (sg.soc ? /^(a|h|d)$/ : /^(a|h)$/) : kind === "cov" ? /^(y|n)$/ : /^(o|u)$/;
+    if (!okSide.test(side) || (kind === "cov" && !(sg.pts > 0 && sg.fav)) || (kind === "ou" && !(sg.tot > 0))) return json({ error: "That pick isn't open for this game" }, 400);
     const g = await espnGame(lg, ev); if (!g) return json({ error: "Couldn't check that game. Try again." }, 502);
     const st = Date.parse(g.start) || 0;
-    if (kind === "live") {
-      if (g.state !== "in") return json({ error: "A live call needs the game to be on" }, 409);
-      // only while it is close (the same margins the phone uses, dvClose), so a blowout is not free points
-      const d = Math.abs(Number(g.a) - Number(g.h)), max = /^(nfl|ncaaf)$/.test(lg) ? 8 : /^(nba|wnba|ncaam|ncaaw)$/.test(lg) ? 10 : 1;
-      if (!(d > 0 && d <= max)) return json({ error: "Live calls are open only while the game is close" }, 409);
-    }
-    else if (g.state !== "pre" || (st && now >= st)) return json({ error: "That game has started, so picks are closed" }, 409);
+    if (g.state !== "pre" || (st && now >= st)) return json({ error: "That game has started, so picks are closed" }, 409);
     const e = { u: me.id, n: String(me.name || me.id).split(" ")[0].slice(0, 20), ev, lg, k: kind, s: side, at: new Date(now).toISOString(), st: g.start, aa: g.aa, ha: g.ha };
-    if (kind === "cov") {
-      const f = String(p.f || ""), pts = Math.abs(Number(p.pts)); if (!/^(a|h)$/.test(f) || !(pts > 0 && pts < 80)) return json({ error: "No line for that game yet" }, 400);
-      e.f = f; e.pts = Math.round(pts * 2) / 2;
-    }
-    if (kind === "live") { e.as = g.a; e.hs = g.h; e.d = String(g.detail).slice(0, 24); }
-    const wk = weekKey(now), path = pathOf(wk); await ready(path, wk);
+    if (kind === "cov") { e.f = sg.fav; e.pts = sg.pts; } if (kind === "ou") e.t = sg.tot;   // the list's line, never the phone's
+    if (kind === "win") e.w = (side === "a" ? sg.wa : side === "h" ? sg.wh : sg.wd || PLAY_PTS.cov) || PLAY_PTS.win;
+    const wk = weekKey(now), path = pathOf(wk); await ready(path, { v: 1, wk, picks: {}, res: {} });
     const r = await patchDoc(env, path, "picks", { [me.id + "|" + ev + "|" + kind]: e });
     return r.ok ? json({ ok: true, wk, pick: e }) : json({ error: "Couldn't save " + r.status }, 502);
   }
 
-  // a finished game's score, so everyone's picks on it can be marked. Any signed-in phone may ask; the score is ESPN's.
+  // the lock: one game a day whose picks pay double. It can move until the locked game starts.
+  if (p.action === "lock") {
+    const day = String(p.day || ""); if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return json({ error: "bad lock" }, 400);
+    const list = (await getDoc(env, "newsdeep/play-day-" + day)) || {}, sg = (list.games || []).find((x) => x.ev === ev && x.lg === lg);
+    if (!sg) return json({ error: "That game isn't on today's list" }, 400);
+    const wk = weekKey(now), path = pathOf(wk), key = me.id + "|lock|" + day; await ready(path, { v: 1, wk, picks: {}, res: {} });
+    const cur = (((await getDoc(env, path)) || {}).picks || {})[key];
+    if (cur && cur.st && now >= Date.parse(cur.st) && Date.parse(cur.at) < Date.parse(cur.st)) return json({ error: "Your lock is on a game that has started" }, 409);
+    if (p.on === false) { if (!cur || cur.ev !== ev) return json({ ok: true }); const r = await patchDoc(env, path, "picks", null, [key]); return r.ok ? json({ ok: true }) : json({ error: "Couldn't save " + r.status }, 502); }
+    const g = await espnGame(lg, ev); if (!g) return json({ error: "Couldn't check that game. Try again." }, 502);
+    const st = Date.parse(g.start) || 0; if (g.state !== "pre" || (st && now >= st)) return json({ error: "That game has started, so it can't be locked" }, 409);
+    const r = await patchDoc(env, path, "picks", { [key]: { u: me.id, n: String(me.name || me.id).split(" ")[0].slice(0, 20), k: "lock", ev, lg, day, at: new Date(now).toISOString(), st: g.start } });
+    return r.ok ? json({ ok: true }) : json({ error: "Couldn't save " + r.status }, 502);
+  }
+
+  // a finished game's score, so everyone's picks on it can be marked, and the week's totals kept. Any signed-in phone may ask; the score is ESPN's.
   if (p.action === "settle") {
     const wk = String(p.wk || ""); if (!/^\d{4}-\d{2}-\d{2}$/.test(wk) || (wk !== weekKey(now) && wk !== weekKey(now - 7 * 864e5))) return json({ error: "bad week" }, 400);
     const g = await espnGame(lg, ev); if (!g) return json({ error: "Couldn't check that game" }, 502);
     if (g.state !== "post" || !g.done || g.a === "" || g.h === "") return json({ ok: true, done: false });
-    const path = pathOf(wk); await ready(path, wk);
+    const path = pathOf(wk); await ready(path, { v: 1, wk, picks: {}, res: {} });
     const r = await patchDoc(env, path, "res", { [ev]: { a: g.a, h: g.h, at: new Date(now).toISOString() } });
-    return r.ok ? json({ ok: true, done: true }) : json({ error: "Couldn't save " + r.status }, 502);
+    if (!r.ok) return json({ error: "Couldn't save " + r.status }, 502);
+    const week = await getDoc(env, path), sp = pre + "stats";
+    if (week) { await ready(sp, { v: 1, w: {} }); await patchDoc(env, sp, "w", { [wk]: scoreWeek(week) }); }
+    return json({ ok: true, done: true });
   }
   return json({ error: "bad request" }, 400);
 }

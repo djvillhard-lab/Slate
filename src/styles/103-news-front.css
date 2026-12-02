@@ -408,8 +408,6 @@
 html body .dv .dv-strip { margin: 0 calc(var(--nf-isl, 0px) / var(--z, 1)) 0 0 !important; align-self: start; max-width: 100%; }
 .dv .dv-strip button { display: inline-flex; align-items: center; gap: 6px; }
 .dv-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--live); flex: none; }
-.dv .dv-sub { margin: -4px calc(0px - var(--pad)) 0; padding: 0 var(--pad) !important; border-bottom: 0; flex-wrap: wrap; gap: 4px 18px; overflow: visible; }
-.dv .dv-sub button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 14px; font-weight: 800; }
 .dv-sec { display: flex; align-items: baseline; gap: 8px; margin: 10px 0 -2px; }
 .dv-sec h3 { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; font-size: 22px; line-height: 1.05; font-weight: 900; font-stretch: 76%; text-transform: uppercase; color: var(--ink); }
 .dv-sec > span { flex: none; font-size: 12px; font-weight: 700; color: var(--dim); }
@@ -544,3 +542,29 @@ html body .dv .dv-strip > button { padding: 0 10px !important; }
 /* 3.203.2 (DJ: the stat cards "don't read right"): under the big figure, the title is its label */
 .dv .dv-tb h4.dv-numl { margin-top: -4px; font-size: 13px; line-height: 1.25; font-weight: 800; font-stretch: 100%; letter-spacing: .02em; color: var(--accent); }
 .dv .dv-tx.mu b { color: var(--ink); font-weight: 800; }
+/* 3.204.0: the pick 'em rework (three picks a game, a record card) and a summary under each headline */
+.dv-rs > .dv-sv { flex: none; font-size: 15px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; text-align: right; }
+.dv .dv-tb > .dv-tx.mu { font-size: 13px; line-height: 1.4; }
+/* 3.204.0: Play games. The lock (one game a day, double points), what each side pays, today's card and the board switch */
+.dv-opt .dv-op { flex: none; font-style: normal; font-size: 11px; font-weight: 900; color: var(--accent); }
+.dv-opt:disabled .dv-op { color: var(--dim); }
+.dv-lock { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 6px 12px; border-radius: 8px; border: 1px dashed var(--line); background: none; color: var(--muted); font: inherit; text-align: left; }
+.dv-lock b { flex: none; padding: 4px 8px; border-radius: 4px; background: var(--raise); color: var(--ink); font-size: 11px; font-weight: 900; letter-spacing: .06em; }
+.dv-lock span { flex: 1; min-width: 0; font-size: 13px; line-height: 1.25; font-weight: 700; overflow-wrap: anywhere; }
+.dv-lock.on { border: 2px solid var(--accent); color: var(--ink); background: color-mix(in srgb, var(--accent) 14%, var(--card)); }
+.dv-lock.on b { background: var(--accent-fill); color: var(--on-accent, #fff); }
+.dv-lock:disabled { opacity: .75; }
+.dv-card.locked { border-color: var(--accent); }
+.dv .dv-hero { margin: 0; font-size: 26px; line-height: 1.05; font-weight: 900; font-stretch: 76%; text-transform: uppercase; color: var(--ink); overflow-wrap: anywhere; }
+.dv-dots { display: flex; flex-wrap: wrap; gap: 6px; }
+.dv-dotg { flex: 1 1 96px; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 44px; padding: 6px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--raise); color: var(--ink); font: inherit; }
+.dv-dotg b { font-size: 12px; font-weight: 900; font-stretch: 85%; white-space: nowrap; }
+.dv-dotg span { font-size: 11px; font-weight: 800; color: var(--muted); }
+.dv-dotg.part { border-color: var(--accent); }
+.dv-dotg.full { border-color: transparent; background: var(--accent-fill); color: var(--on-accent, #fff); } .dv-dotg.full span { color: inherit; }
+.dv-dotg.lk { box-shadow: 0 0 0 2px var(--accent); }
+.dv-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.dv-seg button { min-height: 44px; padding: 4px 6px; border-radius: 8px; border: 1px solid var(--line); background: var(--raise); color: var(--muted); font: inherit; font-size: 13px; font-weight: 800; }
+.dv-seg button[aria-pressed="true"] { border-color: transparent; background: var(--accent-fill); color: var(--on-accent, #fff); }
+.dv-sec.dv-team { align-items: center; margin-top: 16px; }
+.dv-sec.dv-team > :first-child:not(h3) { flex: none; }

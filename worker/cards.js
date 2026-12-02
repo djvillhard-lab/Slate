@@ -8,7 +8,7 @@ const CLOCK = /\b\d{1,2}(:\d{2})?\s*(a\.?m\.?|p\.?m\.?)?\s*(ET|EST|EDT|CT|CST|CD
 // the rest of a sentence someone else started ("Come with seven rebounds..."), which is how number cards used to be written
 const HALF = /^(is|are|was|were|come|comes|came|go|goes|went|make|makes|made|mark|marks|tie|ties|lead|leads|rank|ranks|stand|stands|sit|sits|has|have|had|separate|separates|belong|belongs)\b/i;
 // split into sentences without breaking "No. 5 Texas", "St. John's", "7.5" or an initial
-const ABBR = /(^|[\s(.])(No|St|vs|Jr|Sr|Dr|Mr|Mrs|Ms|Mt|Ft|Co|Inc|[A-Z])\.$/;
+const ABBR = /(^|[\s(.])(No|St|vs|Jr|Sr|Dr|Mr|Mrs|Ms|Mt|Ft|Co|Inc|Jan|Feb|Mar|Apr|Aug|Sept|Sep|Oct|Nov|Dec|[A-Z])\.$/;
 export function sentences(t) {
   const out = [], re = /[.!?]["'”’)]?\s+(?=["'“‘(]?[A-Z0-9$])/g; let from = 0, m; t = String(t || "").trim();
   while ((m = re.exec(t))) { const end = m.index + m[0].length, piece = t.slice(from, end).trim(); if (ABBR.test(piece)) continue; out.push(piece); from = end; }

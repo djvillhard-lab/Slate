@@ -18,6 +18,7 @@ upcoming games), --full (the whole page, not just the first screen), --wait seco
 --old-app (an iPhone app build from before Three pages: shows the Classic menu; without it the app hands the bottom of the screen to the page),
 --pane left|right (open Duo: which side the page, game, filters and --click go to; default right; --eval runs on the whole screen),
 --two (open Duo, 3.141.0: show two pages side by side; without it the page is full screen),
+--doc "path=file.json" (show a shared document, e.g. newsdeep/play-day-2026-12-02, with that file's contents for this run),
 --readonly (with a passcode: log in but block every save), --gate [invite] (no passcode: show the log-in page, or the sign-up page with a pretend invite),
 --safari (the website in Safari on an iPhone, not the app; invites get a pretend TestFlight link).
 
@@ -90,6 +91,7 @@ def main():
     pane = "right"
     font = ""  # --font: the Font setting for this run (233-fonts.js)
     ev, name, readonly, gate = None, "", False, None
+    fake_docs = {}  # --doc "path=file.json": show a shared document (e.g. newsdeep/play-day-2026-12-02) with this file's contents
     swaps = []  # --espn-swap "a=>b,c=>d": change ESPN request URLs (e.g. show last season's playoffs: "dates=202611=>dates=202511")
     i = 0
     while i < len(args):
@@ -120,6 +122,7 @@ def main():
         if a == "--name": name = args[i + 1]; i += 2; continue
         if a == "--espn-swap": swaps += [x.split("=>", 1) for x in args[i + 1].split(",") if "=>" in x]; i += 2; continue
         if a == "--readonly": readonly = True; i += 1; continue
+        if a == "--doc": k, f = args[i + 1].split("=", 1); fake_docs[k] = json.load(open(f)); i += 2; continue  # a shared document as this file has it, for this run only
         if a == "--font": font = args[i + 1]; i += 2; continue
         if a == "--safari": safari = True; i += 1; continue
         if a == "--gate":
@@ -196,6 +199,8 @@ def main():
             page.route(re.compile(r".*/api/wire\?lg=\w+$"), wire_local)  # News injuries and moves from this copy of worker/wire.js (3.115.0)
             page.route(re.compile(r".*supabase\.co/rest/v1/docs.*user-settings.*"), settings_for(S["device"]))
             page.route(re.compile(r".*/api/docs$"), settings_for(S["device"]))  # 3.83.1: a person's own documents come from the server
+            for dk, dv in fake_docs.items():
+                page.route(re.compile(r".*supabase\.co/rest/v1/docs.*path=eq\." + re.escape(dk).replace("/", "(/|%2F)") + r"(&.*)?$"), (lambda dk, dv: lambda r: r.fulfill(body=json.dumps([{"path": dk, "data": dv}]), content_type="application/json", headers={"access-control-allow-origin": "*"}))(dk, dv))
             if not pw or readonly:  # read-only: nothing this run does can be saved (the passcode check itself still goes through)
                 page.route("**/*", lambda r: r.abort() if r.request.method not in ("GET", "HEAD", "OPTIONS") and "/api/whoami" not in r.request.url and "/api/docs" not in r.request.url else r.fallback())
             if not pw and not gate:  # no passcode: just looking, without the log-in page on top

@@ -225,10 +225,12 @@
           var ch = false; ((d || {}).events || []).forEach(function (e) {
             var c = (e.competitions || [])[0] || {}, cs = c.competitors || [], A = cs.filter(function (x) { return x.homeAway === "away"; })[0], H = cs.filter(function (x) { return x.homeAway === "home"; })[0], st = ((c.status || e.status || {}).type) || {};
             if (!A || !H) return; var v = { a: String(A.score == null ? "" : A.score), h: String(H.score == null ? "" : H.score), state: st.state || "", detail: st.shortDetail || st.detail || "" }, old = nl.sb[e.id];
-            // 3.202.0, for Discover: the betting line as ESPN gives it ("LOU -4.5"), which side it favors and by how much, and
-            // who is playing, so a live game from the app's own list can be matched to ESPN's event number
-            var od = (c.odds || [])[0] || {}, dt = String(od.details || ""), dm = dt.match(/^([A-Z0-9&'.\- ]+?)\s+-(\d+(?:\.\d)?)$/i), aab = String((A.team || {}).abbreviation || ""), hab = String((H.team || {}).abbreviation || "");
-            if (dm && st.state === "pre") { v.line = dt; var fv = dm[1].toUpperCase() === aab.toUpperCase() ? "a" : dm[1].toUpperCase() === hab.toUpperCase() ? "h" : ""; if (fv) { v.fav = fv; v.pts = Number(dm[2]); } }
+            // 3.202.0, for Discover: the spread, and who is playing (so a live game from the app's own list can be matched to ESPN's
+            // event number). 3.204.0 (DJ: "there's an issue with the soccer spread - seemed to have taken the moneyline odds"): the
+            // spread comes from ESPN's own spread field and its favorite flag. The "details" text read before is the moneyline in
+            // soccer and hockey ("CHE -160"), which showed as a 160-point spread. Soccer shows no spread at all.
+            var od = (c.odds || [])[0] || {}, sp = Math.abs(Number(od.spread)), fv = od.homeTeamOdds && od.homeTeamOdds.favorite === true ? "h" : od.awayTeamOdds && od.awayTeamOdds.favorite === true ? "a" : "", aab = String((A.team || {}).abbreviation || ""), hab = String((H.team || {}).abbreviation || "");
+            if (st.state === "pre" && !/^soccer\//.test(q[0]) && fv && sp > 0 && sp <= 45 && Math.round(sp * 2) === sp * 2) { v.fav = fv; v.pts = sp; v.line = (fv === "a" ? aab : hab) + " -" + sp; }
             nl.sbBy[lg + "|" + nlNorm((A.team || {}).displayName) + "|" + nlNorm((H.team || {}).displayName)] = e.id;
             if (!old || old.a !== v.a || old.h !== v.h || old.state !== v.state || old.detail !== v.detail || old.line !== v.line) { nl.sb[e.id] = v; if (v.state !== "pre" || (old && old.state !== "pre") || (dvOn() && (!old || old.line !== v.line))) ch = true; }
           });

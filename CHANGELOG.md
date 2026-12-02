@@ -5,6 +5,18 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.204.0 (Dec 2, 2026)
+TestFlight: 3.203.1, no new build (web only)
+- Discover has three tabs now: Home, My teams and Play games. The second row of filters is gone.
+- Home is the same page for everyone: the rundown, the day's theme, headlines, live games, today's big games, stories, finals, stats and this week's leaderboard.
+- Headlines: every headline tile now has a short summary under it, one or two sentences, instead of the headline alone.
+- My teams is built around the teams you starred: one section a team, with its game today, the stories about it and its numbers. Teams with nothing new are named in one line at the bottom.
+- Play games is redesigned. Everyone gets the same games each day, up to five of the day's best, with the same lines from ESPN. Today's card on top shows how many picks you have made, game by game; tap a game to jump to it. Each game has up to three picks: who wins, against the spread, and over or under the total. Soccer has who wins (with a draw) and the total, and no spread.
+- The lock: pick one game a day as your lock and every pick you get right on it counts double. It can be moved until that game starts.
+- Scoring: picking a clear favorite to win is 5 points; an underdog or a toss-up to win (or a soccer draw) is 10; the spread is 10; the total is 10; three or more winners in a day, all right, is a perfect night for 25 more. Each button shows what it pays. Picks close when the game starts and can be changed until then. Live calls are gone; old ones still count.
+- Leaderboard: This week, Last week and All time. Your record card keeps your points, right and wrong by kind of pick, perfect nights, best week and weeks played, across every week.
+- Fixed: soccer and hockey games showed the moneyline as a spread ("-160"). The spread and total now come from ESPN's own spread and total numbers, and soccer shows no spread.
+
 ## 3.203.3 (Dec 1, 2026)
 TestFlight: 3.203.1, no new build (web only)
 - Discover: every card Claude writes is now checked twice, once before a write-up is saved and again as the card is drawn, and a piece that fails is left out instead of shown. The checks: a number card needs a real figure (never a bare place like "3rd"), a label and a full sentence that stands by itself; text is whole sentences only, so nothing starts or stops mid-thought; a card is filed under a team only when its words name that team; a ranking is not repeated in a number card's label; the same story or the same number does not show twice; and on game cards and the day's theme any sentence that states a clock time ("at 9 ET", "the 7 PM games") is removed, because the card already shows the start in your own time zone and the written one was Eastern.
