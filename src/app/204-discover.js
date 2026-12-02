@@ -11,7 +11,7 @@
   // filters are the app's own (the glass tab row and the accent words under it); favorites wear the app's star; another
   // person's pick shows only once they have made it; headlines and breaking news come first; the rundown on top starts
   // closed and nobody generates it; the day's theme leads the default page and its games are drawn as matchups.
-  var dv = { tab: "home", run: false, brd: "week", mine: {}, busy: {}, ask: {}, shorts: null };
+  var dv = { tab: "home", run: false, brd: "week", mine: {}, busy: {}, ask: {}, shorts: null, why: {}, whyT: 0 };
   // 3.204.0 (DJ: "I like the option of picking winner for less points than picking the right spread, and add over under line for
   // each game too"): the winner is the easy pick, the spread and the total pay double. "live" is a 3.202.0 live call, still counted.
   var DV_PTS = { win: 5, cov: 10, ou: 10, live: 15, night: 25 }, DV_NIGHT = 3;
@@ -207,7 +207,7 @@
       if (sg.tot) dvPlay(dvPart(c), "Total " + unit + ": over or under " + sg.tot + "?", DV_PTS.ou * x2, o, "ou", [["o", "Over " + sg.tot, null, ""], ["u", "Under " + sg.tot, null, ""]], shut);
       // the lock: one game a day, its points doubled; it can move until the locked game starts
       var cur = dvLockEv(), curG = cur && cur !== String(o.ev) ? dvListed(cur) : null, stuck = curG && Date.parse(curG.start) <= Date.now(), lp = dvPart(c), lb = el("button", "dv-lock" + (lockOn ? " on" : "")); lb.type = "button";
-      lb.appendChild(el("b", null, lockOn ? "LOCKED" : "LOCK")); lb.appendChild(el("span", null, lockOn ? (shut ? "Your lock. Points on this game count double." : "Your lock: double points here. Tap to take it off.") : shut ? "Closed when the game started." : stuck ? "Your lock is on a game that has started." : cur ? "Move your lock here for double points." : "Make this your lock for double points."));
+      lb.appendChild(el("b", null, lockOn ? "LOCKED" : "LOCK")); lb.appendChild(el("span", null, lockOn ? (shut ? "Your lock. Points on this game count double." : "Your lock: double points here. Tap to take it off.") : shut ? "Closed when the game started." : stuck ? "Your lock is on a game that has started." : "Make this your lock for double points."));
       lb.setAttribute("aria-pressed", lockOn ? "true" : "false"); if (shut || stuck) lb.disabled = true; else lb.addEventListener("click", function (e) { e.stopPropagation(); dvLockSet(o); });
       if (lockOn) c.classList.add("locked"); lp.appendChild(lb);
     }
@@ -351,13 +351,25 @@
     return c;
   }
   // My teams: one section for each team the person has starred, with its game today and what is being written about it
+  // 3.204.1 (DJ: "I want a why watch section for each of My teams games that day too"): a game the write-up has no words for
+  // gets the slate's own line for it (100-highlights.js: built from ESPN's numbers for that game, free), or the news note
+  // about it. The line is fetched the first time it is asked for, so the page is drawn again once or twice while it comes in.
+  function dvWhy(g) {
+    if (!g || status(g).kind !== "upcoming" || typeof pvNeed !== "function") return "";
+    var p = PV[g.id]; if (!p || (!p.busy && !p.queued && Date.now() - p.at > 30 * 60000)) { try { pvNeed(g); } catch (e) {} p = PV[g.id]; }
+    var tx = p && p.text && !p.fb && !pvBlandHead(p.text, pvNames(g)) && !pvRecOff(g, p.recs) ? p.text : "";
+    if (!tx) { var n = null; try { n = pvNote(g); } catch (e) {} if (n && n.sc >= 60) tx = n.text; }
+    if (!tx && p && (p.busy || p.queued) && (dv.why[g.id] || 0) < 3 && !dv.whyT) { dv.why[g.id] = (dv.why[g.id] || 0) + 1; dv.whyT = setTimeout(function () { dv.whyT = 0; if (state.view === "news" && dv.tab === "mine") keepScroll(renderNews); }, 2500); }
+    tx = String(tx || "").trim().split(/;\s+/).map(function (q) { q = q.trim(); return q ? q.charAt(0).toUpperCase() + q.slice(1) + (/[.!?]$/.test(q) ? "" : ".") : ""; }).filter(Boolean).join(" ");
+    return tx;
+  }
   function dvMineTab(wrap, M, none) {
     var favs = (state.teams || []).map(parseTeam).filter(function (t) { return t.name; }), quiet = [], used = {};
     if (!favs.length) { none("Star a team on the Teams page and its games and news show here."); return; }
     var pool = [M.lead].concat(M.stories, M.items).filter(Boolean), today = state.date === todayInHome() ? games() : [], gms = ((M.page && M.page.feature && M.page.feature.games) || []).concat(M.previews, M.recaps);
     favs.forEach(function (t) {
       var is = function (name, lg) { return teamMatch(name, t.name + (t.lg ? "" : ""), lg) && !(t.lg && lg && t.lg !== lg); }, tm = nwTeam(t.name, t.lg), cards = [], seenEv = {};
-      today.forEach(function (g) { if (!(is(g.away, g.league) || is(g.home, g.league))) return; var o = dvFromGame(g), w = gms.filter(function (x) { return x.ev && x.ev === o.ev; })[0]; if (o.ev) seenEv[o.ev] = 1; cards.push(dvGame(w ? Object.assign({}, w, { game: g }) : o, "Today", "gold", "", w ? w.text : "", w && w.as != null && w.as !== "" ? (w.title || "How it ended") : "Why watch")); });
+      today.forEach(function (g) { if (!(is(g.away, g.league) || is(g.home, g.league))) return; var o = dvFromGame(g), w = gms.filter(function (x) { return (x.ev && x.ev === o.ev) || (x.lg === g.league && teamMatch(x.away, g.away, g.league) && teamMatch(x.home, g.home, g.league)); })[0]; if (o.ev) seenEv[o.ev] = 1; if (w && w.ev) seenEv[w.ev] = 1; cards.push(dvGame(w ? Object.assign({}, w, { game: g }) : o, "Today", "gold", "", w && w.text ? w.text : dvWhy(g), w && w.as != null && w.as !== "" ? (w.title || "How it ended") : "Why watch")); });
       gms.forEach(function (o) { if (!o.ev || seenEv[o.ev] || !(is(o.away, o.lg) || is(o.home, o.lg))) return; seenEv[o.ev] = 1; var fin = o.as != null && o.as !== ""; cards.push(dvGame(o, fin ? "Final" : "Up next", fin ? "dim" : "gold", "", o.text, fin ? (o.title || "How it ended") : "Why watch")); });
       var st = pool.filter(function (x) { return x.t && is(x.t.name, x.lg) && !used[x.title]; }).slice(0, 4), nums = st.filter(function (x) { return x.value && dvOkNum(x); }), news = st.filter(function (x) { return !x.value; });
       if (!cards.length && !news.length && !nums.length) { quiet.push(dvShort(t.name)); return; }
@@ -382,6 +394,8 @@
     var st = el("div", "strip dv-strip"); st.setAttribute("role", "group"); st.setAttribute("aria-label", "Discover");
     [["home", "Home"], ["mine", "My teams"], ["play", "Play games"]].forEach(function (t) { var b = el("button", null, t[1]); b.type = "button"; b.setAttribute("aria-pressed", dv.tab === t[0] ? "true" : "false"); b.addEventListener("click", function () { if (dv.tab === t[0]) return; dv.tab = t[0]; renderNews(true); window.scrollTo(0, 0); }); st.appendChild(b); });
     wrap.appendChild(st);
+    // 3.204.1 (DJ: "the filter on explore page should stay top of the page when scrolling"): pinned just under the top bar
+    var hd = document.querySelector("#pane-r > header.top") || document.querySelector("header.top"); wrap.style.setProperty("--dv-top", (hd && getComputedStyle(hd).position === "sticky" ? hd.offsetHeight : 0) + "px");
     var wk = dvWeek(Date.now()), doc = dvDoc(wk), rows = dvScore(doc); dvSettle(doc, wk);
     var any = false, none = function (t) { wrap.appendChild(el("p", "pv-none", t)); };
     // the day's list as cards: the write-up's own words and the app's game ride along when it has them
