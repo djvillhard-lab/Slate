@@ -331,3 +331,7 @@ Also 3.81.3: `fdList` no longer pins the on-screen game first once a filter was 
   Show more used to all flip together 3 seconds later).
 - Checked on 8 games from Nov 29 (1,089 of 1,235 plays got a sentence; the rest are flags, fumbles, kneels) and on screen on BAL at HOU.
   Not yet seen during a live NFL game.
+
+## 3.207.2 (Dec 2): soccer's button says Lineup
+- DJ: "in soccer live feed, I don't think box score makes sense, it should say lineup instead". The button in `fdLdHook` and the heading in
+  `feedBox` read "Lineup" when `BX_SPORT[g.league] === "soccer"`. Same box, same `slate-feed-box` setting; other sports keep "Box score".

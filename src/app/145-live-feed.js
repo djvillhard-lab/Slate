@@ -647,7 +647,7 @@
   function fdLdHook(list, g, sum) {
     var bx = null; try { bx = feedBox(g, sum); } catch (e) { bx = null; } if (!bx) return;
     var fb = list.querySelector(".fd-bar"); if (!fb) { fb = el("div", "fd-bar"); fb.appendChild(el("p", "fd-ago", "")); list.insertBefore(fb, list.firstChild); }
-    var on = fdBoxOpen(), lb = el("button", "fd-scf fd-ldb fd-bxb" + (on ? " on" : ""), "Box score"); lb.type = "button"; lb.setAttribute("aria-expanded", on ? "true" : "false");
+    var on = fdBoxOpen(), lb = el("button", "fd-scf fd-ldb fd-bxb" + (on ? " on" : ""), BX_SPORT[g.league] === "soccer" ? "Lineup" : "Box score");  /* DJ, Dec 2: in soccer it opens the lineups, so it says so */ lb.type = "button"; lb.setAttribute("aria-expanded", on ? "true" : "false");
     lb.addEventListener("click", function () { try { localStorage.setItem("slate-feed-box", on ? "0" : "1"); if (!on) localStorage.setItem("slate-feed-drives", "0"); } catch (e) {} fdKeepY(renderFeed); });
     fb.insertBefore(lb, fb.querySelector(".fd-dlw"));
     if (on) { var aft = list.querySelector(".fd-dlrow") || fb, nx = aft.nextSibling; while (nx && nx.classList && nx.classList.contains("sc-stats")) nx = nx.nextSibling; list.insertBefore(bx, nx); }
