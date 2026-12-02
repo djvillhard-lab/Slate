@@ -76,6 +76,7 @@
   function tourStart(preview) {
     if (tour.open) return;
     if (typeof wl === "object" && wl.open) return;
+    if ($("app-wait")) return;  // Safari waiting for the app to open: the app runs the tour on its first open
     tour.open = true; tour.i = 0; tour.preview = !!preview; tour.steps = tourSteps(); tour.ask = false;
     if (state.menuOpen) { state.menuOpen = false; render(); }
     var o = el("div", "tour"); o.id = "tour"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "App tour");

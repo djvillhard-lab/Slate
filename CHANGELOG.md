@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.208.4 (Dec 2, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- New user setup: the last page now says what comes next. "Next: a quick tour of the app" sits under the slate count, and the button says Start the tour. Someone being sent to the iPhone app reads that the tour starts the first time they open the app, and it does.
+- New user setup, Getting around: the bar's left page is called Explore, not News.
+
 ## 3.208.3 (Dec 2, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - Slate: the live 0-0 line is split by team, like the other lines on the card. Soccer: "BOU: 6 shots, 2 on target, 45% of the ball" and "BHA: 8 shots, 3 on target, 55% of the ball". Hockey at 0-0: each team's shots on goal on its own row. Football at 0-0: each team's yardage leader on its own row.

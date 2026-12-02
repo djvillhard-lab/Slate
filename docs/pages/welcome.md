@@ -106,3 +106,14 @@ app" > TestFlight public link > log in to the app with the new passcode (their s
 - `WL_STEPS` has `around` between `notify` and `done`: a still picture of the bar with Box Office, On TV and Teams above the hammer (`.wl-nav`, the real menu icons cloned), then three lines: the hammer, the day arrows, Settings and search. Its top label is "Getting around", and the "Step n of 5" count leaves it out.
 - Only with Three pages on (`wlAroundOn`); `wlGo` steps over it on the Classic menu.
 - If the bar or the hammer row changes (283-three-pages.js), update this step's picture and words.
+
+## Tour hand-off (3.208.4, DJ Dec 2, 2026)
+- DJ: "I want the new user setup to finish saying that it's going to take the user through a tour of the app." The last
+  page shows "Next: a quick tour of the app" and the button reads Start the tour, whenever the tour will run (`tourFor()`,
+  so DJ only until the tour goes live, and always in Try the new user setup). With the iPhone app hand-off the line says
+  the tour starts on the app's first open: `wlMarkDone` saves `tour: true` in the welcome doc, and the startup check runs
+  `tourAfterWelcome` once in the app (`slate-tour-asked`). The tour never starts over Safari's "Open Slate" screen.
+- Getting around says Explore, not News.
+- Page-by-page report for DJ (Dec 2, Claude artifact "New user setup, page by page"); screenshots via
+  `shots.py lineup --readonly --name welcome-N --init "localStorage.setItem('slate-welcome','1')" --eval ...` (the name
+  must contain "welcome" or shots.py closes it). The open Duo in this mode has no "Getting around" page.

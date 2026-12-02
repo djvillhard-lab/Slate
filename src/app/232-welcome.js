@@ -112,7 +112,7 @@ var mp = (typeof meInfo === "object" && meInfo.p) || {};
       meCall(patch).then(function (j) { meInfo.loaded = true; meInfo.p = j.prefs; meDraw(); }, function (e) { toast("Morning email wasn't saved: " + e.message, null, 6000); });
     }
     var wantsAlerts = a.notify.teams || a.notify.slate || a.notify.brief;
-    wlMarkDone({ answers: { leagues: a.leagues.slice(), size: a.size, ranked: a.ranked, national: a.national, events: a.events, after: a.after }, askPush: !!(wantsAlerts && window.slateWantsApp && window.slateWantsApp()) });
+    wlMarkDone({ answers: { leagues: a.leagues.slice(), size: a.size, ranked: a.ranked, national: a.national, events: a.events, after: a.after }, askPush: !!(wantsAlerts && window.slateWantsApp && window.slateWantsApp()), tour: !!(wl.fresh && typeof tourFor === "function" && tourFor()) });
     wlClose();
     if (!isDuo) setView("lineup"); else render();
     toast("Your slate is set. Change any of it in Settings > Slate rules.", null, 6000);
@@ -309,10 +309,10 @@ var mp = (typeof meInfo === "object" && meInfo.p) || {};
       foot.appendChild(back); foot.appendChild(next);
     } else if (s === "around") {
       body.appendChild(el("h1", null, "Getting around"));
-      body.appendChild(el("p", "wl-p", "Three pages sit on the bar at the bottom of the screen: News, your slate and All games. Tap one, or swipe sideways."));
+      body.appendChild(el("p", "wl-p", "Three pages sit on the bar at the bottom of the screen: Explore, your slate and All games. Tap one, or swipe sideways."));
       // a picture of the bar with the row of other pages open above the hammer (the real icons, cloned from the menu)
       var ic = function (id) { var g = document.querySelector("#" + id + " svg"); return g ? g.cloneNode(true) : el("span"); };
-      var demo = el("div", "wl-nav"); demo.setAttribute("role", "img"); demo.setAttribute("aria-label", "The bar at the bottom: News, the hammer for your slate, All games. Above the hammer: Box Office, On TV and Teams.");
+      var demo = el("div", "wl-nav"); demo.setAttribute("role", "img"); demo.setAttribute("aria-label", "The bar at the bottom: Explore, the hammer for your slate, All games. Above the hammer: Box Office, On TV and Teams.");
       var mrow = el("div", "wl-nav-row");
       [["nav-moments", "Box Office"], ["nav-tv", "On TV"], ["nav-teams", "Teams"]].forEach(function (m) { var c = el("span", "wl-nav-m"); c.appendChild(ic(m[0])); c.appendChild(el("b", null, m[1])); mrow.appendChild(c); });
       var mbar = el("div", "wl-nav-bar");
@@ -333,9 +333,16 @@ var mp = (typeof meInfo === "object" && meInfo.p) || {};
       nb.appendChild(el("b", null, String(pv.n))); nb.appendChild(el("span", null, (pv.n === 1 ? "game " : "games ") + (isToday ? "today" : "that day") + " from these rules"));
       hd.appendChild(nb); card.appendChild(hd); card.appendChild(el("p", "rsum-text", pv.text)); body.appendChild(card);
       body.appendChild(el("p", "wl-p", "Slate rebuilds it every day. Add or remove any game by hand, and change the rules any time in Settings > Slate rules."));
+      // 3.209.0 (DJ: "I want the new user setup to finish saying that it's going to take the user through a tour of the app")
+      var tourNext = (wl.fresh || wl.preview) && typeof tourFor === "function" && (wl.preview || tourFor()), tourBox = null;
+      if (tourNext) {
+        tourBox = el("div", "wl-pts wl-tour"); var tr = el("div", "wl-pt"); tr.appendChild(el("i", null, "→")); var tt = el("div");
+        tt.appendChild(el("b", null, "Next: a quick tour of the app")); tt.appendChild(el("span", null, "About a minute. It walks you through your slate, the bar at the bottom, Explore and Make Picks, All games and Settings. End it any time."));
+        tr.appendChild(tt); tourBox.appendChild(tr); body.appendChild(tourBox);
+      }
       if (wl.preview) body.appendChild(el("p", "notice", "This is a preview. A new person would land on this slate; yours stays as it is."));
       else if (!wl.fresh) body.appendChild(el("p", "notice", "This replaces the slate rules you have now."));
-      next.textContent = wl.preview ? "Finish preview" : wl.fresh ? "See my slate" : "Replace my rules"; nextFn = wlFinish;
+      next.textContent = tourNext ? "Start the tour" : wl.preview ? "Finish preview" : wl.fresh ? "See my slate" : "Replace my rules"; nextFn = wlFinish;
       // someone new on an iPhone, in Safari: the app is the last stop (3.155.0). Their slate is saved first, so the
       // app opens straight onto it after they log in with the passcode they just made.
       var app = (wl.fresh || wl.preview) && window.slateWantsApp ? window.slateWantsApp() : "";
@@ -350,6 +357,8 @@ var mp = (typeof meInfo === "object" && meInfo.p) || {};
           var li = el("li"); li.appendChild(el("i", null, String(i + 1))); li.appendChild(el("span", null, t)); ol.appendChild(li);
         });
         ap.appendChild(ol); body.appendChild(ap);
+        // with the app next, the tour waits for the app's first open (the startup check below)
+        if (tourBox) tourBox.querySelector("span").textContent = "The first time you open the app, a one-minute tour walks you through your slate, the bar at the bottom, Explore and Make Picks, All games and Settings.";
         next.textContent = wl.preview ? "Finish preview" : "Get the app";
         // a new tab, so the saves still in flight from this page aren't cut off
         nextFn = function () {
@@ -454,6 +463,8 @@ var mp = (typeof meInfo === "object" && meInfo.p) || {};
         // walkthrough's notifications step would have
         var w = r[1].exists ? r[1].data() || {} : {}, k = "slate-push-asked";
         try { if (w.askPush && window.SLATE_NATIVE && !localStorage.getItem(k)) { localStorage.setItem(k, "1"); setTimeout(pushTurnOn, 1500); } } catch (e) {}
+        // 3.209.0: set up in Safari and sent to the app, the tour the last page promised starts on the app's first open
+        try { if (w.tour && window.SLATE_NATIVE && typeof tourSeen === "function" && !tourSeen() && !localStorage.getItem("slate-tour-asked")) { localStorage.setItem("slate-tour-asked", "1"); tourAfterWelcome(false); } } catch (e) {}
       }, function () {});
     }, 500);
   })();
