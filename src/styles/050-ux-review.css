@@ -333,7 +333,7 @@ html:has(#sheet-board.open), html:has(#sheet-board.open) body, html:has(#sheet-b
 .g.panel.has-feed > .hl.hl-rows { padding-right: 0; }
 .g.panel.has-feed > .hl.hl-rows .hl-row:last-child { padding-right: 92px; }
 .g.panel.has-feed:has(> .tray) > .g-feed { display: none; }
-/* VNEXT (DJ: "feed button is overlapping text on all games matchup cards"): the button grew to 32 points (button kit,
+/* 3.207.3 (DJ: "feed button is overlapping text on all games matchup cards"): the button grew to 32 points (button kit,
    3.184) and soccer got a feed, so under a one-line card it reached up into the channel names on the right. The line
    under the teams is now at least as tall as the button, which keeps the button below the time and channels. */
 .g.panel.has-feed:not(:has(> .tray)) > .hl { min-height: calc(32px / var(--z, 1)); box-sizing: border-box; padding-top: calc(2px / var(--z, 1)); }
