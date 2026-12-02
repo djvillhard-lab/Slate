@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.208.0 (Dec 2, 2026)
+TestFlight: 3.206.5, no new build (web only)
+- Explore, Make Picks: the day's five games are now chosen by Claude for variety. Each scheduled News write-up names five games still to be played, spread across sports and leagues (no more than two from one league when the day has good games in three or more), instead of the list simply copying the day's theme games. On a night like the SEC/ACC Challenge that means one or two of those games plus the best of the NBA, NHL, soccer or whatever else is on. The day's first choices stay put, so the list doesn't reshuffle later in the day; if one can't be used, the theme's games fill in as before. The Manchester United rule is unchanged, and the app tour's Make Picks stop still reads right, so it was left as it is. Today's list was already set, so the change shows from tomorrow's list on.
+
 ## 3.207.3 (Dec 2, 2026)
 TestFlight: 3.206.5, no new build (web only)
 - Game cards (All games and the slate): the Feed button on a live game no longer overlaps text. It had grown a little when the buttons were restyled, so on a card with a short line under the teams it pushed up into the channel names, most of all with two channels listed. At the largest text sizes the last line under the teams could also run under it. The button now always sits clear below the time and channels, and the words beside it stop short of it.

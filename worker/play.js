@@ -2,7 +2,7 @@
 // the sport) - and every user should have the same games and picks to choose from - only the best of the day. Rework the
 // scoring as needed, and keep record of user stats and leaderboard").
 // Three shared documents, all readable by every phone without a passcode read of anyone's own data:
-//   newsdeep/play-day-<day>     the day's list, the same for everyone: up to DAY_MAX games from that day's News write-up (the
+//   newsdeep/play-day-<day>     the day's list, the same for everyone: up to DAY_MAX games from that day's News write-up (Claude's "picks" first, 3.208.0, then the
 //       day's theme games, then Claude's previews), each with ESPN's spread, total and what each side pays to win (wa, wh, wd) as they stood when the game went on the
 //       list. A line is never changed once it is on the list, so everyone picks against the same number.
 //       { v, day, at, games: [{ ev, lg, away, home, aa, ha, ac, hc, ak, hk, ar, hr, start, tv, soc, fav?, pts?, tot?, tag? }], mu }
@@ -119,7 +119,8 @@ export async function daySlate(env, day, now, { getDoc, putDoc }) {
   const full = doc.games.filter((g) => !g.tag).length >= DAY_MAX && doc.games.every((g) => g.lined || Date.parse(g.start) <= now);
   if (full || (doc.at && now - Date.parse(doc.at) < 4 * 60000)) return doc;
   const wire = (await getDoc(env, "newsdeep/" + day + "-w-wire")) || {}, have = {}; doc.games.forEach((g) => { have[g.ev] = 1; });
-  const cands = [].concat(((wire.page || {}).feature || {}).games || [], wire.previews || []).filter((g) => g && /^\d{5,12}$/.test(String(g.ev || "")) && PATHS[g.lg]);
+  // 3.208.0: Claude's own five for the day come first (wire.picks, chosen for a mix of sports and leagues); the theme's games and the previews only fill what is left
+  const cands = [].concat(wire.picks || [], ((wire.page || {}).feature || {}).games || [], wire.previews || []).filter((g) => g && /^\d{5,12}$/.test(String(g.ev || "")) && PATHS[g.lg]);
   let changed = false;
   for (const g of doc.games) {   // a game that went on the list before its line was posted gets the line once, while it is still to be played
     if (g.lined || Date.parse(g.start) <= now) continue;
