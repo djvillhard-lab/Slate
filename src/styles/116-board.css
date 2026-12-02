@@ -6,7 +6,7 @@
 .n3-bd:active { transform: scale(.92); }
 .n3-bd svg { width: 30px; height: 26px; }
 .n3-bd > i { font-style: normal; font-size: 10px; font-weight: 700; color: var(--muted); line-height: 1; }
-.n3-bd.on { color: var(--accent); box-shadow: var(--n3-lit-hi), var(--n3-hi); }
+.n3-bd.on { color: var(--accent); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 22%, var(--n3-glass)); box-shadow: 0 0 0 1px var(--accent), var(--n3-hi); }
 .n3-bd.on > i { color: var(--accent); }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .n3-bd { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--card); border-color: var(--line); } }
 

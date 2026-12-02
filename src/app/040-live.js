@@ -470,7 +470,8 @@
     if (!NATIVE) return;
     var b = boardPrefs(), ids = boardIds();
     if (!b.on || !ids.length) { nativePost({ t: "live", op: "end", kind: "board" }); return; }
-    var list = laBoardOf(ids), go = list.some(function (x) { return x.s !== "pre"; }) || ids.some(function (id) { var g = games().filter(function (q) { return q.id === id; })[0]; return g && new Date(g.start).getTime() - Date.now() < 15 * 60000; });
+    // all day (DJ, Dec 2: "on all day if activated"): it goes up right away, not 15 minutes before the first game
+    var list = laBoardOf(ids), go = (b.auto && list.some(function (x) { return x.s !== "post"; })) || list.some(function (x) { return x.s !== "pre"; }) || ids.some(function (id) { var g = games().filter(function (q) { return q.id === id; })[0]; return g && new Date(g.start).getTime() - Date.now() < 15 * 60000; });
     if (go) nativePost({ t: "live", op: "start", kind: "board", games: list, lead: Math.max(0, list.findIndex(function (x) { return x.s === "in"; })) });
   }
   function flipGameNotify(g, kind) {
@@ -535,7 +536,7 @@
   function boardIsOn() {
     var b = boardPrefs(), gs = boardGames(), ids = boardIds(), picks = gs.filter(function (g) { return ids.indexOf(g.id) !== -1; });
     if (!picks.length) return false;
-    var due = picks.some(function (g) { var k = status(g).kind; return k === "live" || k === "over" || new Date(g.start).getTime() - Date.now() < 15 * 60000; });
+    var due = b.auto || picks.some(function (g) { var k = status(g).kind; return k === "live" || k === "over" || new Date(g.start).getTime() - Date.now() < 15 * 60000; });
     if (due && typeof state.boardShowing === "boolean" && state.liveShowing) return state.boardShowing;
     return !!b.on;
   }

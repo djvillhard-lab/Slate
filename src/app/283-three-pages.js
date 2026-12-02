@@ -118,11 +118,11 @@
     var dn = el("span", "n3-dn"); dn.id = "n3-dn"; dn.setAttribute("aria-hidden", "true"); dn.appendChild(el("i")); dn.appendChild(el("b")); dr.appendChild(dn);
     root.appendChild(dr);
     // DJ (Dec 2): the Board (the all-day live scoreboard) has its own glass button bottom left on today's slate, like the
-    // day arrows on the right. It's lit while the Board is on, with how many games are on it.
+    // day arrows on the right. It's lit while the Board is on (DJ: no count badge, it covered the word).
     var bd = el("button", "n3-bd"); bd.type = "button"; bd.id = "n3-bd"; bd.hidden = true; bd.setAttribute("aria-haspopup", "dialog");
     // DJ (Dec 2): the icon is the Board itself, a card with four games, each two team pills with slanted inner edges
     var bdi = document.createElement("span"); bdi.innerHTML = '<svg viewBox="0 0 28 24" aria-hidden="true"><rect x="1" y="2.5" width="26" height="19" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path fill="currentColor" d="M4 6h4.6l-.8 4H4zM9.6 6H13v4h-4.2zM6 11.2h5v1.3h-5zM15 6h4.6l-.8 4H15zM20.6 6H24v4h-4.2zM17 11.2h5v1.3h-5zM4 13.6h4.6l-.8 4H4zM9.6 13.6H13v4h-4.2zM6 18.8h5v1.3h-5zM15 13.6h4.6l-.8 4H15zM20.6 13.6H24v4h-4.2zM17 18.8h5v1.3h-5z"/></svg>';
-    bd.appendChild(bdi.firstChild); bd.appendChild(el("i", null, "Board")); bd.appendChild(el("em", "n3-tag"));
+    bd.appendChild(bdi.firstChild); bd.appendChild(el("i", null, "Board"));
     bd.addEventListener("click", function () { if (typeof openBoard === "function") openBoard(); });
     root.appendChild(bd);
     var dt = el("button", "n3-dt"); dt.type = "button"; dt.id = "n3-dt"; dt.hidden = true; dt.appendChild(el("b", null, "Today"));
@@ -217,7 +217,6 @@
       $("n3-fb").hidden = !filt; $("n3-fb").setAttribute("aria-expanded", N3.filt ? "true" : "false");
       var bdb = $("n3-bd"), bdOn = /on$/.test(bds), bdN = parseInt(bds, 10) || 0;
       bdb.hidden = !bds || N3.row || N3.filt; bdb.classList.toggle("on", bdOn);
-      bdb.querySelector(".n3-tag").textContent = bdOn ? bdN + " on" : ""; bdb.querySelector(".n3-tag").hidden = !bdOn;
       bdb.setAttribute("aria-label", "Live scoreboard on your Lock Screen" + (bdOn ? ": on with " + bdN + (bdN === 1 ? " game" : " games") : ": off"));
       $("n3-dr").hidden = !dayb || N3.row; $("n3-dt").hidden = !offDay || N3.row || N3.filt; $("n3-dd").hidden = true;  // 3.181.3: the date is inside the arrows now, so the separate label is off
       if (dNow) { $("n3-dn").firstChild.textContent = fmtDate(dNow, { weekday: "short" }); $("n3-dn").lastChild.textContent = fmtDate(dNow, { day: "numeric" }); $("n3-dr").setAttribute("aria-label", "Change day. Showing " + fmtDate(dNow, { weekday: "long" }) + ", " + fmtDate(dNow, { month: "long", day: "numeric" })); }

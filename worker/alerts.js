@@ -476,9 +476,11 @@ async function runBoard(env, p, sent, la, games, sc, slate) {
   // started by the app the moment you tapped Show on Lock Screen (3.23.2): take it over and keep it current
   if (!cur && fresh) cur = sent.board = { k: "", t: now, lead: list[lead].id, sc: scores, app: 1 };
   if (!cur) {
-    // it starts 15 minutes before the first pick (a live notification only lasts 8 hours), or right away once one is on
-    // (all day: not for finals alone, so a day that's over doesn't bring it back)
-    if (!(live || soon || (done && !auto)) || !(la.startBoard || []).length) return gone;
+    // picked games: it starts 15 minutes before the first pick (a live notification only lasts 8 hours), or right away once
+    // one is on. All day (DJ, Dec 2: "on all day if activated"): right away whenever the day still has games to come, so
+    // a gap between games never leaves it off (the 7.5-hour swap below keeps it past iOS's 8 hours); not for finals
+    // alone, so a day that's over doesn't bring it back
+    if (!(live || soon || (auto && !done) || (done && !auto)) || !(la.startBoard || []).length) return gone;
     const body = { "attributes-type": "SlateBoardAttributes", attributes: { title: "Your slate" }, "content-state": state,
       alert: { title: "Your slate", body: list.map((x) => x.s === "pre" ? `${x.aa} ${laHomeFirst(games[x.id]) ? "vs" : "@"} ${x.ha} ${x.d}` : `${x.aa} ${x.a}, ${x.ha} ${x.h}`).join(" · ") } };
     for (const t of la.startBoard) { const r = await sendLive(env, t, "start", body, 10); if (r === 410) { t.gone = true; gone = true; } }
@@ -500,10 +502,12 @@ async function runBoard(env, p, sent, la, games, sc, slate) {
     delete la.board; gone = true; sent.board = null; sent.broll = now;
     return gone;
   }
-  if (!tok || cur.k === key) return gone;
+  // nothing changed: still a fresh push every 8 minutes, so its 10-minute stale date never runs out in a quiet stretch
+  // (iOS dims a stale live notification) (DJ, Dec 2: the Board stays on all day)
+  if (!tok || (cur.k === key && now - (cur.u || cur.t || 0) < 8 * 60000)) return gone;
   const scored = list.some((x) => cur.sc && cur.sc[x.id] && cur.sc[x.id] !== scores[x.id]);
   const r = await sendLive(env, tok, "update", { "content-state": state, "stale-date": Math.floor(now / 1000) + 10 * 60 }, scored ? 10 : 5);
-  if (r === 410) { delete la.board; gone = true; cur.end = 1; } else { cur.k = key; cur.sc = scores; cur.lead = list[lead].id; }
+  if (r === 410) { delete la.board; gone = true; cur.end = 1; } else { cur.k = key; cur.sc = scores; cur.lead = list[lead].id; cur.u = now; }
   return gone;
 }
 
