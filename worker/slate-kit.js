@@ -356,8 +356,10 @@ export function slateKit(opts) {
         if (!lead2) { var jb = null; ids.forEach(function (i) { var me3 = ptsOf(i) + 3, best = 1 + PT.filter(function (x, n) { return n !== pos[i] - 1 && x > me3; }).length;
             // only a climb that means something: to the top, into the top four, out of the drop zone, or five places or more
             var why0 = best === 1 && pos[i] > 1 ? " to the top of the table" : best <= 4 && pos[i] > 4 ? " into the top four" : drop && pos[i] >= drop && best < drop ? " out of the drop zone" : pos[i] - best >= 5 ? " from " + ORD(pos[i]) + " to as high as " + ORD(best) : "";
-            if (why0 && (!jb || pos[i] - best > jb.up)) jb = { i: i, tx: why0, up: pos[i] - best }; });
-          if (jb) add("jump|" + (/drop zone/.test(jb.tx) ? "dz" + jb.i : ""), 46, "Beating " + T[oth(jb.i)].name + " would lift " + T[jb.i].name + jb.tx); }
+            // its value: the top of the table and escaping the drop matter most; a climb into the top four by how far it goes
+            var v0 = / top of/.test(why0) ? 56 : /drop zone/.test(why0) ? 48 : /top four/.test(why0) ? 34 + (pos[i] - best) : 22 + (pos[i] - best);
+            if (why0 && (!jb || v0 > jb.v)) jb = { i: i, tx: why0, up: pos[i] - best, v: v0 }; });
+          if (jb) add("jump|" + (/drop zone/.test(jb.tx) ? "dz" + jb.i : ""), jb.v, "Beating " + T[oth(jb.i)].name + " would lift " + T[jb.i].name + jb.tx); }
         var dp = Math.abs(ptsOf(A) - ptsOf(H)); if (true) {} else if (Math.abs(pos[A] - pos[H]) <= 4 && dp <= 2) add("close", 40, dp ? "Only " + pw(dp) + " between them in the table" : "Level on points in the table");
         else if (Math.abs(pos[A] - pos[H]) <= 4 && dp <= 3) add("close", 34, "A win would lift " + T[ptsOf(A) < ptsOf(H) ? A : H].name + " level on points with " + T[ptsOf(A) < ptsOf(H) ? H : A].name); } }
     // 3.100.9: "still unbeaten" / "looking for a first win" are on the card's record already, so these two stay off
@@ -372,7 +374,7 @@ export function slateKit(opts) {
     // head to head
     var ss = (sum.seasonseries || [])[0];
     if (ss) { var sm = /^(\w+) leads? (?:series|season) (\d+)-(\d+)/i.exec(String(ss.summary || "")), who = sm && byAbbr[sm[1]];
-      if (sm && who && ss.type === "head-to-head" && +sm[3] === 0 && +sm[2] >= 3) add("h2h", sport === "soccer" ? 30 : 50, T[who].name + " have won the last " + NW[+sm[2]] + " meetings");
+      if (sm && who && ss.type === "head-to-head" && +sm[3] === 0 && +sm[2] >= 3) add("h2h", sport === "soccer" ? 30 + 2 * +sm[2] : 50, T[who].name + " have won the last " + NW[+sm[2]] + " meetings");
       else if (sm && who && ss.type === "head-to-head" && +sm[2] >= 3) add("h2h", sport === "soccer" ? 18 : 34, T[who].name + " have won " + NW[+sm[2]] + " of the last " + NW[+sm[2] + +sm[3]] + " meetings");
       else if (sm && who && ss.type !== "head-to-head" && +sm[2] >= 2) add("ser", 30, T[who].name + " lead the season series " + sm[2] + "-" + sm[3]); }
     // quieter form: four wins from the last five without a current streak. 3.113.2 (DJ: accuracy review): never "five of its last five"
@@ -461,10 +463,8 @@ export function slateKit(opts) {
     if (c.some(function (x) { return x.k === "bothhot" || x.k === "form"; })) c = c.filter(function (x) { return !/^(won|lost|unb)\|/.test(x.k); });
     // "Both on a roll" and hot-vs-cold already say each team's streak: the single-team streak lines go, whichever ranked higher
     if (c.some(function (x) { return x.k === "bothhot" || x.k === "form"; })) c = c.filter(function (x) { return !/^(won|lost)\|/.test(x.k); });
-    // 3.204.6 (DJ: "every single EPL one-liner is about where teams will land with a result. Need variation"): the table-jump and
-    // division lines go to one game per league per day (the first one worked out; lines are kept once made), the rest use their other facts
-    var gid0 = String((sum.header || {}).id || ""), CAPK = /^(jump|divswap)$/, kreg = pvCompute.kinds || (pvCompute.kinds = {}), kday = lg + "|" + String(comp.date || "").slice(0, 10) + "|";
-    var c1 = c.filter(function (x) { var kk = x.k.split("|")[0]; return !(CAPK.test(kk) && kreg[kday + kk] && kreg[kday + kk] !== gid0); }); if (c1.length) c = c1;
+    // 3.206.1 (DJ: "I don't want rules like one one-liner a day… multiple one-liners written for each game and the one that provides the
+    // most value is selected"): no caps across games; each candidate's score is its value, and the best one leads
     c.sort(function (x, y) { return y.sc - x.sc; });
     var idIn = function (k) { return String(k || "").split("|").filter(function (x) { return T[x]; })[0] || ""; };
     pvCompute.tm = idIn(c[0].k) ? T[idIn(c[0].k)].abbr : "";
@@ -474,16 +474,17 @@ export function slateKit(opts) {
     // spread or the over/under moving), then each team's best fact, plus its second best when it's strong and short
     var STREAK = /^(form|bothhot|won|lost|unb|form5|slump)$/, k0 = function (x) { return x.k.split("|")[0]; };
     var mu = c.filter(function (x) { return !idIn(x.k) && x.sc >= 28; })[0], streaky = mu && /^(form|bothhot)$/.test(mu.k);
-    pvCompute.mu = mu ? mu.tx : ""; if (mu && CAPK.test(k0(mu)) && gid0) kreg[kday + k0(mu)] = gid0;
+    pvCompute.mu = mu ? mu.tx : "";
     // "…would lift Sunderland out of the drop zone" already says where they are: that team's drop-zone line goes
     var dz = mu && /^jump\|dz/.test(mu.k) ? mu.k.split("|dz")[1] : ""; if (dz) c = c.filter(function (x) { return x.k !== "drop|" + dz; });
     var used = mu ? [mu] : [], order = sport === "soccer" ? [H, A] : [A, H], parts = mu ? [mu.k === "close" ? mu.tx : mu.tx] : [];
     order.forEach(function (i) {
       var mine = c.filter(function (x) { return idIn(x.k) === i && x.k !== "art" && used.indexOf(x) < 0 && !(streaky && STREAK.test(k0(x))) && !(mu && /^(tight|big)$/.test(mu.k) && /^(pred|coin)$/.test(k0(x))); });
-      var f1 = mine[0]; if (!f1) return; used.push(f1); parts.push(f1.tx);
+      // 3.206.1 (DJ: "If none provide value, then none are shown"): a team's place in its division or a plain home/road split isn't enough
+      var f1 = mine[0]; if (!f1 || f1.sc < 18) return; used.push(f1); parts.push(f1.tx);
       var f2 = mine.filter(function (x) { return k0(x) !== k0(f1) && !(STREAK.test(k0(x)) && STREAK.test(k0(f1))) && !(/^(qb1)$/.test(k0(f1))); })[0];
       if (f2 && f2.sc >= 28 && f1.tx.length + f2.tx.length <= 110) { used.push(f2); parts.push(f2.tx); } });
-    var t = parts.length ? parts.join("; ") : c[0].tx;
+    var t = parts.length ? parts.join("; ") : c[0].sc >= 18 ? c[0].tx : "";
     if (parts.length > 1) pvCompute.tm = "";
     return t;
   }
