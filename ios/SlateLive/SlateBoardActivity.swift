@@ -241,21 +241,6 @@ private struct BoardKickoff: View {
     }
 }
 
-// before kickoff where the island is narrow (iPhone Duo's side column): the countdown inside a ring in the two teams' colors
-private struct BoardKickoffRing: View {
-    let g: SlateBoardGame
-
-    var body: some View {
-        ZStack {
-            Circle().trim(from: 0.5, to: 1).stroke(SlateLook.visible(g.ac), lineWidth: 2).rotationEffect(.degrees(-90))
-            Circle().trim(from: 0, to: 0.5).stroke(SlateLook.visible(g.hc), lineWidth: 2).rotationEffect(.degrees(-90))
-            BoardKickoff(g: g, size: 9, width: 22)
-        }
-        .padding(1)
-        .frame(width: 28, height: 28)
-    }
-}
-
 // the Dynamic Island with one game showing: its chips and scores beside the camera, or mini chips where narrow; before kickoff, a countdown
 private struct BoardSide: View {
     let g: SlateBoardGame
@@ -280,8 +265,17 @@ private struct BoardNarrowAwareSide: View {
         if !narrow {
             BoardChips(g: g, leading: leading)
         } else if BoardLook.pre(g) {
-            // leading side only; iOS hides the empty trailing side
-            if leading { BoardKickoffRing(g: g) }
+            // DJ (Dec 2): both team logos and the countdown. Away logo above the camera; the countdown (or start
+            // time) just below the camera, then the home logo.
+            if leading {
+                MiniSide(abbr: g.aa, color: g.ac, alt: g.ax, score: 0, leading: true, showScore: false, logo: g.al)
+            } else {
+                VStack(spacing: 2) {
+                    BoardKickoff(g: g, size: 11, width: 30)
+                    MiniSide(abbr: g.ha, color: g.hc, alt: g.hx, score: 0, leading: false, showScore: false, logo: g.hl)
+                }
+                .frame(maxWidth: 30)
+            }
         } else if leading {
             MiniSide(abbr: g.aa, color: g.ac, alt: g.ax, score: g.a, leading: true, logo: g.al)   // DJ (Nov 26): the logos on the Duo too
         } else {
