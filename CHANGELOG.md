@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.206.0 (Dec 2, 2026)
+TestFlight: 3.203.1, no new build (web only)
+- Slate: the Board button (the live scoreboard on your Lock Screen) moved to its own round glass button at the bottom left of today's slate, matching the day arrows and the menu bar. It lights up green while the Board is on and shows how many games are on it. Live stays in the row above your games.
+- Board: the sheet now starts with a clear choice between Your slate, all day (the rolling board) and Pick games (up to 4 of your own).
+- Board, all day: star the games that matter most. When games overlap, starred games get the Board's 4 spots first, from an hour before they start; the other spots fill in start order like before.
+
 ## 3.205.0 (Dec 2, 2026)
 TestFlight: 3.203.1, no new build (web only)
 - New: a guided tour of the app. It moves through the real pages and lights up one thing at a time with a short note: your slate and its games, sorting, Board, the day arrows, the three pages in the bar, the pages behind the hammer, Explore (Home, My Teams, Make Picks and the lock), All games, and Search and Settings. Back, Next and End tour on every stop.

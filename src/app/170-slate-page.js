@@ -123,7 +123,7 @@
         // 3.155.1: Board and Live travel together, so at large text sizes they move to a second line as a pair
         var loEnd = el("span", "lo-end"); lo.appendChild(loEnd);
         // the live scoreboard (3.23.0): up to 4 of these games in one live notification; lit while it's on
-        if (boardCtl()) {
+        if (boardCtl() && !n3BoardHere()) {  // DJ (Dec 2): with the glass bar, Board is its own button bottom left (283-three-pages.js)
           var bdn = boardIds().filter(function (id) { return lg.some(function (g) { return g.id === id; }); }).length;
           var bdOn = bdn && boardIsOn(), bb = el("button", "lo-btn lo-board" + (bdOn ? " on" : "")); bb.type = "button";
           bb.appendChild(icon("grid")); bb.appendChild(el("span", null, "Board"));

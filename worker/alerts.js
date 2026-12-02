@@ -416,7 +416,7 @@ function boardGame(id, g, s) {
 // games. It shows the first four games that are still to come or on, in start order; a final stays 15 minutes (from
 // the minute this job first saw it final, kept in sent.bfin), then the next game on the slate takes its place.
 const BOARD_FINAL = 15 * 60000;
-function boardRoll(slate, games, sc, sent, now) {
+function boardRoll(slate, games, sc, sent, now, pick) {
   const fin = sent.bfin = sent.bfin || {}, seen = sent.blive = sent.blive || {}, start = (i) => Date.parse((sc[i] || {}).start || games[i].start) || 0;
   const pool = [...new Set((slate || []).map(String))].filter((i) => games[i] && !games[i].custom).sort((x, y) => (start(x) - start(y)) || x.localeCompare(y));
   const out = [];
@@ -430,13 +430,18 @@ function boardRoll(slate, games, sc, sent, now) {
     else if (!sc[i] && start(i) && now - start(i) > 3 * 3600000) continue;
     out.push(i);
   }
-  // more: a game after these four that isn't over yet, so four finals at once don't end the Board early
-  return { ids: out.slice(0, 4), more: out.slice(4).some((i) => (sc[i] || {}).state !== "post") };
+  // DJ (Dec 2): starred games (board.pri) go first once they're on, a fresh final, or within an hour of starting, so
+  // they win when games overlap; the other spots fill in start order (the page's boardRoll in 040-live.js does the same)
+  const pri = new Set((Array.isArray(pick) ? pick : []).map(String));
+  const first = out.filter((i) => pri.has(i) && ((sc[i] || {}).state === "in" || (sc[i] || {}).state === "post" || start(i) - now <= 3600000)).slice(0, 4);
+  const ids = first.concat(out.filter((i) => !first.includes(i))).slice(0, 4).sort((x, y) => (start(x) - start(y)) || x.localeCompare(y));
+  // more: a game left off the Board that isn't over yet, so four finals at once don't end the Board early
+  return { ids, more: out.filter((i) => !ids.includes(i)).some((i) => (sc[i] || {}).state !== "post") };
 }
 async function runBoard(env, p, sent, la, games, sc, slate) {
   const b = (p.liveAct || {}).board || {}; let gone = false;
   const now = Date.now(), auto = !!b.auto;
-  const roll = auto ? boardRoll(slate, games, sc, sent, now) : null;
+  const roll = auto ? boardRoll(slate, games, sc, sent, now, b.pri) : null;
   const ids = roll ? roll.ids : (Array.isArray(b.ids) ? b.ids : []).map(String).filter((i) => games[i]).slice(0, 4);
   const at = Number(b.at) || 0, list = ids.map((i) => boardGame(i, games[i], sc[i]));
   let cur = sent.board, tok = la.board && la.board.token ? la.board : null;

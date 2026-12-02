@@ -492,17 +492,28 @@
     if (!Array.isArray(b.ids)) b.ids = [];
     // all day is the way it works unless you've picked games yourself (it's saved with the next change)
     if (typeof b.auto !== "boolean") b.auto = true;
+    if (!Array.isArray(b.pri)) b.pri = [];   // all day's priority games (DJ, Dec 2)
     return b;
   }
   // DJ (Nov 26): "Your slate, all day" (auto): the first four games on your slate still to come or on, in start order; a
   // final stays 15 minutes, then the next game takes its place. The server does the same every minute (boardRoll in
   // worker/alerts.js); this is for the sheet, the Board button and the moment it's switched on.
+  // DJ (Dec 2): "selecting games you want prioritized on the board". A starred game (b.pri) takes a spot first once it's
+  // live, a fresh final, or within an hour of starting; the rest of the spots fill in start order as before. So when
+  // games overlap, the starred ones win. worker/alerts.js boardRoll picks the same way.
+  var BOARD_PRI_SOON = 3600000;
+  function boardPick(cands, pri, soon) {
+    var first = cands.filter(function (g) { return pri.indexOf(String(g.id)) !== -1 && soon(g); }).slice(0, 4);
+    var out = first.concat(cands.filter(function (g) { return first.indexOf(g) === -1; })).slice(0, 4);
+    return out.sort(byStart);
+  }
   function boardRoll() {
-    var now = Math.floor(Date.now() / 1000), slate = (state.slateIds || []).map(String);
-    return boardGames().filter(function (g) { return slate.indexOf(String(g.id)) !== -1; }).sort(byStart).filter(function (g) {
+    var now = Math.floor(Date.now() / 1000), slate = (state.slateIds || []).map(String), pri = boardPrefs().pri.map(String);
+    var cands = boardGames().filter(function (g) { return slate.indexOf(String(g.id)) !== -1; }).sort(byStart).filter(function (g) {
       if (status(g).kind !== "over") return true;
       var end = laEndOf(g, "post", now); return end > 0 && now - end < 900;
-    }).slice(0, 4).map(function (g) { return g.id; });
+    });
+    return boardPick(cands, pri, function (g) { return status(g).kind !== "upcoming" || new Date(g.start).getTime() - Date.now() <= BOARD_PRI_SOON; }).map(function (g) { return g.id; });
   }
   function boardIds() {
     var b = boardPrefs(); if (b.auto) return boardRoll();
@@ -557,23 +568,25 @@
     var picked = boardIds();
     list.textContent = "";
     if (!gs.length) list.appendChild(el("p", "board-none", "Nothing on today's slate yet."));
-    // the all-day choice on top; switching it off goes back to picking up to 4 yourself
+    // DJ (Dec 2): two ways, side by side: the rolling board (all day) or games you pick yourself
     if (gs.length) {
-      var au = el("button", "board-row board-auto" + (b.auto ? " on" : "")); au.type = "button";
-      au.setAttribute("aria-pressed", b.auto ? "true" : "false");
-      var ack = el("span", "board-ck"); if (b.auto) ack.appendChild(icon("check")); au.appendChild(ack);
-      var an = el("span", "board-nm", "Your slate, all day"); an.appendChild(el("small", null, "The next 4 games. A final stays 15 minutes, then the next game takes its place."));
-      au.appendChild(an);
-      au.addEventListener("click", function () {
-        b.auto = !b.auto; b.at = Date.now(); if (!b.auto && !b.ids.length) b.on = false;
-        saveNotify(); renderBoard(); keepScroll(renderLineup);
-        if (b.on) laBoardNow();
+      var md = el("div", "sl-seg board-mode"); md.setAttribute("role", "group"); md.setAttribute("aria-label", "How the Board picks games");
+      [[true, "Your slate, all day"], [false, "Pick games"]].forEach(function (o) {
+        var mb = el("button", null, o[1]); mb.type = "button"; mb.setAttribute("aria-pressed", b.auto === o[0] ? "true" : "false");
+        mb.addEventListener("click", function () {
+          if (b.auto === o[0]) return;
+          b.auto = o[0]; b.at = Date.now(); if (!b.auto && !b.ids.length) b.on = false;
+          saveNotify(); renderBoard(); keepScroll(renderLineup);
+          if (b.on) laBoardNow();
+        });
+        md.appendChild(mb);
       });
-      list.appendChild(au);
+      list.appendChild(md);
+      if (b.auto) list.appendChild(el("p", "board-how", "Checked games are on the Board now. Star the ones that matter most: when games overlap, starred games get the 4 spots first, from an hour before they start."));
     }
     gs.forEach(function (g) {
-      var on = picked.indexOf(g.id) !== -1, full = !on && picked.length >= 4, st = status(g).kind;
-      var r = el("button", "board-row" + (on ? " on" : "")); r.type = "button"; r.disabled = full && !b.auto;
+      var on = picked.indexOf(g.id) !== -1, full = !on && picked.length >= 4, st = status(g).kind, star = b.pri.map(String).indexOf(String(g.id)) !== -1;
+      var r = el("button", "board-row" + (on ? " on" : "") + (b.auto ? " board-pri" + (star ? " starred" : "") : "")); r.type = "button"; r.disabled = full && !b.auto;
       r.setAttribute("aria-pressed", on ? "true" : "false");
       var ck = el("span", "board-ck"); if (on) ck.appendChild(icon("check")); r.appendChild(ck);
       var tm = el("span", "board-tm");
@@ -583,9 +596,16 @@
       tm.appendChild(badgeFor(abbr(g, bo[1]), g[bo[1]], g[bo[1] + "Color"], g[bo[1] + "Alt"]));
       r.appendChild(tm);
       r.appendChild(el("span", "board-st" + (st === "live" ? " live" : ""), boardStatus(g)));
-      r.setAttribute("aria-label", short(g, bo[0]) + sep(g) + short(g, bo[1]) + ", " + boardStatus(g) + (on ? (b.auto ? ", on the scoreboard now" : ", picked") : full ? ", 4 already picked" : ""));
+      if (b.auto) { var sv = el("span", "board-star"); sv.appendChild(icon(star ? "star" : "star-o")); r.appendChild(sv); r.setAttribute("aria-pressed", star ? "true" : "false"); }
+      r.setAttribute("aria-label", short(g, bo[0]) + sep(g) + short(g, bo[1]) + ", " + boardStatus(g) + (b.auto ? (on ? ", on the scoreboard now" : "") + (star ? ", starred: goes first" : ", tap to star") : on ? ", picked" : full ? ", 4 already picked" : ""));
       r.addEventListener("click", function () {
-        if (b.auto) { toast("Turn off Your slate, all day to pick games yourself"); return; }
+        if (b.auto) {
+          var pr = b.pri.map(String).filter(function (x) { return gs.some(function (q) { return String(q.id) === x; }); }), k = pr.indexOf(String(g.id));
+          if (k >= 0) pr.splice(k, 1); else pr.push(String(g.id));
+          b.pri = pr; saveNotify(); renderBoard(); keepScroll(renderLineup);
+          if (b.on) laBoardNow();
+          return;
+        }
         var ids = picked.slice(), i = ids.indexOf(g.id);
         if (i >= 0) ids.splice(i, 1); else if (ids.length < 4) ids.push(g.id); else return;
         // in start order, so the live notification reads top to bottom like your slate
@@ -596,13 +616,14 @@
       });
       list.appendChild(r);
     });
-    $("board-sub").textContent = b.auto ? "Your slate's games, 4 at a time, roll through one live notification on your Lock Screen and in the Dynamic Island all day. Once it's on, it comes back by itself every day, 15 minutes before your first game. Swipe it away to hide it for the rest of that day; it's back the next day. Turn it off here to stop it."
+    $("board-sub").textContent = b.auto ? "Your slate's games roll through one live notification on your Lock Screen and in the Dynamic Island, 4 at a time. A final stays 15 minutes, then the next game takes its place. It comes back each day 15 minutes before your first game; swipe it away to hide it for that day."
       : "Pick up to 4 games from your slate (" + picked.length + " of 4). They show together in one live notification on your Lock Screen and in the Dynamic Island.";
     var ob = $("btn-board-on");
     var bon = boardIsOn();
     ob.textContent = bon ? "Turn off" : "Show on Lock Screen";
     ob.className = bon ? "outline" : "solid";
     ob.disabled = !picked.length;
+    if (typeof n3Draw === "function") n3Draw();   // the Board button bottom left follows (lit, how many on it)
   }
   // a tray switch: its icon and name, lit while it's on (like the team stars)
   function notifyBtn(g, kind) {

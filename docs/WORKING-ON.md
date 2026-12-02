@@ -6,4 +6,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
-| DJ | Board button and Board game priorities | src/app/040-live.js, src/app/283-three-pages.js, worker/alerts.js, src/styles/116-board.css, Board/Live block of 170-slate-page.js (OK'd with the tour thread), docs/pages/notifications.md | 2026-12-02 18:30 |

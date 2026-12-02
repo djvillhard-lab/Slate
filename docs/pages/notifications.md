@@ -147,3 +147,9 @@ Code: `worker/alerts.js` (minute cron: alerts, live notifications, scoreboard), 
 - `worker/alerts.js`: each minute, for a person's team games in soccer from 80 min before kickoff to 10 min after, the worker reads ESPN's game summary (`boxFor`) and, once a team has 11 starters, sends one alert per game (`sent.lineups`): "Lineups are out: Man Utd vs Brentford on Peacock, 9:00 AM" then each XI, home team first, keeper to strikers (`lineupText`, exported so it can be tested with node). The matchup page's Lineups section shows the same lineup (docs/pages/soccer-lineups.md).
 - Open: no "Lineups out" tag on the game card yet (the card has no lineup data without opening the game).
 - 3.195.2 (DJ): live notifications no longer get st.tag (TGL); the down/spot (sit) stays. pvShare joins hl-row rows with " · ".
+
+## Board button and priority games (Web 3.205.0, Dec 2 2026)
+- DJ didn't like Board in the slate's sort row (and turned down three mockups: corner button above the day arrows, a live bar, a split capsule). His pick: Board gets its own round glass button **bottom left** of today's slate, the same glass as the day arrows and the bar (`#n3-bd` in 283-three-pages.js, CSS in `styles/116-board.css`). Lit (accent) with an "N on" tag while the Board is on. Live stays in the sort row. Where the bar doesn't show (Classic menu, the left pane of the open Duo) the old row button still shows (`n3BoardHere()`).
+- The sheet starts with a two-way choice: **Your slate, all day** | **Pick games** (replaces the old checkbox row).
+- All day: tap a game to star it (`liveAct.board.pri`, game ids). A starred game takes a spot first once it's live, a fresh final, or within an hour of starting; the other spots fill in start order. Same rule in the page (`boardPick` in 040-live.js) and the server (`boardRoll` in worker/alerts.js). Starring doesn't restart the activity (no `at` change).
+- Open: nothing. Web only, no iPhone build needed.

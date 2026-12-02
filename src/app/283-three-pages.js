@@ -34,6 +34,8 @@
   function n3NewsOpts() { return [[null, NW_HOME]].concat(nwBriefLgs().map(function (k) { return [k, (LEAGUES[k] || {}).tag || k]; })); }
   // page swipes: only on the three pages, and not on the unfolded Duo (both sides are in view there; the bar picks pages)
   // the day arrows (3.129.1, DJ: one tap, never two): the slate gets a glass pair of arrows bottom right, always showing
+  // the Board button bottom left: today's slate, wherever the glass bar shows (else the slate's own row keeps a Board button)
+  function n3BoardHere() { return n3BarOn() && state.view === "lineup" && typeof boardCtl === "function" && boardCtl() && state.date === todayInHome(); }
   function n3DayOn() { return n3BarOn() && n3Dated(); }  // 3.129.2: All games too; 3.129.3: News, On TV and Box Office too
   // 3.160.0 (DJ: "swiping on this page changes day, not controlling the menu"): a page shown full screen on the unfolded Duo
   // is one page in view, so a swipe changes page there too. Later the same day (DJ: "in split screen, swiping in right
@@ -115,6 +117,13 @@
     // 3.181.3 (DJ: "The day arrows need to be more obvious that they are for the date picker"): the day you are on sits between them (Fri over 27)
     var dn = el("span", "n3-dn"); dn.id = "n3-dn"; dn.setAttribute("aria-hidden", "true"); dn.appendChild(el("i")); dn.appendChild(el("b")); dr.appendChild(dn);
     root.appendChild(dr);
+    // DJ (Dec 2): the Board (the all-day live scoreboard) has its own glass button bottom left on today's slate, like the
+    // day arrows on the right. It's lit while the Board is on, with how many games are on it.
+    var bd = el("button", "n3-bd"); bd.type = "button"; bd.id = "n3-bd"; bd.hidden = true; bd.setAttribute("aria-haspopup", "dialog");
+    var bdi = document.createElement("span"); bdi.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.8"/><path d="M9.5 8h5M9.5 12h5M9.5 16h5" stroke-width="2.4" stroke-linecap="round"/></svg>';
+    bd.appendChild(bdi.firstChild); bd.appendChild(el("i", null, "Board")); bd.appendChild(el("em", "n3-tag"));
+    bd.addEventListener("click", function () { if (typeof openBoard === "function") openBoard(); });
+    root.appendChild(bd);
     var dt = el("button", "n3-dt"); dt.type = "button"; dt.id = "n3-dt"; dt.hidden = true; dt.appendChild(el("b", null, "Today"));
     dt.addEventListener("click", function () { n3SetDay(todayInHome()); });
     root.appendChild(dt);
@@ -185,7 +194,8 @@
     var offDay = dayb && dNow !== todayInHome() ? fmtDate(dNow, { weekday: "short" }) + " " + fmtDate(dNow, { month: "short", day: "numeric" }) : "";
     // the layout button: only on the side of the unfolded Duo the bar works ("full" or "two")
     var lay = PANE && on && h.classList.contains("pn-right") ? (h.classList.contains("pn-full") ? "full" : "two") : "";
-    var sig = [on, bar, filt, dayb, offDay, state.view, N3.row, N3.filt, liveAny, lgTag, lay, filt && state.view === "news" ? nlTabs().some(function (o) { return o[3]; }) : ""].join("|");
+    var bds = n3BoardHere() ? boardIds().length + (boardIsOn() ? "on" : "") : "";
+    var sig = [on, bar, filt, dayb, offDay, bds, state.view, N3.row, N3.filt, liveAny, lgTag, lay, filt && state.view === "news" ? nlTabs().some(function (o) { return o[3]; }) : ""].join("|");
     if (sig !== N3.sig) {
       N3.sig = sig;
       N3.el.hidden = !on;
@@ -204,6 +214,10 @@
         [$("n3-lay"), $("n3-lay2")].forEach(function (b, i) { b.hidden = !lay || (i === 1 && bar); b.setAttribute("data-lay", lay); b.setAttribute("aria-label", layLab); });
       }
       $("n3-fb").hidden = !filt; $("n3-fb").setAttribute("aria-expanded", N3.filt ? "true" : "false");
+      var bdb = $("n3-bd"), bdOn = /on$/.test(bds), bdN = parseInt(bds, 10) || 0;
+      bdb.hidden = !bds || N3.row || N3.filt; bdb.classList.toggle("on", bdOn);
+      bdb.querySelector(".n3-tag").textContent = bdOn ? bdN + " on" : ""; bdb.querySelector(".n3-tag").hidden = !bdOn;
+      bdb.setAttribute("aria-label", "Live scoreboard on your Lock Screen" + (bdOn ? ": on with " + bdN + (bdN === 1 ? " game" : " games") : ": off"));
       $("n3-dr").hidden = !dayb || N3.row; $("n3-dt").hidden = !offDay || N3.row || N3.filt; $("n3-dd").hidden = true;  // 3.181.3: the date is inside the arrows now, so the separate label is off
       if (dNow) { $("n3-dn").firstChild.textContent = fmtDate(dNow, { weekday: "short" }); $("n3-dn").lastChild.textContent = fmtDate(dNow, { day: "numeric" }); $("n3-dr").setAttribute("aria-label", "Change day. Showing " + fmtDate(dNow, { weekday: "long" }) + ", " + fmtDate(dNow, { month: "long", day: "numeric" })); }
       var tg = $("n3-fb").querySelector(".n3-tag"); tg.textContent = lgTag; tg.hidden = !lgTag || N3.filt;
