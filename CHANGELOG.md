@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.206.4 (Dec 2, 2026)
+TestFlight: 3.203.1, no new build (web only)
+- Board: while the Board is on, it's your only live notification. Slate games and your teams' games no longer get their own live notification by default, and any that are already showing come down. You can still turn one on for a game in its quick look, and that one stays on. Turn the Board off and the usual live notifications come back.
+- The app tour's Board stop says so.
+
 ## 3.206.3 (Dec 2, 2026)
 TestFlight: 3.203.1, no new build (web only)
 - Board: the button no longer has the "4 on" badge that covered the word Board. While the Board is on, the whole button lights up green instead.

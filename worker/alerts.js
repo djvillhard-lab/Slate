@@ -324,7 +324,10 @@ async function runLive(env, p, sent, la, ids, games, sc, silent) {
   const cfg = p.liveAct || {}; let gone = false;
   // each game's own switch, from its tray on the slate (3.21.0): 1 = on even where the rules leave it out, 0 = off even where they'd include it
   const per = cfg.games && typeof cfg.games === "object" ? cfg.games : {};
-  const want = new Set(); if (cfg.lineup) ids.slate.forEach((i) => want.add(i)); if (cfg.myTeams) ids.mine.forEach((i) => want.add(i));
+  // DJ (Dec 2): while the Board is on, it's the one live notification: the slate and my-teams defaults don't start
+  // their own; a game switched on by hand (per = 1) still gets one
+  const bdOn = !!(cfg.board && cfg.board.on);
+  const want = new Set(); if (!bdOn && cfg.lineup) ids.slate.forEach((i) => want.add(i)); if (!bdOn && cfg.myTeams) ids.mine.forEach((i) => want.add(i));
   for (const [i, v] of Object.entries(per)) { if (v === 1) want.add(i); else if (v === 0) want.delete(i); }
   const running = Object.values(sent.la).filter((x) => !x.end).length;
   let started = 0;
@@ -337,7 +340,8 @@ async function runLive(env, p, sent, la, ids, games, sc, silent) {
     const st = laHomeFirst(g) ? laFlip(s.state === "pre" ? preState(g, kick, id) : laState(s, id)) : s.state === "pre" ? preState(g, kick, id) : laState(s, id), key = `${st.a}-${st.h}-${st.detail}-${st.sit || ""}-${st.lp || ""}-${st.ap || ""}-${st.hp || ""}-${st.pv || ""}-${st.tag || ""}`;
     let tok = (la.acts || {})[id];
     // switched off on the slate while it's showing (live, or a final still on the Lock Screen): off right away
-    if (cur && !cur.off && per[id] === 0) {
+    // (and the Board switched on: a game nobody switched on by hand comes down, DJ Dec 2)
+    if (cur && !cur.off && (per[id] === 0 || (bdOn && !cur.end && !want.has(id)))) {
       cur.end = 1; cur.off = 1; cur.offAt = Date.now();
       if (tok) await sendLive(env, tok, "end", { "content-state": st, "dismissal-date": Math.floor(Date.now() / 1000) }, 10);
       continue;

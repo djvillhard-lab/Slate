@@ -285,7 +285,8 @@
   //   Live notification: liveAct.games[id] = 1 or 0. Its score on the Lock Screen and in the Dynamic Island (a finished game: its final)
   //   Game alerts:       alerts.games[id] = 1 or 0. Game starting, Close finish, Overtime, Final, Goals
   // The small gray bell on a slate card means at least one is on; tapping it turns both off for that game. The server reads both.
-  function liveDefault(g) { if (status(g).kind === "over") return false; var la = state.notify.liveAct || {}; return !!((la.lineup && inLineup(g.id)) || (la.myTeams && hasFav(g))); }
+  // DJ (Dec 2): while the Board is on, no game gets its own live notification unless you switch it on by hand
+  function liveDefault(g) { if (status(g).kind === "over") return false; var la = state.notify.liveAct || {}; if (la.board && la.board.on) return false; return !!((la.lineup && inLineup(g.id)) || (la.myTeams && hasFav(g))); }
   function alertsDefault(g) {
     var n = state.notify, sl = inLineup(g.id), fv = hasFav(g);
     if (n.enabled === false || status(g).kind === "over") return false;
@@ -571,7 +572,7 @@
     var b = boardPrefs(), list = $("board-list"), gs = boardGames();
     var picked = boardIds(), pri = b.pri.map(String);
     list.textContent = "";
-    $("board-sub").textContent = b.auto ? "Rotates through your slate, 4 games at a time." : "Only the games you pick, up to 4.";
+    $("board-sub").textContent = (b.auto ? "Rotates through your slate, 4 games at a time." : "Only the games you pick, up to 4.") + " Other live notifications stay off unless you turn one on.";
     if (!gs.length) list.appendChild(el("p", "board-none", "Nothing on today's slate yet."));
     var md0 = $("board-mode"); if (md0) md0.remove();
     if (gs.length) {
