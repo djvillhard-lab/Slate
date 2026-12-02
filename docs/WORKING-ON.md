@@ -6,3 +6,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
+| DJ | Game cards (Feed button overlapping the channel) | src/styles/050-ux-review.css (the g-feed rules only), src/styles/040-components.css (one line), docs/pages/all-games.md | 2026-12-02 19:55 |
