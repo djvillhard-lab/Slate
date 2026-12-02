@@ -96,7 +96,7 @@ var mp = (typeof meInfo === "object" && meInfo.p) || {};
   }
   function wlFinish() {
     var a = wl.a;
-    if (wl.preview) { wlClose(); render(); toast("That's the new user setup. Nothing was saved, and your own slate is unchanged.", null, 6000); return; }
+    if (wl.preview) { wlClose(); render(); toast("That's the new user setup. Nothing was saved, and your own slate is unchanged.", null, 6000); if (typeof tourAfterWelcome === "function") tourAfterWelcome(true); return; }
     state.rules = wlRules(a);
     if (state.notifyLoaded) {
       var n = state.notify, t = a.notify.teams, s = a.notify.slate;
@@ -116,6 +116,7 @@ var mp = (typeof meInfo === "object" && meInfo.p) || {};
     wlClose();
     if (!isDuo) setView("lineup"); else render();
     toast("Your slate is set. Change any of it in Settings > Slate rules.", null, 6000);
+    if (wl.fresh && typeof tourAfterWelcome === "function") tourAfterWelcome(false);  // 3.205.0: a new person goes on to the app tour
   }
   // what the answers would put on today's slate, without changing anything yet
   function wlPreview(a) {

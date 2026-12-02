@@ -1,0 +1,33 @@
+/* The app tour (3.205.0): docs/pages/tour.md. A dimmed page with a ring around one thing and a glass panel that says
+   what it is. The card at the top of the slate reuses the app-update card (.app-upd in 050-ux-review.css). */
+.tour { position: fixed; inset: 0; z-index: 55; touch-action: none; }
+.tour-shade { position: absolute; inset: 0; background: rgba(0, 0, 0, .55); transition: background .2s; }
+.tour.lit .tour-shade { background: transparent; }
+.tour-ring { position: fixed; border-radius: 10px; border: 2px solid var(--accent-fill); box-shadow: 0 0 0 9999px rgba(0, 0, 0, .55); pointer-events: none; transition: left .25s, top .25s, width .25s, height .25s; }
+.tour-box { position: fixed; left: 16px; right: calc(16px + var(--strip-w, 0px)); margin: 0 auto; max-width: 380px; box-sizing: border-box; padding: 14px 16px 12px; border-radius: 20px;
+  background: var(--lg-fill-solid, var(--card)); border: 1px solid var(--lg-edge, var(--line)); box-shadow: var(--lg-hi, none), 0 10px 30px rgba(0, 0, 0, .45); color: var(--ink); font-family: var(--font); }
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .tour-box { background: color-mix(in srgb, var(--card) 88%, transparent); -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); }
+}
+.tour-box.mid { top: 50%; transform: translateY(-50%); }
+html.duo .tour-box { left: calc(50% + var(--hinge) / 2 + var(--fold-shift) + 16px); }
+.tour-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tour-n { font-size: 13px; font-weight: 700; color: var(--dim); }
+.tour-end { min-height: 44px; margin: -8px -4px -8px 0; padding: 0 4px; font-size: 14px; font-weight: 700; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.tour-box h3 { margin: 2px 0 4px; font-size: 20px; font-weight: 800; font-stretch: 112%; line-height: 1.2; color: var(--ink); }
+.tour-box p { margin: 0; font-size: 15px; line-height: 1.4; color: var(--muted); }
+.tour-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.tour-back, .tour-next { min-width: 96px; height: 44px; padding: 0 18px; border-radius: 8px; font-size: 16px; font-weight: 800; }
+.tour-back { background: var(--raise); color: var(--ink); border: 1px solid var(--line); }
+.tour-next { background: var(--accent-fill); color: var(--on-accent); }
+html.tour-on .toast { z-index: 56; }
+/* the card on the slate, and its "Skip the tour?" second ask */
+.tour-card.ask { display: grid; gap: 10px; padding: 12px; }
+.tc-ask { display: grid; gap: 2px; }
+.tc-ask b { font-size: 15px; font-weight: 800; color: var(--ink); }
+.tc-ask em { font-style: normal; font-size: 13px; line-height: 1.35; color: var(--muted); }
+.tc-acts { display: flex; justify-content: flex-end; gap: 8px; }
+.tc-keep, .tc-skip { height: 44px; padding: 0 16px; border-radius: 8px; font-size: 15px; font-weight: 800; }
+.tc-keep { background: var(--raise); color: var(--ink); border: 1px solid var(--line); }
+.tc-skip { background: var(--accent-fill); color: var(--on-accent); }
+@media (prefers-reduced-motion: reduce) { .tour-ring, .tour-shade { transition: none; } }

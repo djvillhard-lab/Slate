@@ -82,6 +82,8 @@
     // 3.170.0 (DJ: "Want two columns option on my slate page too"): the same small cards as All games' "2 columns",
     // from a square-grid button after Time | League; remembered on this phone (styles/109-slate-two.css)
     body.classList.toggle("sl2", slTwo());
+    // 3.205.0: "Take a tour of new features" on top until the tour is taken or the card is closed (234-tour.js)
+    var tcard = typeof tourCard === "function" ? tourCard() : null; if (tcard) body.appendChild(tcard);
     // until your settings (rules, teams) arrive, show the loading note rather than a slate built from the defaults
     var waitMine = (!state.settingsLoaded || (uid && !state.lineupLoaded)) && state.slateStatus !== "nodb";
     var lg = waitMine ? [] : lineupGames(), lgAll = lg, loading = (state.slateStatus !== "ready" && state.slateStatus !== "empty") || waitMine;

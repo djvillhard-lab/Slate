@@ -5,6 +5,14 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.205.0 (Dec 2, 2026)
+TestFlight: 3.203.1, no new build (web only)
+- New: a guided tour of the app. It moves through the real pages and lights up one thing at a time with a short note: your slate and its games, sorting, Board, the day arrows, the three pages in the bar, the pages behind the hammer, Explore (Home, My Teams, Make Picks and the lock), All games, and Search and Settings. Back, Next and End tour on every stop.
+- A "Take a tour of new features" card sits at the top of the slate until you take the tour. Closing it asks once more ("Skip the tour?") before it goes away. Finishing the tour removes it, on every phone you use.
+- Settings > Help and about > Take the app tour runs it again any time.
+- New people get the tour right after the welcome walkthrough. "Try the new user setup" ends with it too, without saving anything.
+- For now only DJ's account sees the card, the Settings row and the tour after the welcome. Everyone else gets it once DJ says it's ready.
+
 ## 3.204.6 (Dec 2, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - Slate: matchup lines vary across the slate. The "what a win would do in the table" line now goes to one game per league per day (and the division version for NBA, NFL and NHL likewise); the other games use their own facts instead: head-to-head runs ("Fulham has won the last four meetings"), the leaders' gap, top scorers, relegation trouble.

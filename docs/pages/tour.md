@@ -1,0 +1,36 @@
+# The app tour (3.205.0, DJ Dec 2, 2026)
+
+DJ: "create the new user tour of the app, and make it available for existing users as a card on top of slate page". A
+draft for DJ only first; it goes to everyone once DJ says it's good.
+
+## Files
+- `src/app/234-tour.js`: everything (`tour*`). `src/styles/115-tour.css`: the overlay, ring, panel and the card's second ask.
+- Hooks elsewhere (two lines each): `170-slate-page.js` (`tourCard()` appended at the top of `renderLineup`),
+  `232-welcome.js` (`tourAfterWelcome` at the end of `wlFinish`, and in its preview branch).
+- Settings row: added from 234-tour.js into `#help-acts` (Settings > Help and about > Take the app tour), like Send feedback.
+
+## How it works
+- A fixed overlay (`#tour`, z-index 55) blocks taps and scrolls on the page. Each step can move to a page (`go`), then
+  lights the first visible element from its `at` list with `.tour-ring` (a 9999px box-shadow dims the rest). No match =
+  the panel sits in the middle with the page dimmed. The panel goes on the roomier side of the ring.
+- Steps (`tourSteps`): intro, a slate game, the sort row, Board (app wording vs website wording), the day arrows, the
+  bar, the hammer row (`N3.row`), Explore Home / My Teams / Make Picks (sets `dv.tab`), the lock (`.dv-lock`), All games,
+  Search and Settings, done. Bar, day arrows and hammer steps only with Three pages on (`n3On`).
+- It reads other pages' elements and state; it never edits their files. If a page renames a lit element, update `at`.
+- State: `localStorage["slate-tour"]` = `done` (finished) or `skip` (closed the card and confirmed), also saved to
+  `data/users/<uid>/tour` so other phones agree (read once at start).
+- Card (reuses `.app-upd`): shows when `tourFor()`, logged in, not done/skipped, not in Simple mode. X turns it into
+  "Skip the tour?" with Keep it / Skip tour. End tour part way keeps the card; only Finish removes it.
+- New people: after the welcome walkthrough (`wl.fresh`) the tour starts by itself. "Try the new user setup" ends with
+  the tour in preview (nothing saved).
+
+## Turning it on for everyone
+`TOUR_ALL = false` at the top of 234-tour.js. Until it's true, only `isAdmin()` gets the card, the Settings row and the
+tour after the welcome. Flip it once DJ says yes.
+
+## Checking
+`scripts/shots.py lineup --readonly --eval "..."`: set `localStorage slate-admin=1` in the eval, go to another page and
+back so the slate redraws, tap `#tour-card .au-go`, then `.tour-next` n times (about 1 s apart).
+
+## Open
+- The welcome's "Getting around" step (3.182.0) overlaps the tour's bar steps. Kept for now; could go once the tour is live.
