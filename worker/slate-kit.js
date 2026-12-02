@@ -350,7 +350,16 @@ export function slateKit(opts) {
           else if (p0 <= 3) { var gb = PT[0] - me; if (gb <= 6) add("chase|" + i, 46 - gb, T[i].name + " are " + (gb ? pw(gb) + " behind" : "level on points with") + " the leaders"); }
           if (drop && p0 >= drop) { var safe = PT[drop - 2] - me; add("drop|" + i, 48, T[i].name + (safe > 0 ? " are " + pw(safe) + " from safety" : " are in the drop zone on goal difference")); }
           else if (drop && p0 >= drop - 3) { var ab = me - PT[drop - 1]; if (ab >= 0 && ab <= 3) add("drop|" + i, 44, T[i].name + (ab ? " are only " + pw(ab) + " above the drop zone" : " are level on points with the drop zone")); } });
-        var dp = Math.abs(ptsOf(A) - ptsOf(H)); if (lead2) {} else if (Math.abs(pos[A] - pos[H]) <= 4 && dp <= 2) add("close", 40, dp ? "Only " + pw(dp) + " between them in the table" : "Level on points in the table");
+        // 3.204.1 (DJ: "I don't like 'only a point between them in the table', I'd rather have something about a significant jump in
+        // the table with a result"): what a win here would do. ESPN's table now, the winner +3; "as high as" because goal difference and
+        // the other games decide ties
+        if (!lead2) { var jb = null; ids.forEach(function (i) { var me3 = ptsOf(i) + 3, best = 1 + PT.filter(function (x, n) { return n !== pos[i] - 1 && x > me3; }).length;
+            // only a climb that means something: to the top, into the top four, out of the drop zone, or five places or more
+            var why0 = best === 1 && pos[i] > 1 ? " to the top of the table" : best <= 4 && pos[i] > 4 ? " into the top four" : drop && pos[i] >= drop && best < drop ? " out of the drop zone" : pos[i] - best >= 5 ? " from " + ORD(pos[i]) + " to as high as " + ORD(best) : "";
+            if (why0 && (!jb || pos[i] - best > jb.up)) jb = { i: i, tx: why0, up: pos[i] - best }; });
+          if (jb) { add("jump", 46, "Beating " + T[oth(jb.i)].name + " would lift " + T[jb.i].name + jb.tx);
+            if (/drop zone/.test(jb.tx)) c = c.filter(function (x) { return x.k !== "drop|" + jb.i; }); } }
+        var dp = Math.abs(ptsOf(A) - ptsOf(H)); if (true) {} else if (Math.abs(pos[A] - pos[H]) <= 4 && dp <= 2) add("close", 40, dp ? "Only " + pw(dp) + " between them in the table" : "Level on points in the table");
         else if (Math.abs(pos[A] - pos[H]) <= 4 && dp <= 3) add("close", 34, "A win would lift " + T[ptsOf(A) < ptsOf(H) ? A : H].name + " level on points with " + T[ptsOf(A) < ptsOf(H) ? H : A].name); } }
     // 3.100.9: "still unbeaten" / "looking for a first win" are on the card's record already, so these two stay off
     if (false) ids.forEach(function (i) { var r = String(T[i].rec.total || "").split("-"); if (r.length === 3 && +r[2] === 0 && (+r[0] + +r[1]) >= 6) add("unbs|" + i, 50, T[i].name + " are still unbeaten this season"); if (r.length === 3 && +r[0] === 0 && (+r[1] + +r[2]) >= 6) add("winless|" + i, 46, T[i].name + " are still looking for a first win"); });
@@ -386,7 +395,16 @@ export function slateKit(opts) {
           add("div|" + i, 38, T[i].name + " lead the " + dv + " by " + (pts ? (gb2 === 1 ? "a point" : gb2 + " points") : gb2 === 1 ? "a game" : gb2 === 0.5 ? "half a game" : gb2 + " games")); }
         else if (n === es.length - 1 && back >= (pts ? 5 : 3)) add("divlast|" + i, 30, T[i].name + " are last in the " + dv);
         // Nov 20, 2026 (DJ: a line on every slate game): the place in the division, a real fact the card doesn't show
-        else add("place|" + i, 16 - n / 10, T[i].name + " are " + ORD(n + 1) + " in the " + dv); }); });
+        else add("place|" + i, 16 - n / 10, T[i].name + " are " + ORD(n + 1) + " in the " + dv); });
+      // 3.204.1 (DJ: "more matchup one-liners"; a result that moves a team in the table): both teams in this division, and a win
+      // here would lift the one behind level with or past the other, for a top-three place. Games behind (points in hockey: a win is worth 2)
+      var ea = es.filter(function (e) { return String(e.id) === A; })[0], eh = es.filter(function (e) { return String(e.id) === H; })[0];
+      if (ea && eh && gp(ea) >= 8 && gp(eh) >= 8) { var na = es.indexOf(ea), nh = es.indexOf(eh), up = na > nh ? A : H, dn = oth(up), eu = up === A ? ea : eh, ed = up === A ? eh : ea;
+        var pts = lg === "nhl", d = pts ? (+st(ed, "PTS") || 0) - (+st(eu, "PTS") || 0) : parseFloat(st(eu, "GB")) - parseFloat(st(ed, "GB")), win = pts ? 2 : 1, top = es.indexOf(ed) === 0;
+        // hockey: an overtime loss still gives the loser a point, so it "could" (Dec 2, 2026)
+        var wd = pts ? " could " : " would ", plc = top ? "first" : ORD(es.indexOf(ed) + 1);
+        if (!isNaN(d) && d >= 0 && d <= win && es.indexOf(ed) <= 2) add("divswap", 50, d < win ? "A win over the " + T[dn].name + wd + "lift the " + T[up].name + " past them into " + plc + " in the " + dv
+          : "A win over the " + T[dn].name + wd + "pull the " + T[up].name + " level with them for " + plc + " in the " + dv); } });
     // a strong home or road record that the perfect-record line above doesn't cover
     ids.forEach(function (i) { var w = String(T[i].rec[comp.neutralSite ? "-" : i === H ? "home" : "road"] || "").split("-"), W = +w[0], Lw = +w[1];
       if (sport !== "soccer" && w.length >= 2 && Lw > 0 && W + Lw >= 6 && !pvAllHome(T[i], W, Lw) && W / (W + Lw) >= 0.7) add("good|" + i, 30, T[i].name + " are " + W + "-" + Lw + " " + (i === H ? "at home" : "on the road")); });
@@ -471,18 +489,18 @@ export function slateKit(opts) {
     names = (names || []).filter(function (x) { return x && String(x).length >= 2; }).sort(function (a, b) { return b.length - a.length; });
     if (!names.length) return false;
     var N = "(?:" + names.map(esc).join("|") + ")";
-    if (!new RegExp("^(the )?" + N + "('s?)? (take on|takes on|face|faces|host|hosts|visit|visits|meet|meets|battle|battles|play|plays|welcome|welcomes|square off|squares off|face off|faces off|tip off|tips off|clash|vs\\.?|at|and)\\b", "i").test(t)) return false;
+    if (!new RegExp("^(the )?" + N + "('s?)? (take on|takes on|face|faces|host|hosts|visit|visits|travels? to|heads? to|goes to|go to|meet|meets|battle|battles|play|plays|welcome|welcomes|square off|squares off|face off|faces off|tip off|tips off|clash|vs\\.?|at|and)\\b", "i").test(t)) return false;
     var rest = t.replace(new RegExp("(^|[^\\w])" + N + "('s?)?(?![\\w])", "g"), " ");
     // 3.144.1: where they play ("…meet in Cypress Lake, Florida") and a school's state tag ("Saint Mary's (CA)") aren't news either
     rest = rest.replace(/\([^)]{1,12}\)/g, " ").replace(/\s+(in|at)\s+[A-Z][\w'.-]*(\s+[A-Z][\w'.-]*)*(,\s+[A-Z][\w.]*(\s+[A-Z][\w.]*)*)?\s*$/, "");
     return !/(^|[\s,;:-])(?!(The|A|An|In|On|At|As|And|To|For|With|After|Before|Look|Looks|Seek|Seeks|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Game|Week)\b)[A-Z][a-z]/.test(rest.slice(1));
   }
   function pvMatchOpen(t, names) {
-    t = String(t || "").trim().replace(/\b(?:No\.|#)\s*\d+\s+/gi, "");
+    t = String(t || "").trim().replace(/\b(?:No\.|#)\s*\d+\s+/gi, "").replace(/\s*\([^)]{1,12}\)/g, "");   // "Miami (FL) hosts…"
     names = (names || []).filter(function (x) { return x && String(x).length >= 2; }).map(function (x) { return String(x).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).sort(function (a, b) { return b.length - a.length; });
     if (!names.length) return false;
     var N = "(?:" + names.join("|") + ")";
-    return new RegExp("^(the )?" + N + "('s?)? (take on|takes on|face|faces|host|hosts|visit|visits|meet|meets|battle|battles|play|plays|welcome|welcomes|square off( with| against)?|squares off( with| against)?|face off( with| against)?|faces off( with| against)?|clash with|clashes with|vs\\.?|at) ", "i").test(t);
+    return new RegExp("^(the )?" + N + "('s?)? (take on|takes on|face|faces|host|hosts|visit|visits|travels? to|heads? to|goes to|go to|meet|meets|battle|battles|play|plays|welcome|welcomes|square off( with| against)?|squares off( with| against)?|face off( with| against)?|faces off( with| against)?|clash with|clashes with|vs\\.?|at) ", "i").test(t);
   }
   function pvAllHome(t, W, L) { var r = String((t.rec || {}).total || "").split("-").map(Number); return r.length >= 2 && r[0] === W && r.slice(1).reduce(function (a, b) { return a + (b || 0); }, 0) === L; }
   var QBD = {};

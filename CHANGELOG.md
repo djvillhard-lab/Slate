@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.204.1 (Dec 2, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- Slate: more matchup lines (the italic one above the team lines), about what the game decides. Soccer: what a win would do in the table, when it means something ("Beating Liverpool would lift Sunderland out of the drop zone", "…into the top four", "…to the top of the table"). "Only a point between them in the table" is gone. NBA, NFL, NHL: when a win would lift a team level with or past its opponent for a top-three place in their division ("A win over the Lightning could lift the Canadiens past them into 3rd in the Atlantic Division").
+- Slate: ESPN headlines that only say where a team is going ("Denver travels to Philadelphia for a non-conference matchup") or open with the matchup ("Miami (FL) hosts Garrison and Alabama") are left out.
+
 ## 3.204.0 (Dec 2, 2026)
 TestFlight: 3.203.1, no new build (web only)
 - Discover has three tabs now: Home, My teams and Play games. The second row of filters is gone.
