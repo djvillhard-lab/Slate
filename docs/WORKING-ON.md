@@ -6,3 +6,5 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
+| DJ | News page: Discover renamed Explore, tabs attached to the header | src/app/204-discover.js, src/app/283-three-pages.js, src/body.html, src/styles/103-news-front.css | 2026-12-02 17:45 |
+| DJ | shared: 240-chrome.js (one word: the page title Discover becomes Explore) | src/app/240-chrome.js | 2026-12-02 17:45 |
