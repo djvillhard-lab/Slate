@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.206.2 (Dec 2, 2026)
+TestFlight: 3.203.1, no new build (web only)
+- Board: the button's icon now looks like the Board itself, a card with four games on it.
+- Board: the sheet is simpler and has far less text. All day (the default) rotates through your slate and lists the games On the Board now, Up next and Finished; tap a game's star to put it first when games overlap. Pick games is a check box on each game, up to 4, with a count.
+
 ## 3.206.1 (Dec 2, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - Slate: no more "one table line per league per day" rule (from 3.204.6). Every game's possible lines are scored by how much they add, and the best one leads. Climbing to the top of the table or out of the drop zone scores highest; a long head-to-head run ("Man City has won the last five meetings") beats a small climb up the table; a plain "from 13th to as high as 8th" no longer makes the cut. A team's place in its division or a plain home/road split isn't enough on its own, and when nothing adds anything, the game shows no line.

@@ -120,7 +120,8 @@
     // DJ (Dec 2): the Board (the all-day live scoreboard) has its own glass button bottom left on today's slate, like the
     // day arrows on the right. It's lit while the Board is on, with how many games are on it.
     var bd = el("button", "n3-bd"); bd.type = "button"; bd.id = "n3-bd"; bd.hidden = true; bd.setAttribute("aria-haspopup", "dialog");
-    var bdi = document.createElement("span"); bdi.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.8"/><path d="M9.5 8h5M9.5 12h5M9.5 16h5" stroke-width="2.4" stroke-linecap="round"/></svg>';
+    // DJ (Dec 2): the icon is the Board itself, a card with four games, each two team pills with slanted inner edges
+    var bdi = document.createElement("span"); bdi.innerHTML = '<svg viewBox="0 0 28 24" aria-hidden="true"><rect x="1" y="2.5" width="26" height="19" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path fill="currentColor" d="M4 6h4.6l-.8 4H4zM9.6 6H13v4h-4.2zM6 11.2h5v1.3h-5zM15 6h4.6l-.8 4H15zM20.6 6H24v4h-4.2zM17 11.2h5v1.3h-5zM4 13.6h4.6l-.8 4H4zM9.6 13.6H13v4h-4.2zM6 18.8h5v1.3h-5zM15 13.6h4.6l-.8 4H15zM20.6 13.6H24v4h-4.2zM17 18.8h5v1.3h-5z"/></svg>';
     bd.appendChild(bdi.firstChild); bd.appendChild(el("i", null, "Board")); bd.appendChild(el("em", "n3-tag"));
     bd.addEventListener("click", function () { if (typeof openBoard === "function") openBoard(); });
     root.appendChild(bd);

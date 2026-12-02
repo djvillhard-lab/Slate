@@ -56,8 +56,8 @@
       { title: "Your slate", text: "Tonight's games, picked by your slate rules. Tap a game for its quick look: the line, players to watch, then the live score and how it ended. Press and hold a game for the full matchup page.",
         at: ["#lineup-body .g"], go: function () { tourGo("lineup"); } },
       { title: "Sort and filter", text: "Time or League sorts the slate. The square button shows two columns of small cards. Live shows only the games on right now.", at: ["#lineup-body .lo-row"], go: function () { tourGo("lineup"); tourTop(); } },
-      { title: "Board", text: NATIVE ? "Board puts up to 4 of tonight's games in one live scoreboard on your Lock Screen and in the Dynamic Island. With \"Your slate, all day\" it keeps itself filled as games end; star the games you care most about and they go first. It's the round button at the bottom left of today's slate."
-          : "In the iPhone app, Board puts up to 4 of tonight's games in one live scoreboard on your Lock Screen. It's the round button at the bottom left of today's slate.",
+      { title: "Board", text: NATIVE ? "Your slate's games, 4 at a time, in one live scoreboard on your Lock Screen. All day rotates through the slate; star a game to put it first. Or pick your own 4."
+          : "In the iPhone app, Board puts 4 of your games in one live scoreboard on your Lock Screen.",
         at: ["#n3-bd", "#lineup-body .lo-board"], go: function () { tourGo("lineup"); } },
       { title: "Change the day", text: "The arrows go back and ahead a day; the day you're on sits between them. Today brings you back.", at: ["#n3-dr"], when: function () { return nav3; }, go: function () { tourGo("lineup"); tourTop(); } },
       { title: "Three pages", text: "Explore on the left, your slate in the middle, All games on the right. Tap one, or swipe the page sideways to move between them.", at: ["#n3-bar"], when: function () { return nav3; }, go: function () { tourRow(false); tourGo("lineup"); tourTop(); } },

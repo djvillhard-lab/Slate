@@ -563,15 +563,19 @@
       sh.style.transition = "transform .18s cubic-bezier(.2,.8,.2,1)"; sh.style.transform = "";
     }, { passive: true });
   }
+  // DJ (Dec 2, second pass: "too much text"): two ways, side by side. All day (the default) rotates through the slate and
+  // lists what's on the Board now and what's next, each with a star (starred games go first when games overlap). Pick
+  // games lists the slate with a check box each, up to 4. One short line says what each way does.
   function renderBoard() {
     var b = boardPrefs(), list = $("board-list"), gs = boardGames();
-    var picked = boardIds();
+    var picked = boardIds(), pri = b.pri.map(String);
     list.textContent = "";
+    $("board-sub").textContent = b.auto ? "Rotates through your slate, 4 games at a time." : "Only the games you pick, up to 4.";
     if (!gs.length) list.appendChild(el("p", "board-none", "Nothing on today's slate yet."));
-    // DJ (Dec 2): two ways, side by side: the rolling board (all day) or games you pick yourself
+    var md0 = $("board-mode"); if (md0) md0.remove();
     if (gs.length) {
-      var md = el("div", "sl-seg board-mode"); md.setAttribute("role", "group"); md.setAttribute("aria-label", "How the Board picks games");
-      [[true, "Your slate, all day"], [false, "Pick games"]].forEach(function (o) {
+      var md = el("div", "sl-seg board-mode"); md.id = "board-mode"; md.setAttribute("role", "group"); md.setAttribute("aria-label", "How the Board picks games");
+      [[true, "All day"], [false, "Pick games"]].forEach(function (o) {
         var mb = el("button", null, o[1]); mb.type = "button"; mb.setAttribute("aria-pressed", b.auto === o[0] ? "true" : "false");
         mb.addEventListener("click", function () {
           if (b.auto === o[0]) return;
@@ -581,26 +585,24 @@
         });
         md.appendChild(mb);
       });
-      list.appendChild(md);
-      if (b.auto) list.appendChild(el("p", "board-how", "Checked games are on the Board now. Star the ones that matter most: when games overlap, starred games get the 4 spots first, from an hour before they start."));
+      list.parentNode.insertBefore(md, list);   // stays put above the games, which scroll
     }
-    gs.forEach(function (g) {
-      var on = picked.indexOf(g.id) !== -1, full = !on && picked.length >= 4, st = status(g).kind, star = b.pri.map(String).indexOf(String(g.id)) !== -1;
-      var r = el("button", "board-row" + (on ? " on" : "") + (b.auto ? " board-pri" + (star ? " starred" : "") : "")); r.type = "button"; r.disabled = full && !b.auto;
-      r.setAttribute("aria-pressed", on ? "true" : "false");
-      var ck = el("span", "board-ck"); if (on) ck.appendChild(icon("check")); r.appendChild(ck);
-      var tm = el("span", "board-tm");
-      var bo = sideOrder(g);
+    function row(g) {
+      var on = picked.indexOf(g.id) !== -1, st = status(g).kind, star = pri.indexOf(String(g.id)) !== -1, full = !b.auto && !on && picked.length >= 4;
+      var r = el("button", "board-row" + (b.auto ? " board-pri" + (star ? " starred" : "") : on ? " on" : "")); r.type = "button"; r.disabled = full;
+      if (!b.auto) { var ck = el("span", "board-ck"); if (on) ck.appendChild(icon("check")); r.appendChild(ck); }
+      var tm = el("span", "board-tm"), bo = sideOrder(g);
       tm.appendChild(badgeFor(abbr(g, bo[0]), g[bo[0]], g[bo[0] + "Color"], g[bo[0] + "Alt"]));
       tm.appendChild(el("span", "board-at", sep(g).trim()));
       tm.appendChild(badgeFor(abbr(g, bo[1]), g[bo[1]], g[bo[1] + "Color"], g[bo[1] + "Alt"]));
       r.appendChild(tm);
       r.appendChild(el("span", "board-st" + (st === "live" ? " live" : ""), boardStatus(g)));
-      if (b.auto) { var sv = el("span", "board-star"); sv.appendChild(icon(star ? "star" : "star-o")); r.appendChild(sv); r.setAttribute("aria-pressed", star ? "true" : "false"); }
-      r.setAttribute("aria-label", short(g, bo[0]) + sep(g) + short(g, bo[1]) + ", " + boardStatus(g) + (b.auto ? (on ? ", on the scoreboard now" : "") + (star ? ", starred: goes first" : ", tap to star") : on ? ", picked" : full ? ", 4 already picked" : ""));
+      if (b.auto) { var sv = el("span", "board-star"); sv.appendChild(icon(star ? "star" : "star-o")); r.appendChild(sv); }
+      r.setAttribute("aria-pressed", (b.auto ? star : on) ? "true" : "false");
+      r.setAttribute("aria-label", short(g, bo[0]) + sep(g) + short(g, bo[1]) + ", " + boardStatus(g) + (b.auto ? (star ? ", starred" : ", star it to put it first") : on ? ", picked" : full ? ", 4 already picked" : ""));
       r.addEventListener("click", function () {
         if (b.auto) {
-          var pr = b.pri.map(String).filter(function (x) { return gs.some(function (q) { return String(q.id) === x; }); }), k = pr.indexOf(String(g.id));
+          var pr = pri.filter(function (x) { return gs.some(function (q) { return String(q.id) === x; }); }), k = pr.indexOf(String(g.id));
           if (k >= 0) pr.splice(k, 1); else pr.push(String(g.id));
           b.pri = pr; saveNotify(); renderBoard(); keepScroll(renderLineup);
           if (b.on) laBoardNow();
@@ -614,10 +616,20 @@
         saveNotify(); renderBoard(); keepScroll(renderLineup);
         if (b.on || !ids.length) laBoardNow();
       });
-      list.appendChild(r);
-    });
-    $("board-sub").textContent = b.auto ? "Your slate's games roll through one live notification on your Lock Screen and in the Dynamic Island, 4 at a time. A final stays 15 minutes, then the next game takes its place. It comes back each day 15 minutes before your first game; swipe it away to hide it for that day."
-      : "Pick up to 4 games from your slate (" + picked.length + " of 4). They show together in one live notification on your Lock Screen and in the Dynamic Island.";
+      return r;
+    }
+    function sec(name, items, note) {
+      if (!items.length) return;
+      var h = el("div", "board-sec"); h.appendChild(el("b", null, name)); if (note) h.appendChild(el("span", null, note)); list.appendChild(h);
+      items.forEach(function (g) { list.appendChild(row(g)); });
+    }
+    if (b.auto) {
+      var now = gs.filter(function (g) { return picked.indexOf(g.id) !== -1; }).sort(byStart);
+      var rest = gs.filter(function (g) { return now.indexOf(g) === -1; });
+      sec("On the Board", now, "★ goes first");
+      sec("Up next", rest.filter(function (g) { return status(g).kind !== "over"; }));
+      sec("Finished", rest.filter(function (g) { return status(g).kind === "over"; }));
+    } else sec("Your picks", gs, picked.length + " of 4");
     var ob = $("btn-board-on");
     var bon = boardIsOn();
     ob.textContent = bon ? "Turn off" : "Show on Lock Screen";
