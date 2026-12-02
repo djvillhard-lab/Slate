@@ -5,7 +5,8 @@
 //   newsdeep/play-day-<day>     the day's list, the same for everyone: up to DAY_MAX games from that day's News write-up (the
 //       day's theme games, then Claude's previews), each with ESPN's spread, total and what each side pays to win (wa, wh, wd) as they stood when the game went on the
 //       list. A line is never changed once it is on the list, so everyone picks against the same number.
-//       { v, day, at, games: [{ ev, lg, away, home, aa, ha, ac, hc, ak, hk, ar, hr, start, tv, soc, fav?, pts?, tot? }] }
+//       { v, day, at, games: [{ ev, lg, away, home, aa, ha, ac, hc, ak, hk, ar, hr, start, tv, soc, fav?, pts?, tot?, tag? }], mu }
+//       A Manchester United game is always on the list, over and above DAY_MAX, with tag "Biggest club in the world" (mu = its event, or "none").
 //   newsdeep/play-<Monday>      the week's picks and finals
 //       picks: { "<user>|<event>|<kind>": { u, n, ev, lg, k: win|cov|ou (live = a 3.202.0 live call), s, at, st, aa, ha, f?, pts?, t?, w? } }
 //              { "<user>|lock|<day>": { u, n, k: "lock", ev, lg, day, at, st } }   that person's lock for the day: picks on that game pay double
@@ -50,7 +51,8 @@ async function espnGame(lg, ev) {
   const cs = c.competitors || [], A = cs.find((x) => x.homeAway === "away"), H = cs.find((x) => x.homeAway === "home"), st = (c.status || {}).type || {};
   if (!A || !H || !A.team || !H.team) return null;
   return { start: c.date, state: st.state || "", done: st.completed === true, detail: st.shortDetail || st.detail || "", a: String(A.score ?? ""), h: String(H.score ?? ""),
-    aa: String(A.team.abbreviation || "").slice(0, 6), ha: String(H.team.abbreviation || "").slice(0, 6), line: lineOf(lg, (d.pickcenter || [])[0]) };
+    aa: String(A.team.abbreviation || "").slice(0, 6), ha: String(H.team.abbreviation || "").slice(0, 6),
+    an: String(A.team.displayName || "").slice(0, 60), hn: String(H.team.displayName || "").slice(0, 60), ac: /^[0-9a-f]{6}$/i.test(A.team.color || "") ? "#" + A.team.color : "", hc: /^[0-9a-f]{6}$/i.test(H.team.color || "") ? "#" + H.team.color : "", line: lineOf(lg, (d.pickcenter || [])[0]) };
 }
 
 // one pick against its final: true right, false wrong, null not decided (no final yet, a push, a tie where a tie can't be picked)
@@ -77,10 +79,44 @@ export function scoreWeek(doc) {
   return by;
 }
 
+// DJ, Dec 2, 2026 (he and Drew are United fans): "If Manchester United is playing, it should ALWAYS be a game of the day for
+// everyone and get a tag saying biggest club in the world". Looked up once a day from ESPN's fixtures for the club (team 360)
+// in the competitions the app follows. { ev, lg } when they play that Central day, {} when they don't, null when ESPN can't be read.
+const UNITED = "360", UNITED_LGS = ["epl", "ucl", "uel", "facup"], UNITED_TAG = "Biggest club in the world";
+async function unitedGame(day) {
+  let read = 0;
+  for (const lg of UNITED_LGS) {
+    const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${PATHS[lg]}/teams/${UNITED}/schedule?fixture=true`, { cf: { cacheTtl: 600 } }).catch(() => null);
+    const d = r && r.ok ? await r.json().catch(() => null) : null; if (!d) continue; read++;
+    const e = (d.events || []).find((x) => x && x.id && dayOf(Date.parse(x.date) || 0) === day);
+    if (e) return { ev: String(e.id), lg };
+  }
+  return read ? {} : null;
+}
+
 // the day's list: made the first time a phone asks after the morning write-up, then only ever added to
 export async function daySlate(env, day, now, { getDoc, putDoc }) {
   const path = "newsdeep/play-day-" + day, doc = (await getDoc(env, path)) || { v: 1, day, at: "", games: [] };
-  const full = doc.games.length >= DAY_MAX && doc.games.every((g) => g.lined || Date.parse(g.start) <= now);
+  let muNew = false;
+  if (!doc.mu) {
+    const u = await unitedGame(day);
+    if (u) {
+      doc.mu = u.ev || "none"; muNew = true;
+      const at = u.ev ? doc.games.find((g) => g.ev === u.ev) : null;
+      if (at) at.tag = UNITED_TAG;
+      else if (u.ev) {
+        const e = await espnGame(u.lg, u.ev), st = e ? Date.parse(e.start) || 0 : 0;
+        if (!e) { doc.mu = ""; muNew = false; }   // couldn't read the game: try again on the next ask
+        else if (e.state === "pre" && st > now) {
+          const g = { ev: u.ev, lg: u.lg, away: e.an, home: e.hn, aa: e.aa, ha: e.ha, ac: e.ac, hc: e.hc, ak: 0, hk: 0, ar: "", hr: "", start: e.start, tv: [], soc: 1, tag: UNITED_TAG };
+          if (e.line.tot) g.tot = e.line.tot; if (e.line.wa) { g.wa = e.line.wa; g.wh = e.line.wh; if (e.line.wd) g.wd = e.line.wd; } if (g.tot && g.wa) g.lined = 1;
+          doc.games.push(g); doc.games.sort((x, y) => Date.parse(x.start) - Date.parse(y.start));
+        }
+      }
+      if (muNew) await putDoc(env, path, doc);
+    }
+  }
+  const full = doc.games.filter((g) => !g.tag).length >= DAY_MAX && doc.games.every((g) => g.lined || Date.parse(g.start) <= now);
   if (full || (doc.at && now - Date.parse(doc.at) < 4 * 60000)) return doc;
   const wire = (await getDoc(env, "newsdeep/" + day + "-w-wire")) || {}, have = {}; doc.games.forEach((g) => { have[g.ev] = 1; });
   const cands = [].concat(((wire.page || {}).feature || {}).games || [], wire.previews || []).filter((g) => g && /^\d{5,12}$/.test(String(g.ev || "")) && PATHS[g.lg]);
@@ -93,7 +129,7 @@ export async function daySlate(env, day, now, { getDoc, putDoc }) {
     if ((g.pts || SOCCER(g.lg)) && g.tot && g.wa) g.lined = 1;
   }
   for (const c of cands) {
-    if (doc.games.length >= DAY_MAX) break; if (have[c.ev]) continue; have[c.ev] = 1;
+    if (doc.games.filter((g) => !g.tag).length >= DAY_MAX) break; if (have[c.ev]) continue; have[c.ev] = 1;
     const e = await espnGame(c.lg, c.ev); if (!e || e.state !== "pre") continue;
     const st = Date.parse(e.start) || 0; if (!st || st <= now || dayOf(st) !== day) continue;
     const S = (v, n) => String(v == null ? "" : v).slice(0, n), g = { ev: String(c.ev), lg: c.lg, away: S(c.away, 60), home: S(c.home, 60), aa: S(c.aa || e.aa, 8), ha: S(c.ha || e.ha, 8), ac: S(c.ac, 7), hc: S(c.hc, 7),

@@ -202,6 +202,9 @@
     // 3.204.0: three picks, only on the games of the day's list, each closed once the game starts. Soccer: a draw can be picked
     // and there is no spread (ESPN's "spread" there is half a goal, which is just who wins).
     var sg = dvListed(o.ev), lockOn = sg && dvLockEv() === String(o.ev);
+    // 3.207.1 (DJ: "If Manchester United is playing, it should ALWAYS be a game of the day for everyone and get a tag saying
+    // biggest club in the world"): the server puts the game on the list with its tag (worker/play.js, unitedGame)
+    if (sg && sg.tag) { var tg = el("span", "dv-crown", sg.tag); p.insertBefore(tg, m); }
     if (sg && o.ev && play) {
       var an = dvShort(o.away), hn = dvShort(o.home), bg = function (a) { return badgeFor(a ? o.aa : o.ha, a ? o.away : o.home, nlHex(a ? o.ac : o.hc)); }, shut = st !== "pre", unit = dvSoc(o.lg) || o.lg === "nhl" ? "goals" : o.lg === "mlb" ? "runs" : "points", x2 = lockOn ? 2 : 1;
       var wa = (sg.wa || DV_PTS.win) * x2, wh = (sg.wh || DV_PTS.win) * x2, wo = [["a", an, bg(true), nlHex(o.ac), wa], ["h", hn, bg(false), nlHex(o.hc), wh]]; if (sg.soc) wo.splice(1, 0, ["d", "Draw", null, "", (sg.wd || 10) * x2]);

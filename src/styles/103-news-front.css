@@ -597,3 +597,5 @@
 button.dv-lb { width: 100%; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; color: inherit; font: inherit; text-align: left; padding-left: 0; padding-right: 0; padding-bottom: 8px; }
 button.dv-lb.sel { background: color-mix(in srgb, var(--accent) 12%, transparent); box-shadow: inset 3px 0 0 var(--accent); padding-left: 8px; }
 #dv-rec { scroll-margin-top: 130px; }
+/* 3.207.1: the tag on a Manchester United game in Make Picks ("Biggest club in the world") */
+.dv-crown { align-self: flex-start; padding: 4px 9px; border-radius: 4px; background: #DA291C; color: #FBE122; font-size: 11px; font-weight: 900; letter-spacing: .07em; text-transform: uppercase; line-height: 1.2; }
