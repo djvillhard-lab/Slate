@@ -6,3 +6,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
+| DJ | Supabase data use (server jobs, live updates) | scripts/tick.py, scripts/slates.py, worker/alerts.js, src/boot/db-shim.js | 2026-12-02 21:20 |
