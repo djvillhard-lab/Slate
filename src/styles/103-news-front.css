@@ -568,5 +568,5 @@ html body .dv .dv-strip > button { padding: 0 10px !important; }
 .dv-seg button[aria-pressed="true"] { border-color: transparent; background: var(--accent-fill); color: var(--on-accent, #fff); }
 .dv-sec.dv-team { align-items: center; margin-top: 16px; }
 .dv-sec.dv-team > :first-child:not(h3) { flex: none; }
-/* 3.204.1 (DJ: "the filter on explore page should stay top of the page when scrolling"): the tab row stays under the top bar */
+/* 3.204.2 (DJ: "the filter on explore page should stay top of the page when scrolling"): the tab row stays under the top bar */
 html body .dv .dv-strip { position: -webkit-sticky; position: sticky; top: calc(var(--dv-top, 0px) + 6px); z-index: 4; background: linear-gradient(var(--lg-fill), var(--lg-fill)), color-mix(in srgb, var(--bg) 82%, transparent) !important; -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); }

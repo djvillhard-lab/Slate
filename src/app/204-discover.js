@@ -351,7 +351,7 @@
     return c;
   }
   // My teams: one section for each team the person has starred, with its game today and what is being written about it
-  // 3.204.1 (DJ: "I want a why watch section for each of My teams games that day too"): a game the write-up has no words for
+  // 3.204.2 (DJ: "I want a why watch section for each of My teams games that day too"): a game the write-up has no words for
   // gets the slate's own line for it (100-highlights.js: built from ESPN's numbers for that game, free), or the news note
   // about it. The line is fetched the first time it is asked for, so the page is drawn again once or twice while it comes in.
   function dvWhy(g) {
@@ -394,7 +394,7 @@
     var st = el("div", "strip dv-strip"); st.setAttribute("role", "group"); st.setAttribute("aria-label", "Discover");
     [["home", "Home"], ["mine", "My teams"], ["play", "Play games"]].forEach(function (t) { var b = el("button", null, t[1]); b.type = "button"; b.setAttribute("aria-pressed", dv.tab === t[0] ? "true" : "false"); b.addEventListener("click", function () { if (dv.tab === t[0]) return; dv.tab = t[0]; renderNews(true); window.scrollTo(0, 0); }); st.appendChild(b); });
     wrap.appendChild(st);
-    // 3.204.1 (DJ: "the filter on explore page should stay top of the page when scrolling"): pinned just under the top bar
+    // 3.204.2 (DJ: "the filter on explore page should stay top of the page when scrolling"): pinned just under the top bar
     var hd = document.querySelector("#pane-r > header.top") || document.querySelector("header.top"); wrap.style.setProperty("--dv-top", (hd && getComputedStyle(hd).position === "sticky" ? hd.offsetHeight : 0) + "px");
     var wk = dvWeek(Date.now()), doc = dvDoc(wk), rows = dvScore(doc); dvSettle(doc, wk);
     var any = false, none = function (t) { wrap.appendChild(el("p", "pv-none", t)); };
