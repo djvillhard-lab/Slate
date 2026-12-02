@@ -34,3 +34,9 @@ back so the slate redraws, tap `#tour-card .au-go`, then `.tour-next` n times (a
 
 ## Open
 - The welcome's "Getting around" step (3.182.0) overlaps the tour's bar steps. Kept for now; could go once the tour is live.
+
+## Keeping it current (DJ, Dec 2, 2026)
+DJ: "With updates we make, ensure the new user tour is updated as well." CLAUDE.md shipping step 9: any release that adds,
+renames, moves or removes something the tour shows updates `tourSteps` in the same push.
+- 3.206.0 (Board thread): Board is the round `#n3-bd` button at the bottom left of today's slate where the bar shows;
+  the Board stop lights `#n3-bd` (else `.lo-board`) and says games can be starred to go first.

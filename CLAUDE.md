@@ -21,6 +21,7 @@ README.md has the full architecture. Several chats work on Slate at once, often 
 | Settings (and team search) | `230-settings.js` |
 | Live scores, Lock Screen scoreboard | `040-live.js` |
 | Claude on demand (summaries) | `080-claude.js` |
+| The app tour (card on the slate, Settings > Help and about) | `234-tour.js` (`docs/pages/tour.md`) |
 | Simple mode (big type, one page, for older users) | `287-simple.js` (one layer over the app; `docs/pages/simple.md`) |
 
 **Shared files:** check with DJ before big changes, because every page uses them: `010-core.js` (config, leagues, `state`, `SLATE_VERSION`), `020-look.js` (themes), `030-helpers.js`, `060-cards.js` (team block, game strip), `070-navigation.js` (Back, swipe, dock), `240-chrome.js` (top bar, menu, `render()`), `250-actions.js`, `260-persistence.js`, `270-wiring.js`, `280-ios-bridge.js` (window.SlateApp ↔ `ios/Slate/WebModel.swift`), `290-layout.js` (iPhone Duo panes), `300-startup.js`.
@@ -69,7 +70,8 @@ Elsewhere: `worker/` (Cloudflare API, cron, alerts), `scripts/` (tick.py and the
 7. Commit following **Commit messages** below, then push. If the push is rejected, another chat shipped first: pull --rebase, renumber, rebuild, push.
    - On a conflict in `index.html` or `version.json`: don't merge them by hand. Resolve `src/` and CHANGELOG.md, then run `python3 build.py --force`.
 8. If the change fixes or answers something a person sent from the app (Settings → Send feedback), mark it addressed so it shows on DJ's Project status page: `python3 scripts/feedback.py --open` lists what's still open with ids, then `python3 scripts/feedback.py --done <id> --note "<what fixed it, a few words>" --version <version>`. Only after it has shipped, and only when it really covers what they wrote. (Needs the reader key in DJ's Claude project files; skip it without one.)
-9. Start the reply to DJ with the new version number, a short description, then what changed.
+9. **Keep the app tour current (DJ, Dec 2, 2026: "With updates we make, ensure the new user tour is updated as well").** If the change adds a feature people should know about, or renames, moves or removes something the tour shows (a page, tab, button, the bar, Board, Explore, picks, Settings rows), update its stops in `src/app/234-tour.js` (`tourSteps`: the words and the `at` selectors) in the same push, and say so in the changelog entry. Check the stop with shots.py (`docs/pages/tour.md` has the recipe).
+10. Start the reply to DJ with the new version number, a short description, then what changed.
 
 If build.py says index.html was edited by hand, it prints those edits. Move them into `src/` before rebuilding, or they're lost.
 
