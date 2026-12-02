@@ -6,3 +6,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
+| DJ | shared: ios/ (Dynamic Island countdown with both logos) | ios/SlateLive/SlateBoardActivity.swift, ios/SlateLive/SlateLiveActivity.swift | 2026-12-02 18:51 |
