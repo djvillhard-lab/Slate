@@ -414,7 +414,7 @@
   // a finished game's line is kept on this phone, so reopening Slate doesn't refetch every final's game data
   // 3.134.6 (DJ: "Please reset all the one liners so I can test the new ones"): once per phone, the one-liners saved on it (finals'
   // lines and preview lines) are dropped, so every line is worked out again with the current rules. Change the stamp to reset again
-  (function () { try { if (localStorage.getItem("slate-lines-reset") !== "3.204.1") { localStorage.removeItem("slate-hlc"); localStorage.removeItem("slate-pv"); localStorage.setItem("slate-lines-reset", "3.204.1"); } } catch (e) {} })();
+  (function () { try { if (localStorage.getItem("slate-lines-reset") !== "3.204.6") { localStorage.removeItem("slate-hlc"); localStorage.removeItem("slate-pv"); localStorage.setItem("slate-lines-reset", "3.204.6"); } } catch (e) {} })();
   var HLC = (function () { try { var m = JSON.parse(localStorage.getItem("slate-hlc") || "{}") || {}, cut = Date.now() - 3 * 864e5; Object.keys(m).forEach(function (k) { if (!(m[k].at > cut) || !("tm" in m[k]) || /^[^:]{3,40}: \d+ (passing|rushing|receiving) yds/.test(m[k].t || "")) delete m[k]; }); return m; } catch (e) { return {}; } })();
   function hlcPut(id, text, tm) { if (HLC[id] && HLC[id].t === text && HLC[id].tm === tm) return; HLC[id] = { t: text, tm: tm || "", at: Date.now() }; try { localStorage.setItem("slate-hlc", JSON.stringify(HLC)); } catch (e) {} }
   // a line about one team gets that team's abbreviation in front ("TEX: Manning threw 3 interceptions"),
@@ -698,8 +698,7 @@
             // only a climb that means something: to the top, into the top four, out of the drop zone, or five places or more
             var why0 = best === 1 && pos[i] > 1 ? " to the top of the table" : best <= 4 && pos[i] > 4 ? " into the top four" : drop && pos[i] >= drop && best < drop ? " out of the drop zone" : pos[i] - best >= 5 ? " from " + ORD(pos[i]) + " to as high as " + ORD(best) : "";
             if (why0 && (!jb || pos[i] - best > jb.up)) jb = { i: i, tx: why0, up: pos[i] - best }; });
-          if (jb) { add("jump", 46, "Beating " + T[oth(jb.i)].name + " would lift " + T[jb.i].name + jb.tx);
-            if (/drop zone/.test(jb.tx)) c = c.filter(function (x) { return x.k !== "drop|" + jb.i; }); } }
+          if (jb) add("jump|" + (/drop zone/.test(jb.tx) ? "dz" + jb.i : ""), 46, "Beating " + T[oth(jb.i)].name + " would lift " + T[jb.i].name + jb.tx); }
         var dp = Math.abs(ptsOf(A) - ptsOf(H)); if (true) {} else if (Math.abs(pos[A] - pos[H]) <= 4 && dp <= 2) add("close", 40, dp ? "Only " + pw(dp) + " between them in the table" : "Level on points in the table");
         else if (Math.abs(pos[A] - pos[H]) <= 4 && dp <= 3) add("close", 34, "A win would lift " + T[ptsOf(A) < ptsOf(H) ? A : H].name + " level on points with " + T[ptsOf(A) < ptsOf(H) ? H : A].name); } }
     // 3.100.9: "still unbeaten" / "looking for a first win" are on the card's record already, so these two stay off
@@ -803,6 +802,10 @@
     if (c.some(function (x) { return x.k === "bothhot" || x.k === "form"; })) c = c.filter(function (x) { return !/^(won|lost|unb)\|/.test(x.k); });
     // "Both on a roll" and hot-vs-cold already say each team's streak: the single-team streak lines go, whichever ranked higher
     if (c.some(function (x) { return x.k === "bothhot" || x.k === "form"; })) c = c.filter(function (x) { return !/^(won|lost)\|/.test(x.k); });
+    // 3.204.6 (DJ: "every single EPL one-liner is about where teams will land with a result. Need variation"): the table-jump and
+    // division lines go to one game per league per day (the first one worked out; lines are kept once made), the rest use their other facts
+    var gid0 = String((sum.header || {}).id || ""), CAPK = /^(jump|divswap)$/, kreg = pvCompute.kinds || (pvCompute.kinds = {}), kday = lg + "|" + String(comp.date || "").slice(0, 10) + "|";
+    var c1 = c.filter(function (x) { var kk = x.k.split("|")[0]; return !(CAPK.test(kk) && kreg[kday + kk] && kreg[kday + kk] !== gid0); }); if (c1.length) c = c1;
     c.sort(function (x, y) { return y.sc - x.sc; });
     var idIn = function (k) { return String(k || "").split("|").filter(function (x) { return T[x]; })[0] || ""; };
     pvCompute.tm = idIn(c[0].k) ? T[idIn(c[0].k)].abbr : "";
@@ -812,7 +815,9 @@
     // spread or the over/under moving), then each team's best fact, plus its second best when it's strong and short
     var STREAK = /^(form|bothhot|won|lost|unb|form5|slump)$/, k0 = function (x) { return x.k.split("|")[0]; };
     var mu = c.filter(function (x) { return !idIn(x.k) && x.sc >= 28; })[0], streaky = mu && /^(form|bothhot)$/.test(mu.k);
-    pvCompute.mu = mu ? mu.tx : "";
+    pvCompute.mu = mu ? mu.tx : ""; if (mu && CAPK.test(k0(mu)) && gid0) kreg[kday + k0(mu)] = gid0;
+    // "…would lift Sunderland out of the drop zone" already says where they are: that team's drop-zone line goes
+    var dz = mu && /^jump\|dz/.test(mu.k) ? mu.k.split("|dz")[1] : ""; if (dz) c = c.filter(function (x) { return x.k !== "drop|" + dz; });
     var used = mu ? [mu] : [], order = sport === "soccer" ? [H, A] : [A, H], parts = mu ? [mu.k === "close" ? mu.tx : mu.tx] : [];
     order.forEach(function (i) {
       var mine = c.filter(function (x) { return idIn(x.k) === i && x.k !== "art" && used.indexOf(x) < 0 && !(streaky && STREAK.test(k0(x))) && !(mu && /^(tight|big)$/.test(mu.k) && /^(pred|coin)$/.test(k0(x))); });
