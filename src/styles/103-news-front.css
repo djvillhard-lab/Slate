@@ -405,8 +405,6 @@
    DJ's rules: vertical scrolling only and nothing cut off (every text wraps, no sideways strips but the app's own filter
    rows); cards share one header (league, team, kind); team colors tint the cards; red is live only. */
 .dv { gap: 12px; }
-html body .dv .dv-strip { margin: 0 calc(var(--nf-isl, 0px) / var(--z, 1)) 0 0 !important; align-self: start; max-width: 100%; }
-.dv .dv-strip button { display: inline-flex; align-items: center; gap: 6px; }
 .dv-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--live); flex: none; }
 .dv-sec { display: flex; align-items: baseline; gap: 8px; margin: 10px 0 -2px; }
 .dv-sec h3 { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; font-size: 22px; line-height: 1.05; font-weight: 900; font-stretch: 76%; text-transform: uppercase; color: var(--ink); }
@@ -535,8 +533,6 @@ html body .dv .dv-strip { margin: 0 calc(var(--nf-isl, 0px) / var(--z, 1)) 0 0 !
 .dv-sw { justify-self: center; align-self: center; height: 44px !important; margin: 8px 0 4px; padding: 0 16px; }
 .dv-sw svg { width: 14px; height: 14px; }
 /* the folded Duo and the unfolded right half: the tab row already stops short of the Dynamic Island (its right margin), so the app's fade over that corner is not added on top, and all four tabs stay readable */
-html body .dv .dv-strip { -webkit-mask-image: none !important; mask-image: none !important; }
-html body .dv .dv-strip > button { padding: 0 10px !important; }
 /* 3.202.1 (DJ: "I want the team ranking to be small and in front of the team name"): the rank as the app draws it elsewhere */
 .dv-rk { font-style: normal; font-size: 11px; font-weight: 800; font-stretch: 100%; color: var(--muted); align-self: center; }
 /* 3.203.2 (DJ: the stat cards "don't read right"): under the big figure, the title is its label */
@@ -569,9 +565,7 @@ html body .dv .dv-strip > button { padding: 0 10px !important; }
 .dv-sec.dv-team { align-items: center; margin-top: 16px; }
 .dv-sec.dv-team > :first-child:not(h3) { flex: none; }
 /* 3.204.2 (DJ: "the filter on explore page should stay top of the page when scrolling"): the tab row stays under the top bar */
-html body .dv .dv-strip { position: -webkit-sticky; position: sticky; top: calc(var(--dv-top, 0px) + 6px); z-index: 4; background: linear-gradient(var(--lg-fill), var(--lg-fill)), color-mix(in srgb, var(--bg) 82%, transparent) !important; -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); }
 /* 3.204.3: the tab row is only as wide as its three tabs; My teams is one closed dropdown per team */
-html body .dv .dv-strip { width: -webkit-fit-content; width: fit-content; }
 .dv-card.dv-tm { gap: 8px; border-color: color-mix(in srgb, var(--c1) 45%, var(--line)); background: linear-gradient(120deg, color-mix(in srgb, var(--c1) 16%, var(--card)), var(--card) 65%); }
 .dv-tmh { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; }
 .dv-tmh > :first-child { flex: none; }
@@ -584,3 +578,8 @@ html body .dv .dv-strip { width: -webkit-fit-content; width: fit-content; }
 .dv .dv-tml p { display: flex; align-items: center; gap: 6px; font-size: 15px; line-height: 1.3; font-weight: 800; color: var(--ink); overflow-wrap: anywhere; }
 .dv .dv-tml p.mu { font-size: 13px; font-weight: 600; color: var(--muted); }
 .dv .dv-tml p.live { color: var(--live); }
+/* 3.204.4 (DJ: "make them three tabs across the top of the screen ... move away from the pill style filter"): Home, My Teams,
+   Make Picks as three equal tabs, the chosen one underlined, pinned under the top bar while the page scrolls */
+.dv-tabs { position: -webkit-sticky; position: sticky; top: var(--dv-top, 0px); z-index: 4; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 calc(var(--nf-isl, 0px) / var(--z, 1)) 0 0; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 95%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.dv-tabs button { min-height: 44px; padding: 4px 4px 2px; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; background: none; color: var(--muted); font: inherit; font-size: 15px; font-weight: 800; font-stretch: 90%; text-align: center; white-space: nowrap; }
+.dv-tabs button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--accent); }

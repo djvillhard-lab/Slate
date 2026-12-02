@@ -74,7 +74,7 @@
   function dvLocks(doc) { var out = {}, pk = (doc && doc.picks) || {}; Object.keys(pk).forEach(function (k) { var x = pk[k]; if (x && x.k === "lock" && x.ev && !(x.st && Date.parse(x.at) >= Date.parse(x.st))) out[x.u + "|" + x.ev] = 1; }); return out; }
   function dvLockEv() { if (dv.mine.lock !== undefined) return dv.mine.lock; var doc = dvDoc(), x = doc && doc.picks && doc.picks[dvMe() + "|lock|" + dvDay()]; return x ? String(x.ev || "") : ""; }
   function dvLockSet(o) {
-    if (!slatePass()) { toast("Log in to play the games"); return; } if (dv.busy.lock) return; var was = dv.mine.lock, on = dvLockEv() !== String(o.ev);
+    if (!slatePass()) { toast("Log in to make picks"); return; } if (dv.busy.lock) return; var was = dv.mine.lock, on = dvLockEv() !== String(o.ev);
     dv.busy.lock = 1; dv.mine.lock = on ? String(o.ev) : ""; keepScroll(renderNews);
     dvPost({ action: "lock", ev: o.ev, lg: o.lg, day: dvDay(), on: on }, function (err) { delete dv.busy.lock; if (err) { if (was === undefined) delete dv.mine.lock; else dv.mine.lock = was; toast(err); } keepScroll(renderNews); });
   }
@@ -133,7 +133,7 @@
       .then(function (x) { done(x[0] < 300 && x[1] && x[1].ok ? null : (x[1] && x[1].error) || "Couldn't save that pick. Try again.", x[1]); }, function () { done("Couldn't reach Slate's server. Try again."); });
   }
   function dvPick(o, kind, side) {
-    if (!slatePass()) { toast("Log in to play the games"); return; }
+    if (!slatePass()) { toast("Log in to make picks"); return; }
     var k = dvMe() + "|" + o.ev + "|" + kind, was = dv.mine[k]; if (dv.busy[k]) return;
     dv.busy[k] = 1; dv.mine[k] = side; keepScroll(renderNews);
     dvPost({ action: "pick", ev: o.ev, lg: o.lg, kind: kind, side: side, day: dvDay() }, function (err) { delete dv.busy[k]; if (err) { if (was === undefined) delete dv.mine[k]; else dv.mine[k] = was; toast(err); } keepScroll(renderNews); });
@@ -344,7 +344,7 @@
       if (first) bits.push("Next game starts " + nlTime(Date.parse(first.start)) + "."); if (riding) bits.push(riding + " points riding on your picks.");
       bits.push(lg ? "Your lock: " + dvShort(lg.away) + (lg.soc ? " vs " : " at ") + dvShort(lg.home) + ", double points." : open ? "No lock yet. Lock one game and its points count double." : "");
       c.appendChild(el("p", "dv-tx", bits.filter(Boolean).join(" ")));
-    } else c.appendChild(el("p", "dv-tx", slatePass() ? "The day's best games go up with the morning write-up, the same games and lines for everyone." : "Log in to play the games."));
+    } else c.appendChild(el("p", "dv-tx", slatePass() ? "The day's best games go up with the morning write-up, the same games and lines for everyone." : "Log in to make picks."));
     var i = -1; rows.forEach(function (r, k) { if (r.u === me) i = k; });
     var g3 = el("div", "dv-me3"), cell = function (big, small) { var d = el("div"); d.appendChild(el("b", null, big)); d.appendChild(el("span", null, small)); g3.appendChild(d); }, r = i >= 0 ? rows[i] : { pts: 0, right: 0, wrong: 0 };
     cell(String(r.pts), "Points this week"); cell(i >= 0 ? ["1st", "2nd", "3rd"][i] || (i + 1) + "th" : "-", rows.length > 1 ? "of " + rows.length + " players" : "Rank"); cell(r.right + "-" + r.wrong, "Right-wrong"); c.appendChild(g3);
@@ -425,10 +425,12 @@
     try { if (PANE) { if (root.classList.contains("pn-right")) isl = parseFloat(window.parent.document.documentElement.style.getPropertyValue("--strip-w")) || 0; } else if (root.classList.contains("side-col")) isl = parseFloat(root.style.getPropertyValue("--strip-w")) || 0; } catch (e) { isl = 0; }
     wrap.style.setProperty("--nf-isl", isl + "px");
     // 3.204.0 (DJ: "remove the secondary filters on the explore page. There should be Home, My Teams, and Play Games as the
-    // three main filter options"): the app's tab row, three tabs, nothing under it
+    // three main filter options"): the app's tab row, three tabs, nothing under it.
+    // 3.204.4 (DJ: "move away from the pill style filter and make it three tabs"): three equal tabs across the page, the
+    // chosen one underlined in the accent color, pinned under the top bar
     if (!/^(home|mine|play)$/.test(dv.tab)) dv.tab = "home";
-    var st = el("div", "strip dv-strip"); st.setAttribute("role", "group"); st.setAttribute("aria-label", "Discover");
-    [["home", "Home"], ["mine", "My teams"], ["play", "Play games"]].forEach(function (t) { var b = el("button", null, t[1]); b.type = "button"; b.setAttribute("aria-pressed", dv.tab === t[0] ? "true" : "false"); b.addEventListener("click", function () { if (dv.tab === t[0]) return; dv.tab = t[0]; renderNews(true); window.scrollTo(0, 0); }); st.appendChild(b); });
+    var st = el("div", "dv-tabs"); st.setAttribute("role", "group"); st.setAttribute("aria-label", "Discover");
+    [["home", "Home"], ["mine", "My Teams"], ["play", "Make Picks"]].forEach(function (t) { var b = el("button", null, t[1]); b.type = "button"; b.setAttribute("aria-pressed", dv.tab === t[0] ? "true" : "false"); b.addEventListener("click", function () { if (dv.tab === t[0]) return; dv.tab = t[0]; renderNews(true); window.scrollTo(0, 0); }); st.appendChild(b); });
     wrap.appendChild(st);
     // 3.204.2 (DJ: "the filter on explore page should stay top of the page when scrolling"): pinned just under the top bar
     var hd = document.querySelector("#pane-r > header.top") || document.querySelector("header.top"); wrap.style.setProperty("--dv-top", (hd && getComputedStyle(hd).position === "sticky" ? hd.offsetHeight : 0) + "px");
@@ -484,7 +486,7 @@
       // numbers
       var nums = M.nums.filter(dvOkNum).slice(0, 6); if (nums.length) { dvSec(wrap, "Stats", String(nums.length)); dvPairs(wrap, nums); any = true; }
       // the games: the week's board, the same for everyone, and a way in
-      dvSec(wrap, "Play games", ""); wrap.appendChild(dvBoard(rows, "week")); var pr = dvRow(); pr.appendChild(dvBtn(listed.length ? "Make today's picks" : "Play games", "more", true, function () { dv.tab = "play"; renderNews(true); window.scrollTo(0, 0); })); wrap.appendChild(pr);
+      dvSec(wrap, "Make picks", ""); wrap.appendChild(dvBoard(rows, "week")); var pr = dvRow(); pr.appendChild(dvBtn(listed.length ? "Make today's picks" : "Make picks", "more", true, function () { dv.tab = "play"; renderNews(true); window.scrollTo(0, 0); })); wrap.appendChild(pr);
       if (!any) none(M.loading ? "Loading Discover…" : "Nothing here yet today.");
       if (any) { var dn = el("div", "dv-done"); dn.appendChild(el("b", null, "You're caught up")); if (M.doc && M.doc.at) dn.appendChild(el("span", null, "Last written at " + nlTime(Date.parse(M.doc.at)) + ". It updates through the day.")); wrap.appendChild(dn); }
     }

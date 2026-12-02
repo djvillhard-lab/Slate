@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.204.4 (Dec 2, 2026)
+TestFlight: 3.203.1, no new build (web only)
+- Discover: the pill-style filter is now three real tabs across the top of the page, the chosen one underlined, about the same height as before. They still stay put while you scroll.
+- Discover: the tabs are now named Home, My Teams and Make Picks. The section at the bottom of Home and the log-in message say "make picks" to match.
+
 ## 3.204.3 (Dec 2, 2026)
 TestFlight: 3.203.1, no new build (web only)
 - Discover: the tab bar is now only as wide as its three tabs (Home, My teams, Play games) instead of stretching across the page.
