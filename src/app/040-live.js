@@ -112,6 +112,10 @@
     if (sp === "bball") { var t = top(/^points$/); return t ? (t.full || t.n) + " has " + (t.v || t.d) + " points" : ""; }
     if (sp === "football") {
       var cand = ld.filter(function (L) { return /^(passing|rushing|receiving)Yards$/.test(L.c); }).map(function (L) { var y = Number((/(\d+) YDS/.exec(L.d) || [])[1]) || L.v || 0, td = Number((/(\d+) TD/.exec(L.d) || [])[1]) || 0; return { L: L, y: y, td: td, w: y * (L.c === "passingYards" ? 0.5 : 1) + td * 25 }; }).sort(function (a, b) { return b.w - a.w; })[0];
+      // 3.208.3 (DJ: the 0-0 line should be "split between" the two teams): at 0-0, each team's own yardage leader on its own row
+      if (!((v.a || 0) + (v.h || 0))) { var yd = function (L) { return Number((/(\d+) YDS/.exec(L.d) || [])[1]) || L.v || 0; }, per = {};
+        ld.forEach(function (L) { if (!/^(passing|rushing|receiving)Yards$/.test(L.c) || !L.t || !yd(L)) return; var w = yd(L) * (L.c === "passingYards" ? 0.5 : 1); if (!per[L.t] || w > per[L.t].w) per[L.t] = { L: L, w: w, y: yd(L) }; });
+        return Object.keys(per).map(function (t) { var x = per[t]; return t + ": " + (x.L.full || x.L.n) + " " + x.y + (x.L.c === "passingYards" ? " passing" : x.L.c === "rushingYards" ? " rushing" : " receiving") + " yds"; }).join("; "); }
       return cand && cand.y ? (cand.L.full || cand.L.n) + " " + cand.y + (cand.L.c === "passingYards" ? " passing" : cand.L.c === "rushingYards" ? " rushing" : " receiving") + " yds" + (cand.td ? ", " + cand.td + " TD" : "") : "";
     }
     // hockey and soccer: never "Own Goal scored" (3.60.2): an own goal is no one's standout

@@ -175,7 +175,8 @@
         var tot = teams[tid[0]].score + teams[tid[1]].score;
         // 3.208.1 (DJ: a live game at 0-0 still showed its pre-game line, so it didn't look live): a scoreless live game always gets the
         // shots line, ranked low under 10 shots so anything real beats it
-        if (!tot && (s1 + s0 >= 10 || !done)) add("hknil|" + hi + "|" + period, s1 + s0 >= 10 ? 30 : 14, 0, done ? "Scoreless, though " + hT(hi) + " outshot " + hT(lo) + " " + s1 + " to " + s0 : (s1 > s0 ? "Still scoreless; " + hT(hi) + " lead the shots " + s1 + " to " + s0 : "Still scoreless, " + s1 + " shots apiece"), { team: teams[hi].name });
+        if (!tot && !done) add("hknil|" + hi + "|" + period, s1 + s0 >= 10 ? 30 : 14, 0, teams[tid[0]].abbr + ": " + sh(tid[0]) + " shots on goal; " + teams[tid[1]].abbr + ": " + sh(tid[1]) + " shots on goal");   // 3.208.3: one row per team
+        else if (!tot && s1 + s0 >= 10) add("hknil|" + hi + "|" + period, 30, 0, done ? "Scoreless, though " + hT(hi) + " outshot " + hT(lo) + " " + s1 + " to " + s0 : (s1 > s0 ? "Still scoreless; " + hT(hi) + " lead the shots " + s1 + " to " + s0 : "Still scoreless, " + s1 + " shots apiece"), { team: teams[hi].name });
         else if (s1 >= 10 && s1 - s0 >= 7) add("hksh|" + hi + "|" + Math.floor(s1 / 5), 26 + (s1 - s0), 0, "The " + teams[hi].name + (done ? " outshot " : " are outshooting ") + hT(lo) + " " + s1 + " to " + s0, { team: teams[hi].name });
         tid.forEach(function (i) { var ppg = hlNum(hm[i].powerPlayGoals), ppo = hlNum(hm[i].powerPlayOpportunities);
           if (ppg >= 2) add("hkpp|" + i + "|" + ppg, 34 + ppg * 4, 1, "The " + teams[i].name + (done ? " went " : " are ") + ppg + "-for-" + ppo + " on the power play", { team: teams[i].name });
@@ -277,8 +278,11 @@
         if (!total && done && a1 - b1 >= 3) add("nil|" + hiS, 32, 0, "Goalless, though " + nameOf(hiS) + " outshot " + nameOf(loS) + " " + a1 + " to " + b1, tag(hiS));
         // 3.208.1 (DJ: "the Bournemouth Brighton game doesn't seem like it's live… Need something else there when the game is live but no
         // goals yet"): a live 0-0 always has a line about both sides (home first), ranked low so anything real beats it
-        if (!total && !done) { var sx = function (i) { return nameOf(i) + " " + (tsm[i].totalShots || 0) + (tsm[i].totalShots ? " (" + (tsm[i].shotsOnTarget || 0) + " on target)" : ""); };
-          add("live00", 14, 0, (a1 + b1 ? "Shots: " + sx(HID) + ", " + sx(AID) : "No shots yet for " + nameOf(HID) + " or " + nameOf(AID)) + (pos >= 55 ? ". " + nameOf(big) + " have " + pos + "% of the ball" : "")); }
+        // 3.208.3 (DJ: "doesn't make sense. should be split between Bournemouth and Brighton"): each side's numbers on its own row
+        if (!total && !done) { var sx = function (i) { var n0 = tsm[i].totalShots || 0, pp0 = Math.round(tsm[i].possessionPct || 0), ppo = Math.round(tsm[other(i)].possessionPct || 0);
+            if (i === AID && pp0 && ppo) pp0 = 100 - ppo;   // ESPN's 45.5 and 54.5 would round to 46 and 55
+            return teams[i].abbr + ": " + (n0 ? n0 + (n0 === 1 ? " shot, " : " shots, ") + (tsm[i].shotsOnTarget || 0) + " on target" : "No shots yet") + (pp0 ? ", " + pp0 + "% of the ball" : ""); };
+          add("live00", 14, 0, sx(HID) + "; " + sx(AID)); }
       }
       // keepers: lots of saves, and a clean sheet if it holds
       (sum.rosters || []).forEach(function (ro) { var i = String((ro.team || {}).id); if (!teams[i]) return; (ro.roster || []).forEach(function (p) {
