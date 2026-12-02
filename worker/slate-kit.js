@@ -502,7 +502,10 @@ export function slateKit(opts) {
     return !/(^|[\s,;:-])(?!(The|A|An|In|On|At|As|And|To|For|With|After|Before|Look|Looks|Seek|Seeks|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Game|Week)\b)[A-Z][a-z]/.test(rest.slice(1));
   }
   function pvMatchOpen(t, names) {
-    t = String(t || "").trim().replace(/\b(?:No\.|#)\s*\d+\s+/gi, "").replace(/\s*\([^)]{1,12}\)/g, "");   // "Miami (FL) hosts…"
+    // "Miami (FL) hosts…", "Loyola (MD) faces Dayton…" (3.208.1, DJ: the Dayton line "reads weirdly"): the tag goes, and a school's
+    // first word counts as its name here
+    t = String(t || "").trim().replace(/\b(?:No\.|#)\s*\d+\s+/gi, "").replace(/\s*\([^)]{1,12}\)/g, "");
+    names = (names || []).concat((names || []).map(function (x) { var w0 = String(x || "").split(" ")[0]; return w0.length >= 4 && !/^(North|South|East|West|Saint|State|Santa|San|Little|Grand|Old|Long)$/i.test(w0) ? w0 : ""; }));
     names = (names || []).filter(function (x) { return x && String(x).length >= 2; }).map(function (x) { return String(x).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).sort(function (a, b) { return b.length - a.length; });
     if (!names.length) return false;
     var N = "(?:" + names.join("|") + ")";

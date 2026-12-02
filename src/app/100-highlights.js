@@ -173,7 +173,9 @@
       if (hm[tid[0]] && hm[tid[1]]) {
         var sh = function (i) { return hlNum(hm[i].shotsTotal || hm[i].shots); }, hi = sh(tid[0]) >= sh(tid[1]) ? tid[0] : tid[1], lo = hi === tid[0] ? tid[1] : tid[0], s1 = sh(hi), s0 = sh(lo);
         var tot = teams[tid[0]].score + teams[tid[1]].score;
-        if (!tot && s1 + s0 >= 10) add("hknil|" + hi + "|" + period, 30, 0, done ? "Scoreless, though " + hT(hi) + " outshot " + hT(lo) + " " + s1 + " to " + s0 : (s1 > s0 ? "Still scoreless; " + hT(hi) + " lead the shots " + s1 + " to " + s0 : "Still scoreless, " + s1 + " shots apiece"), { team: teams[hi].name });
+        // 3.208.1 (DJ: a live game at 0-0 still showed its pre-game line, so it didn't look live): a scoreless live game always gets the
+        // shots line, ranked low under 10 shots so anything real beats it
+        if (!tot && (s1 + s0 >= 10 || !done)) add("hknil|" + hi + "|" + period, s1 + s0 >= 10 ? 30 : 14, 0, done ? "Scoreless, though " + hT(hi) + " outshot " + hT(lo) + " " + s1 + " to " + s0 : (s1 > s0 ? "Still scoreless; " + hT(hi) + " lead the shots " + s1 + " to " + s0 : "Still scoreless, " + s1 + " shots apiece"), { team: teams[hi].name });
         else if (s1 >= 10 && s1 - s0 >= 7) add("hksh|" + hi + "|" + Math.floor(s1 / 5), 26 + (s1 - s0), 0, "The " + teams[hi].name + (done ? " outshot " : " are outshooting ") + hT(lo) + " " + s1 + " to " + s0, { team: teams[hi].name });
         tid.forEach(function (i) { var ppg = hlNum(hm[i].powerPlayGoals), ppo = hlNum(hm[i].powerPlayOpportunities);
           if (ppg >= 2) add("hkpp|" + i + "|" + ppg, 34 + ppg * 4, 1, "The " + teams[i].name + (done ? " went " : " are ") + ppg + "-for-" + ppo + " on the power play", { team: teams[i].name });
@@ -273,6 +275,10 @@
         // 3.183.2 (DJ: "Live soccer games shouldn't say still goalless for a team without a goal"): no "Still goalless" line while live
         // (it was labeled as one team's line, and "lead the shots 4 to 4" when level); a final says it only when one side really outshot the other
         if (!total && done && a1 - b1 >= 3) add("nil|" + hiS, 32, 0, "Goalless, though " + nameOf(hiS) + " outshot " + nameOf(loS) + " " + a1 + " to " + b1, tag(hiS));
+        // 3.208.1 (DJ: "the Bournemouth Brighton game doesn't seem like it's live… Need something else there when the game is live but no
+        // goals yet"): a live 0-0 always has a line about both sides (home first), ranked low so anything real beats it
+        if (!total && !done) { var sx = function (i) { return nameOf(i) + " " + (tsm[i].totalShots || 0) + (tsm[i].totalShots ? " (" + (tsm[i].shotsOnTarget || 0) + " on target)" : ""); };
+          add("live00", 14, 0, (a1 + b1 ? "Shots: " + sx(HID) + ", " + sx(AID) : "No shots yet for " + nameOf(HID) + " or " + nameOf(AID)) + (pos >= 55 ? ". " + nameOf(big) + " have " + pos + "% of the ball" : "")); }
       }
       // keepers: lots of saves, and a clean sheet if it holds
       (sum.rosters || []).forEach(function (ro) { var i = String((ro.team || {}).id); if (!teams[i]) return; (ro.roster || []).forEach(function (p) {
@@ -414,7 +420,7 @@
   // a finished game's line is kept on this phone, so reopening Slate doesn't refetch every final's game data
   // 3.134.6 (DJ: "Please reset all the one liners so I can test the new ones"): once per phone, the one-liners saved on it (finals'
   // lines and preview lines) are dropped, so every line is worked out again with the current rules. Change the stamp to reset again
-  (function () { try { if (localStorage.getItem("slate-lines-reset") !== "3.206.1") { localStorage.removeItem("slate-hlc"); localStorage.removeItem("slate-pv"); localStorage.setItem("slate-lines-reset", "3.206.1"); } } catch (e) {} })();
+  (function () { try { if (localStorage.getItem("slate-lines-reset") !== "3.208.1") { localStorage.removeItem("slate-hlc"); localStorage.removeItem("slate-pv"); localStorage.setItem("slate-lines-reset", "3.208.1"); } } catch (e) {} })();
   var HLC = (function () { try { var m = JSON.parse(localStorage.getItem("slate-hlc") || "{}") || {}, cut = Date.now() - 3 * 864e5; Object.keys(m).forEach(function (k) { if (!(m[k].at > cut) || !("tm" in m[k]) || /^[^:]{3,40}: \d+ (passing|rushing|receiving) yds/.test(m[k].t || "")) delete m[k]; }); return m; } catch (e) { return {}; } })();
   function hlcPut(id, text, tm) { if (HLC[id] && HLC[id].t === text && HLC[id].tm === tm) return; HLC[id] = { t: text, tm: tm || "", at: Date.now() }; try { localStorage.setItem("slate-hlc", JSON.stringify(HLC)); } catch (e) {} }
   // a line about one team gets that team's abbreviation in front ("TEX: Manning threw 3 interceptions"),
@@ -888,7 +894,10 @@
   // and take on / host / visit / face…, and past the team names it has no number and no other name (a player, a coach)
   // 3.197.2: does the headline open with "<team> faces/takes on/hosts… <team>"?
   function pvMatchOpen(t, names) {
-    t = String(t || "").trim().replace(/\b(?:No\.|#)\s*\d+\s+/gi, "").replace(/\s*\([^)]{1,12}\)/g, "");   // "Miami (FL) hosts…"
+    // "Miami (FL) hosts…", "Loyola (MD) faces Dayton…" (3.208.1, DJ: the Dayton line "reads weirdly"): the tag goes, and a school's
+    // first word counts as its name here
+    t = String(t || "").trim().replace(/\b(?:No\.|#)\s*\d+\s+/gi, "").replace(/\s*\([^)]{1,12}\)/g, "");
+    names = (names || []).concat((names || []).map(function (x) { var w0 = String(x || "").split(" ")[0]; return w0.length >= 4 && !/^(North|South|East|West|Saint|State|Santa|San|Little|Grand|Old|Long)$/i.test(w0) ? w0 : ""; }));
     names = (names || []).filter(function (x) { return x && String(x).length >= 2; }).map(function (x) { return String(x).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).sort(function (a, b) { return b.length - a.length; });
     if (!names.length) return false;
     var N = "(?:" + names.join("|") + ")";

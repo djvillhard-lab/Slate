@@ -106,7 +106,8 @@
   }
   // a live game's standout so far, from the scoreboard's leaders ("A. Flora 126 rush yds, 3 TD"); only once someone has scored
   function liveLeadLine(g) {
-    var v = scoreRaw(g.id); if (!v || v.state !== "in" || !state.showScores || ((v.a || 0) + (v.h || 0)) === 0) return "";
+    // 3.208.1: football at 0-0 too (a scoreless game still has its yardage leaders), so a live card stops showing the pre-game line
+    var v = scoreRaw(g.id); if (!v || v.state !== "in" || !state.showScores || (((v.a || 0) + (v.h || 0)) === 0 && BX_SPORT[g.league] !== "football")) return "";
     var sp = BX_SPORT[g.league], ld = v.ld || [], top = function (rx) { return ld.filter(function (L) { return rx.test(L.c); }).sort(function (a, b) { return (b.v || 0) - (a.v || 0); })[0]; };
     if (sp === "bball") { var t = top(/^points$/); return t ? (t.full || t.n) + " has " + (t.v || t.d) + " points" : ""; }
     if (sp === "football") {

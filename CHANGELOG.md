@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.208.1 (Dec 2, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- Slate: a live game with no score yet now looks live. Soccer at 0-0 shows the shots for both sides ("Shots: Bournemouth 6 (2 on target), Brighton 8 (3 on target)") and who has the ball, instead of the pre-game line and team stats. Hockey at 0-0 shows the shots, and football at 0-0 shows the yardage leader.
+- Slate: the Dayton line read "Loyola (MD) faces Dayton, looks to end road losing streak". ESPN headlines that open with a matchup now get caught even when the school has a tag like "(MD)", so the card shows the team facts instead.
+
 ## 3.208.0 (Dec 2, 2026)
 TestFlight: 3.206.5, no new build (web only)
 - Explore, Make Picks: the day's five games are now chosen by Claude for variety. Each scheduled News write-up names five games still to be played, spread across sports and leagues (no more than two from one league when the day has good games in three or more), instead of the list simply copying the day's theme games. On a night like the SEC/ACC Challenge that means one or two of those games plus the best of the NBA, NHL, soccer or whatever else is on. The day's first choices stay put, so the list doesn't reshuffle later in the day; if one can't be used, the theme's games fill in as before. The Manchester United rule is unchanged, and the app tour's Make Picks stop still reads right, so it was left as it is. Today's list was already set, so the change shows from tomorrow's list on.
