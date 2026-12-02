@@ -6,3 +6,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
+| DJ | News page: Discover pinned tabs, Why watch on My teams, lock wording | src/app/204-discover.js, src/styles/103-news-front.css | 2026-12-02 17:18 |
