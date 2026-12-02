@@ -11,7 +11,7 @@
   // filters are the app's own (the glass tab row and the accent words under it); favorites wear the app's star; another
   // person's pick shows only once they have made it; headlines and breaking news come first; the rundown on top starts
   // closed and nobody generates it; the day's theme leads the default page and its games are drawn as matchups.
-  var dv = { tab: "home", run: false, brd: "week", mine: {}, busy: {}, ask: {}, shorts: null, why: {}, whyT: 0, open: {}, schT: 0, schN: 0 };
+  var dv = { tab: "home", run: false, brd: "week", mine: {}, busy: {}, ask: {}, shorts: null, why: {}, whyT: 0, who: "", open: {}, schT: 0, schN: 0 };
   // 3.204.0 (DJ: "I like the option of picking winner for less points than picking the right spread, and add over under line for
   // each game too"): the winner is the easy pick, the spread and the total pay double. "live" is a 3.202.0 live call, still counted.
   var DV_PTS = { win: 5, cov: 10, ou: 10, live: 15, night: 25 }, DV_NIGHT = 3;
@@ -151,7 +151,10 @@
   function dvFriends(o, kind, names) {
     var doc = dvDoc(), me = dvMe(), box = el("div", "dv-fr"), n = 0;
     var mine = dvMine(o.ev, kind); if (mine) { n++; var m = el("p"); m.appendChild(el("i", "me", "You")); m.appendChild(document.createTextNode("You picked " + names[mine])); box.appendChild(m); }
-    dvPicks(doc).forEach(function (p) { if (p.ev !== String(o.ev) || p.k !== kind || p.u === me || !names[p.s]) return; n++; var r = el("p"); r.appendChild(el("i", null, String(p.n || p.u).slice(0, 2))); r.appendChild(document.createTextNode((p.n || p.u) + " picked " + names[p.s])); box.appendChild(r); });
+    // 3.207.0 (DJ: "Users shouldn't see other users picks until after the game is completed"): other people's picks on a game
+    // show only once it is final
+    var done = !!((doc && doc.res) || {})[String(o.ev)] || dvState(o) === "fin";
+    dvPicks(doc).forEach(function (p) { if (!done || p.ev !== String(o.ev) || p.k !== kind || p.u === me || !names[p.s]) return; n++; var r = el("p"); r.appendChild(el("i", null, String(p.n || p.u).slice(0, 2))); r.appendChild(document.createTextNode((p.n || p.u) + " picked " + names[p.s])); box.appendChild(r); });
     return n ? box : null;
   }
   function dvPlay(part, title, pts, o, kind, opts, locked) {
@@ -300,25 +303,27 @@
   // ----- the games section and tab: your score, the leaderboard, what is open, what was settled, the rules -----
   function dvRec(r) { return r[0] + "-" + r[1]; }
   // your record since the games began: every week added up, by kind of pick
-  function dvStats(all) {
-    var me = dvMe(), i = -1; all.forEach(function (r, k) { if (r.u === me) i = k; }); if (i < 0) return null; var r = all[i];
-    var c = dvCard(), h = el("div", "dv-h"); h.appendChild(el("span", "dv-lg", "YOU")); var nm = el("span", "dv-hn"); nm.appendChild(el("b", null, "Your record")); nm.appendChild(el("em", null, "All time")); h.appendChild(nm); h.appendChild(dvKind("Stats", "gold")); c.appendChild(h);
+  function dvStats(all, who) {
+    var me = dvMe(), id = who || me, i = -1; all.forEach(function (r, k) { if (r.u === id) i = k; }); if (i < 0) return null; var r = all[i], own = id === me;
+    var c = dvCard(), h = el("div", "dv-h"); h.appendChild(el("span", "dv-lg", own ? "YOU" : String(r.n).slice(0, 3))); var nm = el("span", "dv-hn"); nm.appendChild(el("b", null, own ? "Your record" : r.n + "'s record")); nm.appendChild(el("em", null, "All time")); h.appendChild(nm); h.appendChild(dvKind("Stats", "gold")); c.appendChild(h);
     var g = el("div", "dv-me3"), cell = function (big, small) { var d = el("div"); d.appendChild(el("b", null, big)); d.appendChild(el("span", null, small)); g.appendChild(d); };
     cell(String(r.pts), "Points"); cell(r.right + "-" + r.wrong, "Right-wrong"); cell(r.right + r.wrong ? Math.round(100 * r.right / (r.right + r.wrong)) + "%" : "-", "Right"); c.appendChild(g);
     [["Winners", dvRec(r.win)], ["Against the spread", dvRec(r.cov)], ["Over/under", dvRec(r.ou)], ["Perfect nights", String(r.nights)], ["Best week", r.best + " points"], ["Weeks played", String(r.weeks)]].forEach(function (x) { var d = el("div", "dv-rs"); var n = el("span", "nm"); n.appendChild(el("b", null, x[0])); d.appendChild(n); d.appendChild(el("strong", "dv-sv", x[1])); c.appendChild(d); });
+    if (!own) { var bk = dvRow(); bk.appendChild(dvBtn("Back to your record", "more", false, function () { dv.who = ""; keepScroll(renderNews); })); c.appendChild(bk); }
     return c;
   }
-  function dvBoard(rows, when) {
+  function dvBoard(rows, when, pick) {
     var me = dvMe(), c = dvCard(), h = el("div", "dv-h"); h.appendChild(el("span", "dv-lg", "ALL")); var nm = el("span", "dv-hn"); nm.appendChild(el("b", null, "Leaderboard")); nm.appendChild(el("em", null, when === "last" ? "Last week" : when === "all" ? "All time" : "This week")); h.appendChild(nm); h.appendChild(dvKind("Games", "gold")); c.appendChild(h);
     if (!rows.length) { c.appendChild(el("p", "dv-tx mu", when === "last" ? "Nobody played last week." : "Nobody has picked yet. The first pick takes first place.")); return c; }
     var top = Math.max(1, rows[0].pts);
-    rows.forEach(function (r, i) { var d = el("div", "dv-lb" + (r.u === me ? " me" : "")); d.appendChild(el("b", "rk", String(i + 1))); d.appendChild(el("i", null, String(r.n).slice(0, 2))); var n = el("span", "nm"); n.appendChild(el("b", null, r.n + (r.u === me ? " (you)" : ""))); n.appendChild(el("em", null, r.right + " of " + (r.right + r.wrong) + " right" + (r.open ? ", " + r.open + " open" : "") + (r.nights ? ", " + r.nights + " perfect night" + (r.nights > 1 ? "s" : "") : ""))); d.appendChild(n); var bar = el("span", "bar"); bar.style.width = Math.round(8 + 52 * Math.max(0, r.pts) / top) + "px"; d.appendChild(bar); d.appendChild(el("strong", null, String(r.pts))); c.appendChild(d); });
+    rows.forEach(function (r, i) { var d = el(pick ? "button" : "div", "dv-lb" + (r.u === me ? " me" : "") + (pick && (dv.who || me) === r.u ? " sel" : "")); if (pick) { d.type = "button"; d.setAttribute("aria-pressed", (dv.who || me) === r.u ? "true" : "false"); d.addEventListener("click", function () { dv.who = r.u === me ? "" : r.u; keepScroll(renderNews); var t = document.getElementById("dv-rec"); if (t) setTimeout(function () { var t2 = document.getElementById("dv-rec"); if (t2) t2.scrollIntoView({ block: "start", behavior: "smooth" }); }, 80); }); } d.appendChild(el("b", "rk", String(i + 1))); d.appendChild(el("i", null, String(r.n).slice(0, 2))); var n = el("span", "nm"); n.appendChild(el("b", null, r.n + (r.u === me ? " (you)" : ""))); n.appendChild(el("em", null, r.right + " of " + (r.right + r.wrong) + " right" + (r.open ? ", " + r.open + " open" : "") + (r.nights ? ", " + r.nights + " perfect night" + (r.nights > 1 ? "s" : "") : ""))); d.appendChild(n); var bar = el("span", "bar"); bar.style.width = Math.round(8 + 52 * Math.max(0, r.pts) / top) + "px"; d.appendChild(bar); d.appendChild(el("strong", null, String(r.pts))); c.appendChild(d); });
+    if (pick && rows.length > 1) c.appendChild(el("p", "dv-note", "Tap a person to see their record."));
     return c;
   }
-  function dvResults(doc) {
-    var me = dvMe(), res = (doc && doc.res) || {}, locks = dvLocks(doc), mine = dvPicks(doc).filter(function (p) { return p.u === me && res[p.ev] && dvRight(p, res) !== null; }).sort(function (a, b) { return String(b.st).localeCompare(String(a.st)); }).slice(0, 9);
+  function dvResults(doc, who) {
+    var me = who || dvMe(), own = me === dvMe(), whoN = "", res = (doc && doc.res) || {}, locks = dvLocks(doc), mine = dvPicks(doc).filter(function (p) { return p.u === me && res[p.ev] && dvRight(p, res) !== null; }).sort(function (a, b) { return String(b.st).localeCompare(String(a.st)); }).slice(0, 9);
     if (!mine.length) return null;
-    var c = dvCard(), h = el("div", "dv-h"); h.appendChild(el("span", "dv-lg", "YOU")); var nm = el("span", "dv-hn"); nm.appendChild(el("b", null, "Your results")); h.appendChild(nm); h.appendChild(dvKind("Final", "dim")); c.appendChild(h);
+    var c = dvCard(), h = el("div", "dv-h"); h.appendChild(el("span", "dv-lg", "YOU")); var nm = el("span", "dv-hn"); dvPicks(doc).forEach(function (p) { if (p.u === me && p.n) whoN = p.n; }); h.firstChild.textContent = own ? "YOU" : String(whoN || me).slice(0, 3); nm.appendChild(el("b", null, own ? "Your results" : (whoN || me) + "'s results")); h.appendChild(nm); h.appendChild(dvKind("Final", "dim")); c.appendChild(h);
     mine.forEach(function (p) {
       var ok = dvRight(p, res), r = res[p.ev], d = el("div", "dv-rs"); d.appendChild(dvLg(p.lg)); var n = el("span", "nm"); n.appendChild(el("b", null, p.aa + " " + r.a + ", " + p.ha + " " + r.h));
       var what = p.k === "cov" ? (p.s === "y" ? (p.f === "a" ? p.aa : p.ha) + " -" + p.pts : (p.f === "a" ? p.ha : p.aa) + " +" + p.pts) : p.k === "ou" ? (p.s === "o" ? "Over " : "Under ") + p.t : p.k === "live" ? "Live call, " + (p.s === "a" ? p.aa : p.ha) : p.s === "d" ? "Draw" : (p.s === "a" ? p.aa : p.ha) + " to win";
@@ -329,7 +334,7 @@
   function dvRules() {
     var c = dvCard(), h = el("div", "dv-h"); h.appendChild(el("span", "dv-lg", "ALL")); var nm = el("span", "dv-hn"); nm.appendChild(el("b", null, "How it works")); h.appendChild(nm); h.appendChild(dvKind("Rules", "gold")); c.appendChild(h);
     [["+" + DV_PTS.win, "Picking a clear favorite to win"], ["+" + DV_PTS.cov, "Picking an underdog or a toss-up to win, or a draw in soccer"], ["+" + DV_PTS.cov, "Against the spread. A push scores nothing"], ["+" + DV_PTS.ou, "Over or under the total"], ["x2", "Your lock: one game a day where every pick counts double"], ["+" + DV_PTS.night, "A perfect night: " + DV_NIGHT + " or more winners picked in one day, all right"]].forEach(function (x) { var d = el("div", "dv-rs"); d.appendChild(el("span", "dv-pts", x[0])); var n = el("span", "nm"); n.appendChild(el("b", null, x[1])); d.appendChild(n); c.appendChild(d); });
-    c.appendChild(el("p", "dv-tx mu", "Everyone gets the same games each day, up to five of the day's best, with the same spread and total from ESPN. A pick or the lock can be changed until the game starts. The weekly board starts over every Monday, and every week counts toward the all-time board."));
+    c.appendChild(el("p", "dv-tx mu", "Everyone gets the same games each day, up to five of the day's best, with the same spread and total from ESPN. A pick or the lock can be changed until the game starts. Other people's picks on a game show once it is final. The weekly board starts over every Monday, and every week counts toward the all-time board."));
     return c;
   }
 
@@ -469,9 +474,12 @@
       var lw = dvWeek(Date.now() - 7 * 864e5), ld = dv.brd === "last" ? dvDoc(lw) : doc, allT = dvAllTime(rows); if (dv.brd === "last") dvSettle(ld, lw);
       dvSec(wrap, "Leaderboard", "");
       var seg = el("div", "dv-seg"); seg.setAttribute("role", "group"); [["week", "This week"], ["last", "Last week"], ["all", "All time"]].forEach(function (t) { var b = el("button", null, t[1]); b.type = "button"; b.setAttribute("aria-pressed", dv.brd === t[0] ? "true" : "false"); b.addEventListener("click", function () { dv.brd = t[0]; keepScroll(renderNews); }); seg.appendChild(b); }); wrap.appendChild(seg);
-      wrap.appendChild(dvBoard(dv.brd === "last" ? dvScore(ld) : dv.brd === "all" ? allT : rows, dv.brd));
-      var sc = dvStats(allT); if (sc) wrap.appendChild(sc);
-      var rs = dvResults(dv.brd === "last" ? ld : doc); if (rs) wrap.appendChild(rs);
+      wrap.appendChild(dvBoard(dv.brd === "last" ? dvScore(ld) : dv.brd === "all" ? allT : rows, dv.brd, true));
+      // 3.207.0 (DJ: "On leaderboard, allow users to select other users to see their stats"): tap a person on the board and the
+      // record and results under it are theirs (finished games only); tap yourself, or the button, to come back
+      if (dv.who && !allT.some(function (r) { return r.u === dv.who; })) dv.who = "";
+      var sc = dvStats(allT, dv.who); if (sc) { sc.id = "dv-rec"; wrap.appendChild(sc); }
+      var rs = dvResults(dv.brd === "last" ? ld : doc, dv.who); if (rs) wrap.appendChild(rs);
       dvSec(wrap, "Rules", ""); wrap.appendChild(dvRules());
       if (dv.jump) { var jt = document.getElementById("dv-g-" + dv.jump); dv.jump = ""; if (jt) setTimeout(function () { jt.scrollIntoView({ block: "start" }); }, 60); }
     } else if (dv.tab === "mine") {
