@@ -315,15 +315,28 @@
   var live = null, liveKey = null, liveT = null, liveN = 0;
   // did any of these change while nothing was listening? One small question (names and times only); a document is
   // read again, and its page told, only when its time differs from the copy this phone has
-  function caughtUp(paths) {
-    if (!paths.length || paths.length > 100) return;
+  // all (Dec 2, 2026): also read a document this phone has no copy of (the 5-minute and back-on-screen checks)
+  function caughtUp(paths, all) {
+    if (!paths.length) return;
+    if (paths.length > 100) { paths.forEach(notify); return; }
     sb.from("docs").select("path,updated_at").in("path", paths).then(function (r) {
       if (r.error || !r.data) return;
       var at = {}; r.data.forEach(function (x) { at[x.path] = x.updated_at; });
-      paths.forEach(function (x) { var c = cacheGet(x), had = c ? (c.none ? "none" : c.updated_at) : null; if (had !== null && had !== (at[x] || "none")) notify(x); });
+      paths.forEach(function (x) { var c = cacheGet(x), had = c ? (c.none ? "none" : c.updated_at) : null; if ((all && had === null) || (had !== null && had !== (at[x] || "none"))) notify(x); });
     }, function () {});
   }
-  function onLive(p) { var path = (p.new && p.new.path) || (p.old && p.old.path); if (path) notify(path); }
+  // A live message already carries the changed document (Dec 2, 2026, Supabase data use): use it instead of downloading the
+  // same document again. Its time comes in Postgres's own spelling ("2026-12-02 20:44:07.5+00"), turned into the one the
+  // normal reads give, so later checks compare like with like. A message too big to carry it is read the old way.
+  function fixAt(t) { t = String(t || "").replace(" ", "T"); return /[+-]\d\d$/.test(t) ? t + ":00" : t; }
+  function onLive(p) {
+    var n = p.new, path = (n && n.path) || (p.old && p.old.path); if (!path) return;
+    var d = n && n.data; if (typeof d === "string") { try { d = JSON.parse(d); } catch (e) { d = undefined; } }
+    if (!n || n.path !== path || d === undefined || d === null || !n.updated_at || (p.errors && p.errors.length)) { notify(path); return; }
+    var row = { data: d, updated_at: fixAt(n.updated_at) };
+    cachePut(path, row);
+    (subs[path] || []).slice().forEach(function (s) { try { s.cb(snap(row)); } catch (e) { console.error(e); } });
+  }
   function listen() {
     clearTimeout(liveT);
     liveT = setTimeout(function () {
@@ -346,13 +359,20 @@
       setTimeout(function () { if (old) { sb.removeChannel(old); old = null; } }, 20000);
     }, 800);
   }
-  // phones drop the live connection in the background: catch up when the page comes back
-  document.addEventListener("visibilitychange", function () { if (!document.hidden) Object.keys(subs).forEach(notify); });
-  setInterval(function () { if (!document.hidden) Object.keys(subs).forEach(notify); }, 5 * 60000);
+  // phones drop the live connection in the background: catch up when the page comes back, and every 5 minutes. Shared
+  // documents: one small question (names and times), then only the changed ones are read (Dec 2, 2026; before, every open
+  // document was downloaded again each time, 300+ KB on the slate). A person's own documents: the 15-second check below.
+  function recheck() {
+    var keys = Object.keys(subs).filter(function (x) { return (subs[x] || []).length; });
+    caughtUp(keys.filter(isShared), true);
+    privCheck();
+  }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) recheck(); });
+  setInterval(function () { if (!document.hidden) recheck(); }, 5 * 60000);
   // a person's own documents don't arrive over the live connection: look for changes every 15 seconds while the app is
   // on screen, and pass on only the ones that changed
-  setInterval(function () {
-    if (document.hidden || !pass()) return;
+  function privCheck() {
+    if (!pass()) return;
     Object.keys(subs).forEach(function (path) {
       if (isShared(path) || !(subs[path] || []).length) return;
       var was = cacheGet(path), wasAt = was ? (was.none ? "none" : was.updated_at) : null;
@@ -362,7 +382,8 @@
         (subs[path] || []).slice().forEach(function (s) { try { s.cb(snap(row)); } catch (e) { console.error(e); } });
       }, function () {});
     });
-  }, 15000);
+  }
+  setInterval(function () { if (!document.hidden) privCheck(); }, 15000);
   function doc(p) {
     var path = mapPath(p);
     return {

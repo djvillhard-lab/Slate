@@ -11,7 +11,7 @@ national TV, have a ranked team, or involve one of DJ's teams.
   add --dry to print instead of writing
 Needs SUPABASE_SECRET. Standard library only.
 """
-import json, os, sys, re, datetime, urllib.request, concurrent.futures as cf
+import copy, json, os, sys, re, datetime, urllib.request, concurrent.futures as cf
 from zoneinfo import ZoneInfo
 
 CT = ZoneInfo("America/Chicago"); UTC = datetime.timezone.utc
@@ -61,12 +61,24 @@ def get(url, tries=2):
         except Exception: pass
     return {}
 
+# Day documents already read in this run (Dec 2, 2026, Supabase data use): the start-time and rank checks read the same days
+# every 10 minutes, about 200 KB a run. A path read or written here once is answered from this copy for the rest of the run
+# (None = no such document). Only in memory: each run starts empty.
+_memo = {}
+def remember(docs):
+    for p, v in docs.items(): _memo[p] = copy.deepcopy(v)
+
 def sb_get(paths):
-    q = ",".join(paths)
-    r = urllib.request.Request(f"{SB}/rest/v1/docs?select=path,data&path=in.({q})", headers={"apikey": KEY, "Authorization": "Bearer " + KEY})
-    return {x["path"]: x["data"] for x in json.load(urllib.request.urlopen(r, timeout=30))}
+    need = [p for p in paths if p not in _memo]
+    if need:
+        q = ",".join(need)
+        r = urllib.request.Request(f"{SB}/rest/v1/docs?select=path,data&path=in.({q})", headers={"apikey": KEY, "Authorization": "Bearer " + KEY})
+        got = {x["path"]: x["data"] for x in json.load(urllib.request.urlopen(r, timeout=30))}
+        for p in need: _memo[p] = got.get(p)
+    return {p: copy.deepcopy(_memo[p]) for p in paths if _memo.get(p) is not None}
 
 def sb_put(path, data):
+    _memo[path] = copy.deepcopy(data)
     if DRY: print("would write", path, len(json.dumps(data)), "bytes"); return
     b = json.dumps({"p_path": path, "p_data": data, "p_merge": False}).encode()
     r = urllib.request.Request(f"{SB}/rest/v1/rpc/mirror_doc", data=b, method="POST",

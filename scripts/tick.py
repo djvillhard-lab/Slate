@@ -11,7 +11,7 @@ Reads DJ's slate and settings from Supabase, then:
 D = the Central date four hours ago, so late games still count for the evening they started.
 Needs SUPABASE_SECRET in the environment. Standard library only.
 """
-import json, os, sys, re, datetime, urllib.request, urllib.parse, subprocess, concurrent.futures as cf
+import hashlib, json, os, sys, re, datetime, urllib.request, urllib.parse, subprocess, concurrent.futures as cf
 from zoneinfo import ZoneInfo
 
 CT = ZoneInfo("America/Chicago"); ET = ZoneInfo("America/New_York"); UTC = datetime.timezone.utc
@@ -60,6 +60,15 @@ def sb_get(paths):
     req = urllib.request.Request(SB + "/rest/v1/docs?" + q, headers={"apikey": KEY, "Authorization": "Bearer " + KEY})
     rows = json.load(urllib.request.urlopen(req, timeout=30))
     return {r["path"]: r["data"] for r in rows}
+
+# Only a few top-level fields of each document (Dec 2, 2026: Supabase's free plan counts every byte read, and the 10-minute run
+# used to read about 1 MB, mostly whole documents it only needed a date from, e.g. 170 KB of Athletic headlines for "updatedAt").
+def sb_fields(paths, fields):
+    sel = ",".join(f"{f}:data->{f}" for f in fields)
+    q = "select=path," + sel + "&path=in.(" + ",".join(urllib.parse.quote(p, safe="/-") for p in paths) + ")"
+    req = urllib.request.Request(SB + "/rest/v1/docs?" + q, headers={"apikey": KEY, "Authorization": "Bearer " + KEY})
+    rows = json.load(urllib.request.urlopen(req, timeout=30))
+    return {r["path"]: {f: r.get(f) for f in fields if r.get(f) is not None} for r in rows}
 
 WRITES = []
 def sb_put(path, data, merge=False):
@@ -629,7 +638,7 @@ def rss(url):
     return out
 
 def athletic_work(now):
-    have = sb_get(["news/athletic"]).get("news/athletic") or {}
+    have = sb_fields(["news/athletic"], ["updatedAt"]).get("news/athletic") or {}
     at = parse(have.get("updatedAt"))
     if at and (now - at).total_seconds() < 30 * 60: return
     doc = {"updatedAt": iso(now), "leagues": {}}
@@ -647,7 +656,7 @@ CAT_PATHS = {"ncaam": ["basketball/mens-college-basketball&groups=50&limit=500"]
              "ucl": ["soccer/uefa.champions"], "uel": ["soccer/uefa.europa"], "facup": ["soccer/eng.fa"]}
 
 def event_catalog(now):
-    have = sb_get(["events/catalog"]).get("events/catalog") or {}
+    have = sb_fields(["events/catalog"], ["updatedAt"]).get("events/catalog") or {}
     at = parse(have.get("updatedAt"))
     if at and (now - at).total_seconds() < 20 * 3600: return
     today = now.astimezone(CT).date()
@@ -777,7 +786,7 @@ def moments_work(now, force_day=None, only=None):
     loc = now.astimezone(CT)
     if not force_day and loc.hour < 5: return
     day = force_day or (loc.date() - datetime.timedelta(days=1)).isoformat()
-    d = sb_get([f"moments/{day}", f"standouts/{day}"])
+    d = sb_get([f"moments/{day}"])   # the night's player rankings only when a league below still needs its facts
     have = (d.get(f"moments/{day}") or {}).get("leagues") or {}
     mo = int(day[5:7])
     for lg in ([only] if only else [l for l in MOMENT_LGS if l not in MOMENT_SEASON or MOMENT_SEASON[l][0] <= mo <= MOMENT_SEASON[l][1]]):
@@ -785,6 +794,7 @@ def moments_work(now, force_day=None, only=None):
         if cur.get("at") or cur.get("none") or cur.get("ready"): continue
         w = cur.get("writing") or {}
         if w and not w.get("error") and (now - (parse(w.get("at")) or now)).total_seconds() < 900: continue
+        if f"standouts/{day}" not in d: d[f"standouts/{day}"] = sb_get([f"standouts/{day}"]).get(f"standouts/{day}")
         facts = moments_facts(lg, day, d.get(f"standouts/{day}"))
         if not facts:
             # no games that night: point at the league's most recent night with games (written once, shared)
@@ -868,7 +878,7 @@ def slates_work(now):
     """Day documents (every game) from ESPN, free: each morning after 4 AM, and right away for dates DJ asks to load."""
     import slates as SL
     loc = now.astimezone(CT); today = loc.date().isoformat()
-    d = sb_get(["prefs/load", f"slates/{today}"])
+    d = sb_get(["prefs/load"]); d.update(sb_fields([f"slates/{today}"], ["updatedAt"]))
     load = d.get("prefs/load") or {}
     want = sorted(set((load.get("dates") or []) + (load.get("loading") or [])))
     if want:
@@ -899,7 +909,7 @@ def slates_work(now):
     # days loaded in full ahead of time (their own college documents) get fresh records at least every 6 hours (Nov 20, 2026:
     # SIUE's women showed 2-1 from a Nov 11 load while they were 4-2). Checked every tick; one day per tick, oldest first
     ahead = [(loc.date() + datetime.timedelta(days=k)).isoformat() for k in range(2, 8)]
-    docs = sb_get([f"slates/{x}-{lg}" for x in ahead for lg in ("ncaam", "ncaaw", "ncaaf")])
+    docs = sb_fields([f"slates/{x}-{lg}" for x in ahead for lg in ("ncaam", "ncaaw", "ncaaf")], ["updatedAt"])
     stale = sorted({p.split("/")[1][:10] for p, v in docs.items() if (parse((v or {}).get("updatedAt")) or now) < now - datetime.timedelta(hours=6)})
     if stale: SL.run(stale[:1], False); print("refreshed early-loaded day", stale[0])
 
@@ -912,7 +922,12 @@ def main():
     PREV = (datetime.date.fromisoformat(D) - datetime.timedelta(days=1)).isoformat()
     slate_paths = [f"slates/{D}", f"slates/{D}-ncaam", f"slates/{D}-ncaaw", f"slates/{D}-ncaaf"]
     docs = sb_get(slate_paths + [f"scores/{D}", f"previews/{D}", f"previews/{PREV}", f"scores/{PREV}", "prefs/notify", "prefs/load",
-                                 f"mine/lineup-{D}", f"mine/user-lineup-{D}", "mine/user-settings", f"work/{D}", f"standouts/{YEST}", f"standouts/{TODAY}", f"standouts/{D}"])
+                                 f"mine/lineup-{D}", f"mine/user-lineup-{D}", "mine/user-settings", f"work/{D}"])
+    # the player rankings are only checked for "final" and "updatedAt" here (step 6): those two fields, not 100+ KB each
+    docs.update(sb_fields([f"standouts/{YEST}", f"standouts/{TODAY}", f"standouts/{D}"], ["final", "updatedAt"]))
+    try:  # the day documents just read are handed to the start-time and rank checks (slates_work), so they aren't read again
+        import slates as SL; SL.remember({p: docs.get(p) for p in slate_paths})
+    except Exception as e: print("slates memo", e)
     games, seen = [], set()
     for p in slate_paths:
         for g in (docs.get(p) or {}).get("games") or []:
@@ -1070,7 +1085,7 @@ def main():
         sb_put(f"previews/{D}", body, merge=True)
 
     # ESPN team ids for the app's team pages (ESPN's team list can't be read from a web page directly)
-    ids_doc = sb_get(["code/teamids"]).get("code/teamids") or {}
+    ids_doc = sb_fields(["code/teamids"], ["at"]).get("code/teamids") or {}
     at = parse(ids_doc.get("at"))
     if not at or (now - at).total_seconds() > 3 * 86400:
         allids = {"at": iso(now)}
@@ -1136,8 +1151,10 @@ def main():
             if g.get("flip"): e["flip"] = True
             slim[g["id"]] = e
         aset = {"date": D, "people": people, "games": slim}
-        old = sb_get([f"alertsets/{D}"]).get(f"alertsets/{D}") or {}
-        if {k: v for k, v in old.items() if k != "updatedAt"} != aset: sb_put(f"alertsets/{D}", dict(aset, updatedAt=iso(now)))
+        # compared by a fingerprint saved with it (Dec 2, 2026), so the whole list (40+ KB) isn't read back every 10 minutes
+        sig = hashlib.sha1(json.dumps(aset, sort_keys=True).encode()).hexdigest()[:16]
+        old = sb_fields([f"alertsets/{D}"], ["sig"]).get(f"alertsets/{D}") or {}
+        if old.get("sig") != sig: sb_put(f"alertsets/{D}", dict(aset, updatedAt=iso(now), sig=sig))
     except Exception as e: print("alertsets error", e)
     try: moments_work(now)
     except Exception as e: print("moments error", e)

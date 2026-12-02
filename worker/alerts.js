@@ -36,6 +36,27 @@ async function getDocs(env, paths) {
   for (const x of await r.json()) out[x.path] = x.data;
   return out;
 }
+// The minute job's copies (Dec 2, 2026, Supabase data use): it read the day's alert list (40+ KB) and everyone's alert
+// settings every minute, about 70 MB a day, though they change a few times an hour. Now it asks Supabase only for each
+// document's last-changed time, and reads in full just the ones that changed since this worker last read them. The copies live
+// in the worker's memory, so a fresh start reads everything once, as before. Every answer is a copy, safe to change.
+const MEMO = new Map();
+async function getDocsFresh(env, paths) {
+  const q = paths.map((p) => encodeURIComponent(p)).join(",");
+  const r = await fetch(`${SB}/rest/v1/docs?select=path,updated_at&path=in.(${q})`, { headers: sbHeaders(env) });
+  if (!r.ok) return getDocs(env, paths);
+  const at = {}; for (const x of await r.json()) at[x.path] = x.updated_at;
+  for (const p of paths) if (!(p in at)) MEMO.delete(p);
+  const need = paths.filter((p) => p in at && (MEMO.get(p) || {}).u !== at[p]);
+  if (need.length) {
+    const r2 = await fetch(`${SB}/rest/v1/docs?select=path,data,updated_at&path=in.(${need.map((p) => encodeURIComponent(p)).join(",")})`, { headers: sbHeaders(env) });
+    if (!r2.ok) return getDocs(env, paths);
+    for (const x of await r2.json()) MEMO.set(x.path, { u: x.updated_at, data: x.data });
+  }
+  if (MEMO.size > 400) for (const k of [...MEMO.keys()].slice(0, MEMO.size - 300)) MEMO.delete(k);
+  const out = {}; for (const p of paths) { const m = MEMO.get(p); if (m && p in at) out[p] = structuredClone(m.data); }
+  return out;
+}
 async function putDoc(env, path, data) {
   await fetch(`${SB}/rest/v1/rpc/mirror_doc`, { method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, sbHeaders(env)), body: JSON.stringify({ p_path: path, p_data: data, p_merge: false }) });
 }
@@ -873,7 +894,7 @@ export async function followNow(env, prefix, p) {
   w.mine = ids([...(w.mine || []), ...ids(p.mine)]);
   if (Array.isArray(p.customs)) w.customs = customs;
   if (JSON.stringify(w) === before) return { ok: true, changed: false };
-  aset.updatedAt = new Date().toISOString();
+  aset.updatedAt = new Date().toISOString(); delete aset.sig;  // the tick job's next run sees a changed list and rebuilds it
   await putDoc(env, path, aset);
   return { ok: true, changed: true };
 }
@@ -930,11 +951,11 @@ export async function runAlerts(env) {
   const now = new Date(), D = ctParts(new Date(now.getTime() - 4 * 3600000)).date, ct = ctParts(now);
   if (now.getUTCMinutes() % 10 === 0) await putDoc(env, "stats/cron", { at: now.toISOString() });  // heartbeat: shows the minute job is running
   if (now.getUTCMinutes() % 10 === 5) await feedsAlert(env).catch((e) => console.log("feeds alert error", String(e)));
-  const base = await getDocs(env, [`alertsets/${D}`]);
+  const base = await getDocsFresh(env, [`alertsets/${D}`]);
   const aset = base[`alertsets/${D}`]; if (!aset || !aset.people) return;
   const people = aset.people, games = aset.games || {};
   const paths = []; for (const w of people) paths.push(w.prefix + "prefs/notify", w.prefix + "prefs/push", `${w.prefix}prefs/sent-${D}`, w.prefix + "prefs/liveacts", w.prefix + "prefs/pvlines", w.prefix + "prefs/livebets");
-  const docs = await getDocs(env, paths);
+  const docs = await getDocsFresh(env, paths);
   const hasLive = (w) => { const l = docs[w.prefix + "prefs/liveacts"] || {}; return (l.start || []).length || Object.keys(l.acts || {}).length || (l.startBoard || []).length || !!l.board; };
   const active = people.filter((w) => (((docs[w.prefix + "prefs/push"] || {}).subs) || []).length || hasLive(w));
   if (!active.length) return;
