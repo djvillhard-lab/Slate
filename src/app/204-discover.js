@@ -11,7 +11,7 @@
   // filters are the app's own (the glass tab row and the accent words under it); favorites wear the app's star; another
   // person's pick shows only once they have made it; headlines and breaking news come first; the rundown on top starts
   // closed and nobody generates it; the day's theme leads the default page and its games are drawn as matchups.
-  var dv = { tab: "home", run: false, brd: "week", mine: {}, busy: {}, ask: {}, shorts: null, why: {}, whyT: 0 };
+  var dv = { tab: "home", run: false, brd: "week", mine: {}, busy: {}, ask: {}, shorts: null, why: {}, whyT: 0, open: {}, schT: 0, schN: 0 };
   // 3.204.0 (DJ: "I like the option of picking winner for less points than picking the right spread, and add over under line for
   // each game too"): the winner is the easy pick, the spread and the total pay double. "live" is a 3.202.0 live call, still counted.
   var DV_PTS = { win: 5, cov: 10, ou: 10, live: 15, night: 25 }, DV_NIGHT = 3;
@@ -363,23 +363,59 @@
     tx = String(tx || "").trim().split(/;\s+/).map(function (q) { q = q.trim(); return q ? q.charAt(0).toUpperCase() + q.slice(1) + (/[.!?]$/.test(q) ? "" : ".") : ""; }).filter(Boolean).join(" ");
     return tx;
   }
+  // 3.204.3 (DJ: "show each team as a dropdown and close them all by default (still show their next game beneath as 1-3
+  // lines), order them in order of favorite teams elsewhere in app"): My teams is one closed dropdown per starred team, in the
+  // Teams page's order. Closed, a team shows its next game in up to three lines; open, its game today with Why watch, its last
+  // final, the stories about it and its numbers.
+  function dvNextLines(t, g) {
+    var out = [], lite = null; try { lite = tmLite(t); } catch (e) {}
+    var d = lite && lite.d, e = lite && lite.espn, vs = function (home, name) { return (home ? "vs " : "at ") + name; };
+    if (g) {
+      var st = status(g), mineAway = teamMatch(g.away, t.name, t.lg), opp = dvShort(mineAway ? g.home : g.away), sc = state.showScores ? scoreOf(g) : null, o = dvFromGame(g), sb = o.ev ? dvSb(o) : null;
+      var a = sc ? (mineAway ? sc.a : sc.h) : null, b = sc ? (mineAway ? sc.h : sc.a) : null;
+      if (st.kind === "live") out.push(["live", "Live now " + vs(!mineAway, opp) + (sc ? ", " + a + "-" + b + (sc.detail ? " (" + sc.detail + ")" : "") : "")]);
+      else if (st.kind === "over") out.push(["", "Final " + vs(!mineAway, opp) + (sc ? ": " + (a > b ? "won " : a < b ? "lost " : "tied ") + a + "-" + b : "")]);
+      else out.push(["", "Today " + timeText(g.moved || g.start) + " " + vs(!mineAway, opp)]);
+      var bits = []; if ((g.tv || [])[0] && st.kind !== "over") bits.push(g.tv[0]); if (st.kind === "upcoming" && sb && sb.line) bits.push(sb.line); if (bits.length) out.push(["mu", bits.join(" · ")]);
+    }
+    if (d && e) {
+      var pick = function (ev) { var c = (ev.competitions || [])[0] || {}, me = null, op = null; (c.competitors || []).forEach(function (x) { if (String((x.team || {}).id) === String(e.id)) me = x; else op = x; }); return me && op ? { c: c, me: me, op: op, opn: (op.team || {}).shortDisplayName || (op.team || {}).displayName || "" } : null; };
+      var nx = !g && d.next ? pick(d.next) : null;
+      if (nx) {
+        var dt = new Date(d.next.date), days = Math.round((new Date(dt.toDateString()) - new Date(new Date().toDateString())) / 864e5), when = days === 0 ? "Today" : days === 1 ? "Tomorrow" : days > 0 && days < 7 ? dt.toLocaleDateString("en-US", { weekday: "long" }) : dt.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+        out.push(["", "Next: " + when + " " + timeText(d.next.date) + " " + vs(nx.me.homeAway === "home", nx.opn)]);
+        var tv = []; (nx.c.broadcasts || []).forEach(function (bc) { var n = (bc.media || {}).shortName || ((bc.names || [])[0]); if (n && tv.indexOf(n) === -1) tv.push(n); }); if (tv.length) out.push(["mu", tv.slice(0, 2).join(", ")]);
+      } else if (!g) out.push(["mu", "No games scheduled."]);
+      var ls = d.last && !(g && status(g).kind === "over") ? pick(d.last) : null;
+      if (ls && state.showScores && out.length < 3) { var sv = function (x) { return x.score && typeof x.score === "object" ? x.score.displayValue : x.score; }; out.push(["mu", "Last game: " + (ls.me.winner ? "won " : ls.op.winner ? "lost " : "tied ") + sv(ls.me) + "-" + sv(ls.op) + " " + vs(ls.me.homeAway === "home", ls.opn)]); }
+    } else if (!g) out.push(["mu", lite && lite.err ? "Schedule unavailable." : "Loading the schedule…"]);
+    // the schedule comes in after the page is drawn: draw My teams again once it has
+    if (lite && lite.busy && !dv.schT && (dv.schN || 0) < 6) { dv.schN = (dv.schN || 0) + 1; dv.schT = setTimeout(function () { dv.schT = 0; if (state.view === "news" && dv.tab === "mine") keepScroll(renderNews); }, 2000); }
+    return out.slice(0, 3);
+  }
   function dvMineTab(wrap, M, none) {
-    var favs = (state.teams || []).map(parseTeam).filter(function (t) { return t.name; }), quiet = [], used = {};
+    var favs = typeof myTeamList === "function" ? myTeamList() : [], used = {};
     if (!favs.length) { none("Star a team on the Teams page and its games and news show here."); return; }
     var pool = [M.lead].concat(M.stories, M.items).filter(Boolean), today = state.date === todayInHome() ? games() : [], gms = ((M.page && M.page.feature && M.page.feature.games) || []).concat(M.previews, M.recaps);
     favs.forEach(function (t) {
-      var is = function (name, lg) { return teamMatch(name, t.name + (t.lg ? "" : ""), lg) && !(t.lg && lg && t.lg !== lg); }, tm = nwTeam(t.name, t.lg), cards = [], seenEv = {};
-      today.forEach(function (g) { if (!(is(g.away, g.league) || is(g.home, g.league))) return; var o = dvFromGame(g), w = gms.filter(function (x) { return (x.ev && x.ev === o.ev) || (x.lg === g.league && teamMatch(x.away, g.away, g.league) && teamMatch(x.home, g.home, g.league)); })[0]; if (o.ev) seenEv[o.ev] = 1; if (w && w.ev) seenEv[w.ev] = 1; cards.push(dvGame(w ? Object.assign({}, w, { game: g }) : o, "Today", "gold", "", w && w.text ? w.text : dvWhy(g), w && w.as != null && w.as !== "" ? (w.title || "How it ended") : "Why watch")); });
+      var key = t.lg + "|" + t.name.toLowerCase(), open = !!dv.open[key], col = !!(t.known && t.known.lg === "College"), is = function (name, lg) { return (!lg || lg === t.lg || (col && /^ncaa/.test(lg))) && teamMatch(name, t.name, lg || t.lg); }, tmk = t.known || nwTeam(t.name, t.lg);
+      var mine = today.filter(function (g) { return is(g.away, g.league) || is(g.home, g.league); }), g0 = mine.filter(function (g) { return status(g).kind !== "over"; })[0] || mine[0] || null;
+      var c = dvCard("dv-tm" + (open ? " open" : ""), tmk && tmk.c1 ? nlHex(tmk.c1) : ""), hb = el("button", "dv-tmh"); hb.type = "button"; hb.setAttribute("aria-expanded", open ? "true" : "false");
+      hb.appendChild(tmk ? teamBadge(tmk) : badgeFor(t.name.slice(0, 3).toUpperCase(), t.name));
+      var nm = el("span", "dv-tmn"), b = el("b", null, dvShort(t.name)); b.appendChild(dvStar()); nm.appendChild(b); nm.appendChild(el("em", null, (LEAGUES[t.lg] || {}).tag || "")); hb.appendChild(nm);
+      hb.appendChild(el("i", "dv-chev")); hb.addEventListener("click", function () { dv.open[key] = !open; keepScroll(renderNews); }); c.appendChild(hb);
+      var nl2 = el("div", "dv-tml"); dvNextLines(t, g0).forEach(function (x) { var p = el("p", x[0] || null); if (x[0] === "live") p.appendChild(el("i", "rk-dot")); p.appendChild(document.createTextNode(x[1])); nl2.appendChild(p); }); c.appendChild(nl2);
+      wrap.appendChild(c); if (!open) return;
+      var cards = [], seenEv = {};
+      mine.forEach(function (g) { var o = dvFromGame(g), w = gms.filter(function (x) { return (x.ev && x.ev === o.ev) || (x.lg === g.league && teamMatch(x.away, g.away, g.league) && teamMatch(x.home, g.home, g.league)); })[0]; if (o.ev) seenEv[o.ev] = 1; if (w && w.ev) seenEv[w.ev] = 1; cards.push(dvGame(w ? Object.assign({}, w, { game: g }) : o, "Today", "gold", "", w && w.text ? w.text : dvWhy(g), w && w.as != null && w.as !== "" ? (w.title || "How it ended") : "Why watch")); });
       gms.forEach(function (o) { if (!o.ev || seenEv[o.ev] || !(is(o.away, o.lg) || is(o.home, o.lg))) return; seenEv[o.ev] = 1; var fin = o.as != null && o.as !== ""; cards.push(dvGame(o, fin ? "Final" : "Up next", fin ? "dim" : "gold", "", o.text, fin ? (o.title || "How it ended") : "Why watch")); });
       var st = pool.filter(function (x) { return x.t && is(x.t.name, x.lg) && !used[x.title]; }).slice(0, 4), nums = st.filter(function (x) { return x.value && dvOkNum(x); }), news = st.filter(function (x) { return !x.value; });
-      if (!cards.length && !news.length && !nums.length) { quiet.push(dvShort(t.name)); return; }
-      var h = el("div", "dv-sec dv-team"); if (tm) h.appendChild(teamBadge(tm)); var b = el("h3", null, dvShort(t.name)); b.appendChild(dvStar()); h.appendChild(b); wrap.appendChild(h);
-      cards.forEach(function (c) { wrap.appendChild(c); });
+      cards.forEach(function (x) { wrap.appendChild(x); });
       news.forEach(function (x, i) { used[x.title] = 1; if (i === 0) wrap.appendChild(dvStory(x)); }); if (news.length > 1) dvPairs(wrap, news.slice(1));
       if (nums.length) { nums.forEach(function (x) { used[x.title] = 1; }); dvPairs(wrap, nums); }
+      if (!cards.length && !news.length && !nums.length) wrap.appendChild(el("p", "pv-none", "No game today and nothing new on " + dvShort(t.name) + "."));
+      var row = dvRow(); row.appendChild(dvBtn(dvShort(t.name) + " team page", "more", false, function () { openTeam(t.name, t.lg); })); wrap.appendChild(row);
     });
-    if (quiet.length === favs.length) none("Nothing on your teams yet today.");
-    else if (quiet.length) wrap.appendChild(el("p", "pv-none", "Nothing new today on " + quiet.join(", ") + "."));
   }
 
   function dvRender(body) {
