@@ -1911,7 +1911,7 @@ html .gv-head .gv-act { position: relative; min-height: 0 !important; height: 30
 .fd-play.sc-play[style*="--fd-team"] { border-left-color: var(--fd-team); }
 .fd-play.sc-play.fd-k-yc { border-left-color: #E8B800; }
 /* 3.91.4 (DJ): the quick Feed button on All games. A card there often has no line under the teams, so the button gets its own strip at the bottom instead of sitting on the channel */
-#games-body .g.panel.has-feed:not(:has(> .hl)):not(:has(> .tray)) { padding-bottom: 40px; }
+#games-body .g.panel.has-feed:not(:has(> .hl)):not(:has(> .tray)) { padding-bottom: calc(46px / var(--z, 1)); }
 
 /* 3.159.0 Live feed play cards with more flair (DJ, Nov 26), football first: a banner in the team's color on the big moments, the play traced on a
    thin field, and one line of what it means */

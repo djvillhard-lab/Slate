@@ -3,6 +3,11 @@ Last updated: Nov 25, 2026, 3.132.0
 Code: `src/app/160-all-games.js`, the card in `150-game-row.js`, styles in `src/styles/040-components.css`.
 
 ## Done
+- Feed button no longer overlaps text (3.207.3, DJ Dec 2). The corner button is absolute (bottom right of a live card) and
+  grew to 32 points with the button kit (3.184); under a one-line card it reached up into the channel names (worst with two
+  channels), and at XL text the last team row ran under it. Fix in `050-ux-review.css` beside the other `.g-feed` rules: a
+  live card's line under the teams is at least 32 points tall, and the words beside the button stop 92 points short (was
+  76). A live card with no line has 46 points of room at the bottom (`040-components.css`). Applies to the slate's cards too.
 - Opens on ALL with every league folded (3.197.3, DJ Nov 30: "default to All games with the league filter dropdowns
   collapsed"). `firstOpt` always answers "all" (it used to pick the star tab when your teams play, else the first league;
   DJ had already said on Nov 23 it must not open on favorites). A tab you pick stays picked while the app is open. A league

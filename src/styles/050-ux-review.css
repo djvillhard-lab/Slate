@@ -328,13 +328,18 @@ html:has(#sheet-board.open), html:has(#sheet-board.open) body, html:has(#sheet-b
 .g.panel > .g-feed.on { color: var(--ink); border-color: color-mix(in srgb, var(--live, #E5484D) 45%, transparent); background: color-mix(in srgb, var(--live, #E5484D) 12%, var(--raise)); }
 .g-feed-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--live, #E5484D); }
 .g-feed-chev { width: 6px; height: 6px; border-right: 2px solid currentColor; border-top: 2px solid currentColor; transform: rotate(45deg); opacity: .6; margin-left: -1px; }
-.g.panel.has-feed > .hl { padding-right: 76px; }
+.g.panel.has-feed > .hl { padding-right: 92px; }
 /* 3.176.1: team rows use the card's full width; only the last row stays clear of the Feed button in the corner */
 .g.panel.has-feed > .hl.hl-rows { padding-right: 0; }
-.g.panel.has-feed > .hl.hl-rows .hl-row:last-child { padding-right: 76px; }
+.g.panel.has-feed > .hl.hl-rows .hl-row:last-child { padding-right: 92px; }
 .g.panel.has-feed:has(> .tray) > .g-feed { display: none; }
+/* VNEXT (DJ: "feed button is overlapping text on all games matchup cards"): the button grew to 32 points (button kit,
+   3.184) and soccer got a feed, so under a one-line card it reached up into the channel names on the right. The line
+   under the teams is now at least as tall as the button, which keeps the button below the time and channels. */
+.g.panel.has-feed:not(:has(> .tray)) > .hl { min-height: calc(32px / var(--z, 1)); box-sizing: border-box; padding-top: calc(2px / var(--z, 1)); }
+/* and the words beside the button stop short of it (it is about 84 points wide with its margin since the kit; 76 was for the old one) */
 /* 3.111.x (DJ: "Cutoff text"): your bet's line under a live game wraps clear of the Feed button in the corner */
-.g.panel.has-feed > .myb-bar:not(:has(~ .myb-bar)) { margin-right: 72px; }
+.g.panel.has-feed > .myb-bar:not(:has(~ .myb-bar)) { margin-right: 88px; }
 .g.panel.has-feed > .myb-bar > span { white-space: normal; min-width: 0; }
 /* one header on every page (3.31.0): the mark, the page name and a second line in the same spots; the line under the
    header sits right under them everywhere, with a page's tabs below it */
