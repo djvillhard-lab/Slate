@@ -5,6 +5,14 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.204.5 (Dec 2, 2026)
+TestFlight: 3.203.1, no new build (web only)
+- The Discover page is now called Explore: in the header, on the bottom bar, in the menu and in Settings' wording. The side strip of the iPhone app on the Duo still says Discover until the next app build.
+- Explore: the tabs stay attached to the header while you scroll. Cards used to show in a strip between the header and the tabs, and behind the tabs. The header and tabs are now one solid block.
+- Explore, My Teams: the teams are now in the same order as on the Teams page (your own order from Edit order, otherwise teams playing today first). Before, they were in the order you starred them.
+- Explore, My Teams: each team shows its next game with Why watch right on the card. A Show more button under it opens the full game preview, the latest final, the stories about the team, its numbers and its team page. Show less closes it again.
+- Explore, the day's theme: when its games come from more than one league, every game now wears its own league tag. On a night like the SEC/ACC Challenge each game says Men's CBB or Women's CBB.
+
 ## 3.204.4 (Dec 2, 2026)
 TestFlight: 3.203.1, no new build (web only)
 - Discover: the pill-style filter is now three real tabs across the top of the page, the chosen one underlined, about the same height as before. They still stay put while you scroll.

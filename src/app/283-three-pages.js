@@ -63,7 +63,7 @@
     });
     root.appendChild(row);
     var bar = el("nav", "n3-bar"); bar.id = "n3-bar"; bar.setAttribute("aria-label", "Pages");
-    [["news", "Discover", "nav-news"], ["lineup", "Slate", "nav-lineup"], ["games", "All games", "nav-games"]].forEach(function (p) {
+    [["news", "Explore", "nav-news"], ["lineup", "Slate", "nav-lineup"], ["games", "All games", "nav-games"]].forEach(function (p) {
       var b = el("button", "n3-b"); b.type = "button"; b.setAttribute("data-p", p[0]); b.setAttribute("aria-label", p[1]);
       var ic = el("span", "n3-ic"); ic.appendChild(n3Icon(p[2])); b.appendChild(ic);
       if (p[0] === "lineup") { var x = el("span", "n3-x"); x.appendChild(n3Svg("M6 6l12 12M18 6L6 18")); b.appendChild(x); }
@@ -252,7 +252,7 @@
     var v = state.view, today = todayInHome(), cur = n3DayOf();
     if (!iso || iso === cur) return;
     if (v === "moments") { mmSetDate(iso); renderTop(); return; }
-    if (v === "news") { if (iso > today) { if (cur >= today) { toast("Discover goes up to today"); return; } iso = today; } nwx.past = iso < today ? iso : null; nw.opts = false; }
+    if (v === "news") { if (iso > today) { if (cur >= today) { toast("Explore goes up to today"); return; } iso = today; } nwx.past = iso < today ? iso : null; nw.opts = false; }
     slideDir = iso > state.date ? "l" : "r"; setDate(iso);
   }
   // 3.129.3 (DJ): Settings is a permanent button beside Search at the top of every page (not on Settings itself)
@@ -317,7 +317,7 @@
     var cur = n3Pref() === "three" && n3Can() ? "three" : "classic";
     Array.prototype.forEach.call(seg.children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-nav") === cur ? "true" : "false"); });
     $("nav-hint").textContent = !n3Can() ? "This iPhone app build has the Classic menu only. Three pages arrives with the next app build."
-      : cur === "three" ? "Discover, Slate and All games sit on a bar at the bottom, a swipe apart. Tap the hammer on the slate for Box Office, On TV, Teams and Settings."
+      : cur === "three" ? "Explore, Slate and All games sit on a bar at the bottom, a swipe apart. Tap the hammer on the slate for Box Office, On TV, Teams and Settings."
       : "One menu button at the bottom right opens every page.";
   }
   // the other side of the unfolded Duo (and other tabs) follow the switch

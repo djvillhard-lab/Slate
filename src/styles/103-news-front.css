@@ -580,6 +580,16 @@
 .dv .dv-tml p.live { color: var(--live); }
 /* 3.204.4 (DJ: "make them three tabs across the top of the screen ... move away from the pill style filter"): Home, My Teams,
    Make Picks as three equal tabs, the chosen one underlined, pinned under the top bar while the page scrolls */
-.dv-tabs { position: -webkit-sticky; position: sticky; top: var(--dv-top, 0px); z-index: 4; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 calc(var(--nf-isl, 0px) / var(--z, 1)) 0 0; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 95%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.dv-tabs { position: -webkit-sticky; position: sticky; top: var(--dv-top, 0px); z-index: 4; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 calc(var(--nf-isl, 0px) / var(--z, 1)) 0 0; border-bottom: 1px solid var(--line); background: var(--bg); }
 .dv-tabs button { min-height: 44px; padding: 4px 4px 2px; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; background: none; color: var(--muted); font: inherit; font-size: 15px; font-weight: 800; font-stretch: 90%; text-align: center; white-space: nowrap; }
 .dv-tabs button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+/* 3.204.5 (DJ: "when scrolling on explore, the tabs separate from the header, just keep them connected"): the top bar is
+   see-through glass, so cards showed in the strip between it and the tabs. The tabs carry a solid backing that runs up behind
+   the top bar and out to both edges of the page, so the two read as one block. */
+.dv-tabs::before { content: ""; position: absolute; z-index: -1; left: -16px; right: calc(-16px - var(--nf-isl, 0px) / var(--z, 1)); top: calc(-1px - var(--dv-top, 0px)); bottom: 0; background: var(--bg); pointer-events: none; }
+/* 3.204.5: Show more / Show less on a My Teams card */
+.dv-more { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--raise); color: var(--ink); font: inherit; font-size: 14px; font-weight: 800; }
+.dv-more .dv-chev { margin: 0 0 4px; width: 8px; height: 8px; }
+.dv-more[aria-expanded="true"] .dv-chev { transform: rotate(-135deg); margin: 4px 0 0; }
+.dv-tmend { margin-bottom: 10px; }
+.dv-mlr { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
