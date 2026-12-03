@@ -40,3 +40,4 @@ DJ: "With updates we make, ensure the new user tour is updated as well." CLAUDE.
 renames, moves or removes something the tour shows updates `tourSteps` in the same push.
 - 3.206.0 (Board thread): Board is the round `#n3-bd` button at the bottom left of today's slate where the bar shows;
   the Board stop lights `#n3-bd` (else `.lo-board`) and says games can be starred to go first.
+- 3.211.1: Make Picks and lock stops reworded for the percent-right leaderboard (3.211.0).
