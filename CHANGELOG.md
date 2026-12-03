@@ -5,6 +5,13 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.208.6 (Dec 2, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- Matchup, folded iPhone Duo: the two scores at the top no longer sit under the Dynamic Island, clock and Wi-Fi. They stop just left of it, like the game clock under them.
+- Explore, folded iPhone Duo: on The rundown, "Updated" and its time and the ends of the first two lines are no longer under the clock and Wi-Fi. The lines below them still use the full width.
+- Explore: the scores on the game cards now line up from card to card. Before, a score moved left or right with the length of the text beside it ("Final" or "14:00 - 1st").
+- Unfolded iPhone Duo: the same Matchup and rundown spots move on the right-hand page when the app says the clock is over it.
+
 ## 3.208.5 (Dec 2, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - The slate and All games, two columns: the Feed button no longer sits on top of the second team's score on a live game's small card. Small cards were never meant to have a Feed button; the button restyle had brought it back by mistake. It is gone from the small cards again. Tap a small card for the full one, which has the Live feed.

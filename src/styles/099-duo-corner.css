@@ -8,6 +8,7 @@ html[data-native].side-col:not(.duo) { --duo-cut: calc(var(--strip-w, 0px) / var
 
 /* inside a card (16-point padding): its right-hand column */
 html[data-native].side-col:not(.duo) #game-body > .gv-head:first-child .g-side,   /* matchup: countdown or score, bell, On your slate */
+html[data-native].side-col:not(.duo) #game-body > .gv-head:first-child .gv-teams,   /* 3.208.6 (DJ: "Game score is covered in this view"): matchup, the two scores at the end of the team rows */
 html[data-native].side-col:not(.duo) #team-body .tm-head .tm-top > .star {          /* team page: the star */
   margin-right: calc(var(--duo-cut) - 16px);
 }
@@ -32,3 +33,19 @@ html[data-native].side-col:not(.duo) #device-seg {                              
 html[data-native].side-col:not(.duo) #nw-body > .nx-gen:first-child .nx-regen {
   margin-right: calc(var(--duo-cut) - 18px);
 }
+
+/* Explore (3.208.6, DJ: "This is also covered"): The rundown is the first card on Home. "Updated <time>" and its arrow stop
+   short of the clock, and so do the first two lines of the sentence under it (a Live Activity in the island pushes the
+   clock and Wi-Fi down to about 207 points); the lines below them run the full width. Open, the first story does the same.
+   The card has 14 points of padding inside the page's 16. */
+html[data-native].side-col:not(.duo) .dv > .dv-tabs + .dv-run .dv-runh { margin-right: calc(var(--duo-cut) - 14px); }
+html[data-native].side-col:not(.duo) .dv > .dv-tabs + .dv-run .dv-runl::before { content: ""; float: right; width: calc(var(--duo-cut) - 14px); height: 2.8em; }
+html[data-native].side-col:not(.duo) .dv > .dv-tabs + .dv-run > h4 + .dv-runi { padding-right: calc(var(--duo-cut) - 14px); }
+
+/* Unfolded Duo, right-hand page (3.208.6): the same two spots, when the app reports the clock and Wi-Fi over that page
+   (--pn-isl, set by pnMark in 288-panes.js; 0 when it reports nothing, and then nothing moves). */
+html.in-pane.pn-right { --pn-cut: calc(var(--pn-isl, 0px) / var(--z, 1) - 12px); }
+html.in-pane.pn-right #game-body > .gv-head:first-child :is(.gv-teams, .g-side) { margin-right: max(0px, calc(var(--pn-cut) - 16px)); }
+html.in-pane.pn-right .dv > .dv-tabs + .dv-run .dv-runh { margin-right: max(0px, calc(var(--pn-cut) - 14px)); }
+html.in-pane.pn-right .dv > .dv-tabs + .dv-run .dv-runl::before { content: ""; float: right; width: max(0px, calc(var(--pn-cut) - 14px)); height: 2.8em; }
+html.in-pane.pn-right .dv > .dv-tabs + .dv-run > h4 + .dv-runi { padding-right: max(0px, calc(var(--pn-cut) - 14px)); }

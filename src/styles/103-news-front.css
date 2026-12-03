@@ -450,6 +450,10 @@
 .dv-mr, .dv-st { flex: none; max-width: 42%; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; text-align: right; }
 .dv-mr b, .dv-st b { font-size: 15px; font-weight: 800; color: var(--ink); }
 .dv-st b.live { color: var(--live); }
+/* 3.208.6 (DJ: "Line up these game scores"): the clock or "Final" beside a score has one fixed width, so the scores sit in the
+   same place on every card instead of moving with how long that text is. A long clock or channel name wraps inside it. */
+.dv-st { width: 84px; max-width: none; }
+.dv-st b, .dv-st span { max-width: 100%; overflow-wrap: anywhere; }
 .dv-mr em, .dv-mr span, .dv-st span { font-style: normal; font-size: 12px; font-weight: 700; color: var(--muted); overflow-wrap: anywhere; }
 .dv-mb { --c1: transparent; --c2: transparent; display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 6px; border: 1px solid var(--line); background: linear-gradient(120deg, color-mix(in srgb, var(--c1) 30%, var(--raise)), var(--raise) 45%, var(--raise) 55%, color-mix(in srgb, var(--c2) 30%, var(--raise))); }
 .dv-ml { font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); }
