@@ -5,6 +5,18 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.213.0 (Dec 3, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- New user setup, redesigned in the Explore look, in three steps shown across the top: 1 Make an account, 2 Create your Slate rules, 3 Tour the app.
+- Page 1 (sign-up): says in a line what Slate is, then asks for first name, username and passcode. People now log in with their username and passcode. Everyone who had Slate before usernames is asked once, the next time they open Slate, to pick a username (Not now asks again next time). Until they pick one, their first name works as the username at log in (DJ: "dj"). Passcodes, teams and slates don't change.
+- Page 2: why Slate, in three cards. The last one is about Slate rules and starts them: "Pick my teams".
+- Favorite teams: every league as a button. Tap one to see its teams with their logos and names, and tap a team to add it. College football and both college hoops leagues have Top 25, the big conferences, the rest of the conferences in a list, and search.
+- Then the slate rules as questions, one a screen, each only when it applies: sports, leagues, one per league group (college football, college hoops, NFL, NBA/WNBA/NHL, MLB, European soccer, MLS and international), big events, golf and F1, how many games on a busy night, earliest start, and Worth a look. Each question shows how many games today's slate would have so far.
+- Your Slate rules: every answer as one plain line (your teams, each league, events, limits). Tap a line to change that answer and come straight back.
+- Notifications as before (to be redone later), then Tour the app, which starts the guided tour on the real screens. Every new person gets the tour now; the "Take a tour" card on the slate is still only DJ's for now.
+- Getting around and the slate size page are gone (the tour and the questions cover them). Settings > Account: "Set up my Slate again" runs the same setup, and the Logged in row shows your username.
+- App tour: no stops changed.
+
 ## 3.212.0 (Dec 3, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - Finished games: a link to the game's full-game highlights on YouTube. On the matchup page it's a "Highlights" button beside Add to slate (on earlier days too); in the quick look it's "Full-game highlights" with the channel's name, right above Full matchup. Tapping it opens the video in the YouTube app.

@@ -1,77 +1,96 @@
-  // ---------- welcome walkthrough, slate rules built from a few answers, invites, the Account rows in Settings (3.55.0) ----------
-  // New people (signed up with an invite, or added by DJ and logging in for the first time) get the walkthrough once.
-  // Everyone else can run it from Settings > Account. Its answers build the slate rules (wlRules); nothing here is a new
-  // kind of rule, so Settings > Slate rules can change every part of it afterwards.
-  var wl = { open: false, step: 0, fresh: false, a: null, q: "", tick: null };
-  var WL_LEAGUES = [["nfl", "NFL"], ["ncaaf", "College football"], ["nba", "NBA"], ["ncaam", "Men's college hoops"], ["mlb", "MLB"], ["nhl", "NHL"],
-    ["epl", "Premier League"], ["ucl", "Champions League"], ["mls", "MLS"], ["ncaaw", "Women's college hoops"], ["wnba", "WNBA"], ["intl", "International soccer"], ["eu", "More European soccer"]];
-  var WL_EU = ["uel", "facup", "laliga", "seriea", "bundesliga", "ligue1"];
-  var WL_TEAM_LG = { "NFL": "nfl", "NBA": "nba", "MLB": "mlb", "NHL": "nhl", "Premier League": "epl", "MLS": "mls", "WNBA": "wnba", "La Liga": "eu", "Serie A": "eu", "Bundesliga": "eu", "Ligue 1": "eu" };
-  // how big a slate: what each league's rules start as, and the most games a night
-  var WL_SIZE = {
-    big: { max: 4, ranked: "both", national: false, events: "mine", line: "Up to 4 games a night: ranked showdowns, prime time and the top teams.",
-      by: { nfl: { prime: true }, nba: { top: true }, nhl: { top: true }, wnba: { top: true }, mlb: { national: true }, epl: { bigsix: "both" }, ucl: { bigclubs: "both" }, uel: { bigclubs: "both" }, facup: { bigsix: "both" },
-        mls: { top: true }, laliga: { top: true }, seriea: { top: true }, bundesliga: { top: true }, ligue1: { top: true }, intl: { usa: true } } },
-    mix: { max: 8, ranked: "top10", national: true, events: "all", line: "Up to 8: adds top-10 college teams, division games and the top of each league.",
-      by: { nfl: { prime: true, division: true }, nba: { top: true }, nhl: { top: true }, wnba: { top: true }, mlb: { winning: true }, epl: { bigsix: "any", top: true }, ucl: { bigclubs: "any", knockout: true }, uel: { bigclubs: "any" }, facup: { bigsix: "any" },
-        mls: { top: true }, laliga: { top: true }, seriea: { top: true }, bundesliga: { top: true }, ligue1: { top: true }, intl: { usa: true, bignations: "both" } } },
-    lots: { max: 0, ranked: "any", national: true, events: "all", line: "No limit: any ranked college team, every NFL game, winning teams everywhere.",
-      by: { nfl: { all: true }, nba: { top: true, winning: true, cup: true }, nhl: { top: true, winning: true }, wnba: { top: true, winning: true }, mlb: { winning: true }, epl: { all: true }, ucl: { all: true }, uel: { bigclubs: "any", english: true, knockout: true }, facup: { bigsix: "any" },
-        mls: { top: true }, laliga: { top: true }, seriea: { top: true }, bundesliga: { top: true }, ligue1: { top: true }, intl: { usa: true, bignations: "any", competitive: true } } }
+  // ---------- welcome walkthrough, slate rules built from questions, invites, the Account rows in Settings (3.55.0) ----------
+  // 3.212.0 (DJ: "redesign the user welcome to be of the same design as the Explore page"): three steps. 1, make an account
+  // (the sign-up page, src/boot/db-shim.js). 2, create your Slate rules: why Slate, favorite teams by league, a run of
+  // questions, then the rules in plain words, then notifications. 3, tour the app (234-tour.js). Notes: docs/pages/welcome.md.
+  // New people get it once; Settings > Account runs it again. Every answer is a rule Slate already has (wlRules), so
+  // Settings > Slate rules can change all of it afterwards.
+  var wl = { open: false, step: 0, qi: 0, fresh: false, a: null, q: "", tick: null, tlg: "", cf: "", ret: false };
+  var WL_STEPS = ["why", "teams", "q", "rules", "notify", "tour"];
+  var WL_TEAM_LG = { "NFL": "nfl", "NBA": "nba", "MLB": "mlb", "NHL": "nhl", "Premier League": "epl", "MLS": "mls", "WNBA": "wnba", "La Liga": "laliga", "Serie A": "seriea", "Bundesliga": "bundesliga", "Ligue 1": "ligue1" };
+  // the sports, and the leagues under each
+  var WL_SPORTS = [["football", "Football"], ["basketball", "Basketball"], ["hockey", "Hockey"], ["baseball", "Baseball"], ["soccer", "Soccer"], ["golf", "Golf"], ["f1", "F1"]];
+  var WL_SP_LG = {
+    football: [["nfl", "NFL"], ["ncaaf", "College football"]],
+    basketball: [["nba", "NBA"], ["ncaam", "Men's college hoops"], ["ncaaw", "Women's college hoops"], ["wnba", "WNBA"]],
+    hockey: [["nhl", "NHL"]], baseball: [["mlb", "MLB"]],
+    soccer: [["epl", "Premier League"], ["ucl", "Champions League"], ["uel", "Europa League"], ["facup", "FA Cup"], ["mls", "MLS"], ["laliga", "La Liga"], ["seriea", "Serie A"], ["bundesliga", "Bundesliga"], ["ligue1", "Ligue 1"], ["intl", "International"]]
   };
-  function wlLeagueKeys(a) { var out = []; a.leagues.forEach(function (k) { if (k === "eu") out = out.concat(WL_EU); else out.push(k); }); return out; }
+  function wlLgName(k) { var n = ""; Object.keys(WL_SP_LG).forEach(function (sp) { WL_SP_LG[sp].forEach(function (x) { if (x[0] === k) n = x[1]; }); }); return n || (LEAGUES[k] || {}).name || k; }
+  function wlSportOf(k) { var s = ""; Object.keys(WL_SP_LG).forEach(function (sp) { WL_SP_LG[sp].forEach(function (x) { if (x[0] === k) s = sp; }); }); return s; }
+  // what a league's games start as when it's first picked: a good mix (about 8 games on a busy night)
+  var WL_START = { ncaaf: { ranked: "top10", national: true }, ncaam: { ranked: "top10", national: true }, ncaaw: { ranked: "top10" }, nfl: { prime: true, division: true }, nba: { national: true, top: true }, nhl: { national: true, top: true }, wnba: { national: true, top: true }, mlb: { national: true, winning: true },
+    epl: { bigsix: "any", top: true }, ucl: { bigclubs: "any", knockout: true }, uel: { bigclubs: "any" }, facup: { bigsix: "any" }, mls: { top: true }, laliga: { top: true }, seriea: { top: true }, bundesliga: { top: true }, ligue1: { top: true }, intl: { usa: true, bignations: "both" } };
+  // the questions: one a screen, each only when it applies
+  var WL_QLG = [
+    { id: "ncaaf", lgs: ["ncaaf"] }, { id: "hoops", lgs: ["ncaam", "ncaaw"] }, { id: "nfl", lgs: ["nfl"] }, { id: "pro", lgs: ["nba", "wnba", "nhl"] }, { id: "mlb", lgs: ["mlb"] },
+    { id: "europe", lgs: ["epl", "ucl", "uel", "facup", "laliga", "seriea", "bundesliga", "ligue1"] }, { id: "mlsintl", lgs: ["mls", "intl"] }
+  ];
+  function wlQs(a) {
+    var out = ["sports"];
+    if (WL_SPORTS.some(function (s) { return a.sports[s[0]] && WL_SP_LG[s[0]]; })) out.push("leagues");
+    WL_QLG.forEach(function (q) { if (q.lgs.some(function (k) { return a.leagues.indexOf(k) !== -1; })) out.push(q.id); });
+    out.push("events");
+    if (a.sports.golf || a.sports.f1) out.push("golf");
+    return out.concat(["max", "after", "wal"]);
+  }
   // the answers → slate rules
   function wlRules(a) {
-    var S = WL_SIZE[a.size] || WL_SIZE.mix, keys = wlLeagueKeys(a), by = {};
-    keys.forEach(function (k) {
-      var b = (LEAGUES[k] || {}).college ? { ranked: a.ranked } : clone(S.by[k] || {});
-      if (a.national && !b.all && (LG_OPTS[k] || []).indexOf("national") !== -1) b.national = true;
-      if (!a.national) delete b.national;
-      if (!Object.keys(b).length) b = clone(WL_SIZE.big.by[k] || {});
-      by[k] = b;
-    });
-    var r = { v: 2, tvg: 1, favorites: true, events: a.events !== "none", eventMode: a.events === "mine" ? "pick" : "all", eventGroups: {}, eventsOn: [], eventsOff: [], after: a.after, max: S.max, by: by };
+    var by = {}, sp = {};
+    a.leagues.forEach(function (k) { var b = normLg(k, a.by[k] || {}); if (b) by[k] = b; });
+    [["golf", "golf"], ["wgolf", "golf"], ["f1", "f1"]].forEach(function (x) { var b = a.sp[x[0]]; if (a.sports[x[1]] && b && Object.keys(b).length) sp[x[0]] = clone(b); });
+    var r = { v: 2, tvg: 1, favorites: true, events: a.events !== "none", eventMode: a.events === "all" ? "all" : "pick", eventGroups: {}, eventsOn: [], eventsOff: [], after: a.after, max: a.max, by: by, sports: sp };
     // every event: only from the sports they follow (no Winter Classic for someone who didn't pick hockey)
     if (a.events === "all") {
-      var sports = {}; keys.forEach(function (k) { sports[evSport(k)] = 1; });
+      var sports = {}; a.leagues.forEach(function (k) { sports[evSport(k)] = 1; });
       state.teams.forEach(function (t) {
         var p = parseTeam(t), tm = teamByName(p.name); if (!tm) return;
         if (tm.lg === "College") (p.lg ? [p.lg] : COL_KEYS).forEach(function (k) { sports[k] = 1; });
-        else { var lk = WL_TEAM_LG[tm.lg]; if (lk) sports[lk === "eu" ? "soccer" : evSport(lk)] = 1; }
+        else { var lk = WL_TEAM_LG[tm.lg]; if (lk) sports[evSport(lk)] = 1; }
       });
       Object.keys(EV_CAT).forEach(function (gid) { if (!sports[gid.split(":")[0]]) r.eventGroups[gid] = false; });
     }
+    if (a.events === "pick") Object.keys(a.evg).forEach(function (gid) { if (a.evg[gid]) r.eventGroups[gid] = true; });
     return normRules(r);
   }
-  function wlTeamLeagues() {
+  // their teams' sports and leagues start picked (until they change those questions themselves)
+  function wlFromTeams(a) {
     var on = {};
     state.teams.forEach(function (t) {
       var p = parseTeam(t), tm = teamByName(p.name); if (!tm) return;
-      if (tm.lg === "College") { if (p.lg) on[p.lg] = 1; else { on.ncaaf = 1; on.ncaam = 1; } }
+      if (tm.lg === "College") (p.lg ? [p.lg] : ["ncaaf", "ncaam"]).forEach(function (k) { on[k] = 1; });
       else if (WL_TEAM_LG[tm.lg]) on[WL_TEAM_LG[tm.lg]] = 1;
     });
-    return WL_LEAGUES.map(function (x) { return x[0]; }).filter(function (k) { return on[k]; });
+    Object.keys(on).forEach(function (k) {
+      if (!a.touched.sports) a.sports[wlSportOf(k)] = true;
+      if (!a.touched.leagues && a.leagues.indexOf(k) === -1) wlLgSet(a, k, true);
+    });
   }
-  function wlSetSize(a, size) { var S = WL_SIZE[size]; a.size = size; a.ranked = S.ranked; a.national = S.national; a.events = S.events; }
+  function wlLgSet(a, k, on) {
+    var i = a.leagues.indexOf(k);
+    if (on && i === -1) { a.leagues.push(k); if (!a.by[k]) a.by[k] = clone(WL_START[k] || {}); }
+    if (!on && i !== -1) a.leagues.splice(i, 1);
+  }
   // preview (DJ, Settings > Account > Try the new user setup): the same walkthrough a new person gets, starting blank,
   // with every save switched off (the wrappers below) and DJ's own teams put back when it closes
   function wlStart(fresh, preview, name) {
-    wl.preview = !!preview; wl.name = name || ""; wl.keep = preview ? { teams: state.teams.slice() } : null;
-    var a = { leagues: [], size: "mix", ranked: "top10", national: true, events: "all", after: 0, leaguesTouched: false, notify: { teams: true, slate: true, brief: true } };
+    wl.preview = !!preview; wl.name = name || ""; wl.keep = preview ? { teams: state.teams.slice(), wal: state.walRules } : null;
+    var a = { sports: {}, leagues: [], by: {}, sp: {}, events: "all", evg: {}, max: 8, after: 0, wal: { close: false, upset: false, big: false }, touched: {}, notify: { teams: true, slate: true, brief: true } };
     if (fresh) state.teams = [];  // a new person starts with no teams, not DJ's
     else {
       // running it again: start from what they have now
       var r = state.rules || normRules(), by = r.by || {};
-      a.leagues = WL_LEAGUES.map(function (x) { return x[0]; }).filter(function (k) { return k === "eu" ? WL_EU.some(function (e) { return by[e]; }) : by[k]; });
-      a.leaguesTouched = a.leagues.length > 0;
-      wlSetSize(a, r.max === 4 ? "big" : r.max === 0 && (by.nfl || {}).all ? "lots" : "mix");
-      var rk = ((by.ncaaf || by.ncaam || by.ncaaw || {}).ranked); if (rk) a.ranked = rk;
-      a.events = !r.events ? "none" : r.eventMode === "pick" ? "mine" : "all"; a.after = [0, 17, 18, 19].indexOf(r.after) !== -1 ? r.after : 19;
-      a.national = Object.keys(by).some(function (k) { return by[k].national; });
-var mp = (typeof meInfo === "object" && meInfo.p) || {};
+      Object.keys(by).forEach(function (k) { if (wlSportOf(k)) { a.leagues.push(k); a.by[k] = clone(by[k]); a.sports[wlSportOf(k)] = true; } });
+      a.sp = clone(r.sports || {}); if (a.sp.golf || a.sp.wgolf) a.sports.golf = true; if (a.sp.f1) a.sports.f1 = true;
+      var groups = Object.keys(r.eventGroups || {}).filter(function (g) { return r.eventGroups[g]; });
+      a.events = !r.events ? "none" : r.eventMode !== "pick" ? "all" : groups.length ? "pick" : "mine";
+      groups.forEach(function (g) { a.evg[g] = true; });
+      a.max = r.max; a.after = r.after;
+      var wr = typeof walRules === "function" ? walRules() : null; if (wr && wr.on) a.wal = { close: wr.close, upset: wr.upset, big: wr.big };
+      a.touched = { sports: true, leagues: true };
+      var mp = (typeof meInfo === "object" && meInfo.p) || {};
       var n = state.notify; a.notify = { email: !!mp.on, emailWas: !!mp.on, addr: mp.email || "", teams: !!(n.enabled && n.reminders.myTeams), slate: !!(n.enabled && n.reminders.lineup), brief: !!(n.enabled && n.brief.on) };
     }
-    wl.a = a; wl.fresh = !!fresh; wl.step = 0; wl.q = ""; wl.open = true; state.menuOpen = false;
+    wl.a = a; wl.fresh = !!fresh; wl.step = 0; wl.qi = 0; wl.q = ""; wl.tlg = ""; wl.cf = ""; wl.ret = false; wl.open = true; state.menuOpen = false;
     document.documentElement.classList.add("wl-on");
     wlRender();
   }
@@ -79,7 +98,7 @@ var mp = (typeof meInfo === "object" && meInfo.p) || {};
     wl.open = false; clearInterval(wl.tick); wl.tick = null;
     document.documentElement.classList.remove("wl-on");
     var o = $("wl"); if (o) o.remove();
-    if (wl.preview) { state.teams = wl.keep.teams; wl.keep = null; wl.preview = false; computeSlate(); return; }
+    if (wl.preview) { state.teams = wl.keep.teams; state.walRules = wl.keep.wal; wl.keep = null; wl.preview = false; computeSlate(); return; }
     try { localStorage.removeItem("slate-welcome"); } catch (e) {}
   }
   function wlMarkDone(extra) {
@@ -87,17 +106,19 @@ var mp = (typeof meInfo === "object" && meInfo.p) || {};
     var body = Object.assign({ done: new Date().toISOString(), v: SLATE_VERSION }, extra || {});
     db.collection("data/users/" + uid).doc("welcome").set(body).then(function () {}, function () {});
   }
-  // leave without finishing: a new person keeps the starting rules and no teams, and isn't asked again
+  // leave without finishing: a new person keeps the starting rules and the teams they picked, and isn't asked again
   function wlSkip() {
     var fresh = wl.fresh, pv = wl.preview; wlClose();
     if (pv) { render(); toast("Preview closed. Nothing was saved."); return; }
-    if (fresh) { if (!state.rules) state.rules = normRules(); saveSettings(); wlMarkDone({ skipped: true }); toast("Skipped. Settings has the welcome walkthrough when you want it.", null, 5000); }
+    if (fresh) { if (!state.rules) state.rules = normRules(); saveSettings(); wlMarkDone({ skipped: true }); toast("Skipped. Settings > Account has the setup when you want it.", null, 5000); }
     render();
   }
-  function wlFinish() {
-    var a = wl.a;
-    if (wl.preview) { wlClose(); render(); toast("That's the new user setup. Nothing was saved, and your own slate is unchanged.", null, 6000); if (typeof tourAfterWelcome === "function") tourAfterWelcome(true); return; }
+  // the last page: save everything, then the tour (3.212.0: every new person, not only DJ; the card on the slate is still DJ's draft)
+  function wlFinish(takeTour) {
+    var a = wl.a, go = function () { if (takeTour && typeof tourAfterWelcome === "function") tourAfterWelcome(!!wl.preview, true); };
+    if (wl.preview) { wlClose(); render(); toast(takeTour ? "That's the new user setup. Nothing was saved. Here's the tour a new person gets." : "That's the new user setup. Nothing was saved, and your own slate is unchanged.", null, 6000); if (takeTour) tourAfterWelcome(true, true); return; }
     state.rules = wlRules(a);
+    state.walRules = Object.assign({}, state.walRules || {}, { on: wlWalOn(a), on2: wlWalOn(a), close: a.wal.close, upset: a.wal.upset, big: a.wal.big });
     if (state.notifyLoaded) {
       var n = state.notify, t = a.notify.teams, s = a.notify.slate;
       n.reminders.myTeams = t; n.finals.myTeams = t; n.close.myTeams = t; n.ot.myTeams = t;
@@ -112,12 +133,13 @@ var mp = (typeof meInfo === "object" && meInfo.p) || {};
       meCall(patch).then(function (j) { meInfo.loaded = true; meInfo.p = j.prefs; meDraw(); }, function (e) { toast("Morning email wasn't saved: " + e.message, null, 6000); });
     }
     var wantsAlerts = a.notify.teams || a.notify.slate || a.notify.brief;
-    wlMarkDone({ answers: { leagues: a.leagues.slice(), size: a.size, ranked: a.ranked, national: a.national, events: a.events, after: a.after }, askPush: !!(wantsAlerts && window.slateWantsApp && window.slateWantsApp()), tour: !!(wl.fresh && typeof tourFor === "function" && tourFor()) });
+    wlMarkDone({ answers: { sports: Object.keys(a.sports).filter(function (k) { return a.sports[k]; }), leagues: a.leagues.slice(), events: a.events, max: a.max, after: a.after }, askPush: !!(wantsAlerts && window.slateWantsApp && window.slateWantsApp()), tour: !!(wl.fresh && takeTour !== false) });
     wlClose();
     if (!isDuo) setView("lineup"); else render();
-    toast("Your slate is set. Change any of it in Settings > Slate rules.", null, 6000);
-    if (wl.fresh && typeof tourAfterWelcome === "function") tourAfterWelcome(false);  // 3.205.0: a new person goes on to the app tour
+    if (!takeTour) toast("Your slate is set. Change any of it in Settings > Slate rules.", null, 6000);
+    go();
   }
+  function wlWalOn(a) { return !!(a.wal.close || a.wal.upset || a.wal.big); }
   // what the answers would put on today's slate, without changing anything yet
   function wlPreview(a) {
     var keep = state.rules, out = { n: 0, text: "" };
@@ -125,158 +147,341 @@ var mp = (typeof meInfo === "object" && meInfo.p) || {};
     state.rules = keep; computeSlate();
     return out;
   }
-  var WL_STEPS = ["intro", "teams", "leagues", "size", "tune", "notify", "around", "done"];
-  // 3.182.0 (DJ: the pages behind the hammer "are not intuitive enough to know they are there"; he picked a welcome step): "around"
-  // shows the bar and the row above the hammer. Only with Three pages on; the Classic menu skips it
-  function wlAroundOn() { return typeof n3On === "function" && n3On(); }
   function wlGo(d) {
     var a = wl.a, s = WL_STEPS[wl.step];
-    // leaving the teams step: their teams' leagues start switched on (until they change the leagues themselves)
-    if (s === "teams" && d > 0 && !a.leaguesTouched) a.leagues = wlTeamLeagues();
+    if (s === "teams" && d > 0) wlFromTeams(a);
     if (s === "notify" && d > 0 && a.notify.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(a.notify.addr || "").trim())) { toast("Type your email address, or turn Morning email off."); var f = document.querySelector("#wl .wl-email"); if (f) f.focus(); return; }
+    // came here from the rules page to change one answer: Next goes straight back
+    if (wl.ret) { wl.ret = false; if (d > 0) { wl.step = WL_STEPS.indexOf("rules"); wlDraw(); return; } }
+    if (s === "q") { var qs = wlQs(a); if (wl.qi + d >= 0 && wl.qi + d < qs.length) { wl.qi += d; wlDraw(); return; } }
     wl.step = Math.max(0, Math.min(WL_STEPS.length - 1, wl.step + d)); wl.q = "";
-    if (WL_STEPS[wl.step] === "around" && !wlAroundOn()) wl.step += d > 0 ? 1 : -1;
-    wlRender(); var b = document.querySelector("#wl .wl-body"); if (b) b.scrollTop = 0;
+    if (WL_STEPS[wl.step] === "q") wl.qi = d > 0 ? 0 : wlQs(a).length - 1;
+    wlDraw();
   }
-  function wlOpt(title, line, on, fn) {
-    var b = el("button", "wl-opt"); b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", on ? "true" : "false");
-    var t = el("span", "wl-opt-t"); t.appendChild(el("b", null, title)); if (line) t.appendChild(el("span", null, line)); b.appendChild(t);
+  function wlDraw() { wlRender(); var b = document.querySelector("#wl .wl-body"); if (b) b.scrollTop = 0; }
+  // from the rules page: back to one question
+  function wlJump(step, qid) {
+    wl.step = WL_STEPS.indexOf(step);
+    if (qid) { var i = wlQs(wl.a).indexOf(qid); wl.qi = i < 0 ? 0 : i; }
+    wl.ret = true; wlDraw();
+  }
+  // one choice in a question: a row in a card, with a box that's ticked when picked
+  function wlCk(title, line, on, fn, radio) {
+    var b = el("button", "wl-ck" + (radio ? " r" : "")); b.type = "button"; b.setAttribute(radio ? "aria-checked" : "aria-pressed", on ? "true" : "false"); if (radio) b.setAttribute("role", "radio");
+    var t = el("span", "wl-ck-t"); t.appendChild(el("b", null, title)); if (line) t.appendChild(el("span", null, line)); b.appendChild(t);
     var c = el("i", "wl-opt-c"); if (on) c.appendChild(icon("check")); b.appendChild(c);
     b.addEventListener("click", fn); return b;
+  }
+  function wlCard(body, title, sub) {
+    if (title) { var h = el("div", "dv-sec wl-sec"); h.appendChild(el("h3", null, title)); if (sub) h.appendChild(el("span", null, sub)); body.appendChild(h); }
+    var c = el("div", "dv-card grp wl-q"); body.appendChild(c); return c;
   }
   function wlRow(title, line, ctl, col) {
     var r = el("div", "optrow" + (col ? " col" : "")), t = el("div"); t.appendChild(el("b", null, title)); if (line) t.appendChild(el("span", null, line));
     r.appendChild(t); r.appendChild(ctl); return r;
   }
-  function wlSeg(label, value, opts, fn) {
-    var sg = el("div", "seg wl-seg"); sg.setAttribute("role", "group"); sg.setAttribute("aria-label", label); sg.style.gridTemplateColumns = "repeat(" + opts.length + ", 1fr)";
-    opts.forEach(function (o) { var b = el("button", null, o[1]); b.type = "button"; b.setAttribute("aria-pressed", value === o[0] ? "true" : "false"); b.addEventListener("click", function () { fn(o[0]); }); sg.appendChild(b); });
-    return sg;
+  // the three steps of setting up, the same row the sign-up page shows (db-shim.js steps3)
+  function wlSteps3(on) {
+    var st = el("ol", "st3"); st.setAttribute("aria-label", "Setting up Slate, step " + on + " of 3");
+    ["Make an account", "Create your Slate rules", "Tour the app"].forEach(function (t, i) { var li = el("li", i + 1 === on ? "on" : i + 1 < on ? "done" : null); li.appendChild(el("i", null, String(i + 1))); li.appendChild(el("span", null, t)); st.appendChild(li); });
+    return st;
+  }
+
+  // ---------- favorite teams: every league, then its teams as logos and names (college: ranked, conference, search) ----------
+  var WL_TLG = [["NFL", "NFL"], ["ncaaf", "College football"], ["NBA", "NBA"], ["ncaam", "Men's college hoops"], ["ncaaw", "Women's college hoops"], ["WNBA", "WNBA"], ["NHL", "NHL"], ["MLB", "MLB"],
+    ["Premier League", "Premier League"], ["MLS", "MLS"], ["La Liga", "La Liga"], ["Serie A", "Serie A"], ["Bundesliga", "Bundesliga"], ["Ligue 1", "Ligue 1"]];
+  // the polls and the conferences come straight from ESPN, once a visit (football: the playoff ranking once it's out, like the slate)
+  var WL_COL_URL = { ncaaf: "football/college-football", ncaam: "basketball/mens-college-basketball", ncaaw: "basketball/womens-college-basketball" };
+  var WL_CONF = { sec: "SEC", big10: "Big Ten", big12: "Big 12", acc: "ACC", bige: "Big East", pac12: "Pac-12", American: "American", usa: "CUSA", ind: "Independents", midam: "MAC", mwest: "Mountain West", belt: "Sun Belt", atl10: "A10", wcc: "WCC", mvc: "MVC" };
+  var WL_POWER = ["SEC", "Big Ten", "Big 12", "ACC", "Big East"];
+  var wlCol = {};
+  function wlColLoad(lg) {
+    if (wlCol[lg]) return wlCol[lg];
+    var c = wlCol[lg] = { ranks: {}, conf: {}, confs: [], done: false }, base = "https://site.api.espn.com/apis/", path = WL_COL_URL[lg];
+    var get = function (u) { return fetch(u).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); };
+    Promise.all([get(base + "site/v2/sports/" + path + "/rankings"), get(base + "v2/sports/" + path + "/standings")]).then(function (r) {
+      var rk = (r[0] && r[0].rankings) || [], poll = rk.filter(function (x) { return lg === "ncaaf" && x.type === "cfp"; })[0] || rk.filter(function (x) { return x.type === "ap"; })[0] || rk[0];
+      ((poll && poll.ranks) || []).forEach(function (x) { var t = x.team || {}, n = normT((t.location || "") + " " + (t.name || "")); if (n && x.current) c.ranks[n] = x.current; });
+      ((r[1] && r[1].children) || []).forEach(function (ch) {
+        var nm = WL_CONF[ch.abbreviation] || ch.shortName || String(ch.name || "").replace(/ Conference$/, ""), list = ((ch.standings || {}).entries) || [];
+        if (!list.length) return;
+        c.confs.push(nm);
+        list.forEach(function (e) { var n = normT(((e.team || {}).displayName) || ""); if (n) c.conf[n] = nm; });
+      });
+      c.confs.sort(function (x, y) { var i = WL_POWER.indexOf(x), j = WL_POWER.indexOf(y); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j) || (x < y ? -1 : 1); });
+      c.done = true;
+      if (wl.open && WL_STEPS[wl.step] === "teams" && wl.tlg === lg) wlRender();
+    });
+    return c;
+  }
+  function wlColToggle(name, lg) {
+    var on = colSports(name), want = !on[lg]; if (want) on[lg] = 1; else delete on[lg];
+    var k = name.toLowerCase(), at = -1;
+    state.teams = state.teams.filter(function (t, i) { var hit = parseTeam(t).name.toLowerCase() === k; if (hit && at < 0) at = i; return !hit; });
+    var add = COL_KEYS.filter(function (x) { return on[x]; }).map(function (x) { return colEntry(name, x); });
+    if (at < 0) at = state.teams.length;
+    Array.prototype.splice.apply(state.teams, [at, 0].concat(add));
+    saveSettings();
+  }
+  function wlTile(t, on, sub, fn) {
+    var b = el("button", "wl-tile" + (on ? " on" : "")); b.type = "button"; b.setAttribute("aria-pressed", on ? "true" : "false");
+    b.setAttribute("aria-label", t.name + (sub ? ", " + sub : "") + (on ? ". One of your teams. Tap to remove" : ". Tap to add"));
+    b.appendChild(teamBadge(t));
+    var tw = (window.TEAM_LIST || []).filter(function (r) { return r[0] === t.name; })[0];
+    b.appendChild(el("b", null, (tw && tw[5]) || t.name));
+    if (sub) b.appendChild(el("span", null, sub));
+    if (on) { var c = el("i", "wl-tile-c"); c.appendChild(icon("check")); b.appendChild(c); }
+    b.addEventListener("click", fn); return b;
   }
   function wlTeamsStep(body) {
-    body.appendChild(el("h1", null, "Pick your teams"));
-    body.appendChild(el("p", "wl-p", "Every game your teams play goes on your slate, at any hour. Search by city or nickname."));
-    var inp = el("input", "field wl-search"); inp.type = "search"; inp.placeholder = "Search teams"; inp.value = wl.q; inp.setAttribute("autocomplete", "off"); inp.setAttribute("autocorrect", "off"); inp.setAttribute("aria-label", "Search teams");
-    body.appendChild(inp);
-    var res = el("div", "tres wl-res"); res.setAttribute("role", "list"); body.appendChild(res);
-    var mine = el("div", "wl-mine"); body.appendChild(mine);
-    function drawMine() {
-      mine.textContent = "";
-      var seen = {}, names = [];
-      state.teams.forEach(function (t) { var n = parseTeam(t).name; if (!seen[n.toLowerCase()]) { seen[n.toLowerCase()] = 1; names.push(n); } });
-      var h = el("div", "sec"); h.appendChild(el("h2", null, "Your teams")); h.appendChild(el("span", "count", names.length ? String(names.length) : "None yet")); mine.appendChild(h);
-      if (!names.length) { mine.appendChild(el("p", "notice", "No teams yet. You can skip this and add them later in Teams.")); return; }
-      var list = el("div", "wl-teams");
-      names.forEach(function (n) {
-        var tm = teamByName(n), row = el("div", "wl-team");
-        if (tm) row.appendChild(teamBadge(tm));
-        var tx = el("span", "wl-team-n", n);
-        if (tm && tm.lg === "College") { var on = colSports(n), sp = COL_KEYS.filter(function (k) { return on[k]; }).map(function (k) { return { ncaam: "men's hoops", ncaaw: "women's hoops", ncaaf: "football" }[k]; }); tx.appendChild(el("i", null, sp.join(", "))); }
-        else if (tm) tx.appendChild(el("i", null, tm.lg));
-        row.appendChild(tx);
-        var x = el("button", "wl-x"); x.type = "button"; x.setAttribute("aria-label", "Remove " + n); x.appendChild(icon("x"));
-        x.addEventListener("click", function () { var k = n.toLowerCase(); state.teams = state.teams.filter(function (q) { return parseTeam(q).name.toLowerCase() !== k; }); saveSettings(); drawMine(); drawRes(); });
-        row.appendChild(x); list.appendChild(row);
+    body.appendChild(el("h1", "wl-h", "Your favorite teams"));
+    body.appendChild(el("p", "wl-p", "Every game your teams play goes on your slate, at any hour. Pick a league to see its teams."));
+    var chips = el("div", "wl-chips"); chips.setAttribute("role", "tablist"); chips.setAttribute("aria-label", "Leagues");
+    WL_TLG.forEach(function (L) {
+      var on = wl.tlg === L[0], b = el("button", "wl-chip" + (on ? " on" : ""), L[1]); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", on ? "true" : "false");
+      b.addEventListener("click", function () {
+        wl.tlg = on ? "" : L[0]; wl.cf = ""; wl.q = ""; wlRender();
+        // bring its teams up, with the league row's last line still in view
+        var bd = document.querySelector("#wl .wl-body"), cd = document.querySelector("#wl .wl-tcard"); if (bd && cd && wl.tlg) bd.scrollTop = Math.max(0, cd.offsetTop - bd.offsetTop - 64);
       });
-      mine.appendChild(list);
-    }
-    function drawRes() {
-      res.textContent = ""; var q = inp.value; wl.q = q;
-      if (!normT(q)) { res.hidden = true; return; }
-      res.hidden = false;
-      var hits = teamSearch(q);
-      if (!hits.length) { res.appendChild(el("p", "tres-none", "No team matches “" + q.trim() + "”. Try the city or the nickname.")); return; }
-      hits.forEach(function (t) {
-        if (t.lg === "College") { res.appendChild(colPickRow(t, true)); return; }
-        var on = hasTeam(t.name), b = el("button", "tres-row" + (on ? " on" : "")); b.type = "button"; b.setAttribute("role", "listitem");
-        b.setAttribute("aria-label", t.name + ", " + t.lg + (on ? ". In your teams. Tap to remove" : ". Tap to add"));
-        b.appendChild(teamBadge(t));
-        var tx = el("span", "tx"); tx.appendChild(el("span", "n", t.name)); tx.appendChild(el("span", "lg", t.lg)); b.appendChild(tx);
-        b.appendChild(starIcon(on));
-        b.addEventListener("click", function () {
-          if (hasTeam(t.name)) state.teams = state.teams.filter(function (x) { return x.toLowerCase() !== t.name.toLowerCase(); });
-          else { state.teams.push(t.name); inp.value = ""; }
-          saveSettings(); drawMine(); drawRes();
-        });
-        res.appendChild(b);
+      chips.appendChild(b);
+    });
+    body.appendChild(chips);
+    var col = !!WL_COL_URL[wl.tlg];
+    if (wl.tlg) {
+      var card = el("div", "dv-card wl-tcard"); body.appendChild(card);
+      var grid = el("div", "wl-tgrid");
+      if (!col) {
+        var list = teamIndex().filter(function (t) { return t.lg === wl.tlg; }).sort(function (x, y) { return x.name < y.name ? -1 : 1; });
+        list.forEach(function (t) { grid.appendChild(wlTile(t, hasTeam(t.name), "", function () {
+          if (hasTeam(t.name)) state.teams = state.teams.filter(function (x) { return x.toLowerCase() !== t.name.toLowerCase(); }); else state.teams.push(t.name);
+          saveSettings(); wlKeepScroll();
+        })); });
+        card.appendChild(grid);
+      } else {
+        var c = wlColLoad(wl.tlg);
+        if (!wl.cf) wl.cf = "top";
+        // filters: Top 25, the power conferences, every other conference in a list, and search
+        var fr = el("div", "wl-fl");
+        var fb = function (k, label) { var on = wl.cf === k, b = el("button", "wl-chip sm" + (on ? " on" : ""), label); b.type = "button"; b.setAttribute("aria-pressed", on ? "true" : "false"); b.addEventListener("click", function () { wl.cf = k; wl.q = ""; wlRender(); }); fr.appendChild(b); };
+        fb("top", "Top 25");
+        WL_POWER.forEach(function (p) { if (c.confs.indexOf(p) !== -1) fb(p, p); });
+        var more = c.confs.filter(function (p) { return WL_POWER.indexOf(p) === -1; });
+        if (more.length) {
+          var cur = more.indexOf(wl.cf) !== -1 ? wl.cf : "";
+          var ps = pillSelect("More conferences", cur, [["", "More conferences"]].concat(more.map(function (p) { return [p, p]; })), function (v) { if (v) { wl.cf = v; wl.q = ""; wlRender(); } });
+          ps.classList.add("wl-more"); if (!cur) ps.classList.remove("on"); fr.appendChild(ps);
+        }
+        card.appendChild(fr);
+        var inp = el("input", "field wl-search"); inp.type = "search"; inp.placeholder = "Search " + (wl.tlg === "ncaaf" ? "college football" : "college") + " teams"; inp.value = wl.q;
+        inp.setAttribute("autocomplete", "off"); inp.setAttribute("autocorrect", "off"); inp.setAttribute("aria-label", "Search college teams");
+        card.appendChild(inp); card.appendChild(grid);
+        var draw = function () {
+          grid.textContent = ""; var q = normT(inp.value), lg = wl.tlg, picks;
+          var all = teamIndex().filter(function (t) { return t.lg === "College"; });
+          if (q) picks = all.filter(function (t) { return t.n.indexOf(q) !== -1 || (t.s && t.s.indexOf(q) === 0) || t.a === q; }).slice(0, 30);
+          else if (wl.cf === "top") picks = all.filter(function (t) { return c.ranks[t.n]; }).sort(function (x, y) { return c.ranks[x.n] - c.ranks[y.n]; });
+          else picks = all.filter(function (t) { return c.conf[t.n] === wl.cf; });
+          if (!picks.length) { grid.appendChild(el("p", "wl-p dim wl-none", q ? "No college team matches “" + inp.value.trim() + "”." : !c.done ? "Loading teams…" : "No teams to show here. Try search.")); return; }
+          picks.forEach(function (t) {
+            var rk = c.ranks[t.n], sub = q ? (rk ? "#" + rk + " · " : "") + (c.conf[t.n] || "") : rk ? "#" + rk : "";
+            grid.appendChild(wlTile(t, !!colSports(t.name)[lg], sub, function () { wlColToggle(t.name, lg); wlKeepScroll(); }));
+          });
+        };
+        inp.addEventListener("input", function () { wl.q = inp.value; draw(); });
+        draw();
+      }
+    } else body.appendChild(el("p", "notice wl-pick", "Pick a league above. You can pick teams from as many leagues as you like, or none."));
+    // the teams picked so far
+    var seen = {}, names = [];
+    state.teams.forEach(function (t) { var p = parseTeam(t), k = p.name.toLowerCase(); if (!seen[k]) { seen[k] = 1; names.push(p.name); } });
+    var mh = el("div", "dv-sec wl-sec"); mh.appendChild(el("h3", null, "Your teams")); mh.appendChild(el("span", null, names.length ? String(names.length) : "None yet")); body.appendChild(mh);
+    if (!names.length) { body.appendChild(el("p", "wl-p dim", "No teams yet. That's fine too: you can skip this and add teams any time from the Teams page.")); return; }
+    var mine = el("div", "wl-mine2");
+    names.forEach(function (n) {
+      var tm = teamByName(n), row = el("span", "wl-mt");
+      if (tm) row.appendChild(teamBadge(tm));
+      row.appendChild(el("b", null, n));
+      var x = el("button", "wl-x"); x.type = "button"; x.setAttribute("aria-label", "Remove " + n); x.appendChild(icon("x"));
+      x.addEventListener("click", function () { var k = n.toLowerCase(); state.teams = state.teams.filter(function (q) { return parseTeam(q).name.toLowerCase() !== k; }); saveSettings(); wlKeepScroll(); });
+      row.appendChild(x); mine.appendChild(row);
+    });
+    body.appendChild(mine);
+  }
+  // redraw without jumping back to the top (a tap on a team keeps the list where it was)
+  function wlKeepScroll() { var b = document.querySelector("#wl .wl-body"), y = b ? b.scrollTop : 0; wlRender(); b = document.querySelector("#wl .wl-body"); if (b) b.scrollTop = y; }
+
+  // ---------- the slate rules questions ----------
+  function wlQTitle(id, a) {
+    var lgs = (WL_QLG.filter(function (q) { return q.id === id; })[0] || {}).lgs;
+    if (lgs) { var on = lgs.filter(function (k) { return a.leagues.indexOf(k) !== -1; }).map(wlLgName); if (id === "europe" && on.length > 2) return "European soccer: which matches?"; return joinList(on) + ": which " + (lgs.some(function (k) { return SOCCER[k]; }) ? "matches?" : "games?"); }
+    return { sports: "Which sports do you watch?", leagues: "Which leagues?", events: "Tournaments, bowls, rivalries and finals", golf: "Golf and F1", max: "How many games on a busy night?", after: "Earliest start time", wal: "Worth a look: live games that get good" }[id] || "";
+  }
+  // the one-of-a-kind choices (pick one of each) get a line each, so the rows don't all repeat the same words
+  var WL_CH_SUB = {
+    ranked: { both: "Two Top 25 teams.", top10: "At least one team in the top 10.", any: "At least one Top 25 team." },
+    bigsix: { both: "Two of Arsenal, Chelsea, Liverpool, Man City, Man United and Spurs.", any: "At least one of the Big Six." },
+    bigclubs: { both: "Two of Real Madrid, Barcelona, Bayern, PSG, Man City, Liverpool and the like.", any: "At least one of Europe's giants." },
+    bignations: { both: "Two of Argentina, Brazil, France, England, Spain and the like.", any: "At least one big nation." }
+  };
+  // a league's choices from the Slate rules page's own wording (180-worth-a-look.js optInfo)
+  function wlLeagueOpts(card, a, k) {
+    var b = a.by[k] = a.by[k] || {};
+    (LG_OPTS[k] || []).forEach(function (key) {
+      var inf = optInfo(k, key);
+      if (inf.c) inf.c.forEach(function (ch) {
+        card.appendChild(wlCk(ch[1], (WL_CH_SUB[key] || {})[ch[0]] || inf.p, b[key] === ch[0], function () { if (b[key] === ch[0]) delete b[key]; else b[key] = ch[0]; wlKeepScroll(); }));
+      });
+      else card.appendChild(wlCk(inf.t, inf.p, !!b[key], function () { if (b[key]) delete b[key]; else b[key] = true; wlKeepScroll(); }));
+    });
+  }
+  function wlQuestion(body, a, id) {
+    var radio = function (card, list, cur, set) { card.setAttribute("role", "radiogroup"); list.forEach(function (o) { card.appendChild(wlCk(o[1], o[2], cur === o[0], function () { set(o[0]); wlKeepScroll(); }, true)); }); };
+    body.appendChild(el("h1", "wl-h", wlQTitle(id, a)));
+    var lgq = WL_QLG.filter(function (q) { return q.id === id; })[0];
+    if (id === "sports") {
+      body.appendChild(el("p", "wl-p", "Pick any. The next questions are only about these. Your teams' sports are already picked."));
+      var c = wlCard(body);
+      WL_SPORTS.forEach(function (s) {
+        c.appendChild(wlCk(s[1], s[0] === "golf" ? "Men's and women's tours." : s[0] === "f1" ? "Formula 1 race weekends." : (WL_SP_LG[s[0]] || []).map(function (x) { return x[1]; }).join(", "), !!a.sports[s[0]], function () {
+          a.touched.sports = true; a.sports[s[0]] = !a.sports[s[0]];
+          var lgs = WL_SP_LG[s[0]] || [];
+          if (!a.sports[s[0]]) lgs.forEach(function (x) { wlLgSet(a, x[0], false); });
+          else if (lgs.length === 1) wlLgSet(a, lgs[0][0], true);  // hockey, baseball: one league, picked with the sport
+          wlKeepScroll();
+        }));
+      });
+    } else if (id === "leagues") {
+      body.appendChild(el("p", "wl-p", "Slate looks at these for the best games, beyond your own teams."));
+      WL_SPORTS.forEach(function (s) {
+        if (!a.sports[s[0]] || !WL_SP_LG[s[0]]) return;
+        var c = wlCard(body, s[1]);
+        WL_SP_LG[s[0]].forEach(function (x) { c.appendChild(wlCk(x[1], "", a.leagues.indexOf(x[0]) !== -1, function () { a.touched.leagues = true; wlLgSet(a, x[0], a.leagues.indexOf(x[0]) === -1); wlKeepScroll(); })); });
+      });
+    } else if (lgq) {
+      body.appendChild(el("p", "wl-p", "Pick any. A game needs just one of these to make your slate. Your teams' games always count."));
+      var mine = lgq.lgs.filter(function (k) { return a.leagues.indexOf(k) !== -1; });
+      mine.forEach(function (k) { var c = wlCard(body, mine.length > 1 ? wlLgName(k) : ""); wlLeagueOpts(c, a, k); });
+    } else if (id === "events") {
+      body.appendChild(el("p", "wl-p", "Bowl games, conference tournaments, the NBA Cup, derbies, playoffs and finals. Each one goes on your slate whole."));
+      var ce = wlCard(body);
+      radio(ce, [["all", "All of them", "Every big event in the sports you follow."], ["mine", "Only ones my teams play in", "When one of your teams is in it, the whole event goes on your slate."], ["pick", "Let me pick", "Choose the kinds of events below."], ["none", "None", "Only games your other rules pick."]], a.events, function (v) { a.events = v; });
+      if (a.events === "pick") {
+        var sp = {}; a.leagues.forEach(function (k) { sp[evSport(k)] = 1; });
+        var gids = Object.keys(EV_CAT).filter(function (g) { return sp[g.split(":")[0]]; });
+        if (!gids.length) body.appendChild(el("p", "wl-p dim", "Pick a league first, and its events show here."));
+        else {
+          var cg = wlCard(body, "Which events");
+          gids.forEach(function (g) { var s = g.split(":")[0]; cg.appendChild(wlCk(EV_CAT[g], EV_SPORT[s] || s, !!a.evg[g], function () { a.evg[g] = !a.evg[g]; wlKeepScroll(); })); });
+        }
+      }
+    } else if (id === "golf") {
+      body.appendChild(el("p", "wl-p", "Pick any. A tournament or race weekend goes on your slate on the days it's on."));
+      [["golf", "golf", "Golf"], ["wgolf", "golf", "Women's golf"], ["f1", "f1", "F1"]].forEach(function (x) {
+        if (!a.sports[x[1]]) return;
+        var b = a.sp[x[0]] = a.sp[x[0]] || {}, c = wlCard(body, x[2]);
+        EV_RULES[x[0]].forEach(function (o) { c.appendChild(wlCk(o[1], o[2], !!b[o[0]], function () { if (b[o[0]]) delete b[o[0]]; else b[o[0]] = true; wlKeepScroll(); })); });
+      });
+    } else if (id === "max") {
+      body.appendChild(el("p", "wl-p", "The most games your slate shows on a busy night. Your teams' games never count against it."));
+      radio(wlCard(body), [[4, "4 games", "Just the very best."], [6, "6 games", ""], [8, "8 games", "A good mix."], [10, "10 games", ""], [0, "No limit", "Every game your rules pick."]], a.max, function (v) { a.max = v; });
+    } else if (id === "after") {
+      body.appendChild(el("p", "wl-p", "Skip games that start before this. Your teams' games always count, whenever they start."));
+      radio(wlCard(body), [[0, "Any time", "Afternoon games too."], [17, "5 PM", ""], [18, "6 PM", ""], [19, "7 PM", ""], [20, "8 PM", ""]], a.after, function (v) { a.after = v; });
+    } else if (id === "wal") {
+      body.appendChild(el("p", "wl-p", "A section under your slate that points out live games worth switching to, even ones that aren't on your slate. Pick any, or leave them all off."));
+      var cw = wlCard(body);
+      [["close", "Close finishes", "A game that's close late."], ["upset", "Upset watch", "An underdog leading late."], ["big", "Big individual nights", "Someone on the way to a huge game."]].forEach(function (o) {
+        cw.appendChild(wlCk(o[1], o[2], !!a.wal[o[0]], function () { a.wal[o[0]] = !a.wal[o[0]]; wlKeepScroll(); }));
       });
     }
-    inp.addEventListener("input", drawRes);
-    // a college team's sport chips save by themselves (Settings' own row): redraw this step after they do
-    res.addEventListener("click", function (e) { if (e.target.closest(".csp-c")) setTimeout(function () { if (wl.open && WL_STEPS[wl.step] === "teams") { drawMine(); drawRes(); } }, 0); }, true);
-    drawRes(); drawMine();
+  }
+  // the rules, in plain words: one row an answer, tap to change it
+  function wlSummary(body, a) {
+    var pv = wlPreview(a), isToday = state.date === todayInHome();
+    body.appendChild(el("h1", "wl-h", "Your Slate rules"));
+    var hd = el("div", "dv-card theme wl-cnt"); var nb = el("div", "rsum-n");
+    nb.appendChild(el("b", null, String(pv.n))); nb.appendChild(el("span", null, (pv.n === 1 ? "game " : "games ") + (isToday ? "today" : "that day") + " from these rules"));
+    hd.appendChild(nb); body.appendChild(hd);
+    body.appendChild(el("p", "wl-p", "Slate builds your slate from these every day. Tap any line to change it. Settings > Slate rules has all of them later."));
+    var c = wlCard(body);
+    var line = function (title, text, step, qid) {
+      var b = el("button", "wl-sr"); b.type = "button";
+      var t = el("span", "wl-sr-t"); t.appendChild(el("b", null, title)); t.appendChild(el("span", null, text)); b.appendChild(t);
+      var ch = el("i"); ch.appendChild(icon("more")); b.appendChild(ch);
+      b.setAttribute("aria-label", title + ": " + text + ". Tap to change");
+      b.addEventListener("click", function () { wlJump(step, qid); }); c.appendChild(b);
+    };
+    var names = []; state.teams.forEach(function (t) { var n = parseTeam(t).name; if (names.indexOf(n) === -1) names.push(n); });
+    line("Your teams", names.length ? joinList(names) + ". Every game they play." : "None yet.", "teams");
+    var sp = WL_SPORTS.filter(function (s) { return a.sports[s[0]]; }).map(function (s) { return s[1]; });
+    line("Sports", sp.length ? joinList(sp) : "None picked.", "q", "sports");
+    ORDER.forEach(function (k) {
+      if (a.leagues.indexOf(k) === -1) return;
+      var b = normLg(k, a.by[k] || {}) || {}, ph = (LG_OPTS[k] || []).filter(function (key) { return b[key]; }).map(function (key) { return optShort(k, key, b[key]); });
+      var q = (WL_QLG.filter(function (x) { return x.lgs.indexOf(k) !== -1; })[0] || {}).id;
+      line(wlLgName(k), b.all ? "Every game" : ph.length ? ph.join(" · ") : "Only your teams' games", "q", q);
+    });
+    var evNames = Object.keys(a.evg).filter(function (g) { return a.evg[g]; }).map(function (g) { return (EV_SPORT[g.split(":")[0]] || "") + " " + EV_CAT[g].toLowerCase(); });
+    line("Big events", a.events === "all" ? "All of them, in the sports you follow." : a.events === "mine" ? "Only ones your teams play in." : a.events === "none" ? "None." : evNames.length ? joinList(evNames) + "." : "None picked yet.", "q", "events");
+    if (a.sports.golf || a.sports.f1) {
+      var gl = [];
+      [["golf", "Golf"], ["wgolf", "Women's golf"], ["f1", "F1"]].forEach(function (x) { var b = a.sp[x[0]] || {}, on = (EV_RULES[x[0]] || []).filter(function (o) { return b[o[0]]; }).map(function (o) { return o[1].toLowerCase(); }); if (on.length && a.sports[x[0] === "f1" ? "f1" : "golf"]) gl.push(x[1] + ": " + joinList(on)); });
+      line("Golf and F1", gl.length ? gl.join(". ") + "." : "Nothing picked yet.", "q", "golf");
+    }
+    line("Busy nights", a.max ? "Up to " + a.max + " games, plus your teams." : "No limit.", "q", "max");
+    line("Earliest start", a.after ? fmtHour(a.after) + ", except your teams." : "Any time.", "q", "after");
+    var wo = [["close", "close finishes"], ["upset", "upsets"], ["big", "big nights"]].filter(function (o) { return a.wal[o[0]]; }).map(function (o) { return o[1]; });
+    line("Worth a look", wo.length ? "On: " + joinList(wo) + "." : "Off.", "q", "wal");
+    if (wl.preview) body.appendChild(el("p", "notice", "This is a preview. Your own rules stay as they are."));
+    else if (!wl.fresh) body.appendChild(el("p", "notice", "Finishing replaces the slate rules you have now."));
   }
   function wlRender() {
     if (!wl.open) return;
     var a = wl.a, s = WL_STEPS[wl.step], o = $("wl");
-    if (!o) { o = el("div", "wl"); o.id = "wl"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Welcome to Slate"); document.body.appendChild(o); }
+    if (!o) { o = el("div", "wl wl2"); o.id = "wl"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Welcome to Slate"); document.body.appendChild(o); }
     o.textContent = ""; clearInterval(wl.tick); wl.tick = null;
     var top = el("div", "wl-top"); top.appendChild(el("span", "wl-mark", "Slate"));
-    top.appendChild(el("span", "wl-n", s === "intro" ? "" : s === "done" ? "All set" : s === "around" ? "Getting around" : "Step " + wl.step + " of " + (WL_STEPS.length - 3)));
-    o.appendChild(top);
+    var qs = wlQs(a), where = s === "q" ? "Question " + (wl.qi + 1) + " of " + qs.length : "";
+    var skip = el("button", "wl-skip", wl.preview ? "Close preview" : wl.fresh ? "Skip for now" : "Close"); skip.type = "button"; skip.addEventListener("click", wlSkip);
+    top.appendChild(skip); o.appendChild(top);
     var body = el("div", "wl-body"); o.appendChild(body);
+    body.appendChild(wlSteps3(s === "tour" ? 3 : 2));
+    if (where) { var wb = el("div", "wl-where"); wb.appendChild(el("span", null, where)); if (s === "q") { var bar = el("i"); bar.style.width = Math.round((wl.qi + 1) / qs.length * 100) + "%"; var tr = el("b"); tr.appendChild(bar); wb.appendChild(tr); } body.appendChild(wb); }
     var foot = el("div", "wl-foot"); o.appendChild(foot);
     var nextFn = function () { wlGo(1); };
     var next = el("button", "solid wl-next", "Next"); next.type = "button"; next.addEventListener("click", function () { nextFn(); });
     var back = el("button", "outline quiet wl-back", "Back"); back.type = "button"; back.addEventListener("click", function () { wlGo(-1); });
-    var skip = el("button", "wl-skip", wl.fresh ? "Skip for now" : "Close"); skip.type = "button"; skip.addEventListener("click", wlSkip);
     var me = ""; try { me = localStorage.getItem("slate-user-name") || ""; } catch (e) {}
-    if (wl.preview) { me = wl.name; skip.textContent = "Close preview"; top.lastChild.textContent = "Preview" + (top.lastChild.textContent ? " · " + top.lastChild.textContent : ""); }
+    if (wl.preview) me = wl.name;
 
-    if (s === "intro") {
-      body.appendChild(el("h1", "wl-big", wl.fresh && me ? "Welcome to Slate, " + me : "Welcome to Slate"));
-      body.appendChild(el("p", "wl-p", "Slate answers one question: what's worth watching tonight? It builds your slate of games for you every day, then follows them live."));
-      var pts = el("div", "wl-pts");
-      [["Your slate, built for you", "Your teams' games, plus the big ones from the leagues you follow: ranked matchups, prime time, rivalries. You set the rules once."],
-       ["Live, without the noise", "Scores, play by play and box scores for the games on your slate, and where to watch each one."],
-       ["Alerts that matter", "Game starting, close late, final. A live scoreboard on your Lock Screen if you want it."]].forEach(function (p, i) {
-        var r = el("div", "wl-pt"); r.appendChild(el("i", null, String(i + 1))); var t = el("div"); t.appendChild(el("b", null, p[0])); t.appendChild(el("span", null, p[1])); r.appendChild(t); pts.appendChild(r);
+    if (s === "why") {
+      // page 2 (DJ): why Slate, three things no other sports app does, the last one starting the slate rules
+      body.appendChild(el("h1", "wl-h", wl.fresh && me ? "Welcome, " + me : "Create your Slate rules"));
+      body.appendChild(el("p", "wl-p", "Here's what makes Slate different from other sports apps."));
+      [["It tells you what to watch", "Other apps show every score. Slate picks the games worth your time every day, from every league you follow, and puts them on one page: your slate.", ""],
+       ["Live, only where it counts", "Scores, play by play and box scores for your games, where to watch each one, and Worth a look when another game gets good.", ""],
+       ["Your rules, your slate", "You decide what makes a game worth watching: your teams, ranked matchups, prime time, rivalries, a start time that fits your night. Pick your favorite teams first, then a few quick questions set your Slate rules.", "theme"]].forEach(function (p, i) {
+        var c = el("div", "dv-card wl-why" + (p[2] ? " " + p[2] : "")); var h = el("div", "wl-why-h"); h.appendChild(el("i", null, String(i + 1))); h.appendChild(el("b", null, p[0])); c.appendChild(h); c.appendChild(el("p", null, p[1])); body.appendChild(c);
       });
-      body.appendChild(pts);
-      body.appendChild(el("p", "wl-p dim", wl.fresh ? "Five quick questions set it up. It takes about a minute, and you can change everything later in Settings." : "Five quick questions rebuild your slate rules. Nothing changes until the last step."));
-      next.textContent = "Get started"; foot.appendChild(skip); foot.appendChild(next);
+      next.textContent = "Pick my teams"; foot.appendChild(next);
     } else if (s === "teams") {
       wlTeamsStep(body); foot.appendChild(back); foot.appendChild(next);
-    } else if (s === "leagues") {
-      body.appendChild(el("h1", null, "Which leagues do you watch?"));
-      body.appendChild(el("p", "wl-p", "Slate adds the best games from these, beyond your own teams. Your teams' leagues are already picked."));
-      var grid = el("div", "wl-lgs"); grid.setAttribute("role", "group"); grid.setAttribute("aria-label", "Leagues");
-      WL_LEAGUES.forEach(function (L) {
-        var on = a.leagues.indexOf(L[0]) !== -1, b = el("button", "wl-lg"); b.type = "button"; b.setAttribute("aria-pressed", on ? "true" : "false");
-        b.appendChild(el("span", null, L[1])); var c = el("i", "wl-opt-c"); if (on) c.appendChild(icon("check")); b.appendChild(c);
-        b.addEventListener("click", function () { var i = a.leagues.indexOf(L[0]); if (i === -1) a.leagues.push(L[0]); else a.leagues.splice(i, 1); a.leaguesTouched = true; wlRender(); });
-        grid.appendChild(b);
-      });
-      body.appendChild(grid);
-      if (!a.leagues.length) body.appendChild(el("p", "notice", "With no leagues picked, your slate is your teams' games and big events only."));
+      next.textContent = wl.ret ? "Back to my rules" : "Next: a few questions";
+    } else if (s === "q") {
+      var qid = qs[Math.min(wl.qi, qs.length - 1)];
+      wlQuestion(body, a, qid);
+      var pv = wlPreview(a), lv = el("p", "wl-live"); lv.appendChild(el("b", null, String(pv.n))); lv.appendChild(document.createTextNode((pv.n === 1 ? " game" : " games") + " on " + (state.date === todayInHome() ? "today's" : "that day's") + " slate so far"));
+      body.appendChild(lv);
+      if (wl.ret) next.textContent = "Back to my rules"; else if (wl.qi === qs.length - 1) next.textContent = "See my rules";
       foot.appendChild(back); foot.appendChild(next);
-    } else if (s === "size") {
-      body.appendChild(el("h1", null, "How big a slate?"));
-      body.appendChild(el("p", "wl-p", "How many games you want on a normal night, beyond your own teams."));
-      var rg = el("div", "wl-opts"); rg.setAttribute("role", "radiogroup"); rg.setAttribute("aria-label", "Slate size");
-      [["big", "Just the big ones"], ["mix", "A good mix"], ["lots", "Lots of games"]].forEach(function (x) {
-        rg.appendChild(wlOpt(x[1], WL_SIZE[x[0]].line, a.size === x[0], function () { wlSetSize(a, x[0]); wlRender(); }));
-      });
-      body.appendChild(rg);
-      foot.appendChild(back); foot.appendChild(next);
-    } else if (s === "tune") {
-      body.appendChild(el("h1", null, "A few preferences"));
-      body.appendChild(el("p", "wl-p", "These start from the size you picked. Change any that don't fit."));
-      var rows = el("div", "wl-rows");
-      if (wlLeagueKeys(a).some(function (k) { return (LEAGUES[k] || {}).college; }))
-        rows.appendChild(wlRow("Ranked college games", "Which ranked matchups make your slate.", wlSeg("Ranked college games", a.ranked, [["both", "Both ranked"], ["top10", "A top-10 team"], ["any", "Any ranked"]], function (v) { a.ranked = v; wlRender(); }), true));
-      if (a.leagues.length)
-        rows.appendChild(wlRow("National TV games", "Add games on national TV from your leagues.", switchEl(a.national, "National TV games", function (v) { a.national = v; wlRender(); })));
-      rows.appendChild(wlRow("Rivalries and big events", a.events === "mine" ? "Only events one of your teams is playing in. The whole event goes on your slate." : a.events === "none" ? "No tournaments, bowls or rivalry games unless another rule picks them." : "Tournaments, bowls, rivalry games and finals in the sports you follow.",
-        wlSeg("Rivalries and big events", a.events, [["all", "All"], ["mine", "My teams'"], ["none", "None"]], function (v) { a.events = v; wlRender(); }), true));
-      rows.appendChild(wlRow("Earliest start", a.after ? "Skips games that start before " + fmtHour(a.after) + ". Your teams always count." : "Games at any hour. Pick a time to skip daytime games; your teams always count.",
-        wlSeg("Earliest start", a.after, [[0, "Any time"], [17, "5 PM"], [18, "6 PM"], [19, "7 PM"]], function (v) { a.after = v; wlRender(); }), true));
-      body.appendChild(rows);
-      foot.appendChild(back); foot.appendChild(next);
+    } else if (s === "rules") {
+      wlSummary(body, a);
+      next.textContent = "Looks good"; foot.appendChild(back); foot.appendChild(next);
     } else if (s === "notify") {
-      body.appendChild(el("h1", null, "Notifications"));
-      body.appendChild(el("p", "wl-p", "Pick what Slate tells you about. Settings > Notifications has the finer choices, like quiet hours."));
-      var nr = el("div", "wl-rows");
+      body.appendChild(el("h1", "wl-h", "Notifications"));
+      body.appendChild(el("p", "wl-p", "Pick what Slate tells you about. Settings > Alerts and email has the finer choices, like quiet hours."));
+      var nr = el("div", "wl-rows dv-card grp wl-q");
       nr.appendChild(wlRow("My teams", "When a game starts, gets close late or goes to overtime, and the final.", switchEl(a.notify.teams, "My teams alerts", function (v) { a.notify.teams = v; wlRender(); })));
       nr.appendChild(wlRow("Games on my slate", "When a slate game starts, gets close late or goes to overtime.", switchEl(a.notify.slate, "Slate game alerts", function (v) { a.notify.slate = v; wlRender(); })));
       nr.appendChild(wlRow("Morning brief", "One notification each morning with the day's games.", switchEl(a.notify.brief, "Morning brief", function (v) { a.notify.brief = v; wlRender(); })));
@@ -297,7 +502,7 @@ var mp = (typeof meInfo === "object" && meInfo.p) || {};
         var blocked = pushInfo.native === "denied" || (!isNativeApp() && window.Notification && Notification.permission === "denied");
         // heading for the app next (3.155.0): the app asks for notifications itself, so Safari doesn't
         if (window.slateWantsApp && window.slateWantsApp()) { txt.textContent = "You'll get these in the Slate app. It asks to send notifications the first time you open it."; pb.hidden = true; }
-        else if (!pushOk()) { txt.textContent = "To get alerts on this phone, add Slate to your Home Screen (Share, then Add to Home Screen) and open it from there. Then turn them on in Settings > Notifications."; pb.hidden = true; }
+        else if (!pushOk()) { txt.textContent = "To get alerts on this phone, add Slate to your Home Screen (Share, then Add to Home Screen) and open it from there. Then turn them on in Settings > Alerts and email."; pb.hidden = true; }
         else if (blocked) { txt.textContent = "Notifications are blocked for Slate. Turn them on in iPhone Settings > Notifications > Slate."; pb.hidden = true; }
         else if (!pushInfo.checked) { txt.textContent = "Checking this phone…"; pb.hidden = true; }
         else if (pushInfo.on) { txt.textContent = "Alerts are on for this phone."; pb.hidden = true; }
@@ -307,49 +512,25 @@ var mp = (typeof meInfo === "object" && meInfo.p) || {};
       ph.appendChild(txt); ph.appendChild(pb); body.appendChild(ph);
       pushState(); draw(); wl.tick = setInterval(draw, 700);
       foot.appendChild(back); foot.appendChild(next);
-    } else if (s === "around") {
-      body.appendChild(el("h1", null, "Getting around"));
-      body.appendChild(el("p", "wl-p", "Three pages sit on the bar at the bottom of the screen: Explore, your slate and All games. Tap one, or swipe sideways."));
-      // a picture of the bar with the row of other pages open above the hammer (the real icons, cloned from the menu)
-      var ic = function (id) { var g = document.querySelector("#" + id + " svg"); return g ? g.cloneNode(true) : el("span"); };
-      var demo = el("div", "wl-nav"); demo.setAttribute("role", "img"); demo.setAttribute("aria-label", "The bar at the bottom: Explore, the hammer for your slate, All games. Above the hammer: Box Office, On TV and Teams.");
-      var mrow = el("div", "wl-nav-row");
-      [["nav-moments", "Box Office"], ["nav-tv", "On TV"], ["nav-teams", "Teams"]].forEach(function (m) { var c = el("span", "wl-nav-m"); c.appendChild(ic(m[0])); c.appendChild(el("b", null, m[1])); mrow.appendChild(c); });
-      var mbar = el("div", "wl-nav-bar");
-      ["nav-news", "nav-lineup", "nav-games"].forEach(function (id, i) { var c = el("span", "wl-nav-b" + (i === 1 ? " on" : "")); c.appendChild(ic(id)); mbar.appendChild(c); });
-      demo.appendChild(mrow); demo.appendChild(el("i", "wl-nav-tick")); demo.appendChild(mbar); body.appendChild(demo);
-      var ap = el("div", "wl-pts");
-      [["More pages are behind the hammer", "On your slate, tap the green hammer. Box Office (the day's best players), On TV (what's on each channel) and Teams open in a row above it."],
-       ["Change the day", "The date at the bottom right has an arrow on each side: yesterday and tomorrow."],
-       ["Settings and search", "The two round buttons at the top of every page."]].forEach(function (p, i) {
-        var r = el("div", "wl-pt"); r.appendChild(el("i", null, String(i + 1))); var t = el("div"); t.appendChild(el("b", null, p[0])); t.appendChild(el("span", null, p[1])); r.appendChild(t); ap.appendChild(r);
-      });
-      body.appendChild(ap);
-      foot.appendChild(back); foot.appendChild(next);
     } else {
-      var pv = wlPreview(a), isToday = state.date === todayInHome();
-      body.appendChild(el("h1", null, "Your slate is ready"));
-      var card = el("div", "rsum wl-sum"), hd = el("div", "rsum-head"), nb = el("div", "rsum-n");
-      nb.appendChild(el("b", null, String(pv.n))); nb.appendChild(el("span", null, (pv.n === 1 ? "game " : "games ") + (isToday ? "today" : "that day") + " from these rules"));
-      hd.appendChild(nb); card.appendChild(hd); card.appendChild(el("p", "rsum-text", pv.text)); body.appendChild(card);
-      body.appendChild(el("p", "wl-p", "Slate rebuilds it every day. Add or remove any game by hand, and change the rules any time in Settings > Slate rules."));
-      // 3.209.0 (DJ: "I want the new user setup to finish saying that it's going to take the user through a tour of the app")
-      var tourNext = (wl.fresh || wl.preview) && typeof tourFor === "function" && (wl.preview || tourFor()), tourBox = null;
-      if (tourNext) {
-        tourBox = el("div", "wl-pts wl-tour"); var tr = el("div", "wl-pt"); tr.appendChild(el("i", null, "→")); var tt = el("div");
-        tt.appendChild(el("b", null, "Next: a quick tour of the app")); tt.appendChild(el("span", null, "About a minute. It walks you through your slate, the bar at the bottom, Explore and Make Picks, All games and Settings. End it any time."));
-        tr.appendChild(tt); tourBox.appendChild(tr); body.appendChild(tourBox);
-      }
-      if (wl.preview) body.appendChild(el("p", "notice", "This is a preview. A new person would land on this slate; yours stays as it is."));
-      else if (!wl.fresh) body.appendChild(el("p", "notice", "This replaces the slate rules you have now."));
-      next.textContent = tourNext ? "Start the tour" : wl.preview ? "Finish preview" : wl.fresh ? "See my slate" : "Replace my rules"; nextFn = wlFinish;
+      // step 3 (DJ): the kickoff to the app tour, which starts on the real screens when they tap Start the tour
+      body.appendChild(el("h1", "wl-h", "Tour the app"));
+      body.appendChild(el("p", "wl-p", "Your slate is set. A one-minute tour shows you around on the real screens. End it any time, and take it again from Settings > Help and about."));
+      var tc = el("div", "dv-card grp wl-q wl-stops");
+      [["Your slate", "Tonight's games, sorting, the live scoreboard and changing the day."], ["The bar at the bottom", "Explore, your slate and All games, and the pages behind the hammer."], ["Explore and Make Picks", "News on your teams, plus picks and your daily lock."], ["Search and Settings", "Find any team or player, and change anything you set up today."]].forEach(function (p, i) {
+        var r = el("div", "wl-stop"); r.appendChild(el("i", null, String(i + 1))); var t = el("div"); t.appendChild(el("b", null, p[0])); t.appendChild(el("span", null, p[1])); r.appendChild(t); tc.appendChild(r);
+      });
+      body.appendChild(tc);
+      next.textContent = "Start the tour"; nextFn = function () { wlFinish(true); };
+      var later = el("button", "outline quiet wl-back", "Skip the tour"); later.type = "button"; later.addEventListener("click", function () { wlFinish(false); });
       // someone new on an iPhone, in Safari: the app is the last stop (3.155.0). Their slate is saved first, so the
-      // app opens straight onto it after they log in with the passcode they just made.
+      // app opens straight onto it after they log in, and the tour starts there on its first open
       var app = (wl.fresh || wl.preview) && window.slateWantsApp ? window.slateWantsApp() : "";
       if (wl.preview && !app) try { app = localStorage.getItem("slate-app-link") || ""; } catch (e) {}
       if (app) {
-        var ap = el("div", "wl-app");
-        ap.appendChild(el("h2", null, "Last step: get the iPhone app"));
+        var ap = el("div", "dv-card wl-app");
+        ap.appendChild(el("h2", null, "First, get the iPhone app"));
+        ap.appendChild(el("p", "wl-p", "The tour starts the first time you open the app."));
         var ol = el("ol", "wl-app-steps");
         ["Tap Get the app. Apple opens TestFlight, its app for trying new apps. Install TestFlight if you don't have it.",
          "In TestFlight, tap Accept, then Install.",
@@ -357,19 +538,17 @@ var mp = (typeof meInfo === "object" && meInfo.p) || {};
           var li = el("li"); li.appendChild(el("i", null, String(i + 1))); li.appendChild(el("span", null, t)); ol.appendChild(li);
         });
         ap.appendChild(ol); body.appendChild(ap);
-        // with the app next, the tour waits for the app's first open (the startup check below)
-        if (tourBox) tourBox.querySelector("span").textContent = "The first time you open the app, a one-minute tour walks you through your slate, the bar at the bottom, Explore and Make Picks, All games and Settings.";
         next.textContent = wl.preview ? "Finish preview" : "Get the app";
         // a new tab, so the saves still in flight from this page aren't cut off
         nextFn = function () {
-          if (wl.preview) { wlFinish(); return; }
+          if (wl.preview) { wlFinish(false); return; }
           var w = null; try { w = window.open(app, "_blank"); } catch (e) {}
-          wlFinish(); try { localStorage.setItem("slate-app-wait", "1"); } catch (e) {} appWait(app);
+          wlFinish(null); try { localStorage.setItem("slate-app-wait", "1"); } catch (e) {} appWait(app);
           if (!w) setTimeout(function () { location.href = app; }, 1500);
         };
-        var stay = el("button", "outline quiet wl-back", "Use it here"); stay.type = "button"; stay.addEventListener("click", wlFinish);
-        foot.appendChild(stay); foot.appendChild(next);
-      } else { foot.appendChild(back); foot.appendChild(next); }
+        later = el("button", "outline quiet wl-back", "Use it here"); later.type = "button"; later.addEventListener("click", function () { wlFinish(true); });
+      }
+      foot.appendChild(later); foot.appendChild(next);
     }
   }
 
@@ -464,10 +643,58 @@ var mp = (typeof meInfo === "object" && meInfo.p) || {};
         var w = r[1].exists ? r[1].data() || {} : {}, k = "slate-push-asked";
         try { if (w.askPush && window.SLATE_NATIVE && !localStorage.getItem(k)) { localStorage.setItem(k, "1"); setTimeout(pushTurnOn, 1500); } } catch (e) {}
         // 3.209.0: set up in Safari and sent to the app, the tour the last page promised starts on the app's first open
-        try { if (w.tour && window.SLATE_NATIVE && typeof tourSeen === "function" && !tourSeen() && !localStorage.getItem("slate-tour-asked")) { localStorage.setItem("slate-tour-asked", "1"); tourAfterWelcome(false); } } catch (e) {}
+        try { if (w.tour && window.SLATE_NATIVE && typeof tourSeen === "function" && !tourSeen() && !localStorage.getItem("slate-tour-asked")) { localStorage.setItem("slate-tour-asked", "1"); tourAfterWelcome(false, true); } } catch (e) {}
       }, function () {});
     }, 500);
   })();
+
+  // ---------- people from before usernames pick one, once (3.213.0, DJ: "They pick one") ----------
+  // Until they do, their first name works as the username at log in. "Not now" asks again the next time Slate opens.
+  function unameAsk() {
+    if ($("uname") || $("gate") || wl.open || (typeof tour === "object" && tour.open) || $("app-wait")) { setTimeout(unameAsk, 4000); return; }
+    var g = el("div", "gate"); g.id = "uname"; g.setAttribute("role", "dialog"); g.setAttribute("aria-modal", "true"); g.setAttribute("aria-label", "Pick a username");
+    var box = el("form", "gate-in"); box.setAttribute("novalidate", ""); g.appendChild(box);
+    box.appendChild(el("div", "gate-mark", "Slate"));
+    box.appendChild(el("h1", "gate-h", "Pick a username"));
+    box.appendChild(el("p", "gate-p", "Slate now logs in with a username and your passcode. Pick the username you'll use from now on. Your passcode, teams and slate stay the same."));
+    var card = el("div", "dv-card gate-card"), l = el("label", "gate-f"); l.appendChild(el("span", null, "Username"));
+    var f = el("input", "field"); f.type = "text"; f.setAttribute("autocomplete", "username"); f.setAttribute("autocapitalize", "none"); f.setAttribute("autocorrect", "off"); f.spellcheck = false;
+    l.appendChild(f); l.appendChild(el("em", null, "3 to 20 letters or numbers. Dots and underscores are fine too.")); card.appendChild(l); box.appendChild(card);
+    var err = el("p", "gate-err"); err.setAttribute("role", "alert"); err.hidden = true; box.appendChild(err);
+    var go = el("button", "solid gate-go", "Save my username"); go.type = "submit"; box.appendChild(go);
+    var links = el("div", "gate-links"), later = el("button", "gate-link", "Not now"); later.type = "button";
+    later.addEventListener("click", function () { try { sessionStorage.setItem("slate-uname-later", "1"); } catch (e) {} g.remove(); });
+    links.appendChild(later); box.appendChild(links);
+    box.addEventListener("submit", function (e) {
+      e.preventDefault(); var u = f.value.trim().toLowerCase().replace(/^@/, "");
+      if (!/^[a-z0-9._]{3,20}$/.test(u)) { err.textContent = "Pick a username of 3 to 20 letters or numbers (dots and underscores are fine too)."; err.hidden = false; f.focus(); return; }
+      go.disabled = true; go.textContent = "Saving…"; err.hidden = true;
+      fetch("/api/username", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pass: slatePass(), user: u }) })
+        .then(function (r) { return r.json(); }).catch(function () { return { error: "No connection. Try again." }; })
+        .then(function (j) {
+          go.disabled = false; go.textContent = "Save my username";
+          if (!j || !j.ok) { err.textContent = (j && j.error) || "Couldn't save. Try again."; err.hidden = false; return; }
+          try { localStorage.setItem("slate-username", j.user); } catch (e) {}
+          g.remove(); acctRows(); toast("Your username is " + j.user + ". Use it with your passcode to log in.", null, 6000);
+        });
+    });
+    document.body.appendChild(g);
+    setTimeout(function () { try { f.focus(); } catch (e) {} }, 100);
+  }
+  function unameCheck() {
+    var have = "", later = ""; try { have = localStorage.getItem("slate-username") || ""; later = sessionStorage.getItem("slate-uname-later") || ""; } catch (e) {}
+    if (have || later || !slatePass() || !window.SLATE_SELF) return;
+    // the open Duo runs a copy of Slate in each pane: ask in the right one only
+    var hc = document.documentElement.classList; if (hc.contains("in-pane") && !hc.contains("pn-right")) return;
+    fetch("/api/whoami", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pass: slatePass() }) })
+      .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+      .then(function (j) {
+        if (!j || !j.id) return;
+        if (j.picked) { try { localStorage.setItem("slate-username", j.user); } catch (e) {} acctRows(); return; }
+        if (j.picked === false) unameAsk();
+      });
+  }
+  setTimeout(unameCheck, 3000);
 
   // ---------- Settings > Account: the walkthrough, invites (DJ), log out ----------
   var inv = { list: [], link: "", busy: false, err: "", app: "", editApp: false };
@@ -661,7 +888,8 @@ var mp = (typeof meInfo === "object" && meInfo.p) || {};
       var b = el("button", "outline quiet", label); b.type = "button"; b.addEventListener("click", fn); r.appendChild(b); wrap.appendChild(r);
     };
     head("This phone");
-    if (signed) row("Logged in as " + (me === "dj" ? "DJ" : name || me), "Log out to use a different passcode on this phone.", "Log out", function () {
+    var uname = ""; try { uname = localStorage.getItem("slate-username") || ""; } catch (e) {}
+    if (signed) row("Logged in as " + (me === "dj" ? "DJ" : name || me), "Username: " + (uname || me) + ". Log out to use a different account on this phone.", "Log out", function () {
       var b = this; if (b.dataset.sure) { if (window.slateLogOut) window.slateLogOut(); return; }
       b.dataset.sure = "1"; b.textContent = "Tap again to log out"; setTimeout(function () { delete b.dataset.sure; b.textContent = "Log out"; }, 4000);
     });
@@ -669,7 +897,7 @@ var mp = (typeof meInfo === "object" && meInfo.p) || {};
     if (signed && window.slateGoogle) { var gb = el("div"); gb.id = "acct-google"; wrap.appendChild(gb); }
     if (signed) {
       head("Welcome");
-      row("Welcome walkthrough", "Pick teams and rebuild your own slate rules from a few questions.", "Start", function () { wlStart(false); });
+      row("Set up my Slate again", "Pick your teams and rebuild your slate rules from the setup questions. Nothing changes until the last page.", "Start", function () { wlStart(false); });
     }
     if (signed && isAdmin()) {
       head("Admin");  // only DJ's account sees this part (3.175.0)

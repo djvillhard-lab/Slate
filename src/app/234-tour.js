@@ -182,8 +182,9 @@
   }
   // after the welcome walkthrough (232-welcome.js calls this): a new person goes straight into the tour; DJ's "Try the
   // new user setup" preview gets it too, without saving that it was taken
-  function tourAfterWelcome(preview) {
-    if (!preview && !tourFor()) return;
+  // force: the new user setup's last page (3.212.0), where every new person starts the tour themselves
+  function tourAfterWelcome(preview, force) {
+    if (!preview && !force && !tourFor()) return;
     setTimeout(function () { tourStart(!!preview); }, 700);
   }
   // ---------- Settings > Help and about: Take the app tour ----------

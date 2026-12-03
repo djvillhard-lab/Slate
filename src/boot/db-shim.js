@@ -104,8 +104,9 @@
     });
   };
   function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-  function signedIn(passcode, id, name, fresh, admin) {
+  function signedIn(passcode, id, name, fresh, admin, user) {
     try {
+      if (user) localStorage.setItem("slate-username", user);
       if (typeof admin === "boolean") localStorage.setItem("slate-admin", admin ? "1" : ""); else localStorage.removeItem("slate-admin");
       localStorage.setItem("slate-pass", passcode); localStorage.setItem("slate-user", id); localStorage.setItem("slate-user-name", name || "");
       localStorage.removeItem("slate-view-only"); if (fresh) localStorage.setItem("slate-welcome", "1");
@@ -118,15 +119,25 @@
     var box = mk("form", "gate-in"); box.setAttribute("novalidate", ""); g.appendChild(box);
     box.appendChild(mk("div", "gate-mark", "Slate"));
     var err = mk("p", "gate-err"); err.setAttribute("role", "alert"); err.hidden = !msg; err.textContent = msg || "";
-    function field(label, type, auto, ph) {
-      var l = mk("label", "gate-f"); l.appendChild(mk("span", null, label));
-      var i = mk("input", "field"); i.type = type; i.setAttribute("autocomplete", auto); i.setAttribute("autocapitalize", type === "password" ? "off" : "words"); i.setAttribute("autocorrect", "off"); i.spellcheck = false; if (ph) i.placeholder = ph;
-      l.appendChild(i); box.appendChild(l); return i;
+    // 3.212.0 (DJ: the new user setup in the Explore look): the fields sit in one card, like Explore's
+    var card = null;
+    function field(label, type, auto, ph, hint) {
+      var to = card || box, l = mk("label", "gate-f"); l.appendChild(mk("span", null, label));
+      var i = mk("input", "field"); i.type = type; i.setAttribute("autocomplete", auto); i.setAttribute("autocapitalize", type === "password" || auto === "username" ? "none" : "words"); i.setAttribute("autocorrect", "off"); i.spellcheck = false; if (ph) i.placeholder = ph;
+      l.appendChild(i); if (hint) l.appendChild(mk("em", null, hint)); to.appendChild(l); return i;
     }
-    function showBox(inputs) {
+    function showBox(inputs, on) {
       var l = mk("label", "gate-show"), c = mk("input"); c.type = "checkbox";
-      c.addEventListener("change", function () { inputs.forEach(function (i) { i.type = c.checked ? "text" : "password"; }); });
-      l.appendChild(c); l.appendChild(mk("span", null, "Show passcode")); box.appendChild(l);
+      var set = function () { inputs.forEach(function (i) { i.type = c.checked ? "text" : "password"; }); };
+      c.addEventListener("change", set); if (on) { c.checked = true; set(); }
+      l.appendChild(c); l.appendChild(mk("span", null, "Show passcode")); (card || box).appendChild(l);
+    }
+    function newCard() { card = mk("div", "dv-card gate-card"); box.appendChild(card); return card; }
+    // the three steps of setting up (DJ: "Make an account, create your Slate rules, tour the app"); the welcome walkthrough draws the same row
+    function steps3(on) {
+      var st = mk("ol", "st3"); st.setAttribute("aria-label", "Setting up Slate, step " + on + " of 3");
+      ["Make an account", "Create your Slate rules", "Tour the app"].forEach(function (t, i) { var li = mk("li", i + 1 === on ? "on" : i + 1 < on ? "done" : null); li.appendChild(mk("i", null, String(i + 1))); li.appendChild(mk("span", null, t)); st.appendChild(li); });
+      return st;
     }
     function link(text, fn) { var b = mk("button", "gate-link", text); b.type = "button"; b.addEventListener("click", fn); return b; }
     var go = mk("button", "solid gate-go"); go.type = "submit";
@@ -137,18 +148,20 @@
     }
     var links = mk("div", "gate-links");
     if (mode === "login") {
-      box.appendChild(mk("h1", null, "Log in"));
-      box.appendChild(mk("p", "gate-p", "Your teams, your slate rules and your alerts are saved under your passcode."));
+      box.appendChild(mk("h1", "gate-h", "Log in"));
+      box.appendChild(mk("p", "gate-p", "Use the username and passcode you picked when you set up Slate."));
+      newCard();
+      var un = field("Username", "text", "username", "", "Had Slate before usernames? Yours is your first name.");
       var pw = field("Passcode", "password", "current-password");
-      showBox([pw]); box.appendChild(err);
+      showBox([pw]); card = null; box.appendChild(err);
       go.textContent = "Log in"; box.appendChild(go);
       // in the iPhone app, a tester DJ added sets up right here, no invite needed (3.210.0, worker/signup.js)
       if (inApp()) { var nw = mk("button", "outline gate-new", "New here? Set up your Slate"); nw.type = "button"; nw.style.cssText = "width:100%;min-height:48px;margin-top:10px;display:flex;align-items:center;justify-content:center;text-align:center"; nw.addEventListener("click", function () { inviteCode = ""; gate("signup"); }); box.appendChild(nw); }
       box.addEventListener("submit", function (e) {
-        e.preventDefault(); var v = pw.value.trim(); if (!v) { pw.focus(); return; }
-        run("Logging in…", post("/api/whoami", { pass: v }), function (j) {
-          if (j.id) { signedIn(v, j.id, j.name, false, j.admin); return ""; }
-          return j.status === 403 ? "That passcode didn't work. Check it and try again." : j.status === 0 ? j.error : "Couldn't check that just now. Try again.";
+        e.preventDefault(); var u = un.value.trim(), v = pw.value.trim(); if (!u) { un.focus(); return; } if (!v) { pw.focus(); return; }
+        run("Logging in…", post("/api/whoami", { user: u, pass: v }), function (j) {
+          if (j.id) { signedIn(v, j.id, j.name, false, j.admin, j.user || u.toLowerCase()); return ""; }
+          return j.status === 403 ? "That username and passcode didn't work. Check both and try again." : j.status === 0 ? j.error : "Couldn't check that just now. Try again.";
         });
       });
       var gg = mk("button", "outline gate-google"); gg.type = "button";
@@ -190,33 +203,32 @@
       });
       links.appendChild(link("I already have a passcode", function () { gate("login"); }));
     } else {
-      box.appendChild(mk("h1", null, "Set up your Slate"));
-      box.appendChild(mk("p", "gate-p", "Pick a name and a passcode. You'll use the passcode to log in on any phone, so make it one you'll remember."));
-      if (window.slateWantsApp() || preview) {
-        // the whole trip, so the iPhone app at the end isn't a surprise
-        var st = mk("ol", "gate-steps");
-        ["Make your account", "Pick your teams and games", "Get the iPhone app"].forEach(function (t, i) { var li = mk("li", i ? null : "on"); li.appendChild(mk("i", null, String(i + 1))); li.appendChild(mk("span", null, t)); st.appendChild(li); });
-        box.appendChild(st);
-      }
+      // 3.212.0 (DJ): page 1 of the new user setup. What Slate is in a line, the three steps, then first name, username and passcode
+      box.appendChild(steps3(1));
+      box.appendChild(mk("h1", "gate-h", "Welcome to Slate"));
+      box.appendChild(mk("p", "gate-p", "Slate picks the games worth watching every day, your teams plus the best of every league you follow, then follows them live."));
+      var sh = mk("div", "dv-sec gate-sec"); sh.appendChild(mk("h3", null, "Make your account")); box.appendChild(sh);
+      newCard();
       var nm = field("First name", "text", "given-name");
-      var p1 = field("Passcode (8 or more characters)", "password", "new-password"), p2 = field("Passcode again", "password", "new-password");
-      showBox([p1, p2]); box.appendChild(err);
-      go.textContent = "Create my Slate"; box.appendChild(go);
+      var us = field("Username", "text", "username", "", "You'll log in with your username and passcode.");
+      var p1 = field("Passcode (8 or more characters)", "password", "new-password");
+      showBox([p1], true); card = null; box.appendChild(err);
+      go.textContent = "Create my account"; box.appendChild(go);
       box.addEventListener("submit", function (e) {
         e.preventDefault();
-        var n = nm.value.trim(), a = p1.value.trim(), b2 = p2.value.trim(), m = "";
+        var n = nm.value.trim(), u = us.value.trim().toLowerCase().replace(/^@/, ""), a = p1.value.trim(), m = "";
         if (n.length < 2) { m = "Type your first name."; nm.focus(); }
+        else if (!/^[a-z0-9._]{3,20}$/.test(u)) { m = "Pick a username of 3 to 20 letters or numbers (dots and underscores are fine too)."; us.focus(); }
         else if (a.length < 8) { m = "Your passcode needs at least 8 characters."; p1.focus(); }
-        else if (a !== b2) { m = "The two passcodes don't match."; p2.focus(); }
         if (m) { err.textContent = m; err.hidden = false; return; }
         if (preview) { g.remove(); preview(n); return; }  // DJ trying the new user setup: nothing is sent or saved
-        run("Setting up…", post("/api/signup", inviteCode ? { code: inviteCode, name: n, pass: a } : { app: true, name: n, pass: a }), function (j) {
-          if (j.ok && j.id) { keepApp(j); signedIn(a, j.id, j.name, true); return ""; }
+        run("Setting up…", post("/api/signup", inviteCode ? { code: inviteCode, name: n, user: u, pass: a } : { app: true, name: n, user: u, pass: a }), function (j) {
+          if (j.ok && j.id) { keepApp(j); signedIn(a, j.id, j.name, true, undefined, j.user || u); return ""; }
           return j.error || "Couldn't set that up just now. Try again.";
         });
       });
-      if (preview) { box.insertBefore(mk("p", "gate-pv", "Preview: this is what someone sees when they open your invite link. Type any name and passcode; nothing is saved."), box.children[1]); links.appendChild(link("Close preview", function () { g.remove(); })); }
-      else links.appendChild(link("I already have a passcode", function () { gate("login"); }));
+      if (preview) { box.insertBefore(mk("p", "gate-pv", "Preview: this is what someone sees when they open your invite link. Type any name, username and passcode; nothing is saved."), box.children[1]); links.appendChild(link("Close preview", function () { g.remove(); })); }
+      else links.appendChild(link("I already have an account", function () { gate("login"); }));
     }
     box.appendChild(links);
     document.body.appendChild(g);

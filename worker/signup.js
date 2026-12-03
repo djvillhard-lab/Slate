@@ -3,7 +3,7 @@
 //   POST /api/invite        {pass, action: "new" | "list" | "cancel" | "remove", note, k, id}   an admin's passcode only (whoIs: admin)
 //                           every answer carries the invites ("list") and the people with accounts ("people")
 //   POST /api/invite-check  {code}                → {ok, note, app} or {error}
-//   POST /api/signup        {code, name, pass}    → {ok, id, name, app} or {error}
+//   POST /api/signup        {code, name, user, pass} → {ok, id, name, user, app} or {error}   user: the username (3.212.0)
 //                           {app: true, name, pass} (no code): the iPhone app's "New here?" (3.210.0), no invite needed
 //   POST /api/handoff       {action: "new", pass} → {ok, t}   Safari, right after setting up: a one-time ticket, 20 minutes
 //                           {action: "redeem", t} → {ok, key, id, name}   the iPhone app, opened by slatedj://open#h=<t>
@@ -109,6 +109,29 @@ export async function signupRoutes(req, env, url, h) {
     return json({ ok: true, code, days: DAYS, list, people, app: await appLink(getDoc, env) });
   }
 
+  // POST /api/username {pass, user} (3.213.0): someone from before usernames picks theirs, once (DJ, Dec 3: "They pick one").
+  // Nobody else's username, id or first name; after that, log in takes this username, not the first name
+  if (url.pathname === "/api/username") {
+    const me = await whoIs(env, p.pass);
+    if (!me) return json({ error: "Log in first." }, 403);
+    if (me.user) return json({ error: "You already have a username." }, 400);
+    const user = String(p.user || "").trim().toLowerCase().replace(/^@/, "");
+    if (!/^[a-z0-9._]{3,20}$/.test(user)) return json({ error: "Pick a username of 3 to 20 letters or numbers (dots and underscores are fine too)." }, 400);
+    const reg = (await getDoc(env, "users/registry")) || {}, users = reg.users || {};
+    const names = new Set(["admin", "slate", "tester"]); if (me.id !== "dj") names.add("dj");
+    Object.values(users).forEach((u) => { if (!u || u.id === me.id) return; if (u.user) names.add(u.user); else { names.add(String(u.id || "").toLowerCase()); names.add(String(u.name || "").toLowerCase().replace(/[^a-z0-9]/g, "")); } });
+    const owner = (await getDoc(env, "users/owner")) || {}; if (me.id !== "dj" && owner.user) names.add(owner.user);
+    if (names.has(user)) return json({ error: "That username is taken. Pick another." }, 400);
+    let w;
+    if (me.id === "dj") w = await putDoc(env, "users/owner", Object.assign({}, owner, { user, at: new Date().toISOString() }));
+    else {
+      const keys = Object.keys(users).filter((k) => users[k] && users[k].id === me.id);
+      if (!keys.length) return json({ error: "Couldn't find your account." }, 400);
+      const patch = {}; keys.forEach((k) => { patch[k] = Object.assign({}, users[k], { user }); });
+      w = await patchDoc(env, "users/registry", "users", patch);
+    }
+    return w && w.ok ? json({ ok: true, user }) : json({ error: "Couldn't save. Try again." }, 502);
+  }
   if (url.pathname === "/api/handoff") {
     const hk = (t) => hmac(env, "handoff:" + String(t || ""));
     const hd = (await getDoc(env, "users/handoff")) || {}, list = hd.list || {};
@@ -157,6 +180,10 @@ export async function signupRoutes(req, env, url, h) {
     } else if (st !== "open") return json({ error: why[st] }, 403);
     const name = String(p.name || "").replace(/\s+/g, " ").trim().slice(0, 20), pass = String(p.pass || "");
     if (name.length < 2) return json({ error: "Type your first name." }, 400);
+    // the username they log in with (3.212.0): 3 to 20 letters, numbers, dots or underscores, saved in lower case.
+    // Screens from before usernames don't send one; those sign-ups log in with their first name, like the people before them
+    const user = typeof p.user === "string" ? p.user.trim().toLowerCase().replace(/^@/, "") : null;
+    if (user !== null && !/^[a-z0-9._]{3,20}$/.test(user)) return json({ error: "Pick a username of 3 to 20 letters or numbers (dots and underscores are fine too)." }, 400);
     if (pass.length < 8 || pass.length > 100) return json({ error: "Your passcode needs at least 8 characters." }, 400);
     if (/^(.)\1+$/.test(pass) || /^(12345678|password|passcode)/i.test(pass)) return json({ error: "That passcode is too easy to guess. Pick another." }, 400);
     if (await whoIs(env, pass)) {
@@ -167,6 +194,13 @@ export async function signupRoutes(req, env, url, h) {
     }
     const reg = (await getDoc(env, "users/registry")) || {}, users = reg.users || {};
     const taken = new Set(Object.values(users).map((u) => u.id)); taken.add("dj");
+    if (user !== null) {
+      // nobody else's username, and nobody's id or first name either (people from before usernames log in with those)
+      const names = new Set(["dj", "admin", "slate", "tester"]);
+      Object.values(users).forEach((u) => { if (!u) return; if (u.user) names.add(u.user); else { names.add(String(u.id || "").toLowerCase()); names.add(String(u.name || "").toLowerCase().replace(/[^a-z0-9]/g, "")); } });
+      const ow = String(((await getDoc(env, "users/owner")) || {}).user || ""); if (ow) names.add(ow);
+      if (names.has(user)) return json({ error: "That username is taken. Pick another." }, 400);
+    }
     // their space is u/<id>/: letters only, never one that already holds someone's data
     let base = name.toLowerCase().replace(/[^a-z]/g, "").slice(0, 12); if (base.length < 2) base = "user";
     const used = async (id) => {
@@ -176,16 +210,16 @@ export async function signupRoutes(req, env, url, h) {
     let id = "";
     for (const sfx of ["", "b", "c", "d", "e", "f", "g", "h", "j", "k"]) { const c = base + sfx; if (!taken.has(c) && !(await used(c))) { id = c; break; } }
     if (!id) return json({ error: "Couldn't set that name up. Try a different name." }, 400);
-    const w = await patchDoc(env, "users/registry", "users", { [await passKey(env, pass)]: { id, name, cap: 10, at: new Date().toISOString(), via: viaApp ? "app" : "invite" } });
+    const w = await patchDoc(env, "users/registry", "users", { [await passKey(env, pass)]: Object.assign({ id, name, cap: 10, at: new Date().toISOString(), via: viaApp ? "app" : "invite" }, user ? { user } : {}) });
     if (!w.ok) return json({ error: "Couldn't save. Try again." }, 502);
     if (viaApp) {
       aj.n = (aj.n || 0) + 1; await putDoc(env, "users/appjoin", aj);
       await tellDJ(env, getDoc, { title: name + " joined Slate", body: name + " set up an account in the iPhone app. Settings > Account and people > People lists everyone.", tag: "join-" + id, thread: "people" });
-      return json({ ok: true, id, name, app: "" });
+      return json({ ok: true, id, name, user: user || id, app: "" });
     }
     inv.used = new Date().toISOString(); inv.name = name; inv.id = id;
     await patchDoc(env, "users/invites", "list", { [ck]: inv });
-    return json({ ok: true, id, name, app: await appLink(getDoc, env) });
+    return json({ ok: true, id, name, user: user || id, app: await appLink(getDoc, env) });
   }
   return json({ error: "bad request" }, 400);
 }

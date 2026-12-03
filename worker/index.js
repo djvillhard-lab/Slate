@@ -66,16 +66,24 @@ async function whoIsRaw(env, pass) {
   const chk = await rpc(env, "save_doc", { p_path: "prefs/passcheck", p_data: { at: new Date().toISOString(), via: "worker" }, p_pass: pass, p_merge: false }, PUB);
   // admin: may invite and remove people and use the other admin-only actions. The owner's passcode always is one;
   // anyone else only if their users/registry entry says admin: true (nobody does today, and nothing in the app sets it).
-  if (chk.ok && !/not allowed|error/i.test(chk.text)) return { id: "dj", name: "DJ", cap: 0, admin: true };
+  if (chk.ok && !/not allowed|error/i.test(chk.text)) return { id: "dj", name: "DJ", cap: 0, admin: true, user: String(((await getDoc(env, "users/owner")) || {}).user || "") };  // the owner's username (3.213.0) lives in users/owner
   const reg = (await getDoc(env, "users/registry")) || {}, u = (reg.users || {})[await sha(pass)] || (reg.users || {})[await passKey(env, pass)];  // the second: a passcode chosen at sign-up (signup.js)
   // a phone signed in with Google (worker/google.js, 3.95.0) has its own device key, kept in users/devices; it acts as that profile
   if (!u && pass.startsWith("g1-")) {
     const dv = ((await getDoc(env, "users/devices")) || {}).keys || {}, d = dv[await passKey(env, pass)];
     const p = d && d.id && d.id !== "dj" ? Object.values(reg.users || {}).find((x) => x && x.id === d.id) : null;
-    if (p) return { id: p.id, name: p.name || p.id, cap: Math.min(Number(p.cap) || 10, 10), admin: p.admin === true };
+    if (p) return { id: p.id, name: p.name || p.id, cap: Math.min(Number(p.cap) || 10, 10), admin: p.admin === true, user: p.user || "" };
   }
   // everyone but DJ gets at most 10 Claude summaries a day (a lower cap in the registry still applies)
-  return u && u.id ? { id: u.id, name: u.name || u.id, cap: Math.min(Number(u.cap) || 10, 10), admin: u.admin === true } : null;
+  return u && u.id ? { id: u.id, name: u.name || u.id, cap: Math.min(Number(u.cap) || 10, 10), admin: u.admin === true, user: u.user || "" } : null;
+}
+// a username typed at log in: theirs if it's the one they picked at sign-up, or, for people from before usernames
+// (no "user" saved), their id or first name in lower case
+function userMatches(me, typed) {
+  const t = String(typed || "").trim().toLowerCase().replace(/^@/, "");
+  if (!t) return false;
+  if (me.user) return t === me.user;
+  return t === String(me.id || "").toLowerCase() || t === String(me.name || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 // ---- login limits and the passcode check's short memory (security review, 3.82.0) ----
 // A wrong passcode is counted per network address (Cloudflare's cache, per data center, 15 minutes). After 20 wrong
@@ -460,7 +468,14 @@ export default {
     if (url.pathname === "/api/whoami" && req.method === "POST") {
       let p; try { p = await req.json(); } catch { return json({ error: "bad request" }, 400); }
       const me = await whoIs(env, p && p.pass);
-      return me ? json({ id: me.id, name: me.name, admin: !!me.admin }) : json({ error: "Wrong passcode" }, 403);
+      // log in with a username and passcode (3.212.0): the username has to be theirs. People from before usernames use
+      // their id or first name (DJ: "dj"); the passcode alone still works for the app's own calls and older screens
+      if (me && p && typeof p.user === "string" && !userMatches(me, p.user)) {
+        await noteFail(req.headers.get("cf-connecting-ip") || "");
+        return json({ error: "Wrong username or passcode" }, 403);
+      }
+      // picked: false for people from before usernames, so the app asks them to pick one (DJ, Dec 3: "They pick one")
+      return me ? json({ id: me.id, name: me.name, admin: !!me.admin, user: me.user || me.id, picked: !!me.user }) : json({ error: "Wrong passcode" }, 403);
     }
     // saves for everyone but DJ: only inside their own u/<id>/ space
     if (url.pathname === "/api/save" && req.method === "POST") {
@@ -477,7 +492,7 @@ export default {
     // Sign in with Google, tied to an existing profile (worker/google.js)
     if (url.pathname.startsWith("/api/google/")) return googleRoutes(req, env, url, { json, whoIs, getDoc, putDoc, patchDoc, passKey });
     // invite-only sign-up (signup.js)
-    if (url.pathname === "/api/invite" || url.pathname === "/api/invite-check" || url.pathname === "/api/signup" || url.pathname === "/api/handoff") return signupRoutes(req, env, url, { json, whoIs, getDoc, putDoc, patchDoc });
+    if (url.pathname === "/api/invite" || url.pathname === "/api/invite-check" || url.pathname === "/api/signup" || url.pathname === "/api/handoff" || url.pathname === "/api/username") return signupRoutes(req, env, url, { json, whoIs, getDoc, putDoc, patchDoc });
     return env.ASSETS.fetch(req);
   }
 };

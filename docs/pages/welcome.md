@@ -118,3 +118,28 @@ app" > TestFlight public link > log in to the app with the new passcode (their s
   `shots.py lineup --readonly --name welcome-N --init "localStorage.setItem('slate-welcome','1')" --eval ...` (the name
   must contain "welcome" or shots.py closes it). The open Duo in this mode has no "Getting around" page.
 - 3.210.1: People says "Joined in the app" + date for registry entries with `via: "app"` (in-app sign-up, docs/pages/app-signup.md).
+
+## The redesign in the Explore look (3.213.0, DJ Dec 3, 2026)
+- Three steps across the top of every page (`.st3`; `steps3` in db-shim.js, `wlSteps3` in 232-welcome.js):
+  1 Make an account, 2 Create your Slate rules, 3 Tour the app. Headings, cards and rows reuse Explore's `dv-sec` and `dv-card`.
+- **Usernames.** Sign-up asks first name, username (3 to 20 of a-z 0-9 . _, saved lower case as `user` on the
+  `users/registry` entry) and one passcode (shown while typing). Log in = username + passcode: `/api/whoami {user, pass}`
+  checks `userMatches` (worker/index.js). The passcode alone still identifies the account for every other call, so
+  phones already logged in stay logged in. DJ's username lives in `users/owner` (he has no registry entry).
+- **People from before usernames** (DJ picked "They pick one"): `/api/whoami` returns `picked: false`, and the app asks
+  once (`unameAsk`, Not now = again next open) and saves it with `/api/username {pass, user}`. Until then their id or
+  first name works as the username. A username can't be anyone's username, id or first name, or admin/slate/tester.
+- **Walkthrough steps** (`WL_STEPS`): why (three cards, the last starts the rules), teams (league buttons; pro leagues
+  show every team as logo tiles; college football/men's/women's hoops show Top 25, power conferences, a list of the
+  rest and search, with polls and conferences fetched straight from ESPN once a visit: football uses the playoff
+  ranking when it's out), q (the questions, `wlQs` decides which apply), rules (every answer as one line; a tap jumps to
+  that question and Next comes straight back, `wl.ret`), notify (unchanged, DJ will revisit), tour (Start the tour /
+  Skip the tour; in Safari heading to the app, Get the app and the tour runs on the app's first open).
+- Questions: sports, leagues, college football, college hoops, NFL, NBA/WNBA/NHL, MLB, European soccer, MLS and
+  international, big events (all / my teams' / let me pick groups from `EV_CAT` / none), golf and F1 (`EV_RULES`),
+  busy-night limit (4/6/8/10/none), earliest start (any/5/6/7/8 PM), Worth a look (close, upset, big; none = off).
+  A league starts with `WL_START` picked (about "a good mix"). Answers map 1:1 onto rules v2 (`wlRules`) and `walRules`.
+- The tour after the setup now runs for every new person (`tourAfterWelcome(preview, force)`); the card on the slate
+  and the Settings row are still DJ's draft (`TOUR_ALL`).
+- Dropped: the slate size page and Getting around (the tour covers it).
+- Open: DJ will review the questions and redo Notifications next.
