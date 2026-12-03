@@ -569,7 +569,7 @@ var mp = (typeof meInfo === "object" && meInfo.p) || {};
       var r = el("div", "optrow"), t = el("div"), when = "";
       try { if (u.at) when = new Date(u.at).toLocaleDateString("en-US", { month: "short", day: "numeric" }); } catch (e) {}
       t.appendChild(el("b", null, u.name));
-      t.appendChild(el("span", null, (u.via === "invite" ? "Joined by invite" + (when ? " " + when : "") : "Added by you") + " · " + u.today + " of " + u.cap + " Claude summaries today"));
+      t.appendChild(el("span", null, (u.via === "invite" ? "Joined by invite" + (when ? " " + when : "") : u.via === "app" ? "Joined in the app" + (when ? " " + when : "") : "Added by you") + " · " + u.today + " of " + u.cap + " Claude summaries today"));
       r.appendChild(t);
       if (u.admin) { r.appendChild(el("span", "acct-tag", "Admin")); box.appendChild(r); return; }
       var b = el("button", "outline quiet", "Remove"); b.type = "button";

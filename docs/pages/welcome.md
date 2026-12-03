@@ -117,3 +117,4 @@ app" > TestFlight public link > log in to the app with the new passcode (their s
 - Page-by-page report for DJ (Dec 2, Claude artifact "New user setup, page by page"); screenshots via
   `shots.py lineup --readonly --name welcome-N --init "localStorage.setItem('slate-welcome','1')" --eval ...` (the name
   must contain "welcome" or shots.py closes it). The open Duo in this mode has no "Getting around" page.
+- 3.210.1: People says "Joined in the app" + date for registry entries with `via: "app"` (in-app sign-up, docs/pages/app-signup.md).
