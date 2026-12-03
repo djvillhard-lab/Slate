@@ -3,6 +3,10 @@ Last updated: Nov 25, 2026, 3.132.0
 Code: `src/app/160-all-games.js`, the card in `150-game-row.js`, styles in `src/styles/040-components.css`.
 
 ## Done
+- Small cards (two columns) never show the Feed button (3.208.5, DJ Dec 2: "Feed button covering text here", it sat on the
+  second team's score). The button kit's `display ... !important` on `.g-feed` (112-button-kit.css, two `:not(#_)`) beat the
+  small card's hide-everything-else rule. `109-slate-two.css` and `103-all-games-compact.css` each end with a stronger hide
+  rule. A new button class added to the kit's list needs the same treatment if it can sit on a game card.
 - Feed button no longer overlaps text (3.207.3, DJ Dec 2). The corner button is absolute (bottom right of a live card) and
   grew to 32 points with the button kit (3.184); under a one-line card it reached up into the channel names (worst with two
   channels), and at XL text the last team row ran under it. Fix in `050-ux-review.css` beside the other `.g-feed` rules: a

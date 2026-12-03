@@ -2,6 +2,10 @@
 Last updated: Nov 17, 2026, 3.77.0
 
 ## Done
+- Small cards (two columns) never show the Feed button (VNEXT, DJ Dec 2: "Feed button covering text here", it sat on the
+  second team's score). The button kit's `display ... !important` on `.g-feed` (112-button-kit.css, two `:not(#_)`) beat the
+  small card's hide-everything-else rule. `109-slate-two.css` and `103-all-games-compact.css` each end with a stronger hide
+  rule. A new button class added to the kit's list needs the same treatment if it can sit on a game card.
 - Game cards line up one score column for the whole slate (fitScores in 240-chrome.js sets --tmw on #lineup-body):
   just past the longest team name, rank and record, the same spot on every card.
 - 3.68.2: cards inside a folded time group (or a hidden slate) are skipped when measuring. They have no width,

@@ -67,3 +67,7 @@
 html.in-pane.pn-full #lineup-body.sl2 .tgroups { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 html.in-pane.pn-full #lineup-body.sl2 .tg-games > .g.panel:last-child:nth-child(odd):not(:has(> .tray)) { grid-column: auto; grid-template-columns: minmax(0, 1fr); column-gap: 0; }
 html.in-pane.pn-full #lineup-body.sl2 .tg-games > .g.panel:last-child:nth-child(odd):has(> .hl):not(:has(> .tray)) > :is(.g-main, .g-side, .hl) { zoom: 1; }
+/* 3.208.5 (DJ: "Feed button covering text here", it sat on the second team's score): the small card has no Feed button
+   (it is on the full card, one tap away), but the button kit's rule (112-button-kit.css, display with !important) is
+   stronger than the hide-everything-else rule above and brought it back. This one is stronger still. */
+html #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) > .g-feed:not(#_):not(#_) { display: none !important; }

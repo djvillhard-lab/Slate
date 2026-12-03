@@ -43,3 +43,5 @@
 #games-body.ag2 .g.panel:not(:has(> .tray)) > .ag2s .ag2f { flex: none; font-style: normal; font-size: 12px; font-weight: 800; color: var(--muted); }
 #games-body.ag2 .g.panel:not(:has(> .tray)) > .g-side, #games-body.ag2 .g.panel:not(:has(> .tray)) > .g-side > * { text-align: left !important; justify-content: flex-start !important; justify-items: start !important; }
 #games-body.ag2 .g.panel:not(:has(> .tray)) > .g-side .s-live { display: flex; align-items: center; }
+/* 3.208.5 (DJ: "Feed button covering text here"): no Feed button on a small card; see the same rule in 109-slate-two.css */
+html #games-body.ag2 .g.panel:not(:has(> .tray)) > .g-feed:not(#_):not(#_) { display: none !important; }
