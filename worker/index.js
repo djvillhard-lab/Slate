@@ -246,6 +246,21 @@ export default {
     if (url.pathname === "/api/wire") return wireRoute(req, url, { json });
     // Soccer player pictures for the lineup pitch, from TheSportsDB (worker/photos.js, 3.124.0)
     if (url.pathname === "/api/photos" || url.pathname === "/api/photos/img") return photosRoute(req, url, ctx, { json, env });
+    // Full-game highlight videos found for a day's finished games (scripts/videos.py writes videos/<day>; Web 3.212.0).
+    // Kept 2 minutes in this location's edge cache, so phones opening finished games don't each read Supabase.
+    if (url.pathname === "/api/videos") {
+      const d = url.searchParams.get("d") || "";
+      if (!/^\d{4}-\d\d-\d\d$/.test(d)) return json({ error: "bad day" }, 400);
+      const key = new Request("https://slate.cache/videos/" + d);
+      try { const hit = await caches.default.match(key); if (hit) return new Response(hit.body, hit); } catch (e) {}
+      const r = await fetch(`${SB}/rest/v1/docs?select=data&path=eq.videos/${d}`, { headers: { apikey: env.SUPABASE_SECRET, Authorization: "Bearer " + env.SUPABASE_SECRET } });
+      if (!r.ok) return json({ error: "Couldn't read " + r.status }, 502);
+      const row = (await r.json())[0], games = {};
+      Object.entries((row && row.data && row.data.games) || {}).forEach(([id, v]) => { if (v && /^[\w-]{11}$/.test(v.v || "")) games[id] = { v: v.v, ch: String(v.ch || "").slice(0, 60), len: v.len || "" }; });
+      const out = new Response(JSON.stringify({ games }), { headers: { "content-type": "application/json", "cache-control": "max-age=120", "x-content-type-options": "nosniff" } });
+      try { ctx.waitUntil(caches.default.put(key, out.clone())); } catch (e) {}
+      return out;
+    }
     // Discover's games: a pick, or a finished game's score for the leaderboard (worker/play.js)
     if (url.pathname === "/api/play" && req.method === "POST") return playRoute(req, env, { json, whoIs, getDoc, putDoc, patchDoc });
     // Settings → Send feedback, and the daily report that reads it (worker/feedback.js)

@@ -5,6 +5,13 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.212.0 (Dec 3, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- Finished games: a link to the game's full-game highlights on YouTube. On the matchup page it's a "Highlights" button beside Add to slate (on earlier days too); in the quick look it's "Full-game highlights" with the channel's name, right above Full matchup. Tapping it opens the video in the YouTube app.
+- It waits for the real full-game video, never ESPN's short clips or a search page. Slate checks every 10 minutes: first the official channels (NBA, NHL, NFL, MLB, MLS, NBC Sports for the Premier League, LALIGA, Serie A, Bundesliga, CBS Sports Golazo, ESPN, ACC, Big Ten, Big 12, BIG EAST), then, for games on a slate, a YouTube search that only takes a verified channel's video named for both teams. A game with no highlights posted shows no link.
+- The link says which channel posted it, not the video's title, since some titles give away the score.
+- App tour: unchanged (it's a button on finished games, not a new page).
+
 ## 3.211.1 (Dec 3, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - App tour, Make Picks stop: says the leaderboards rank by the share of your picks that are right (since 3.211.0), not by points. The lock stop says a right pick on your lock scores double points.

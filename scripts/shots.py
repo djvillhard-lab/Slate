@@ -204,6 +204,10 @@ def main():
             page.route(re.compile(r".*/api/docs$"), settings_for(S["device"]))  # 3.83.1: a person's own documents come from the server
             for dk, dv in fake_docs.items():
                 page.route(re.compile(r".*supabase\.co/rest/v1/docs.*path=eq\." + re.escape(dk).replace("/", "(/|%2F)") + r"(&.*)?$"), (lambda dk, dv: lambda r: r.fulfill(body=json.dumps([{"path": dk, "data": dv}]), content_type="application/json", headers={"access-control-allow-origin": "*"}))(dk, dv))
+            # a fake videos/<day> (--doc "videos/2026-12-02=file.json") also answers the worker's /api/videos?d=<day> (Web 3.212.0)
+            for dk, dv in fake_docs.items():
+                if dk.startswith("videos/"):
+                    page.route(re.compile(r".*/api/videos\?d=" + re.escape(dk[7:]) + r"$"), (lambda dv: lambda r: r.fulfill(body=json.dumps({"games": dv.get("games") or {}}), content_type="application/json"))(dv))
             if not pw or readonly:  # read-only: nothing this run does can be saved (the passcode check itself still goes through)
                 page.route("**/*", lambda r: r.abort() if r.request.method not in ("GET", "HEAD", "OPTIONS") and "/api/whoami" not in r.request.url and "/api/docs" not in r.request.url else r.fallback())
             if not pw and not gate:  # no passcode: just looking, without the log-in page on top

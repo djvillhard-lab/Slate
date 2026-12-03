@@ -1165,6 +1165,11 @@ def main():
     try:  # once an hour: are ESPN's feeds still shaped the way the app expects? (scripts/feedcheck.py)
         import feedcheck; feedcheck.run(sb_get, sb_put, iso(now))
     except Exception as e: print("feed check error", e)
+    try:  # full-game highlight videos for finished games (scripts/videos.py, Web 3.212.0)
+        import videos
+        videos.run(now, games, state, set(focus), sb_get, sb_put, D, iso)
+        videos.run(now, [], {}, set(), sb_get, sb_put, PREV, iso, max_search=4)   # last night's slate games still waiting
+    except Exception as e: print("videos error", e)
     print("writes:", WRITES or "none")
 
 if __name__ == "__main__":

@@ -34,6 +34,8 @@
       var shb = shareBtn(g); if (shb) acts.appendChild(shb);   // 3.107.0: Send this game to someone
       hd.appendChild(acts);
     }
+    // a finished game's full-game highlights on YouTube, beside Add to slate (144-game-video.js; past days too)
+    var vdb = vidBtn(g); if (vdb) { var vda = hd.querySelector(".gv-acts"); if (!vda) { vda = el("div", "gv-acts"); hd.appendChild(vda); } vda.insertBefore(vdb, vda.firstChild); }
     if (feedOk(g)) hd.appendChild(feedBtn(g));
     body.appendChild(hd);
     teamStripe(hd, g);   // 3.91.0: the team-color stripe down the header card's edge, as on every matchup card
