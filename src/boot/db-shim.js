@@ -33,6 +33,7 @@
   var gPoll = null;
   function topWin() { try { return window.top || window; } catch (e) { return window; } }
   // the app build can show Google in Apple's sign-in sheet and do Sign in with Apple (3.114.0; older builds can't)
+  function inApp() { try { return !!(topWin().SLATE_NATIVE || nativeHost()); } catch (e) { return false; } }
   function canSheet() { try { var n = topWin().SLATE_NATIVE; return !!(n && n.auth && nativeHost()); } catch (e) { return false; } }
   window.slateCanApple = canSheet;
   // Sign in with Apple (the app only): kind "link" or "signin", like slateGoogle; the answer comes straight back
@@ -141,6 +142,8 @@
       var pw = field("Passcode", "password", "current-password");
       showBox([pw]); box.appendChild(err);
       go.textContent = "Log in"; box.appendChild(go);
+      // in the iPhone app, a tester DJ added sets up right here, no invite needed (3.210.0, worker/signup.js)
+      if (inApp()) { var nw = mk("button", "outline gate-new", "New here? Set up your Slate"); nw.type = "button"; nw.style.cssText = "width:100%;min-height:48px;margin-top:10px;display:flex;align-items:center;justify-content:center;text-align:center"; nw.addEventListener("click", function () { inviteCode = ""; gate("signup"); }); box.appendChild(nw); }
       box.addEventListener("submit", function (e) {
         e.preventDefault(); var v = pw.value.trim(); if (!v) { pw.focus(); return; }
         run("Logging in…", post("/api/whoami", { pass: v }), function (j) {
@@ -207,7 +210,7 @@
         else if (a !== b2) { m = "The two passcodes don't match."; p2.focus(); }
         if (m) { err.textContent = m; err.hidden = false; return; }
         if (preview) { g.remove(); preview(n); return; }  // DJ trying the new user setup: nothing is sent or saved
-        run("Setting up…", post("/api/signup", { code: inviteCode, name: n, pass: a }), function (j) {
+        run("Setting up…", post("/api/signup", inviteCode ? { code: inviteCode, name: n, pass: a } : { app: true, name: n, pass: a }), function (j) {
           if (j.ok && j.id) { keepApp(j); signedIn(a, j.id, j.name, true); return ""; }
           return j.error || "Couldn't set that up just now. Try again.";
         });

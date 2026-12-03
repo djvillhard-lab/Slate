@@ -5,6 +5,13 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.210.0 (Dec 3, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- New people can start right in the iPhone app. When you add someone as a tester in TestFlight, they install Slate, open it and tap "New here? Set up your Slate" on the log-in page: they pick a first name and passcode, then get the usual welcome walkthrough. No invite link and nothing on the website first.
+- That button only shows inside the iPhone app. On the website, sign-up is still by invite only.
+- Your phone gets a Slate notification ("Name joined Slate") when someone sets up this way. They get 10 Claude summaries a day like everyone else, and Settings > Account and people > People lists them with Remove.
+- At most 10 new accounts a day can be made this way, as a guard against anyone faking the app.
+
 ## 3.209.0 (Dec 2, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - Explore, Make Picks: a finished game now shows at a glance how your picks did. The whole card turns green when every pick was right and red when every pick was wrong; with some of each, the card's edge and the bar on top split green and red by how many were right. The bar on top says it in words ("All 3 picks right", "1 right, 2 wrong") with the points you got.

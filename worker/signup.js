@@ -4,6 +4,7 @@
 //                           every answer carries the invites ("list") and the people with accounts ("people")
 //   POST /api/invite-check  {code}                → {ok, note, app} or {error}
 //   POST /api/signup        {code, name, pass}    → {ok, id, name, app} or {error}
+//                           {app: true, name, pass} (no code): the iPhone app's "New here?" (3.210.0), no invite needed
 //   POST /api/handoff       {action: "new", pass} → {ok, t}   Safari, right after setting up: a one-time ticket, 20 minutes
 //                           {action: "redeem", t} → {ok, key, id, name}   the iPhone app, opened by slatedj://open#h=<t>
 // The handoff (3.156.0) logs the app in as the person who just set up in Safari, without typing the passcode again.
@@ -15,7 +16,12 @@
 // invite codes and new passcodes are kept only as HMAC-SHA256 keyed with the worker's SUPABASE_SECRET (a plain
 // SHA-256 of a passcode someone chose could be guessed offline). If that secret is ever replaced, people who signed
 // up by invite need a new invite; people added with the GitHub action (plain SHA-256) are not affected.
-const DAYS = 7, MAX_OPEN = 20, MAX_TRIES = 8;
+const DAYS = 7, MAX_OPEN = 20, MAX_TRIES = 8, APP_DAY = 10, APP_MISS = 30;
+import { sendPush, sendApns } from "./alerts.js";
+// a push to DJ's own phones (prefs/push), like new feedback (worker/feedback.js)
+async function tellDJ(env, getDoc, msg) {
+  try { const subs = ((await getDoc(env, "prefs/push")) || {}).subs || []; await Promise.all(subs.map((sub) => (sub.apns ? sendApns : sendPush)(env, sub, msg).catch(() => 0))); } catch (e) {}
+}
 const ABC = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";  // no 0/O, 1/I/L
 
 async function hmac(env, s) {
@@ -137,14 +143,26 @@ export async function signupRoutes(req, env, url, h) {
   if (url.pathname === "/api/invite-check") return st === "open" ? json({ ok: true, note: inv.note || "", app: await appLink(getDoc, env) }) : json({ error: why[st] }, 403);
 
   if (url.pathname === "/api/signup") {
-    if (st !== "open") return json({ error: why[st] }, 403);
+    // in the iPhone app, no invite is needed (DJ, Dec 3, 2026): only people DJ adds as TestFlight testers have the app,
+    // so a tester opens it and sets up right there. They get the same 10 Claude summaries a day, DJ's phone is pinged,
+    // and People > Remove takes anyone away. The "in the app" flag can be faked from the public site, so app sign-ups
+    // are held to APP_DAY a day and passcode misses to APP_MISS a day, for everyone together.
+    const viaApp = !p.code && p.app === true;
+    let aj = null;
+    if (viaApp) {
+      aj = (await getDoc(env, "users/appjoin")) || {};
+      const today = new Date().toISOString().slice(0, 10);
+      if (aj.day !== today) aj = { day: today, n: 0, miss: 0 };
+      if (aj.n >= APP_DAY || aj.miss >= APP_MISS) return json({ error: "Too many new accounts today. Try again tomorrow." }, 429);
+    } else if (st !== "open") return json({ error: why[st] }, 403);
     const name = String(p.name || "").replace(/\s+/g, " ").trim().slice(0, 20), pass = String(p.pass || "");
     if (name.length < 2) return json({ error: "Type your first name." }, 400);
     if (pass.length < 8 || pass.length > 100) return json({ error: "Your passcode needs at least 8 characters." }, 400);
     if (/^(.)\1+$/.test(pass) || /^(12345678|password|passcode)/i.test(pass)) return json({ error: "That passcode is too easy to guess. Pick another." }, 400);
     if (await whoIs(env, pass)) {
       // never say whose it is; a few misses and the invite locks, so an invite can't be used to guess passcodes
-      inv.tries = (inv.tries || 0) + 1; await patchDoc(env, "users/invites", "list", { [ck]: inv });
+      if (viaApp) { aj.miss = (aj.miss || 0) + 1; await putDoc(env, "users/appjoin", aj); }
+      else { inv.tries = (inv.tries || 0) + 1; await patchDoc(env, "users/invites", "list", { [ck]: inv }); }
       return json({ error: "That passcode can't be used. Pick a different one." }, 400);
     }
     const reg = (await getDoc(env, "users/registry")) || {}, users = reg.users || {};
@@ -158,8 +176,13 @@ export async function signupRoutes(req, env, url, h) {
     let id = "";
     for (const sfx of ["", "b", "c", "d", "e", "f", "g", "h", "j", "k"]) { const c = base + sfx; if (!taken.has(c) && !(await used(c))) { id = c; break; } }
     if (!id) return json({ error: "Couldn't set that name up. Try a different name." }, 400);
-    const w = await patchDoc(env, "users/registry", "users", { [await passKey(env, pass)]: { id, name, cap: 10, at: new Date().toISOString(), via: "invite" } });
+    const w = await patchDoc(env, "users/registry", "users", { [await passKey(env, pass)]: { id, name, cap: 10, at: new Date().toISOString(), via: viaApp ? "app" : "invite" } });
     if (!w.ok) return json({ error: "Couldn't save. Try again." }, 502);
+    if (viaApp) {
+      aj.n = (aj.n || 0) + 1; await putDoc(env, "users/appjoin", aj);
+      await tellDJ(env, getDoc, { title: name + " joined Slate", body: name + " set up an account in the iPhone app. Settings > Account and people > People lists everyone.", tag: "join-" + id, thread: "people" });
+      return json({ ok: true, id, name, app: "" });
+    }
     inv.used = new Date().toISOString(); inv.name = name; inv.id = id;
     await patchDoc(env, "users/invites", "list", { [ck]: inv });
     return json({ ok: true, id, name, app: await appLink(getDoc, env) });
