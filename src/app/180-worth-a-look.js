@@ -569,6 +569,9 @@
         var names = list.map(function (e) { return e.name.toLowerCase(); });
         r.eventsOn = (r.eventsOn || []).filter(function (x) { return names.indexOf(x.toLowerCase()) === -1; });
         r.eventsOff = (r.eventsOff || []).filter(function (x) { return names.indexOf(x.toLowerCase()) === -1; });
+        // 3.213.1: switching a group off also marks its events off by name, so an event one of your teams plays in
+        // isn't switched straight back on (wlFavEvents in 232-welcome.js only steps aside for eventsOff)
+        if (!v) r.eventsOff = r.eventsOff.concat(list.map(function (e) { return e.name; })).slice(-200);
         rulesChanged();
       }));
       if (open) {
@@ -582,7 +585,9 @@
             var lk = e.name.toLowerCase();
             r.eventsOn = (r.eventsOn || []).filter(function (x) { return x.toLowerCase() !== lk; });
             r.eventsOff = (r.eventsOff || []).filter(function (x) { return x.toLowerCase() !== lk; });
-            var want = !eo; if (want !== evGroupOn(gid)) (want ? r.eventsOn : r.eventsOff).push(e.name);
+            // switching an event off always lands in eventsOff (3.213.1): with its group off, it used to be left in
+            // neither list, and an event one of your teams plays in was switched straight back on
+            var want = !eo; if (!want) r.eventsOff.push(e.name); else if (!evGroupOn(gid)) r.eventsOn.push(e.name);
             rulesChanged();
           });
           inner.appendChild(b);

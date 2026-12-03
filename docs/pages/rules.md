@@ -22,3 +22,11 @@ He picked layout A from three concepts (https://claude.ai/artifact/JpT2cMpLqNEGU
 
 ## Open
 - `evRulesBlock` in 165-events.js and the `.lgcard` styles are no longer used by this page; remove when 165 is next touched.
+
+## Big events: switching one off sticks (3.213.1, Dec 3, 2026)
+Drew couldn't switch off the SEC/ACC Women's Challenge. `wlFavEvents` (232-welcome.js) switches an event on by name
+(`eventsOn`) when one of your teams plays in it and your rules wouldn't show it, and steps aside only for `eventsOff`.
+The picker (`eventPicker`, 180-worth-a-look.js) used to leave a switched-off event in neither list when its group was
+off, so it came straight back. Now switching an event off always adds it to `eventsOff`, and switching a group off adds
+all its listed events to `eventsOff` (switching the group back on clears them). Unsuffixed college favorites (legacy
+"Texas Longhorns" = every college sport) count as favorites in women's games too, which is how Drew got there.
