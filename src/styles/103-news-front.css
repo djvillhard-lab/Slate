@@ -603,3 +603,34 @@ button.dv-lb.sel { background: color-mix(in srgb, var(--accent) 12%, transparent
 #dv-rec { scroll-margin-top: 130px; }
 /* 3.207.1: the tag on a Manchester United game in Make Picks ("Biggest club in the world") */
 .dv-crown { align-self: flex-start; padding: 4px 9px; border-radius: 4px; background: #DA291C; color: #FBE122; font-size: 11px; font-weight: 900; letter-spacing: .07em; text-transform: uppercase; line-height: 1.2; }
+/* 3.209.0 (DJ: "obvious which picks I got wrong and which picks I got right while scrolling"): a finished game on Make
+   Picks wears the result. Right = the My bets green (#2BB673, 3.40.0), wrong = --live (DESIGN.md: red is also "things that
+   went wrong"). Mixed = both, split by the share right (--rp). */
+.dv-card.res { --pk-ok: #2BB673; --pk-okf: #1E8E55; --pk-no: var(--live); position: relative; border-width: 2px; padding-left: 6px; }
+.dv-card.res::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; z-index: 1; }
+.dv-card.res-ok { border-color: var(--pk-ok); background: color-mix(in srgb, var(--pk-ok) 12%, var(--card)); }
+.dv-card.res-ok::before { background: var(--pk-ok); }
+.dv-card.res-no { border-color: var(--pk-no); background: color-mix(in srgb, var(--pk-no) 12%, var(--card)); }
+.dv-card.res-no::before { background: var(--pk-no); }
+.dv-card.res-mix { border-color: var(--line); background: var(--card); }
+.dv-card.res-mix::before { background: linear-gradient(to bottom, var(--pk-ok) 0 var(--rp), var(--pk-no) var(--rp) 100%); }
+.dv-res { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; color: #fff; }
+.dv-res.ok { background: var(--pk-okf); } .dv-res.no { background: var(--pk-no); }
+.dv-res.mix { background: linear-gradient(90deg, var(--pk-okf) 0 var(--rp), var(--pk-no) var(--rp) 100%); }
+.dv-res i { flex: none; min-width: 28px; height: 28px; padding: 0 4px; border-radius: 50%; display: inline-grid; place-items: center; background: rgba(255,255,255,.22); font-style: normal; font-size: 15px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.dv-res.mix i { border-radius: 14px; font-size: 13px; }
+.dv-res b { flex: 1; min-width: 0; font-size: 16px; font-weight: 900; line-height: 1.2; overflow-wrap: anywhere; }
+.dv-res span { flex: none; font-size: 15px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.dv-verdict { flex: none; padding: 3px 7px; border-radius: 4px; background: var(--raise); color: var(--muted); font-size: 12px; font-weight: 900; }
+.dv-verdict.ok { background: #1E8E55; color: #fff; } .dv-verdict.no { background: var(--live); color: #fff; }
+.dv-opt .dv-mk { flex: none; font-style: normal; font-size: 16px; font-weight: 900; }
+.dv-opt.on.hit, .dv-opt.on.hit:disabled { border: 2px solid #2BB673; background: color-mix(in srgb, #2BB673 24%, var(--card)); color: var(--ink); }
+.dv-opt.hit .dv-mk { color: #2BB673; }
+.dv-opt.on.miss, .dv-opt.on.miss:disabled { border: 2px solid var(--live); background: color-mix(in srgb, var(--live) 22%, var(--card)); color: var(--ink); }
+.dv-opt.miss .dv-mk { color: var(--live); }
+.dv-opt.miss span { text-decoration: line-through; text-decoration-thickness: 2px; }
+.dv-opt.ans { border: 2px dashed #2BB673; }
+.dv-dotg.ok { border-color: transparent; background: #1E8E55; color: #fff; }
+.dv-dotg.no { border-color: transparent; background: var(--live); color: #fff; }
+.dv-dotg.mix { border-color: transparent; background: linear-gradient(90deg, #1E8E55 0 var(--rp), var(--live) var(--rp) 100%); color: #fff; }
+.dv-dotg.ok span, .dv-dotg.no span, .dv-dotg.mix span { color: inherit; }

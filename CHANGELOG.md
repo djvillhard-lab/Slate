@@ -5,6 +5,13 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.209.0 (Dec 2, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- Explore, Make Picks: a finished game now shows at a glance how your picks did. The whole card turns green when every pick was right and red when every pick was wrong; with some of each, the card's edge and the bar on top split green and red by how many were right. The bar on top says it in words ("All 3 picks right", "1 right, 2 wrong") with the points you got.
+- Inside the card, each pick says "Right +20" or "Wrong". Your choice is green with a check or red with an X (crossed out), and when you missed, the side that won gets a dashed green edge.
+- Today's card at the top of Make Picks: each finished game's box turns green, red or both, with "2/3 right" in place of the count of picks made.
+- Explore, Home: "Today's big games" only lists games on today's date where your phone is. Late at night the newer write-ups already preview the next day's games; those now sit under their own "Tomorrow's big games" heading instead of being called today's.
+
 ## 3.208.7 (Dec 2, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - The slate and All games, live cards on a regular iPhone: a long stat line no longer runs into the Feed button. The button is taller than one line, so it also reached the line above the last one (for example "LSU: Mikaylah Williams 13 pts, 5 reb (5-8 FG)"). That line now wraps before the button too; lines higher up still use the full width.
