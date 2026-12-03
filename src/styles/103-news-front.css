@@ -634,3 +634,9 @@ button.dv-lb.sel { background: color-mix(in srgb, var(--accent) 12%, transparent
 .dv-dotg.no { border-color: transparent; background: var(--live); color: #fff; }
 .dv-dotg.mix { border-color: transparent; background: linear-gradient(90deg, #1E8E55 0 var(--rp), var(--live) var(--rp) 100%); color: #fff; }
 .dv-dotg.ok span, .dv-dotg.no span, .dv-dotg.mix span { color: inherit; }
+/* 3.211.0: the leaderboard ranks by percent right; people under the minimum sit below a quiet divider, unranked */
+.dv-lbq { padding-top: 8px; border-top: 1px solid var(--line); }
+.dv-lb.nq > strong, .dv-lb.nq .nm b { color: var(--muted); }
+.dv-lb.nq .bar { background: var(--dim); }
+.dv-rh { margin: 0; font-size: 13px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; color: var(--head); }
+.dv-lb > strong { min-width: 44px; }
