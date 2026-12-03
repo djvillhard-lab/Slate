@@ -136,3 +136,7 @@ Code: `src/app/146-game-graphics.js` (styles inside, `GFX_CSS`), two `section("g
 - 3.201.0 (Nov 30): hockey quick look, "B · Goals + stats" (DJ's pick). Before shares the soccer block (lastFiveGames + points leader with G/A). During/after = qlHkBody: goals from sum.plays scoringPlay (play clock = time elapsed), PP/SH/EN tags, running score; bars shots, PP (goals of chances), faceoff %. qlBarC swaps too-dark team colors for the alt color. qlBets skips moneylines (|line| >= 50). Checked live on OTT-NSH. Next: baseball (off-season until spring).
 
 - 3.208.6 (DJ, folded Duo: "Game score is covered in this view"): the header's team rows (`.gv-teams`, which end in the scores) stop short of the clock and Wi-Fi, the same way the status line under them already did (`099-duo-corner.css`). The same rule covers the unfolded Duo's right-hand page when the app reports the clock over it (`--pn-isl`); it does nothing when that is 0. Only the header moves; rows further down still run edge to edge (DJ rejected a full gutter in 3.36.1).
+
+## Feed button vs stat lines (3.208.7, Dec 2)
+- The card's Feed button (32 points tall since the button kit) covers the last line under the teams and part of the one above it. Both now stop 92px short of the right edge (`050-ux-review.css`, `.hl-row:nth-last-child(2)`); higher rows keep the full width (DJ, 3.176.1). Found on a regular iPhone (390 wide), where long college lines are common.
+- Open: a long line can still break inside a stat, e.g. "(7-" / "12 FG)". Fixing that needs the stat text itself to keep "(7-12 FG)" together.

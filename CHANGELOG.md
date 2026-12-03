@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.208.7 (Dec 2, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- The slate and All games, live cards on a regular iPhone: a long stat line no longer runs into the Feed button. The button is taller than one line, so it also reached the line above the last one (for example "LSU: Mikaylah Williams 13 pts, 5 reb (5-8 FG)"). That line now wraps before the button too; lines higher up still use the full width.
+
 ## 3.208.6 (Dec 2, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - Matchup, folded iPhone Duo: the two scores at the top no longer sit under the Dynamic Island, clock and Wi-Fi. They stop just left of it, like the game clock under them.

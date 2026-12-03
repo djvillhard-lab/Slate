@@ -332,6 +332,9 @@ html:has(#sheet-board.open), html:has(#sheet-board.open) body, html:has(#sheet-b
 /* 3.176.1: team rows use the card's full width; only the last row stays clear of the Feed button in the corner */
 .g.panel.has-feed > .hl.hl-rows { padding-right: 0; }
 .g.panel.has-feed > .hl.hl-rows .hl-row:last-child { padding-right: 92px; }
+/* 3.208.7 (DJ, Dec 2: on a regular iPhone a long live stat line ran into the Feed button): the button (32 points since the
+   button kit) is taller than one line, so it also reaches the row above the last one; that row stops short of it too */
+.g.panel.has-feed:not(:has(> .tray)) > .hl.hl-rows .hl-row:nth-last-child(2):not(.hl-mu) { padding-right: 92px; }
 .g.panel.has-feed:has(> .tray) > .g-feed { display: none; }
 /* 3.207.3 (DJ: "feed button is overlapping text on all games matchup cards"): the button grew to 32 points (button kit,
    3.184) and soccer got a feed, so under a one-line card it reached up into the channel names on the right. The line
