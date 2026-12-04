@@ -1,5 +1,5 @@
 # Events: golf and F1 (sports without two teams)
-Last updated: Dec 4, 2026, 3.215.0
+Last updated: Dec 4, 2026, 3.216.0
 Code: `src/app/165-events.js` (data + card + All games sections + slate block), hooks in `160-all-games.js` (tabs in
 `filterOpts`, a GOLF/F1 tab in `renderGames`, sections under the leagues on ALL) and `170-slate-page.js` (`evSlateBlock`
 under the games, above Finished). Styles `src/styles/098-events.css`.
@@ -77,6 +77,14 @@ under the games, above Finished). Styles `src/styles/098-events.css`.
   g-side status + channels, `p.hl` line). Tap = tray with the leaderboard (evCard's board, open) and remove.
 - TV coverage: `GOLF_COVER` in 165-events.js, by ESPN event id, windows [start, end, channel] with time zones. ESPN has no times (checked scoreboard,
   leaderboard, core broadcasts). Fill in each week from golf.com "<event> TV schedule" / Golf Digest viewer's guide. Next: Q-School (Dec 10-13) if on TV.
+
+## 3.216.0: card layout, one-liner, Finished (DJ: "top 5 on leaderboard on the left side, and up to 5 favorited golfers on the right side. Keeping the matchup card the same size ... Add a one-liner ... When the golf round is over for the day, add to finished games")
+- `evGameCard`: `.ev-cols` = two `.ev-col` lists of `.ev-mr` rows (pos, `evLast` last name, thru/tee, total); g-side is absolute in the top line
+  (static in the two-column slate). Open Duo lone card: line on the right (098-events.css). About 215px tall on the folded Duo vs ~190 for a game.
+- `evLine(x, dk)`: lead (sole leader by N / share the lead / N tied), the day's low round under par; final = ESPN's lone "1" wins at total, by N or
+  "in a playoff over" those level, plus earnings. Shown on the slate card and the All games card (not in the tray).
+- `x.allDone`: every competitor still in it is post or not due out today → `evDayKind` "over" → Finished. ESPN's competition status alone lagged.
+- Totals use the `scoreToPar` stat: `score.displayValue` lagged a round for players on the course (Dec 4, Schauffele).
 
 ## Open (DJ's order: golf, F1, then UFC, tennis, NASCAR)
 - UFC: on hold (DJ, Nov 20). When it's a go: fight cards are head-to-head (`mma/ufc`, competitions = bouts with 2 competitors) and run every weekend.

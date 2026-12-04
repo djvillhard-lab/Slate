@@ -72,3 +72,36 @@ a.ev-more { display: inline-flex; align-items: center; text-decoration: none; }
 .g.ev-g .ev-tray .ev-board button.ev-star { width: 36px; height: 44px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
 .g.ev-g .ev-tray .ev-board .ev-r.st { grid-template-columns: 32px minmax(0, 1fr) auto 40px 36px; }
 .g.ev-g > .ev-tray { grid-column: 1 / -1; width: 100%; }
+/* 3.216.0 the golf card: the round and channels in the top line, top 5 on the left, your golfers on the right */
+.g.ev-g { grid-template-columns: minmax(0, 1fr); }
+.g.ev-g > .g-main { grid-column: 1; }
+.g.ev-g > .g-side { position: absolute; top: 12px; right: 12px; display: flex !important; flex-direction: row; align-items: center; gap: 8px; width: auto !important; min-width: 0; margin: 0 !important; }
+.g.ev-g .g-main > .g-lg { padding-right: 150px; }
+.ev-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; margin-top: 6px; }
+.ev-col + .ev-col { border-left: 1px solid var(--hair); padding-left: 16px; }
+.ev-ch { font-size: 11px; font-weight: 800; font-stretch: 88%; color: var(--dim); margin-bottom: 2px; }
+.ev-mr { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto 32px; column-gap: 6px; align-items: baseline; min-height: 22px; }
+.ev-mp { font-size: 12px; font-weight: 800; font-stretch: 88%; color: var(--muted); }
+.ev-mn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 800; }
+.ev-mt { font-size: 11px; font-weight: 700; font-stretch: 88%; color: var(--dim); white-space: nowrap; }
+.ev-mt.on { color: var(--live); }
+.ev-mv { text-align: right; font-size: 17px; font-weight: 800; font-stretch: 66%; }
+.ev-mr.fav .ev-mn { color: var(--accent); }
+.ev-cempty { font-size: 12px; font-weight: 700; color: var(--dim); line-height: 1.35; }
+.ev-line { margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--ink); }
+/* 3.216.0 kept to a game card's height: no column titles, tighter rows (the accent names on the right are your golfers) */
+.ev-cols { margin-top: 4px; }
+.ev-mr { min-height: 19px; }
+.ev-mn { font-size: 14px; }
+.ev-mv { font-size: 16px; }
+.g.ev-g > p.hl { margin-top: 6px; }
+.ev-cols { column-gap: 12px; }
+.ev-col + .ev-col { padding-left: 12px; }
+.ev-mr { grid-template-columns: 24px minmax(0, 1fr) auto 28px; column-gap: 4px; }
+/* open Duo, one card alone on its row: the line sits on the right like the games', with more room left for the two columns */
+html.in-pane.pn-full #lineup-body .tg-games > .g.ev-g:last-child:nth-child(odd):not(:has(> .tray)) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) !important; column-gap: 16px; }
+html.in-pane.pn-full #lineup-body .tg-games > .g.ev-g:last-child:nth-child(odd):not(:has(> .tray)) > .g-main { grid-column: 1; grid-row: 1; }
+html.in-pane.pn-full #lineup-body .tg-games > .g.ev-g:last-child:nth-child(odd):not(:has(> .tray)) > .hl { grid-column: 2; grid-row: 1; margin-top: 36px; }
+/* two columns of small cards (109-slate-two.css): the golf card takes the full row so its columns fit */
+#lineup-body.sl2 .tg-games > .g.ev-g { grid-column: 1 / -1; }
+#lineup-body.sl2 .tg-games > .g.ev-g > .g-side { position: static !important; }

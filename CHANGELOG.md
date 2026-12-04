@@ -5,6 +5,14 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.216.0 (Dec 4, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- The golf card on the slate now shows the top 5 on the left and up to 5 of your golfers on the right (in your accent color), one short row each: position, last name, holes played today (red while they're on the course, F when done, or their tee time) and total. The round and channels sit in the card's top line, so it stays about the size of a game card. With no golfers starred yet, the right side says how to add them.
+- A one-liner under it: who leads and by how much ("Scheffler and Schauffele share the lead at -10"), then the day's low round ("Low round today: Bridgeman -7"). Once it's over: the winner, the margin or the playoff, and what they won ("Penge wins at -16 in a playoff over Li, Greyserman and Thorbjornsen. Takes home $1,332,000."). Then the TV times. The All games golf card has the same line.
+- Done for the day: the card moves to Finished at the bottom of the slate as soon as everyone still in the field has finished the day's round, instead of waiting for ESPN to call the whole round complete.
+- Fixed: a golfer's total could be a round behind while he was on the course (Schauffele showed -6 when he was -10 and tied for the lead). Totals now come from ESPN's live to-par number.
+- App tour: no stops changed.
+
 ## 3.215.0 (Dec 4, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - Today's Slate, sorted by time: a golf tournament on your slate is now a card among the games, like a matchup card, placed at the day's first tee time (Hero World Challenge today: 9:46 AM). It shows the tour and tournament on top; the leader, second place and your golfers as its rows, each with their position, today's round and holes played, and total; "Round 2" in red while they're on the course (or the countdown to the first tee, then "Round 2 done"); the channels; and the TV coverage times in your time ("TV: Golf Channel 11:30 AM to 3:30 PM"), with the course and purse.
