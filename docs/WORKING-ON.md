@@ -6,4 +6,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
-| DJ | Golf as a card on the slate | 165-events.js, 170-slate-page.js, styles/098-events.css, docs/pages/events.md | 2026-12-04 19:05 |

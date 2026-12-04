@@ -78,6 +78,15 @@
         earn: over && p.earnings > 0 ? "$" + Math.round(p.earnings).toLocaleString("en-US") : "" });
     });
     x.rows = rows; x.field = rows.length; x.lb = true;
+    // the day's round: its number and first tee time (3.215.0, DJ: "Add it for first tee time in the round"), and where play
+    // stands (ESPN's competition status: "in" while anyone's on the course, "post" once the round's play is complete)
+    x.todayRound = 0; x.teeFirst = "";
+    cs.forEach(function (p) { (p.linescores || []).forEach(function (l) {
+      if (!l.teeTime || evDay(l.teeTime) !== day) return;
+      if (!x.teeFirst || new Date(l.teeTime) < new Date(x.teeFirst)) x.teeFirst = l.teeTime;
+      if (l.period > x.todayRound) x.todayRound = l.period;
+    }); });
+    x.cstate = ((c.status || {}).type || {}).state || ""; x.cperiod = (c.status || {}).period || 0;
     x.nextRound = 0; cs.some(function (p) { var st = p.status || {}; if ((st.type || {}).state === "pre" && st.teeTime && st.period) { x.nextRound = st.period; return true; } return false; });
     var t = lb.tournament || {}, course = ((lb.courses || []).filter(function (k) { return k.host; })[0] || (lb.courses || [])[0]) || {};
     x.purse = lb.displayPurse || ""; x.course = course.name || ""; x.par = course.shotsToPar || 0; x.yards = course.totalYards || 0;
@@ -139,6 +148,24 @@
       players: ["Korda / Brennan", "Ko / Day", "Henderson / Conners", "Woad / Fitzpatrick", "Thompson / English", "Kupcho / Gotterup", "Romero / Koivun", "Vu / M. Kim",
         "Lopez / Cauley", "Ryu / T. Kim", "A. Lee / Kitayama", "Yin / Bhatia", "Coughlin / Novak", "Tavatanakit / Knapp", "Henseleit / Bridgeman", "Noh / Gerard"] }
   ];
+  // ---------- TV coverage times (3.215.0, DJ: "include tv coverage time on the matchup") ----------
+  // ESPN lists golf's channels but not when coverage starts, so each tournament's windows are kept here by hand, from the
+  // week's TV schedule posts (golf.com "TV schedule", Golf Digest "viewer's guide"), keyed by ESPN's event id. Times with
+  // their own time zone; the card shows them in yours. A tournament missing here just shows its channels.
+  var GOLF_COVER = {
+    // Hero World Challenge 2026 (golf.com, Dec 1, 2026; Peacock streams NBC's windows)
+    "401850982": [["2026-12-03T12:30:00-05:00", "2026-12-03T16:30:00-05:00", "Golf Channel"], ["2026-12-04T12:30:00-05:00", "2026-12-04T16:30:00-05:00", "Golf Channel"],
+      ["2026-12-05T12:00:00-05:00", "2026-12-05T14:30:00-05:00", "Golf Channel"], ["2026-12-05T14:30:00-05:00", "2026-12-05T17:00:00-05:00", "NBC"],
+      ["2026-12-06T11:30:00-05:00", "2026-12-06T13:30:00-05:00", "Golf Channel"], ["2026-12-06T13:30:00-05:00", "2026-12-06T16:30:00-05:00", "NBC"]]
+  };
+  function evCoverage(x, day) {
+    var id = String(x.id || "").split("-").pop();
+    return (GOLF_COVER[id] || []).filter(function (w) { return evDay(w[0]) === day; });
+  }
+  function evCoverText(x, day) {
+    var ws = evCoverage(x, day); if (!ws.length) return "";
+    return "TV: " + ws.map(function (w) { return w[2] + " " + timeText(w[0]).replace(/ (AM|PM)$/, function (m) { return timeText(w[1]).slice(-3) === m ? "" : m; }) + " to " + timeText(w[1]); }).join(", ");
+  }
   function evTv(day) {
     var now = Date.now(), out = [];
     GOLF_TV.forEach(function (g) {
@@ -284,6 +311,7 @@
       if (x.par && x.courses === 1) inf.push("Par " + x.par + (x.yards ? ", " + x.yards.toLocaleString("en-US") + " yards" : ""));
       if (x.purse) inf.push("Purse " + x.purse);
       if (inf.length) card.appendChild(el("div", "ev-info", inf.join(" · ")));
+      var cov = evCoverText(x, state.date); if (cov) card.appendChild(el("div", "ev-info ev-cov", cov + " (your time)"));
     }
     if (x.rows.length) {
       var tb = el("ol", "ev-board"), shown = evRowsFor(x, open), cutDone = false;
@@ -467,11 +495,92 @@
     toast("Removed from slate", function () { L.removed = before; render(); saveLineup(); });
     render(); saveLineup();
   }
-  // only the events your Slate rules pick (all off to start); one folding section per sport, under the games
-  function evSlateBlock() {
+  // ---------- golf as a card among the games (3.215.0, DJ: "on slate page, add men's golf as another matchup card, matching
+  // the other ones ... Add it for first tee time in the round, but include tv coverage time on the matchup") ----------
+  // A tour event with a tee time that day sits in the slate's time list at its first tee time, drawn like a game card:
+  // the tour and tournament on top, the top two (and your golfers) as its rows with position, today and total, the round
+  // or countdown and channels on the right, the TV windows as its line. Tap = the full leaderboard opens under it.
+  function evOnSlate(x) { return (evRuleOn(x) || evFavRows(x).length) && !evRemoved(x.id); }
+  // where the day's play stands: before the first tee, on the course, or done for the day (the tournament may go on)
+  function evDayKind(x) {
+    if (x.kind === "over" || state.date < todayInHome()) return "over";
+    if (!x.teeFirst || state.date > todayInHome()) return x.kind === "live" && state.date === todayInHome() ? "live" : "upcoming";
+    if (Date.now() < new Date(x.teeFirst).getTime()) return "upcoming";
+    if (x.cstate === "post" && x.cperiod >= x.todayRound) return "over";
+    return "live";
+  }
+  // the golf events that go in the time list (the slate sorted by time): those with a tee time that day
+  function evSlateItems(day) {
+    var out = [];
+    ["golf", "wgolf"].forEach(function (k) {
+      evList(day, k).forEach(function (x) { if (!x.tv && x.lb && x.teeFirst && evOnSlate(x)) out.push({ evx: x, id: x.id, start: x.teeFirst }); });
+    });
+    return out;
+  }
+  function evGameCard(x) {
+    var dk = evDayKind(x), day = state.date, open = state.openId === x.id;
+    var row = el("div", "g panel ev-g" + (dk === "over" && day >= todayInHome() ? " over" : ""));
+    var main = el("div", "g-main"); main.setAttribute("role", "button"); main.tabIndex = 0;
+    main.setAttribute("aria-expanded", open ? "true" : "false");
+    main.setAttribute("aria-label", x.name + ", " + EV_SPORTS[x.sport].name + ". " + (open ? "Hide" : "Show") + " the leaderboard");
+    var lg = el("span", "g-lg"); lg.appendChild(el("span", "lgn", x.tour)); lg.appendChild(el("span", "lgt", EV_SPORTS[x.sport].tag));
+    lg.appendChild(el("span", "nt", x.name)); main.appendChild(lg);
+    // the top two, then your golfers further down the board
+    var top = x.rows.filter(function (r) { return !r.out; }).slice(0, 2), favs = evFavRows(x).filter(function (r) { return top.indexOf(r) === -1; });
+    top.concat(favs).forEach(function (r) {
+      var fav = evIsFav(x.sport, r.id), tm = el("span", "tm ev-tm" + (fav ? " fav" : ""));
+      var chip = el("span", "badge lg ev-chip", r.pos || "–"); chip.setAttribute("aria-label", r.pos ? "Position " + r.pos : "No position yet"); tm.appendChild(chip);
+      var w = el("span", "nmw"), nm = el("span", "nm", r.name); if (r.short) nm.dataset.short = r.short;
+      w.appendChild(nm);
+      if (fav) { var f = starIcon(true); f.setAttribute("class", "fv"); f.setAttribute("aria-label", "One of your golfers"); w.appendChild(f); }
+      var rec = r.earn && dk === "over" ? r.earn : r.tee ? "Tees off " + timeText(r.tee) : r.today && r.thru ? r.today + " today" + (r.thru === "F" ? "" : ", " + r.thru.toLowerCase()) : r.thru || "";
+      if (rec) w.appendChild(el("span", "rec", rec));
+      tm.appendChild(w);
+      tm.appendChild(el("span", "sc" + (r.tot < 0 ? " under" : ""), r.val || ""));
+      main.appendChild(tm);
+    });
+    row.appendChild(main);
+    // the right side: like a game's clock and channels
+    var side = el("span", "g-side");
+    if (dk === "live") side.appendChild(el("span", "s-live", x.todayRound ? "Round " + x.todayRound : "Live"));
+    else if (dk === "over") side.appendChild(el("span", "s-final", x.kind === "over" ? "Final" : x.todayRound ? "Round " + x.todayRound + " done" : "Done today"));
+    else { var ms = new Date(x.teeFirst).getTime() - Date.now(), u = until(ms); side.appendChild(el("span", "s-cd", ms > 0 && u.h < 24 ? "in " + (u.h ? u.h + "h " : "") + u.m + "m" : timeText(x.teeFirst))); }
+    var cov = evCoverage(x, day), nets = cov.length ? cov.map(function (w) { return w[2]; }).filter(function (n, i, a) { return a.indexOf(n) === i; }) : x.nets;
+    nets.slice(0, 2).forEach(function (n) { var a = watchLink(n, "net", NET_SHORT[n] || n) || el("span", "net", NET_SHORT[n] || n); a.addEventListener("click", function (e) { e.stopPropagation(); }); side.appendChild(a); });
+    row.appendChild(side);
+    // its line: when it's on TV (your time), else the course and purse
+    var hl = el("p", "hl hl-pre hl-one hl-rows"), ct = evCoverText(x, day);
+    if (ct) hl.appendChild(el("span", "hl-row", ct));
+    var inf = [x.course, x.purse ? "Purse " + x.purse : ""].filter(Boolean).join(" · ");
+    if (inf) hl.appendChild(el("span", "hl-row", inf));
+    if (hl.firstChild) row.appendChild(hl);
+    // tap: the full leaderboard (the event card's board, open) and remove from the slate
+    if (open) {
+      var tray = el("div", "tray ev-tray"), was = EV_OPEN[x.id]; EV_OPEN[x.id] = true;
+      var c = evCard(x, "lineup"); EV_OPEN[x.id] = was;
+      Array.prototype.forEach.call(c.querySelectorAll(":scope > .ev-top, :scope > .ev-name, :scope > .ev-sub, :scope > .ev-info, :scope > .ev-foot"), function (n) { n.remove(); });
+      tray.appendChild(c);
+      var acts = el("div", "tray-acts"); acts.appendChild(el("span", "ta-sp"));
+      var rm = el("button", "rm ta-ic"); rm.type = "button"; rm.appendChild(icon("x")); rm.setAttribute("aria-label", "Remove " + x.name + " from the slate"); rm.title = "Remove from slate";
+      rm.addEventListener("click", function (e) { e.stopPropagation(); state.openId = null; evRemove(x); });
+      acts.appendChild(rm); tray.appendChild(acts);
+      row.appendChild(tray);
+    }
+    var flip = function (e) {
+      if (e.target.closest && e.target.closest(".net, .tray")) return;
+      state.openId = state.openId === x.id ? null : x.id; keepScroll(renderLineup);
+    };
+    main.addEventListener("click", flip);
+    main.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(e); } });
+    row.addEventListener("click", function (e) { var t = e.target; if (main.contains(t) || (t.closest && t.closest(".tray, .net, a, button"))) return; flip(e); });
+    return row;
+  }
+  // only the events your Slate rules pick (all off to start); one folding section per sport, under the games.
+  // skip: events already drawn as cards in the time list
+  function evSlateBlock(skip) {
     var day = state.date, out = el("div", "ev-slate"), n = 0;
     EV_ORDER.forEach(function (k) {
-      var list = evList(day, k).filter(function (x) { return (evRuleOn(x) || evFavRows(x).length) && !evRemoved(x.id); });
+      var list = evList(day, k).filter(function (x) { return evOnSlate(x) && !(skip || []).some(function (it) { return it.id === x.id; }); });
       if (liveOnly() && day === todayInHome()) list = list.filter(function (x) { return x.kind === "live"; });
       if (!list.length) return;
       n++;

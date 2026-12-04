@@ -6,13 +6,24 @@
     return tgShut;
   }
   function tgSave() { try { localStorage.setItem("slate-tg-shut", JSON.stringify(tgShut || {})); } catch (e) {} }
+  // 3.215.0: the list can hold golf events ({ evx }, 165-events.js) at their first tee time, drawn as a game-like card
+  function tgKind(g) { return g.evx ? evDayKind(g.evx) : status(g).kind; }
+  function tgMix(list, evs, over) {   // golf into the games, each before the first game that starts after it
+    var out = list.slice();
+    evs.filter(function (it) { return (evDayKind(it.evx) === "over") === !!over; }).forEach(function (it) {
+      var t = new Date(it.start).getTime(), i = 0;
+      while (i < out.length && new Date(out[i].start).getTime() <= t) i++;
+      out.splice(i, 0, it);
+    });
+    return out;
+  }
   function timeGroups(list0) {
     var groups = [], idx = {};
     list0.forEach(function (g) { var t = timeText(g.start); if (!(t in idx)) { idx[t] = groups.length; groups.push({ t: t, list: [] }); } groups[idx[t]].list.push(g); });
     var wrap = el("div", "tgroups");
     groups.forEach(function (gr) {
-      var sec = el("section", "tgroup" + (state.date >= todayInHome() && gr.list.every(function (g) { return status(g).kind === "over"; }) ? " done" : ""));
-      var kinds = gr.list.map(function (g) { return status(g).kind; });
+      var sec = el("section", "tgroup" + (state.date >= todayInHome() && gr.list.every(function (g) { return tgKind(g) === "over"; }) ? " done" : ""));
+      var kinds = gr.list.map(tgKind);
       sec.style.setProperty("--tg-t", JSON.stringify(gr.t + " \u00b7 "));  // two columns (109-slate-two.css): the start time goes in front of each small card's countdown, because the time rail is hidden there
       if (kinds.indexOf("live") !== -1) sec.setAttribute("data-now", "live"); else if (kinds.indexOf("upcoming") !== -1) sec.setAttribute("data-now", "next");
       var tp = gr.t.split(" "), tt = el("button", "tg-time"), key = state.date + "|" + gr.t;
@@ -24,11 +35,11 @@
       var sum = el("button", "tg-sum"); sum.type = "button";
       gr.list.forEach(function (g, n) {
         if (n) sum.appendChild(el("span", "tg-sep", "·"));
-        var it = el("span", "tg-m"); if (status(g).kind === "live") it.appendChild(el("span", "tg-dot"));
-        it.appendChild(document.createTextNode(pairText(g, function (sd) { return abbr(g, sd) || g[sd] || ""; }, "–"))); sum.appendChild(it);
+        var it = el("span", "tg-m"); if (tgKind(g) === "live") it.appendChild(el("span", "tg-dot"));
+        it.appendChild(document.createTextNode(g.evx ? g.evx.name : pairText(g, function (sd) { return abbr(g, sd) || g[sd] || ""; }, "–"))); sum.appendChild(it);
       });
       sec.appendChild(sum);
-      var list = el("div", "tg-games"); gr.list.forEach(function (g) { list.appendChild(gameRow(g, "lineup")); });
+      var list = el("div", "tg-games"); gr.list.forEach(function (g) { list.appendChild(g.evx ? evGameCard(g.evx) : gameRow(g, "lineup")); });
       sec.appendChild(list); wrap.appendChild(sec);
       function paint() {
         var shut = !!tgLoad()[key]; sec.classList.toggle("shut", shut);
@@ -115,6 +126,7 @@
       }
       if (state.date === todayInHome() && lg.length) {
         var nLive = lg.filter(function (g) { return status(g).kind === "live"; }).length;
+        if (state.slateSort !== "league") nLive += evSlateItems(state.date).filter(function (it) { return evDayKind(it.evx) === "live"; }).length;  // golf on the course (3.215.0)
         var lb = el("button", "lo-btn" + (liveOnly() ? " on" : "")); lb.type = "button";
         lb.setAttribute("aria-pressed", liveOnly() ? "true" : "false"); lb.setAttribute("aria-label", "Show only live games");
         lb.appendChild(el("i", "lo-dot")); lb.appendChild(el("span", null, "Live"));
@@ -157,7 +169,10 @@
     // today: finished games move to a "Finished" group at the bottom, so live and upcoming games lead the page
     var finDone = state.date === todayInHome() && !state.slOrderEdit ? lg.filter(function (g) { return status(g).kind === "over"; }) : [];
     if (finDone.length) lg = lg.filter(function (g) { return finDone.indexOf(g) === -1; });
-    if (!lg.length) {}
+    // golf at its first tee time among the games when the slate is sorted by time (3.215.0); done for the day = Finished
+    var evIt = state.slateSort === "league" || state.slOrderEdit ? [] : evSlateItems(state.date);
+    var evDone = state.date === todayInHome() && !liveOnly() ? evIt.filter(function (it) { return evDayKind(it.evx) === "over"; }) : [];
+    if (!lg.length && evIt.length === evDone.length) {}
     else if (state.slateSort === "league") {
       if (state.slOrderEdit) body.appendChild(slOrderBox(lg));
 
@@ -173,17 +188,17 @@
         if (!shut) sec.appendChild(timeGroups(gp.list));
         body.appendChild(sec);
       });
-    } else body.appendChild(timeGroups(lg));
-    var evb = evSlateBlock(); if (evb) body.appendChild(evb);  // golf and F1, under the games and above Finished (3.116.0)
-    if (finDone.length) {
+    } else body.appendChild(timeGroups(tgMix(lg, evIt.filter(function (it) { return !(liveOnly() && state.date === todayInHome()) || evDayKind(it.evx) === "live"; }), false)));
+    var evb = evSlateBlock(evIt); if (evb) body.appendChild(evb);  // golf and F1, under the games and above Finished (3.116.0); golf with a tee time is in the list above (3.215.0)
+    if (finDone.length || evDone.length) {
       var fShut = !!(state.slateFold || {}).__fin, fsec = el("section", "sl-sec sl-fin" + (fShut ? " shut" : ""));
       var fh = el("button", "sl-h"); fh.type = "button"; fh.setAttribute("aria-expanded", fShut ? "false" : "true");
-      fh.appendChild(el("b", null, "Finished")); fh.appendChild(el("span", "count", String(finDone.length))); fh.appendChild(icon("more"));
+      fh.appendChild(el("b", null, "Finished")); fh.appendChild(el("span", "count", String(finDone.length + evDone.length))); fh.appendChild(icon("more"));
       fh.addEventListener("click", function () { var f = Object.assign({}, state.slateFold || {}); if (f.__fin) delete f.__fin; else f.__fin = 1; state.slateFold = f; saveSettings(); keepScroll(renderLineup); });
       fsec.appendChild(fh);
       // sorted by league: finished games fold by league; each card shows its start time at the top left (where the league line was)
       // sorted by time: finished games keep their time groups, earliest first
-      if (!fShut && state.slateSort !== "league") fsec.appendChild(timeGroups(finDone.slice().sort(function (a, b) { return String(a.start).localeCompare(String(b.start)); })));
+      if (!fShut && state.slateSort !== "league") fsec.appendChild(timeGroups(tgMix(finDone.slice().sort(function (a, b) { return String(a.start).localeCompare(String(b.start)); }), evDone, true)));
       else if (!fShut) slLeagueGroups(finDone).forEach(function (gp) {
         var fk = "__fin|" + gp.k, lShut = !!(state.slateFold || {})[fk], ls = el("div", "sl-fin-lg" + (lShut ? " shut" : ""));
         var lh = el("button", "sl-fin-h"); lh.type = "button"; lh.setAttribute("aria-expanded", lShut ? "false" : "true");
@@ -257,7 +272,8 @@
       if (!cut()) return;
       rows.forEach(function (r) {
         var n = r.querySelector(".nm"), b = r.querySelector(".badge"), t = b && Array.prototype.filter.call(b.childNodes, function (x) { return x.nodeType === 3 && x.nodeValue.trim(); })[0];
-        if (n && t) { n.dataset.full = n.textContent; n.textContent = t.nodeValue.trim(); n.setAttribute("title", n.dataset.full); }
+        var ab = n && n.dataset.short ? n.dataset.short : t ? t.nodeValue.trim() : "";  // golf (3.215.0): "M. Fitzpatrick", not the position
+        if (n && ab) { n.dataset.full = n.textContent; n.textContent = ab; n.setAttribute("title", n.dataset.full); }
       });
     });
   }

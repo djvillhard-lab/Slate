@@ -5,6 +5,14 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.215.0 (Dec 4, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- Today's Slate, sorted by time: a golf tournament on your slate is now a card among the games, like a matchup card, placed at the day's first tee time (Hero World Challenge today: 9:46 AM). It shows the tour and tournament on top; the leader, second place and your golfers as its rows, each with their position, today's round and holes played, and total; "Round 2" in red while they're on the course (or the countdown to the first tee, then "Round 2 done"); the channels; and the TV coverage times in your time ("TV: Golf Channel 11:30 AM to 3:30 PM"), with the course and purse.
+- Tap it for the full leaderboard and the remove button. Once the day's round is done it moves to Finished. The Live button counts it while golfers are on the course.
+- TV coverage times aren't in ESPN's data (it lists only the channels), so they're kept by hand for each tournament from the week's TV schedule. The Hero World Challenge is filled in. A tournament without them shows its channels only. The All games golf card shows the TV line too.
+- Sorted by league, golf stays in its own section under the games, as before.
+- App tour: no stops changed.
+
 ## 3.214.0 (Dec 3, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - Golf now reads ESPN's full tournament leaderboard, not just its scoreboard. Positions and ties are ESPN's own, and players who missed the cut or withdrew are listed as CUT or WD at the bottom. Before, a player who missed the cut at -1 was ranked above someone who finished all four rounds at +1.

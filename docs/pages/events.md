@@ -1,5 +1,5 @@
 # Events: golf and F1 (sports without two teams)
-Last updated: Dec 3, 2026, 3.214.0
+Last updated: Dec 4, 2026, 3.215.0
 Code: `src/app/165-events.js` (data + card + All games sections + slate block), hooks in `160-all-games.js` (tabs in
 `filterOpts`, a GOLF/F1 tab in `renderGames`, sections under the leagues on ALL) and `170-slate-page.js` (`evSlateBlock`
 under the games, above Finished). Styles `src/styles/098-events.css`.
@@ -67,6 +67,16 @@ under the games, above Finished). Styles `src/styles/098-events.css`.
 - Not used: movement arrows (ESPN gives them, left out for room), hole-by-hole scorecards, headshots, weather. Projected cut: ESPN doesn't give one, so none.
 - Not done: alerts for your golfers (server doesn't know about events), golfers in the new user setup.
 - scripts/shots.py now skips the once-only "Pick a username" page so test-account shots work again.
+
+## 3.215.0: golf as a card among the games (DJ: "add men's golf as another matchup card, matching the other ones ... Add it for first tee time in the round, but include tv coverage time on the matchup")
+- `evSlateItems(day)` (golf and wgolf tour events with a leaderboard tee time that day, on the slate by rules or your golfers) go into the slate's
+  time list via `tgMix` in 170-slate-page.js, at `x.teeFirst` (earliest `linescores[].teeTime` that day). `timeGroups` draws them with `evGameCard`;
+  `tgKind` uses `evDayKind` (upcoming before the first tee, live, "over" once ESPN's competition status is post for today's round). Done today =
+  Finished group. `evSlateBlock(skip)` leaves them out of the bottom sections. League sort keeps the old sections. Live button counts them.
+- Card: `.g.panel.ev-g` with the game card's parts (g-lg, .tm rows with the position in the chip box, `.nm` has `data-short` for the narrow-name fit,
+  g-side status + channels, `p.hl` line). Tap = tray with the leaderboard (evCard's board, open) and remove.
+- TV coverage: `GOLF_COVER` in 165-events.js, by ESPN event id, windows [start, end, channel] with time zones. ESPN has no times (checked scoreboard,
+  leaderboard, core broadcasts). Fill in each week from golf.com "<event> TV schedule" / Golf Digest viewer's guide. Next: Q-School (Dec 10-13) if on TV.
 
 ## Open (DJ's order: golf, F1, then UFC, tennis, NASCAR)
 - UFC: on hold (DJ, Nov 20). When it's a go: fight cards are head-to-head (`mma/ufc`, competitions = bouts with 2 competitors) and run every weekend.
