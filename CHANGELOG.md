@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.217.0 (Dec 4, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- Explore, Make Picks: each game now has a quick read before its picks. "The matchup" says what collides and what most likely decides it, then "How they come in" gives each team its own short preview (recent form, a key player with a real number, an injury that matters), each tinted in its team color.
+- Claude writes them with the Explore write-up that already runs through the day (no new button, nothing to tap), for every game on the day's Make Picks list, with the latest news searched each time. They never repeat the records, rankings, time or channel the card shows, and never talk about the spread, the total or who is favored, since you are about to pick those. Until the first write-up with them lands, the card keeps its old preview line. They go away once the game is final.
+
 ## 3.216.0 (Dec 4, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - The golf card on the slate now shows the top 5 on the left and up to 5 of your golfers on the right (in your accent color), one short row each: position, last name, holes played today (red while they're on the course, F when done, or their tee time) and total. The round and channels sit in the card's top line, so it stays about the size of a game card. With no golfers starred yet, the right side says how to add them.

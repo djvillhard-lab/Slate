@@ -640,3 +640,11 @@ button.dv-lb.sel { background: color-mix(in srgb, var(--accent) 12%, transparent
 .dv-lb.nq .bar { background: var(--dim); }
 .dv-rh { margin: 0; font-size: 13px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; color: var(--head); }
 .dv-lb > strong { min-width: 44px; }
+/* 3.217.0: Make Picks, how each team comes in (the write-up's pnotes), between the matchup read and the picks */
+.dv-tp { display: flex; flex-direction: column; gap: 8px; }
+.dv-tp > b { font-size: 11px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.dv-tpr { --c1: transparent; display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 6px; border-left: 3px solid color-mix(in srgb, var(--c1) 80%, var(--line)); background: color-mix(in srgb, var(--c1) 12%, var(--raise)); }
+.dv-tph { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.dv-tph .badge, .dv-tph .tb { flex: none; }
+.dv-tph strong { font-size: 15px; font-weight: 800; color: var(--ink); }
+.dv .dv-tpr p { font-size: 14px; line-height: 1.45; font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }

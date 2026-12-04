@@ -25,7 +25,7 @@ const LGS = [  // key (the app's league key), ESPN path, The Athletic's feed, ho
 // 3-hour block from 6 AM (6, 9, noon, 3, 6, 9 PM Central), 6 a day. About $65 to $85 a month.
 // ONCE (3.144.2, DJ: "generate one for testing"): change this label and the next check writes one extra pass right away, at any hour,
 // then never again for that label. Leave it as it is otherwise.
-export const WIRE_AUTO = { DAY_MAX: 9, EVERY: 3, SEARCHES: 6, ONCE: "2026-12-02a", GAP_BREAK: 90, GAP_QUIET: 180, NEW_MIN: 5, NEW_FINALS: 3, FROM_HOUR: 6 };
+export const WIRE_AUTO = { DAY_MAX: 9, EVERY: 3, SEARCHES: 6, ONCE: "2026-12-04a", GAP_BREAK: 90, GAP_QUIET: 180, NEW_MIN: 5, NEW_FINALS: 3, FROM_HOUR: 6 };
 const FRESH_MS = 30 * 3600000;
 const NATIONAL = /^(ABC|CBS|NBC|FOX|ESPN|ESPN2|TNT|TBS|FS1|Prime Video|Peacock|NFL Network|NBA TV|truTV|USA Net|USA)$/i;
 const slot = (h) => Math.floor((h - WIRE_AUTO.FROM_HOUR) / WIRE_AUTO.EVERY);   // which 2-hour block of the day an hour falls in (6 AM is block 0)
@@ -113,7 +113,11 @@ export async function wireDue(env, getDoc, nowMs) {
   const all = [].concat(...boards), byW = (a, b) => b.w - a.w || String(a.start).localeCompare(String(b.start));
   const finals = all.filter((g) => g.status === "final" && now - Date.parse(g.start) < 26 * 3600000).sort(byW).slice(0, 12);
   const live = all.filter((g) => g.status === "live").sort(byW).slice(0, 5);
-  const next = all.filter((g) => g.status === "not started" && Date.parse(g.start) - now < 20 * 3600000 && Date.parse(g.start) > now - 3600000).sort(byW).slice(0, 10);
+  // 3.217.0 (DJ: "on the make picks tab, I want a quick read on the matchup and a quick preview for each team"): the games on
+  // today's Make Picks list are always in the facts, marked pick: true, so each write-up can write their notes (pnotes)
+  const pday = (await getDoc(env, "newsdeep/play-day-" + ct.day)) || {}, pick = {}; (Array.isArray(pday.games) ? pday.games : []).forEach((g) => { if (g && g.ev) pick[String(g.ev)] = 1; });
+  const next0 = all.filter((g) => g.status === "not started" && Date.parse(g.start) - now < 20 * 3600000 && Date.parse(g.start) > now - 3600000).sort(byW);
+  const next = next0.slice(0, 10).concat(next0.slice(10).filter((g) => pick[g.ev]));
   const seen = new Set(st.seen || []), fresh = hs.filter((a) => !seen.has(a.url)), freshF = finals.filter((g) => !seen.has("f:" + g.ev));
   const due = first || hourly || test;
   if (!due) return null;
@@ -123,7 +127,7 @@ export async function wireDue(env, getDoc, nowMs) {
   // the app's own id for each game (from the day's saved list), so a tap on a preview or recap can open its matchup
   const slate = (await getDoc(env, "slates/" + ct.day)) || {}, sg = (Array.isArray(slate.games) ? slate.games : []).filter((g) => g && g.id && g.home);
   const appId = (g) => { const want = g.loc.concat([g.away, g.home]).map(norm), m = sg.find((x) => x.league === g.lg && Math.abs(Date.parse(x.start) - Date.parse(g.start)) < 12 * 3600000 && (want.includes(norm(x.home)) || (x.homeAbbr && x.homeAbbr === g.ha)) && (want.includes(norm(x.away)) || (x.awayAbbr && x.awayAbbr === g.aa))); return m ? String(m.id) : ""; };
-  const games = next.concat(live, finals).map((g, i) => { const o = Object.assign({ g: i + 1 }, g, { id: appId(g), start: g.start, when: et.format(new Date(g.start)) + " ET" }); delete o.loc; delete o.w; if (!o.id) delete o.id; return o; });
+  const games = next.concat(live, finals).map((g, i) => { const o = Object.assign({ g: i + 1 }, g, { id: appId(g), start: g.start, when: et.format(new Date(g.start)) + " ET" }); delete o.loc; delete o.w; if (!o.id) delete o.id; if (pick[o.ev] && o.status === "not started") o.pick = true; return o; });
   const doc = (await getDoc(env, "newsdeep/" + ct.day + "-w-wire")) || {};
   const facts = { headlines, games, prev: (doc.items || []).slice(0, 20).map((x) => x.title) };
   while (JSON.stringify(facts).length > 38000 && facts.headlines.length > 14) facts.headlines.pop();   // the workflow cuts these facts at 40,000 characters
