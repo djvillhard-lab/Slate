@@ -1,5 +1,5 @@
 # Events: golf and F1 (sports without two teams)
-Last updated: Dec 4, 2026, 3.216.0
+Last updated: Dec 4, 2026, 3.217.2
 Code: `src/app/165-events.js` (data + card + All games sections + slate block), hooks in `160-all-games.js` (tabs in
 `filterOpts`, a GOLF/F1 tab in `renderGames`, sections under the leagues on ALL) and `170-slate-page.js` (`evSlateBlock`
 under the games, above Finished). Styles `src/styles/098-events.css`.
@@ -85,6 +85,11 @@ under the games, above Finished). Styles `src/styles/098-events.css`.
   "in a playoff over" those level, plus earnings. Shown on the slate card and the All games card (not in the tray).
 - `x.allDone`: every competitor still in it is post or not due out today → `evDayKind` "over" → Finished. ESPN's competition status alone lagged.
 - Totals use the `scoreToPar` stat: `score.displayValue` lagged a round for players on the course (Dec 4, Schauffele).
+
+## 3.217.2: round score on the golf card (DJ: "also show round score as well as total score")
+- `evDayRound(x, r)`: the day's round to par (live `todayDetail` while on the course, else `rounds[todayRound - 1]` from the row's linescores)
+  and its holes / F / tee time. After a round ESPN's status jumps to the next day's tee times, so the card reads the round's own line.
+  Used by the card rows and the one-liner's low round.
 
 ## Open (DJ's order: golf, F1, then UFC, tennis, NASCAR)
 - UFC: on hold (DJ, Nov 20). When it's a go: fight cards are head-to-head (`mma/ufc`, competitions = bouts with 2 competitors) and run every weekend.

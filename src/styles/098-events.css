@@ -105,3 +105,6 @@ html.in-pane.pn-full #lineup-body .tg-games > .g.ev-g:last-child:nth-child(odd):
 /* two columns of small cards (109-slate-two.css): the golf card takes the full row so its columns fit */
 #lineup-body.sl2 .tg-games > .g.ev-g { grid-column: 1 / -1; }
 #lineup-body.sl2 .tg-games > .g.ev-g > .g-side { position: static !important; }
+/* 3.218.0 today's round on the golf card's rows, before the holes played */
+.ev-md { font-size: 13px; font-weight: 800; font-stretch: 78%; color: var(--muted); }
+.ev-md.under { color: var(--ink); }

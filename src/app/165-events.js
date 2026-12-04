@@ -77,7 +77,7 @@
       var stp = (p.statistics || []).filter(function (z) { return z && z.name === "scoreToPar"; })[0];
       var sc = (stp && stp.displayValue) || (p.score || {}).displayValue || "";
       rows.push({ id: String(p.id || a.id || ""), name: a.displayName || "", short: a.shortName || "", flag: evFlag(a), pos: out ? tag : pos, out: out,
-        val: sc, tot: evToPar(sc), today: today, thru: thru, tee: tee, am: !!a.amateur, move: Number(p.movement) || 0,
+        val: sc, tot: evToPar(sc), today: today, thru: thru, tee: tee, rounds: (p.linescores || []).map(function (l) { return l.displayValue || ""; }), am: !!a.amateur, move: Number(p.movement) || 0,
         earn: over && p.earnings > 0 ? "$" + Math.round(p.earnings).toLocaleString("en-US") : "" });
     });
     x.rows = rows; x.field = rows.length; x.lb = true;
@@ -532,6 +532,13 @@
   }
   // a golfer's last name for the short rows ("S. Scheffler" → "Scheffler", "J.J. Spaun" → "Spaun", "Si Woo Kim" → "Kim")
   function evLast(r) { var sh = String(r.short || r.name || ""); return sh.replace(/^(?:[A-Z][a-z]?\.\s*)+/, "") || sh; }
+  // a golfer's round on the slate's day (to par) and where they are in it: once the round is done ESPN moves on to the
+  // next day's tee times, so the day's score comes from that round's own line (3.218.0)
+  function evDayRound(x, r) {
+    var rd = r.today && r.thru ? r.today : ((r.rounds || [])[(x.todayRound || 0) - 1] || ""), teeToday = r.tee && evDay(r.tee) === state.date;
+    if (teeToday) return { rd: "", th: timeText(r.tee).replace(/ (AM|PM)$/, ""), tee: true };
+    return { rd: rd, th: x.kind === "over" ? "" : r.thru && r.thru !== "F" ? r.thru.replace(/^Thru /, "") : rd ? "F" : "", tee: false };
+  }
   function evList2(ns) { return ns.length < 3 ? ns.join(" and ") : ns.slice(0, -1).join(", ") + " and " + ns[ns.length - 1]; }
   // the golf one-liner (3.216.0, DJ: "Add a one-liner for golf tournaments adding value for the user when quickly checking
   // updates"): the lead and by how much (or the winner and their margin and money), then the day's low round. Only ESPN's numbers.
@@ -550,9 +557,9 @@
     out = firsts.length === 1 ? evLast(firsts[0]) + (by ? " leads by " + by : " leads") + " at " + at
       : firsts.length <= 3 ? evList2(firsts.map(evLast)) + " share the lead at " + at : firsts.length + " tied for the lead at " + at;
     // the day's best round so far (to par), once someone has one
-    var td = rs.filter(function (r) { return r.today && evToPar(r.today) != null && (r.thru || dk === "over"); });
+    var td = rs.map(function (r) { return { r: r, v: evToPar(evDayRound(x, r).rd) }; }).filter(function (o) { return o.v != null; });
     if (td.length && dk !== "upcoming") {
-      var lo = Math.min.apply(null, td.map(function (r) { return evToPar(r.today); })), who = td.filter(function (r) { return evToPar(r.today) === lo; });
+      var lo = Math.min.apply(null, td.map(function (o) { return o.v; })), who = td.filter(function (o) { return o.v === lo; }).map(function (o) { return o.r; });
       if (lo < 0) out += ". Low round today: " + (who.length <= 2 ? evList2(who.map(evLast)) : who.length + " players") + " " + evParText(lo);
     }
     return out + ".";
@@ -583,8 +590,12 @@
         mr.appendChild(el("span", "ev-mp", r.pos || "–"));
         mr.appendChild(el("span", "ev-mn", evLast(r)));
         // holes played today (F when done), or the tee time before they start, or what they won once it's over
-        var th = dk === "over" && x.kind === "over" ? "" : r.tee ? timeText(r.tee).replace(/ (AM|PM)$/, "") : r.thru ? r.thru.replace(/^Thru /, "") : "";
-        mr.appendChild(el("span", "ev-mt" + (th && th !== "F" && !r.tee ? " on" : ""), th));
+        // 3.218.0 (DJ: "also show round score as well as total score"): the day's round to par in front of the holes played
+        var dr = evDayRound(x, r), th = dr.th;
+        var mt = el("span", "ev-mt" + (th && th !== "F" && !dr.tee ? " on" : ""));
+        if (dr.rd) mt.appendChild(el("b", "ev-md" + (evToPar(dr.rd) < 0 ? " under" : ""), dr.rd));
+        if (th) mt.appendChild(document.createTextNode((mt.firstChild ? " " : "") + th));
+        mr.appendChild(mt);
         mr.appendChild(el("span", "ev-mv" + (r.tot < 0 ? " under" : ""), r.val || ""));
         c.appendChild(mr);
       });

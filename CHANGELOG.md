@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.217.2 (Dec 4, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- Golf card on the slate: each golfer's row now shows the day's round score as well as the total ("-5 F  -10"), with holes played while they're on the course (red) or their tee time before they start.
+- After the day's round, the rows keep that round's scores and the low-round line. Before, they switched to the next day's tee times as soon as ESPN posted them.
+- App tour: no stops changed.
+
 ## 3.217.1 (Dec 4, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - Make Picks, the quick reads: a note that talks about the write-up itself or says nothing specific (today's North Dakota State and New Mexico notes did both: "no head-to-head result in the facts to lean on") is now hidden instead of shown. Claude is also told to leave a team's note empty when nothing real is known, and to put earlier games in the past tense ("beat Rider on Monday", not "thrashes Rider").
