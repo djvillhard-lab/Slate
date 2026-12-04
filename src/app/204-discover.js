@@ -239,6 +239,8 @@
     // available picks"): the write-up's notes on each Make Picks game (worker/index.js pnotes, by ESPN game): the matchup read
     // takes the place of the preview text, then how each team comes in. Finished games drop them (the result says it all).
     var pn = play && st !== "fin" ? (dv.pn || {})[String(o.ev)] : null, pr = pn && dvClean(pn.read, true), pa = pn && dvClean(pn.a, true), ph = pn && dvClean(pn.h, true);
+    // 3.217.1: a note about the write-up itself ("no head-to-head result in the facts") or filler ("on paper") is hidden
+    var pnBad = /\b(the facts|in the facts|searches|on paper)\b/i; if (pnBad.test(pr)) pr = ""; if (pnBad.test(pa)) pa = ""; if (pnBad.test(ph)) ph = "";
     if (pr) { text = pr; label = "The matchup"; }
     if (text) p.appendChild(dvClaude(label || "Why watch", text, true));
     if (pa || ph) {

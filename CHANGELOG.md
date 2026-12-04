@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.217.1 (Dec 4, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- Make Picks, the quick reads: a note that talks about the write-up itself or says nothing specific (today's North Dakota State and New Mexico notes did both: "no head-to-head result in the facts to lean on") is now hidden instead of shown. Claude is also told to leave a team's note empty when nothing real is known, and to put earlier games in the past tense ("beat Rider on Monday", not "thrashes Rider").
+
 ## 3.217.0 (Dec 4, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - Explore, Make Picks: each game now has a quick read before its picks. "The matchup" says what collides and what most likely decides it, then "How they come in" gives each team its own short preview (recent form, a key player with a real number, an injury that matters), each tinted in its team color.
