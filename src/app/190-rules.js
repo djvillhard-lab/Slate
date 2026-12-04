@@ -36,8 +36,10 @@
     if (id === "events") return { on: !!r.events, sum: evPicksAll() ? "Every classic, tournament, rivalry and final" : "Only the events you picked", n: countMatching(eventOn) };
     if (id.indexOf("ev:") === 0) {
       var k = id.slice(3), b = (r.sports || {})[k] || {}, on = (EV_RULES[k] || []).filter(function (x) { return b[x[0]]; });
-      var today = evList(state.date, k);
-      return { on: on.length > 0, sum: on.map(function (x) { return x[1]; }).join(", "), n: on.length ? today.filter(evRuleOn).length : 0, all: today.length, ev: true };
+      var today = evList(state.date, k), mine = evGolfers().filter(function (g) { return g.sp === k; }), sum = on.map(function (x) { return x[1]; });
+      // your golfers (3.214.0) count as part of the golf rule: their tournaments come onto the slate
+      if (mine.length) sum.push(mine.length === 1 ? mine[0].name : mine.length + " of your golfers");
+      return { on: sum.length > 0, sum: sum.join(", "), n: sum.length ? today.filter(function (x) { return evRuleOn(x) || evFavRows(x).length; }).length : 0, all: today.length, ev: true };
     }
     var lk = id.slice(3), lb = (r.by || {})[lk] || {}, lon = (LG_OPTS[lk] || []).filter(function (key) { return lb[key]; });
     return { on: lon.length > 0, sum: lb.all ? "Every game" : lon.map(function (key) { return optShort(lk, key, lb[key]); }).join(", "),
@@ -123,6 +125,7 @@
         row.appendChild(switchEl(isOn, x[1] + ", " + rlName(id), function (v) { setEvRule(k, x[0], v); }));
         panel.appendChild(row);
       });
+      if (EV_SPORTS[k] && EV_SPORTS[k].golf) panel.appendChild(evGolfersRow(k, renderRules));
     } else {
       var lk = id.slice(3);
       panel.appendChild(el("h3", "rl-ask", "Pick games that are"));
@@ -136,7 +139,7 @@
         var before = clone(state.rules);
         if (id === "favorites") r.favorites = false;
         else if (id === "events") r.events = false;
-        else if (id.indexOf("ev:") === 0) { r.sports = Object.assign({}, r.sports || {}); delete r.sports[id.slice(3)]; }
+        else if (id.indexOf("ev:") === 0) { r.sports = Object.assign({}, r.sports || {}); delete r.sports[id.slice(3)]; r.golfers = (r.golfers || []).filter(function (g) { return g.sp !== id.slice(3); }); }
         else { r.by = r.by || {}; delete r.by[id.slice(3)]; }
         state.rulesEdit = null; rulesChanged(); rlScrollTop();
         topUndo("Removed " + rlName(id), function () { state.rules = before; rulesChanged(); });

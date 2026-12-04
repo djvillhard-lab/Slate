@@ -51,6 +51,53 @@
       start: e.date, nets: evNets(c), link: link, rows: scored, round: period, field: rows.length };
   }
 
+  // 3.214.0 (DJ: "ensure Slate is accurately pulling PGA Tour golf tournaments, and all data available"): ESPN's
+  // leaderboard feed (golf/leaderboard?league=&event=) has what the scoreboard lacks: ESPN's own positions with ties,
+  // who missed the cut or withdrew (the scoreboard listed them by their two rounds, so a -1 who missed the cut ranked above
+  // a +1 who played all four), each player's round and holes played, tee times, the cut line, purse, course, defending
+  // champion, money won and the event's stat leaders. The scoreboard reading above stays as the fallback.
+  function evGolfLb(e, lb, tour, day, sp) {
+    var x = evGolf(e, tour, day, sp); if (!x) return null;
+    var c = ((lb || {}).competitions || [])[0] || {}, cs = c.competitors || [];
+    if (!cs.length) return x;
+    var over = x.kind === "over", rows = [];
+    cs.slice().sort(function (a, b) { return (a.sortOrder || 999) - (b.sortOrder || 999); }).forEach(function (p) {
+      var st = p.status || {}, ty = st.type || {}, a = p.athlete || {}, td = String(st.todayDetail || "");
+      var tag = (/\((CUT|WD|DQ|MDF)\)/.exec(td + " " + (st.detail || "")) || [])[1] || (ty.name === "STATUS_CUT" ? "CUT" : ty.name === "STATUS_WITHDRAWN" ? "WD" : ty.name === "STATUS_DISQUALIFIED" ? "DQ" : "");
+      var pos = (st.position || {}).displayName || "", out = !!tag;
+      if (pos === "-") pos = "";
+      var today = (/^([+-]?\d+|E)\(/.exec(td) || [])[1] || "", thru = "", tee = "";
+      if (!out && !over) {
+        if (ty.state === "in" && st.thru) thru = st.thru >= 18 ? "F" : "Thru " + st.thru + (st.startHole && st.startHole !== 1 ? "*" : "");
+        else if (ty.state === "pre" && st.teeTime) { tee = st.teeTime; today = ""; }
+        else if (today) thru = "F";
+      }
+      var sc = (p.score || {}).displayValue || "";
+      rows.push({ id: String(p.id || a.id || ""), name: a.displayName || "", short: a.shortName || "", flag: evFlag(a), pos: out ? tag : pos, out: out,
+        val: sc, tot: evToPar(sc), today: today, thru: thru, tee: tee, am: !!a.amateur, move: Number(p.movement) || 0,
+        earn: over && p.earnings > 0 ? "$" + Math.round(p.earnings).toLocaleString("en-US") : "" });
+    });
+    x.rows = rows; x.field = rows.length; x.lb = true;
+    x.nextRound = 0; cs.some(function (p) { var st = p.status || {}; if ((st.type || {}).state === "pre" && st.teeTime && st.period) { x.nextRound = st.period; return true; } return false; });
+    var t = lb.tournament || {}, course = ((lb.courses || []).filter(function (k) { return k.host; })[0] || (lb.courses || [])[0]) || {};
+    x.purse = lb.displayPurse || ""; x.course = course.name || ""; x.par = course.shotsToPar || 0; x.yards = course.totalYards || 0;
+    x.courses = (lb.courses || []).length; x.major = !!t.major; x.rounds = t.numberOfRounds || 0;
+    x.champ = (((lb.defendingChampion || {}).athlete) || {}).displayName || "";
+    // the cut: only once ESPN has made it (never a projected line)
+    x.cut = t.cutRound && t.cutCount && (over || x.round > t.cutRound) ? { score: evParText(t.cutScore), count: t.cutCount } : null;
+    var unit = { driveDistAvg: " yards", fwysHit: "%", gir: "%" };
+    x.leaders = (c.leaders || []).map(function (l) { var w = (l.leaders || [])[0]; return w && w.athlete && w.displayValue ? [l.displayName || "", w.athlete.displayName || "", w.displayValue + (unit[l.name] || "")] : null; }).filter(Boolean);
+    var nets = []; (c.broadcasts || []).forEach(function (b) { var n = ((b || {}).media || {}).name; if (n && nets.indexOf(n) === -1) nets.push(n); });
+    if (nets.length) x.nets = nets;
+    return x;
+  }
+  function evLbFetch(f, ev) {
+    var lg = f[0].split("/")[1];
+    return fetch("https://site.api.espn.com/apis/site/v2/sports/golf/leaderboard?league=" + lg + "&event=" + encodeURIComponent(ev.id), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; }, function () { return null; })
+      .then(function (d) { return ((d && d.events) || []).filter(function (z) { return String(z.id) === String(ev.id); })[0] || null; }, function () { return null; });
+  }
+
   // F1: the race weekend. A day shows the event when one of its sessions is that day (your time). The card lists
   // the weekend's sessions; once one has finished, ESPN's finishing order for the latest is the leaderboard.
   var F1_NAMES = { FP1: "Practice 1", FP2: "Practice 2", FP3: "Practice 3", Qual: "Qualifying", Race: "Race", SS: "Sprint qualifying", Sprint: "Sprint", SQ: "Sprint qualifying" };
@@ -120,7 +167,16 @@
       EV_SPORTS[sp].feeds.forEach(function (f) {
         jobs.push(fetch("https://site.api.espn.com/apis/site/v2/sports/" + f[0] + "/scoreboard?dates=" + ymd, { cache: "no-store" })
           .then(function (r) { return r.ok ? r.json() : null; }, function () { return null; })
-          .then(function (d) { return ((d && d.events) || []).map(function (ev) { try { return EV_SPORTS[sp].golf ? evGolf(ev, f[1], day, sp) : evF1(ev, f[1], day); } catch (x) { return null; } }).filter(Boolean); }));
+          .then(function (d) {
+            var evs = (d && d.events) || [];
+            if (!EV_SPORTS[sp].golf) return evs.map(function (ev) { try { return evF1(ev, f[1], day); } catch (x) { return null; } }).filter(Boolean);
+            // golf: the day's events, each read from ESPN's leaderboard (falls back to the scoreboard if that fails)
+            return Promise.all(evs.map(function (ev) {
+              var base = null; try { base = evGolf(ev, f[1], day, sp); } catch (x) { base = null; }
+              if (!base) return null;
+              return evLbFetch(f, ev).then(function (lb) { try { return lb ? evGolfLb(ev, lb, f[1], day, sp) || base : base; } catch (x) { return base; } });
+            })).then(function (xs) { return xs.filter(Boolean); });
+          }));
       });
     });
     Promise.all(jobs).then(function (rs) {
@@ -140,7 +196,56 @@
   function evList(day, sp) { evNeed(day); return ((EV[day] || {}).list || []).concat(evTv(day)).filter(function (x) { return !sp || x.sport === sp; }); }
 
   // ---------- the card ----------
-  function evRowsFor(x, open) { var n = open ? (x.tv ? 99 : 10) : x.golf ? 5 : 3; return x.rows.slice(0, n); }
+  // closed: the top 5 (golf) or 3 (F1); open: the whole field (golf, 3.214.0, DJ: "see full leaderboard") or the top 10 (F1)
+  function evRowsFor(x, open) { var n = open ? (x.golf ? 999 : 10) : x.golf ? 5 : 3; return x.rows.slice(0, n); }
+
+  // ---------- your golfers (3.214.0, DJ: "Need ability to select favorite players to show on slate") ----------
+  // Star a golfer on any full leaderboard. They're kept with the Slate rules (rules.golfers: id, name, men's or women's
+  // golf), their rows show on the card under the top 5, and any tournament they play comes onto the slate even when
+  // that tour's Slate rules are off. Tap the star again, or the x in Slate rules > Men's golf, to let them go.
+  function evGolfers() { return ((state.rules || {}).golfers) || []; }
+  function evIsFav(sp, id) { return evGolfers().some(function (g) { return g.sp === sp && String(g.id) === String(id); }); }
+  function evFavRows(x) { return x.golf && !x.tv ? x.rows.filter(function (r) { return evIsFav(x.sport, r.id); }) : []; }
+  function evSetGolfer(sp, id, name, on) {
+    var list = evGolfers().filter(function (g) { return !(g.sp === sp && String(g.id) === String(id)); });
+    if (on) list.push({ id: String(id), name: name, sp: sp });
+    state.rules.golfers = list.slice(-40);
+    saveSettings();
+  }
+  function evStarTap(x, r, where) {
+    var on = !evIsFav(x.sport, r.id);
+    evSetGolfer(x.sport, r.id, r.name, on);
+    if (where === "games") keepScroll(renderGames); else if (where === "lineup") keepScroll(renderLineup); else render();
+    toast(on ? r.name + " is one of your golfers. Their tournaments show on your slate." : r.name + " is off your golfers.");
+  }
+  function evRowEl(x, r, open, where) {
+    var fav = x.golf && !x.tv && evIsFav(x.sport, r.id), star = open && x.golf && !x.tv;
+    var li = el("li", "ev-r" + (r.win ? " win" : "") + (r.out ? " out" : "") + (fav ? " fav" : "") + (star ? " st" : ""));
+    li.appendChild(el("span", "ev-pos", r.pos || ""));
+    var nm = el("span", "ev-nm");
+    if (r.flag.src) { var im = el("img", "ev-flag"); im.src = r.flag.src; im.alt = r.flag.alt; im.loading = "lazy"; im.width = 18; im.height = 12; nm.appendChild(im); }
+    nm.appendChild(el("span", "ev-pn", r.name + (r.am ? " (a)" : "")));
+    if (fav && !star) { var fs = icon("star"); fs.setAttribute("class", "ev-fs"); fs.setAttribute("aria-label", "Your golfer"); nm.appendChild(fs); }
+    li.appendChild(nm);
+    if (x.golf) {
+      // today's round and holes played, the tee time (your time) before they start, or the money once it's over
+      var th = el("span", "ev-thru");
+      if (r.earn) th.textContent = r.earn;
+      else if (r.tee) th.textContent = timeText(r.tee);
+      else { if (r.today && r.thru) { th.appendChild(el("span", "ev-td" + (evToPar(r.today) < 0 ? " under" : ""), r.today)); th.appendChild(document.createTextNode(" ")); } th.appendChild(document.createTextNode(r.thru || "")); }
+      li.appendChild(th);
+      li.appendChild(el("span", "ev-val" + (r.tot < 0 ? " under" : ""), r.val || ""));
+    }
+    if (star) {
+      var b = el("button", "ev-star" + (fav ? " on" : "")); b.type = "button";
+      b.appendChild(icon(fav ? "star" : "star-o"));
+      b.setAttribute("aria-pressed", fav ? "true" : "false");
+      b.setAttribute("aria-label", (fav ? "Remove " : "Add ") + r.name + (fav ? " from" : " to") + " your golfers");
+      b.addEventListener("click", function (e) { e.stopPropagation(); evStarTap(x, r, where); });
+      li.appendChild(b);
+    }
+    return li;
+  }
   function evCard(x, where) {
     var open = !!EV_OPEN[x.id], card = el("div", "ev-card panel" + (x.tv ? " tv" : "") + (x.kind === "over" && state.date >= todayInHome() ? " over" : ""));
     var top = el("div", "ev-top");
@@ -172,26 +277,52 @@
       if (x.rows.length) card.appendChild(el("div", "ev-of", x.rowsOf + (x.kind === "live" ? ", running order" : "")));
     }
     if (x.tv) card.appendChild(el("div", "ev-of", "Playing"));
+    if (x.golf && !x.tv) {
+      // course, par and yards, purse (ESPN's leaderboard, 3.214.0)
+      var inf = [];
+      if (x.course) inf.push(x.course + (x.courses > 1 ? " + " + (x.courses - 1) + " more" : ""));
+      if (x.par && x.courses === 1) inf.push("Par " + x.par + (x.yards ? ", " + x.yards.toLocaleString("en-US") + " yards" : ""));
+      if (x.purse) inf.push("Purse " + x.purse);
+      if (inf.length) card.appendChild(el("div", "ev-info", inf.join(" · ")));
+    }
     if (x.rows.length) {
-      var tb = el("ol", "ev-board");
-      evRowsFor(x, open).forEach(function (r) {
-        var li = el("li", "ev-r" + (r.win ? " win" : ""));
-        li.appendChild(el("span", "ev-pos", r.pos || ""));
-        var nm = el("span", "ev-nm");
-        if (r.flag.src) { var im = el("img", "ev-flag"); im.src = r.flag.src; im.alt = r.flag.alt; im.loading = "lazy"; im.width = 18; im.height = 12; nm.appendChild(im); }
-        nm.appendChild(el("span", "ev-pn", r.name));
-        li.appendChild(nm);
-        if (x.golf) {
-          li.appendChild(el("span", "ev-thru", r.thru || ""));
-          li.appendChild(el("span", "ev-val" + (r.tot < 0 ? " under" : ""), r.val || ""));
+      var tb = el("ol", "ev-board"), shown = evRowsFor(x, open), cutDone = false;
+      // before a round: everyone's tee time (your time), so say which round it is
+      var tees = x.golf && !x.tv && x.rows.some(function (r) { return r.tee; });
+      if (x.golf && !x.tv && x.kind === "upcoming") card.appendChild(el("div", "ev-of", "The field" + (tees ? " and tee times" : "")));
+      else if (tees && x.nextRound) card.appendChild(el("div", "ev-of", "Round " + x.nextRound + " tee times"));
+      shown.forEach(function (r) {
+        if (r.out && !cutDone && open) {
+          cutDone = true;
+          tb.appendChild(el("li", "ev-cut", x.cut ? "Cut " + x.cut.score + " · " + x.cut.count + " made it" : "Out of the tournament"));
         }
-        tb.appendChild(li);
+        if (open || !r.out) tb.appendChild(evRowEl(x, r, open, where));
       });
       card.appendChild(tb);
+      // your golfers below the top 5 when the card is closed
+      if (!open) {
+        var favs = evFavRows(x).filter(function (r) { return shown.indexOf(r) === -1; });
+        if (favs.length) {
+          card.appendChild(el("div", "ev-of", "Your golfers"));
+          var fb = el("ol", "ev-board"); favs.forEach(function (r) { fb.appendChild(evRowEl(x, r, false, where)); }); card.appendChild(fb);
+        }
+      }
+      // open: the cut, defending champion and ESPN's stat leaders under the full board
+      if (open && x.golf && !x.tv) {
+        var facts = [];
+        if (x.cut && !x.rows.some(function (r) { return r.out; })) facts.push(["Cut", x.cut.score + " · " + x.cut.count + " made it"]);
+        if (x.champ) facts.push(["Defending champion", x.champ]);
+        (x.leaders || []).forEach(function (l) { facts.push([String(l[0]).replace(/ ([A-Z])([a-z])/g, function (m, a, b) { return " " + a.toLowerCase() + b; }).replace(/^GIR$/, "Greens in regulation"), l[1] + " · " + l[2]]); });
+        if (facts.length) {
+          var fl = el("dl", "ev-facts");
+          facts.forEach(function (f) { fl.appendChild(el("dt", null, f[0])); fl.appendChild(el("dd", null, f[1])); });
+          card.appendChild(fl);
+        }
+      }
     } else if (x.golf && x.kind === "upcoming") card.appendChild(el("div", "ev-none", "The leaderboard starts with the first round."));
     var foot = el("div", "ev-foot");
     if (x.rows.length > evRowsFor(x, false).length) {
-      var more = el("button", "ev-more", open ? "Show fewer" : x.tv ? "Show all " + x.rows.length : "Show top 10"); more.type = "button";
+      var more = el("button", "ev-more", open ? "Show fewer" : x.tv ? "Show all " + x.rows.length : x.golf ? "Full leaderboard (" + x.rows.length + ")" : "Show top 10"); more.type = "button";
       more.setAttribute("aria-expanded", open ? "true" : "false");
       more.addEventListener("click", function () { EV_OPEN[x.id] = !open; if (where === "games") keepScroll(renderGames); else keepScroll(renderLineup); });
       foot.appendChild(more);
@@ -273,6 +404,24 @@
     if (Object.keys(b).length) r.sports[k] = b; else delete r.sports[k];
     rulesChanged();
   }
+  // Slate rules > Men's golf / Women's golf: your golfers, each a chip that lets them go (3.214.0)
+  function evGolfersRow(k, redraw) {
+    var mine = evGolfers().filter(function (g) { return g.sp === k; }), gr = el("div", "lopt rl-opt ev-golfers" + (mine.length ? " on" : ""));
+    var gt = el("div", "rtext"), gtl = el("div", "rtitle"); gtl.appendChild(el("b", null, "Your golfers")); gt.appendChild(gtl);
+    gt.appendChild(el("p", null, mine.length ? "Their tournaments show on your slate even with the rules above off. Tap one to let them go." : "Open a tournament's full leaderboard and tap the star by a golfer. Their tournaments then show on your slate."));
+    if (mine.length) {
+      var chips = el("div", "ev-gchips");
+      mine.forEach(function (g) {
+        var c = el("button", "csp-c on"); c.type = "button"; c.appendChild(document.createTextNode(g.name)); c.appendChild(icon("x"));
+        c.setAttribute("aria-label", "Remove " + g.name + " from your golfers");
+        c.addEventListener("click", function () { evSetGolfer(k, g.id, g.name, false); redraw(); render(); toast(g.name + " is off your golfers."); });
+        chips.appendChild(c);
+      });
+      gt.appendChild(chips);
+    }
+    gr.appendChild(gt);
+    return gr;
+  }
   // the Slate rules section: a card per sport, like the league cards (closed, with a one-line summary)
   function evRulesBlock() {
     var r = state.rules || {}, wrap = el("div");
@@ -300,6 +449,7 @@
           row.appendChild(switchEl(isOn, x[1] + ", " + EV_SPORTS[k].name, function (v) { setEvRule(k, x[0], v); }));
           body.appendChild(row);
         });
+        if (EV_SPORTS[k].golf) body.appendChild(evGolfersRow(k, renderRules));
         card.appendChild(body);
       }
       cards.appendChild(card);
@@ -321,7 +471,7 @@
   function evSlateBlock() {
     var day = state.date, out = el("div", "ev-slate"), n = 0;
     EV_ORDER.forEach(function (k) {
-      var list = evList(day, k).filter(function (x) { return evRuleOn(x) && !evRemoved(x.id); });
+      var list = evList(day, k).filter(function (x) { return (evRuleOn(x) || evFavRows(x).length) && !evRemoved(x.id); });
       if (liveOnly() && day === todayInHome()) list = list.filter(function (x) { return x.kind === "live"; });
       if (!list.length) return;
       n++;

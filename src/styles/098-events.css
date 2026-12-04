@@ -43,3 +43,22 @@ a.ev-more { display: inline-flex; align-items: center; text-decoration: none; }
 .ev-top .ev-rm { flex: none; width: 44px; height: 44px; margin: -10px -12px -10px -4px; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; color: var(--muted); cursor: pointer; }
 .ev-top .ev-rm svg { width: 18px; height: 18px; }
 .ev-top .bug { margin-left: auto; }
+/* 3.214.0 golf from ESPN's leaderboard: course and purse line, today's round, the cut, your golfers, stat leaders */
+.ev-info { margin-top: 2px; font-size: 12px; font-weight: 700; color: var(--dim); overflow-wrap: anywhere; }
+.ev-td { color: var(--muted); font-weight: 800; }
+.ev-td.under { color: var(--ink); }
+.ev-r.out .ev-pos, .ev-r.out .ev-pn, .ev-r.out .ev-val { color: var(--dim); }
+.ev-cut { padding: 8px 0 4px; font-size: 12px; font-weight: 800; font-stretch: 88%; color: var(--muted); border-bottom: 1px solid var(--hair); border-top: 2px solid var(--line); }
+.ev-fs { flex: none; width: 13px; height: 13px; color: var(--accent); }
+.ev-r.fav .ev-pn { color: var(--accent); }
+/* full leaderboard rows carry a star (44pt target) to add or remove one of your golfers */
+.ev-card .ev-board .ev-r.st { grid-template-columns: 32px minmax(0, 1fr) auto 40px 36px; min-height: 44px; }
+.ev-star { width: 36px; height: 44px; margin-right: -6px; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; color: var(--dim); cursor: pointer; }
+.ev-star svg { width: 18px; height: 18px; }
+.ev-star.on { color: var(--accent); }
+.ev-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; margin: 12px 0 0; font-size: 13px; font-weight: 700; }
+.ev-facts dt { color: var(--muted); }
+.ev-facts dd { margin: 0; color: var(--ink); text-align: right; overflow-wrap: anywhere; }
+.ev-gchips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.ev-gchips .csp-c { display: inline-flex; align-items: center; gap: 4px; }
+.ev-gchips .csp-c svg { width: 12px; height: 12px; }

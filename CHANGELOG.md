@@ -5,6 +5,15 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.214.0 (Dec 3, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- Golf now reads ESPN's full tournament leaderboard, not just its scoreboard. Positions and ties are ESPN's own, and players who missed the cut or withdrew are listed as CUT or WD at the bottom. Before, a player who missed the cut at -1 was ranked above someone who finished all four rounds at +1.
+- Each golfer's row shows today's round and holes played while they're on the course ("-3 Thru 12"), their tee time (your time) before a round, with a "Round 2 tee times" line, and the money they won once it's over.
+- Under the tournament name: the course, par and yards, and the purse (Hero World Challenge: Albany GC, par 72, 7,449 yards, $5,000,000).
+- Full leaderboard: "Full leaderboard (20)" opens the whole field on the card, with the cut line once ESPN makes it, the defending champion and ESPN's stat leaders (driving distance, accuracy, greens in regulation, putts).
+- Your golfers: tap the star by any golfer on a full leaderboard. Their row shows under the top 5 on the card, and any tournament they play shows on your slate even when your golf Slate rules are off. See or remove them in Slate rules > Men's golf (or Women's golf).
+- App tour: no stops changed (golf has no stop in the tour).
+
 ## 3.213.1 (Dec 3, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - Slate rules, Big events: switching an event off now sticks. When one of your teams played in an event whose group was off (Drew's SEC/ACC Women's Challenge), Slate switched the whole event back on right away, so every game in it stayed on the slate. Switching off the event, or its whole group, now keeps it off; your team's own game still shows through My teams.

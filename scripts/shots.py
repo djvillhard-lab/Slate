@@ -192,6 +192,8 @@ def main():
             page.add_init_script("document.addEventListener('securitypolicyviolation',function(e){console.log('SLATECSP '+e.effectiveDirective+' '+(e.blockedURI||'inline')+(e.sample?' ['+e.sample+']':''))});")
             if safari: page.add_init_script("try{localStorage.setItem('slate-app-link','https://testflight.apple.com/join/SHOTS123')}catch(e){}")
             else: page.add_init_script("window.SLATE_NATIVE={platform:'ios',app:'3.0',strip:%s,webNav:%s};try{var k='lineup.look',v=JSON.parse(localStorage.getItem(k)||'{}');v.device='%s';localStorage.setItem(k,JSON.stringify(v));}catch(e){}" % ("true" if S["strip"] else "false", "false" if oldapp else "true", S["device"]))
+            # the once-only "Pick a username" page (3.213.0) would cover every shot of the test account; skip it like "Not now"
+            page.add_init_script("try{sessionStorage.setItem('slate-uname-later','1')}catch(e){}")
             for js in inits: page.add_init_script("try{%s}catch(e){}" % js)
             if font: page.add_init_script("try{localStorage.setItem('slate-font','%s')}catch(e){}" % font)
             if simple: page.add_init_script("try{localStorage.setItem('slate-simple',JSON.stringify({on:true,size:'%s'}));}catch(e){}" % simple)

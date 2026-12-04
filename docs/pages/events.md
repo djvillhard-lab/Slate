@@ -1,5 +1,5 @@
 # Events: golf and F1 (sports without two teams)
-Last updated: Nov 28, 2026, 3.186.1
+Last updated: Dec 3, 2026, 3.214.0
 Code: `src/app/165-events.js` (data + card + All games sections + slate block), hooks in `160-all-games.js` (tabs in
 `filterOpts`, a GOLF/F1 tab in `renderGames`, sections under the leagues on ALL) and `170-slate-page.js` (`evSlateBlock`
 under the games, above Finished). Styles `src/styles/098-events.css`.
@@ -50,6 +50,23 @@ under the games, above Finished). Styles `src/styles/098-events.css`.
 - Every event card on the slate (golf, F1, made-for-TV golf) has the games' x in its top row. Tap = the event's id goes in the day's
   `lineup.removed` (same list as games, saved per day on every device), toast with Undo. `evSlateBlock` skips removed ids.
 - The Slate rules switch (Men's golf → Made-for-TV matches) hides them every day; checked that it does.
+
+## 3.214.0: golf from ESPN's leaderboard, full leaderboard, your golfers (DJ: "ensure that Slate is accurately pulling PGA Tour golf tournaments, and all data available ... Need ability to select favorite players to show on slate, as well as see full leaderboard")
+- Audit (Hero World Challenge, Dec 3; RSM Classic, Nov 22): the scoreboard has no cut status, so Slate's own ranking put cut players (2 rounds) among
+  those who played 4 (RSM: Tyler Duncan -1, missed cut, ranked above Higgo +1). It also has no tee times, cut line, purse, course or money.
+- `site.api.espn.com/apis/site/v2/sports/golf/leaderboard?league=pga|lpga&event=<id>` works from the browser and cloud (the `site.web.api` host
+  is the one the proxy blocks). `evGolfLb` reads it per golf event in `evNeed` (scoreboard still finds the events; `evGolf` is the fallback).
+  Per player: ESPN position, CUT/WD/DQ from `status.todayDetail`/`detail`, today's round + thru (`*` = started on 10), tee time (`status.teeTime`,
+  shown your time), earnings when final, amateur. Event: purse, host course par/yards, defending champion, cut (only once made: `cutRound`,
+  `cutScore`, `cutCount`), stat leaders (units added), full channel names.
+- Card: course/par/purse line; closed = top 5 + "Your golfers" rows; "Full leaderboard (N)" = whole field, cut divider, star per row (44pt),
+  then defending champion and stat leaders. Upcoming events show "The field and tee times" when ESPN has the field.
+- Your golfers: `rules.golfers` [{id, name, sp}] (kept by normRules, max 40). An event with one of them comes onto the slate even with the tour's
+  rules off (`evSlateBlock`). Slate rules > Men's/Women's golf lists them as chips (`evGolfersRow`, used in 190-rules.js); the golf rule counts as
+  on while you have golfers; "Remove this rule" also clears that tour's golfers. `evRulesBlock` (old rules card) is no longer called anywhere.
+- Not used: movement arrows (ESPN gives them, left out for room), hole-by-hole scorecards, headshots, weather. Projected cut: ESPN doesn't give one, so none.
+- Not done: alerts for your golfers (server doesn't know about events), golfers in the new user setup.
+- scripts/shots.py now skips the once-only "Pick a username" page so test-account shots work again.
 
 ## Open (DJ's order: golf, F1, then UFC, tennis, NASCAR)
 - UFC: on hold (DJ, Nov 20). When it's a go: fight cards are head-to-head (`mma/ufc`, competitions = bouts with 2 competitors) and run every weekend.
