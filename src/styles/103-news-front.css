@@ -648,3 +648,7 @@ button.dv-lb.sel { background: color-mix(in srgb, var(--accent) 12%, transparent
 .dv-tph .badge, .dv-tph .tb { flex: none; }
 .dv-tph strong { font-size: 15px; font-weight: 800; color: var(--ink); }
 .dv .dv-tpr p { font-size: 14px; line-height: 1.45; font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+/* 3.218.0: Explore Home's Live now and big games use the slate's own game card, on the two teams' colors */
+#view-news .g.panel.dv-sg { --c1: transparent; --c2: transparent; background: linear-gradient(120deg, color-mix(in srgb, var(--c1) 26%, var(--card)), var(--card) 46%, var(--card) 54%, color-mix(in srgb, var(--c2) 26%, var(--card))); border-color: color-mix(in srgb, var(--c1) 40%, var(--line)); }
+#view-news .g.panel.dv-sg.has-feed:not(:has(> .hl)):not(:has(> .tray)) { padding-bottom: calc(46px / var(--z, 1)); }
+#view-news .g.panel.dv-sg > .dv-crown { grid-column: 1 / -1; justify-self: start; margin-bottom: 6px; }

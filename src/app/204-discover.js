@@ -231,6 +231,15 @@
   }
   function dvState(o) { var sb = nl.sb[o.ev], g = o.game; if (sb ? sb.state === "post" : (o.as != null && o.as !== "")) return "fin"; if (sb ? sb.state === "in" : g ? status(g).kind === "live" : false) return "live"; return o.ms && Date.now() >= o.ms ? "late" : "pre"; }
   // one game with everything about it under one header: the matchup, Claude's read, and its games to play
+  // 3.218.0 (DJ: "show up to 6 live matchup cards, same design as on slate page ... Same for today's big games ... Can use the
+  // color gradients though"): Home's Live now and big games are the slate's own game card (150-game-row.js), on the two
+  // teams' colors. null when the game is not one the app has loaded (the old card is used then).
+  function dvSlateCard(o) {
+    var g = o.game || games().filter(function (y) { return y.league === o.lg && teamMatch(o.away, y.away, o.lg) && teamMatch(o.home, y.home, o.lg); })[0]; if (!g) return null; var r = gameRow(g, "lineup"); r.classList.add("dv-sg");
+    r.style.setProperty("--c1", nlHex(o.ac || g.awayColor) || "transparent"); r.style.setProperty("--c2", nlHex(o.hc || g.homeColor) || "transparent");
+    var sg = o.ev ? dvList().filter(function (x) { return x.ev === o.ev; })[0] : null; if (sg && sg.tag) { var tg = el("span", "dv-crown", sg.tag);  r.insertBefore(tg, r.firstChild); }
+    return r;
+  }
   function dvGame(o, kind, kcls, note, text, label, play) {
     var st = dvState(o), c = dvCard("grp" + (st === "live" ? " lv" : ""), nlHex(o.ac), nlHex(o.hc)), p = dvPart(c);
     p.appendChild(dvHead(o.lg, null, "", st === "live" ? "Live" : st === "fin" ? "Final" : kind, st === "live" ? "red" : st === "fin" ? "dim" : kcls, note || o.note || ""));
@@ -565,19 +574,19 @@
       }
       // live now
       var lives = nlLive().map(function (x) { return dvFromGame(x.g); });
-      if (lives.length) { dvSec(wrap, "Live now", lives.length + (lives.length === 1 ? " game" : " games")); lives.slice(0, 3).forEach(function (o) { wrap.appendChild(dvGame(o, "Live", "red", "", "", "")); }); any = true; }
+      if (lives.length) { dvSec(wrap, "Live now", lives.length + (lives.length === 1 ? " game" : " games")); lives.slice(0, 6).forEach(function (o) { wrap.appendChild(dvSlateCard(o) || dvGame(o, "Live", "red", "", "", "")); }); any = true; }
       // the day's games: the pick 'em list first, then the other big ones
       var F = M.page && M.page.feature, big = listed.map(function (o) { return { o: o, text: o.text, label: o.label ? "Why watch" : "What decides it", kind: "Pick 'em" }; });
       (F ? F.games : []).forEach(function (o) { if (!big.some(function (b) { return b.o.ev === o.ev; })) big.push({ o: o, text: o.text, label: "Why watch", kind: o.label || "Big game" }); });
       M.previews.forEach(function (o) { if (!big.some(function (b) { return b.o.ev === o.ev; })) big.push({ o: o, text: o.text, label: "What decides it", kind: "Preview" }); });
-      big = big.filter(function (b) { return dvState(b.o) !== "fin" && !lives.some(function (l) { return l.ev && l.ev === b.o.ev; }); }).slice(0, Math.max(5, listed.length));
+      big = big.filter(function (b) { return dvState(b.o) !== "fin" && !lives.some(function (l) { return l.ev && l.ev === b.o.ev; }); }).slice(0, 6);
       // 3.209.0 (DJ, 9:59 PM CT: "This says today's games but I think they are tomorrow. Need to know the devices time zone"):
       // the late write-ups preview the next day's games, so the games are split by the phone's own calendar day: today's
       // under "Today's big games", tomorrow's under "Tomorrow's big games", anything later left out
       var dayN = function (ms) { var d = new Date(ms), t = new Date(); d.setHours(12, 0, 0, 0); t.setHours(12, 0, 0, 0); return Math.round((d - t) / 864e5); };
       [[0, "Today's big games"], [1, "Tomorrow's big games"]].forEach(function (x) {
         var part = big.filter(function (b) { var ms = b.o.ms || Date.parse(b.o.start) || 0; return ms ? dayN(ms) === x[0] || (x[0] === 0 && dayN(ms) < 0) : x[0] === 0; });
-        if (part.length) { dvSec(wrap, x[1], part.length + (part.length === 1 ? " game" : " games")); part.forEach(function (b) { wrap.appendChild(dvGame(b.o, b.kind, "gold", "", b.text, b.label)); }); any = true; }
+        if (part.length) { dvSec(wrap, x[1], part.length + (part.length === 1 ? " game" : " games")); part.forEach(function (b) { wrap.appendChild(dvSlateCard(b.o) || dvGame(b.o, b.kind, "gold", "", b.text, b.label)); }); any = true; }
       });
       // Claude's breakdowns
       var more = M.stories.filter(function (x) { return !used[x.title]; }).slice(0, 4); if (more.length) { dvSec(wrap, "More on the stories", String(more.length)); more.forEach(function (x) { wrap.appendChild(dvStory(x)); }); any = true; }

@@ -204,9 +204,11 @@
     // a pro team's city ("Minnesota", "Golden State") counts too, unless two teams in the league share it (Los Angeles)
     var city = function (t) { return t.lg !== "College" && t.w && t.w.length > 1 ? t.w.slice(0, -1).join(" ") : ""; }, cc = {};
     pool.forEach(function (t) { var c = city(t); if (c) cc[t.lg + "|" + c] = (cc[t.lg + "|" + c] || 0) + 1; });
+    var al = {}; Object.keys(TEAM_ALIAS).forEach(function (k) { if (k.indexOf(" ") !== -1 || k.length >= 6) (al[TEAM_ALIAS[k]] = al[TEAM_ALIAS[k]] || []).push(k); });
     pool.forEach(function (t) {
       var keys = [t.n]; if (t.s && t.s.length >= 4) keys.push(t.s); var c = city(t); if (c.length > 3 && cc[t.lg + "|" + c] === 1) keys.push(c);
       (t.k || []).forEach(function (k) { if (k) keys.push(k); });   // a national team's other names (the US, USMNT, Americans)
+      (al[t.name] || []).forEach(function (k) { keys.push(k); });   // 3.218.0: the names headlines use (Man United, Man City, Sixers)
       var nk = (t.w || []).slice(-1)[0]; if (t.lg !== "College" && nk && nk.length > 3 && !NW_NICK_SKIP[nk]) keys.push(nk);
       keys.forEach(function (k) { var i = lo.indexOf(" " + k + " "); if (i !== -1 && (i < bi || (i === bi && k.length > bl))) { best = t; bi = i; bl = k.length; } });
     });

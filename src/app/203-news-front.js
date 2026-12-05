@@ -33,7 +33,9 @@
     lgs.forEach(function (lg) { var c = nw.feeds[lg]; if (!c || (!c.busy && now - c.at > 10 * 60000)) nwFeed(lg).then(nwRedraw, function () {}); if (c && c.items) per[lg] = c.items; else loading = true; });
     var fill = function (x) {   // the photo, team and color for one entry
       var it = nlFeedItem(x.url); if (it && it.img) x.img = it.img;
-      x.t = (x.team && nwTeam(x.team, x.lg)) || (it ? ncTeamOf(it) : null) || nwFindTeam(x.title, x.lg);
+      var ct = x.team ? nwTeam(x.team, x.lg) : null, tt = ct ? nwFindTeam(x.title, x.lg) : null;
+      if (ct && tt && tt !== ct && nwFindTeam(x.title, x.lg, [ct])) ct = nwFindTeam(x.title, x.lg, [ct, tt]) || ct;   // 3.218.0: the headline names both teams: the one it names first is the card's team
+      x.t = ct || (it ? ncTeamOf(it) : null) || nwFindTeam(x.title, x.lg);
       if (x.value && x.kind !== "fun" && x.kind !== "breaking") x.kind = "number";   // Claude sometimes files a number under "news"
       x.c = (x.t && nlHex(x.t.c1)) || ""; x.ms = Date.parse(x.at) || now; return x;
     };

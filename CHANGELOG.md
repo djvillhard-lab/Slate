@@ -5,6 +5,13 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.218.0 (Dec 5, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- Explore, Home: Live now shows up to six live games (it showed three), and each is the same game card as on the slate page: both teams, score, clock, channel, the live line and the Feed button. The cards keep the two teams' colors behind them. Tap a card for its quick look.
+- Explore, Home: Today's big games (and Tomorrow's) use the same slate card on team colors, up to six games. The Manchester United tag still shows on its game. Picks are made on the Make Picks tab.
+- Explore, Home: a story card now shows the team its headline is about. "Premier League live updates: Man United finally arrive at Old Trafford" showed Chelsea, because ESPN tags a live blog with every team in it and the first tag was used. The team is now the one the headline names first (Man United, Man City and other short names count); a story tagged with several teams that names none of them shows no team.
+- The app tour: nothing it points at moved, so it is unchanged.
+
 ## 3.217.4 (Dec 5, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - Slate: Pistons vs Celtics said "meet Saturday in NBA Cup group stage" on a card marked NBA Cup Quarterfinals. That line was ESPN's preview headline, written before the group stage ended. A line that names a different round or stage from the card's own header (group stage, round of 16, quarterfinal, semifinal, final) is now left out, including lines already saved on phones, and the check that runs before every release flags one.
