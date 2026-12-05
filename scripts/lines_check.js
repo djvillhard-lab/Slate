@@ -15,9 +15,9 @@ function grab(file, name) {
 }
 const vline = (file, name, opt) => { const m = new RegExp("var " + name + " = (.*);\\n").exec(read(file)); if (!m) { if (opt) return "var " + name + " = /$^/;"; throw new Error(name); } return "var " + name + " = " + m[1] + ";"; };
 globalThis.window = globalThis; new Function(fs.readFileSync(path.join(__dirname, "../src/data/teams.js"), "utf8"))();
-const app = new Function([vline("090-box-data.js", "BX_SPORT"), grab("080-claude.js", "l5Season"), grab("100-highlights.js", "pvCompute"), grab("100-highlights.js", "pvBlandHead"), grab("100-highlights.js", "pvMatchOpen"), grab("100-highlights.js", "pvAllHome"),
+const app = new Function([vline("090-box-data.js", "BX_SPORT"), "var LEAGUES = {};", grab("080-claude.js", "l5Season"), grab("100-highlights.js", "pvCompute"), grab("100-highlights.js", "pvBlandHead"), grab("100-highlights.js", "pvMatchOpen"), grab("100-highlights.js", "hlStage"), grab("100-highlights.js", "hlStageOff"), grab("100-highlights.js", "pvAllHome"),
   vline("105-pv-notes.js", "PVN_BRK"), vline("105-pv-notes.js", "PVN_DANGLE", true), grab("105-pv-notes.js", "pvCuts"), grab("105-pv-notes.js", "pvStatAlts"),
-  "return { pvCompute: pvCompute, pvStatAlts: pvStatAlts, l5Season: l5Season, pvBlandHead: pvBlandHead };"].join("\n"))();
+  "return { hlStageOff: hlStageOff, pvCompute: pvCompute, pvStatAlts: pvStatAlts, l5Season: l5Season, pvBlandHead: pvBlandHead };"].join("\n"))();
 
 const LG = { nba: "basketball/nba", nhl: "hockey/nhl", nfl: "football/nfl", ncaaf: "football/college-football", ncaam: "basketball/mens-college-basketball",
   ncaaw: "basketball/womens-college-basketball", epl: "soccer/eng.1", mls: "soccer/usa.1", ucl: "soccer/uefa.champions" };
@@ -63,9 +63,10 @@ function check(lg, sum, line, alts) {
     for (const e of (sb.events || []).filter((e) => e.status.type.state === "pre")) {
       let sum; try { sum = await J(`https://site.api.espn.com/apis/site/v2/sports/${LG[lg]}/summary?event=${e.id}`); } catch (x) { continue; }
       let line = null, alts = [];
-      try { line = app.pvCompute(lg, sum, [], null); if (line) alts = app.pvStatAlts({ text: line, f: app.pvCompute.f }); } catch (x) { line = "ERROR " + x.message; }
+      try { const note = ((((e.competitions || [])[0] || {}).notes || [])[0] || {}).headline || ""; line = app.pvCompute(lg, sum, [], note ? { note: note } : null); if (line) alts = app.pvStatAlts({ text: line, f: app.pvCompute.f }); } catch (x) { line = "ERROR " + x.message; }
       if (!line || app.pvCompute.fb || (app.pvBlandHead && app.pvBlandHead(line, []))) { nl++; if (missing) console.log("○ " + lg + " " + e.shortName + ": no line" + (line ? " (" + line + ")" : "")); continue; }
       n++; const probs = /^ERROR/.test(line) ? ["crashed"] : check(lg, sum, line, alts);
+      { const nt = ((((e.competitions || [])[0] || {}).notes || [])[0] || {}).headline || ""; line.split("; ").forEach((x) => { if (app.hlStageOff({ note: nt }, x)) probs.push("names a round the card's header (" + nt + ") doesn't: " + x); }); }
       if (probs.length) bad++;
       if (probs.length || all) console.log((probs.length ? "✗ " : "  ") + lg + " " + e.shortName + ": " + line + (probs.length ? "\n    " + probs.join("\n    ") : ""));
     }

@@ -424,15 +424,24 @@
   // a finished game's line is kept on this phone, so reopening Slate doesn't refetch every final's game data
   // 3.134.6 (DJ: "Please reset all the one liners so I can test the new ones"): once per phone, the one-liners saved on it (finals'
   // lines and preview lines) are dropped, so every line is worked out again with the current rules. Change the stamp to reset again
-  (function () { try { if (localStorage.getItem("slate-lines-reset") !== "3.208.1") { localStorage.removeItem("slate-hlc"); localStorage.removeItem("slate-pv"); localStorage.setItem("slate-lines-reset", "3.208.1"); } } catch (e) {} })();
+  (function () { try { if (localStorage.getItem("slate-lines-reset") !== "3.217.4") { localStorage.removeItem("slate-hlc"); localStorage.removeItem("slate-pv"); localStorage.setItem("slate-lines-reset", "3.217.4"); } } catch (e) {} })();
   var HLC = (function () { try { var m = JSON.parse(localStorage.getItem("slate-hlc") || "{}") || {}, cut = Date.now() - 3 * 864e5; Object.keys(m).forEach(function (k) { if (!(m[k].at > cut) || !("tm" in m[k]) || /^[^:]{3,40}: \d+ (passing|rushing|receiving) yds/.test(m[k].t || "")) delete m[k]; }); return m; } catch (e) { return {}; } })();
   function hlcPut(id, text, tm) { if (HLC[id] && HLC[id].t === text && HLC[id].tm === tm) return; HLC[id] = { t: text, tm: tm || "", at: Date.now() }; try { localStorage.setItem("slate-hlc", JSON.stringify(HLC)); } catch (e) {} }
   // a line about one team gets that team's abbreviation in front ("TEX: Manning threw 3 interceptions"),
   // unless the line already names the team
+  // 3.217.4 (DJ: "This is not a group stage game for the Celtics. Not accurate"): ESPN's preview headline was written days ahead
+  // ("…meet Saturday in NBA Cup group stage") for a game that became the quarterfinal. A line naming a round or stage the card's own
+  // header doesn't is wrong: the stage a text names (group, round of N, quarterfinal, semifinal, final), or ""
+  function hlStage(t) { t = String(t || "").toLowerCase();
+    return /group (stage|play|phase)|league phase|pool play/.test(t) ? "group" : /quarter-?final/.test(t) ? "qf" : /semi-?final/.test(t) ? "sf" : /round of (\d+)/.test(t) ? "r" + /round of (\d+)/.exec(t)[1]
+      : /championship game|\bfinals?\b|title game/.test(t) && !/final four|final (score|minutes|seconds|stretch|quarter|period|round|day)|finals? mvp/.test(t) ? "f" : ""; }
+  function hlStageOff(g, text) { var cs = hlStage(g && g.note), ts = hlStage(text); return !!(cs && ts && cs !== ts); }
   function hlLine(g, text, tm, cls) {
     var p = el("p", cls || "hl");
     // 3.197.2 (DJ): the card already shows each team's ranking, so a line never repeats it ("No. 10 UConn" -> "UConn")
     text = String(text || "").replace(/\bNo\. \d{1,2} (?=[A-Z])/g, "");
+    // a clause naming a different round from the card's header is left out (lines saved before this fix too)
+    if (hlStage(g && g.note)) text = text.split("; ").filter(function (x) { return !hlStageOff(g, x); }).join("; ");
     // lines saved on this phone before abbreviations (or written by Claude) don't carry a team: work it out from the names in them
     if (!tm) { try { tm = teamOfText(g, text); } catch (e) {} }
     tm = String(tm || "").toUpperCase();
@@ -802,6 +811,7 @@
     // 3.197.2 (DJ: "'Dallas Takes on Boston' is extremely repetitive"): a headline that opens with the matchup ("Rockets face the
     // Lakers…", "Dallas takes on Boston, aims…") is left out; the streak or stake it mentions comes from the facts below instead
     if (hd && pvMatchOpen(hd, ids.reduce(function (a, i) { var w = String(T[i].full || "").split(" "); return a.concat([T[i].name, T[i].full, T[i].abbr, w.length > 1 ? w[w.length - 1] : "", w.length > 1 ? w.slice(0, -1).join(" ") : ""]); }, []))) hd = "";
+    if (hd && g && hlStageOff(g, hd)) hd = "";   // 3.217.4: the headline's round isn't this game's (written before the group stage ended)
     if (hd && hd.length <= 120 && !pvBlandHead(hd, ids.reduce(function (a, i) { var w = String(T[i].full || "").split(" "); return a.concat([T[i].name, T[i].full, T[i].abbr, w.length > 1 ? w[w.length - 1] : "", w.length > 2 ? w.slice(-2).join(" ") : "", w.length > 1 ? w.slice(0, -1).join(" ") : ""]); }, []))) add("art", 44, hd);   // 3.144.1: ESPN's preview headline is the storyline (rivalry, holiday, what's at stake)
     // a playoff game (3.92.0): the regular-season table, division race and season series no longer decide anything
     if (post) c = c.filter(function (x) { return !/^(div|divlast|topclash|relclash|leader|gap|unbs|winless|unb0|ser|top|chase|drop|close)(\||$)/.test(x.k); });

@@ -454,6 +454,7 @@ export function slateKit(opts) {
     // 3.197.2 (DJ: "'Dallas Takes on Boston' is extremely repetitive"): a headline that opens with the matchup ("Rockets face the
     // Lakers…", "Dallas takes on Boston, aims…") is left out; the streak or stake it mentions comes from the facts below instead
     if (hd && pvMatchOpen(hd, ids.reduce(function (a, i) { var w = String(T[i].full || "").split(" "); return a.concat([T[i].name, T[i].full, T[i].abbr, w.length > 1 ? w[w.length - 1] : "", w.length > 1 ? w.slice(0, -1).join(" ") : ""]); }, []))) hd = "";
+    if (hd && g && hlStageOff(g, hd)) hd = "";   // 3.217.4: the headline's round isn't this game's (written before the group stage ended)
     if (hd && hd.length <= 120 && !pvBlandHead(hd, ids.reduce(function (a, i) { var w = String(T[i].full || "").split(" "); return a.concat([T[i].name, T[i].full, T[i].abbr, w.length > 1 ? w[w.length - 1] : "", w.length > 2 ? w.slice(-2).join(" ") : "", w.length > 1 ? w.slice(0, -1).join(" ") : ""]); }, []))) add("art", 44, hd);   // 3.144.1: ESPN's preview headline is the storyline (rivalry, holiday, what's at stake)
     // a playoff game (3.92.0): the regular-season table, division race and season series no longer decide anything
     if (post) c = c.filter(function (x) { return !/^(div|divlast|topclash|relclash|leader|gap|unbs|winless|unb0|ser|top|chase|drop|close)(\||$)/.test(x.k); });
@@ -514,6 +515,37 @@ export function slateKit(opts) {
     var N = "(?:" + names.join("|") + ")";
     return new RegExp("^(the )?" + N + "('s?)? (take on|takes on|face|faces|host|hosts|visit|visits|travels? to|heads? to|goes to|go to|meet|meets|battle|battles|play|plays|welcome|welcomes|square off( with| against)?|squares off( with| against)?|face off( with| against)?|faces off( with| against)?|clash with|clashes with|vs\\.?|at) ", "i").test(t);
   }
+  function hlStage(t) { t = String(t || "").toLowerCase();
+    return /group (stage|play|phase)|league phase|pool play/.test(t) ? "group" : /quarter-?final/.test(t) ? "qf" : /semi-?final/.test(t) ? "sf" : /round of (\d+)/.test(t) ? "r" + /round of (\d+)/.exec(t)[1]
+      : /championship game|\bfinals?\b|title game/.test(t) && !/final four|final (score|minutes|seconds|stretch|quarter|period|round|day)|finals? mvp/.test(t) ? "f" : ""; }
+  function hlStageOff(g, text) { var cs = hlStage(g && g.note), ts = hlStage(text); return !!(cs && ts && cs !== ts); }
+  function hlLine(g, text, tm, cls) {
+    var p = el("p", cls || "hl");
+    // 3.197.2 (DJ): the card already shows each team's ranking, so a line never repeats it ("No. 10 UConn" -> "UConn")
+    text = String(text || "").replace(/\bNo\. \d{1,2} (?=[A-Z])/g, "");
+    // a clause naming a different round from the card's header is left out (lines saved before this fix too)
+    if (hlStage(g && g.note)) text = text.split("; ").filter(function (x) { return !hlStageOff(g, x); }).join("; ");
+    // lines saved on this phone before abbreviations (or written by Claude) don't carry a team: work it out from the names in them
+    if (!tm) { try { tm = teamOfText(g, text); } catch (e) {} }
+    tm = String(tm || "").toUpperCase();
+    var side = ["away", "home"].filter(function (sd) { return String(abbr(g, sd) || "").toUpperCase() === tm; })[0];
+    if (tm && !side) { var raw = ["away", "home"].filter(function (sd) { return String(g[sd + "Abbr"] || "").toUpperCase() === tm; })[0]; side = raw; }
+    // 3.134.9 (DJ: "I want all one liners to follow the same format of team name, colon, then one liner"): every line reads
+    // "Blues: Holloway and McTavish have scored". A line about both teams becomes one row per team
+    var rows = hlRows(g, text, side);
+    if (rows.length === 1 && rows[0].side) p.dataset.side = rows[0].side;  // 3.71.0: which team the line is about, for its team color
+    rows.forEach(function (r, i) {
+      // 3.194.2 (DJ: "separate the matchup one liner from the team one-liners… feels crowded"): the line about both teams is set apart
+      var box = rows.length > 1 ? el("span", "hl-row" + (r.side ? "" : " hl-mu")) : p;
+      if (rows.length > 1 && r.side) box.dataset.side = r.side;
+      if (r.side) box.appendChild(el("b", "hl-tm", String(abbr(g, r.side) || short(g, r.side)).toUpperCase() + ": "));   // 3.139.1 (DJ: "One liners should show team names as abbreviations")
+      box.appendChild(document.createTextNode(r.text));
+      if (box !== p) p.appendChild(box);
+    });
+    if (rows.length > 1) p.classList.add("hl-rows");
+    return p;
+  }
+  function hlStageOff(g, text) { var cs = hlStage(g && g.note), ts = hlStage(text); return !!(cs && ts && cs !== ts); }
   function pvAllHome(t, W, L) { var r = String((t.rec || {}).total || "").split("-").map(Number); return r.length >= 2 && r[0] === W && r.slice(1).reduce(function (a, b) { return a + (b || 0); }, 0) === L; }
   var QBD = {};
   function depthOf(lg, id) {

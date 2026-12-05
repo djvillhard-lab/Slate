@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.217.4 (Dec 5, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- Slate: Pistons vs Celtics said "meet Saturday in NBA Cup group stage" on a card marked NBA Cup Quarterfinals. That line was ESPN's preview headline, written before the group stage ended. A line that names a different round or stage from the card's own header (group stage, round of 16, quarterfinal, semifinal, final) is now left out, including lines already saved on phones, and the check that runs before every release flags one.
+
 ## 3.217.3 (Dec 5, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - Soccer lineups: a team's likely lineup now has its own colors. Man United's showed in Coventry's blue, because every likely lineup took the away team's color.
