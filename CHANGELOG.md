@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.217.3 (Dec 5, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- Soccer lineups: a team's likely lineup now has its own colors. Man United's showed in Coventry's blue, because every likely lineup took the away team's color.
+- Soccer lineups: positions come from where each player lines up, using GK, LB, CB, RB, CDM, CM, CAM, LM, RM, LW, RW and ST. ESPN called a 4-2-3-1's holding pair "left and right midfield"; Mainoo and Tielemans are now CM, Dorgu and Amad LM and RM, Bruno CAM. A lone holding midfielder is CDM. The real lineup uses the same positions in words.
+
 ## 3.217.2 (Dec 4, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - Golf card on the slate: each golfer's row now shows the day's round score as well as the total ("-5 F  -10"), with holes played while they're on the course (red) or their tee time before they start.

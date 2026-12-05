@@ -259,6 +259,22 @@
   var SOC_AB = { G: "GK", GK: "GK", CD: "CB", CB: "CB", SW: "SW", D: "DF", LB: "LB", RB: "RB", LWB: "LWB", RWB: "RWB", WB: "WB", DM: "DM", CM: "CM", M: "MF",
     LM: "LM", RM: "RM", AM: "CAM", LW: "LW", RW: "RW", W: "W", LF: "LF", RF: "RF", CF: "ST", F: "ST", S: "ST", ST: "ST" };
   var SOC_JOB_AB = { GK: "GK", CB: "CB", FB: "FB", MID: "CM", ATT: "AM", ST: "ST" };
+  // 3.217.3 (DJ, Dec 5, 2026: "Use these player positions: cm, cam, cdm, rm, lm. Mainoo and Tielemans should be cm"): a starter's
+  // position comes from where he lines up, not ESPN's letters (ESPN calls a 4-2-3-1's holding pair LM and RM). lines: keeper,
+  // back line, midfield lines back to front, then the forwards; each left to right.
+  function socSpotAb(lines, i, j) {
+    var last = lines.length - 1, w = (lines[i] || []).length, edge = w > 1 && (j === 0 || j === w - 1), L = j === 0;
+    if (i === 0) return "GK";
+    if (i === 1) return w >= 4 && edge ? (w >= 5 ? (L ? "LWB" : "RWB") : (L ? "LB" : "RB")) : "CB";
+    if (i === last && last > 1) return w >= 3 && edge ? (L ? "LW" : "RW") : "ST";
+    var mids = last - 2, k = i - 2;  // how many midfield lines, and which one this is (0 = deepest)
+    if (w >= 4 && edge) return L ? "LM" : "RM";
+    if (mids > 1 && k === mids - 1) return w === 3 && edge ? (L ? "LM" : "RM") : "CAM";  // the line right behind the striker(s)
+    if (mids > 1 && k === 0 && w === 1) return "CDM";
+    return "CM";
+  }
+  var SOC_AB_WORD = { GK: "Goalkeeper", CB: "Centre back", LB: "Left back", RB: "Right back", LWB: "Left wing-back", RWB: "Right wing-back", CDM: "Holding midfielder",
+    CM: "Central midfielder", CAM: "Attacking midfielder", LM: "Left midfielder", RM: "Right midfielder", LW: "Left winger", RW: "Right winger", ST: "Striker" };
   function socPosAb(p, job) {
     var m = /^([A-Z]+)(?:-([LR]))?$/.exec(String(p || "").toUpperCase()), ab = m && SOC_AB[m[1]];
     if (!ab) return SOC_JOB_AB[job] || "";
@@ -318,7 +334,7 @@
         if (!p) return;
         var d = SOC_DEPTH(p.p), grp = i === 0 ? 0 : !p.p ? (i === 1 ? 1 : i === last ? 3 : 2) : d <= 1 ? 1 : d >= 5 ? 3 : 2;
         if (grp > cur) { cur = grp; list.appendChild(el("p", "soc-grp", HEAD[grp])); }
-        list.appendChild(socRow(g, t, p, posOf ? posOf(p, socRoleAt(lines, i, j)) : socPosName(p.p, socRoleAt(lines, i, j)), markOf(p), col, i === 0));
+        var spot = socSpotAb(lines, i, j); list.appendChild(socRow(g, t, p, posOf ? posOf(p, socRoleAt(lines, i, j), spot) : SOC_AB_WORD[spot] || socPosName(p.p, socRoleAt(lines, i, j)), markOf(p), col, i === 0));
       });
     });
     return list;
@@ -427,15 +443,15 @@
     var when = ""; try { when = new Date(d.date).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" }); } catch (e) {}
     wrap.appendChild(el("p", "soc-guess-note", "Not announced yet. This is the team that started their last match" + (d.opp ? " (vs " + d.opp + (when ? ", " + when : "") + ")" : "") + ". The real lineup comes out about an hour before kickoff."));
     var inj = {}; (t.inj || []).forEach(function (i) { inj[String(i.f || i.n || "").toLowerCase()] = i; });
-    var gt = { xi: d.xi, form: d.form, name: t.name, id: t.id };
+    var gt = { xi: d.xi, form: d.form, name: t.name, id: t.id, side: t.side };  // 3.217.3: the side picks the team color (without it, every guess took the away team's)
     var markOf = function (p) {
       if (p.red) return { note: "Red card last match" };
       var i = inj[String(p.full || "").toLowerCase()];
       return i ? { note: /out/.test(i.s) ? "Out" + (i.why ? ": " + i.why : "") : "Doubtful" + (i.why ? ": " + i.why : "") } : {};
     };
     // the row's second line: short position, then his season so far (keepers: saves and goals against instead of goals and assists)
-    var posOf = function (p, job) {
-      var ab = socPosAb(p.p, job), v = (d.season || {})[p.id], bits = [ab];
+    var posOf = function (p, job, spot) {
+      var ab = spot || socPosAb(p.p, job), v = (d.season || {})[p.id], bits = [ab];
       if (v && v.appearances) {
         bits.push(v.appearances + " app" + (v.appearances === 1 ? "" : "s"));
         if (ab === "GK") { bits.push((v.saves || 0) + " SV"); bits.push((v.goalsConceded || 0) + " GA"); }
