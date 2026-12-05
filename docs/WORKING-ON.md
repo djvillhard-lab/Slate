@@ -6,3 +6,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
+| DJ | Matchup: soccer lineup colors and midfield positions | src/app/090-box-data.js, docs/pages/soccer-lineups.md | 2026-12-05 13:20 |
