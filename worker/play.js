@@ -19,7 +19,15 @@ const PATHS = { nfl: "football/nfl", ncaaf: "football/college-football", nba: "b
   ncaaw: "basketball/womens-college-basketball", nhl: "hockey/nhl", mlb: "baseball/mlb", mls: "soccer/usa.1", epl: "soccer/eng.1", ucl: "soccer/uefa.champions",
   uel: "soccer/uefa.europa", laliga: "soccer/esp.1", seriea: "soccer/ita.1", bundesliga: "soccer/ger.1", ligue1: "soccer/fra.1", facup: "soccer/eng.fa" };
 const SOCCER = (lg) => /^soccer\//.test(PATHS[lg] || "");
-export const PLAY_PTS = { win: 5, cov: 10, ou: 10, live: 15, night: 25 }, DAY_MAX = 5, NIGHT_MIN = 3;
+// 3.219.0 (DJ chose "Points by the line", the Bochner Pool scale, so picking a favorite can't pay the same as an underdog):
+// a right winner pays 2 (big favorite), 3 (small favorite or toss-up), 4 (small underdog) or 5 (big underdog, or a draw);
+// the spread and the total pay 3; most points wins. Games that started before PLAY_NEW were priced on the old scale
+// (5 favorite, 10 underdog/spread/total, 25 perfect night) and are read through playOld, here and on the phone (dvWorth).
+export const PLAY_PTS = { win: 3, cov: 3, ou: 3, live: 3, night: 5 }, DAY_MAX = 5, NIGHT_MIN = 3, PLAY_NEW = "2026-12-06T09:00:00Z";
+export function playWorth(p) {
+  if (p.st && p.st < PLAY_NEW) { if (p.k !== "win") return 3; return p.s === "d" ? 5 : Number(p.w) <= 5 ? 2 : 4; }
+  return (p.k === "win" ? Number(p.w) : 0) || PLAY_PTS[p.k] || 0;
+}
 
 const dayOf = (ms) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ms));
 // the Monday (Central time) of the week a moment falls in, as YYYY-MM-DD
@@ -38,10 +46,12 @@ export function lineOf(lg, pc) {
   // what picking each side to win pays (DJ: "Still more points for spread than picking winner. Unless picking winner is also
   // basically 50/50"): a clear favorite pays the small prize, an underdog or a toss-up pays the same as the spread
   const ml = (t) => { const n = Number(t && t.moneyLine); return n && Math.abs(n) >= 100 && Math.abs(n) < 100000 ? n : 0; }, ma = ml(pc.awayTeamOdds), mh = ml(pc.homeTeamOdds);
-  const pay = (m) => (m <= -135 ? PLAY_PTS.win : PLAY_PTS.cov);
+  // 3.219.0: the Bochner Pool's four steps. Its line between big and small is a 3-point NFL spread, about -165 / +140 on
+  // the moneyline, which works for every sport; without a moneyline, the spread: 3 in football, 5 in basketball, 1.5 otherwise
+  const pay = (m) => (m <= -165 ? 2 : m < 100 ? 3 : m < 140 ? 4 : 5);
   if (ma && mh) { o.wa = pay(ma); o.wh = pay(mh); }
-  else if (!SOCCER(lg) && o.fav) { const f = o.pts >= 3 ? PLAY_PTS.win : PLAY_PTS.cov; o.wa = o.fav === "a" ? f : PLAY_PTS.cov; o.wh = o.fav === "h" ? f : PLAY_PTS.cov; }
-  if (SOCCER(lg) && o.wa) o.wd = PLAY_PTS.cov;
+  else if (!SOCCER(lg) && o.fav) { const cut = /football/.test(PATHS[lg] || "") ? 3 : /basketball/.test(PATHS[lg] || "") ? 5 : 1.5, big = o.pts > cut; o.wa = o.fav === "a" ? (big ? 2 : 3) : (big ? 5 : 4); o.wh = o.fav === "h" ? (big ? 2 : 3) : (big ? 5 : 4); }
+  if (SOCCER(lg) && o.wa) o.wd = 5;
   return o;
 }
 async function espnGame(lg, ev) {
@@ -72,7 +82,7 @@ export function scoreWeek(doc) {
   all.forEach((p) => {
     if (!p || !p.ev || !p.u || p.k === "lock") return;
     const u = by[p.u] || (by[p.u] = { n: p.n || p.u, pts: 0, r: 0, w: 0, win: [0, 0], cov: [0, 0], ou: [0, 0], nights: 0, days: {} }), ok = pickRight(p, res), k = p.k === "live" ? "win" : p.k;
-    if (ok === true) { u.pts += ((p.k === "win" ? p.w : 0) || PLAY_PTS[p.k] || 0) * (locks[p.u + "|" + p.ev] ? 2 : 1); u.r++; if (u[k]) u[k][0]++; } else if (ok === false) { u.w++; if (u[k]) u[k][1]++; }
+    if (ok === true) { u.pts += playWorth(p) * (locks[p.u + "|" + p.ev] ? 2 : 1); u.r++; if (u[k]) u[k][0]++; } else if (ok === false) { u.w++; if (u[k]) u[k][1]++; }
     if (p.k === "win") { const dk = dayOf(Date.parse(p.st || p.at) || 0), d = u.days[dk] || (u.days[dk] = { n: 0, ok: 0 }); d.n++; if (ok === true) d.ok++; }
   });
   Object.values(by).forEach((u) => { Object.values(u.days).forEach((d) => { if (d.n >= NIGHT_MIN && d.ok === d.n) { u.nights++; u.pts += PLAY_PTS.night; } }); delete u.days; });
@@ -170,7 +180,7 @@ export async function playRoute(req, env, { json, whoIs, getDoc, putDoc, patchDo
     if (g.state !== "pre" || (st && now >= st)) return json({ error: "That game has started, so picks are closed" }, 409);
     const e = { u: me.id, n: String(me.name || me.id).split(" ")[0].slice(0, 20), ev, lg, k: kind, s: side, at: new Date(now).toISOString(), st: g.start, aa: g.aa, ha: g.ha };
     if (kind === "cov") { e.f = sg.fav; e.pts = sg.pts; } if (kind === "ou") e.t = sg.tot;   // the list's line, never the phone's
-    if (kind === "win") e.w = (side === "a" ? sg.wa : side === "h" ? sg.wh : sg.wd || PLAY_PTS.cov) || PLAY_PTS.win;
+    if (kind === "win") e.w = (side === "a" ? sg.wa : side === "h" ? sg.wh : sg.wd || 5) || PLAY_PTS.win;
     const wk = weekKey(now), path = pathOf(wk); await ready(path, { v: 1, wk, picks: {}, res: {} });
     const r = await patchDoc(env, path, "picks", { [me.id + "|" + ev + "|" + kind]: e });
     return r.ok ? json({ ok: true, wk, pick: e }) : json({ error: "Couldn't save " + r.status }, 502);

@@ -14,7 +14,11 @@
   var dv = { tab: "home", run: false, brd: "week", mine: {}, busy: {}, ask: {}, shorts: null, why: {}, whyT: 0, who: "", open: {}, schT: 0, schN: 0 };
   // 3.204.0 (DJ: "I like the option of picking winner for less points than picking the right spread, and add over under line for
   // each game too"): the winner is the easy pick, the spread and the total pay double. "live" is a 3.202.0 live call, still counted.
-  var DV_PTS = { win: 5, cov: 10, ou: 10, live: 15, night: 25 }, DV_NIGHT = 3;
+  // 3.219.0 (DJ chose "Points by the line", the Bochner Pool scale): a right winner pays 2 to 5 by the line (big favorite 2,
+  // small favorite 3, small underdog 4, big underdog or a draw 5), the spread and the total 3. Games that started before
+  // DV_NEW were priced on the old scale and are read through it (dvWorth). The same as playWorth in worker/play.js.
+  var DV_PTS = { win: 3, cov: 3, ou: 3, live: 3, night: 5 }, DV_NIGHT = 3, DV_NEW = "2026-12-06T09:00:00Z";
+  function dvPay(v, start, draw) { if (start && String(start) < DV_NEW) return draw ? 5 : Number(v) <= 5 ? 2 : 4; return Number(v) || (draw ? 5 : DV_PTS.win); }
   // 3.203.0 (DJ, after trying it: "make live for everyone, replace the current news page"): Discover is the page for everyone.
   // (3.202.0 kept it behind a switch only DJ saw; the old News page's code in 203-news-front.js is still there, unused.)
   function dvOn() { return true; }
@@ -79,7 +83,7 @@
     dvPost({ action: "lock", ev: o.ev, lg: o.lg, day: dvDay(), on: on }, function (err) { delete dv.busy.lock; if (err) { if (was === undefined) delete dv.mine.lock; else dv.mine.lock = was; toast(err); } keepScroll(renderNews); });
   }
   // what one pick is worth if it is right: the winner pays what the list said for that side, and a locked game counts double
-  function dvWorth(p, locks) { return ((p.k === "win" ? p.w : 0) || DV_PTS[p.k] || 0) * (locks && locks[p.u + "|" + p.ev] ? 2 : 1); }
+  function dvWorth(p, locks) { var b = p.st && p.st < DV_NEW ? (p.k !== "win" ? 3 : p.s === "d" ? 5 : Number(p.w) <= 5 ? 2 : 4) : (p.k === "win" ? Number(p.w) : 0) || DV_PTS[p.k] || 0; return b * (locks && locks[p.u + "|" + p.ev] ? 2 : 1); }
   function dvSoc(lg) { return /^soccer\//.test((ESPN_URLS[lg] || [""])[0]); }
   // one pick against its final: true right, false wrong, null not decided (not final yet, a push, a tie where a tie can't be
   // picked, or made after the start). The same rule as pickRight in worker/play.js: keep the two in step.
@@ -123,17 +127,18 @@
       if (p.k === "win") { var dk = dvDayOf(p.st || p.at), d = u.days[dk] || (u.days[dk] = { n: 0, ok: 0 }); d.n++; if (ok === true) d.ok++; }
     });
     Object.keys(by).forEach(function (k) { var u = by[k]; Object.keys(u.days).forEach(function (d) { var x = u.days[d]; if (x.n >= DV_NIGHT && x.ok === x.n) { u.nights++; u.pts += DV_PTS.night; } }); });
-    return dvSort(Object.keys(by).map(function (k) { return by[k]; }), DV_MIN);
+    return dvSort(Object.keys(by).map(function (k) { return by[k]; }));
   }
-  // 3.211.0 (DJ: whoever makes the most picks always wins on points; he chose "Rank by percent right" and no penalty for
+  // 3.211.0-3.218.0 ranked by percent right with a minimum (DV_MIN, now unused); 3.219.0 went back to points, on the line.
   // skipping): the boards rank by the share of decided picks that were right. Only someone with at least DV_MIN decided
   // picks (DV_MIN_ALL on the all-time board) gets a rank; the rest are listed under them, unranked. Ties: more right, then
   // more points. Points stay on the board as the second number.
   var DV_MIN = 10, DV_MIN_ALL = 25;
   function dvPct(r) { var n = r.right + r.wrong; return n ? r.right / n : 0; }
-  function dvSort(rows, min) {
-    rows.forEach(function (r) { r.q = r.right + r.wrong >= min; r.min = min; });
-    return rows.sort(function (a, b) { return (b.q - a.q) || dvPct(b) - dvPct(a) || b.right - a.right || b.pts - a.pts || String(a.n).localeCompare(String(b.n)); });
+  // 3.219.0: most points wins (Bochner Pool); percent right is shown beside it. Ties: more right, then the better percent.
+  function dvSort(rows) {
+    rows.forEach(function (r) { r.q = true; });
+    return rows.sort(function (a, b) { return b.pts - a.pts || b.right - a.right || dvPct(b) - dvPct(a) || String(a.n).localeCompare(String(b.n)); });
   }
   function dvPctTx(r) { return r.right + r.wrong ? Math.round(100 * dvPct(r)) + "%" : "-"; }
   // every week so far added up: finished weeks from the kept totals, this week as it stands
@@ -142,7 +147,7 @@
     var add = function (id, r, wk) { var u = by[id] || (by[id] = { u: id, n: r.n || id, pts: 0, right: 0, wrong: 0, open: 0, nights: 0, win: [0, 0], cov: [0, 0], ou: [0, 0], weeks: 0, best: 0 }); u.n = r.n || u.n; u.pts += r.pts || 0; u.right += r.right || 0; u.wrong += r.wrong || 0; u.open += r.open || 0; u.nights += r.nights || 0; ["win", "cov", "ou"].forEach(function (k) { if (r[k]) { u[k][0] += r[k][0] || 0; u[k][1] += r[k][1] || 0; } }); u.weeks++; if ((r.pts || 0) > u.best) u.best = r.pts || 0; };
     Object.keys((st && st.w) || {}).forEach(function (wk) { if (wk === cur) return; var w = st.w[wk] || {}; Object.keys(w).forEach(function (id) { var r = w[id] || {}; add(id, { n: r.n, pts: r.pts, right: r.r, wrong: r.w, nights: r.nights, win: r.win, cov: r.cov, ou: r.ou }, wk); }); });
     rows.forEach(function (r) { add(r.u, r, cur); });
-    return dvSort(Object.keys(by).map(function (k) { return by[k]; }), DV_MIN_ALL);
+    return dvSort(Object.keys(by).map(function (k) { return by[k]; }));
   }
   // ----- the day's list (3.204.0, DJ: "every user should have the same games and picks to choose from - only the best of the
   // day"): up to five games from the day's write-up, kept by the server with ESPN's spread and total as they stood when each
@@ -275,7 +280,7 @@
         bn.appendChild(el("b", null, cls === "ok" ? (nn === 1 ? "Your pick was right" : "All " + nn + " picks right") : cls === "no" ? (nn === 1 ? "Your pick was wrong" : "All " + nn + " picks wrong") : oc.right + " right, " + oc.wrong + " wrong"));
         bn.appendChild(el("span", null, oc.pts ? "+" + oc.pts : "0 pts")); c.insertBefore(bn, c.firstChild);
       } }
-      var wa = (sg.wa || DV_PTS.win) * x2, wh = (sg.wh || DV_PTS.win) * x2, wo = [["a", an, bg(true), nlHex(o.ac), wa], ["h", hn, bg(false), nlHex(o.hc), wh]]; if (sg.soc) wo.splice(1, 0, ["d", "Draw", null, "", (sg.wd || 10) * x2]);
+      var wa = dvPay(sg.wa, sg.start) * x2, wh = dvPay(sg.wh, sg.start) * x2, wo = [["a", an, bg(true), nlHex(o.ac), wa], ["h", hn, bg(false), nlHex(o.hc), wh]]; if (sg.soc) wo.splice(1, 0, ["d", "Draw", null, "", dvPay(sg.wd, sg.start, true) * x2]);
       dvPlay(dvPart(c), "Who wins?", 0, o, "win", wo, shut, fin);
       if (sg.pts && sg.fav) { var fa = sg.fav === "a"; dvPlay(dvPart(c), "Against the spread", DV_PTS.cov * x2, o, "cov", [["y", (fa ? an : hn) + " -" + sg.pts, bg(fa), nlHex(fa ? o.ac : o.hc)], ["n", (fa ? hn : an) + " +" + sg.pts, bg(!fa), nlHex(fa ? o.hc : o.ac)]], shut, fin); }
       if (sg.tot) dvPlay(dvPart(c), "Total " + unit + ": over or under " + sg.tot + "?", DV_PTS.ou * x2, o, "ou", [["o", "Over " + sg.tot, null, ""], ["u", "Under " + sg.tot, null, ""]], shut, fin);
@@ -378,7 +383,7 @@
     var me = dvMe(), id = who || me, i = -1; all.forEach(function (r, k) { if (r.u === id) i = k; }); if (i < 0) return null; var r = all[i], own = id === me;
     var c = dvCard(), h = el("div", "dv-h"); h.appendChild(el("span", "dv-lg", own ? "YOU" : String(r.n).slice(0, 3))); var nm = el("span", "dv-hn"); nm.appendChild(el("b", null, own ? "Your record" : r.n + "'s record")); nm.appendChild(el("em", null, "All time")); h.appendChild(nm); h.appendChild(dvKind("Stats", "gold")); c.appendChild(h);
     var g = el("div", "dv-me3"), cell = function (big, small) { var d = el("div"); d.appendChild(el("b", null, big)); d.appendChild(el("span", null, small)); g.appendChild(d); };
-    cell(dvPctTx(r), "Right"); cell(r.right + "-" + r.wrong, "Right-wrong"); cell(String(r.pts), "Points"); c.appendChild(g);
+    cell(String(r.pts), "Points"); cell(r.right + "-" + r.wrong, "Right-wrong"); cell(dvPctTx(r), "Right"); c.appendChild(g);
     [["Winners", dvRec(r.win)], ["Against the spread", dvRec(r.cov)], ["Over/under", dvRec(r.ou)], ["Perfect nights", String(r.nights)], ["Best week", r.best + " points"], ["Weeks played", String(r.weeks)]].forEach(function (x) { var d = el("div", "dv-rs"); var n = el("span", "nm"); n.appendChild(el("b", null, x[0])); d.appendChild(n); d.appendChild(el("strong", "dv-sv", x[1])); c.appendChild(d); });
     if (!own) { var bk = dvRow(); bk.appendChild(dvBtn("Back to your record", "more", false, function () { dv.who = ""; keepScroll(renderNews); })); c.appendChild(bk); }
     return c;
@@ -387,10 +392,8 @@
     var me = dvMe(), c = dvCard(), h = el("div", "dv-h"); h.appendChild(el("span", "dv-lg", "ALL")); var nm = el("span", "dv-hn"); nm.appendChild(el("b", null, "Leaderboard")); nm.appendChild(el("em", null, when === "last" ? "Last week" : when === "all" ? "All time" : "This week")); h.appendChild(nm); h.appendChild(dvKind("Games", "gold")); c.appendChild(h);
     if (!rows.length) { c.appendChild(el("p", "dv-tx mu", when === "last" ? "Nobody played last week." : "Nobody has picked yet.")); return c; }
     var lastQ = -1; rows.forEach(function (r, k) { if (r.q) lastQ = k; });
-    if (lastQ < 0) c.appendChild(el("p", "dv-note", "Nobody is ranked yet. A person is ranked after " + rows[0].min + " decided picks" + (when === "all" ? " in all" : " in a week") + "."));
     rows.forEach(function (r, i) {
-      if (i === lastQ + 1 && lastQ >= 0) c.appendChild(el("p", "dv-note dv-lbq", "Not ranked yet: fewer than " + r.min + " decided picks"));
-      var d = el(pick ? "button" : "div", "dv-lb" + (r.u === me ? " me" : "") + (pick && (dv.who || me) === r.u ? " sel" : "")); if (pick) { d.type = "button"; d.setAttribute("aria-pressed", (dv.who || me) === r.u ? "true" : "false"); d.addEventListener("click", function () { dv.who = r.u === me ? "" : r.u; keepScroll(renderNews); var t = document.getElementById("dv-rec"); if (t) setTimeout(function () { var t2 = document.getElementById("dv-rec"); if (t2) t2.scrollIntoView({ block: "start", behavior: "smooth" }); }, 80); }); } if (!r.q) d.classList.add("nq"); d.appendChild(el("b", "rk", r.q ? String(i + 1) : "-")); d.appendChild(el("i", null, String(r.n).slice(0, 2))); var n = el("span", "nm"); n.appendChild(el("b", null, r.n + (r.u === me ? " (you)" : ""))); n.appendChild(el("em", null, r.right + " of " + (r.right + r.wrong) + " right \u00b7 " + r.pts + " pts" + (r.open ? " \u00b7 " + r.open + " open" : "") + (r.nights ? " \u00b7 " + r.nights + " perfect night" + (r.nights > 1 ? "s" : "") : ""))); d.appendChild(n); var bar = el("span", "bar"); bar.style.width = Math.round(8 + 52 * dvPct(r)) + "px"; d.appendChild(bar); d.appendChild(el("strong", null, dvPctTx(r))); c.appendChild(d); });
+      var d = el(pick ? "button" : "div", "dv-lb" + (r.u === me ? " me" : "") + (pick && (dv.who || me) === r.u ? " sel" : "")); if (pick) { d.type = "button"; d.setAttribute("aria-pressed", (dv.who || me) === r.u ? "true" : "false"); d.addEventListener("click", function () { dv.who = r.u === me ? "" : r.u; keepScroll(renderNews); var t = document.getElementById("dv-rec"); if (t) setTimeout(function () { var t2 = document.getElementById("dv-rec"); if (t2) t2.scrollIntoView({ block: "start", behavior: "smooth" }); }, 80); }); } if (!r.q) d.classList.add("nq"); d.appendChild(el("b", "rk", r.q ? String(i + 1) : "-")); d.appendChild(el("i", null, String(r.n).slice(0, 2))); var n = el("span", "nm"); n.appendChild(el("b", null, r.n + (r.u === me ? " (you)" : ""))); n.appendChild(el("em", null, r.right + "-" + r.wrong + " \u00b7 " + dvPctTx(r) + " right" + (r.open ? " \u00b7 " + r.open + " open" : "") + (r.nights ? " \u00b7 " + r.nights + " perfect night" + (r.nights > 1 ? "s" : "") : ""))); d.appendChild(n); var bar = el("span", "bar"); bar.style.width = Math.round(8 + 52 * Math.max(0, r.pts) / Math.max(1, rows[0].pts)) + "px"; d.appendChild(bar); d.appendChild(el("strong", null, String(r.pts))); c.appendChild(d); });
     if (pick && rows.length > 1) c.appendChild(el("p", "dv-note", "Tap a person to see their record."));
     return c;
   }
@@ -407,10 +410,9 @@
   }
   function dvRules() {
     var c = dvCard(), h = el("div", "dv-h"); h.appendChild(el("span", "dv-lg", "ALL")); var nm = el("span", "dv-hn"); nm.appendChild(el("b", null, "How it works")); h.appendChild(nm); h.appendChild(dvKind("Rules", "gold")); c.appendChild(h);
-    c.appendChild(el("p", "dv-tx", "The leaderboard ranks by the share of your picks that are right. Skip any game or pick you like: only picks you make count, so skipping never hurts. You need " + DV_MIN + " decided picks in a week to be ranked on the weekly board, and " + DV_MIN_ALL + " for the all-time board. Ties go to more picks right, then more points."));
-    c.appendChild(el("h4", "dv-rh", "Points, shown next to each name"));
-    [["+" + DV_PTS.win, "Picking a clear favorite to win"], ["+" + DV_PTS.cov, "Picking an underdog or a toss-up to win, or a draw in soccer"], ["+" + DV_PTS.cov, "Against the spread. A push scores nothing"], ["+" + DV_PTS.ou, "Over or under the total"], ["x2", "Your lock: one game a day where every pick's points count double"], ["+" + DV_PTS.night, "A perfect night: " + DV_NIGHT + " or more winners picked in one day, all right"]].forEach(function (x) { var d = el("div", "dv-rs"); d.appendChild(el("span", "dv-pts", x[0])); var n = el("span", "nm"); n.appendChild(el("b", null, x[1])); d.appendChild(n); c.appendChild(d); });
-    c.appendChild(el("p", "dv-tx mu", "Everyone gets the same games each day, up to five of the day's best, with the same spread and total from ESPN. A push, or a tie where a tie can't be picked, doesn't count either way. A pick or the lock can be changed until the game starts. Other people's picks on a game show once it is final. The weekly board starts over every Monday, and every week counts toward the all-time board."));
+    c.appendChild(el("p", "dv-tx", "Points by the line, the scale the Bochner Pool uses: a right pick on an underdog pays more than one on a favorite, using ESPN's line when the game goes on the list. Most points wins the board. A wrong or skipped pick scores 0."));
+    [["+2", "Who wins: a big favorite"], ["+3", "Who wins: a small favorite or a toss-up"], ["+4", "Who wins: a small underdog"], ["+5", "Who wins: a big underdog, or a draw in soccer"], ["+3", "Against the spread. A push scores nothing"], ["+3", "Over or under the total"], ["x2", "Your lock: one game a day where every pick's points count double"], ["+" + DV_PTS.night, "A perfect night: " + DV_NIGHT + " or more winners picked in one day, all right"]].forEach(function (x) { var d = el("div", "dv-rs"); d.appendChild(el("span", "dv-pts", x[0])); var n = el("span", "nm"); n.appendChild(el("b", null, x[1])); d.appendChild(n); c.appendChild(d); });
+    c.appendChild(el("p", "dv-tx mu", "Each team's button shows what it pays. A big favorite or underdog is one the line has at more than about -165 or +140, close to a 3-point spread in the NFL. Everyone gets the same games each day, up to five of the day's best. A pick or the lock can be changed until the game starts. Other people's picks on a game show once it is final. The weekly board starts over every Monday, and every week counts toward the all-time board. Games before Dec 6 were scored on the old scale and count on this one."));
     return c;
   }
 
@@ -432,7 +434,7 @@
     } else c.appendChild(el("p", "dv-tx", slatePass() ? "The day's best games go up with the morning write-up, the same games and lines for everyone." : "Log in to make picks."));
     var i = -1; rows.forEach(function (r, k) { if (r.u === me) i = k; }); var nq = rows.filter(function (r) { return r.q; }).length;
     var g3 = el("div", "dv-me3"), cell = function (big, small) { var d = el("div"); d.appendChild(el("b", null, big)); d.appendChild(el("span", null, small)); g3.appendChild(d); }, r = i >= 0 ? rows[i] : { pts: 0, right: 0, wrong: 0 }, need = DV_MIN - r.right - r.wrong;
-    cell(dvPctTx(r), "Right this week"); cell(i >= 0 && r.q ? ["1st", "2nd", "3rd"][i] || (i + 1) + "th" : "-", i >= 0 && r.q ? (nq > 1 ? "of " + nq + " ranked" : "Rank") : need > 0 ? need + " more pick" + (need > 1 ? "s" : "") + " to rank" : "Rank"); cell(r.right + "-" + r.wrong, "Right-wrong"); c.appendChild(g3);
+    cell(String(r.pts), "Points this week"); cell(i >= 0 ? ["1st", "2nd", "3rd"][i] || (i + 1) + "th" : "-", rows.length > 1 ? "of " + rows.length + " players" : "Rank"); cell(r.right + "-" + r.wrong, "Right-wrong"); c.appendChild(g3);
     return c;
   }
   // My teams: one section for each team the person has starred, with its game today and what is being written about it

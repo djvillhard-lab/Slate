@@ -5,6 +5,13 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.219.0 (Dec 5, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- Explore, Make Picks: new scoring, "points by the line" (the Bochner Pool's scale). A right pick on who wins pays 2 for a big favorite, 3 for a small favorite or a toss-up, 4 for a small underdog and 5 for a big underdog or a soccer draw, from ESPN's line when the game goes on the day's list. Each team's button shows what it pays. A right spread or total pick pays 3; the lock still doubles a game, and a perfect night adds 5.
+- The leaderboards rank by total points again (most points wins), not percent right, so stopping while ahead no longer protects a lead. Each row shows the points big, with the right-wrong record and percent right under the name. The 10-pick minimum is gone.
+- Picks on games before Dec 6 are converted to the new scale (favorite 2, underdog 4, draw 5, spread and total 3), so this week's board is all on one scale.
+- App tour: the Make Picks stop now says underdogs pay more and the most points leads.
+
 ## 3.218.0 (Dec 5, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - Explore, Home: Live now shows up to six live games (it showed three), and each is the same game card as on the slate page: both teams, score, clock, channel, the live line and the Feed button. The cards keep the two teams' colors behind them. Tap a card for its quick look.
