@@ -6,3 +6,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
+| DJ | Slate tick job (scores every 10 min) | scripts/tick.py | 2026-12-06 15:56 |
