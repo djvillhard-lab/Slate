@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.219.1 (Dec 6, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- Behind the scenes: the 10-minute job that updates scores, lines and start times now tries a slow Supabase answer three times instead of giving up on the first. Four runs failed early on Dec 3 (2 to 7 AM Central) when Supabase was slow to answer, and GitHub emailed DJ each time. If Supabase still doesn't answer, that run is skipped quietly and the next one picks up 10 minutes later. Nothing in the app changes.
+
 ## 3.219.0 (Dec 5, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - Explore, Make Picks: new scoring, "points by the line" (the Bochner Pool's scale). A right pick on who wins pays 2 for a big favorite, 3 for a small favorite or a toss-up, 4 for a small underdog and 5 for a big underdog or a soccer draw, from ESPN's line when the game goes on the day's list. Each team's button shows what it pays. A right spread or total pick pays 3; the lock still doubles a game, and a perfect night adds 5.

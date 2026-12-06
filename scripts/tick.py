@@ -11,7 +11,7 @@ Reads DJ's slate and settings from Supabase, then:
 D = the Central date four hours ago, so late games still count for the evening they started.
 Needs SUPABASE_SECRET in the environment. Standard library only.
 """
-import hashlib, json, os, sys, re, datetime, urllib.request, urllib.parse, subprocess, concurrent.futures as cf
+import hashlib, json, os, sys, re, time, datetime, urllib.request, urllib.error, urllib.parse, subprocess, concurrent.futures as cf
 from zoneinfo import ZoneInfo
 
 CT = ZoneInfo("America/Chicago"); ET = ZoneInfo("America/New_York"); UTC = datetime.timezone.utc
@@ -55,10 +55,22 @@ def get(url, tries=3):
         except Exception: pass
     return {}
 
+# Dec 6, 2026: a Supabase read is tried three times. On Dec 3 (2-7 AM Central) four runs failed on one slow answer
+# ("handshake operation timed out" / "read operation timed out") and GitHub emailed DJ each time.
+class SupabaseDown(Exception): pass
+def sb_read(q):
+    req = urllib.request.Request(SB + "/rest/v1/docs?" + q, headers={"apikey": KEY, "Authorization": "Bearer " + KEY})
+    for i in range(3):
+        try: return json.load(urllib.request.urlopen(req, timeout=30))
+        except urllib.error.HTTPError as e:
+            if e.code < 500 or i == 2: raise
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+            if i == 2: raise SupabaseDown(str(e)) from e
+        time.sleep(3 * (i + 1))
+
 def sb_get(paths):
     q = "select=path,data,updated_at&path=in.(" + ",".join(urllib.parse.quote(p, safe="/-") for p in paths) + ")"
-    req = urllib.request.Request(SB + "/rest/v1/docs?" + q, headers={"apikey": KEY, "Authorization": "Bearer " + KEY})
-    rows = json.load(urllib.request.urlopen(req, timeout=30))
+    rows = sb_read(q)
     return {r["path"]: r["data"] for r in rows}
 
 # Only a few top-level fields of each document (Dec 2, 2026: Supabase's free plan counts every byte read, and the 10-minute run
@@ -66,8 +78,7 @@ def sb_get(paths):
 def sb_fields(paths, fields):
     sel = ",".join(f"{f}:data->{f}" for f in fields)
     q = "select=path," + sel + "&path=in.(" + ",".join(urllib.parse.quote(p, safe="/-") for p in paths) + ")"
-    req = urllib.request.Request(SB + "/rest/v1/docs?" + q, headers={"apikey": KEY, "Authorization": "Bearer " + KEY})
-    rows = json.load(urllib.request.urlopen(req, timeout=30))
+    rows = sb_read(q)
     return {r["path"]: {f: r.get(f) for f in fields if r.get(f) is not None} for r in rows}
 
 WRITES = []
@@ -1176,4 +1187,6 @@ if __name__ == "__main__":
     if "--moments" in sys.argv:  # python tick.py --moments 2026-11-10
         moments_work(now_utc(), sys.argv[sys.argv.index("--moments") + 1])
     else:
-        main()
+        try: main()
+        except SupabaseDown as e:  # Supabase didn't answer three times: skip this run quietly, the next one is 10 minutes away
+            print(f"::warning::Supabase didn't answer, skipped this tick: {e}"); sys.exit(0)
