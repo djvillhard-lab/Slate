@@ -292,7 +292,7 @@ export function slateKit(opts) {
       if (outs.length) add("out|" + i, 58 + outs.length * 4, T[i].name + " are without " + outs.slice(0, 2).join(" and "));
       else if (q.length) add("q|" + i, 40, q[0] + " is " + (/doubt/i.test(JSON.stringify(t.injuries)) ? "doubtful" : "a question mark") + " for " + T[i].name); });
     // a quarterback's first start of the season (3.31.0): the depth chart's QB1 isn't the team's passing leader and hasn't had a starter's game yet (see pvQB)
-    (qbx || []).forEach(function (q) { if (T[q.team] && q.name) add("qb1|" + q.team, 66, T[q.team].name + " QB " + q.name + " makes his first start of the season"); });
+    (qbx || []).forEach(function (q) { if (T[q.team] && q.name && q.first) add("qb1|" + q.team, 66, T[q.team].name + " QB " + q.name + " makes his first start of the season"); });
     // the betting line and ESPN's predictor. 3.113.2: ESPN's win chance is shown at 99% at most (its 99.6% rounded to "a 100% chance")
     var pk = (sum.pickcenter || [])[0], m = pk && /^([A-Z]{2,5})\s+(-[\d.]+)$/.exec(String(pk.details || "").trim());
     // 3.101.4: only a real point spread. Without one ESPN's "details" can be the moneyline ("HOU -137"), which read as a 137-point favorite
@@ -320,7 +320,7 @@ export function slateKit(opts) {
       var thT = /^(nfl|nba|wnba|nhl|mlb)$/.test(lg) ? "the " : "";
       var why = function (fv0) { var o0 = oth(fv0), k1 = keyOut[o0] || [], k0 = k1.filter(function (n) { return /\(QB\)$/.test(n); }).concat(k1.filter(function (n) { return !/\(QB\)$/.test(n); })).slice(0, 1);
         if (k0.length) c = c.filter(function (x) { return x.k !== "out|" + o0; });  // the injury is in the line-move sentence instead
-        var q0 = (qbx || []).filter(function (q) { return q.team === o0 && q.name; })[0];
+        var q0 = (qbx || []).filter(function (q) { return q.team === o0 && q.name && q.first; })[0];
         return k0.length ? ", with " + k0.join(" and ") + " out for " + thT + T[o0].name : q0 ? ", with " + q0.name + " (QB) making his first start for " + thT + T[o0].name : ""; };
       if (oH * cH < 0 && Math.abs(oH - cH) <= 6) { var nf = cH < 0 ? H : A, wy = why(nf); if (wy) add("flip|" + nf, 54, T[nf].name + " are now " + Math.abs(cH) + "-point favorites after opening as " + Math.abs(oH) + "-point underdogs" + wy); }
       else if (oH * cH > 0 && Math.abs(cH - oH) >= 2) { var fv = cH < 0 ? H : A, o1 = Math.abs(oH), c1 = Math.abs(cH), wy2 = why(c1 > o1 ? fv : oth(fv));
@@ -417,8 +417,10 @@ export function slateKit(opts) {
       (sum.leaders || []).forEach(function (L) { if (String((L.team || {}).id || "") !== bt) return; (L.leaders || []).forEach(function (cat) { if (!/^points$/i.test(cat.name || cat.displayName || "")) return;
         var x = (cat.leaders || [])[0], a = x && x.athlete || {}, v = parseFloat(x && x.displayValue); if (a.displayName && v >= 15) add("scorer|" + bt, 20, (a.lastName || a.displayName) + " averages " + v + " points for " + T[bt].name); }); }); }
     // 3.144.1: each team's season leader, so every team can carry a real fact of its own (the card has one row per team)
+    var fbCats = {};
     (sum.leaders || []).forEach(function (L) { var i = String((L.team || {}).id || ""); if (!T[i]) return; var cats = {};
-      (L.leaders || []).forEach(function (cat) { var x = (cat.leaders || [])[0]; if (x && x.athlete && x.athlete.displayName) cats[cat.name || ""] = { n: x.athlete.displayName, v: String(x.displayValue || "") }; });
+      (L.leaders || []).forEach(function (cat) { var x = (cat.leaders || [])[0]; if (x && x.athlete && x.athlete.displayName) cats[cat.name || ""] = { n: x.athlete.displayName, v: String(x.displayValue || ""), id: String(x.athlete.id || "") }; });
+      fbCats[i] = cats;
       var num = function (v, rx) { var m0 = rx.exec(v); return m0 ? parseFloat(m0[1].replace(/,/g, "")) : NaN; };
       if (sport === "football") { var ps = cats.passingYards, ru = cats.rushingYards, re = cats.receivingYards, pick = null;
         if (ru && num(ru.v, /([\d,]+) YDS/) >= 900) pick = ru.n + " has " + num(ru.v, /([\d,]+) YDS/).toLocaleString("en-US") + " rushing yds" + (num(ru.v, /(\d+) TD/) ? " and " + num(ru.v, /(\d+) TD/) + " TD" : "");
@@ -482,7 +484,28 @@ export function slateKit(opts) {
     // "…would lift Sunderland out of the drop zone" already says where they are: that team's drop-zone line goes
     var dz = mu && /^jump\|dz/.test(mu.k) ? mu.k.split("|dz")[1] : ""; if (dz) c = c.filter(function (x) { return x.k !== "drop|" + dz; });
     var used = mu ? [mu] : [], order = sport === "soccer" ? [H, A] : [A, H], parts = mu ? [mu.k === "close" ? mu.tx : mu.tx] : [];
+    // 3.220.0 (DJ: "Football games should show team one-liners for each team always stating the team's starting qb, and then the
+    // team's best player's stats… which can be the qb if they are considered the team's best"): one row per team, "QB <name> · <best>".
+    // The starter is the depth chart's (pvQB), else the season passing leader if he isn't hurt. The best player: the most productive
+    // of the passing, rushing and receiving leaders (pass yds count 0.4, every TD 6 more yards)
+    var fbRow = {};
+    if (sport === "football") { var hurt0 = {}; (sum.injuries || []).forEach(function (t) { (t.injuries || []).forEach(function (x) { if (/out|reserve|suspen|doubt/i.test(String(x.status || ""))) hurt0[String((x.athlete || {}).id || "")] = 1; }); });
+      ids.forEach(function (i) { var cs = fbCats[i] || {}, nm0 = function (v, rx) { var m0 = rx.exec(v || ""); return m0 ? parseFloat(m0[1].replace(/,/g, "")) : 0; };
+        var q = (qbx || []).filter(function (x) { return x.team === i && x.name; })[0], ps = cs.passingYards;
+        var qn = q ? q.name : ps && !hurt0[ps.id] ? ps.n : "", qid = q ? q.id : ps ? ps.id : "";
+        var opts = [];
+        if (ps && nm0(ps.v, /([\d,]+) YDS/)) opts.push({ id: ps.id, n: ps.n, w: nm0(ps.v, /([\d,]+) YDS/) * 0.4 + nm0(ps.v, /(\d+) TD/) * 6, tx: nm0(ps.v, /([\d,]+) YDS/).toLocaleString("en-US") + " pass yds, " + nm0(ps.v, /(\d+) TD/) + " TD, " + nm0(ps.v, /(\d+) INT/) + " INT" });
+        [["rushingYards", "rush"], ["receivingYards", "rec"]].forEach(function (kk) { var x = cs[kk[0]], y = x ? nm0(x.v, /([\d,]+) YDS/) : 0; if (!y) return;
+          opts.push({ id: x.id, n: x.n, w: y + nm0(x.v, /(\d+) TD/) * 6, tx: y.toLocaleString("en-US") + " " + kk[1] + " yds" + (nm0(x.v, /(\d+) TD/) ? ", " + nm0(x.v, /(\d+) TD/) + " TD" : "") }); });
+        opts = opts.filter(function (o) { return !hurt0[o.id]; }).sort(function (a, b) { return b.w - a.w; });
+        var best = opts[0], qbPart = qn ? "QB " + qn + (q && q.first ? " (first start)" : "") : "";
+        if (best && qn && best.id && best.id === qid) qbPart += " " + best.tx;
+        else if (best && qn && best.n === qn) qbPart += " " + best.tx;
+        var row = qbPart && best && (best.id !== qid && best.n !== qn) ? qbPart + " · " + best.n + " " + best.tx : qbPart || (best ? best.n + " " + best.tx : "");
+        if (row) fbRow[i] = T[i].abbr + ": " + row; });
+      c = c.filter(function (x) { return !/^qb1\|/.test(x.k); }); }
     order.forEach(function (i) {
+      if (fbRow[i]) { parts.push(fbRow[i]); return; }
       var mine = c.filter(function (x) { return idIn(x.k) === i && x.k !== "art" && used.indexOf(x) < 0 && !(streaky && STREAK.test(k0(x))) && !(mu && /^(tight|big)$/.test(mu.k) && /^(pred|coin)$/.test(k0(x))); });
       // 3.206.1 (DJ: "If none provide value, then none are shown"): a team's place in its division or a plain home/road split isn't enough
       var f1 = mine[0]; if (!f1 || f1.sc < 18) return; used.push(f1); parts.push(f1.tx);
@@ -552,6 +575,7 @@ export function slateKit(opts) {
     return QBD[lg + "|" + id] || (QBD[lg + "|" + id] = rkFetch(bxApi(lg, "teams/" + id + "/depthcharts")).then(function (d) {
       var off = ((d && d.depthchart) || []).filter(function (x) { return x.positions && x.positions.qb; })[0], o = {}; if (!off) return null;
       ["qb", "rb", "wr1", "wr2", "wr3", "te"].forEach(function (k) { var a = ((off.positions[k] || {}).athletes || [])[0]; if (a && a.id) o[k] = { id: String(a.id), name: a.displayName || "", pos: k.replace(/\d/, "").toUpperCase() }; });
+      var b2 = ((off.positions.qb || {}).athletes || [])[1]; if (b2 && b2.id) o.qb2 = { id: String(b2.id), name: b2.displayName || "", pos: "QB" };   // 3.220.0: the starter when QB1 is out
       return o; }));
   }
   function pvQB(lg, sum) {
@@ -561,16 +585,19 @@ export function slateKit(opts) {
     (sum.leaders || []).forEach(function (L) { var i = String((L.team || {}).id || ""); (L.leaders || []).forEach(function (cat) { if (cat.name === "passingYards") lead[i] = String((((cat.leaders || [])[0] || {}).athlete || {}).id || ""); }); });
     (sum.injuries || []).forEach(function (t) { (t.injuries || []).forEach(function (x) { if (/out|reserve|suspen|doubt/i.test(String(x.status || ""))) hurt[String((x.athlete || {}).id || "")] = 1; }); });
     return Promise.all((comp.competitors || []).map(function (k) {
-      var id = String((k.team || {}).id || ""); if (!id || !lead[id]) return null;
-      return depthOf(lg, id).then(function (dc) { var qb = dc && dc.qb;
-        if (!qb || qb.id === lead[id] || hurt[qb.id]) return null;
+      // 3.220.0 (DJ: football team lines "always stating the team's starting QB"): every team's starter from its depth chart (the
+      // backup when QB1 is out), with first: true when he hasn't had a starter's game this season
+      var id = String((k.team || {}).id || ""); if (!id) return null;
+      return depthOf(lg, id).then(function (dc) { var qb = dc && dc.qb; if (qb && hurt[qb.id]) qb = dc.qb2 && !hurt[dc.qb2.id] ? dc.qb2 : null;
+        if (!qb) return null; var st0 = { team: id, name: qb.name, id: qb.id };
+        if (!lead[id] || qb.id === lead[id]) return st0;
         return rkFetch("https://site.api.espn.com/apis/common/v3/sports/" + bxBase(lg) + "/athletes/" + qb.id + "/gamelog").then(function (gl) {
-          if (!gl) return null;
+          if (!gl) return st0;
           var ai = (gl.names || []).indexOf("passingAttempts"), st = (gl.seasonTypes || []).filter(function (x) { return !/pre|post|bowl/i.test(x.displayName || ""); })[0];
-          if (st && ai < 0) return null;  // not a passer's log: say nothing
+          if (st && ai < 0) return st0;  // not a passer's log: no first-start claim
           var thisYr = st && yr && String(st.displayName || "").indexOf(yr) !== -1, most = 0;
           if (thisYr) (st.categories || []).forEach(function (c) { (c.events || []).forEach(function (e) { most = Math.max(most, parseFloat((e.stats || [])[ai]) || 0); }); });
-          return most < 15 ? { team: id, name: qb.name } : null;
+          if (most < 15) st0.first = true; return st0;
         });
       });
     })).then(function (r) { return r.filter(Boolean); }, function () { return []; });
