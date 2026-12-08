@@ -536,6 +536,8 @@ export function slateKit(opts) {
     names = (names || []).filter(function (x) { return x && String(x).length >= 2; }).map(function (x) { return String(x).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).sort(function (a, b) { return b.length - a.length; });
     if (!names.length) return false;
     var N = "(?:" + names.join("|") + ")";
+    // 3.220.1 (DJ: "Grizzlies and Spurs play Tuesday in NBA Cup semifinals… just repeats info I already knew"): "X and Y play/meet…"
+    if (new RegExp("^(the )?" + N + " (and|&) (the )?" + N + " (play|meet|face|face off|square off|clash|battle|tip off|renew|lock horns|collide|go head to head)\\b", "i").test(t)) return true;
     return new RegExp("^(the )?" + N + "('s?)? (take on|takes on|face|faces|host|hosts|visit|visits|travels? to|heads? to|goes to|go to|meet|meets|battle|battles|play|plays|welcome|welcomes|square off( with| against)?|squares off( with| against)?|face off( with| against)?|faces off( with| against)?|clash with|clashes with|vs\\.?|at) ", "i").test(t);
   }
   function hlStage(t) { t = String(t || "").toLowerCase();
