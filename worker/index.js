@@ -824,7 +824,7 @@ export class SummaryWorkflow extends WorkflowEntrypoint {
       p = st.p;
     }
     const t = target(p);
-    if (p.user === "wire") await step.do("news wire: trail start", async () => { await wireTrail(this.env, "pass started", { pass: p.at }); return true; });
+    if (p.user === "wire") await step.do("news wire: trail start", async () => { await wireTrail(this.env, "pass started", { pass: p.at, id: event.instanceId || "", facts: JSON.stringify(p.facts || "").length, prompt: prompt(p).length }); return true; });
     try {
       const res = await step.do("ask Claude", { retries: { limit: 1, delay: "10 seconds" }, timeout: "9 minutes" }, async () => askClaude(this.env, prompt(p), p.kind === "moments" ? true : p.kind === "news" && p.key === "page" ? 32000 : p.kind === "deep" ? (p.key[0] === "w" ? 32000 : 6000) : false, p.kind === "deep" && p.key[0] === "l" ? 3 : p.kind === "deep" && p.key[0] === "w" ? WIRE_AUTO.SEARCHES : SEARCHES[p.kind], LEAN[p.kind], p.user === "wire"));
       // 3.113.3 (DJ: "I do want the server check"): sentences that contradict ESPN's records and dated results are left out (factcheck.js)
