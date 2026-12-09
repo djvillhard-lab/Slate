@@ -237,16 +237,6 @@ export default {
     const url = new URL(req.url);
     // which key is in use, and its fingerprint (worker/key.js). Tells nothing about the key itself.
     if (url.pathname === "/api/keycheck") return json(await keyCheck(env));
-    // 3.221.3 (Dec 9 write-up outage): can this worker reach Claude at all? Any signed-in passcode; one tiny Haiku call, its status and time
-    if (url.pathname === "/api/claude-ping" && req.method === "POST") {
-      const b = await req.json().catch(() => ({})), me = await whoIs(env, b && b.pass); if (!me) return json({ error: "Wrong passcode" }, 403);
-      const t0 = Date.now(), plain = b.plain === true;
-      try {
-        if (plain) { const ac = new AbortController(); setTimeout(() => ac.abort(), 60000); const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: ac.signal, headers: { Authorization: "Bearer " + apiKey(env).trim(), "anthropic-version": "2023-06-01", "content-type": "application/json" }, body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 5, messages: [{ role: "user", content: "Say ok" }] }) }); const j = await r.json().catch(() => ({})); return json({ status: r.status, ms: Date.now() - t0, err: ((j.error || {}).message || "").slice(0, 200), stop: j.stop_reason || "" }); }
-        const r = await claudeStream(env, { model: b.model === "sonnet" ? MODEL : "claude-haiku-5-5", max_tokens: 5, messages: [{ role: "user", content: "Say ok" }] });
-        return json({ status: r.status, ms: Date.now() - t0, err: (((r.body || {}).error || {}).message || "").slice(0, 200), stop: (r.body || {}).stop_reason || "" });
-      } catch (e) { return json({ error: String(e && e.message || e).slice(0, 300), ms: Date.now() - t0 }); }
-    }
     // the link in a morning-email confirmation (worker/morning-email.js, 3.86.0): no passcode, a one-time token
     if (url.pathname === "/api/morning-email/confirm") return confirmEmail(env, req, url);
     // a big slate's preview lines, 10 games at a time (worker/morning-email.js buildEmail): only from this worker
@@ -258,6 +248,16 @@ export default {
     }
     // every passcode check below goes through the login limit (see guardWho)
     const ip = req.headers.get("cf-connecting-ip") || "", whoIs = guardWho(ip);
+    // 3.221.3 (Dec 9 write-up outage): can this worker reach Claude at all? Any signed-in passcode; one tiny Haiku call, its status and time
+    if (url.pathname === "/api/claude-ping" && req.method === "POST") {
+      const b = await req.json().catch(() => ({})), me = await whoIs(env, b && b.pass); if (!me) return json({ error: "Wrong passcode" }, 403);
+      const t0 = Date.now(), plain = b.plain === true;
+      try {
+        if (plain) { const ac = new AbortController(); setTimeout(() => ac.abort(), 60000); const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: ac.signal, headers: { Authorization: "Bearer " + apiKey(env).trim(), "anthropic-version": "2023-06-01", "content-type": "application/json" }, body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 5, messages: [{ role: "user", content: "Say ok" }] }) }); const j = await r.json().catch(() => ({})); return json({ status: r.status, ms: Date.now() - t0, err: ((j.error || {}).message || "").slice(0, 200), stop: j.stop_reason || "" }); }
+        const r = await claudeStream(env, { model: b.model === "sonnet" ? MODEL : "claude-haiku-5-5", max_tokens: 5, messages: [{ role: "user", content: "Say ok" }] });
+        return json({ status: r.status, ms: Date.now() - t0, err: (((r.body || {}).error || {}).message || "").slice(0, 200), stop: (r.body || {}).stop_reason || "" });
+      } catch (e) { return json({ error: String(e && e.message || e).slice(0, 300), ms: Date.now() - t0 }); }
+    }
     if (url.pathname.startsWith("/api/") && req.method === "POST" && (await failCount(ip)) >= FAIL_MAX)
       return json({ error: "Too many wrong passcodes from this network. Try again in 15 minutes." }, 429);
     // News: ESPN's injury report and trades and signings, trimmed for the phone (worker/wire.js, 3.114.0)
