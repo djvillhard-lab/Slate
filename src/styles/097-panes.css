@@ -108,6 +108,24 @@ html.in-pane.pn-full #feed-body .fd-list:has(> .fd-box) > * { margin-bottom: 8px
 html.in-pane.pn-full #feed-body .fd-list:has(> .fd-box) > .fd-box { float: right; width: calc(50% - 6px); margin: 0 0 8px 12px; }
 html.in-pane.pn-full #feed-body .fd-list:has(> .fd-box) > :not(.fd-bar):not(.fd-box) { max-width: calc(50% - 6px); }
 html.in-pane.pn-full #feed-body .fd-list:has(> .fd-box)::after { content: ""; display: block; clear: both; }
+/* 3.221.0 (DJ, Dec 8: "Create a new layout for the live feed for horizontal unfolded duo", he picked A): held sideways, the score side
+   is a rail on the left that stays put while the plays scroll on the right. 145-live-feed.js (fdRail) moves the game chips, the score bar,
+   the field or win probability card, the Last play line with its buttons, and whatever those buttons open (box score, delay, match stats)
+   into div.fd-rail, only when this page is full screen and wider than tall. The league pills stay across the top, under the header, so the
+   clock and Wi-Fi never sit over a play. A rail taller than the screen (box score open) scrolls by itself. */
+html.in-pane.pn-full #feed-body:has(> .fd-rail) { display: grid; grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); column-gap: 14px; align-items: start; }
+html.in-pane.pn-full #feed-body:has(> .fd-rail) > * { grid-column: 1 / -1; }
+html.in-pane.pn-full #feed-body > .fd-rail { grid-column: 1; grid-row: 2 / span 2; position: -webkit-sticky; position: sticky; top: calc(var(--fd-top, 0px) + 8px); max-height: calc(100dvh - var(--fd-top, 0px) - 16px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; display: flex; flex-direction: column; gap: 8px; padding-bottom: 72px; box-sizing: border-box; }
+html.in-pane.pn-full #feed-body > .fd-rail::-webkit-scrollbar { display: none; }
+html.in-pane.pn-full #feed-body:has(> .fd-rail) > .fd-list { grid-column: 2; grid-row: 2; margin-top: 0; align-content: start; }
+html.in-pane.pn-full #feed-body:has(> .fd-rail) > .fd-at { grid-column: 2; grid-row: 3; }
+html.in-pane.pn-full #feed-body > .fd-rail > * { margin: 0 !important; flex: none; }
+html.in-pane.pn-full #view-feed #feed-body > .fd-rail > .fd-strip { margin: 0 !important; padding: 2px 0 !important; }
+html.in-pane.pn-full #view-feed #feed-body > .fd-rail > .fd-bug { position: relative; top: auto; padding: 8px 10px !important; box-shadow: none; }
+html.in-pane.pn-full #view-feed #feed-body > .fd-rail > .fd-field { padding-right: 10px !important; }
+html.in-pane.pn-full #feed-body > .fd-rail > .fd-bar { min-height: 44px; }
+html.in-pane.pn-full #feed-body > .fd-rail > .fd-box { padding: 10px 10px 4px; border-radius: 8px; background: var(--card); border: 1px solid var(--hair); }
+html.in-pane.pn-full #feed-body > .fd-rail > .fd-box .fd-boxh { display: none; }
 /* Team page, full screen: the name across the top, the cards in two columns */
 html.in-pane.pn-full #team-body { columns: 2; column-gap: 12px; }
 html.in-pane.pn-full #team-body > .tm-head { column-span: all; }

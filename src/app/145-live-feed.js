@@ -956,7 +956,26 @@
   }
   // 3.81.3 (DJ: "when a new play comes in... it gets added to the top, meaning I have to scroll back up to see it"): after a redraw, put the page back where the reader was.
   // On the newest play: the list's top stays put, so the new play shows where the last one was. Deeper in older plays: nothing moves, and a "↑ 1 new play" pill under the score bar takes you up.
+  // Unfolded Duo held sideways, one full-screen page (DJ, Dec 8, 2026: "Create a new layout for the live feed for horizontal unfolded duo"; he picked A):
+  // the score side stays put on the left (game chips, score bar, field or win probability, the Last play line and its buttons, and the box score
+  // when it is open) and the plays fill the right. The league pills stay across the top. The rail is built here, after each sport has drawn its page
+  // and before the reader's place is put back. Its look is in styles/097-panes.css (html.in-pane.pn-full .fd-rail).
+  function fdWide() { var r = document.documentElement; return PANE && r.classList.contains("in-pane") && r.classList.contains("pn-full") && !r.classList.contains("fd-cmp") && window.innerWidth >= 640 && window.innerWidth > window.innerHeight * 1.15; }
+  function fdRail(body) {
+    if (!fdWide() || body.querySelector(":scope > .fd-rail")) return null;
+    var list = body.querySelector(":scope > .fd-list"); if (!list) return null;
+    var rail = el("div", "fd-rail");
+    Array.prototype.slice.call(body.children).forEach(function (c) { if (c !== list && !c.classList.contains("fd-filt") && !c.classList.contains("fd-at")) rail.appendChild(c); });
+    Array.prototype.slice.call(list.children).forEach(function (c) { if (/(^| )(fd-bar|fd-dlrow|fd-box|fd-ld|sc-stats)( |$)/.test(c.className)) rail.appendChild(c); });  /* the buttons row, the delay choices, and what its buttons open */
+    body.insertBefore(rail, list); return rail;
+  }
+  (function () {  // turning the phone, unfolding, the layout button or the focus view: draw the page again in the layout that fits
+    var was = null, chk = function () { var w = fdWide(); if (was === null) { was = w; return; } if (w === was) return; was = w; if (state.view === "feed") renderFeed(); };
+    window.addEventListener("resize", function () { setTimeout(chk, 120); });
+    new MutationObserver(chk).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  })();
   function fdSettle(body, g, anchor, aTop, sc) {
+    var rl = fdRail(body) || body.querySelector(":scope > .fd-rail");
     var y = sc ? sc.scrollTop : (window.scrollY || 0), nw = body.querySelectorAll(".fd-list .fd-new").length;
     if (FD.unseenId !== g.id) { FD.unseenId = g.id; FD.unseen = 0; }
     if (anchor === ".fd-list") FD.unseen = 0; else if (anchor) FD.unseen = (FD.unseen || 0) + nw; else if (y <= 60) FD.unseen = 0;  /* an anchor means the page was scrolled; y itself reads 0 right after a redraw */
@@ -964,8 +983,10 @@
     if (FD.unseen > 0 && bug && list) {
       var p = el("button", "fd-newpill", "\u2191 " + FD.unseen + (FD.unseen === 1 ? " new play" : " new plays")); p.type = "button";
       var gone = function () { FD.unseen = 0; if (p.parentNode) p.remove(); (sc || window).removeEventListener("scroll", chk); };
-      var chk = function () { if (!p.isConnected) return (sc || window).removeEventListener("scroll", chk); if (list.getBoundingClientRect().top > bug.getBoundingClientRect().bottom - 30) gone(); };
-      p.addEventListener("click", function (e) { e.stopPropagation(); var d = list.getBoundingClientRect().top - bug.getBoundingClientRect().bottom - 10; gone(); (sc || window).scrollBy({ top: d, behavior: REDUCED ? "auto" : "smooth" }); });
+      // beside the rail the plays start level with it, not under the score bar
+      var edge = function () { return rl ? rl.getBoundingClientRect().top + 30 : bug.getBoundingClientRect().bottom; };
+      var chk = function () { if (!p.isConnected) return (sc || window).removeEventListener("scroll", chk); if (list.getBoundingClientRect().top > edge() - 30) gone(); };
+      p.addEventListener("click", function (e) { e.stopPropagation(); var d = list.getBoundingClientRect().top - edge() + (rl ? 30 : -10); gone(); (sc || window).scrollBy({ top: d, behavior: REDUCED ? "auto" : "smooth" }); });
       setTimeout(function () { if (p.isConnected) (sc || window).addEventListener("scroll", chk, { passive: true }); }, 400);  /* after the redraw has put the page back, or its own scroll would clear the pill */
       bug.appendChild(p);
     }
