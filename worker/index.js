@@ -255,8 +255,6 @@ export default {
       try {
         if (plain) { const ac = new AbortController(); setTimeout(() => ac.abort(), 60000); const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: ac.signal, headers: { Authorization: "Bearer " + apiKey(env).trim(), "anthropic-version": "2023-06-01", "content-type": "application/json" }, body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 5, messages: [{ role: "user", content: "Say ok" }] }) }); const j = await r.json().catch(() => ({})); return json({ status: r.status, ms: Date.now() - t0, err: ((j.error || {}).message || "").slice(0, 200), stop: j.stop_reason || "" }); }
         if (b.wfid) { const st = await (await env.SUMMARY.get(String(b.wfid))).status(); return json({ wf: st }); }
-        if (b.wftest) { const inst = await env.SUMMARY.create({ params: { kind: "pingtest", big: !!b.big, at: new Date().toISOString() } }); return json({ id: inst.id }); }
-        if (b.search) { const r = await claudeStream(env, { model: MODEL, max_tokens: 32000, tools: [{ type: "web_search_20250305", name: "web_search", max_uses: 2 }], messages: [{ role: "user", content: "Search the web for last night's NBA scores and list two of them in one sentence." }] }); const bd = r.body || {}; return json({ status: r.status, ms: Date.now() - t0, err: ((bd.error || {}).message || "").slice(0, 200), stop: bd.stop_reason || "", searches: ((bd.usage || {}).server_tool_use || {}).web_search_requests || 0, text: (bd.content || []).filter((x) => x.type === "text").map((x) => x.text).join(" ").slice(-200) }); }
         const r = await claudeStream(env, { model: b.model === "sonnet" ? MODEL : "claude-haiku-5-5", max_tokens: 5, messages: [{ role: "user", content: "Say ok" }] });
         return json({ status: r.status, ms: Date.now() - t0, err: (((r.body || {}).error || {}).message || "").slice(0, 200), stop: (r.body || {}).stop_reason || "" });
       } catch (e) { return json({ error: String(e && e.message || e).slice(0, 300), ms: Date.now() - t0 }); }
@@ -807,21 +805,18 @@ export class SummaryWorkflow extends WorkflowEntrypoint {
   async run(event, step) {
     await keyGuard(this.env);
     let p = event.payload;
-    if (p.kind === "pingtest") {   // 3.221.3: a test pass from /api/claude-ping, to see whether Claude answers inside a workflow
-      const r = await step.do("ping test", { retries: { limit: 0, delay: "5 seconds" }, timeout: "9 minutes" }, async () => {
-        await wireTrail(this.env, "test: sent", { big: p.big });
-        const t0 = Date.now(), x = await claudeStream(this.env, p.big ? { model: MODEL, max_tokens: 32000, tools: [{ type: "web_search_20250305", name: "web_search", max_uses: 2 }], messages: [{ role: "user", content: "Search the web for last night's NBA scores and list two of them in one sentence." }] } : { model: "claude-haiku-5-5", max_tokens: 5, messages: [{ role: "user", content: "Say ok" }] });
-        const o = { status: x.status, secs: Math.round((Date.now() - t0) / 1000), stop: (x.body || {}).stop_reason || "" };
-        await wireTrail(this.env, "test: answered", o); return o;
-      });
-      return r;
-    }
     if (p.kind === "wirecheck") {   // the News page's scheduled check (worker/newswire.js); most runs end right here
       let st;
       try { st = await step.do("news wire: anything new?", { retries: { limit: 0, delay: "20 seconds" }, timeout: "2 minutes" }, async () => newsWireStart(this.env)); }
       catch (e) { await step.do("news wire: note the failure", async () => { await putDoc(this.env, "newsdeep/wire-log", { at: new Date().toISOString(), error: String(e && e.message || e).slice(0, 300) }); return true; }); return; }
       if (!st || !st.p) return;
-      p = st.p;
+      // 3.221.4 (DJ, Dec 9: "Please find why the write ups broke"): the write-up runs as its own new pass. On Slate's free
+      // Cloudflare plan one run may make only 50 outside requests, and the check above already makes about 35 (ESPN, The
+      // Athletic, Supabase). From Dec 8 evening the check plus the write-up went past 50: Claude's answer came back, but
+      // saving it, and even noting the failure, was refused, so every pass stayed "writing" with no error. A new pass starts
+      // with a fresh 50.
+      await step.do("news wire: hand off the write-up", async () => { await this.env.SUMMARY.create({ params: st.p }); return true; });
+      return;
     }
     const t = target(p);
     if (p.user === "wire") await step.do("news wire: trail start", async () => { await wireTrail(this.env, "pass started", { pass: p.at, id: event.instanceId || "", facts: JSON.stringify(p.facts || "").length, prompt: prompt(p).length }); return true; });
