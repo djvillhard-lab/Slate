@@ -6,4 +6,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
-| DJ | Live feed (unfolded Duo sideways layout) | 145-live-feed.js, 289-feed-compact.js, styles/108-feed-compact.css, styles/097-panes.css (Live feed rules) | 2026-12-09 03:45 |

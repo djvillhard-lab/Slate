@@ -239,6 +239,8 @@ def main():
                 kind, _, team = pg.partition(":")
                 if kind in ("game", "feed", "look"):
                     page.evaluate("SlateApp.go('games')"); page.wait_for_timeout(2500)
+                    if tomorrow:  # --yesterday / --tomorrow: All games has its own day arrows (e.g. a finished game's Live feed)
+                        page.evaluate("(() => { const b = document.getElementById('day-%s'); if (b) b.click(); })()" % ("prev" if tomorrow == "prev" else "next")); page.wait_for_timeout(3000)
                     if league:  # --league: look under that league's tab (the ALL tab starts with leagues collapsed)
                         page.evaluate("(T => { const b = [...document.querySelectorAll('#strip button')].find(x => x.innerText.trim().toLowerCase() === T.toLowerCase()); if (b) b.click(); })(%s)" % json.dumps(league)); page.wait_for_timeout(1500)
                     hit = page.evaluate("""(T => { const r = [...document.querySelectorAll('#games-body .g')].find(x => x.innerText.indexOf(T) !== -1);

@@ -108,6 +108,24 @@ html.in-pane.pn-full #feed-body .fd-list:has(> .fd-box) > * { margin-bottom: 8px
 html.in-pane.pn-full #feed-body .fd-list:has(> .fd-box) > .fd-box { float: right; width: calc(50% - 6px); margin: 0 0 8px 12px; }
 html.in-pane.pn-full #feed-body .fd-list:has(> .fd-box) > :not(.fd-bar):not(.fd-box) { max-width: calc(50% - 6px); }
 html.in-pane.pn-full #feed-body .fd-list:has(> .fd-box)::after { content: ""; display: block; clear: both; }
+/* 3.221.0 (DJ, Dec 8: "Create a new layout for the live feed for horizontal unfolded duo"; he picked B on Dec 9). Full screen and wider
+   than tall, 145-live-feed.js (fdSplit) regroups the page: div.fd-top = the score bar and the game chips on one row that stays on screen;
+   the win probability or field and the Last play line run across; div.fd-split = the plays on the left, div.fd-side on the right with the
+   box score always open (drives and match stats above it when opened). The side stays on screen and scrolls by itself when taller. */
+html.in-pane.pn-full #feed-body > .fd-top { position: -webkit-sticky; position: sticky; top: var(--fd-top, 0px); z-index: 3; display: grid; grid-template-columns: minmax(0, 56fr) minmax(0, 44fr); column-gap: 14px; align-items: center; background: var(--bg); box-shadow: 0 0 0 4px var(--bg); }
+html.in-pane.pn-full #feed-body > .fd-top > .fd-bug { position: relative; top: auto; margin: 0; box-shadow: none; }
+html.in-pane.pn-full #feed-body > .fd-top > .fd-bug:only-child { grid-column: 1 / -1; }
+html.in-pane.pn-full #feed-body > .fd-top > .fd-strip { margin: 0 -16px 0 0; padding-left: 2px; }
+html.in-pane.pn-full #feed-body > .fd-bar { margin-top: 8px; }
+html.in-pane.pn-full #feed-body > .fd-split { display: grid; grid-template-columns: minmax(0, 56fr) minmax(0, 44fr); column-gap: 14px; align-items: start; margin-top: 10px; }
+html.in-pane.pn-full #feed-body > .fd-split > .fd-list { margin-top: 0; }
+html.in-pane.pn-full #feed-body > .fd-split > .fd-list:only-child { grid-column: 1 / -1; }
+html.in-pane.pn-full #feed-body .fd-side { position: -webkit-sticky; position: sticky; top: calc(var(--fd-top, 0px) + var(--fd-toph, 0px) + 10px); max-height: calc(100dvh - var(--fd-top, 0px) - var(--fd-toph, 0px) - 20px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; display: flex; flex-direction: column; gap: 8px; padding-bottom: 64px; box-sizing: border-box; }
+html.in-pane.pn-full #feed-body .fd-side::-webkit-scrollbar { display: none; }
+html.in-pane.pn-full #feed-body .fd-side > * { margin: 0 !important; flex: none; }
+html.in-pane.pn-full #feed-body .fd-side > .fd-box { padding: 10px 10px 4px; border-radius: 8px; background: var(--card); border: 1px solid var(--hair); }
+html.in-pane.pn-full #feed-body:has(> .fd-split) .fd-bxb { display: none; }  /* the box score is always open here */
+html.in-pane.pn-full #feed-body:has(> .fd-split) > .fd-at { width: calc(56% - 7px); }  /* under the plays */
 /* Team page, full screen: the name across the top, the cards in two columns */
 html.in-pane.pn-full #team-body { columns: 2; column-gap: 12px; }
 html.in-pane.pn-full #team-body > .tm-head { column-span: all; }

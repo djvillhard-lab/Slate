@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.221.0 (Dec 9, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- Live feed, unfolded Duo held sideways with the page full screen: a new layout (DJ picked B of three). The score bar and the game chips share one row that stays on screen while you scroll. Plays fill the left side, and the box score is always open on the right, so the Box score button goes away there. The box score side stays put and scrolls by itself. Football's Drives and soccer and baseball's Stats open above the box score.
+- Folded, on an iPhone, upright, in Focus view or with two pages side by side, the Live feed is unchanged. The app tour has no stop on this view, so it is unchanged.
+
 ## 3.220.2 (Dec 9, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - Explore, Make Picks: today's games were missing. The list waits for Claude's morning write-up to name the day's five, and every write-up since this morning failed, so the list stayed empty. Now, from 9 AM Central, a day with no write-up picks fills straight from ESPN's biggest games (ranked teams, national TV, big events, the Champions League on its nights, two at most from one league). Today: Real Madrid at Arsenal, Como at Real Betis, UConn at Notre Dame (women), Utah State at BYU and West Virginia at Pitt.

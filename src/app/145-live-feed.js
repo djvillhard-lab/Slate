@@ -616,7 +616,7 @@
   // 3.162.0 (DJ: "I want box score to be a button, rather than show beneath the live feed" ... "Box score should replace leaders"): the Box score
   // button on the "Last play" line, for every sport. It took the Leaders button's place (fdLeaders above is no longer drawn) and opens the box
   // score right under the line; the box score no longer sits under the plays. Open or closed is remembered on this phone, for every sport.
-  function fdBoxOpen() { try { return localStorage.getItem("slate-feed-box") === "1"; } catch (e) { return false; } }
+  function fdBoxOpen() { if (fdWide()) return true; /* unfolded sideways: always open beside the plays (DJ, Dec 9) */ try { return localStorage.getItem("slate-feed-box") === "1"; } catch (e) { return false; } }
   // 3.169.0 (DJ: "Football should have a 'drive result' during live game so I can see the result of all past team drives quickly"): a Drives
   // button on the bar. Open, it lists every drive, newest first, one line each: the team, when and where it started, ESPN's "7 plays, 53 yards, 3:45"
   // and the result (Touchdown, Field Goal, Punt, Fumble...). The drive still going leads the list. Opening it closes the box score, and the other way round.
@@ -954,9 +954,33 @@
     });
     return out;
   }
+  // Unfolded Duo held sideways, one full-screen page (DJ, Dec 8, 2026: "Create a new layout for the live feed for horizontal unfolded duo"; he
+  // picked B on Dec 9): the score bar and the game chips share one row that stays on screen, the plays fill the left and the box score is always
+  // open on the right (the Box score button goes away there). Drives (football) and match stats (soccer, baseball) open above the box score.
+  // The split is made here, after each sport has drawn its page and before the reader's place is put back. Its look: styles/097-panes.css.
+  function fdWide() { var r = document.documentElement; return !!PANE && r.classList.contains("in-pane") && r.classList.contains("pn-full") && !r.classList.contains("fd-cmp") && window.innerWidth >= 640 && window.innerWidth > window.innerHeight * 1.15; }
+  function fdSplit(body) {
+    if (!fdWide() || body.querySelector(":scope > .fd-split")) return null;
+    var list = body.querySelector(":scope > .fd-list"); if (!list) return null;
+    var bug = body.querySelector(":scope > .fd-bug"), strip = body.querySelector(":scope > .fd-strip:not(.fd-filt)");
+    if (bug) { var top = el("div", "fd-top"); body.insertBefore(top, bug); top.appendChild(bug); if (strip) top.appendChild(strip); }
+    var split = el("div", "fd-split"), side = el("div", "fd-side");
+    Array.prototype.slice.call(list.children).forEach(function (c) {
+      if (/(^| )(fd-bar|fd-dlrow)( |$)/.test(c.className)) body.insertBefore(c, list);  /* the Last play line and its buttons stay across the page */
+      else if (/(^| )(fd-box|fd-ld|fd-drv|sc-stats)( |$)/.test(c.className)) side.appendChild(c); });
+    body.insertBefore(split, list); split.appendChild(list); if (side.firstChild) split.appendChild(side);
+    var tp = body.querySelector(":scope > .fd-top"); if (tp) body.style.setProperty("--fd-toph", tp.offsetHeight + "px");
+    return split;
+  }
+  (function () {  // turning the phone, unfolding, the layout button or the focus view: draw the page again in the layout that fits
+    var chk = function () { if (state.view !== "feed") return; var b = $("feed-body"); if (!b || !b.querySelector(":scope > .fd-list, :scope > .fd-split")) return; if (fdWide() !== !!b.querySelector(":scope > .fd-split")) renderFeed(); };
+    window.addEventListener("resize", function () { setTimeout(chk, 120); });
+    new MutationObserver(chk).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  })();
   // 3.81.3 (DJ: "when a new play comes in... it gets added to the top, meaning I have to scroll back up to see it"): after a redraw, put the page back where the reader was.
   // On the newest play: the list's top stays put, so the new play shows where the last one was. Deeper in older plays: nothing moves, and a "↑ 1 new play" pill under the score bar takes you up.
   function fdSettle(body, g, anchor, aTop, sc) {
+    fdSplit(body);
     var y = sc ? sc.scrollTop : (window.scrollY || 0), nw = body.querySelectorAll(".fd-list .fd-new").length;
     if (FD.unseenId !== g.id) { FD.unseenId = g.id; FD.unseen = 0; }
     if (anchor === ".fd-list") FD.unseen = 0; else if (anchor) FD.unseen = (FD.unseen || 0) + nw; else if (y <= 60) FD.unseen = 0;  /* an anchor means the page was scrolled; y itself reads 0 right after a redraw */

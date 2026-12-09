@@ -335,3 +335,17 @@ Also 3.81.3: `fdList` no longer pins the on-screen game first once a filter was 
 ## 3.207.2 (Dec 2): soccer's button says Lineup
 - DJ: "in soccer live feed, I don't think box score makes sense, it should say lineup instead". The button in `fdLdHook` and the heading in
   `feedBox` read "Lineup" when `BX_SPORT[g.league] === "soccer"`. Same box, same `slate-feed-box` setting; other sports keep "Box score".
+
+## 3.221.0 (Dec 9): unfolded Duo sideways, plays left and box score right
+- DJ: "Create a new layout for the live feed for horizontal unfolded duo". Three concepts were shown (A score rail on the left, B plays left and
+  box score right, C two columns of plays; mockups in project files `live-feed-landscape/`). DJ picked **B**.
+- `fdWide()` (in-pane, `pn-full`, not `fd-cmp`, at least 640 wide and wider than tall) and `fdSplit(body)` in `145-live-feed.js`, called first in
+  `fdSettle`, so every sport gets it and the reader's place is restored after the split. It moves `.fd-bug` + the game chips into a sticky
+  `div.fd-top`, lifts `.fd-bar`/`.fd-dlrow` out of `.fd-list` to run across, and wraps `.fd-list` and a `div.fd-side` (`.fd-box`, `.fd-drv`,
+  `.sc-stats`, `.fd-ld`) in `div.fd-split`. `fdBoxOpen()` is always true there and the Box score button (`.fd-bxb`) is hidden. Turning the phone,
+  the layout button or Focus view redraws when the layout no longer fits (resize + class observer).
+- Styles: `097-panes.css` under `html.in-pane.pn-full` (the agreed home for wide rules). The side is sticky below the top row (`--fd-toph`) and
+  scrolls by itself when taller than the screen.
+- To shoot it: `shots.py feed:<team> --sizes open --eval` with `/mnt/project-files/live-feed-landscape/openB.js` (flips to full screen, then opens
+  the feed in that page; with `--yesterday` it opens yesterday's game). `--yesterday` now also moves All games back a day for `feed:`/`game:`.
+- Open: not yet seen on a live football game (the field runs across the page) or on DJ's phone.
