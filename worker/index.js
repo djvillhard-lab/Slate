@@ -713,18 +713,47 @@ function fixJson(t) {
 async function wireTrail(env, stage, extra) {
   try { const lg = (await getDoc(env, "newsdeep/wire-log")) || {}; await putDoc(env, "newsdeep/wire-log", Object.assign({}, lg, { trail: [Object.assign({ at: new Date().toISOString(), stage }, extra || {})].concat(lg.trail || []).slice(0, 60) })); } catch (e) { console.log("wire trail", String(e)); }
 }
+// one Messages API call, streamed, put back together as the plain answer would have been ({ ok, status, body: { content, stop_reason, usage } })
+async function claudeStream(env, payload) {
+  const ac = new AbortController(), all = setTimeout(() => ac.abort("8 minutes"), 8 * 60000); let idle = setTimeout(() => ac.abort("3 minutes without a word"), 3 * 60000);
+  const poke = () => { clearTimeout(idle); idle = setTimeout(() => ac.abort("3 minutes without a word"), 3 * 60000); };
+  try {
+    const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: ac.signal,
+      headers: Object.assign({ Authorization: "Bearer " + apiKey(env).trim(), "anthropic-version": "2023-06-01", "content-type": "application/json" }, env.ANTHROPIC_WORKSPACE_ID ? { "anthropic-workspace-id": env.ANTHROPIC_WORKSPACE_ID } : {}),
+      body: JSON.stringify(Object.assign({}, payload, { stream: true })) });
+    if (!r.ok) { const b = await r.json().catch(() => ({})); return { ok: false, status: r.status, body: b }; }
+    const msg = { content: [], stop_reason: "", usage: {} }, parts = {}, rd = r.body.getReader(), dec = new TextDecoder(); let buf = "";
+    const onEvent = (ev) => {
+      if (ev.type === "message_start") Object.assign(msg.usage, (ev.message || {}).usage || {});
+      else if (ev.type === "content_block_start") { const b = Object.assign({}, ev.content_block); if (b.type === "text") b.text = b.text || ""; if (b.type === "server_tool_use" || b.type === "tool_use") parts[ev.index] = ""; msg.content[ev.index] = b; }
+      else if (ev.type === "content_block_delta") { const b = msg.content[ev.index], d = ev.delta || {}; if (!b) return;
+        if (d.type === "text_delta") b.text += d.text; else if (d.type === "input_json_delta") parts[ev.index] += d.partial_json || ""; else if (d.type === "citations_delta") (b.citations = b.citations || []).push(d.citation); }
+      else if (ev.type === "content_block_stop") { const b = msg.content[ev.index]; if (b && parts[ev.index] !== undefined) { try { b.input = parts[ev.index] ? JSON.parse(parts[ev.index]) : {}; } catch (e) { b.input = {}; } } }
+      else if (ev.type === "message_delta") { if ((ev.delta || {}).stop_reason) msg.stop_reason = ev.delta.stop_reason; Object.assign(msg.usage, ev.usage || {}); }
+      else if (ev.type === "error") throw new Error("Claude API stream: " + (((ev.error || {}).message) || "error").slice(0, 160));
+    };
+    for (;;) {
+      const { done, value } = await rd.read(); if (done) break; poke(); buf += dec.decode(value, { stream: true });
+      let k; while ((k = buf.indexOf("\n\n")) >= 0) { const chunk = buf.slice(0, k); buf = buf.slice(k + 2); const line = chunk.split("\n").filter((l) => l.startsWith("data:")).map((l) => l.slice(5).trim()).join(""); if (line) { let ev; try { ev = JSON.parse(line); } catch (e) { continue; } onEvent(ev); } }
+    }
+    msg.content = msg.content.filter(Boolean);
+    return { ok: true, status: r.status, body: msg };
+  } catch (e) {
+    throw new Error("Claude API: " + (ac.signal.aborted ? "no answer, cut off after " + (ac.signal.reason || "too long") : String(e && e.message || e).slice(0, 160)));
+  } finally { clearTimeout(all); clearTimeout(idle); }
+}
 async function askClaude(env, text, big, searches, lean, trail) {
   if (lean && lean.model) { try { const r = await askClaude(env, text, big, searches, { effort: lean.effort, model: lean.model, only: true }); r.model = "haiku55"; return r; } catch (e) { console.log("lean model failed, Sonnet instead", String(e).slice(0, 160)); lean = { effort: lean.effort }; } }
   const msgs = [{ role: "user", content: text }], usage = { input_tokens: 0, output_tokens: 0, server_tool_use: { web_search_requests: 0 } };
   let out = "";
   for (let turn = 0; turn < 4; turn++) {
     const t0 = Date.now(); if (trail) await wireTrail(env, "claude: turn " + (turn + 1) + " sent");
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: Object.assign({ Authorization: "Bearer " + apiKey(env).trim(), "anthropic-version": "2023-06-01", "content-type": "application/json" }, env.ANTHROPIC_WORKSPACE_ID ? { "anthropic-workspace-id": env.ANTHROPIC_WORKSPACE_ID } : {}),
-      body: JSON.stringify(Object.assign({ model: (lean && lean.model) || MODEL, max_tokens: big === true ? 10000 : big || 4000, tools: [{ type: lean && !lean.model ? "web_search_20260209" : "web_search_20250305", name: "web_search", max_uses: searches || 2 }], messages: msgs }, lean && lean.effort ? { output_config: { effort: lean.effort } } : {}))
-    });
-    const body = await r.json().catch(() => ({}));
+    // 3.221.2 (DJ, Dec 9: "Please find why the write ups broke"): the answer comes back as a stream. A plain request held the
+    // connection silent for the whole long write-up (six searches, up to 32,000 words), and from Dec 8 evening those requests
+    // never came back: the pass hung with no error until the step was dropped. A stream keeps the line busy, and a request
+    // with nothing new for 3 minutes, or past 8 minutes in all, is cut off as an error, so the pass fails cleanly and retries.
+    const r = await claudeStream(env, Object.assign({ model: (lean && lean.model) || MODEL, max_tokens: big === true ? 10000 : big || 4000, tools: [{ type: lean && !lean.model ? "web_search_20260209" : "web_search_20250305", name: "web_search", max_uses: searches || 2 }], messages: msgs }, lean && lean.effort ? { output_config: { effort: lean.effort } } : {}));
+    const body = r.body;
     if (trail) await wireTrail(env, "claude: turn " + (turn + 1) + " answered", { status: r.status, stop: body.stop_reason || "", secs: Math.round((Date.now() - t0) / 1000), err: ((body.error || {}).message || "").slice(0, 160) });
     // a request the API won't take with the 3.85.0 settings (newer search, effort) goes again the old way
     if (!r.ok && r.status === 400 && lean && !lean.only) { console.log("lean settings refused, old way", ((body.error || {}).message || "").slice(0, 160)); return askClaude(env, text, big, searches, null); }
