@@ -1,3 +1,4 @@
+import { bigGames } from "./newswire.js";
 // Discover's pick 'em (Web 3.202.0; reworked in 3.204.0, DJ Dec 2, 2026: "Three selections for each game (if it makes sense for
 // the sport) - and every user should have the same games and picks to choose from - only the best of the day. Rework the
 // scoring as needed, and keep record of user stats and leaderboard").
@@ -130,7 +131,11 @@ export async function daySlate(env, day, now, { getDoc, putDoc }) {
   if (full || (doc.at && now - Date.parse(doc.at) < 4 * 60000)) return doc;
   const wire = (await getDoc(env, "newsdeep/" + day + "-w-wire")) || {}, have = {}; doc.games.forEach((g) => { have[g.ev] = 1; });
   // 3.208.0: Claude's own five for the day come first (wire.picks, chosen for a mix of sports and leagues); the theme's games and the previews only fill what is left
-  const cands = [].concat(wire.picks || [], ((wire.page || {}).feature || {}).games || [], wire.previews || []).filter((g) => g && /^\d{5,12}$/.test(String(g.ev || "")) && PATHS[g.lg]);
+  let cands = [].concat(wire.picks || [], ((wire.page || {}).feature || {}).games || [], wire.previews || []).filter((g) => g && /^\d{5,12}$/.test(String(g.ev || "")) && PATHS[g.lg]);
+  // 3.220.0 (DJ, Dec 9: "Where are the picks for today?"): the write-up failed all morning and the list stayed empty. From 9 AM
+  // Central, a day whose write-up has named no picks fills from ESPN's own biggest games (bigGames), so the list never waits on Claude
+  const ctHour = Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", hour: "2-digit", hourCycle: "h23" }).format(new Date(now)));
+  if (!(wire.picks || []).length && ctHour >= 9 && doc.games.filter((g) => !g.tag).length < DAY_MAX) cands = cands.concat(await bigGames(day, now).catch(() => []));
   let changed = false;
   for (const g of doc.games) {   // a game that went on the list before its line was posted gets the line once, while it is still to be played
     if (g.lined || Date.parse(g.start) <= now) continue;

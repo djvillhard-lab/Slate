@@ -25,7 +25,7 @@ const LGS = [  // key (the app's league key), ESPN path, The Athletic's feed, ho
 // 3-hour block from 6 AM (6, 9, noon, 3, 6, 9 PM Central), 6 a day. About $65 to $85 a month.
 // ONCE (3.144.2, DJ: "generate one for testing"): change this label and the next check writes one extra pass right away, at any hour,
 // then never again for that label. Leave it as it is otherwise.
-export const WIRE_AUTO = { DAY_MAX: 9, EVERY: 3, SEARCHES: 6, ONCE: "2026-12-04a", GAP_BREAK: 90, GAP_QUIET: 180, NEW_MIN: 5, NEW_FINALS: 3, FROM_HOUR: 6 };
+export const WIRE_AUTO = { DAY_MAX: 9, EVERY: 3, SEARCHES: 6, ONCE: "2026-12-09a", GAP_BREAK: 90, GAP_QUIET: 180, NEW_MIN: 5, NEW_FINALS: 3, FROM_HOUR: 6 };
 const FRESH_MS = 30 * 3600000;
 const NATIONAL = /^(ABC|CBS|NBC|FOX|ESPN|ESPN2|TNT|TBS|FS1|Prime Video|Peacock|NFL Network|NBA TV|truTV|USA Net|USA)$/i;
 const slot = (h) => Math.floor((h - WIRE_AUTO.FROM_HOUR) / WIRE_AUTO.EVERY);   // which 2-hour block of the day an hour falls in (6 AM is block 0)
@@ -133,4 +133,21 @@ export async function wireDue(env, getDoc, nowMs) {
   while (JSON.stringify(facts).length > 38000 && facts.headlines.length > 14) facts.headlines.pop();   // the workflow cuts these facts at 40,000 characters
   const keep = hs.map((a) => a.url).concat(finals.map((g) => "f:" + g.ev), st.seen || []).filter((u, i, a) => a.indexOf(u) === i).slice(0, 500);
   return { day: ct.day, facts, fresh: fresh.length + freshF.length, state: { day: ct.day, n: (st.n || 0) + 1, lastAt: now, seen: keep, once: WIRE_AUTO.ONCE || saved.once || "" } };
+}
+
+// 3.220.0 (DJ, Dec 9: "Where are the picks for today?"): the day's best games straight from ESPN, for Make Picks when no
+// write-up has named its picks (worker/play.js daySlate). Not started, biggest first by the same weight as the write-up's
+// facts (league, ranked teams, national TV, a named event), at most two from one league when three or more have games.
+export async function bigGames(day, now) {
+  const ymd = day.replace(/-/g, "");
+  const lgs0 = LGS.concat([["ucl", "soccer/uefa.champions", "", 6], ["uel", "soccer/uefa.europa", "", 1]]);   // Europe's midweek nights too
+  const all = [].concat(...(await Promise.all(lgs0.map(([lg, path, , w]) => board(lg, path, w, ymd).catch(() => [])))))
+    .filter((g) => g.status === "not started" && Date.parse(g.start) > now);
+  // soccer has no rankings: the two sides' points a game from their records (W-D-L) stand in, so a meeting of two strong sides ranks first
+  const ppg = (r) => { const m = /^(\d+)-(\d+)-(\d+)$/.exec(String(r || "")); if (!m) return 0; const n = +m[1] + +m[2] + +m[3]; return n ? (3 * m[1] + +m[2]) / n : 0; };
+  all.forEach((g) => { if (/^(ucl|uel|epl)$/.test(g.lg)) g.w += Math.round(ppg(g.ar) + ppg(g.hr)); });
+  all.sort((a, b) => b.w - a.w || String(a.start).localeCompare(String(b.start)));
+  const lgs = new Set(all.map((g) => g.lg)).size, per = {}, out = [];
+  for (const g of all) { if (lgs >= 3 && (per[g.lg] || 0) >= 2) continue; per[g.lg] = (per[g.lg] || 0) + 1; delete g.loc; out.push(g); if (out.length >= 10) break; }
+  return out;
 }

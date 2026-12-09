@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.220.2 (Dec 9, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- Explore, Make Picks: today's games were missing. The list waits for Claude's morning write-up to name the day's five, and every write-up since this morning failed, so the list stayed empty. Now, from 9 AM Central, a day with no write-up picks fills straight from ESPN's biggest games (ranked teams, national TV, big events, the Champions League on its nights, two at most from one league). Today: Real Madrid at Arsenal, Como at Real Betis, UConn at Notre Dame (women), Utah State at BYU and West Virginia at Pitt.
+- A failed write-up is now logged where the next try can't erase it, so the cause can be found; one fresh write-up was started.
+
 ## 3.220.1 (Dec 8, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - Slate: Spurs at Grizzlies read "Grizzlies and Spurs play Tuesday in NBA Cup semifinals", which the card already shows. ESPN headlines that open "X and Y play/meet/face…" are now caught as filler like "X faces Y" already was (the "and" form slipped past). The card now leads with real facts: "Spurs lead the Southwest by half a game", "9-2 on the road", "Grizzlies are without Boozer".
