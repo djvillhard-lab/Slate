@@ -708,17 +708,24 @@ function fixJson(t) {
   }
   return out;
 }
-async function askClaude(env, text, big, searches, lean) {
+// 3.220.3 (DJ, Dec 9: "Please find why the write ups broke"): every stage of a News wire pass is noted in newsdeep/wire-log
+// (trail, newest first), outside the page itself, so a pass that stops without an error still shows where it stopped
+async function wireTrail(env, stage, extra) {
+  try { const lg = (await getDoc(env, "newsdeep/wire-log")) || {}; await putDoc(env, "newsdeep/wire-log", Object.assign({}, lg, { trail: [Object.assign({ at: new Date().toISOString(), stage }, extra || {})].concat(lg.trail || []).slice(0, 60) })); } catch (e) { console.log("wire trail", String(e)); }
+}
+async function askClaude(env, text, big, searches, lean, trail) {
   if (lean && lean.model) { try { const r = await askClaude(env, text, big, searches, { effort: lean.effort, model: lean.model, only: true }); r.model = "haiku55"; return r; } catch (e) { console.log("lean model failed, Sonnet instead", String(e).slice(0, 160)); lean = { effort: lean.effort }; } }
   const msgs = [{ role: "user", content: text }], usage = { input_tokens: 0, output_tokens: 0, server_tool_use: { web_search_requests: 0 } };
   let out = "";
   for (let turn = 0; turn < 4; turn++) {
+    const t0 = Date.now(); if (trail) await wireTrail(env, "claude: turn " + (turn + 1) + " sent");
     const r = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: Object.assign({ Authorization: "Bearer " + apiKey(env).trim(), "anthropic-version": "2023-06-01", "content-type": "application/json" }, env.ANTHROPIC_WORKSPACE_ID ? { "anthropic-workspace-id": env.ANTHROPIC_WORKSPACE_ID } : {}),
       body: JSON.stringify(Object.assign({ model: (lean && lean.model) || MODEL, max_tokens: big === true ? 10000 : big || 4000, tools: [{ type: lean && !lean.model ? "web_search_20260209" : "web_search_20250305", name: "web_search", max_uses: searches || 2 }], messages: msgs }, lean && lean.effort ? { output_config: { effort: lean.effort } } : {}))
     });
     const body = await r.json().catch(() => ({}));
+    if (trail) await wireTrail(env, "claude: turn " + (turn + 1) + " answered", { status: r.status, stop: body.stop_reason || "", secs: Math.round((Date.now() - t0) / 1000), err: ((body.error || {}).message || "").slice(0, 160) });
     // a request the API won't take with the 3.85.0 settings (newer search, effort) goes again the old way
     if (!r.ok && r.status === 400 && lean && !lean.only) { console.log("lean settings refused, old way", ((body.error || {}).message || "").slice(0, 160)); return askClaude(env, text, big, searches, null); }
     if (!r.ok) throw new Error("Claude API " + r.status + ": " + ((body.error || {}).message || "").slice(0, 160));
@@ -766,13 +773,15 @@ export class SummaryWorkflow extends WorkflowEntrypoint {
       p = st.p;
     }
     const t = target(p);
+    if (p.user === "wire") await step.do("news wire: trail start", async () => { await wireTrail(this.env, "pass started", { pass: p.at }); return true; });
     try {
-      const res = await step.do("ask Claude", { retries: { limit: 1, delay: "10 seconds" }, timeout: "9 minutes" }, async () => askClaude(this.env, prompt(p), p.kind === "moments" ? true : p.kind === "news" && p.key === "page" ? 32000 : p.kind === "deep" ? (p.key[0] === "w" ? 32000 : 6000) : false, p.kind === "deep" && p.key[0] === "l" ? 3 : p.kind === "deep" && p.key[0] === "w" ? WIRE_AUTO.SEARCHES : SEARCHES[p.kind], LEAN[p.kind]));
+      const res = await step.do("ask Claude", { retries: { limit: 1, delay: "10 seconds" }, timeout: "9 minutes" }, async () => askClaude(this.env, prompt(p), p.kind === "moments" ? true : p.kind === "news" && p.key === "page" ? 32000 : p.kind === "deep" ? (p.key[0] === "w" ? 32000 : 6000) : false, p.kind === "deep" && p.key[0] === "l" ? 3 : p.kind === "deep" && p.key[0] === "w" ? WIRE_AUTO.SEARCHES : SEARCHES[p.kind], LEAN[p.kind], p.user === "wire"));
       // 3.113.3 (DJ: "I do want the server check"): sentences that contradict ESPN's records and dated results are left out (factcheck.js)
       const fcKind = p.kind === "recap" ? "recap" : p.kind === "preview" || !p.kind || p.kind === "deep" && p.key[0] === "g" || p.kind === "news" && p.key === "page" || p.kind === "team" ? "preview" : "";
       const chk = fcKind ? factCheck(fcKind, tidy(stripCites(res.ans || res)), p.kind === "team" ? teamFacts(p.facts, p.key) : p.facts, p.kind === "team" ? "{}" : p.game) : { ans: tidy(stripCites(res.ans || res)), dropped: [] }, ans = chk.ans, fc = chk.dropped.slice(0, 20);
       if (fc.length) console.log("fact check left out", fc.length, JSON.stringify(fc).slice(0, 1500));
       await step.do("log cost", async () => { try { await logUsage(this.env, p.user || "dj", res.usage || {}, res.model || null, !!res.tooLong); } catch (e) {} return true; });
+      if (p.user === "wire") await step.do("news wire: trail answered", async () => { await wireTrail(this.env, "answer in hand", { tooLong: !!res.tooLong, why: res.why || "" }); return true; });
       if (res.tooLong) { console.log("ran too long", p.kind, p.key, res.why || ""); throw new Error("Claude's answer ran too long" + (res.why ? " (" + res.why + ")" : "")); }
       const now = new Date().toISOString();
       await step.do("save", { retries: { limit: 2, delay: "5 seconds" } }, async () => {
@@ -906,7 +915,9 @@ export class SummaryWorkflow extends WorkflowEntrypoint {
         }
         return true;
       });
+      if (p.user === "wire") await step.do("news wire: trail saved", async () => { await wireTrail(this.env, "saved"); return true; });
     } catch (e) {
+      if (p.user === "wire") await wireTrail(this.env, "failed", { error: String(e && e.message || e).slice(0, 300) });
       await step.do("note the failure", async () => { await mergeDoc(this.env, t.path, t.patch({ writing: { at: p.at, kind: p.kind, error: String(e && e.message || e).slice(0, 200) } })); return true; });
       // 3.220.0: a failed News wire pass is also logged where the next pass can't overwrite it (the page's own note is replaced by the next try)
       if (p.user === "wire") await step.do("news wire: log the failure", async () => { const lg = (await getDoc(this.env, "newsdeep/wire-log")) || {}; await putDoc(this.env, "newsdeep/wire-log", { fails: [{ at: new Date().toISOString(), error: String(e && e.message || e).slice(0, 300) }].concat(lg.fails || []).slice(0, 20) }); return true; });
