@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.226.5 (Dec 11, 2026)
+TestFlight: 3.226.0, no new build (web only)
+- Explore, Home: the photo on the day's main card no longer switches a moment after the page opens. It was picked once before your team's players had loaded and again after. The app now remembers the players and the photo it chose, so the right one shows from the start. The very first time, the photo's place stays empty for a second and then the one photo appears.
+
 ## 3.226.4 (Dec 11, 2026)
 TestFlight: 3.226.0, no new build (web only)
 - Today's Slate, sorted by League: no more "My teams" section at the top. Your teams' games sit in their own league's dropdown with the rest of that league.

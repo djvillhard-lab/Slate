@@ -374,19 +374,35 @@
   }
   // the page. Always draws (returns true), so the old News below it in renderNews is no longer reached.
   // the photo for the day's theme, pulled out of nlRender in 3.202.0 so Discover's theme card picks the same one
-  // a team's players by name, from ESPN's roster, read once per team and then kept; [] until it arrives (the page redraws then)
+  // a team's players by name, from ESPN's roster: kept on this phone for three days (slate-rost), so the day's photo is
+  // right from the first draw; read again in the background when older. [] until a first read arrives (the page redraws then).
   nl.rost = nl.rost || {};
+  function nlRostSaved() { try { return JSON.parse(localStorage.getItem("slate-rost") || "{}") || {}; } catch (e) { return {}; } }
   function nlRoster(lg, name) {
     var t = nwTeam(name, lg), k = lg + "|" + (t ? t.abbr : name); if (nl.rost[k]) return nl.rost[k].list;
-    nl.rost[k] = { list: [] }; if (!t || !t.abbr || !bxBase(lg)) return [];
+    var sv = nlRostSaved()[k], fresh = sv && Array.isArray(sv.list) && sv.list.length && Date.now() - sv.at < 3 * 864e5;
+    nl.rost[k] = { list: sv && Array.isArray(sv.list) ? sv.list : [], busy: false }; if (fresh || !t || !t.abbr || !bxBase(lg)) return nl.rost[k].list;
+    nl.rost[k].busy = !nl.rost[k].list.length;   // only a team never read before holds the photo
     rkFetch(bxApi(lg, "teams/" + String(t.abbr).toLowerCase() + "/roster")).then(function (d) {
       var out = [], add = function (p) { var n = p && normT(p.displayName || p.fullName); if (n && n.indexOf(" ") !== -1) out.push(n); };
       ((d || {}).athletes || []).forEach(function (p) { if (p && Array.isArray(p.items)) p.items.forEach(add); else add(p); });
-      if (out.length) { nl.rost[k].list = out; nwRedraw(); }
-    }, function () {});
-    return [];
+      var was = nl.rost[k].busy; nl.rost[k].busy = false;
+      if (out.length) { nl.rost[k].list = out; try { var all = nlRostSaved(); all[k] = { at: Date.now(), list: out }; var ks = Object.keys(all); if (ks.length > 40) ks.sort(function (a, b) { return all[a].at - all[b].at; }).slice(0, ks.length - 40).forEach(function (x) { delete all[x]; }); localStorage.setItem("slate-rost", JSON.stringify(all)); } catch (e) {} }
+      if (was) nwRedraw();
+    }, function () { var was = nl.rost[k].busy; nl.rost[k].busy = false; if (was) nwRedraw(); });
+    return nl.rost[k].list;
   }
+  // DJ, Dec 11: "Why is the picture changing immediately when I go to that page". The photo was picked before the rosters
+  // had arrived and picked again after. Now the pick for this card is remembered on the phone and shown at once; the first
+  // time a roster is still on its way the photo's place is held empty ({ wait: true }) and only the final pick is drawn.
   function nlFeaturePic(F, M) {
+    var best = nlFeaturePick(F, M), wait = Object.keys(nl.rost).some(function (k) { return nl.rost[k].busy; }), key = String((M.doc || {}).date || "") + "|" + F.title, sv = null;
+    try { sv = JSON.parse(localStorage.getItem("slate-fpic") || "null"); } catch (e) {}
+    if (wait) return sv && sv.k === key && sv.img ? { img: sv.img } : { img: "", wait: true };
+    try { if (best && best.img) localStorage.setItem("slate-fpic", JSON.stringify({ k: key, img: best.img })); } catch (e) {}
+    return best;
+  }
+  function nlFeaturePick(F, M) {
     var fkey = (String(F.title).toLowerCase().match(/[a-z]{6,}/) || [""])[0], fwd = function (t) { return String(t || "").toLowerCase().split(" ").pop(); }, fbest = null, fsc = 0;
     var fesc = function (t) { return String(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }, fin = function (txt, w) { return !!w && new RegExp("(^|[^a-z0-9])" + fesc(w) + "($|[^a-z0-9])").test(txt); };
     // 3.198.1 (DJ: "slate news uses football headline but a basketball picture"): the card said Monday Night in Tampa and
@@ -500,7 +516,7 @@
         // photo (4 = both teams of one game, 2 = one), or tags the story with it (3 = both, 1 = one; stories tagged with more
         // than 4 teams are lists, not about anyone). The day's word only adds to a story that passes. Fantasy and betting
         // pieces never lead. Nothing passes = no photo.
-        var fbest = nlFeaturePic(F, M);
+        var fbest = nlFeaturePic(F, M); if (fbest && !fbest.img) fbest = null;
         var fp = fbest, fi = fp ? nwImg(nwPic(fp.img, 800), "nf-ftp") : null; if (fi) { fh.classList.add(F.big === false ? "cl" : "ph"); fh.insertBefore(fi, fh.firstChild); }
         fh.appendChild(el("h2", null, (F.emoji ? F.emoji + " " : "") + F.title)); if (F.text) fh.appendChild(el("p", null, F.text)); fc.appendChild(fh);
         if (F.games.length) { fc.appendChild(el("h5", null, F.games.length === 1 ? "The matchup" : "The " + (["", "", "two", "three", "four", "five"][F.games.length] || "") + " matchups")); F.games.forEach(function (o) { fc.appendChild(nlGameCard(o, o.as != null && o.as !== "" ? "recap" : "preview")); }); }
