@@ -6,4 +6,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
-| DJ | All games filters look and clock overlap | src/styles/117-all-games-today.css, docs/pages/all-games.md | 2026-12-11 18:32 |

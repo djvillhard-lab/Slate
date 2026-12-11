@@ -42,3 +42,32 @@ html #games-body .substrip.ag-st { border-bottom: 0 !important; margin: 0 !impor
 html.side-col #games-body .ag-top:not(#pane-l .ag-top) { padding-right: calc(var(--strip-w, 0px) / var(--z, 1)); }
 html #games-body .sec.ag-sec { margin: 0 !important; border-top: 1px solid var(--hair); }
 html #games-body .ag-top + .sec.ag-sec { border-top: 0; }
+
+/* 3.223.1 (DJ, Dec 11: "The filters are confusing like this, not realizing they are buttons"; before that the pills were
+   "too big"): the middle ground. The day row is one slim glass segmented control; a league's filters are small, low
+   glass chips (28 points, 44-point tap area), the picked one filled with the accent. No accent bar under words. */
+html #games-body .substrip.ag-st, html #games-body .substrip.ag-lf { gap: 6px !important; align-items: center !important; }
+html #games-body .substrip.ag-st .cf-tab::after, html #games-body .substrip.ag-lf .cf-tab::after { display: none !important; }
+html #games-body .substrip.ag-st { flex: 0 1 auto !important; gap: 2px !important; padding: 2px !important; border-radius: 999px; background: var(--lg-fill); border: 1px solid var(--lg-edge) !important; box-shadow: var(--lg-hi); }
+html #games-body .substrip.ag-st .cf-tab { height: 30px; padding: 0 10px !important; border-radius: 999px; color: var(--muted); font-size: 13px !important; font-stretch: 100%; display: inline-flex; align-items: center; }
+html #games-body .substrip.ag-st .cf-tab[aria-pressed="true"] { background: var(--lg-lit) !important; color: var(--ink) !important; box-shadow: var(--lg-hi) !important; }
+html #games-body .substrip.ag-st .ag-st-live { color: var(--live); }
+html #games-body .substrip.ag-st .ag-st-live[aria-pressed="true"] { background: var(--live) !important; color: #fff !important; }
+html #games-body .substrip.ag-st .ag-st-live[aria-pressed="true"] .ag-dot { background: #fff; }
+html #games-body .substrip.ag-st .ag-st-live[aria-pressed="true"] b { color: rgba(255,255,255,.8); }
+html #games-body .substrip.ag-lf { border-bottom: 0 !important; margin: 0 0 10px !important; padding-top: 2px !important; padding-bottom: 2px !important; }
+html #games-body .substrip.ag-lf .cf-tab { height: 28px; padding: 0 10px !important; border-radius: 999px; background: var(--lg-fill); border: 1px solid var(--lg-edge); box-shadow: var(--lg-hi);
+  color: var(--ink); font-size: 12.5px !important; font-stretch: 96%; display: inline-flex; align-items: center; }
+html #games-body .substrip.ag-lf .cf-tab b { margin-left: 4px; }
+html #games-body .substrip.ag-lf .cf-tab[aria-pressed="true"] { background: var(--accent-fill) !important; border-color: transparent; color: var(--on-accent) !important; }
+html #games-body .substrip.ag-lf .cf-tab[aria-pressed="true"] b { color: var(--on-accent); opacity: .75; }
+html #games-body .substrip.ag-lf .ag-sdg { margin-left: 6px; padding-left: 10px !important; color: var(--muted); }
+/* the folded Duo's clock and Wi-Fi reach down past the day row (DJ's screenshot: "1 game" under them on NBA): the first
+   league row stops short of the side column too */
+html.side-col #games-body .ag-top + .sec.ag-sec:not(#pane-l .sec) { padding-right: calc(var(--strip-w, 0px) / var(--z, 1)) !important; }
+html #games-body .substrip.ag-st .cf-tab { min-height: 0 !important; height: 30px !important; }
+html #games-body .substrip.ag-lf .cf-tab { min-height: 0 !important; height: 28px !important; }
+html #games-body .ag-top .substrip.ag-st { flex: 0 1 auto !important; width: auto !important; max-width: 100%; }
+html #games-body .ag-top { gap: 8px; }
+html #games-body .ag-top .substrip.ag-st { width: max-content !important; flex: 0 1 max-content !important; margin-right: 0 !important; }
+html.side-col #games-body .ag-top .substrip.ag-st, html #games-body .ag-top .substrip.ag-st:not(#_) { padding: 2px !important; }

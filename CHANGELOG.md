@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.223.1 (Dec 11, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- All games: the filters look like buttons again, just smaller than before. All, Live, Next and Final sit in one slim glass switch, with the picked one lit (Live lights red). A league's filters are small chips, and the picked one is filled with your accent color.
+- All games: under each league's name it now says "Games starting at 6:00 PM" ("Starting at" when there's one game). While games are on, it shows only the red "2 live". Between games it says "Next game at 7:00 PM · 2 final".
+- All games, folded Duo: the first league's game count no longer sits under the clock and Wi-Fi. That row stops short of the side column like the rows above it.
+
 ## 3.223.0 (Dec 11, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - All games, reworked (DJ picked concept A): the page is named for its day. It says "Today" (or Tomorrow, Yesterday, or the weekday), and the line under it has the date and how many games are live, in red.
