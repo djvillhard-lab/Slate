@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.223.2 (Dec 11, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- All games: the switch at the top is now All, Live and Final. "Next" is gone (DJ's pick: it wasn't clear what it meant).
+
 ## 3.223.1 (Dec 11, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - All games: the filters look like buttons again, just smaller than before. All, Live, Next and Final sit in one slim glass switch, with the picked one lit (Live lights red). A league's filters are small chips, and the picked one is filled with your accent color.

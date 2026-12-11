@@ -32,6 +32,7 @@ Code: `src/app/160-all-games.js`, the card in `150-game-row.js`, styles in `src/
   filters are 28pt glass chips, picked = accent fill (styles in 117). Status line wording (DJ): "Games starting at 6:00 PM"
   / "Starting at" for one; live = only the red "N live" (DJ: "remove when the next game starts"); between games "Next
   game at 7:00 PM · 2 final". Folded Duo: the first league row stops short of the side column (clock reaches ~195pt).
+- 3.223.2: "Next" removed from the top row (DJ chose it on a decision card: unclear); row = All, Live, Final.
 - Open: golf and F1 headers under the leagues still use the old header look (`evGamesSections`).
 
 ## Done

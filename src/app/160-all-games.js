@@ -249,7 +249,7 @@
     var list = gamesFiltered();
     // 3.223.0 (DJ, Dec 11: "make it obvious these are games on today ... easy way to filter for each sport/league"; he
     // picked concept A): the All / Best / National TV words and the Live button became one slim row of words for the
-    // whole day: All, Live, Next, Final, with counts (small words, not pills: DJ "too big and taking up too much space").
+    // whole day: All, Live, Final (Next dropped in 3.223.2), with counts (small words, not pills: DJ "too big and taking up too much space").
     // The 2 columns button sits at its right end. Standings moved into each league's own filter row.
     var two = agTwo(); body.classList.toggle("ag2", two);
     var isToday = state.date === todayInHome();
@@ -257,8 +257,10 @@
     var cnt = { all: list.length, live: 0, next: 0, final: 0 }; list.forEach(function (g) { cnt[stOf(g)]++; });
     var st = state.agSt || "all"; if (st !== "all" && !cnt[st]) st = "all"; state.agSt = st; state.gamesLive = st === "live";
     var top = el("div", "ag-top"), words = el("div", "substrip ag-st");
-    var useful = ["live", "next", "final"].filter(function (k) { return cnt[k]; }).length > 1;
-    if (useful) [["all", "All"], ["live", "Live"], ["next", "Next"], ["final", "Final"]].forEach(function (o) {
+    // 3.223.2 (DJ didn't follow "Next" and picked removing it): All, Live, Final; the row shows when one of those cuts the day
+    if (st === "next") st = state.agSt = "all";
+    var useful = ["live", "final"].some(function (k) { return cnt[k] && cnt[k] < cnt.all; });
+    if (useful) [["all", "All"], ["live", "Live"], ["final", "Final"]].forEach(function (o) {
       if (!cnt[o[0]] && o[0] !== "all") return;
       var b = el("button", "cf-tab" + (o[0] === "live" ? " ag-st-live" : "")); b.type = "button";
       if (o[0] === "live") b.appendChild(el("i", "ag-dot"));
