@@ -652,3 +652,9 @@ button.dv-lb.sel { background: color-mix(in srgb, var(--accent) 12%, transparent
 #view-news .g.panel.dv-sg { --c1: transparent; --c2: transparent; background: linear-gradient(120deg, color-mix(in srgb, var(--c1) 26%, var(--card)), var(--card) 46%, var(--card) 54%, color-mix(in srgb, var(--c2) 26%, var(--card))); border-color: color-mix(in srgb, var(--c1) 40%, var(--line)); }
 #view-news .g.panel.dv-sg.has-feed:not(:has(> .hl)):not(:has(> .tray)) { padding-bottom: calc(46px / var(--z, 1)); }
 #view-news .g.panel.dv-sg > .dv-crown { grid-column: 1 / -1; justify-self: start; margin-bottom: 6px; }
+/* 3.222.0: the day's top headlines as plain bullets at the top of Explore */
+.dv-heads { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.dv-heads li { position: relative; padding-left: 18px; }
+.dv-heads li::before { content: ""; position: absolute; left: 2px; top: 19px; width: 5px; height: 5px; background: var(--muted); }
+.dv-heads li > * { display: block; width: 100%; min-height: 44px; box-sizing: border-box; padding: 11px 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 15px; line-height: 1.35; font-weight: 600; text-align: left; text-decoration: none; }
+.dv-run .dv-heads + .dv-runm { margin-top: -6px; }

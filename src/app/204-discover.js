@@ -316,9 +316,17 @@
     line = dvClean(line); var okIt = function (x) { x = { lg: x.lg, team: x.team, head: x.head, text: dvClean(x.text) }; return x.head && x.text ? x : null; }; now = now.map(okIt).filter(Boolean); today = today.map(okIt).filter(Boolean);
     if (!line) return;
     var c = el("div", "dv-run" + (dv.run ? " open" : "")), h = el("button", "dv-runh"); h.type = "button"; h.setAttribute("aria-expanded", dv.run ? "true" : "false");
-    h.appendChild(el("i")); h.appendChild(el("b", null, "The rundown")); if (doc.at) h.appendChild(el("span", null, "Updated " + nlTime(Date.parse(doc.at)))); var ch = icon("more"); h.appendChild(ch);
+    h.appendChild(el("i")); h.appendChild(el("b", null, dv.run ? "The rundown" : "Top headlines")); if (doc.at) h.appendChild(el("span", null, "Updated " + nlTime(Date.parse(doc.at)))); var ch = icon("more"); h.appendChild(ch);
     h.addEventListener("click", function () { dv.run = !dv.run; keepScroll(renderNews); }); c.appendChild(h);
-    if (!dv.run) { c.appendChild(el("p", "dv-runl", line)); var n = now.length + today.length; if (n) { var mo = el("button", "dv-runm", n + (n === 1 ? " story" : " stories") + ". Tap to read the full rundown."); mo.type = "button"; mo.addEventListener("click", function () { dv.run = true; keepScroll(renderNews); }); c.appendChild(mo); } }
+    if (!dv.run) {
+      // 3.222.0 (DJ, Dec 11, of The Athletic's Top Headlines: "I really like this basic bullet point section of top headlines
+      // today ... replaces the current paragraph"): the day's top headlines, one plain line each, where the paragraph was.
+      // The write-up's own headlines, biggest first: the lead, the story breakdowns, then the newest quick ones. Tap one to read it.
+      var seenH = {}, heads = [M.lead].concat(M.stories || [], (M.items || []).filter(function (x) { return !x.free && !((x.kind === "number" || x.kind === "fun") && x.value); }), (M.items || []).filter(function (x) { return x.free; }))
+        .filter(function (x) { if (!x || !x.title) return false; var k = nlNorm(x.title); if (seenH[k]) return false; seenH[k] = 1; return true; }).slice(0, 8);
+      if (heads.length >= 3) { var ul = el("ul", "dv-heads"); heads.forEach(function (x) { var li = el("li"), a = el(x.url ? "a" : "button", null, x.title); if (x.url) { a.href = safeUrl(x.url); a.target = "_blank"; a.rel = "noopener"; } else a.type = "button"; dvStoryTap(a, x); li.appendChild(a); ul.appendChild(li); }); c.appendChild(ul); }
+      else c.appendChild(el("p", "dv-runl", line));
+      var n = now.length + today.length; if (n) { var mo = el("button", "dv-runm", "Tap to read the full rundown."); mo.type = "button"; mo.addEventListener("click", function () { dv.run = true; keepScroll(renderNews); }); c.appendChild(mo); } }
     else {
       var part = function (title, list) {
         if (!list.length) return; c.appendChild(el("h4", null, title));

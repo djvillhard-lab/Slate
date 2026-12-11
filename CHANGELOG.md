@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.222.0 (Dec 11, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- Explore, Home: the box at the top is now Top headlines: a plain bullet list of the day's biggest stories, one line each, up to eight, where the paragraph used to be. Tap a headline to read that story. The full rundown is still one tap away under the list.
+- The app tour: the Explore Home stop now says "the top headlines in a short list".
+
 ## 3.221.8 (Dec 11, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - Matchup page: player headshots in Players to watch (and the other round player pictures in the preview and the quick look) now sit centered in their circle and fill it, instead of sitting small and off to the left.
