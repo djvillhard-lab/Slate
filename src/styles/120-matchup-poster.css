@@ -44,3 +44,10 @@
 html[data-native].side-col:not(.duo):is(:not(.own-clk), .isl-on) #game-body > .gv-head.gv-poster:first-child .gv-teams { margin-right: 0; padding-right: max(10px, calc(var(--duo-cut) - 16px)); }
 html.in-pane.pn-right #game-body > .gv-head.gv-poster:first-child .gv-teams { margin-right: 0; padding-right: max(10px, calc(var(--pn-cut) - 16px)); }
 html.in-pane.pn-right #game-body > .gv-head.gv-poster:first-child .g-side { margin-right: 0; }
+
+/* 3.231.0: the matchup page scrolls as one page. Each section has a plain heading instead of a tap-to-open bar */
+.gv-sec-flat { gap: 8px; margin: 10px 0 4px; }
+.gv-sech { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; padding: 0 2px; }
+.gv-sech h2 { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.2; color: var(--ink); }
+.gv-sech span { font-size: 13px; font-weight: 700; color: var(--dim); }
+.gv-sec-flat > .gv-sec-in > .cl-ctl.gv-cl { margin: 0; }

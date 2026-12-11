@@ -66,22 +66,22 @@
     }
     var mybc = mybCard(g); if (mybc) body.appendChild(mybc);  // Your bets, under the line (3.86.0)
     // Claude's write (or regenerate) button sits right under the location and the betting line, in every sport (DJ, 3.52.5)
-    var gcTop = gameClaudeCtl(g, true); if (gcTop) { gcTop.classList.add("gv-cl"); body.appendChild(gcTop); }
+    // 3.231.0 (DJ, Dec 11: "I'm confused by the generate button as I don't know what it generates. Feels out of place"):
+    // it now sits at the top of the section it writes (Preview before the game and while it's on, Recap after), named for it
+    var gcTop = gameClaudeCtl(g, true, true); if (gcTop) gcTop.classList.add("gv-cl");
     var live = boxLive(b), season = !live && b && b.state === "pre" && b.season;
     state.gvSec = state.gvSec || {};
     var open = state.gvSec[g.id] || (state.gvSec[g.id] = { recap: kind === "over", box: kind === "live", team: false, pv: !started });
+    // 3.231.0 (DJ, Dec 11: "move everything out of these dropdowns and just show it all via scroll"): every section is
+    // open, under a plain heading; nothing to tap open or closed. Claude's button goes at the top of the section it writes
+    var clKey = kind === "over" ? "recap" : "pv";
     function section(key, title, sub, fill) {
-      var on = !!open[key], wrap = el("div", "gv-sec" + (on ? " open" : ""));
-      var tg = el("button", "gv-toggle"); tg.type = "button"; tg.setAttribute("aria-expanded", on ? "true" : "false");
-      var tx = el("span", "gv-tt"); tx.appendChild(el("b", null, title)); if (sub) tx.appendChild(el("i", null, sub));
-      tg.appendChild(tx); tg.appendChild(icon("more"));
-      var inner = null;
-      tg.addEventListener("click", function () {
-        if (open[key] && inner) { tg.setAttribute("aria-expanded", "false"); wrap.classList.remove("open"); slideClose(inner, function () { open[key] = false; keepScroll(renderGame); }); return; }
-        open[key] = true; state.secAnim = g.id + "|" + key; keepScroll(renderGame);
-      });
-      wrap.appendChild(tg);
-      if (on) { inner = el("div", "gv-sec-in"); fill(inner); wrap.appendChild(inner); if (state.secAnim === g.id + "|" + key) { state.secAnim = null; slideOpen(inner); } }
+      var wrap = el("div", "gv-sec open gv-sec-flat"), hh = el("div", "gv-sech");
+      hh.appendChild(el("h2", null, title)); if (sub) hh.appendChild(el("span", null, sub));
+      wrap.appendChild(hh);
+      var inner = el("div", "gv-sec-in");
+      if (key === clKey && gcTop) { inner.appendChild(gcTop); gcTop = null; }
+      fill(inner); wrap.appendChild(inner);
       body.appendChild(wrap);
     }
     // finished: recap + box score, team stats, pregame preview. live: box score, team stats, preview. upcoming: preview, player stats, team stats
@@ -145,12 +145,12 @@
         boxFill(box); });
       if (sport) teamSec();
       if (gfxOk(g)) section("gfx", "Game flow", gfxSub(g), function (box) { gfxFill(g, box); });   // 3.108.0
-      section("pv", "Preview", hasPre ? "Quick read, deep dive, players" : "Not written yet", function (box) {
+      section("pv", "Preview", hasPre ? null : "Not written yet", function (box) {
         previewSections(g, pv, box, "pre");
         pvExtras(box);
       });
     } else {
-      section("pv", "Preview", hasPre ? "Quick read, deep dive, players" : "Not written yet", function (box) {
+      section("pv", "Preview", hasPre ? null : "Not written yet", function (box) {
         previewSections(g, pv, box); pvExtras(box);
       });
       // soccer before kickoff (3.185.0): both lineups, the real ones once announced, before that each team's likely lineup (a guess)
@@ -160,6 +160,7 @@
       // season player stats before the start, except soccer (DJ, 3.52.7): soccer's arrive with the box score once the game is on
       if (sport) { if (sport !== "soccer") section("box", "Player stats", "This season", boxFill); teamSec(); }
     }
+    if (gcTop) body.appendChild(gcTop);
   }
   // the matchup page's preview sections (odds, quick read or recap, deep dive, players, form, headlines)
   // the game's top performers straight from the box score, each with a full line (at least four stats)

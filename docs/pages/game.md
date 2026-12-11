@@ -169,3 +169,8 @@ Code: `src/app/146-game-graphics.js` (styles inside, `GFX_CSS`), two `section("g
 - Code: `poster` in `renderGame` (140-game.js) moves the status (`.gv-stat`) between the two `teamLine`s and adds each team's standing to its `.rec`. It drops the separate standings line, and moves the odds strip and Add bet into the card. The styles are in `src/styles/120-matchup-poster.css`. The diagonal uses teamStripe's --ts-a/--ts-h, and the left stripe is hidden there.
 - Folded Duo (old app, no own-clk): the clock's cut becomes padding on `.gv-teams`, so the color band still reaches the edge.
 - Custom games keep the old layout.
+
+## 3.231.0 (Dec 11): one scrolling page, Claude's button by what it writes
+- DJ: "move everything out of these dropdowns and just show it all via scroll", and "I'm confused by the generate button as I don't know what it generates. Feels out of place". `section()` in renderGame is now always open, with a plain heading (`.gv-sech`, styles in 120-matchup-poster.css). There's no toggle, and `state.gvSec` isn't used anymore.
+- Claude's control (`gameClaudeCtl(g, true, true)`) is the first thing in the section it writes: "pv" before the game and while it's on, "recap" after. Its Regenerate button reads "Rewrite preview" or "Rewrite recap" (the new `reLabel`/`lbl` parameters in 080-claude.js). Everywhere else it still reads "Regenerate".
+- Open: inside the preview, "Before the game" (after a recap) and "The deep dive" are still tap-to-open.

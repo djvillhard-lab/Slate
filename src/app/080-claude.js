@@ -113,14 +113,14 @@
   // a plain-words reason when a summary didn't finish (the raw error stays in the database)
   function clErr(e) { e = String(e || ""); return /credit balance/i.test(e) ? "Claude is out of API credits. Add credits in the Anthropic Console, then try again." : /limit of/i.test(e) ? e : "Last try didn't finish. Tap to try again."; }
   // the one control: Write … / Claude is writing… / Regenerate (asks first)
-  function claudeCtl(kind, doc, has, ask, label, at) {
+  function claudeCtl(kind, doc, has, ask, label, at, reLabel) {
     var k = kind, box = el("div", "cl-ctl"), w = clWriting(doc, ask.k);
     if (w && w.busy) { var sp = el("span", "cl-busy"); sp.appendChild(el("i", "cl-dot")); sp.appendChild(el("span", null, "Claude is writing this… usually under a minute")); box.appendChild(sp); return box; }
     if (w && w.error) box.appendChild(el("p", "pv-none cl-err", clErr(w.error)));
     if (!has) { box.appendChild(clGoBtn(label, ask.go)); return box; }
     // already written: the stamp line with Regenerate (pass `at`), or Regenerate alone where there is no stamp to sit beside
     if (!(w && w.error)) box.classList.add("cl-ctl-re");
-    box.appendChild(clFoot(at, clReNode(ask))); return box;
+    box.appendChild(clFoot(at, clReNode(ask, reLabel))); return box;
   }
   // ---- ONE Generate button and ONE Regenerate button for the whole app (3.190.0, DJ: "the exact same design and
   // consistently placed"). Generate: the block with the sparkle, where the write-up will go. Regenerate: the small
@@ -130,14 +130,14 @@
     if (off) b.disabled = true;
     b.addEventListener("click", function (e) { e.stopPropagation(); go(); }); return b;
   }
-  function clReBtn(go, aria, off) {
-    var b = el("button", "cl-re"); b.type = "button"; b.appendChild(icon("sparkle")); b.appendChild(el("span", null, "Regenerate"));
+  function clReBtn(go, aria, off, lbl) {
+    var b = el("button", "cl-re"); b.type = "button"; b.appendChild(icon("sparkle")); b.appendChild(el("span", null, lbl || "Regenerate"));
     if (aria) b.setAttribute("aria-label", aria); if (off) b.disabled = true;
     b.addEventListener("click", function (e) { e.stopPropagation(); go(); }); return b;
   }
   // Regenerate that asks first (the write-ups everyone shares): the button, or "Rewrite this? Yes / No" in its place
-  function clReNode(ask) {
-    if (state.clConfirm !== ask.k) return clReBtn(function () { state.clConfirm = ask.k; keepScroll(render); });
+  function clReNode(ask, lbl) {
+    if (state.clConfirm !== ask.k) return clReBtn(function () { state.clConfirm = ask.k; keepScroll(render); }, null, false, lbl);
     var cf = el("div", "cl-confirm"); cf.appendChild(el("span", null, "Rewrite this?"));
     var y = el("button", "cl-yes", "Yes"); y.type = "button"; y.addEventListener("click", function (e) { e.stopPropagation(); state.clConfirm = null; ask.go(); });
     var n = el("button", "cl-no", "No"); n.type = "button"; n.addEventListener("click", function (e) { e.stopPropagation(); state.clConfirm = null; keepScroll(render); });
@@ -160,10 +160,11 @@
   }
   // stamp: true on the matchup page, where this one slot under the betting line is Generate, then "Claude is writing",
   // then the stamp with Regenerate (the write-up itself is inside sections that may be shut)
-  function gameClaudeCtl(g, stamp) {
+  function gameClaudeCtl(g, stamp, named) {
     var a = gameAsk(g); if (!a) return null;
     var rc = stamp && a.over && a.pv ? recapOf(a.pv) : null, at = !stamp || !a.has ? null : a.over ? (rc && !rc.quick ? pvAt(a.pv, rc) : null) : pvAt(a.pv);
-    return claudeCtl(a.kind, a.pv, a.has, a.ask, a.over ? "Generate recap" : "Generate preview", at);
+    // named (the matchup page, 3.231.0): Regenerate says what it rewrites
+    return claudeCtl(a.kind, a.pv, a.has, a.ask, a.over ? "Generate recap" : "Generate preview", at, named ? (a.over ? "Rewrite recap" : "Rewrite preview") : null);
   }
   // a game's stamp line. isRecap says which write-up the stamp is under: Regenerate only goes on the one a tap would rewrite
   // (the recap after the final, the preview before). inPage: the matchup page, where that stamp is already at the top.

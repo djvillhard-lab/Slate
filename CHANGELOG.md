@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.231.0 (Dec 11, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- Matchup page: everything now shows on one scrolling page. Preview, Player stats, Team stats, Recap, Game flow and the other sections no longer open and close. Each has a plain heading and shows everything below it.
+- Matchup page: Claude's button sits at the top of what it writes and says what it does. Before the game and while it's on, it's at the top of Preview as "Rewrite preview". After the final, it's at the top of the Recap as "Rewrite recap". Before, it was a "Regenerate" button floating on its own above the sections.
+
 ## 3.230.3 (Dec 11, 2026)
 TestFlight: 3.226.0, no new build (web only)
 - Today's Slate, folded Duo: the Sort button now lines up under the Search button, like the tiles button on All games, and no longer sits under the clock. Since the app's new clock (iPhone app 3.226.0), a rule for that clock pushed the button to the right edge and overrode the earlier fixes.
