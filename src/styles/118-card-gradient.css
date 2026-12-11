@@ -1,7 +1,0 @@
-/* 3.225.0 (DJ): matchup cards wear the two teams' colors as a soft corner-to-corner gradient (teamStripe in 155-team-stripe.js),
-   in place of the 4px split edge on the left (3.91.0). The top team tints the top left, the bottom team the bottom right; the
-   middle stays the card's own color so text reads the same. Explore's Live now cards keep their stronger version (dv-sg). */
-/* position: relative as the old edge had, for cards whose corner tags sit absolutely */
-.tgrad { position: relative; }
-.tgrad.tgrad { --tg-a: transparent; --tg-h: transparent;
-  background-image: linear-gradient(120deg, color-mix(in srgb, var(--tg-a) 14%, var(--card)), var(--card) 40%, var(--card) 60%, color-mix(in srgb, var(--tg-h) 14%, var(--card))); }

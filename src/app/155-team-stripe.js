@@ -11,18 +11,15 @@
     var pc = {}; try { pc = pairColors(g) || {}; } catch (e) {}
     if (!hexOk(pc.away) && !hexOk(pc.home)) return;
     var o = Array.isArray(order) ? order : sideOrder(g);
-    // 3.225.0 (DJ: "Remove the team colors on the left strip of the matchup card ... use the soft color gradient", then "Build it
-    // everywhere there are matchup cards"): the edge is gone; the top team's color tints the top left corner and the bottom
-    // team's the bottom right (styles/114-card-gradient.css), Explore's gradient at a softer strength
-    box.classList.add("tgrad");
-    box.style.setProperty("--tg-a", hexOk(pc[o[0]]) ? pc[o[0]] : "transparent");
-    box.style.setProperty("--tg-h", hexOk(pc[o[1]]) ? pc[o[1]] : "transparent");
+    box.classList.add("tstripe");
+    box.style.setProperty("--ts-a", hexOk(pc[o[0]]) ? pc[o[0]] : "var(--hair)");
+    box.style.setProperty("--ts-h", hexOk(pc[o[1]]) ? pc[o[1]] : "var(--hair)");
     // 3.91.1 (DJ: "always split 50-50… no matter the size of the card"): exactly half and half of the card's height
   }
-  // one team's color on both corners (a player's line in Betting lines)
+  // one team's color the whole way down (a player's line in Betting lines)
   function teamStripe1(box, g, sd) {
     if (!box || !g || g.custom) return;
     var pc = {}; try { pc = pairColors(g) || {}; } catch (e) {}
     if (!hexOk(pc[sd])) return;
-    box.classList.add("tgrad"); box.style.setProperty("--tg-a", pc[sd]); box.style.setProperty("--tg-h", pc[sd]);
+    box.classList.add("tstripe"); box.style.setProperty("--ts-a", pc[sd]); box.style.setProperty("--ts-h", pc[sd]);
   }
