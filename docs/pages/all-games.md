@@ -34,7 +34,7 @@ Code: `src/app/160-all-games.js`, the card in `150-game-row.js`, styles in `src/
   game at 7:00 PM · 2 final". Folded Duo: the first league row stopped short of the side column, undone in 3.225.2 (DJ: line it up with the rows below; the Wi-Fi may cover it, he scrolls).
 - 3.223.2: "Next" removed from the top row (DJ chose it on a decision card: unclear); row = All, Live, Final.
 - 3.226.6: a league with every game over says "All games completed today" ("today" only on today; one-game leagues too since 3.226.7, DJ wants one wording), DJ's wording, not "All final".
-- 3.227.1 (DJ): "Final" in the top switch is "Completed". DJ: "I don't want any text beneath the league name": league rows are one line (logo, name, count); agLgLine() is kept but not called. Asked DJ whether a red live dot by the name should replace the old "2 live".
+- 3.227.1 (DJ): "Final" in the top switch is "Completed". DJ: "I don't want any text beneath the league name": league rows are one line (logo, name, count); agLgLine() is kept but not called. DJ then picked a red live dot after the name (3.229.1, `.ag-lgdot`).
 - Open: golf and F1 headers under the leagues still use the old header look (`evGamesSections`).
 
 ## Done

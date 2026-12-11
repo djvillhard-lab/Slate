@@ -389,7 +389,10 @@
     var sec = el(many ? "button" : "div", "sec ag-sec" + (many ? " sec-tg" : "") + (shut ? " shut" : ""));
     if (many) { sec.type = "button"; sec.setAttribute("aria-expanded", shut ? "false" : "true"); }
     sec.appendChild(agLogo(lg));
-    var tt = el("span", "sec-t"); tt.appendChild(el("h2", null, title)); sec.appendChild(tt);  // 3.227.1 (DJ: "I don't want any text beneath the league name"): one line; agLgLine kept, unused
+    var tt = el("span", "sec-t"); tt.appendChild(el("h2", null, title));
+    // 3.229.1 (DJ picked "Red live dot by the name"): a small red dot after the name while any of its games is on
+    if (lg && visibleGames().some(function (g) { return g.league === lg && status(g).kind === "live"; })) { var dt = el("i", "ag-lgdot"); dt.setAttribute("aria-label", "Live now"); tt.appendChild(dt); }
+    sec.appendChild(tt);  // 3.227.1 (DJ: "I don't want any text beneath the league name"): one line; agLgLine kept, unused
     var cn = el("span", "count");
     if (shown.length !== list.length) { cn.appendChild(el("em", null, String(shown.length))); cn.appendChild(document.createTextNode(" of " + list.length)); }
     else cn.textContent = list.length + (list.length === 1 ? " game" : " games");

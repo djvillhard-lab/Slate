@@ -71,3 +71,7 @@ html #games-body .ag-top .substrip.ag-st { flex: 0 1 auto !important; width: aut
 html #games-body .ag-top { gap: 8px; }
 html #games-body .ag-top .substrip.ag-st { width: max-content !important; flex: 0 1 max-content !important; margin-right: 0 !important; }
 html.side-col #games-body .ag-top .substrip.ag-st, html #games-body .ag-top .substrip.ag-st:not(#_) { padding: 2px !important; }
+
+/* 3.229.1: one-line league rows; red dot after the name while a game is on */
+#games-body .sec.ag-sec .sec-t { flex-direction: row; align-items: center; gap: 8px; }
+#games-body .sec.ag-sec .sec-t .ag-lgdot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--live); }
