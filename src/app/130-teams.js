@@ -302,6 +302,9 @@
       var tv = []; (c.broadcasts || []).forEach(function (b) { var n = (b.media || {}).shortName || ((b.names || [])[0]); if (n && tv.indexOf(n) === -1) tv.push(n); });
       r.appendChild(el("span", "tm-r", timeText(e.date) + (tv.length ? " · " + tv[0] : "")));
     }
+    // 3.229.0 (DJ: "click directly into those matchups to see team and player stats"): every row opens that game's matchup page
+    var lg = state.team && state.team.lg, on = (op.team || {}).displayName || "";
+    if (lg && BX_SPORT[lg] && e.id) { var gi = icon("back"); gi.setAttribute("class", "rg-go"); r.appendChild(gi); rgTap(r, "Open " + (me.homeAway === "home" ? "vs " : "at ") + on + ", " + d.toLocaleDateString("en-US", { month: "long", day: "numeric" }), function () { rgOpen(rgFromEvent(lg, e)); }); }
     return r;
   }
   function tmStats(lg, results, teamInfo) {
@@ -392,7 +395,17 @@
     d.sched.forEach(function (ev) { var st2 = ((((ev.competitions || [])[0] || {}).status || {}).type || {}).state; (st2 === "pre" ? next : done).push(ev); });
     var sc = gvCard("Schedule", "tm-sched");
     if (next.length) { sc.appendChild(el("b", "pv-h", "Next")); next.slice(0, 4).forEach(function (ev) { var r = tmSchedRow(ev, e.id); if (r) sc.appendChild(r); }); }
-    if (done.length) { sc.appendChild(el("b", "pv-h", "Recent")); done.slice(-5).reverse().forEach(function (ev) { var r = tmSchedRow(ev, e.id); if (r) sc.appendChild(r); }); }
+    // 3.229.0 (DJ: "I can't see more past games"): five, then "Show all <n>" lists the whole season's results, newest first
+    if (done.length) {
+      sc.appendChild(el("b", "pv-h", "Recent"));
+      var allP = !!(tm.allPast || {})[k], pastRows = done.slice().reverse().map(function (ev) { return tmSchedRow(ev, e.id); }).filter(Boolean);
+      pastRows.slice(0, allP ? pastRows.length : 5).forEach(function (r) { sc.appendChild(r); });
+      if (pastRows.length > 5) {
+        var mo = el("button", "rlink rg-more", allP ? "Show fewer" : "Show all " + pastRows.length); mo.type = "button";
+        mo.addEventListener("click", function () { tm.allPast = tm.allPast || {}; tm.allPast[k] = !allP; keepScroll(renderTeam); });
+        sc.appendChild(mo);
+      }
+    }
     if (!next.length && !done.length) sc.appendChild(el("p", "pv-none", "No games on the schedule right now."));
     body.appendChild(sc);
     // player stats

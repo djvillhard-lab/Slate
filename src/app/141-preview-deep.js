@@ -343,10 +343,10 @@
       sideOrder(g).forEach(function (sd) {
         if (!d.last[sd].length) return;
         var rs = el("div", "pd-rs"), tl = el("div", "pd-tiles"); rs.appendChild(pdBadge(g, sd));
-        d.last[sd].forEach(function (x) { var t = el("div", "pd-tile " + x.res); t.appendChild(el("b", null, x.score)); t.appendChild(document.createTextNode((x.at ? "@ " : "") + x.opp)); t.title = x.oppName; tl.appendChild(t); });
+        d.last[sd].forEach(function (x) { var t = el("div", "pd-tile " + x.res); t.appendChild(el("b", null, x.score)); t.appendChild(document.createTextNode((x.at ? "@ " : "") + x.opp)); t.title = x.oppName; if (x.id && x.date) rgTap(t, "Open " + (x.at ? "at " : "vs ") + (x.oppName || x.opp) + ", " + x.score, function () { rgOpen(rgFromTile(g, sd, x)); }); tl.appendChild(t); });   // 3.229.0: a tile opens that game
         rs.appendChild(tl); wrap.appendChild(rs);
       });
-      var nt = el("p", "pv-at", "Newest first. From ESPN."); nt.style.marginTop = "4px"; wrap.appendChild(nt);
+      var nt = el("p", "pv-at", "Newest first. Tap one for its box score. From ESPN."); nt.style.marginTop = "4px"; wrap.appendChild(nt);
     }
     var lu = pdLineup(g, d); if (lu) wrap.appendChild(lu);   // soccer: changes from the last starting XI, once the lineups are out
     if (full) {

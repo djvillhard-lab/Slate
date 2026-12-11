@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.229.0 (Dec 11, 2026)
+TestFlight: 3.226.0, no new build (web only)
+- Team pages: every game in the Schedule card opens its matchup page. A finished game shows the final score, top performers, the full box score and team stats; an upcoming one shows its preview. Before, tapping a game did nothing.
+- Team pages: Recent shows the last five games, and "Show all" under them lists every result this season, newest first.
+- Matchup page: each Recent results tile opens that game too, and Back brings you to the game you came from.
+
 ## 3.228.0 (Dec 11, 2026)
 TestFlight: 3.226.0, no new build (web only)
 - Today's Slate: the top is slimmer. The game count moved into the date line under the title ("Fri, Dec 11 · 3 games"), and the Time | League switch and the tiles button became one small Sort button. It sits on the same line as the first time or league heading, so it adds no row. Tap it to sort by time or by league, or to switch between full cards and two columns.

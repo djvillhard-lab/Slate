@@ -1,7 +1,7 @@
   function renderGame() {
     var body = $("game-body"); if (!body) return; body.textContent = "";
     if (state.view !== "game") return;
-    var g = games().filter(function (x) { return x.id === state.gameId; })[0];
+    var g = games().filter(function (x) { return x.id === state.gameId; })[0] || rgGame(state.gameId);   // or one opened from a schedule (137-past-game.js)
     if (!g) { if (!isDuo) { state.view = "lineup"; setTimeout(render, 0); return; } body.appendChild(el("div", "notice", "Pick a game on your slate to read its full preview here.")); return; }
     var pv = (state.previews || {})[g.id] || null, lg = (state.previewLeagues || {})[g.league] || {}, L = info(g);
 
@@ -24,7 +24,7 @@
     sideOrder(g).forEach(function (sd) { var x = g[sd + "Standing"] || g[sd + "Conf"]; if (x && BX_SPORT[g.league] === "soccer" && !g.post && /^\d+(st|nd|rd|th)\b/.test(String(g[sd + "Standing"] || "")) && x === g[sd + "Standing"]) return; if (x) meta.push(abbr(g, sd) + " " + x); });
     if (meta.length) hd.appendChild(el("p", "gv-meta", meta.join(" · ")));
     var lc = venueLine(g); if (lc) hd.appendChild(lc);
-    if (!g.custom && !isPastDay()) {
+    if (!g.custom && !g.rg && !isPastDay()) {
       var acts = el("div", "gv-acts"), onS = inLineup(g.id);
       var sb = el("button", "gv-act" + (onS ? " on" : "")); sb.type = "button";
       sb.appendChild(icon(onS ? "check" : "plus")); sb.appendChild(document.createTextNode(onS ? "On your slate" : "Add to slate"));
@@ -281,7 +281,7 @@
       if (!rc0) { var np0 = gvCard(null); var c0 = gameClaudeCtl(g); if (c0) np0.appendChild(c0); body.appendChild(np0); return; }
     } else if (!pv || !(pv.summary || (part !== "pre" && pv.recap && pv.recap.text))) {
       var sk = status(g).kind; if (part !== "pre" && sk !== "live" && sk !== "over") { var pd0 = pdBlock(g, pv); if (pd0) body.appendChild(pd0); var fh0 = pdHealth(g, pv); if (fh0) body.appendChild(fh0); }   // 3.187.0: the data-only version before anyone writes one
-      var np = gvCard(null); np.appendChild(el("p", "pv-none", part === "pre" ? "No pregame preview was written for this game." : "No preview yet. Claude's button at the top writes one.")); body.appendChild(np); return; }
+      var np = gvCard(null); np.appendChild(el("p", "pv-none", part === "pre" ? "No pregame preview was written for this game." : g.rg ? "No preview yet. Previews are written on game day." : "No preview yet. Claude's button at the top writes one.")); body.appendChild(np); return; }
     // the betting line sits at the top of the matchup page, so it isn't repeated here
     var o = {};
     if (o.spread || o.total || (o.ml && o.ml.away != null)) {
