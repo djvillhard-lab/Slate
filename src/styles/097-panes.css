@@ -115,6 +115,11 @@ html.in-pane.pn-full #feed-body .fd-list:has(> .fd-box)::after { content: ""; di
 html.in-pane.pn-full #feed-body > .fd-top { position: -webkit-sticky; position: sticky; top: var(--fd-top, 0px); z-index: 3; display: grid; grid-template-columns: minmax(0, 56fr) minmax(0, 44fr); column-gap: 14px; align-items: center; background: var(--bg); box-shadow: 0 0 0 4px var(--bg); }
 html.in-pane.pn-full #feed-body > .fd-top > .fd-bug { position: relative; top: auto; margin: 0; box-shadow: none; }
 html.in-pane.pn-full #feed-body > .fd-top > .fd-bug:only-child { grid-column: 1 / -1; }
+/* 3.221.6 (live check, MIN at NE): the chip of the game on screen repeated the score bar beside it, with the scoreboard's clock a
+   minute behind the play-by-play's (3rd 8:23 beside 3rd 7:40). Here it is hidden; the other live games stay. With none, the score bar takes the row. */
+html.in-pane.pn-full #feed-body > .fd-top > .fd-strip .fd-chip.on { display: none; }
+html.in-pane.pn-full #feed-body > .fd-top:not(:has(> .fd-strip .fd-chip:not(.on))) > .fd-strip { display: none; }
+html.in-pane.pn-full #feed-body > .fd-top:not(:has(> .fd-strip .fd-chip:not(.on))) > .fd-bug { grid-column: 1 / -1; }
 html.in-pane.pn-full #feed-body > .fd-top > .fd-strip { margin: 0 -16px 0 0; padding-left: 2px; }
 html.in-pane.pn-full #feed-body > .fd-bar { margin-top: 8px; }
 html.in-pane.pn-full #feed-body > .fd-split { display: grid; grid-template-columns: minmax(0, 56fr) minmax(0, 44fr); column-gap: 14px; align-items: start; margin-top: 10px; }

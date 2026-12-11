@@ -352,3 +352,6 @@ Also 3.81.3: `fdList` no longer pins the on-screen game first once a filter was 
 - 3.221.5 (Dec 10, live check on MIN at NE): win probability, the field (ball, line to gain, red zone) and the sticky score row were right on a live
   NFL game. Fix: Drives landed under the box score in the side; `fdSplit` now puts `.fd-drv` / `.sc-stats` above `.fd-box`. For a today game in
   shots.py use `openB.js` without its `day-prev` click.
+- 3.221.6 (same check, 3rd quarter): the `.fd-chip.on` in `.fd-top` repeated the score bar with the scoreboard's lagging clock; hidden in
+  `097-panes.css`, and the strip goes away (bar spans the row) when no other chip is left. Field, win probability and Scoring filter were right.
+
