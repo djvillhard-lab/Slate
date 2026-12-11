@@ -15,11 +15,11 @@
 .gv-poster .gv-teams > .tm { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; min-width: 0; text-align: center; }
 .gv-poster .gv-teams > .tm > .badge { width: 84px; height: 84px; }
 .gv-poster .gv-teams > .tm > .badge .badge-logo { height: 84px; margin-top: -42px; }
-.gv-poster .gv-teams > .tm > .nmw { display: flex; flex-direction: column; align-items: center; min-width: 0; max-width: 100%; }
+.gv-poster .gv-teams > .tm > .nmw { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 4px; min-width: 0; max-width: 100%; }
 .gv-poster .gv-teams > .tm .nm { max-width: 100%; font-size: 24px; font-weight: 800; font-stretch: 70%; line-height: 1.05; text-transform: uppercase; letter-spacing: .02em; overflow-wrap: anywhere; }
 .gv-poster .gv-teams > .tm .rk { font-size: 13px; }
-.gv-poster .gv-teams > .tm .fv { width: 12px; height: 12px; margin: 2px 0 0; }
-.gv-poster .gv-teams > .tm .rec { display: block; margin: 3px 0 0; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.gv-poster .gv-teams > .tm .fv { width: 14px; height: 14px; margin: 0 -18px 0 0; }   /* DJ (Dec 11): beside the name, not on a line of its own; the negative margin keeps the name centered */
+.gv-poster .gv-teams > .tm .rec { display: block; flex-basis: 100%; margin: 3px 0 0; font-size: 12.5px; font-weight: 700; color: var(--muted); }
 .gv-poster .gv-teams > .tm > .sc { font-size: 40px; font-weight: 800; font-stretch: 72%; line-height: 1; color: var(--ink); }
 .gv-poster .gv-teams > .tm > .sc:empty { display: none; }
 .gv-poster .gv-teams > .tm.lose .nm, .gv-poster .gv-teams > .tm.lose > .sc { color: var(--muted); }
