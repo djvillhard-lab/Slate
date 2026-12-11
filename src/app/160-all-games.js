@@ -353,11 +353,11 @@
     gs.forEach(function (g) { var k = status(g).kind; if (k === "live") lv++; else if (k === "over") fin++; else if (!nx || new Date(g.start) < new Date(nx.start)) nx = g; });
     var p = el("p", "sec-s");
     // 3.223.1 (DJ: 'Under each dropdown say "games starting at" and the time of the first game'): before anything starts
-    // "Games starting at 6:00 PM" ("Starting at" for one game). DJ: "I like the current live but remove when the next
+    // "Starting at 6:00 PM" (every league, 3.223.4). DJ: "I like the current live but remove when the next
     // game starts": with games on it's only the red "● 2 live"; between games "Next game at 7:00 PM · 2 final"
     if (lv) { var l = el("span", "sec-lv"); l.appendChild(el("i")); l.appendChild(document.createTextNode(lv + " live")); p.appendChild(l); return p; }
     var bits = [];
-    if (nx) bits.push(fin ? "Next game at " + timeText(nx.start) : (gs.length === 1 ? "Starting at " : "Games starting at ") + timeText(nx.start));
+    if (nx) bits.push(fin ? "Next game at " + timeText(nx.start) : "Starting at " + timeText(nx.start)  /* 3.223.4 (DJ: "Why does nhl say games and the others don't?"): the same words for every league; the count is on the right */);
     if (fin) bits.push(fin === gs.length ? (fin === 1 ? "Final" : "All final") : fin + " final");
     bits.forEach(function (t) { if (p.childNodes.length) p.appendChild(document.createTextNode(" · ")); p.appendChild(document.createTextNode(t)); });
     return p;

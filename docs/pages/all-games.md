@@ -29,8 +29,8 @@ Code: `src/app/160-all-games.js`, the card in `150-game-row.js`, styles in `src/
 - With Live or Final picked, leagues stay folded like on All (3.223.3, DJ didn't like Live opening every league; 3.223.0 opened them).
 - 3.223.1 (DJ, same day: "The filters are confusing like this, not realizing they are buttons"): the middle ground
   between pills (too big) and words (not buttons): the day row is one slim glass segmented control (30pt), a league's
-  filters are 28pt glass chips, picked = accent fill (styles in 117). Status line wording (DJ): "Games starting at 6:00 PM"
-  / "Starting at" for one; live = only the red "N live" (DJ: "remove when the next game starts"); between games "Next
+  filters are 28pt glass chips, picked = accent fill (styles in 117). Status line wording (DJ): "Starting at 6:00 PM" for every
+  league (3.223.4; "Games starting at" for several read inconsistent); live = only the red "N live" (DJ: "remove when the next game starts"); between games "Next
   game at 7:00 PM · 2 final". Folded Duo: the first league row stops short of the side column (clock reaches ~195pt).
 - 3.223.2: "Next" removed from the top row (DJ chose it on a decision card: unclear); row = All, Live, Final.
 - Open: golf and F1 headers under the leagues still use the old header look (`evGamesSections`).
