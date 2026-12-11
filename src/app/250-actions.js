@@ -77,8 +77,11 @@
   // long titles ("Yesterday's Slate") shrink to stay on one line
   function fitTitle(t) {
     if (!t) return; t.style.fontSize = "";
-    var go = function () { var fs = parseFloat(getComputedStyle(t).fontSize) || 28, n = 0; while (t.scrollWidth > t.clientWidth + 1 && fs > 17 && n++ < 14) { fs -= 1; t.style.fontSize = fs + "px"; } };
+    // 3.229.2 (DJ: "Yesterday's slate and tomorrow's slate are getting cut off"): any overflow at all shrinks the title (a
+    // 1px overflow used to pass and still showed "Tomorrow's Sl..."), down to 15px; again once the fonts have loaded
+    var go = function () { var fs = parseFloat(getComputedStyle(t).fontSize) || 28, n = 0; while (t.clientWidth && t.scrollWidth > t.clientWidth && fs > 15 && n++ < 16) { fs -= 1; t.style.fontSize = fs + "px"; } };
     go(); requestAnimationFrame(go);
+    if (document.fonts && document.fonts.ready && !fitTitle.fw) { fitTitle.fw = 1; document.fonts.ready.then(function () { fitTitle($("title-t")); fitTitle($("l-title-t")); }); }
   }
   // swipes move only what changes: pickers, day switchers, Live buttons and the ticker stay put
   var SW_STATIC = ".mm-strip, .mm-when, .rk-strip, .rk-sub, .rk-day, .lo-row, .ticker, .strip, .substrip, .tb-pills";

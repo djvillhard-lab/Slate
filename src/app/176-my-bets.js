@@ -502,7 +502,7 @@
   function mybBlock() {
     mybLoad();
     var list = mybList(); if (!list.length) return null;
-    var sec = el("section", "sl-sec myb-sec"), open = !(state.slateFold || {}).__myb;
+    var open = !(state.slateFold || {}).__myb, sec = el("section", "sl-sec myb-sec" + (open ? "" : " shut"));  // 3.229.2 (DJ: the arrow said open while it was folded): shut turns the arrow
     var hb = el("button", "sl-h"); hb.type = "button"; hb.setAttribute("aria-expanded", open ? "true" : "false");
     hb.appendChild(el("b", null, "My bets")); hb.appendChild(el("span", "count", String(list.filter(function (b) { return !b.par; }).length))); hb.appendChild(icon("more"));
     hb.addEventListener("click", function () { var f = Object.assign({}, state.slateFold || {}); if (f.__myb) delete f.__myb; else f.__myb = 1; state.slateFold = f; try { saveSettings(); } catch (e) {} keepScroll(renderLineup); });

@@ -5,6 +5,13 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.229.2 (Dec 11, 2026)
+TestFlight: 3.226.0, no new build (web only)
+- Today's Slate: the Sort button's right edge lines up with the Search button above it. On the folded Duo it no longer sits under the clock.
+- Today's Slate, sorted by League: each league's game count and arrow stay at the right edge like every other league. When the Sort button would push them over, it gets a short line of its own instead.
+- Yesterday's Slate and Tomorrow's Slate: the title no longer gets cut off ("Tomorrow's Sl..."). A title that is even a little too wide now shrinks to fit, and it is measured again once the fonts have loaded.
+- Today's Slate: when My bets is folded, its arrow points right like the other folded sections. It pointed down as if it were open.
+
 ## 3.229.1 (Dec 11, 2026)
 TestFlight: 3.226.0, no new build (web only)
 - All games: a small red dot sits right after a league's name while any of its games is live.

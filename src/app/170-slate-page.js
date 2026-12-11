@@ -140,6 +140,10 @@
   function slSortPlace() {
     var body = $("lineup-body"), row = body && body.querySelector(".sl-sort-row"); if (!row) return;
     row.classList.remove("ride"); row.style.removeProperty("--sl-ride");
+    // 3.229.2 (DJ: "Align the new button with the settings and search buttons"): its right edge lines up with Search's,
+    // which also keeps it clear of the folded Duo's clock
+    var fb = $("btn-find"), fr = fb && fb.offsetParent ? fb.getBoundingClientRect() : null, rr0 = row.getBoundingClientRect();
+    body.style.setProperty("--sl-pr", fr && fr.right < rr0.right && fr.right > rr0.left + 120 ? Math.round(rr0.right - fr.right) + "px" : "0px");
     if (row.querySelector(".lo-board")) return;  // Classic menu: Board shares the row
     var hd = null, nx = row.nextElementSibling;
     while (nx && !nx.offsetHeight) nx = nx.nextElementSibling;
@@ -153,7 +157,12 @@
     row.classList.add("ride");
     var rb = row.getBoundingClientRect(), hb = hd.getBoundingClientRect(), bt = row.querySelector(".sl-sort").offsetHeight || 36;
     row.style.setProperty("--sl-ride", Math.round(hb.top - rb.top + (hb.height - bt) / 2) + "px");
-    if (nx.classList.contains("sl-sec")) hd.classList.add("sl-h-ride");
+    // 3.229.2 (DJ: "I don't like the dropdown arrow and number of games being pushed over"): a league heading keeps its
+    // count and arrow where every other league has them; the button rides only where it clears them, else it gets its own line
+    if (nx.classList.contains("sl-sec")) {
+      var pl = row.querySelector(".sl-sort").getBoundingClientRect(), cl = hd.querySelector(".count"), cb = cl ? cl.getBoundingClientRect() : null;
+      if (cb && pl.right > cb.left - 8) { row.classList.remove("ride"); row.style.removeProperty("--sl-ride"); }
+    }
   }
   function renderLineup() {
     var body = $("lineup-body"); body.textContent = "";

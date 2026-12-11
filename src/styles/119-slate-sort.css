@@ -1,7 +1,7 @@
 /* Today's Slate, 3.228.0 (DJ, Dec 11, concept B): one Sort button in place of the Time | League switch and the tiles
    button; the game count is in the day line under the title. The button rides on the first time or league heading's
    line when that line's right side is free (.ride, set by slSortPlace in 170-slate-page.js), so it adds no row. */
-#lineup-body .sl-sort-row { display: flex; padding-right: 0 !important; justify-content: flex-end !important; margin: 8px 0 10px !important; min-height: 0; }
+#lineup-body .sl-sort-row { display: flex; padding-right: var(--sl-pr, 0px) !important; justify-content: flex-end !important; margin: 8px 0 10px !important; min-height: 0; }
 #lineup-body .sl-sort-row.ride { height: 0; margin: 0 !important; align-items: flex-start; overflow: visible; position: relative; z-index: 2; }
 #lineup-body .sl-sort-row.ride .sl-sort { transform: translateY(var(--sl-ride, 0px)); }
 #lineup-body .sl-sort { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; min-width: 44px; padding: 0 14px 0 11px;
@@ -11,11 +11,8 @@
 #lineup-body .sl-sort svg { width: 16px; height: 16px; flex: none; }
 #lineup-body .sl-sort[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
 /* a league heading with the button on its line keeps its count and arrow clear of it */
-#lineup-body .sl-h.sl-h-ride { padding-right: 118px; }
-/* folded Duo: the button sits level with the clock, so it stops short of it like the old row did */
-html[data-native].side-col:not(.duo) #lineup-body .sl-sort-row:not(#pane-l .sl-sort-row) { padding-right: max(0px, var(--duo-cut, 0px)) !important; }
-html[data-native].side-col:not(.duo) #lineup-body .sl-h.sl-h-ride:not(#pane-l .sl-h) { padding-right: calc(118px + max(0px, var(--duo-cut, 0px))); }
-html.in-pane.pn-right #lineup-body .sl-sort-row { padding-right: max(0px, var(--pn-cut, 0px)) !important; }
+/* its right edge lines up with the Search button's (--sl-pr on #lineup-body, measured in slSortPlace, 3.229.2), which keeps
+   it clear of the folded Duo's clock */
 
 /* the menu it opens: a solid card with a glass edge, 44-point rows, the picked one ticked in the accent */
 .sl-menu { position: fixed; z-index: 60; width: 220px; padding: 6px; border-radius: 8px; background: var(--card); border: 1px solid var(--lg-edge);
