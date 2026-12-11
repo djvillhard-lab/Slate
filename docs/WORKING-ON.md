@@ -7,3 +7,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
 | DJ | Game quick look: slimmer players, full quick read, smaller buttons | src/app/143-quick-final.js, src/app/150-game-row.js, src/app/040-live.js | 2026-12-11 22:07 |
+| DJ | Team page: open recent games | src/app/130-teams.js, src/app/137-past-game.js (new), src/app/140-game.js, src/app/141-preview-deep.js | 2026-12-11 22:10 |
