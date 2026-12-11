@@ -66,8 +66,8 @@
       { title: "Explore: My Teams", text: "Each of your teams with its next game and why it's worth watching. Show more opens its last final, its stories and its numbers.", at: [".dv-tabs button:nth-child(2)", ".dv-tabs"], go: function () { tourGo("news"); tourExplore("mine"); tourTop(); } },
       { title: "Explore: Make Picks", text: "Up to five of the day's best games, the same for everyone. Pick who wins, the spread and the total. Underdogs pay more than favorites, and the most points tops the weekly and all-time leaderboards.", at: [".dv-tabs button:nth-child(3)", ".dv-tabs"], go: function () { tourGo("news"); tourExplore("play"); tourTop(); } },
       { title: "Your lock", text: "Make one game a day your lock and every right pick on it scores double points. You can move it until that game starts.", at: [".dv-lock"], go: function () { tourGo("news"); tourExplore("play"); } },
-      { title: "All games", text: "Every game in every league, live ones first. Pick a league to narrow it down. Standings flips to that league's table, and 2 columns fits more on screen.",
-        at: ["#n3-fb", "#ag-line", "#strip"], go: function () { tourExplore("home"); tourGo("games"); tourTop(); } },
+      { title: "All games", text: "Every game today, league by league. All, Live, Next and Final narrow the whole day. Open a league for its own filters (ranked, national TV, a conference) and its standings. The square button fits two columns of games.",
+        at: ["#games-body .ag-top", "#games-body .ag-sec"], go: function () { tourExplore("home"); tourGo("games"); tourTop(); } },
       { title: "Search and Settings", text: "Search finds teams, players and the day's games. Settings has five rows: My slate, Alerts and email, Look and text (themes, fonts, text size, Simple mode), Account, and Help and about, where this tour lives.",
         at: [".pillgroup:has(#btn-find)", "#btn-settings", "#l-btn-settings"], go: function () { tourGo("lineup"); tourTop(); } },
       { title: "That's the tour", text: "Take it again any time from Settings > Help and about. Enjoy the games.", end: true, go: function () { tourRow(false); tourGo("lineup"); tourTop(); } }

@@ -30,7 +30,9 @@
   // 3.144.0 (DJ, Nov 26): not on News any more; the Front Page filters with its own pills
   // News (DJ, Nov 26: the section tabs under the thumb instead of pills on top): the same button, on every phone shape
   function n3NewsTabs() { return state.view === "news" && typeof nlTabs === "function" && nlTabs().length > 1; }
-  function n3FiltOn() { return n3BarOn() && ((deviceMode() === "duo" && state.view === "games" && games().length > 0) || n3NewsTabs()); }
+  // 3.223.0 (DJ, Dec 11: "trying to move away from the current filter button"): not on All games any more; each league
+  // has its own filters inside its section there
+  function n3FiltOn() { return n3BarOn() && n3NewsTabs(); }
   function n3NewsOpts() { return [[null, NW_HOME]].concat(nwBriefLgs().map(function (k) { return [k, (LEAGUES[k] || {}).tag || k]; })); }
   // page swipes: only on the three pages, and not on the unfolded Duo (both sides are in view there; the bar picks pages)
   // the day arrows (3.129.1, DJ: one tap, never two): the slate gets a glass pair of arrows bottom right, always showing
@@ -284,6 +286,7 @@
     var away = Math.round((new Date(day + "T12:00:00") - new Date(today + "T12:00:00")) / 86400000);
     var shortDate = fmtDate(day, { weekday: "short" }) + ", " + fmtDate(day, { month: "short", day: "numeric" });
     $("day-label").textContent = Math.abs(away) <= 1 || state.view !== "lineup" ? shortDate : away > 0 ? "In " + away + " days" : -away + " days ago";
+    if (state.view === "games" && typeof agDaySub === "function") agDaySub($("day-label"));  // 3.223.0: plus live and game counts
     $("day-input").value = day;
     $("day-today").hidden = day === today || n3DayOn();  // 3.129.2 (DJ): Today is bottom right only   // the Back button used to jump to today; the bar took its place
   }

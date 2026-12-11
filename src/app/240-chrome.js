@@ -67,7 +67,7 @@
     var shortDate = fmtDate(state.date, { weekday: "short" }) + ", " + fmtDate(state.date, { month: "short", day: "numeric" });
     // today reads "Today's Slate" until 5 PM, then "Tonight's Slate" (the page re-renders every minute, so it flips on its own)
     var slateTitle = state.date === today ? (new Date().getHours() < 17 ? "Today's Slate" : "Tonight's Slate") : named ? dl.charAt(0).toUpperCase() + dl.slice(1) + "'s Slate" : shortDate;
-    $("title-t").textContent = v === "news" ? "Explore" : v === "settings" ? setTitle() : v === "notify" ? "Alerts and email" : v === "tv" ? "On TV" : v === "games" ? "All games" : v === "rules" ? "Slate rules" : v === "game" ? "Matchup" : v === "feed" ? "Live feed" : v === "best" ? "Player rankings" : v === "moments" ? "Box Office" : v === "teams" ? "Teams" : v === "team" ? "Team" : v === "tabs" ? "Edit tabs" : slateTitle;
+    $("title-t").textContent = v === "news" ? "Explore" : v === "settings" ? setTitle() : v === "notify" ? "Alerts and email" : v === "tv" ? "On TV" : v === "games" ? agDayTitle() : v === "rules" ? "Slate rules" : v === "game" ? "Matchup" : v === "feed" ? "Live feed" : v === "best" ? "Player rankings" : v === "moments" ? "Box Office" : v === "teams" ? "Teams" : v === "team" ? "Team" : v === "tabs" ? "Edit tabs" : slateTitle;
     $("l-title-t").textContent = slateTitle;
     var tl = $("title"); if (tl) tl.classList.add("has-brand");
     $("btn-rules").hidden = v !== "lineup"; $("btn-copy").hidden = v !== "lineup"; $("btn-find").hidden = !$("view-" + v);  // 3.119.0: Search on every page
@@ -86,12 +86,14 @@
       var dd0 = v === "moments" && typeof mm !== "undefined" && mm.date ? mm.date : state.date;
       var hasDay = subOn && (v === "games" || v === "tv" || v === "moments");
       sub.textContent = hasDay ? fmtDate(dd0, { weekday: "short" }) + ", " + fmtDate(dd0, { month: "short", day: "numeric" }) : "";
+      if (hasDay && v === "games") agDaySub(sub);  // 3.223.0: "Fri, Dec 11 · ● 20 live · 41 games"
       // a page without a second line gets a one-line header: the mark sized to the name and level with it, no blank row (3.44.0)
       sub.hidden = !hasDay; if (tl) tl.classList.toggle("one-line", !hasDay && $("title-d").hidden);
     }
     var away = Math.round((new Date(state.date + "T12:00:00") - new Date(today + "T12:00:00")) / 86400000);
     var dayText = named ? shortDate : away > 0 ? "In " + away + " days" : -away + " days ago";
     $("day-label").textContent = dayText; $("l-day-label").textContent = dayText;
+    if (v === "games") agDaySub($("day-label"));  // 3.223.0: the day line says how many games are live and how many there are
     $("day-input").value = state.date; $("l-day-input").value = state.date;
     $("day-today").hidden = true; $("l-day-today").hidden = true;  // no Today pill in the header (the back button in the bottom corner returns to today)
     $("nav-lineup").hidden = isDuo;
@@ -119,20 +121,14 @@
     });
     var eb = el("button", "lg-tab lg-edit"); eb.type = "button"; eb.setAttribute("aria-label", "Edit tabs: order and which leagues show");
     eb.appendChild(icon("sliders")); eb.addEventListener("click", function () { openSub("tabs"); }); sp.appendChild(eb); }
-    sp.hidden = v !== "games" || !gs.length;
+    sp.hidden = true;  // 3.223.0 (DJ, Dec 11): no league tabs on All games; every league is on the page with its own filters
 
     // conference sub-strip (college leagues)
     var ssR = $("substrip"), ssX = ssR.scrollLeft, ss = document.createElement("div");  // built aside, swapped in only if it changed (3.97.2)
     var showConf = v === "games" && !!LEAGUES[state.league];
-    if (v === "games" && state.league === "all") {
-      if (["all", "best", "nat"].indexOf(state.conf) === -1) state.conf = "all";
-      [["all", "All"], ["best", "Best", "Best of each league"], ["nat", "National TV"]].forEach(function (o) {  // 3.184.0: "Best", so the row fits beside the buttons (284-all-games-row.js)
-        var b = el("button", "cf-tab", o[1]); b.type = "button"; if (o[2]) b.setAttribute("aria-label", o[2]);
-        b.setAttribute("aria-pressed", state.conf === o[0] ? "true" : "false");
-        b.addEventListener("click", function () { state.conf = o[0]; render(); });
-        ss.appendChild(b);
-      });
-    }
+    // 3.223.0 (DJ, Dec 11): the All / Best / National TV words are gone; All games has All, Live, Next, Final over its
+    // list and each league's own filters inside it (160-all-games.js)
+    if (v === "games" && state.league === "all") state.conf = "all";
     if (showConf) {
       var lgGames = gs.filter(function (g) { return g.league === state.league; });
       var counts = {};

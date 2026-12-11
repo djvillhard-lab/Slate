@@ -5,6 +5,16 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.223.0 (Dec 11, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- All games, reworked (DJ picked concept A): the page is named for its day. It says "Today" (or Tomorrow, Yesterday, or the weekday), and the line under it has the date and how many games are live, in red.
+- One slim row of words at the top for the whole day: All, Live, Next and Final, each with its count, with the 2 columns button at the end. It replaces All, Best and National TV and the Live button.
+- Each league's row shows its logo and what's going on: "2 live · next 6:00 PM", "All final", or the first start time.
+- Open a league and its own filters sit right above its games as small words: All, Any ranked team, National TV, its conferences (college) and the other slate-rule choices that match a game today, with how many games each has. Pick one and the header says "4 of 17", with "13 more games · Show all 17" under the games. Each league remembers its pick on your phone.
+- Standings is now the last word in each league's filter row and opens that league's table.
+- Gone: the league tabs at the top on a regular iPhone and the filter button at the bottom right on the Duo. Every league is on the page. "Change the order of leagues" at the bottom of the page opens the tab order screen.
+- The app tour: the All games stop now describes the new row and the filters inside each league.
+
 ## 3.222.1 (Dec 11, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - Explore, Home: the Top headlines list is tighter, so it takes about a third less room at the top of the page.

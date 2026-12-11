@@ -237,6 +237,9 @@
     var body = $("games-body"); body.textContent = "";
     if (agIO) agIO.disconnect();
     $("search").hidden = !state.showSearch && !state.q;
+    // 3.223.0: no league tabs any more (every league is on one page, each with its own filters). Anything that asks for
+    // a league (a link, an old setting) opens that league's section on the page instead.
+    if (state.league !== "all") { if (LEAGUES[state.league]) COLLAPSED[LEAGUES[state.league].name] = 0; state.league = "all"; state.conf = "all"; state.leagueAuto = false; }
     // 3.174.0 (DJ): the Standings button flips All games to the standings (132-standings.js)
     if (sdgShowing()) { sdgGames(body); return; }
     // a golf or F1 tab (3.116.0): that sport's events only
@@ -244,35 +247,36 @@
     if (!games().length && state.league === "all" && evList(state.date).length) { evGamesSections(body); return; }
     if (!games().length) { var lo0 = el("div", "lo-row gm-live"); lo0.appendChild(sdgBtn()); body.appendChild(lo0); if (isDuo) body.appendChild(el("div", "notice", noticeText() || "No games found for this day.")); else emptyDay(body); return; }
     var list = gamesFiltered();
-    // 3.132.0 (DJ: "option to show multiple game matchups at once (two columns, condensed matchup cards)"): a button
-    // on the left of the Live row turns the page into two columns of small cards; remembered on this phone
+    // 3.223.0 (DJ, Dec 11: "make it obvious these are games on today ... easy way to filter for each sport/league"; he
+    // picked concept A): the All / Best / National TV words and the Live button became one slim row of words for the
+    // whole day: All, Live, Next, Final, with counts (small words, not pills: DJ "too big and taking up too much space").
+    // The 2 columns button sits at its right end. Standings moved into each league's own filter row.
     var two = agTwo(); body.classList.toggle("ag2", two);
-    var lo = el("div", "lo-row gm-live"), tb = el("button", "lo-btn ag2-btn" + (two ? " on" : "")); tb.type = "button";
+    var isToday = state.date === todayInHome();
+    var stOf = function (g) { var k = status(g).kind; return k === "live" ? "live" : k === "over" ? "final" : "next"; };
+    var cnt = { all: list.length, live: 0, next: 0, final: 0 }; list.forEach(function (g) { cnt[stOf(g)]++; });
+    var st = state.agSt || "all"; if (st !== "all" && !cnt[st]) st = "all"; state.agSt = st; state.gamesLive = st === "live";
+    var top = el("div", "ag-top"), words = el("div", "substrip ag-st");
+    var useful = ["live", "next", "final"].filter(function (k) { return cnt[k]; }).length > 1;
+    if (useful) [["all", "All"], ["live", "Live"], ["next", "Next"], ["final", "Final"]].forEach(function (o) {
+      if (!cnt[o[0]] && o[0] !== "all") return;
+      var b = el("button", "cf-tab" + (o[0] === "live" ? " ag-st-live" : "")); b.type = "button";
+      if (o[0] === "live") b.appendChild(el("i", "ag-dot"));
+      b.appendChild(document.createTextNode(o[1])); b.appendChild(el("b", null, String(cnt[o[0]])));
+      b.setAttribute("aria-pressed", st === o[0] ? "true" : "false");
+      b.setAttribute("aria-label", o[0] === "all" ? "Every game, " + cnt.all : o[1] + ", " + cnt[o[0]] + (cnt[o[0]] === 1 ? " game" : " games"));
+      b.addEventListener("click", function () { state.agSt = o[0]; state.gamesLive = o[0] === "live"; window.scrollTo(0, 0); keepScroll(renderGames); });
+      words.appendChild(b);
+    });
+    top.appendChild(words);
+    var tb = el("button", "lo-btn ag2-btn" + (two ? " on" : "")); tb.type = "button";
     tb.setAttribute("aria-pressed", two ? "true" : "false"); tb.setAttribute("aria-label", "Show games in two columns");
     tb.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="1.5" y="2" width="5.5" height="5" rx="1"/><rect x="9" y="2" width="5.5" height="5" rx="1"/><rect x="1.5" y="9" width="5.5" height="5" rx="1"/><rect x="9" y="9" width="5.5" height="5" rx="1"/></svg>';
-    tb.appendChild(el("span", null, "2 columns"));
     tb.addEventListener("click", function () { agSetTwo(!agTwo()); keepScroll(renderGames); });
-    if (list.length) lo.appendChild(tb);  // nothing to lay out on a day with no games here
-    lo.appendChild(sdgBtn());  // 3.174.0: always there, standings don't need games that day
-    body.appendChild(lo);
-    if (state.date === todayInHome()) {
-      var gl = !!state.gamesLive;  // starts off every time All games opens; tap Live to narrow for now
-      state.gamesLive = gl;
-      var nLv = list.filter(function (g) { return status(g).kind === "live"; }).length;
-      var lb = el("button", "lo-btn" + (gl ? " on" : "")); lb.type = "button";
-      lb.setAttribute("aria-pressed", gl ? "true" : "false"); lb.setAttribute("aria-label", "Show only live games");
-      lb.appendChild(el("i", "lo-dot")); lb.appendChild(el("span", null, "Live")); lb.appendChild(el("b", null, String(nLv)));
-      lb.addEventListener("click", function () { state.gamesLive = !state.gamesLive; keepScroll(renderGames); });
-      lo.appendChild(lb);
-      if (gl) {
-        var before = list.length; list = list.filter(function (g) { return status(g).kind === "live"; });
-        if (!list.length && before) {
-          var nl = el("div", "notice lo-none"); nl.appendChild(el("span", null, before === 1 ? "This game isn't live right now." : "None of these " + before + " games are live right now."));
-          var sa = el("button", "pv-get", "Show all"); sa.type = "button"; sa.addEventListener("click", function () { state.gamesLive = false; keepScroll(renderGames); });
-          nl.appendChild(sa); body.appendChild(nl); return;
-        }
-      }
-    }
+    if (list.length) top.appendChild(tb);
+    body.appendChild(top);
+    if (st !== "all") list = list.filter(function (g) { return stOf(g) === st; });
+    void isToday;
     if (!list.length) {
       var lgName = LEAGUES[state.league] ? LEAGUES[state.league].name : "";
       var none = lgName && !state.q && !games().some(function (g) { return g.league === state.league; });
@@ -287,41 +291,139 @@
     var order = tabOrd.filter(function (k, i) { return groups[k] && tabOrd.indexOf(k) === i; });
     Object.keys(groups).forEach(function (k) { if (order.indexOf(k) === -1) order.push(k); });
     order.forEach(function (k) { section(body, info(groups[k][0]).name, groups[k]); });
-    if (state.league === "all" && (state.conf || "all") === "all") evGamesSections(body);  // golf and F1 under the leagues
+    if (state.league === "all" && (state.conf || "all") === "all" && st === "all") evGamesSections(body);  // golf and F1 under the leagues
+    // 3.223.0: the league tabs (and their Edit button) are gone, so the order of the leagues is changed from here
+    var ed = el("button", "ag-edit", "Change the order of leagues"); ed.type = "button";
+    ed.addEventListener("click", function () { openSub("tabs"); }); body.appendChild(ed);
   }
   // league sections open and close (remembered on this phone); a single-league view is always open
   // which page of games is showing (3.97.0); starts over for a new day, tab, filter, Live or search
   var AG_PAGE = 16, AG_LIVE = 10, AG_PG = { key: "", starts: [0] };
-  function agPageKey() { return [state.date, state.league, state.gamesLive ? 1 : 0, state.q || "", typeof state.gamesFilter === "string" ? state.gamesFilter : ""].join("|"); }
+  function agPageKey() { return [state.date, state.league, state.agSt || "all", JSON.stringify(AG_LF), state.q || "", typeof state.gamesFilter === "string" ? state.gamesFilter : ""].join("|"); }
   var COLLAPSED = (function () { try { return JSON.parse(localStorage.getItem("slate-collapsed") || "{}") || {}; } catch (e) { return {}; } })();
   // 3.197.3 (DJ): every league on ALL is folded each time the app opens. A league you open stays open only until then
   // (0 = "opened by hand", the only way a league section is open on ALL; On TV and Box Office use their own keys and only store 1)
   Object.keys(COLLAPSED).forEach(function (k) { if (!COLLAPSED[k] && !/^(rk|tv):/.test(k)) delete COLLAPSED[k]; });
+  // ---- 3.223.0 (DJ, Dec 11: "I want it obvious that these are games on today"): the page is named for its day ----
+  // "Today", "Tomorrow", "Yesterday", the weekday within a week, else the date; the line under it says the date and how many
+  // games are live (red), or how many there are when none is
+  function agDayTitle() {
+    var dl = dayLabel(state.date);
+    if (/^(today|yesterday|tomorrow)$/.test(dl)) return dl.charAt(0).toUpperCase() + dl.slice(1);
+    var away = Math.round((new Date(state.date + "T12:00:00") - new Date(todayInHome() + "T12:00:00")) / 86400000);
+    return Math.abs(away) < 7 ? fmtDate(state.date, { weekday: "long" }) : fmtDate(state.date, { month: "short", day: "numeric" });
+  }
+  function agDaySub(sub) {
+    var gs = visibleGames(), lv = gs.filter(function (g) { return status(g).kind === "live"; }).length;
+    sub.textContent = fmtDate(state.date, { weekday: "short" }) + ", " + fmtDate(state.date, { month: "short", day: "numeric" });
+    if (lv) { sub.appendChild(document.createTextNode(" · ")); var l = el("span", "ag-sub-lv"); l.appendChild(el("i")); l.appendChild(document.createTextNode(lv + " live")); sub.appendChild(l); }
+    else if (gs.length) sub.appendChild(document.createTextNode(" · " + gs.length + (gs.length === 1 ? " game" : " games")));  // the count is on "All" too, so it only shows when nothing is live (the line has to fit beside the buttons)
+  }
+  // ---- 3.223.0 (DJ, Dec 11, concept A): each league's own filters, inside its section ----
+  // The filters a league's games can be cut by, as small words over its games: All, then the slate-rule tests that
+  // match at least one game today (Any ranked team, Top-10 team, Power conference…), National TV, the college
+  // conferences playing, and Standings at the end. The pick is kept per league on this phone ("slate-ag-lf").
+  var AG_LF = (function () { try { return JSON.parse(localStorage.getItem("slate-ag-lf") || "{}") || {}; } catch (e) { return {}; } })();
+  function agLfSet(lg, id) { if (id === "all") delete AG_LF[lg]; else AG_LF[lg] = id; try { localStorage.setItem("slate-ag-lf", JSON.stringify(AG_LF)); } catch (e) {} }
+  function agLfHit(g, id) {
+    if (id === "nat") return !!natFor(g);
+    if (String(id).indexOf("r:") === 0) return subHit(g, id);
+    if (String(id).indexOf("c:") === 0) { var c = id.slice(2); return confOf(g, "away") === c || confOf(g, "home") === c; }
+    return true;
+  }
+  function agLfOpts(lg, gs) {
+    var o = [], seen = {}, add = function (id, label) {
+      if (seen[label]) return; var n = gs.filter(function (g) { return agLfHit(g, id); }).length;
+      if (n && n < gs.length) { seen[label] = 1; o.push([id, label, n]); }
+    };
+    subOpts(lg, gs).forEach(function (x) { if (x[0] !== "all") add(x[0], x[1]); });
+    add("nat", "National TV");
+    if (LEAGUES[lg] && LEAGUES[lg].college) {
+      var cc = {}; gs.forEach(function (g) { [confOf(g, "away"), confOf(g, "home")].forEach(function (c) { if (c) cc[c] = (cc[c] || 0) + 1; }); });
+      Object.keys(cc).sort(function (a, b) { return cc[b] - cc[a] || a.localeCompare(b); }).forEach(function (c) { add("c:" + c, c); });
+    }
+    return o;
+  }
+  // the league's day in one line: "● 11 live · next 8:30 PM · 2 final" (every game of the league that day, not only
+  // the ones a filter shows)
+  function agLgLine(lg) {
+    var gs = visibleGames().filter(function (g) { return g.league === lg; }), lv = 0, fin = 0, nx = null;
+    gs.forEach(function (g) { var k = status(g).kind; if (k === "live") lv++; else if (k === "over") fin++; else if (!nx || new Date(g.start) < new Date(nx.start)) nx = g; });
+    var p = el("p", "sec-s");
+    if (lv) { var l = el("span", "sec-lv"); l.appendChild(el("i")); l.appendChild(document.createTextNode(lv + " live")); p.appendChild(l); }
+    var bits = [];
+    if (nx) bits.push((lv || fin ? "next " : "") + timeText(nx.start));
+    if (fin) bits.push(fin === gs.length ? (fin === 1 ? "Final" : "All final") : fin + " final");
+    bits.forEach(function (t) { if (p.childNodes.length) p.appendChild(document.createTextNode(" · ")); p.appendChild(document.createTextNode(t)); });
+    return p;
+  }
+  // the league's logo from ESPN beside its name; a logo that doesn't load just goes away
+  var AG_LOGO = { nfl: "teamlogos/leagues/500/nfl", nba: "teamlogos/leagues/500/nba", nhl: "teamlogos/leagues/500/nhl", mlb: "teamlogos/leagues/500/mlb",
+    wnba: "teamlogos/leagues/500/wnba", mls: "teamlogos/leagues/500/mls", ncaaf: "espn/misc_logos/500/ncaa", ncaam: "espn/misc_logos/500/ncaa", ncaaw: "espn/misc_logos/500/ncaa",
+    epl: "leaguelogos/soccer/500/23", ucl: "leaguelogos/soccer/500/2", uel: "leaguelogos/soccer/500/2310", facup: "leaguelogos/soccer/500/40",
+    laliga: "leaguelogos/soccer/500/15", seriea: "leaguelogos/soccer/500/12", bundesliga: "leaguelogos/soccer/500/10", ligue1: "leaguelogos/soccer/500/9" };
+  function agLogo(lg) {
+    var w = el("span", "sec-logo"); if (!AG_LOGO[lg]) return w;
+    var im = document.createElement("img"); im.alt = ""; im.decoding = "async"; im.loading = "lazy";
+    im.addEventListener("error", function () { im.remove(); });
+    im.src = "https://a.espncdn.com/combiner/i?img=/i/" + AG_LOGO[lg] + ".png&w=64&h=64"; w.appendChild(im); return w;
+  }
   function section(body, title, list) {
     var many = state.league === "all" || state.league === "live" || (state.league !== "fav" && title === "My teams");
-    // 3.100.1 (DJ): on the ALL tab every league starts folded (My teams starts open); a section you open or fold stays
-    // that way on this phone
-    var dflt = state.league === "all" && title !== "My teams" ? 1 : 0;
-    var shut = many && !!(title in COLLAPSED ? COLLAPSED[title] : dflt);
-    var sec = el(many ? "button" : "div", "sec" + (many ? " sec-tg" : "") + (shut ? " shut" : ""));
+    var lg = list[0] && list[0].league, stAll = (state.agSt || "all") === "all";
+    // 3.100.1 (DJ): on the ALL tab every league starts folded; a section you open or fold stays that way on this phone.
+    // 3.223.0: with Live, Next or Final picked, leagues start open (you asked to see those games)
+    var dflt = state.league === "all" && title !== "My teams" && stAll ? 1 : 0, ck = stAll ? title : title + "|" + state.agSt;
+    var shut = many && !!(ck in COLLAPSED ? COLLAPSED[ck] : dflt);
+    // this league's own filter (3.223.0)
+    var opts = lg ? agLfOpts(lg, list) : [], lf = AG_LF[lg] || "all";
+    if (lf !== "all" && !opts.some(function (o) { return o[0] === lf; })) lf = "all";
+    var shown = lf === "all" ? list : list.filter(function (g) { return agLfHit(g, lf); });
+    var sec = el(many ? "button" : "div", "sec ag-sec" + (many ? " sec-tg" : "") + (shut ? " shut" : ""));
     if (many) { sec.type = "button"; sec.setAttribute("aria-expanded", shut ? "false" : "true"); }
-    sec.appendChild(el("h2", null, title));
-    var nLive = list.filter(function (g) { return status(g).kind === "live"; }).length;
-    if (nLive) { var lv = el("span", "ch-live sec-live"); lv.appendChild(el("i")); lv.appendChild(document.createTextNode(nLive > 1 ? nLive + " live" : "Live")); sec.appendChild(lv); }
-    sec.appendChild(el("span", "count", list.length + (list.length === 1 ? " game" : " games")));
+    sec.appendChild(agLogo(lg));
+    var tt = el("span", "sec-t"); tt.appendChild(el("h2", null, title)); tt.appendChild(agLgLine(lg)); sec.appendChild(tt);
+    var cn = el("span", "count");
+    if (shown.length !== list.length) { cn.appendChild(el("em", null, String(shown.length))); cn.appendChild(document.createTextNode(" of " + list.length)); }
+    else cn.textContent = list.length + (list.length === 1 ? " game" : " games");
+    sec.appendChild(cn);
     if (many) sec.appendChild(icon("more"));
     body.appendChild(sec);
-    var box = el("div", "glist");
+    var box = el("div", "glist"), extra = [];
+    if (!shut && (opts.length || (typeof SDG_LGS !== "undefined" && SDG_LGS.indexOf(lg) !== -1))) {
+      var fr = el("div", "substrip ag-lf");
+      if (opts.length) [["all", "All", list.length]].concat(opts).forEach(function (o) {
+        var b = el("button", "cf-tab", o[1]); b.type = "button"; b.appendChild(el("b", null, String(o[2])));
+        b.setAttribute("aria-pressed", lf === o[0] ? "true" : "false"); b.setAttribute("aria-label", title + ": " + o[1] + ", " + o[2] + (o[2] === 1 ? " game" : " games"));
+        b.addEventListener("click", function () { agLfSet(lg, o[0]); keepScroll(renderGames); });
+        fr.appendChild(b);
+      });
+      if (typeof SDG_LGS !== "undefined" && SDG_LGS.indexOf(lg) !== -1) {
+        var sb = el("button", "cf-tab ag-sdg", "Standings"); sb.type = "button"; sb.setAttribute("aria-label", title + " standings");
+        sb.addEventListener("click", function () { state.agStand = true; SDG.lg = lg; SDG.agLg = state.league; window.scrollTo(0, 0); keepScroll(renderGames); });
+        fr.appendChild(sb);
+      }
+      body.appendChild(fr); extra.push(fr);
+    }
     // 3.97.0 (DJ: "not more than 10 live games ... can't be any more than about 15 or 20"): every game of an open section
     // is queued here (live first, then your slate's, then the rest in the usual order); renderGames then puts at most
     // AG_PAGE cards on the page, and at most AG_LIVE live ones, with Next and Previous to move through the rest
     // 3.100.3 (DJ): finished games always last. 3.121.14 (DJ): your teams' and slate games are no longer pulled to the top; the star shows them
     var rank = function (g) { var k = status(g).kind; return k === "live" ? 0 : k === "over" ? 2 : 1; };
-    var order = list.map(function (g, i) { return { g: g, i: i }; }).sort(function (a, b) { return rank(a.g) - rank(b.g) || a.i - b.i; });
+    var order = shown.map(function (g, i) { return { g: g, i: i }; }).sort(function (a, b) { return rank(a.g) - rank(b.g) || a.i - b.i; });
     if (!shut) order.forEach(function (x) { agQ.push({ box: box, sec: sec, g: x.g, mine: title === "My teams", live: status(x.g).kind === "live" }); });
     body.appendChild(box);
+    // the rest of the league, one tap away
+    if (!shut && shown.length < list.length) {
+      var mr = el("div", "ag-more"), left = list.length - shown.length;
+      mr.appendChild(el("span", null, shown.length ? left + " more " + (left === 1 ? "game" : "games") : "None of the " + list.length + " games right now"));
+      var sa = el("button", "ag-all", "Show all " + list.length); sa.type = "button";
+      sa.addEventListener("click", function () { agLfSet(lg, "all"); keepScroll(renderGames); });
+      mr.appendChild(sa); body.appendChild(mr); extra.push(mr);
+    }
+    box._agExtra = extra;
     if (many) sec.addEventListener("click", function () {
-      COLLAPSED[title] = shut ? 0 : 1;
+      COLLAPSED[ck] = shut ? 0 : 1;
       try { localStorage.setItem("slate-collapsed", JSON.stringify(COLLAPSED)); } catch (e) {}
       keepScroll(renderGames);
     });
@@ -411,7 +513,7 @@
     var end = i;
     agQ = pick;
     var keep = new Set(pick.map(function (j) { return j.box; }));
-    all.forEach(function (j) { if (!keep.has(j.box)) { if (j.box.parentNode) j.box.parentNode.removeChild(j.box); if (j.sec.parentNode) j.sec.parentNode.removeChild(j.sec); } });
+    all.forEach(function (j) { if (!keep.has(j.box)) { if (j.box.parentNode) j.box.parentNode.removeChild(j.box); if (j.sec.parentNode) j.sec.parentNode.removeChild(j.sec); (j.box._agExtra || []).forEach(function (x) { if (x.parentNode) x.parentNode.removeChild(x); }); } });
     if (start > 0 || end < all.length) {
       var row = el("div", "ag-pager"); row.style.cssText = "display:flex;gap:12px;justify-content:space-between;margin:12px 0 96px";  // clear of the date and menu buttons at the bottom
       if (start > 0) {

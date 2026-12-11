@@ -1,6 +1,33 @@
 # All games
-Last updated: Nov 25, 2026, 3.132.0
-Code: `src/app/160-all-games.js`, the card in `150-game-row.js`, styles in `src/styles/040-components.css`.
+Last updated: Dec 11, 2026, 3.223.0
+Code: `src/app/160-all-games.js`, the card in `150-game-row.js`, styles in `src/styles/040-components.css` and
+`src/styles/117-all-games-today.css` (the 3.223.0 rework).
+
+## The rework (3.223.0, Dec 11, 2026): DJ picked concept A
+- DJ's ask: "too bland and boring, and sometimes difficult to navigate"; keep every league on one page with quick
+  expand; make it obvious these are TODAY's games; easy filtering per league (17 CBB games down to the ones he cares
+  about, still able to see all); move away from the Duo filter button; the top filters (All / Best / National TV) weren't
+  helpful. Concepts page: https://claude.ai/artifact/HqCZMHKxjoQcbxkwGngxFi (A recommended and picked over B "your games
+  first" and C "league tiles"); mock generator in /mnt/project-files/all-games-rework/.
+- DJ on the concepts: "I don't love the pill style filters. They are too big and taking up too much space." So every
+  filter here is the small accent-word look (`.substrip .cf-tab`, 090-filter-rows.css), never chips.
+- Title = the day (`agDayTitle`: Today / Tomorrow / Yesterday / weekday within a week / date); the day line under it
+  (`#day-label`, set by `agDaySub` from 240-chrome.js and 283-three-pages.js) adds "● N live", or "N games" when none is.
+- Top row `.ag-top` (built in renderGames): All, Live, Next, Final with counts (`state.agSt`; Live also sets
+  `state.gamesLive`), shown only when at least two of Live/Next/Final have games; the 2 columns button at its right end.
+  On the folded Duo it stops short of the side column (clock). It is not `.lo-row.gm-live`, so 284-all-games-row.js no
+  longer moves it (that file now only moves the Standings view's back button).
+- League header `.ag-sec`: ESPN league logo (`AG_LOGO`, removed if it fails), name, status line (`agLgLine`: live,
+  next start, finals for the whole league that day), count ("4 of 17" when filtered).
+- Inside an open league `.ag-lf`: All + every filter with 1+ games but not all of them (`agLfOpts`: slate-rule tests via
+  `subOpts`/`subHit`, National TV via `natFor`, college conferences), Standings at the end (sets `state.agStand`, `SDG.lg`).
+  Pick kept per league in localStorage `slate-ag-lf` (`AG_LF`). "N more games · Show all N" under a filtered league. The
+  filter row and that line are removed with their section by `agWindow` (`box._agExtra`).
+- League tabs are gone: `#strip` is always hidden; anything setting `state.league` to a league opens that league's
+  section on ALL instead (top of renderGames). The Duo filter button is off for All games (`n3FiltOn`, still on News).
+  "Change the order of leagues" at the bottom opens the tab order screen (its only door now).
+- With Live, Next or Final picked, leagues start open (fold state for those kept under "<league>|<pick>").
+- Open: golf and F1 headers under the leagues still use the old header look (`evGamesSections`).
 
 ## Done
 - Small cards (two columns) never show the Feed button (3.208.5, DJ Dec 2: "Feed button covering text here", it sat on the

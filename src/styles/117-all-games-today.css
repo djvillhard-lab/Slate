@@ -1,0 +1,44 @@
+/* All games rework, concept A (3.223.0, DJ Dec 11): the page is named for its day, one slim row of words (All, Live,
+   Next, Final) with the 2 columns button, league headers with logo and a status line, and each league's own filter words
+   inside it. Filters are small words with the accent bar (090-filter-rows.css), never pills (DJ: "too big"). */
+.ag-sub-lv { color: var(--live); font-weight: 800; }
+.ag-sub-lv i, .sec-s .sec-lv i, .ag-st .ag-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--live); margin-right: 4px; vertical-align: 1px; }
+#games-body .ag-top { display: flex; align-items: center; gap: 12px; margin: 0 0 6px; min-height: 44px; }
+#games-body .ag-top .ag-st { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; display: flex; }
+#games-body .ag-top .ag-st::-webkit-scrollbar { display: none; }
+#games-body .ag-top .ag2-btn { margin-left: auto; flex: none; padding: 0 10px; }
+#games-body .ag-top .ag2-btn span { display: none; }
+#games-body .substrip .cf-tab b { font-weight: 700; color: var(--dim); margin-left: 5px; font-stretch: 100%; }
+#games-body .substrip .cf-tab[aria-pressed="true"] b { color: var(--muted); }
+#games-body .ag-st .ag-st-live { color: var(--live); }
+#games-body .ag-st .ag-st-live[aria-pressed="true"]::after { background: var(--live); }
+
+/* league header: logo, name over its status line, count, chevron */
+#games-body .sec.ag-sec { display: flex; align-items: center; gap: 12px; min-height: 60px; padding-top: 8px; padding-bottom: 8px; }
+#games-body .sec.ag-sec .sec-logo { width: 28px; height: 28px; flex: none; display: flex; align-items: center; justify-content: center; }
+#games-body .sec.ag-sec .sec-logo img { width: 28px; height: 28px; object-fit: contain; }
+#games-body .sec.ag-sec .sec-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+#games-body .sec.ag-sec .sec-t h2 { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#games-body .sec.ag-sec .sec-s { margin: 0; font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#games-body .sec.ag-sec .sec-s .sec-lv { color: var(--live); font-weight: 800; }
+#games-body .sec.ag-sec .count { margin-left: auto; align-self: center; white-space: nowrap; }
+#games-body .sec.ag-sec .count em { font-style: normal; color: var(--ink); font-weight: 800; }
+#games-body .sec.ag-sec svg { align-self: center; }
+
+/* a league's own filters, just under its header */
+#games-body .substrip.ag-lf { display: flex; gap: 16px; overflow-x: auto; scrollbar-width: none; margin: -2px 0 8px; border-bottom: 1px solid var(--hair); }
+#games-body .substrip.ag-lf::-webkit-scrollbar { display: none; }
+#games-body .substrip.ag-lf .ag-sdg { margin-left: auto; padding-left: 8px !important; }
+#games-body .ag-more { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 2px 0 10px; font-size: 13px; font-weight: 700; color: var(--muted); }
+#games-body .ag-more .ag-all, #games-body .ag-edit { background: none; border: 0; padding: 0; min-height: 44px; font: inherit; font-weight: 800; color: var(--accent); cursor: pointer; }
+#games-body .ag-edit { display: block; margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+/* two columns: the filter row and "more" line span the page, not one column */
+#games-body.ag2 .ag-lf, #games-body.ag2 .ag-more { grid-column: 1 / -1; }
+
+/* the shared filter-row look adds a right fade and padding for the folded Duo's clock; these rows don't need them,
+   except the top one, which stops short of the side column like every row at that height */
+html #games-body .substrip.ag-st, html #games-body .substrip.ag-lf { -webkit-mask-image: none !important; mask-image: none !important; padding-right: 0 !important; padding-left: 0 !important; }
+html #games-body .substrip.ag-st { border-bottom: 0 !important; margin: 0 !important; }
+html.side-col #games-body .ag-top:not(#pane-l .ag-top) { padding-right: calc(var(--strip-w, 0px) / var(--z, 1)); }
+html #games-body .sec.ag-sec { margin: 0 !important; border-top: 1px solid var(--hair); }
+html #games-body .ag-top + .sec.ag-sec { border-top: 0; }
