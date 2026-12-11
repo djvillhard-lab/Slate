@@ -9,6 +9,10 @@ From 3.0.0 on, each release also says which iPhone app build in TestFlight goes 
 TestFlight: 3.182.1 (63), no new build (web only)
 - Explore: every news card now carries a very small tag saying where the story comes from, ESPN or The Athletic. It sits at the bottom of the card, beside the time on the photo tiles. A card built only from a game's numbers or a web search has no tag, since it has no article behind it.
 
+## 3.223.3 (Dec 11, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- All games: picking Live (or Final) no longer opens every league. The leagues stay folded and only the ones with live games are listed, so you open the ones you want.
+
 ## 3.223.2 (Dec 11, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - All games: the switch at the top is now All, Live and Final. "Next" is gone (DJ's pick: it wasn't clear what it meant).

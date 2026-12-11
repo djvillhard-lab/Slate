@@ -26,7 +26,7 @@ Code: `src/app/160-all-games.js`, the card in `150-game-row.js`, styles in `src/
 - League tabs are gone: `#strip` is always hidden; anything setting `state.league` to a league opens that league's
   section on ALL instead (top of renderGames). The Duo filter button is off for All games (`n3FiltOn`, still on News).
   "Change the order of leagues" at the bottom opens the tab order screen (its only door now).
-- With Live, Next or Final picked, leagues start open (fold state for those kept under "<league>|<pick>").
+- With Live or Final picked, leagues stay folded like on All (3.223.3, DJ didn't like Live opening every league; 3.223.0 opened them).
 - 3.223.1 (DJ, same day: "The filters are confusing like this, not realizing they are buttons"): the middle ground
   between pills (too big) and words (not buttons): the day row is one slim glass segmented control (30pt), a league's
   filters are 28pt glass chips, picked = accent fill (styles in 117). Status line wording (DJ): "Games starting at 6:00 PM"

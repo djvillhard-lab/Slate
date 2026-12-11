@@ -377,8 +377,9 @@
     var many = state.league === "all" || state.league === "live" || (state.league !== "fav" && title === "My teams");
     var lg = list[0] && list[0].league, stAll = (state.agSt || "all") === "all";
     // 3.100.1 (DJ): on the ALL tab every league starts folded; a section you open or fold stays that way on this phone.
-    // 3.223.0: with Live, Next or Final picked, leagues start open (you asked to see those games)
-    var dflt = state.league === "all" && title !== "My teams" && stAll ? 1 : 0, ck = stAll ? title : title + "|" + state.agSt;
+    // 3.223.3 (DJ: "I don't like that live filter in all games expands all leagues"): Live and Final keep the leagues
+    // folded too; only leagues with such games show, each with its count, and you open the ones you want
+    var dflt = state.league === "all" && title !== "My teams" ? 1 : 0, ck = title; void stAll;
     var shut = many && !!(ck in COLLAPSED ? COLLAPSED[ck] : dflt);
     // this league's own filter (3.223.0)
     var opts = lg ? agLfOpts(lg, list) : [], lf = AG_LF[lg] || "all";
