@@ -53,6 +53,10 @@
   function dvClaude(label, text, clock) { text = dvClean(text, clock); if (!text) return el("span"); var c = el("div", "dv-cl"); c.appendChild(el("b", null, label)); c.appendChild(el("p", null, text)); return c; }
   function dvGoGame(g) { if (!g) return; var ow = nlOther(); if (ow && !document.documentElement.classList.contains("pn-fwd")) { ow.SlateApp.paneGo("game:" + g.id); return; } openMatchup(g); }
   function dvStoryTap(a, x) { a.addEventListener("click", function (e) { if (nlOpenStory(x, e)) return; if (!x.url) { e.preventDefault(); nlStoryShow(x); } }); }
+  // 3.223.3 (DJ: "very small, every news card should contain a small tag for ESPN or The Athletic"): where a story comes
+  // from, by the source the feed gave or its link. "" for a story with neither (one from a search or a game's numbers).
+  function dvSrcName(x) { var u = String(x.url || ""), s = String(x.src || x.source || ""); return /athletic/i.test(s) || /nytimes\.com\/athletic|theathletic\.com/i.test(u) ? "The Athletic" : /espn/i.test(s) || /espn\.com/i.test(u) ? "ESPN" : ""; }
+  function dvSrc(x, ago) { var n = dvSrcName(x), e = el("em", "dv-ago"); if (n) e.appendChild(el("span", "dv-src", n)); if (ago) e.appendChild(document.createTextNode(ago)); return n || ago ? e : null; }
   function dvAgo(ms) { var m = Math.max(0, Math.round((Date.now() - ms) / 60000)); return m < 1 ? "just now" : m < 60 ? m + "m ago" : m < 1440 ? Math.round(m / 60) + "h ago" : Math.round(m / 1440) + "d ago"; }
 
   // ----- checks on what Claude wrote, run again as a card is drawn (3.203.3, DJ: "Review the process for creating these cards
@@ -359,7 +363,7 @@
     var c = dvCard("grp brk", x.c), a = el(x.url ? "a" : "div", "dv-bk"); if (x.url) { a.href = safeUrl(x.url); a.target = "_blank"; a.rel = "noopener"; } dvStoryTap(a, x);
     var im = x.img ? nwImg(nwPic(x.img, 800), "dv-ph16") : null; if (im) { var ph = el("div", "dv-phw"); ph.appendChild(im); if (x.kind === "breaking") ph.appendChild(el("span", "dv-flag", "BREAKING")); a.appendChild(ph); }
     var p = el("div", "dv-part"); p.appendChild(dvHead(x.lg, x.t, x.t ? dvShort(x.t.name) : "", !im && x.kind === "breaking" ? "Breaking" : dvAgo(x.ms), !im && x.kind === "breaking" ? "gold" : "dim"));
-    p.appendChild(el("h3", "dv-big", x.title)); var bt = dvClean(x.text); if (bt) p.appendChild(el("p", "dv-tx mu", bt)); a.appendChild(p); c.appendChild(a); return c;
+    p.appendChild(el("h3", "dv-big", x.title)); var bt = dvClean(x.text); if (bt) p.appendChild(el("p", "dv-tx mu", bt)); var bs = dvSrc(x, ""); if (bs) p.appendChild(bs); a.appendChild(p); c.appendChild(a); return c;
   }
   function dvTile(x) {
     var a = el(x.url ? "a" : "div", "dv-card dv-tile" + (x.c ? " tint" : "")); if (x.c) a.style.setProperty("--c1", x.c); if (x.url) { a.href = safeUrl(x.url); a.target = "_blank"; a.rel = "noopener"; } dvStoryTap(a, x);
@@ -373,7 +377,7 @@
     // two of the write-up's own summary (ESPN's own line for a headline Claude has not written up yet, without its teaser
     // sentences: questions, exclamations, "we"), never a repeat of the headline
     else { b.appendChild(el("h4", null, x.title)); var sm = dvSents(dvClean(x.text)); if (x.free) sm = sm.filter(function (q) { return !/[?!]$/.test(q) && !/\b(we|we're|we'll|we've|our|us|I|my|here's|here are)\b/i.test(q); }); var sum = sm[0] || ""; if (sum && sum.length < 90 && sm[1]) sum += " " + sm[1]; if (sum && nlNorm(sum) !== nlNorm(x.title)) b.appendChild(el("p", "dv-tx mu", sum)); }
-    b.appendChild(el("em", "dv-ago", dvAgo(x.ms))); a.appendChild(b); return a;
+    b.appendChild(dvSrc(x, dvAgo(x.ms))); a.appendChild(b); return a;
   }
   function dvPairs(wrap, list) { for (var i = 0; i < list.length; i += 2) { var g = el("div", "dv-two" + (i + 1 >= list.length ? " one" : "")); g.appendChild(dvTile(list[i])); if (list[i + 1]) g.appendChild(dvTile(list[i + 1])); wrap.appendChild(g); } }
   // a story with Claude's short version under its photo
@@ -381,7 +385,7 @@
     var c = dvCard("grp", x.c), a = el(x.url ? "a" : "div", "dv-bk"); if (x.url) { a.href = safeUrl(x.url); a.target = "_blank"; a.rel = "noopener"; } dvStoryTap(a, x);
     var im = x.img ? nwImg(nwPic(x.img, 800), "dv-ph16") : null; if (im) a.appendChild(im);
     var p = el("div", "dv-part"); p.appendChild(dvHead(x.lg, x.t, x.t ? dvShort(x.t.name) : "", x.tag || "Story", "blue", dvAgo(x.ms))); p.appendChild(el("h3", "dv-hl", x.title));
-    if (x.text) p.appendChild(dvClaude("The short version", x.text)); var wy = dvClean(x.why); if (wy) p.appendChild(el("p", "dv-tx mu", wy)); a.appendChild(p); c.appendChild(a); return c;
+    if (x.text) p.appendChild(dvClaude("The short version", x.text)); var wy = dvClean(x.why); if (wy) p.appendChild(el("p", "dv-tx mu", wy)); var ss = dvSrc(x, ""); if (ss) p.appendChild(ss); a.appendChild(p); c.appendChild(a); return c;
   }
 
   // ----- the games section and tab: your score, the leaderboard, what is open, what was settled, the rules -----

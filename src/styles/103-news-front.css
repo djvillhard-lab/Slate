@@ -665,3 +665,6 @@ button.dv-lb.sel { background: color-mix(in srgb, var(--accent) 12%, transparent
 .dv-run .dv-heads + .dv-runm { margin: 0 0 -8px; min-height: 36px; }
 .dv-runi .dv-h .dv-hn { flex: 1; min-width: 0; }
 .dv-runi .dv-h .dv-hn b { white-space: normal; }
+/* 3.223.3: the small source tag on every news card (ESPN, The Athletic) */
+.dv-ago { display: flex; align-items: center; gap: 6px; }
+.dv-src { padding: 1px 5px; border-radius: 4px; border: 1px solid var(--line); font-size: 9px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); line-height: 1.4; }
