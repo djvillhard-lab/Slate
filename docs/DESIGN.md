@@ -91,7 +91,7 @@ DJ asked for fewer button formats (Nov 27, 2026 simplicity review). All of it li
 | Part | Where | Notes |
 |---|---|---|
 | Team chip | `badgeFor(abbr, name, color, alt)` | 42×24 box. Shows ESPN's team logo (`045-team-logos.js`) once it has loaded; until then, or if there is none, the team color with the abbreviation and alternate-color stripe. Never size a logo outside this box |
-| Game card | `gameRow(g, mode)` in `150-game-row.js` | the same card on the slate, All games, On TV |
+| Game card | `gameRow(g, mode)` in `150-game-row.js` | the same card on the slate, All games, On TV. Team colors: `teamStripe(box, g)` gives any matchup card the soft corner gradient (3.225.0, `.tgrad` in `styles/118-card-gradient.css`); no colored left edge |
 | Section header | `.sl-h` (button: bold title, `.count`, `icon("more")` chevron) | folds; fold state saved in `state.slateFold` |
 | Section title (not folding) | `.sec h2` + `.count` | |
 | Dropdowns in a quick look | `.tdd` / `.tdd-h` (`dd()` in `trayBlock`) | remembers open or closed per section |

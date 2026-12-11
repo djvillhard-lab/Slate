@@ -225,4 +225,4 @@ DJ: "Need to ensure college rankings are updated as AP poll comes out."
   next 4 AM build. Early-loaded days 4-7 pick up a new poll at their 6-hour refresh.
 - One-liners use the card's ranks for every college game (100-highlights.js), news scores use the AP poll (worker/newswire.js),
   and the poll in Claude's league facts is AP (tick.py `poll`).
-
+- 3.225.0 (DJ, Dec 11: liked Explore's team-color gradient; picked "Soft" from mockups in /mnt/project-files/slate-gradient/, "remove the team colors on the left strip", "build it everywhere there are matchup cards"): `teamStripe`/`teamStripe1` (155-team-stripe.js) now add `.tgrad` (top team top left, bottom team bottom right, 14% over `--card`, middle plain; `styles/118-card-gradient.css`) instead of the 4px split edge. Reaches slate, All games, Teams, On TV, Worth a look, Betting lines, the game page header. Explore's Live now cards keep their 26% version (`dv-sg`, wins on specificity). Live one-liners keep team colors (DJ checked a live mockup). The old `.tstripe` CSS is unused now.
