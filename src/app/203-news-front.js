@@ -374,6 +374,18 @@
   }
   // the page. Always draws (returns true), so the old News below it in renderNews is no longer reached.
   // the photo for the day's theme, pulled out of nlRender in 3.202.0 so Discover's theme card picks the same one
+  // a team's players by name, from ESPN's roster, read once per team and then kept; [] until it arrives (the page redraws then)
+  nl.rost = nl.rost || {};
+  function nlRoster(lg, name) {
+    var t = nwTeam(name, lg), k = lg + "|" + (t ? t.abbr : name); if (nl.rost[k]) return nl.rost[k].list;
+    nl.rost[k] = { list: [] }; if (!t || !t.abbr || !bxBase(lg)) return [];
+    rkFetch(bxApi(lg, "teams/" + String(t.abbr).toLowerCase() + "/roster")).then(function (d) {
+      var out = [], add = function (p) { var n = p && normT(p.displayName || p.fullName); if (n && n.indexOf(" ") !== -1) out.push(n); };
+      ((d || {}).athletes || []).forEach(function (p) { if (p && Array.isArray(p.items)) p.items.forEach(add); else add(p); });
+      if (out.length) { nl.rost[k].list = out; nwRedraw(); }
+    }, function () {});
+    return [];
+  }
   function nlFeaturePic(F, M) {
     var fkey = (String(F.title).toLowerCase().match(/[a-z]{6,}/) || [""])[0], fwd = function (t) { return String(t || "").toLowerCase().split(" ").pop(); }, fbest = null, fsc = 0;
     var fesc = function (t) { return String(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }, fin = function (txt, w) { return !!w && new RegExp("(^|[^a-z0-9])" + fesc(w) + "($|[^a-z0-9])").test(txt); };
@@ -393,14 +405,25 @@
     fmain = flg ? F.games.filter(function (g) { return g.lg === flg; }) : [];
     }
     // a story about the day by name: every telling word of the headline is in the story's own headline
+    var said = " " + normT([F.text].concat(F.games.map(function (g) { return g.text; }), ((M.doc || {}).rundown || {}).line, (((M.doc || {}).rundown || {}).today || []).map(function (x) { return x.text; })).join(" ")) + " ";
     var fkw = ftl.trim().split(" ").filter(function (w) { return w.length >= 3 && !/^(the|and|for|day|night|today|tonight|monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekend|week|big|game|games|slate|full|all|its|with|from)$/.test(w); });
     fmain.map(function (g) { return g.lg; }).filter(function (k, ki, ka) { return k && ka.indexOf(k) === ki; }).forEach(function (lg) { (M.per[lg] || []).forEach(function (a) {
-    if (!a.img || a.kind === "Media" || /fantasy|betting|\bodds\b|\bDFS\b/i.test(a.title)) return;
+    if (!a.img || a.kind === "Media") return; var bet = /fantasy|betting|\bodds\b|\bDFS\b/i.test(a.title);   // a betting story's photo is used only when it shows this person's team (below)
+    var favs = fmain.filter(function (g) { return g.lg === lg; }).reduce(function (o, g) { [g.away, g.home].forEach(function (n) { if (n && hasTeam(n)) o.push({ n: n, who: nlRoster(lg, n), opp: nlRoster(lg, n === g.away ? g.home : g.away) }); }); return o; }, []);
     var nm = String(a.inm || "").toLowerCase(), tl = (a.title + " " + (a.events || []).join(" ")).toLowerCase(), tg = (a.teams || []).filter(function (t, ti, ta) { return ta.indexOf(t) === ti; }), sc = 0;
     if (tg.length > 4) tg = []; tg = tg.map(function (t) { return String(t).toLowerCase(); });
     var side = function (n) { n = String(n || "").toLowerCase(); if (!n) return 0; if (fin(nm, n) || fin(nm, fwd(n))) return 2; return tg.indexOf(n) !== -1 ? 1 : 0; };
     fmain.filter(function (g) { return g.lg === lg; }).forEach(function (g) { var x = side(g.away), y = side(g.home); sc = Math.max(sc, x && y ? (x === 2 && y === 2 ? 4 : 3) : Math.max(x, y)); });
     var ttl = " " + String(a.title).toLowerCase().replace(/[^a-z0-9]+/g, " ") + " "; if (fkw.length && fkw.every(function (w) { return ttl.indexOf(" " + w + " ") !== -1; })) sc += 3;
+    // 3.226.3 (DJ: "Use a picture of Jayson Tatum and the Celtics for the NBA cup final headline"): when one of this person's
+    // teams is in the game the card is about, a photo that shows that team wins: ESPN's own caption names the team or one of
+    // its players (the team's roster from ESPN, read once). Only among photos already about the game (sc > 0), so the sport
+    // never changes. A caption that also names the event (NBA Cup Finals) breaks a tie between two such photos.
+    if (sc > 0 && favs.length) { var cap = " " + normT(a.inm || "") + " ", mine = favs.some(function (f) { return side(f.n) === 2 || f.who.some(function (w) { return cap.indexOf(" " + w + " ") !== -1; }); });
+      if (mine) { sc += 4; if (favs.some(function (f) { return f.who.some(function (w) { return cap.indexOf(" " + w + " ") !== -1 && said.indexOf(" " + w + " ") !== -1; }); })) sc += 2;   // the player the write-up itself names (Jayson Tatum's Celtics)
+        if (favs.some(function (f) { return f.opp.some(function (w) { return cap.indexOf(" " + w + " ") !== -1; }); })) sc += 2;   // and one that shows a player from each side is the matchup itself
+        if (fkw.length && fkw.every(function (w) { return cap.indexOf(" " + w) !== -1; })) sc += 1; } else if (bet) return; }
+    else if (bet) return;
     if (sc > fsc) { fsc = sc; fbest = a; }
     }); });
     return fbest;
