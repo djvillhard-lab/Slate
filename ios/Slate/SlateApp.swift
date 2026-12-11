@@ -55,4 +55,10 @@ enum DeviceShape {
         let long = max(size.width, size.height), short = min(size.width, size.height)
         return UIDevice.current.userInterfaceIdiom == .phone && long / short < 1.8
     }
+    // The folded iPhone Duo held upright: the cover screen (about 466 points wide; open, the Duo is wider than 540)
+    static var isFoldedUpright: Bool {
+        let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+        guard let size = scene?.screen.bounds.size, size.width > 0 else { return false }
+        return isWideScreen && size.width < size.height && size.width < 540
+    }
 }

@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.226.0 (Dec 11, 2026)
+TestFlight: 3.226.0, new build (DJ said yes to it on the card, Dec 11)
+- iPhone app, folded Duo: the Wi-Fi, signal and battery are gone from the top of the side bar, and only the clock shows (DJ: "hide the WiFi thing and only show the clock"). iOS can't hide just the Wi-Fi, so the app hides all of it and draws its own clock in the same spot, the same size. When one of your live games or the Board is in the island, the clock sits under it, as before.
+- If another app's live notification is in the island (a timer, a ride), it can cover the clock until it ends.
+- Open Duo and regular iPhones are unchanged.
+
 ## 3.225.2 (Dec 11, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - All games, folded Duo: the first league's game count and arrow line up with the rows below again, at the right edge. The clock and Wi-Fi can cover it until you scroll a little (DJ's call).

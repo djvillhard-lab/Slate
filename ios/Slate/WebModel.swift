@@ -21,6 +21,9 @@ final class WebModel: ObservableObject {
     @Published private(set) var webNav = false  // Three pages (3.128.0): the page draws its own bottom bar, so the app's menu button and Back step aside
     @Published private(set) var float = false   // the app's floating menu (wherever the strip isn't)
     @Published var edgeInsets = EdgeInsets()
+    // Folded Duo, upright (3.226.0, DJ): iOS's clock and Wi-Fi are hidden and the app draws its own clock at the top of
+    // the side column instead (iOS can't hide the Wi-Fi alone). Battery and signal go with them.
+    @Published private(set) var ownClock = false
     @Published var loadError: String?
 
     weak var webView: WKWebView?
@@ -123,7 +126,9 @@ final class WebModel: ObservableObject {
     // iOS shows its side column (folded, or open and sideways). Open and upright there's no column: iOS would put the
     // menu in a bar across the bottom, so the page's own menu button (bottom right) is used there instead.
     func refreshStrip() {
-        setStrip(DeviceShape.isWideScreen && device != "iphone" && trailingInset > 0)
+        let own = DeviceShape.isFoldedUpright && device != "iphone"
+        if own != ownClock { ownClock = own; setStripInset(trailingInset) }
+        setStrip(DeviceShape.isWideScreen && device != "iphone" && column > 0)
         setFloat(!strip)
     }
 
@@ -142,10 +147,17 @@ final class WebModel: ObservableObject {
 
     private var stripInset: CGFloat = 0
     private var trailingInset: CGFloat = 0
+    private var lastColumn: CGFloat = 0
+    // The side column's width as the app lays out by. With the status bar hidden (ownClock), iOS may stop reporting the
+    // column; the app then keeps the width it last saw (84 points before it ever saw one), so nothing on the page moves.
+    @Published private(set) var column: CGFloat = 0
     // the width of iOS's column on the right edge (Duo): the page keeps its buttons clear of it, strip or not
-    func setStripInset(_ w: CGFloat) {
-        let changed = abs(w - trailingInset) >= 1
-        trailingInset = w
+    func setStripInset(_ raw: CGFloat) {
+        trailingInset = raw
+        if raw >= 1 && DeviceShape.isFoldedUpright { lastColumn = raw }
+        let w = raw < 1 && ownClock ? (lastColumn > 0 ? lastColumn : 84) : raw
+        let changed = abs(w - column) >= 1
+        column = w
         if changed { refreshStrip() }
         let v = w
         guard abs(v - stripInset) >= 1 else { return }

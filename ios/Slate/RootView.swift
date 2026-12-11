@@ -1,4 +1,5 @@
 import SwiftUI
+import ActivityKit
 
 // The page fills the screen. The app draws Slate's menu itself as one glass capsule (Back, the menu button, the pages):
 // on the folded iPhone Duo centered in iOS's side column, elsewhere floating bottom right (3.31.0).
@@ -21,10 +22,13 @@ struct RootView: View {
                     // (open and upright, or a regular iPhone) it floats bottom right; on the folded Duo the app draws it
                     // itself, centered in iOS's side column, so the pages always line up with the menu button
                     FloatMenu(model: model)
-                        .padding(.trailing, model.strip ? max(2, (model.edgeInsets.trailing - 52) / 2) : 12 + model.edgeInsets.trailing)
+                        .padding(.trailing, model.strip ? max(2, (model.column - 52) / 2) : 12 + model.edgeInsets.trailing)
                         .padding(.bottom, max(12, model.edgeInsets.bottom))
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                         .ignoresSafeArea()
+                }
+                if model.ownClock && model.column > 0 {
+                    ColumnClock(model: model)
                 }
                 if let err = model.loadError {
                     OfflineView(message: err) { model.reload() }
@@ -32,6 +36,7 @@ struct RootView: View {
             }
             .toolbar(.hidden, for: .navigationBar)
             .toolbar(.hidden, for: .bottomBar)  // the app draws its own menu everywhere (3.31.0)
+            .statusBarHidden(model.ownClock)  // folded Duo: iOS's clock and Wi-Fi off, ColumnClock instead (3.226.0)
             .background {
                 // how much room iOS's column takes on the right: the page keeps its buttons this far from the edge
                 GeometryReader { proxy in
@@ -48,6 +53,37 @@ struct RootView: View {
             Task { @MainActor in try? await Task.sleep(for: .milliseconds(400)); model.sendFold() }
         }
         .onAppear { model.refreshStrip() }
+    }
+}
+
+// Slate's own clock at the top of the folded Duo's side column (3.226.0, DJ: "hide the WiFi thing and only show the
+// clock"). iOS can't hide Wi-Fi alone, so the app hides the whole status bar and draws the clock where iOS's was: centered
+// in the column, 92 points down (measured from DJ's screenshots). When one of Slate's live games or the Board is in the
+// island, iOS's clock sat lower, under the taller island (about 176 points down), so this one moves there too.
+// Another app's Live Activity in the island (a timer, a ride) can't be seen from here and may cover it.
+private struct ColumnClock: View {
+    @ObservedObject var model: WebModel
+
+    private var slateInIsland: Bool {
+        func on(_ s: ActivityState) -> Bool { s == .active || s == .stale }
+        return Activity<SlateGameAttributes>.activities.contains { on($0.activityState) }
+            || Activity<SlateBoardAttributes>.activities.contains { on($0.activityState) }
+    }
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 5)) { ctx in
+            Text(ctx.date, format: Date.FormatStyle().hour(.defaultDigits(amPM: .omitted)).minute())
+                .font(.system(size: 17, weight: .semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .foregroundStyle(Color.primary)
+                .frame(width: model.column, height: 22)
+                .padding(.top, (slateInIsland ? 176 : 92) - 11)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
     }
 }
 

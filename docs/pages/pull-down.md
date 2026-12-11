@@ -15,6 +15,12 @@ Last updated: Nov 22, 2026, 3.122.1
 - `src/styles/099-duo-corner.css` moves only the top-right items of each page's first block left of it (`--duo-cut` = strip width - 12): matchup's right column, team page star, Teams' My teams/Standings, News' leagues line, Settings' first row, the first switch or button on every Settings page, Notifications' On/Off, Slate rules summary. The slate, All games, On TV, Box Office and Live feed were already clear (padded rows, faded tab rows, 3.91.4).
 - A new page whose first block has something at the top right needs a line in that file. To check: shots.py folded with an --eval that lists elements inside that rectangle.
 
+## Slate's own clock (3.226.0, iPhone build)
+- Folded Duo, upright only: `RootView.swift` hides iOS's status bar (`statusBarHidden(model.ownClock)`) and draws `ColumnClock`, centered in the column, 92 pt down (176 pt while a Slate game or Board Live Activity is on, under the taller island). Positions measured from DJ's folded screenshots.
+- If iOS stops reporting the column once the status bar is hidden, `WebModel.column` keeps the last width it saw (84 before any), so the strip menu and the page's inset don't move.
+- Other apps' Live Activities can't be detected and may cover the clock. Battery is hidden too (DJ picked this knowing).
+- If it looks off on the phone: adjust the two y values in `ColumnClock`.
+
 ## Open
 - The Live feed's own pull is still capped at 56 points; DJ may want it to match too.
 
