@@ -645,10 +645,11 @@
     if (typeof n3Draw === "function") n3Draw();   // the Board button bottom left follows (lit, how many on it)
   }
   // a tray switch: its icon and name, lit while it's on (like the team stars)
-  function notifyBtn(g, kind) {
-    var on = kind === "live" ? liveOn(g) : alertsOn(g), b = el("button", "ta-nt" + (on ? " on" : "")); b.type = "button";
+  // short (the quick look's capsule row, 3.227.0): "Lock Screen" and "Alerts", a small capsule in the one button kit
+  function notifyBtn(g, kind, short) {
+    var on = kind === "live" ? liveOn(g) : alertsOn(g), b = el("button", (short ? "qa-cap qa-nt" : "ta-nt") + (on ? " on" : "")); b.type = "button";
     b.appendChild(icon(kind === "live" ? (on ? "card" : "card-off") : (on ? "bell-on" : "bell-off")));
-    b.appendChild(document.createTextNode(kind === "live" ? "Live notification" : "Game alerts"));
+    b.appendChild(document.createTextNode(kind === "live" ? (short ? "Lock Screen" : "Live notification") : (short ? "Alerts" : "Game alerts")));
     b.setAttribute("aria-pressed", on ? "true" : "false");
     b.setAttribute("aria-label", (kind === "live" ? "Live notification, the score on your Lock Screen," : "Game alerts") + " for this game: " + (on ? "on" : "off"));
     b.addEventListener("click", function (e) { e.stopPropagation(); flipGameNotify(g, kind); });

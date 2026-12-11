@@ -49,53 +49,54 @@
           if (feedOk(g)) tray.appendChild(feedBtn(g));  // a live football game: its play-by-play, right above Full matchup
           // a finished game's full-game highlights on YouTube, once a real video is found (144-game-video.js)
           var vdt = vidBtn(g, true); if (vdt) { var vdr = el("div", "tray-vid"); vdr.appendChild(vdt); tray.appendChild(vdr); }
-          // the way into the big matchup page, always in the same spot
+          // the way into the big matchup page, always in the same spot. 3.227.0 (DJ, Dec 11: the buttons were "ugly and clunky
+          // and take up too much space"): one 44-point line, no second line under it; on the slate, Remove sits beside it.
           var fm = el("button", "full-mu"); fm.type = "button";
           var fmt = el("span", "fm-t"); fmt.appendChild(el("b", null, "Full matchup"));
-          var stx = status(g).kind; fmt.appendChild(el("i", null, stx === "upcoming" ? "Odds, season stats and preview" : BX_SPORT[g.league] === "soccer" ? "Lineups, match summary, team stats and recap" : "Top performers, players, team stats and recap"));
           fm.appendChild(fmt); fm.appendChild(icon("more"));
+          fm.setAttribute("aria-label", "Full matchup: " + (status(g).kind === "upcoming" ? "odds, season stats and preview" : "top performers, team stats and recap"));
           fm.addEventListener("click", function (e) { e.stopPropagation(); openMatchup(g); });
-          tray.appendChild(fm);
+          var fmr = el("div", "tray-fm"); fmr.appendChild(fm); tray.appendChild(fmr);
         }
-        // the game's controls, one row under Full matchup: star either team on the left; on the right, under the thumb,
-        // remove it from the slate and its live score on the Lock Screen (the bell is lit while it's on for this game)
-        var acts = el("div", "tray-acts");
+        // remove this game from the slate: the × asks once ("Remove from slate?" with Keep beside it), a second tap removes it
+        var rmRow = null;
+        if (mode === "lineup") {
+          rmRow = fmr || null;
+          var rm = el("button"), keep = el("button", "qa-cap qa-keep", "Keep"), armed = false, disarmT = null; rm.type = "button"; keep.type = "button";
+          var hold = function () { return rmRow || acts; };
+          var disarm = function () {
+            armed = false; clearTimeout(disarmT); hold().classList.remove("confirm");
+            rm.className = "rm qa-x"; rm.textContent = ""; rm.appendChild(icon("x"));
+            rm.setAttribute("aria-label", "Remove " + label + " from the slate"); rm.title = "Remove from slate";
+          };
+          rm.addEventListener("click", function (e) {
+            e.stopPropagation();
+            if (armed) { clearTimeout(disarmT); state.openId = null; removeGame(g); return; }
+            armed = true; hold().classList.add("confirm");
+            rm.className = "rm qa-cap qa-confirm"; rm.textContent = ""; rm.appendChild(icon("x")); rm.appendChild(document.createTextNode("Remove from slate?"));
+            rm.setAttribute("aria-label", "Remove from slate? Tap again to remove " + label);
+            disarmT = setTimeout(disarm, 5000);
+          });
+          keep.setAttribute("aria-label", "Keep " + label + " on the slate");
+          keep.addEventListener("click", function (e) { e.stopPropagation(); disarm(); });
+        }
+        // the game's switches, one row of small capsules under Full matchup: Alerts and Lock Screen (its live score) on the
+        // left, the team stars on the right (wraps to a second line only on the narrowest screens or the biggest text)
+        var acts = el("div", "tray-acts qa-row");
+        if (!g.custom && liveCtl(g)) {
+          if (status(g).kind !== "over") acts.appendChild(notifyBtn(g, "alerts", true));  // a finished game has no alerts left
+          acts.appendChild(notifyBtn(g, "live", true));
+        }
+        acts.appendChild(el("span", "qa-sp"));
         if (!g.custom) sideOrder(g).forEach(function (s) {
-          var fav = isFav(g[s], g.league), b = el("button", "ta-fav" + (fav ? " on" : "")); b.type = "button";
+          var fav = isFav(g[s], g.league), b = el("button", "qa-cap qa-fav" + (fav ? " on" : "")); b.type = "button";
           b.appendChild(starIcon(fav)); b.appendChild(document.createTextNode(abbr(g, s)));
           b.setAttribute("aria-pressed", fav ? "true" : "false");
           b.setAttribute("aria-label", (fav ? "Remove " : "Add ") + g[s] + (fav ? " from" : " to") + " my teams");
           b.addEventListener("click", function (e) { e.stopPropagation(); toggleFav(g[s], g.league); });
           acts.appendChild(b);
         });
-        acts.appendChild(el("span", "ta-sp"));
-        if (mode === "lineup") {
-          var rm = el("button"), keep = el("button", "ta-keep", "Keep"), armed = false, disarmT = null; rm.type = "button"; keep.type = "button";
-          var disarm = function () {
-            armed = false; clearTimeout(disarmT); acts.classList.remove("confirm");
-            rm.className = "rm ta-ic"; rm.textContent = ""; rm.appendChild(icon("x"));
-            rm.setAttribute("aria-label", "Remove " + label + " from the slate"); rm.title = "Remove from slate";
-          };
-          disarm();
-          rm.addEventListener("click", function (e) {
-            e.stopPropagation();
-            if (armed) { clearTimeout(disarmT); state.openId = null; removeGame(g); return; }
-            armed = true; acts.classList.add("confirm");
-            rm.className = "rm ta-confirm"; rm.textContent = ""; rm.appendChild(icon("x")); rm.appendChild(document.createTextNode("Remove from slate?"));
-            rm.setAttribute("aria-label", "Remove from slate? Tap again to remove " + label);
-            disarmT = setTimeout(disarm, 5000);
-          });
-          keep.setAttribute("aria-label", "Keep " + label + " on the slate");
-          keep.addEventListener("click", function (e) { e.stopPropagation(); disarm(); });
-          acts.appendChild(keep);
-          acts.appendChild(rm);
-        }
-        if (!g.custom && liveCtl(g)) {
-          var nt = el("div", "tray-nt");
-          nt.appendChild(notifyBtn(g, "live"));
-          if (status(g).kind !== "over") nt.appendChild(notifyBtn(g, "alerts"));  // a finished game has no alerts left
-          tray.appendChild(nt);
-        }
+        if (mode === "lineup") { disarm(); var rh = hold(); rh.appendChild(keep); rh.appendChild(rm); }
         if (acts.querySelector("button")) tray.appendChild(acts);
         return tray;
       }
