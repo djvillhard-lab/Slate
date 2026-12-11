@@ -99,7 +99,9 @@
     if (!state.lineupLoaded) { toast("Loading your slate…"); return; }
     if (!inLineup(id) && isPastDay()) { toast("That day is over, so its slate is closed"); return; }
     var L = state.lineup, before = { added: L.added.slice(), removed: L.removed.slice() };
-    function undo() { L.added = before.added; L.removed = before.removed; computeSlate(); render(); saveLineup(); }
+    // Undo writes to state.lineup as it is now: the save's echo from the server swaps in a new lineup object,
+    // so the L captured here is stale by the time Undo is tapped (DJ, Dec 11: Undo did nothing, 3.226.8)
+    function undo() { var L2 = state.lineup; L2.added = before.added.slice(); L2.removed = before.removed.slice(); computeSlate(); render(); saveLineup(); }
     var gx = games().filter(function (x) { return x.id === id; })[0];
     if (inLineup(id)) {
       L.added = L.added.filter(function (x) { return x !== id; });
@@ -158,7 +160,7 @@
     computeSlate(); saveLineup();
     if (!isDuo) setView("lineup"); else render();
     var n = lineupGames().length;
-    toast("Slate reset to your rules", function () { L.added = before.added; L.removed = before.removed; computeSlate(); render(); saveLineup(); toast("Edits restored"); }, 7000);
+    toast("Slate reset to your rules", function () { var L2 = state.lineup; L2.added = before.added.slice(); L2.removed = before.removed.slice(); computeSlate(); render(); saveLineup(); toast("Edits restored"); }, 7000);
   }
   function slateEdits() {
     var L = state.lineup, set = state.ruleMatch || {}, map = {};
