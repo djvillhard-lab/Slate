@@ -19,10 +19,23 @@
     // the teams, so a long name ("Notre Dame") has the whole width on every screen (gvStatCss below)
     row.appendChild(teams); hd.appendChild(row);
     var gst = el("div", "gv-stat"); gst.appendChild(statusSide(g, "lineup")); hd.appendChild(gst); gvStatCss();
+    // 3.222.0 (DJ, Dec 11: "This format looks terrible", then picked the "fight poster" mockup): big logos face to face on
+    // a diagonal split of the two team colors, the time or score status boxed in the middle, each team's record and
+    // standing under its name; the line, venue and buttons follow inside the card (styles/120-matchup-poster.css)
+    var poster = !g.custom && teams.children.length === 2;
+    if (poster) {
+      hd.classList.add("gv-poster"); teams.insertBefore(gst, teams.children[1]);
+      sideOrder(g).forEach(function (sd, i) {
+        var x = g[sd + "Standing"] || g[sd + "Conf"], nw = teams.children[i ? 2 : 0].querySelector(".nmw"); if (!x || !nw) return;
+        if (BX_SPORT[g.league] === "soccer" && !g.post && /^\d+(st|nd|rd|th)\b/.test(String(g[sd + "Standing"] || "")) && x === g[sd + "Standing"]) return;
+        var rc = nw.querySelector(".rec"); if (!rc) { rc = el("span", "rec"); nw.appendChild(rc); }
+        rc.appendChild(el("span", "gp-st", (rc.textContent ? " · " : "") + x));
+      });
+    }
     var meta = [];
     // 3.190.0 (DJ: "Doesn't make sense to show team league rankings twice"): soccer's table place is already beside each name (060-cards.js), so it isn't repeated here
     sideOrder(g).forEach(function (sd) { var x = g[sd + "Standing"] || g[sd + "Conf"]; if (x && BX_SPORT[g.league] === "soccer" && !g.post && /^\d+(st|nd|rd|th)\b/.test(String(g[sd + "Standing"] || "")) && x === g[sd + "Standing"]) return; if (x) meta.push(abbr(g, sd) + " " + x); });
-    if (meta.length) hd.appendChild(el("p", "gv-meta", meta.join(" · ")));
+    if (meta.length && !poster) hd.appendChild(el("p", "gv-meta", meta.join(" · ")));
     var lc = venueLine(g); if (lc) hd.appendChild(lc);
     if (!g.custom && !g.rg && !isPastDay()) {
       var acts = el("div", "gv-acts"), onS = inLineup(g.id);
@@ -45,6 +58,12 @@
     bxNeed(g);
     var ostrip = oddsStrip(g, b); if (ostrip) { ostrip.classList.add("gv-oddsbar"); body.appendChild(ostrip); }
     var mybk = mybChip(g); if (mybk) { var mpo = ostrip && ostrip.querySelector(".pv-odds"); if (mpo) mpo.appendChild(mybk); else { var mrw = el("div", "myb-chip-row"); mrw.appendChild(mybk); body.appendChild(mrw); } }  // small "+ Add bet" (3.89.4)
+    if (poster) {   // 3.222.0: the line sits inside the poster card, above the venue; Add bet joins On your slate
+      var pf = hd.querySelector(".gv-loc") || hd.querySelector(".gv-acts") || hd.querySelector(".feed-go");
+      if (ostrip) hd.insertBefore(ostrip, pf);
+      var pa = hd.querySelector(".gv-acts");
+      if (mybk && pa) pa.appendChild(mybk); else if (mybk && !ostrip) hd.insertBefore(mybk.parentNode, pf);
+    }
     var mybc = mybCard(g); if (mybc) body.appendChild(mybc);  // Your bets, under the line (3.86.0)
     // Claude's write (or regenerate) button sits right under the location and the betting line, in every sport (DJ, 3.52.5)
     var gcTop = gameClaudeCtl(g, true); if (gcTop) { gcTop.classList.add("gv-cl"); body.appendChild(gcTop); }

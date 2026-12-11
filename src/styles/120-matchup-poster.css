@@ -1,0 +1,46 @@
+/* Matchup page, the top card as a "fight poster" (3.222.0, DJ Dec 11 picked it from four face-to-face mockups):
+   the league line centered, the two teams face to face with big logos on a diagonal split of their colors
+   (--ts-a / --ts-h from teamStripe, 155-team-stripe.js), the time or score status boxed in the middle, then the
+   betting line, the venue and the buttons centered inside the card. Built in 140-game.js (poster). */
+#game-body > .gv-head.gv-poster { display: block; padding: 0 0 14px; overflow: hidden; }
+.gv-poster.tstripe::before { display: none; }
+.gv-poster > .g-lg { display: flex; justify-content: center; margin: 0; padding: 12px 16px 0; text-align: center; }
+.gv-poster > .gv-match { display: block; margin: 8px 0 0; }
+.gv-poster .gv-teams { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 4px; padding: 16px 10px 12px; }
+.gv-poster .gv-teams::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .22;
+  background: linear-gradient(115deg, var(--ts-a, var(--hair)) 0 47%, transparent 47% 53%, var(--ts-h, var(--hair)) 53%); }
+.gv-poster .gv-teams > * { position: relative; }
+
+/* each team: logo, name, record and standing, the score once it's on */
+.gv-poster .gv-teams > .tm { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; min-width: 0; text-align: center; }
+.gv-poster .gv-teams > .tm > .badge { width: 84px; height: 84px; }
+.gv-poster .gv-teams > .tm > .badge .badge-logo { height: 84px; margin-top: -42px; }
+.gv-poster .gv-teams > .tm > .nmw { display: flex; flex-direction: column; align-items: center; min-width: 0; max-width: 100%; }
+.gv-poster .gv-teams > .tm .nm { max-width: 100%; font-size: 24px; font-weight: 800; font-stretch: 70%; line-height: 1.05; text-transform: uppercase; letter-spacing: .02em; overflow-wrap: anywhere; }
+.gv-poster .gv-teams > .tm .rk { font-size: 13px; }
+.gv-poster .gv-teams > .tm .fv { width: 12px; height: 12px; margin: 2px 0 0; }
+.gv-poster .gv-teams > .tm .rec { display: block; margin: 3px 0 0; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.gv-poster .gv-teams > .tm > .sc { font-size: 40px; font-weight: 800; font-stretch: 72%; line-height: 1; color: var(--ink); }
+.gv-poster .gv-teams > .tm > .sc:empty { display: none; }
+.gv-poster .gv-teams > .tm.lose .nm, .gv-poster .gv-teams > .tm.lose > .sc { color: var(--muted); }
+
+/* the middle: countdown, clock or Final, the bell and TV, in an accent box */
+.gv-poster .gv-teams > .gv-stat { align-self: center; margin: 0 !important; padding: 6px 10px; border: 2px solid var(--accent); border-radius: 6px; background: var(--card); }
+.gv-poster .gv-stat .g-side { flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 0 !important; margin-right: 0 !important; text-align: center !important; }
+.gv-poster .gv-stat :is(.s-cd, .s-live, .s-final, .s-time) { font-size: 20px; font-weight: 800; font-stretch: 85%; white-space: nowrap; }
+.gv-poster .gv-stat .s-cd { color: var(--ink); }
+.gv-poster .gv-stat .g-side > :first-child { margin-bottom: 2px; }
+
+/* under the poster: the line, the venue, the buttons */
+.gv-poster > .gv-oddsbar { margin: 12px 16px 0; padding: 0; justify-items: center; text-align: center; }
+.gv-poster > .gv-oddsbar .pv-odds { justify-content: center; }
+.gv-poster > .gv-loc { display: flex; justify-content: center; margin: 10px 16px 0; text-align: center; }
+.gv-poster > .gv-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 16px 0 !important; }
+.gv-poster > .myb-chip-row { display: flex; justify-content: center; margin: 10px 16px 0; }
+.gv-poster > .feed-go { width: calc(100% - 32px) !important; max-width: none; margin: 12px 16px 0 !important; box-sizing: border-box; }
+.gv-poster .gv-teams > .tm > .nmw > * { flex: none; }   /* 106-text-size.css gives .nm flex: 1 1 0, which collapses it in a column */
+
+/* Folded Duo (099-duo-corner.css): the color band still runs to the card's edge; the clock's cut becomes padding instead */
+html[data-native].side-col:not(.duo):is(:not(.own-clk), .isl-on) #game-body > .gv-head.gv-poster:first-child .gv-teams { margin-right: 0; padding-right: max(10px, calc(var(--duo-cut) - 16px)); }
+html.in-pane.pn-right #game-body > .gv-head.gv-poster:first-child .gv-teams { margin-right: 0; padding-right: max(10px, calc(var(--pn-cut) - 16px)); }
+html.in-pane.pn-right #game-body > .gv-head.gv-poster:first-child .g-side { margin-right: 0; }

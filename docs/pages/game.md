@@ -163,3 +163,9 @@ Code: `src/app/146-game-graphics.js` (styles inside, `GFX_CSS`), two `section("g
 - The quick read is no longer clamped (the 3.193.0 clamp is gone) and its heading is hidden in the tray (`.pv.ql-pre > .pv-hrow`); the matchup page keeps it.
 - Buttons (150-game-row.js, CSS in 143-quick-final.js `ql-css3`): `.tray-fm` = Full matchup at 44 points with no subtitle (its description moved into the aria-label), and on the slate the × (Remove, still two taps with Keep) beside it. `.qa-row` = 32-point kit capsules: Alerts, Lock Screen (`notifyBtn(g, kind, true)` in 040-live.js), then the team stars on the right. On a 390-wide iPhone the row fits with 2 points to spare; at bigger text the stars wrap to a second line. A custom game (no Full matchup) keeps its × in the capsule row.
 
+
+## 3.230.0 (Dec 11): top card is a "fight poster"
+- DJ: the old header "looks terrible" (empty right side, time on its own row, odds and Add bet floating outside the card). DJ was shown options A, B and C and picked B (face to face). Then from four face-to-face mockups (team colors, tale of the tape, fight poster, score bug) DJ picked the fight poster. Mockups are in project files matchup/.
+- Code: `poster` in `renderGame` (140-game.js) moves the status (`.gv-stat`) between the two `teamLine`s and adds each team's standing to its `.rec`. It drops the separate standings line, and moves the odds strip and Add bet into the card. The styles are in `src/styles/120-matchup-poster.css`. The diagonal uses teamStripe's --ts-a/--ts-h, and the left stripe is hidden there.
+- Folded Duo (old app, no own-clk): the clock's cut becomes padding on `.gv-teams`, so the color band still reaches the edge.
+- Custom games keep the old layout.
