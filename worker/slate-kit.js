@@ -380,6 +380,10 @@ export function slateKit(opts) {
       if (sm && who && ss.type === "head-to-head" && +sm[3] === 0 && +sm[2] >= 3) add("h2h", sport === "soccer" ? 30 + 2 * +sm[2] : 50, T[who].name + " have won the last " + NW[+sm[2]] + " meetings");
       else if (sm && who && ss.type === "head-to-head" && +sm[2] >= 3) add("h2h", sport === "soccer" ? 18 : 34, T[who].name + " have won " + NW[+sm[2]] + " of the last " + NW[+sm[2] + +sm[3]] + " meetings");
       else if (sm && who && ss.type !== "head-to-head" && +sm[2] >= 2) add("ser", 30, T[who].name + " lead the season series " + sm[2] + "-" + sm[3]); }
+    // 3.221.7: this season's earlier meetings when ESPN sends no season series (pvMeet): "Spurs beat the Celtics 126-105 in their only meeting this season"
+    var pm = sum.pvMeet || []; if (!ss && pm.length && pm.every(function (x) { return T[x.w] && T[x.l]; })) { var w0 = pm[0].w, all0 = pm.every(function (x) { return x.w === w0; });
+      if (pm.length === 1) add("ser", pm[0].ws - pm[0].ls >= 10 ? 42 : 34, T[w0].name + " beat " + (/^(nba|wnba|nhl|nfl|mlb)$/.test(lg) ? "the " : "") + T[pm[0].l].name + " " + pm[0].ws + "-" + pm[0].ls + " in their only meeting this season");
+      else if (all0) add("ser", 40 + pm.length, T[w0].name + " beat " + (/^(nba|wnba|nhl|nfl|mlb)$/.test(lg) ? "the " : "") + T[oth(w0)].name + " in all " + NW[pm.length] + " meetings this season"); }
     // quieter form: four wins from the last five without a current streak. 3.113.2 (DJ: accuracy review): never "five of its last five"
     // (High Point at 6-0: the streak line is left out on an unbeaten record, and this one stepped in with it)
     ids.forEach(function (i) { var f = form[i] || [], w = f.filter(function (x) { return x === "W"; }).length; /* 3.195.5 (DJ: "Won four of its last five, losing only to South Carolina" adds little): off */ if (false && f.length >= 5 && w >= 4 && w < f.length && !T[i].hot) add("form5|" + i, 28 + w, T[i].name + " have won " + NW[w] + " of their last five" + odd(i, "W")); });
@@ -456,7 +460,11 @@ export function slateKit(opts) {
     // 3.197.2 (DJ: "'Dallas Takes on Boston' is extremely repetitive"): a headline that opens with the matchup ("Rockets face the
     // Lakers…", "Dallas takes on Boston, aims…") is left out; the streak or stake it mentions comes from the facts below instead
     if (hd && pvMatchOpen(hd, ids.reduce(function (a, i) { var w = String(T[i].full || "").split(" "); return a.concat([T[i].name, T[i].full, T[i].abbr, w.length > 1 ? w[w.length - 1] : "", w.length > 1 ? w.slice(0, -1).join(" ") : ""]); }, []))) hd = "";
-    if (hd && g && hlStageOff(g, hd)) hd = "";   // 3.217.4: the headline's round isn't this game's (written before the group stage ended)
+    if (hd && g && hlStageOff(g, hd)) hd = "";
+    // 3.221.7 (DJ: "I don't really understand the matchup one liner": "Wemby doesn't see Spurs making Friday's NBA Cup final vs. Celtics
+    // as start of revenge tour"): a news story's headline, not a fact about the game. Left out: what someone says, sees or thinks, and
+    // any name the game's own data doesn't use (a nickname like "Wemby"; the teams, players, places and event names are known)
+    if (hd && pvHeadNews(hd, sum)) hd = "";   // 3.217.4: the headline's round isn't this game's (written before the group stage ended)
     if (hd && hd.length <= 120 && !pvBlandHead(hd, ids.reduce(function (a, i) { var w = String(T[i].full || "").split(" "); return a.concat([T[i].name, T[i].full, T[i].abbr, w.length > 1 ? w[w.length - 1] : "", w.length > 2 ? w.slice(-2).join(" ") : "", w.length > 1 ? w.slice(0, -1).join(" ") : ""]); }, []))) add("art", 44, hd);   // 3.144.1: ESPN's preview headline is the storyline (rivalry, holiday, what's at stake)
     // a playoff game (3.92.0): the regular-season table, division race and season series no longer decide anything
     if (post) c = c.filter(function (x) { return !/^(div|divlast|topclash|relclash|leader|gap|unbs|winless|unb0|ser|top|chase|drop|close)(\||$)/.test(x.k); });
@@ -540,6 +548,13 @@ export function slateKit(opts) {
     if (new RegExp("^(the )?" + N + " (and|&) (the )?" + N + " (play|meet|face|face off|square off|clash|battle|tip off|renew|lock horns|collide|go head to head)\\b", "i").test(t)) return true;
     return new RegExp("^(the )?" + N + "('s?)? (take on|takes on|face|faces|host|hosts|visit|visits|travels? to|heads? to|goes to|go to|meet|meets|battle|battles|play|plays|welcome|welcomes|square off( with| against)?|squares off( with| against)?|face off( with| against)?|faces off( with| against)?|clash with|clashes with|vs\\.?|at) ", "i").test(t);
   }
+  function pvHeadNews(hd, sum) {
+    if (/\b(says?|said|sees?|doesn't see|believes?|thinks?|feels?|admits?|insists?|vows?|wants?|hopes?|expects?|calls?|claims?|reveals?|explains?|reflects?|addresses|talks?|opens up|weighs in|not worried|revenge tour|statement|message|tells?)\b/i.test(hd)) return true;
+    var known = {}; try { var src = JSON.stringify({ h: sum.header, l: sum.leaders, i: sum.injuries, b: sum.boxscore, s: sum.standings, g: sum.gameInfo, r: sum.rosters });
+      (src.match(/[A-Z][a-zA-Z.'-]+/g) || []).forEach(function (w) { known[w.replace(/['.]s?$/, "")] = 1; }); } catch (e) { return false; }
+    var COMMON = /^(The|A|An|In|On|At|As|And|To|For|With|After|Before|From|Into|Over|Under|Vs|Who|What|How|Why|When|Where|Can|Will|Could|Should|Is|Are|It|Its|This|That|These|Their|They|He|His|Him|Back|Home|Road|Big|Late|Early|First|Last|Next|New|Top|Game|Games|Week|Night|Day|Season|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|January|February|March|April|May|June|July|August|September|October|November|December|Cup|Final|Finals|Semifinal|Semifinals|Quarterfinal|Quarterfinals|Championship|Title|Playoff|Playoffs|Bowl|Tournament|Classic|Showdown|Rivalry|Conference|Division|League|State|University|College|Coach|Head|QB|Star|Stars|Rookie|Rookies)$/;
+    return hd.split(/[^A-Za-z.'-]+/).some(function (w) { w = w.replace(/['.]s?$/, ""); return /^[A-Z][a-z]/.test(w) && !COMMON.test(w) && !known[w]; });
+  }
   function hlStage(t) { t = String(t || "").toLowerCase();
     return /group (stage|play|phase)|league phase|pool play/.test(t) ? "group" : /quarter-?final/.test(t) ? "qf" : /semi-?final/.test(t) ? "sf" : /round of (\d+)/.test(t) ? "r" + /round of (\d+)/.exec(t)[1]
       : /championship game|\bfinals?\b|title game/.test(t) && !/final four|final (score|minutes|seconds|stretch|quarter|period|round|day)|finals? mvp/.test(t) ? "f" : ""; }
@@ -564,7 +579,8 @@ export function slateKit(opts) {
       var box = rows.length > 1 ? el("span", "hl-row" + (r.side ? "" : " hl-mu")) : p;
       if (rows.length > 1 && r.side) box.dataset.side = r.side;
       if (r.side) box.appendChild(el("b", "hl-tm", String(abbr(g, r.side) || short(g, r.side)).toUpperCase() + ": "));   // 3.139.1 (DJ: "One liners should show team names as abbreviations")
-      box.appendChild(document.createTextNode(r.text));
+      // 3.221.7 (DJ: "SA: Wembanyama is a question mark; Lead the Southwest…"): two facts on one team's row are set apart with a dot
+      box.appendChild(document.createTextNode(r.side ? r.text.split("; ").join(" · ") : r.text));
       if (box !== p) p.appendChild(box);
     });
     if (rows.length > 1) p.classList.add("hl-rows");

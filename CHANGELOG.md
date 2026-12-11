@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.221.7 (Dec 11, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- Slate: matchup lines are plain facts, not news headlines. Spurs vs Celtics read "Wemby doesn't see Spurs making Friday's NBA Cup final vs. Celtics as start of revenge tour", which was ESPN's news headline. ESPN headlines that report what someone says or thinks, or use a name the game's own data doesn't (a nickname like "Wemby"), are left out now.
+- Slate: when ESPN leaves out the season series (the NBA Cup final, some neutral-site games), the line works it out from this season's schedule: "Spurs beat the Celtics 126-105 in their only meeting this season". Last season's games never count.
+- Slate: two facts on one team's row are set apart with a dot ("Wembanyama is a question mark · Lead the Southwest by half a game") instead of a semicolon.
+
 ## 3.221.6 (Dec 10, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - Live feed, unfolded Duo held sideways: the chip for the game you're watching sat right beside its own score bar and repeated it, with a clock up to a minute behind (3rd 8:23 next to 3rd 7:40 on Vikings at Patriots). That chip is hidden there now; other live games still show beside the score. With no other live game, the score bar takes the whole row.

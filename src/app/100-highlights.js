@@ -424,7 +424,7 @@
   // a finished game's line is kept on this phone, so reopening Slate doesn't refetch every final's game data
   // 3.134.6 (DJ: "Please reset all the one liners so I can test the new ones"): once per phone, the one-liners saved on it (finals'
   // lines and preview lines) are dropped, so every line is worked out again with the current rules. Change the stamp to reset again
-  (function () { try { if (localStorage.getItem("slate-lines-reset") !== "3.220.1") { localStorage.removeItem("slate-hlc"); localStorage.removeItem("slate-pv"); localStorage.setItem("slate-lines-reset", "3.220.1"); } } catch (e) {} })();
+  (function () { try { if (localStorage.getItem("slate-lines-reset") !== "3.221.7") { localStorage.removeItem("slate-hlc"); localStorage.removeItem("slate-pv"); localStorage.setItem("slate-lines-reset", "3.221.7"); } } catch (e) {} })();
   var HLC = (function () { try { var m = JSON.parse(localStorage.getItem("slate-hlc") || "{}") || {}, cut = Date.now() - 3 * 864e5; Object.keys(m).forEach(function (k) { if (!(m[k].at > cut) || !("tm" in m[k]) || /^[^:]{3,40}: \d+ (passing|rushing|receiving) yds/.test(m[k].t || "")) delete m[k]; }); return m; } catch (e) { return {}; } })();
   function hlcPut(id, text, tm) { if (HLC[id] && HLC[id].t === text && HLC[id].tm === tm) return; HLC[id] = { t: text, tm: tm || "", at: Date.now() }; try { localStorage.setItem("slate-hlc", JSON.stringify(HLC)); } catch (e) {} }
   // a line about one team gets that team's abbreviation in front ("TEX: Manning threw 3 interceptions"),
@@ -456,7 +456,8 @@
       var box = rows.length > 1 ? el("span", "hl-row" + (r.side ? "" : " hl-mu")) : p;
       if (rows.length > 1 && r.side) box.dataset.side = r.side;
       if (r.side) box.appendChild(el("b", "hl-tm", String(abbr(g, r.side) || short(g, r.side)).toUpperCase() + ": "));   // 3.139.1 (DJ: "One liners should show team names as abbreviations")
-      box.appendChild(document.createTextNode(r.text));
+      // 3.221.7 (DJ: "SA: Wembanyama is a question mark; Lead the Southwest…"): two facts on one team's row are set apart with a dot
+      box.appendChild(document.createTextNode(r.side ? r.text.split("; ").join(" · ") : r.text));
       if (box !== p) p.appendChild(box);
     });
     if (rows.length > 1) p.classList.add("hl-rows");
@@ -737,6 +738,10 @@
       if (sm && who && ss.type === "head-to-head" && +sm[3] === 0 && +sm[2] >= 3) add("h2h", sport === "soccer" ? 30 + 2 * +sm[2] : 50, T[who].name + " have won the last " + NW[+sm[2]] + " meetings");
       else if (sm && who && ss.type === "head-to-head" && +sm[2] >= 3) add("h2h", sport === "soccer" ? 18 : 34, T[who].name + " have won " + NW[+sm[2]] + " of the last " + NW[+sm[2] + +sm[3]] + " meetings");
       else if (sm && who && ss.type !== "head-to-head" && +sm[2] >= 2) add("ser", 30, T[who].name + " lead the season series " + sm[2] + "-" + sm[3]); }
+    // 3.221.7: this season's earlier meetings when ESPN sends no season series (pvMeet): "Spurs beat the Celtics 126-105 in their only meeting this season"
+    var pm = sum.pvMeet || []; if (!ss && pm.length && pm.every(function (x) { return T[x.w] && T[x.l]; })) { var w0 = pm[0].w, all0 = pm.every(function (x) { return x.w === w0; });
+      if (pm.length === 1) add("ser", pm[0].ws - pm[0].ls >= 10 ? 42 : 34, T[w0].name + " beat " + (/^(nba|wnba|nhl|nfl|mlb)$/.test(lg) ? "the " : "") + T[pm[0].l].name + " " + pm[0].ws + "-" + pm[0].ls + " in their only meeting this season");
+      else if (all0) add("ser", 40 + pm.length, T[w0].name + " beat " + (/^(nba|wnba|nhl|nfl|mlb)$/.test(lg) ? "the " : "") + T[oth(w0)].name + " in all " + NW[pm.length] + " meetings this season"); }
     // quieter form: four wins from the last five without a current streak. 3.113.2 (DJ: accuracy review): never "five of its last five"
     // (High Point at 6-0: the streak line is left out on an unbeaten record, and this one stepped in with it)
     ids.forEach(function (i) { var f = form[i] || [], w = f.filter(function (x) { return x === "W"; }).length; /* 3.195.5 (DJ: "Won four of its last five, losing only to South Carolina" adds little): off */ if (false && f.length >= 5 && w >= 4 && w < f.length && !T[i].hot) add("form5|" + i, 28 + w, T[i].name + " have won " + NW[w] + " of their last five" + odd(i, "W")); });
@@ -813,7 +818,11 @@
     // 3.197.2 (DJ: "'Dallas Takes on Boston' is extremely repetitive"): a headline that opens with the matchup ("Rockets face the
     // Lakers…", "Dallas takes on Boston, aims…") is left out; the streak or stake it mentions comes from the facts below instead
     if (hd && pvMatchOpen(hd, ids.reduce(function (a, i) { var w = String(T[i].full || "").split(" "); return a.concat([T[i].name, T[i].full, T[i].abbr, w.length > 1 ? w[w.length - 1] : "", w.length > 1 ? w.slice(0, -1).join(" ") : ""]); }, []))) hd = "";
-    if (hd && g && hlStageOff(g, hd)) hd = "";   // 3.217.4: the headline's round isn't this game's (written before the group stage ended)
+    if (hd && g && hlStageOff(g, hd)) hd = "";
+    // 3.221.7 (DJ: "I don't really understand the matchup one liner": "Wemby doesn't see Spurs making Friday's NBA Cup final vs. Celtics
+    // as start of revenge tour"): a news story's headline, not a fact about the game. Left out: what someone says, sees or thinks, and
+    // any name the game's own data doesn't use (a nickname like "Wemby"; the teams, players, places and event names are known)
+    if (hd && pvHeadNews(hd, sum)) hd = "";   // 3.217.4: the headline's round isn't this game's (written before the group stage ended)
     if (hd && hd.length <= 120 && !pvBlandHead(hd, ids.reduce(function (a, i) { var w = String(T[i].full || "").split(" "); return a.concat([T[i].name, T[i].full, T[i].abbr, w.length > 1 ? w[w.length - 1] : "", w.length > 2 ? w.slice(-2).join(" ") : "", w.length > 1 ? w.slice(0, -1).join(" ") : ""]); }, []))) add("art", 44, hd);   // 3.144.1: ESPN's preview headline is the storyline (rivalry, holiday, what's at stake)
     // a playoff game (3.92.0): the regular-season table, division race and season series no longer decide anything
     if (post) c = c.filter(function (x) { return !/^(div|divlast|topclash|relclash|leader|gap|unbs|winless|unb0|ser|top|chase|drop|close)(\||$)/.test(x.k); });
@@ -883,6 +892,21 @@
       var b2 = ((off.positions.qb || {}).athletes || [])[1]; if (b2 && b2.id) o.qb2 = { id: String(b2.id), name: b2.displayName || "", pos: "QB" };   // 3.220.0: the starter when QB1 is out
       return o; }));
   }
+  // 3.221.7 (DJ: "Didn't the Spurs beat the Celtics when they played this season?"): ESPN leaves the season series off some games (the
+  // NBA Cup final, other neutral-site games). Then the away team's schedule gives this season's earlier meetings: sum.pvMeet = [{ w, l, ws, ls }]
+  function pvMeet(lg, sum) {
+    var comp = ((sum && sum.header || {}).competitions || [])[0] || {}, ks = comp.competitors || [];
+    if ((sum.seasonseries || []).length || !/^(nba|wnba|nhl|nfl|mlb)$/.test(lg) || ks.length !== 2 || ((comp.status || {}).type || {}).state !== "pre") return Promise.resolve();
+    var a = String((ks[0].team || {}).id || ""), b = String((ks[1].team || {}).id || ""); if (!a || !b) return Promise.resolve();
+    var yr = String(((sum.header || {}).season || {}).year || "");
+    return rkFetch(bxApi(lg, "teams/" + a + "/schedule")).then(function (d) { var out = [];
+      if (!d || !yr || String((d.season || {}).year || "") !== yr) return;   // this season's games only, never last season's
+      ((d && d.events) || []).forEach(function (e) { var c = (e.competitions || [])[0] || {}, cs = c.competitors || [];
+        if (!((c.status || {}).type || {}).completed || String(e.id) === String(comp.id) || !cs.some(function (k) { return String((k.team || {}).id) === b; })) return;
+        var sc = function (k) { return Number(((k.score || {}).value != null ? k.score.value : (k.score || {}).displayValue)) || 0; }, w = cs.filter(function (k) { return k.winner; })[0], l = cs.filter(function (k) { return k !== w; })[0];
+        if (w && l) out.push({ w: String((w.team || {}).id), l: String((l.team || {}).id), ws: sc(w), ls: sc(l) }); });
+      sum.pvMeet = out; });
+  }
   function pvQB(lg, sum) {
     var comp = ((sum && sum.header || {}).competitions || [])[0] || {}, yr = String(((sum.header || {}).season || {}).year || "");
     if (BX_SPORT[lg] !== "football" || ((comp.status || {}).type || {}).state !== "pre") return Promise.resolve([]);
@@ -933,6 +957,13 @@
   // 3.113.10 (DJ: "some of these one-liners provide no value"): a line that only restates the matchup. ESPN's preview headline
   // "Notre Dame Fighting Irish take on the Auburn Tigers", "Penguins take on the Blues, look to end home slide": it starts with a team
   // and take on / host / visit / face…, and past the team names it has no number and no other name (a player, a coach)
+  function pvHeadNews(hd, sum) {
+    if (/\b(says?|said|sees?|doesn't see|believes?|thinks?|feels?|admits?|insists?|vows?|wants?|hopes?|expects?|calls?|claims?|reveals?|explains?|reflects?|addresses|talks?|opens up|weighs in|not worried|revenge tour|statement|message|tells?)\b/i.test(hd)) return true;
+    var known = {}; try { var src = JSON.stringify({ h: sum.header, l: sum.leaders, i: sum.injuries, b: sum.boxscore, s: sum.standings, g: sum.gameInfo, r: sum.rosters });
+      (src.match(/[A-Z][a-zA-Z.'-]+/g) || []).forEach(function (w) { known[w.replace(/['.]s?$/, "")] = 1; }); } catch (e) { return false; }
+    var COMMON = /^(The|A|An|In|On|At|As|And|To|For|With|After|Before|From|Into|Over|Under|Vs|Who|What|How|Why|When|Where|Can|Will|Could|Should|Is|Are|It|Its|This|That|These|Their|They|He|His|Him|Back|Home|Road|Big|Late|Early|First|Last|Next|New|Top|Game|Games|Week|Night|Day|Season|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|January|February|March|April|May|June|July|August|September|October|November|December|Cup|Final|Finals|Semifinal|Semifinals|Quarterfinal|Quarterfinals|Championship|Title|Playoff|Playoffs|Bowl|Tournament|Classic|Showdown|Rivalry|Conference|Division|League|State|University|College|Coach|Head|QB|Star|Stars|Rookie|Rookies)$/;
+    return hd.split(/[^A-Za-z.'-]+/).some(function (w) { w = w.replace(/['.]s?$/, ""); return /^[A-Z][a-z]/.test(w) && !COMMON.test(w) && !known[w]; });
+  }
   // 3.197.2: does the headline open with "<team> faces/takes on/hosts… <team>"?
   function pvMatchOpen(t, names) {
     // "Miami (FL) hosts…", "Loyola (MD) faces Dayton…" (3.208.1, DJ: the Dayton line "reads weirdly"): the tag goes, and a school's
@@ -994,6 +1025,7 @@
       var qbx = [];
       (cur.ev ? Promise.resolve(cur.ev) : bxFindEvent(g)).then(function (ev) { if (!ev) return null; cur.ev = ev; return rkFetch(bxSummaryUrl(g.league, ev)); }).then(function (sum) {
         return sum ? pvQB(g.league, sum).then(function (q) { qbx = q || []; return sum; }, function () { return sum; }) : sum; }).then(function (sum) {
+        return sum ? pvMeet(g.league, sum).then(function () { return sum; }, function () { return sum; }) : sum; }).then(function (sum) {
         if (sum) { cur.sum = sum; cur.sumAt = Date.now(); }
         var tx = null; try { tx = sum ? pvCompute(g.league, sum, qbx, g) : null; } catch (e) {}
         // a line built from records that don't match the card's own can't be checked: no line (the card's data is stale, or ESPN's is)
