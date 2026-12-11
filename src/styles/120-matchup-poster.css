@@ -38,7 +38,8 @@
 .gv-poster > .gv-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 16px 0 !important; }
 .gv-poster > .myb-chip-row { display: flex; justify-content: center; margin: 10px 16px 0; }
 .gv-poster > .feed-go { width: calc(100% - 32px) !important; max-width: none; margin: 12px 16px 0 !important; box-sizing: border-box; }
-.gv-poster .gv-teams > .tm > .nmw > * { flex: none; }   /* 106-text-size.css gives .nm flex: 1 1 0, which collapses it in a column */
+.gv-poster .gv-teams > .tm > .nmw > * { flex: none; }
+.gv-poster .gv-teams > .tm > .nmw > .rec { flex: 0 0 100%; width: 100%; text-align: center; }   /* 3.231.2: the standing always gets its own line under the name */   /* 106-text-size.css gives .nm flex: 1 1 0, which collapses it in a column */
 
 /* Folded Duo (099-duo-corner.css): the color band still runs to the card's edge; the clock's cut becomes padding instead */
 html[data-native].side-col:not(.duo):is(:not(.own-clk), .isl-on) #game-body > .gv-head.gv-poster:first-child .gv-teams { margin-right: 0; padding-right: max(10px, calc(var(--duo-cut) - 16px)); }
