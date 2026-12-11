@@ -1,0 +1,12 @@
+/* Folded iPhone Duo, iPhone app 3.226.0+ (DJ, Dec 11, 2026: "rework the app for the duo as there is no longer that area
+   that the app needed to avoid"). Only Slate's small clock is left at the top right (x 400-440, down to about 106
+   points), so rows below it run to the right edge like the cards do. The top bar and any row level with the clock keep
+   their cut. While a Slate live game or the Board is in the island (isl-on) everything stays as before.
+   The class own-clk comes from src/app/286-duo-clock.js. */
+
+/* Today's Slate: Time / League / grid / Live row (about 120-150 points down) */
+html[data-native].side-col.own-clk:not(.duo):not(.isl-on) #lineup-body .lo-row:not(#pane-l .lo-row) { padding-right: 0 !important; }
+
+/* text links (On TV's Rules and Edit, Teams' Edit order, Reset...) and Worth a look's close button: none sit by the clock */
+html[data-native].side-col.own-clk:not(.duo):not(.isl-on) .rlink:not(#pane-l .rlink),
+html[data-native].side-col.own-clk:not(.duo):not(.isl-on) .wal-x:not(#pane-l .wal-x) { margin-right: 0; }

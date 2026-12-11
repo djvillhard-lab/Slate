@@ -5,6 +5,13 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.226.1 (Dec 11, 2026)
+TestFlight: 3.226.0, no new build (web only)
+- Today's Slate: the Live button and its count are gone from the row under the title (DJ). Time, League and the two-column button stay. All games keeps its All, Live and Final switch.
+- Folded Duo, with iPhone app 3.226.0: now that only a small clock sits at the top right, rows below it run to the right edge like the cards. That covers the slate's sort row, the matchup page's scores, Explore's Top headlines card, and text buttons like On TV's Rules and Edit. Rows level with the clock (the top bar, Explore's tabs, All games' filters, Settings' first row) still stop short of it.
+- While one of your live games or the Board is in the island, the island reaches further down, so those rows stop short of it as before.
+- The app tour's slate stop no longer mentions the Live button.
+
 ## 3.226.0 (Dec 11, 2026)
 TestFlight: 3.226.0, new build (DJ said yes to it on the card, Dec 11)
 - iPhone app, folded Duo: the Wi-Fi, signal and battery are gone from the top of the side bar, and only the clock shows (DJ: "hide the WiFi thing and only show the clock"). iOS can't hide just the Wi-Fi, so the app hides all of it and draws its own clock in the same spot, the same size. When one of your live games or the Board is in the island, the clock sits under it, as before.

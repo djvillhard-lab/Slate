@@ -3,12 +3,15 @@
    buttons already stop short of the column (--strip-w, 040-components.css). These rules move the buttons and details
    that sit at the top right of a page's first block out from under it, so nothing is covered when a page opens.
    Only the first block of each page: further down, content runs edge to edge as before (DJ rejected a full gutter in
-   3.36.1 and extra top space in 3.36.3). --duo-cut ends the content about 7 points left of the clock. */
+   3.36.1 and extra top space in 3.36.3). --duo-cut ends the content about 7 points left of the clock.
+   App 3.226.0+ (own-clk, 118-duo-clock.css): only a small clock is left, down to about 106 points, so the matchup scores
+   and Explore's rundown (both lower than that) run the full width again unless a Slate live game is in the island (isl-on).
+   The rows level with the clock (Settings' first row and the other first rows here) keep their cut. */
 html[data-native].side-col:not(.duo) { --duo-cut: calc(var(--strip-w, 0px) / var(--z, 1) - 12px); }
 
 /* inside a card (16-point padding): its right-hand column */
-html[data-native].side-col:not(.duo) #game-body > .gv-head:first-child .g-side,   /* matchup: countdown or score, bell, On your slate */
-html[data-native].side-col:not(.duo) #game-body > .gv-head:first-child .gv-teams,   /* 3.208.6 (DJ: "Game score is covered in this view"): matchup, the two scores at the end of the team rows */
+html[data-native].side-col:not(.duo):is(:not(.own-clk), .isl-on) #game-body > .gv-head:first-child .g-side,   /* matchup: countdown or score, bell, On your slate */
+html[data-native].side-col:not(.duo):is(:not(.own-clk), .isl-on) #game-body > .gv-head:first-child .gv-teams,   /* 3.208.6 (DJ: "Game score is covered in this view"): matchup, the two scores at the end of the team rows */
 html[data-native].side-col:not(.duo) #team-body .tm-head .tm-top > .star {          /* team page: the star */
   margin-right: calc(var(--duo-cut) - 16px);
 }
@@ -38,9 +41,9 @@ html[data-native].side-col:not(.duo) #nw-body > .nx-gen:first-child .nx-regen {
    short of the clock, and so do the first two lines of the sentence under it (a Live Activity in the island pushes the
    clock and Wi-Fi down to about 207 points); the lines below them run the full width. Open, the first story does the same.
    The card has 14 points of padding inside the page's 16. */
-html[data-native].side-col:not(.duo) .dv > .dv-tabs + .dv-run .dv-runh { margin-right: calc(var(--duo-cut) - 14px); }
-html[data-native].side-col:not(.duo) .dv > .dv-tabs + .dv-run .dv-runl::before { content: ""; float: right; width: calc(var(--duo-cut) - 14px); height: 2.8em; }
-html[data-native].side-col:not(.duo) .dv > .dv-tabs + .dv-run > h4 + .dv-runi { padding-right: calc(var(--duo-cut) - 14px); }
+html[data-native].side-col:not(.duo):is(:not(.own-clk), .isl-on) .dv > .dv-tabs + .dv-run .dv-runh { margin-right: calc(var(--duo-cut) - 14px); }
+html[data-native].side-col:not(.duo):is(:not(.own-clk), .isl-on) .dv > .dv-tabs + .dv-run .dv-runl::before { content: ""; float: right; width: calc(var(--duo-cut) - 14px); height: 2.8em; }
+html[data-native].side-col:not(.duo):is(:not(.own-clk), .isl-on) .dv > .dv-tabs + .dv-run > h4 + .dv-runi { padding-right: calc(var(--duo-cut) - 14px); }
 
 /* Unfolded Duo, right-hand page (3.208.6): the same two spots, when the app reports the clock and Wi-Fi over that page
    (--pn-isl, set by pnMark in 288-panes.js; 0 when it reports nothing, and then nothing moves). */

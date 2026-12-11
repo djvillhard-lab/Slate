@@ -21,6 +21,11 @@ Last updated: Nov 22, 2026, 3.122.1
 - Other apps' Live Activities can't be detected and may cover the clock. Battery is hidden too (DJ picked this knowing).
 - If it looks off on the phone: adjust the two y values in `ColumnClock`.
 
+## Rows use the room (3.226.1, web)
+- With app 3.226.0+ on the folded Duo the page gets `own-clk` (`src/app/286-duo-clock.js`, from SLATE_NATIVE.app) and `isl-on` while the app reports a Slate game or Board Live Activity (SlateApp.liveShowing; ended ones count too until dismissed).
+- `own-clk:not(.isl-on)`: rows below about 106 pt run full width (`src/styles/118-duo-clock.css`: slate sort row, .rlink, .wal-x; `099-duo-corner.css`: matchup scores and Explore's rundown). Rows level with the clock (top bar, Explore tabs, All games filters, Box Office league tabs, Settings' first row and the other first rows in 099) keep their cut. Live feed untouched.
+- Measured clock zone from DJ's Dec 11 screenshots: x 400-440, y 82-104 (camera island above it). Check with shots.py folded and an --eval that adds own-clk plus a red box 66 x 106 at the top right.
+
 ## Open
 - The Live feed's own pull is still capped at 56 points; DJ may want it to match too.
 

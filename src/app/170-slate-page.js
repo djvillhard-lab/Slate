@@ -1,3 +1,5 @@
+  // DJ (Dec 11, 3.226.1): the slate's Live button is gone, so "Live only" is off for good (an old saved "on" would hide games)
+  state.liveOnly = false; try { localStorage.removeItem("slate-live-only"); } catch (e) {}
   var tgShut = null;
   function tgLoad() {
     if (tgShut) return tgShut;
@@ -125,14 +127,7 @@
         body.appendChild(lo);
       }
       if (state.date === todayInHome() && lg.length) {
-        var nLive = lg.filter(function (g) { return status(g).kind === "live"; }).length;
-        if (state.slateSort !== "league") nLive += evSlateItems(state.date).filter(function (it) { return evDayKind(it.evx) === "live"; }).length;  // golf on the course (3.215.0)
-        var lb = el("button", "lo-btn" + (liveOnly() ? " on" : "")); lb.type = "button";
-        lb.setAttribute("aria-pressed", liveOnly() ? "true" : "false"); lb.setAttribute("aria-label", "Show only live games");
-        lb.appendChild(el("i", "lo-dot")); lb.appendChild(el("span", null, "Live"));
-        lb.appendChild(el("b", null, String(nLive)));
-        lb.addEventListener("click", function () { setLiveOnly(!liveOnly()); keepScroll(renderLineup); });
-        // 3.155.1: Board and Live travel together, so at large text sizes they move to a second line as a pair
+        // 3.155.1: Board sits at the end of the row (DJ, Dec 11, 3.226.1: the Live button and its count are gone from the slate)
         var loEnd = el("span", "lo-end"); lo.appendChild(loEnd);
         // the live scoreboard (3.23.0): up to 4 of these games in one live notification; lit while it's on
         if (boardCtl() && !n3BoardHere()) {  // DJ (Dec 2): with the glass bar, Board is its own button bottom left (283-three-pages.js)
@@ -143,15 +138,6 @@
           bb.setAttribute("aria-label", "Live scoreboard: up to 4 games in one live notification" + (bdOn ? ", on with " + bdn : ", off"));
           bb.addEventListener("click", openBoard);
           loEnd.appendChild(bb);
-        }
-        loEnd.appendChild(lb);
-        if (liveOnly()) {
-          var all = lg.length; lg = lg.filter(function (g) { return status(g).kind === "live"; });
-          if (!lg.length) {
-            var nl = el("div", "notice lo-none"); nl.appendChild(el("span", null, "None of your " + all + " games are live right now."));
-            var sa = el("button", "pv-get", "Show all games"); sa.type = "button"; sa.addEventListener("click", function () { setLiveOnly(false); keepScroll(renderLineup); });
-            nl.appendChild(sa); body.appendChild(nl);
-          }
         }
       }
     }
