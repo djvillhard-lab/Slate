@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.226.2 (Dec 11, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- Explore, Home, the full rundown: the team logo is back on the left, in front of the headline. The league tag stays at the top right.
+- Explore, Home, the full rundown: the second part is now headed "Happening today" and starts under a line with space above it. It said only "Today" right under the last story, which read like stray text.
+
 ## 3.226.1 (Dec 11, 2026)
 TestFlight: 3.226.0, no new build (web only)
 - Today's Slate: the Live button and its count are gone from the row under the title (DJ). Time, League and the two-column button stay. All games keeps its All, Live and Final switch.
