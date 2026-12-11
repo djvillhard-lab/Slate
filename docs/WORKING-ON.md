@@ -6,4 +6,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
-| DJ | Today's Slate: line up the Sort button with Search | src/app/170-slate-page.js, src/styles/119-slate-sort.css | 2026-12-11 22:25 |
+| DJ | Today's Slate: line up the Sort button with Search; shared: 250-actions.js (titles cut off) | src/app/170-slate-page.js, src/styles/119-slate-sort.css, src/app/250-actions.js | 2026-12-11 22:25 |
