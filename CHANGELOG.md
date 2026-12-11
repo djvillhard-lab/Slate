@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.221.8 (Dec 11, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- Matchup page: player headshots in Players to watch (and the other round player pictures in the preview and the quick look) now sit centered in their circle and fill it, instead of sitting small and off to the left.
+- Matchup page: Form and health now covers both teams, from ESPN: each team's record, winning or losing streak, days off since its last game, and its full injury report (Out first, then doubtful, questionable and game-time decisions, with the injury and expected return date). The last meeting this season sits under them.
+
 ## 3.221.7 (Dec 11, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - Slate: matchup lines are plain facts, not news headlines. Spurs vs Celtics read "Wemby doesn't see Spurs making Friday's NBA Cup final vs. Celtics as start of revenge tour", which was ESPN's news headline. ESPN headlines that report what someone says or thinks, or use a name the game's own data doesn't (a nickname like "Wemby"), are left out now.

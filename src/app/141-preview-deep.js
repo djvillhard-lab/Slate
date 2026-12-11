@@ -21,7 +21,13 @@
     ".pd-row .n{color:var(--muted);font-size:12.5px}" +
     ".pd-pl{display:flex;align-items:center;gap:7px;min-width:0}.pd-pl.r{flex-direction:row-reverse;text-align:right}" +
     ".pd-face{position:relative;width:36px;height:36px;border-radius:50%;overflow:hidden;flex:none;display:grid;place-items:center;background:var(--raise)}" +
-    ".pd-face i{font-style:normal;font-size:12px;font-weight:800;color:#fff}.pd-face img{position:absolute;left:-4px;bottom:0;width:44px;height:auto;opacity:0}.pd-face.ok img{opacity:1}.pd-face.ok i{display:none}" +
+    ".pd-face i{font-style:normal;font-size:12px;font-weight:800;color:#fff}.pd-face img{position:absolute;left:50%;bottom:0;width:150%;height:auto;max-width:none;transform:translateX(-50%);opacity:0}.pd-face.ok img{opacity:1}.pd-face.ok i{display:none}" +
+    ".pd-fht{padding:8px 0;border-top:1px solid var(--hair)}.pd-fht:first-of-type{border-top:0;padding-top:2px}" +
+    ".pd-fhs{flex-basis:100%;font-size:13px;color:var(--muted);font-weight:700;margin-left:26px;margin-top:-2px}" +
+    ".pd-inj{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding:3px 0 3px 26px;font-size:14px;line-height:1.35}.pd-inj b{font-weight:800}" +
+    ".pd-inj .s{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;font-stretch:85%;color:var(--head);background:var(--raise);border-radius:4px;padding:1px 6px}" +
+    ".pd-inj .s.out{color:var(--ink);box-shadow:inset 0 0 0 1px var(--dim)}.pd-inj .w{font-size:13px;color:var(--muted)}" +
+    ".pd-inj0{font-size:13px;color:var(--muted);margin:2px 0 0 26px}.pd-fhh{border-top:1px solid var(--hair);padding-top:8px}" +
     ".pd-tpic{width:40px!important;height:40px!important;align-self:center}.pd-tpic .badge-logo{height:40px;margin-top:-20px}" +
     ".pd-lu>.pd-k{margin-bottom:2px}.pd-lu>.pd-k .badge{width:24px;height:24px}.pd-lu>.pd-k .badge .badge-logo{height:24px;margin-top:-12px}.pd-lu>.pv-at{margin:0 0 6px}" +
     ".pd-pn{display:flex;flex-direction:column;min-width:0;line-height:1.15}.pd-pn b{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
@@ -115,7 +121,7 @@
       d.last[sd] = l5Season(t.events, gd).reverse().slice(0, 5).map(function (e) {
         var o = e.opponent || {}, mine = e.homeTeamId === tid ? e.homeTeamScore : e.awayTeamScore, theirs = e.homeTeamId === tid ? e.awayTeamScore : e.homeTeamScore;
         var sc = mine != null && theirs != null && mine !== "" ? mine + "-" + theirs : String(e.score || "");
-        return { id: String(e.id || ""), comp: e.competitionName || e.leagueName || "", res: e.gameResult || "", at: e.atVs === "@", opp: o.abbreviation || "", oppName: o.displayName || "", score: sc };
+        return { id: String(e.id || ""), oppId: String(o.id || ""), date: e.gameDate || "", comp: e.competitionName || e.leagueName || "", res: e.gameResult || "", at: e.atVs === "@", opp: o.abbreviation || "", oppName: o.displayName || "", score: sc };
       });
     });
     // after the game (3.189.0): the score, each period, the records, and the team stats from the box score
@@ -125,6 +131,23 @@
     (cp0.competitors || []).forEach(function (x) { var sd = x.homeAway; if (sd !== "away" && sd !== "home") return; d.score[sd] = x.score; d.lines[sd] = (x.linescores || []).map(function (l) { return l.displayValue != null ? l.displayValue : l.value; }); d.rec[sd] = ((x.record || [])[0] || {}).summary || ""; });
     ((j.boxscore || {}).teams || []).forEach(function (t) { var sd = pdSide(g, j, t.team); if (!sd) return; (t.statistics || []).forEach(function (x) { if (x && x.name) d.stats[sd][x.name] = { label: x.label, v: x.displayValue }; }); });
     d.xi = pdXI(g, j);
+    // Form and health (3.221.8): each team's ESPN injury report, standings record and streak (DJ, Dec 11)
+    d.inj = { away: [], home: [] }; d.stand = { away: null, home: null }; d.tid = { away: "", home: "" };
+    (cp0.competitors || []).forEach(function (x) { if (x.homeAway === "away" || x.homeAway === "home") d.tid[x.homeAway] = String((x.team || {}).id || ""); });
+    (j.injuries || []).forEach(function (t) {
+      var sd = pdSide(g, j, t.team); if (!sd) return;
+      d.inj[sd] = (t.injuries || []).map(function (i) {
+        var a = i.athlete || {}, dt = i.details || {}, fs = (dt.fantasyStatus || {}).abbreviation || "";
+        var why = [dt.side, dt.type, dt.detail].filter(function (v) { return v && !/^not specified$/i.test(v); }).join(" ").toLowerCase();
+        if (why === "personal") why = "personal reasons";
+        return { n: a.displayName || "", s: fs === "GTD" ? "Game-time decision" : String(i.status || ""), why: why, back: dt.returnDate || "" };
+      }).filter(function (x) { return x.n && x.s; });
+    });
+    (((j.standings || {}).groups) || []).forEach(function (gr) { (((gr.standings || {}).entries) || []).forEach(function (en) {
+      var sd = en.id && en.id === d.tid.away ? "away" : en.id && en.id === d.tid.home ? "home" : ""; if (!sd) return;
+      var st = {}; (en.stats || []).forEach(function (x) { if (x && x.name) st[x.name] = x.displayValue; });
+      d.stand[sd] = { w: st.wins, l: st.losses, t: st.ties, strk: st.streak || "" };
+    }); });
     var ss = (j.seasonseries || [])[0];
     if (ss && Array.isArray(ss.events)) {
       var m = { away: 0, home: 0, draw: 0, n: 0, label: ss.shortSummary || ss.seriesLabel || "Season series" };
@@ -136,6 +159,45 @@
       if (m.n) d.meet = m;
     }
     return d;
+  }
+  // ---------- Form and health (DJ, Dec 11: "should include the two teams' injury reports and other information that makes
+  // sense inside a form and health header"). Per team, all from ESPN's game summary: record, streak, rest since the last
+  // game, then the injury report (worst status first). Then the last meeting this season (l5Season drops older games).
+  var PD_INJ = [/^out/i, /doubt/i, /question|game-time/i, /day/i];
+  function pdInjRank(s) { for (var i = 0; i < PD_INJ.length; i++) if (PD_INJ[i].test(s)) return i; return 9; }
+  function pdEtDay(t) { var x = new Date(t); if (isNaN(x)) return null; var p = x.toLocaleDateString("en-US", { timeZone: "America/New_York", year: "numeric", month: "numeric", day: "numeric" }).split("/"); return Date.UTC(+p[2], +p[0] - 1, +p[1]); }
+  function pdMd(t) { var x = new Date(/^\d{4}-\d\d-\d\d$/.test(t) ? t + "T16:00Z" : t); return isNaN(x) ? "" : x.toLocaleDateString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric" }).replace(/^(Jan|Feb|Aug|Sep|Oct|Nov|Dec) /, "$1. ").replace(/^Sep\. /, "Sept. "); }
+  function pdHealth(g, pv) {
+    var c = PD.cache[g.id], d = c && c.data; if (!d || !d.inj) return null;
+    var kind = status(g).kind, pre = kind !== "live" && kind !== "over", any = false, fc = gvCard("Form and health", "pd-fh");
+    sideOrder(g).forEach(function (sd) {
+      var tm = el("div", "pd-fht"), hd = el("div", "pd-k"); hd.appendChild(pdBadge(g, sd)); hd.appendChild(el("h4", null, short(g, sd)));
+      var bits = [], st = d.stand[sd];
+      if (st && st.w != null && st.l != null) bits.push(st.w + "-" + st.l + (st.t && st.t !== "0" ? "-" + st.t : ""));
+      else if (d.rec[sd]) bits.push(d.rec[sd]);
+      var sm = /^([WL])(\d+)$/.exec((st && st.strk) || ""); if (sm && +sm[2] >= 2) bits.push((sm[1] === "W" ? "Won " : "Lost ") + sm[2] + " straight");
+      var lg = d.last[sd][0], gd = pdEtDay(g.start), ld = lg && pdEtDay(lg.date);
+      if (pre && gd != null && ld != null && gd > ld) { var off = Math.round((gd - ld) / 864e5) - 1; bits.push(off === 0 ? "Played yesterday" : off === 1 ? "1 day off" : off + " days off"); }
+      if (bits.length) hd.appendChild(el("span", "pd-fhs", bits.join(" · ")));
+      tm.appendChild(hd);
+      var inj = d.inj[sd].slice().sort(function (a, b) { return pdInjRank(a.s) - pdInjRank(b.s); });
+      if (inj.length) inj.slice(0, 8).forEach(function (x) {
+        var r = el("div", "pd-inj"); r.appendChild(el("b", null, x.n)); r.appendChild(el("span", "s" + (pdInjRank(x.s) === 0 ? " out" : ""), x.s));
+        var why = x.why; if (pdInjRank(x.s) === 0 && x.back && gd != null && (pdEtDay(/^\d{4}-\d\d-\d\d$/.test(x.back) ? x.back + "T16:00Z" : x.back) || 0) - gd > 864e5) why = (why ? why + ", " : "") + "expected back " + pdMd(x.back);
+        if (why) r.appendChild(el("span", "w", why)); tm.appendChild(r);
+      });
+      else if (pre) tm.appendChild(el("p", "pd-inj0", "No injuries reported"));
+      fc.appendChild(tm); any = true;
+    });
+    // the last meeting this season, from either team's ESPN results (both are this season only)
+    var mt = null; sideOrder(g).forEach(function (sd) { d.last[sd].forEach(function (x) { if (x.oppId && x.oppId === d.tid[sd === "away" ? "home" : "away"] && (!mt || x.date > mt.date)) mt = { x: x, sd: sd }; }); });
+    var h2h = "";
+    if (mt && (mt.x.res === "W" || mt.x.res === "L")) { var win = mt.x.res === "W" ? mt.sd : (mt.sd === "away" ? "home" : "away"), sc = mt.x.score.split("-"); if (mt.x.res === "L") sc.reverse(); h2h = short(g, win) + " won the last meeting this season, " + sc.join("-") + " on " + pdMd(mt.x.date) + "."; }
+    else if (d.meet && d.meet.label) h2h = d.meet.label + ".";
+    else if (pv && pv.series) h2h = pv.series;
+    if (h2h) { var hl = el("p", "gv-line pd-fhh"); hl.appendChild(el("b", null, "Head to head ")); hl.appendChild(document.createTextNode(h2h)); fc.appendChild(hl); }
+    var nt = el("p", "pv-at", "From ESPN's injury report and standings."); nt.style.marginTop = "6px"; fc.appendChild(nt);
+    return any ? fc : null;
   }
   function pdBadge(g, sd) { return badgeFor(abbr(g, sd), g[sd], g[sd + "Color"], g[sd + "Alt"]); }
   function pdColors(g) { var pc = {}; try { pc = pairColors(g); } catch (e) {} return { away: hexOk(pc.away) ? pc.away : "var(--hair)", home: hexOk(pc.home) ? pc.home : "var(--hair)" }; }
