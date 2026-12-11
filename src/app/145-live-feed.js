@@ -967,7 +967,8 @@
     var split = el("div", "fd-split"), side = el("div", "fd-side");
     Array.prototype.slice.call(list.children).forEach(function (c) {
       if (/(^| )(fd-bar|fd-dlrow)( |$)/.test(c.className)) body.insertBefore(c, list);  /* the Last play line and its buttons stay across the page */
-      else if (/(^| )(fd-box|fd-ld|fd-drv|sc-stats)( |$)/.test(c.className)) side.appendChild(c); });
+      else if (/(^| )(fd-box|fd-ld)( |$)/.test(c.className)) side.appendChild(c);
+      else if (/(^| )(fd-drv|sc-stats)( |$)/.test(c.className)) side.insertBefore(c, side.querySelector(".fd-box, .fd-ld")); });  /* 3.221.1: Drives and Stats go above the box score (they landed under it, off the screen) */
     body.insertBefore(split, list); split.appendChild(list); if (side.firstChild) split.appendChild(side);
     var tp = body.querySelector(":scope > .fd-top"); if (tp) body.style.setProperty("--fd-toph", tp.offsetHeight + "px");
     return split;

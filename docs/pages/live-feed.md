@@ -349,3 +349,6 @@ Also 3.81.3: `fdList` no longer pins the on-screen game first once a filter was 
 - To shoot it: `shots.py feed:<team> --sizes open --eval` with `/mnt/project-files/live-feed-landscape/openB.js` (flips to full screen, then opens
   the feed in that page; with `--yesterday` it opens yesterday's game). `--yesterday` now also moves All games back a day for `feed:`/`game:`.
 - Open: not yet seen on a live football game (the field runs across the page) or on DJ's phone.
+- 3.221.5 (Dec 10, live check on MIN at NE): win probability, the field (ball, line to gain, red zone) and the sticky score row were right on a live
+  NFL game. Fix: Drives landed under the box score in the side; `fdSplit` now puts `.fd-drv` / `.sc-stats` above `.fd-box`. For a today game in
+  shots.py use `openB.js` without its `day-prev` click.
