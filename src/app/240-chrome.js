@@ -93,7 +93,7 @@
     var away = Math.round((new Date(state.date + "T12:00:00") - new Date(today + "T12:00:00")) / 86400000);
     var dayText = named ? shortDate : away > 0 ? "In " + away + " days" : -away + " days ago";
     $("day-label").textContent = dayText; $("l-day-label").textContent = dayText;
-    if (v === "games") agDaySub($("day-label"));  // 3.223.0: the day line says how many games are live and how many there are
+    if (v === "games") agDaySub($("day-label")); else if (v === "lineup" && typeof slDaySub === "function") slDaySub($("day-label"));  // 3.223.0: the day line says how many games are live and how many there are (the slate: how many games, 3.228.0)
     $("day-input").value = state.date; $("l-day-input").value = state.date;
     $("day-today").hidden = true; $("l-day-today").hidden = true;  // no Today pill in the header (the back button in the bottom corner returns to today)
     $("nav-lineup").hidden = isDuo;

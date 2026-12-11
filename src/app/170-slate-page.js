@@ -90,6 +90,71 @@
   var SL_TWO = null;
   function slTwo() { if (SL_TWO == null) { try { SL_TWO = localStorage.getItem("slate-sl-two") === "1"; } catch (e) { SL_TWO = false; } } return SL_TWO; }
   function slSetTwo(on) { SL_TWO = !!on; try { localStorage.setItem("slate-sl-two", on ? "1" : "0"); } catch (e) {} }
+  // ---- the Sort button and its menu (3.228.0) ----
+  function slDaySub(sub) {
+    var waitMine = (!state.settingsLoaded || (uid && !state.lineupLoaded)) && state.slateStatus !== "nodb";
+    var n = waitMine || (state.slateStatus !== "ready" && state.slateStatus !== "empty") ? 0 : lineupGames().length;
+    if (n) sub.appendChild(document.createTextNode(" \u00b7 " + n + (n === 1 ? " game" : " games")));
+  }
+  function slSortBtn() {
+    var lgS = (state.slateSort || "time") === "league", b = el("button", "sl-sort"); b.type = "button";
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3.5 16.5L7 20l3.5-3.5M17 20V4M13.5 7.5L17 4l3.5 3.5"/></svg>';
+    b.appendChild(el("span", null, lgS ? "League" : "Time"));
+    b.setAttribute("aria-haspopup", "menu"); b.setAttribute("aria-expanded", "false");
+    b.setAttribute("aria-label", "Sort and layout: sorted by " + (lgS ? "league" : "time") + (slTwo() ? ", two columns" : ", full cards"));
+    b.addEventListener("click", function (e) { e.stopPropagation(); slMenu(b); });
+    return b;
+  }
+  function slMenuClose() { var m = $("sl-menu"); if (m) m.remove(); document.querySelectorAll(".sl-sort[aria-expanded='true']").forEach(function (x) { x.setAttribute("aria-expanded", "false"); }); }
+  function slMenu(btn) {
+    if ($("sl-menu")) { slMenuClose(); return; }
+    var m = el("div", "sl-menu"); m.id = "sl-menu"; m.setAttribute("role", "menu");
+    var sort = state.slateSort || "time", two = slTwo();
+    function head(t) { m.appendChild(el("p", "sl-menu-h", t)); }
+    function item(t, on, fn) {
+      var b = el("button", "sl-menu-i" + (on ? " on" : "")); b.type = "button"; b.setAttribute("role", "menuitemradio"); b.setAttribute("aria-checked", on ? "true" : "false");
+      b.appendChild(el("span", null, t)); if (on) b.appendChild(icon("check"));
+      b.addEventListener("click", function (e) { e.stopPropagation(); slMenuClose(); if (!on) fn(); });
+      m.appendChild(b);
+    }
+    head("Sort");
+    item("By time", sort !== "league", function () { state.slateSort = "time"; state.slOrderEdit = false; saveSettings(); keepScroll(renderLineup); });
+    item("By league", sort === "league", function () { state.slateSort = "league"; state.slOrderEdit = false; saveSettings(); keepScroll(renderLineup); });
+    m.appendChild(el("div", "sl-menu-sep"));
+    head("Layout");
+    item("Full cards", !two, function () { slSetTwo(false); keepScroll(renderLineup); });
+    item("Two columns", two, function () { slSetTwo(true); keepScroll(renderLineup); });
+    document.body.appendChild(m);
+    var r = btn.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight, vh = window.innerHeight;
+    m.style.left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8)) + "px";
+    m.style.top = (r.bottom + 8 + h < vh - 8 ? r.bottom + 8 : Math.max(8, r.top - 8 - h)) + "px";
+    btn.setAttribute("aria-expanded", "true");
+    setTimeout(function () {
+      function off(e) { if ($("sl-menu") && !$("sl-menu").contains(e.target)) { slMenuClose(); } document.removeEventListener("pointerdown", off, true); window.removeEventListener("scroll", sc, true); }
+      function sc() { slMenuClose(); window.removeEventListener("scroll", sc, true); document.removeEventListener("pointerdown", off, true); }
+      document.addEventListener("pointerdown", off, true); window.addEventListener("scroll", sc, true);
+    }, 0);
+  }
+  // put the Sort button level with the first heading under it (a time like "7:00 pm", or a league's name) when that
+  // heading leaves the right side free; otherwise (two columns sorted by time, the wide time rail) it keeps its own slim row
+  function slSortPlace() {
+    var body = $("lineup-body"), row = body && body.querySelector(".sl-sort-row"); if (!row) return;
+    row.classList.remove("ride"); row.style.removeProperty("--sl-ride");
+    if (row.querySelector(".lo-board")) return;  // Classic menu: Board shares the row
+    var hd = null, nx = row.nextElementSibling;
+    while (nx && !nx.offsetHeight) nx = nx.nextElementSibling;
+    if (!nx) return;
+    if (nx.classList.contains("sl-sec")) hd = nx.querySelector(".sl-h");
+    else if (nx.classList.contains("tgroups") && !body.classList.contains("sl2")) {
+      var tg = nx.querySelector(".tgroup"), tt = tg && tg.querySelector(".tg-time"), gs = tg && tg.querySelector(".tg-games");
+      if (tt && gs && gs.getBoundingClientRect().top >= tt.getBoundingClientRect().bottom - 2) hd = tt;  // time above the cards, not beside them
+    }
+    if (!hd) return;
+    row.classList.add("ride");
+    var rb = row.getBoundingClientRect(), hb = hd.getBoundingClientRect(), bt = row.querySelector(".sl-sort").offsetHeight || 36;
+    row.style.setProperty("--sl-ride", Math.round(hb.top - rb.top + (hb.height - bt) / 2) + "px");
+    if (nx.classList.contains("sl-sec")) hd.classList.add("sl-h-ride");
+  }
   function renderLineup() {
     var body = $("lineup-body"); body.textContent = "";
     // 3.170.0 (DJ: "Want two columns option on my slate page too"): the same small cards as All games' "2 columns",
@@ -106,24 +171,11 @@
       // sort: by time (default) or by league; today also gets a one-tap "Live only"
       var lo = null;
       if (lg.length) {
-        lo = el("div", "lo-row");
-        // Time | League sits at the left of this row (where Reorder used to be), styled like it
-        var seg = el("div", "sl-seg"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Sort the slate");
-        [["time", "Time"], ["league", "League"]].forEach(function (o) {
-          var b0 = el("button", null, o[1]); b0.type = "button"; b0.setAttribute("aria-pressed", (state.slateSort || "time") === o[0] ? "true" : "false");
-          b0.addEventListener("click", function () { if ((state.slateSort || "time") === o[0]) return; state.slateSort = o[0]; state.slOrderEdit = false; saveSettings(); keepScroll(renderLineup); });
-          seg.appendChild(b0);
-        });
-        lo.appendChild(seg);
-      }
-      if (lo) {
-        // 3.121.4 (Drew: "tell me how many games are on my slate for that day"): the day's count, above the sort row
-        body.appendChild(el("div", "sl-count", lg.length + (lg.length === 1 ? " game" : " games") + " on your slate"));
-        var tb2 = el("button", "lo-btn ag2-btn sl2-btn" + (slTwo() ? " on" : "")); tb2.type = "button";
-        tb2.setAttribute("aria-pressed", slTwo() ? "true" : "false"); tb2.setAttribute("aria-label", "Show the slate in two columns of small cards");
-        tb2.innerHTML = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="1.5" y="2" width="5.5" height="5" rx="1"/><rect x="9" y="2" width="5.5" height="5" rx="1"/><rect x="1.5" y="9" width="5.5" height="5" rx="1"/><rect x="9" y="9" width="5.5" height="5" rx="1"/></svg>';
-        tb2.addEventListener("click", function () { slSetTwo(!slTwo()); keepScroll(renderLineup); });
-        lo.appendChild(tb2);
+        // 3.228.0 (DJ, Dec 11, concept B: "the sorting buttons and the tile button are using a lot of space"): the count moved
+        // into the day line under the title (slDaySub), and Time | League plus the tiles button became one small Sort
+        // button that opens a menu. It rides on the first time or league heading's line (slSortPlace) so it adds no row.
+        lo = el("div", "lo-row sl-sort-row");
+        lo.appendChild(slSortBtn());
         body.appendChild(lo);
       }
       if (state.date === todayInHome() && lg.length) {
@@ -139,6 +191,7 @@
           bb.addEventListener("click", openBoard);
           loEnd.appendChild(bb);
         }
+        if (!loEnd.children.length) loEnd.remove();  // 3.228.0: an empty end would push the Sort button off the right edge
       }
     }
     if (!loading) { var lsg = suggestionBlock("live"); if (lsg) body.appendChild(lsg); }
@@ -213,6 +266,7 @@
     // League order: Reorder sits under everything, below Finished too
     if (lg.length && state.slateSort === "league" && !state.slOrderEdit) { var orw = el("div", "sl-ord-row"); orw.appendChild(slOrdBtn("sl-ordb")); body.appendChild(orw); }
     }
+    slSortPlace();  // 3.228.0: the Sort button rides on the first heading's line
     if (loading) return;
     var sg = suggestionBlock("slate"); if (sg) body.appendChild(sg);
     var bts = betsBlock(lgAll); if (bts) body.appendChild(bts);  // the whole slate: finished games (in their own group) and the Live-only filter must not take picks away (3.45.1)

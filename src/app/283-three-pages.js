@@ -287,6 +287,7 @@
     var shortDate = fmtDate(day, { weekday: "short" }) + ", " + fmtDate(day, { month: "short", day: "numeric" });
     $("day-label").textContent = Math.abs(away) <= 1 || state.view !== "lineup" ? shortDate : away > 0 ? "In " + away + " days" : -away + " days ago";
     if (state.view === "games" && typeof agDaySub === "function") agDaySub($("day-label"));  // 3.223.0: plus live and game counts
+    else if (state.view === "lineup" && typeof slDaySub === "function" && Math.abs(away) <= 1) slDaySub($("day-label"));  // 3.228.0: plus the slate's game count
     $("day-input").value = day;
     $("day-today").hidden = day === today || n3DayOn();  // 3.129.2 (DJ): Today is bottom right only   // the Back button used to jump to today; the bar took its place
   }

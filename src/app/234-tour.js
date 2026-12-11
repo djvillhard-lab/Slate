@@ -55,7 +55,7 @@
       { title: "A quick tour of Slate", text: "About a minute. Each stop lights up one part of the app and says what it does. Tap Next to keep going, or End tour any time.", go: function () { tourRow(false); tourGo("lineup"); tourTop(); } },
       { title: "Your slate", text: "Tonight's games, picked by your slate rules. Tap a game for its quick look: the line, players to watch, then the live score and how it ended. Press and hold a game for the full matchup page.",
         at: ["#lineup-body .g"], go: function () { tourGo("lineup"); } },
-      { title: "Sort the slate", text: "Time or League sorts the slate. The square button shows two columns of small cards.", at: ["#lineup-body .lo-row"], go: function () { tourGo("lineup"); tourTop(); } },
+      { title: "Sort the slate", text: "The Sort button sorts the slate by time or by league, and can show two columns of small cards.", at: ["#lineup-body .sl-sort"], go: function () { tourGo("lineup"); tourTop(); } },
       { title: "Board", text: NATIVE ? "Your slate's games, 4 at a time, in one live scoreboard on your Lock Screen. All day rotates through the slate; star a game to put it first. Or pick your own 4. While it's on, other live notifications stay off."
           : "In the iPhone app, Board puts 4 of your games in one live scoreboard on your Lock Screen.",
         at: ["#n3-bd", "#lineup-body .lo-board"], go: function () { tourGo("lineup"); } },
