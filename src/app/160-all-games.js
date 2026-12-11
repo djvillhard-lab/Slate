@@ -359,7 +359,7 @@
     var bits = [];
     if (nx) bits.push(fin ? "Next game at " + timeText(nx.start) : "Starting at " + timeText(nx.start)  /* 3.223.4 (DJ: "Why does nhl say games and the others don't?"): the same words for every league; the count is on the right */);
     // 3.226.6 (DJ: "Instead of final, say all games completed today or something like that")
-    if (fin) bits.push(fin === gs.length ? (fin === 1 ? "Game completed" : "All games completed") + (state.date === todayInHome() ? " today" : "") : fin + " final");
+    if (fin) bits.push(fin === gs.length ? "All games completed" /* every league the same, even one game (DJ) */ + (state.date === todayInHome() ? " today" : "") : fin + " final");
     bits.forEach(function (t) { if (p.childNodes.length) p.appendChild(document.createTextNode(" · ")); p.appendChild(document.createTextNode(t)); });
     return p;
   }

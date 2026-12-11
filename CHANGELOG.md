@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.226.7 (Dec 11, 2026)
+TestFlight: 3.226.0, no new build (web only)
+- All games: every finished league says "All games completed today", including a league with only one game ("Game completed today" is gone).
+
 ## 3.226.6 (Dec 11, 2026)
 TestFlight: 3.226.0, no new build (web only)
 - All games: when every game in a league is over, the line under its name says "All games completed today" ("Game completed today" for a single game) instead of "All final". On another day it leaves out "today".
