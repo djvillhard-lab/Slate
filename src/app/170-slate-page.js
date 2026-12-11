@@ -19,7 +19,7 @@
     });
     return out;
   }
-  function timeGroups(list0) {
+  function timeGroups(list0, kx) {
     var groups = [], idx = {};
     list0.forEach(function (g) { var t = timeText(g.start); if (!(t in idx)) { idx[t] = groups.length; groups.push({ t: t, list: [] }); } groups[idx[t]].list.push(g); });
     var wrap = el("div", "tgroups");
@@ -28,7 +28,7 @@
       var kinds = gr.list.map(tgKind);
       sec.style.setProperty("--tg-t", JSON.stringify(gr.t + " \u00b7 "));  // two columns (109-slate-two.css): the start time goes in front of each small card's countdown, because the time rail is hidden there
       if (kinds.indexOf("live") !== -1) sec.setAttribute("data-now", "live"); else if (kinds.indexOf("upcoming") !== -1) sec.setAttribute("data-now", "next");
-      var tp = gr.t.split(" "), tt = el("button", "tg-time"), key = state.date + "|" + gr.t;
+      var tp = gr.t.split(" "), tt = el("button", "tg-time"), key = state.date + "|" + gr.t + (kx || "");
       tt.type = "button";
       tt.appendChild(el("b", null, tp[0])); tt.appendChild(el("i", null, (tp[1] || "").toLowerCase()));
       var chev = el("span", "tg-chev"); chev.setAttribute("aria-hidden", "true"); tt.appendChild(chev);
@@ -54,23 +54,23 @@
     });
     return wrap;
   }
-  // league view: your teams' games first, then each league in your order (else the app's usual order)
+  // league view: each league in your order (else the app's usual order); your teams' games sit in their own league (DJ, Dec 11, 3.226.4)
   function slLeagueOrder(keys) {
     var ord = (state.slateLgOrder || []).length ? state.slateLgOrder : ((state.gamesOrder || []).length ? state.gamesOrder : ORDER);
-    var at = function (k) { var i = ord.indexOf(k); return i !== -1 ? i : k === "mine" ? -1 : 999 + (ORDER.indexOf(k) === -1 ? 99 : ORDER.indexOf(k)); };
+    var at = function (k) { var i = ord.indexOf(k); return i !== -1 ? i : 999 + (ORDER.indexOf(k) === -1 ? 99 : ORDER.indexOf(k)); };
     return keys.slice().sort(function (a, b) { return at(a) - at(b); });
   }
   function slLeagueGroups(lg) {
-    var mine = lg.filter(function (g) { return !g.custom && hasFav(g); }), rest = lg.filter(function (g) { return mine.indexOf(g) === -1; }), by = {};
-    rest.forEach(function (g) { var k = g.custom ? "custom" : g.league; (by[k] = by[k] || []).push(g); });
-    var out = [], keys0 = Object.keys(by).filter(function (k) { return k !== "custom"; }); if (mine.length) { by.mine = mine; keys0.push("mine"); }
-    slLeagueOrder(keys0).forEach(function (k) { out.push({ k: k, name: k === "mine" ? "My teams" : (LEAGUES[k] || {}).name || k.toUpperCase(), list: by[k] }); });
+    var by = {};
+    lg.forEach(function (g) { var k = g.custom ? "custom" : g.league; (by[k] = by[k] || []).push(g); });
+    var out = [], keys0 = Object.keys(by).filter(function (k) { return k !== "custom"; });
+    slLeagueOrder(keys0).forEach(function (k) { out.push({ k: k, name: (LEAGUES[k] || {}).name || k.toUpperCase(), list: by[k] }); });
     if (by.custom) out.push({ k: "custom", name: "Added by hand", list: by.custom });
     return out;
   }
   function slOrderBox(lg) {
-    var keys = slLeagueOrder(["mine"].concat(Object.keys(LEAGUES).filter(function (k) { return lg.some(function (g) { return g.league === k && !(hasFav(g) && !g.custom); }); })));
-    var nameOf = function (k) { return k === "mine" ? "My teams" : (LEAGUES[k] || {}).name || k; };
+    var keys = slLeagueOrder(Object.keys(LEAGUES).filter(function (k) { return lg.some(function (g) { return g.league === k && !g.custom; }); }));
+    var nameOf = function (k) { return (LEAGUES[k] || {}).name || k; };
     var box = el("div", "tord sl-ord");
     var oh = el("div", "sl-ord-h"); oh.appendChild(el("p", "hint", "Section order"));
     var dn = el("button", "rlink", "Done"); dn.type = "button"; dn.addEventListener("click", function () { state.slOrderEdit = false; keepScroll(renderLineup); renderDockSort(); }); oh.appendChild(dn); box.appendChild(oh);
@@ -79,7 +79,7 @@
       [["up", -1, "‹"], ["down", 1, "›"]].forEach(function (m) {
         var b = el("button", "x ford-b ford-" + m[0], m[2]); b.type = "button"; b.setAttribute("aria-label", "Move " + nameOf(k) + " " + m[0]);
         b.disabled = (m[1] < 0 && i === 0) || (m[1] > 0 && i === keys.length - 1);
-        b.addEventListener("click", function () { var o = slLeagueOrder(["mine"].concat(Object.keys(LEAGUES))), a = o.indexOf(keys[i]), c = o.indexOf(keys[i + m[1]]); var x = o[a]; o[a] = o[c]; o[c] = x; state.slateLgOrder = o; saveSettings(); keepScroll(renderLineup); });
+        b.addEventListener("click", function () { var o = slLeagueOrder(Object.keys(LEAGUES)), a = o.indexOf(keys[i]), c = o.indexOf(keys[i + m[1]]); var x = o[a]; o[a] = o[c]; o[c] = x; state.slateLgOrder = o; saveSettings(); keepScroll(renderLineup); });
         r.appendChild(b);
       });
       box.appendChild(r);
@@ -152,8 +152,9 @@
       if (n) body.appendChild(n);
       if (!loading) { var evb0 = evSlateBlock(); if (evb0) body.appendChild(evb0); }  // golf and F1 (3.116.0)
     } else {
-    // today: finished games move to a "Finished" group at the bottom, so live and upcoming games lead the page
-    var finDone = state.date === todayInHome() && !state.slOrderEdit ? lg.filter(function (g) { return status(g).kind === "over"; }) : [];
+    // today, sorted by time: finished games move to a "Finished" group at the bottom, so live and upcoming games lead the page.
+    // Sorted by league they stay in their league, at the bottom of its list (DJ, Dec 11, 3.226.4)
+    var finDone = state.date === todayInHome() && !state.slOrderEdit && state.slateSort !== "league" ? lg.filter(function (g) { return status(g).kind === "over"; }) : [];
     if (finDone.length) lg = lg.filter(function (g) { return finDone.indexOf(g) === -1; });
     // golf at its first tee time among the games when the slate is sorted by time (3.215.0); done for the day = Finished
     var evIt = state.slateSort === "league" || state.slOrderEdit ? [] : evSlateItems(state.date);
@@ -171,7 +172,12 @@
         hb.appendChild(el("span", "count", String(gp.list.length))); hb.appendChild(icon("more"));
         hb.addEventListener("click", function () { var f = Object.assign({}, state.slateFold || {}); if (f[gp.k]) delete f[gp.k]; else f[gp.k] = 1; state.slateFold = f; saveSettings(); keepScroll(renderLineup); });
         sec.appendChild(hb);
-        if (!shut) sec.appendChild(timeGroups(gp.list));
+        if (!shut) {
+          var gOn = state.date === todayInHome() ? gp.list.filter(function (g) { return status(g).kind !== "over"; }) : gp.list;
+          var gFin = gp.list.filter(function (g) { return gOn.indexOf(g) === -1; }).sort(function (a, b) { return String(a.start).localeCompare(String(b.start)); });
+          if (gOn.length) sec.appendChild(timeGroups(gOn));
+          if (gFin.length) sec.appendChild(timeGroups(gFin, "|fin"));
+        }
         body.appendChild(sec);
       });
     } else body.appendChild(timeGroups(tgMix(lg, evIt.filter(function (it) { return !(liveOnly() && state.date === todayInHome()) || evDayKind(it.evx) === "live"; }), false)));

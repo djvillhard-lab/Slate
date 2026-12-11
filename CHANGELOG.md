@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.226.4 (Dec 11, 2026)
+TestFlight: 3.226.0, no new build (web only)
+- Today's Slate, sorted by League: no more "My teams" section at the top. Your teams' games sit in their own league's dropdown with the rest of that league.
+- Today's Slate, sorted by League: no more "Finished" section at the bottom. A finished game stays in its league and moves to the bottom of that league's list. Sorted by Time still gathers finished games under Finished.
+
 ## 3.226.3 (Dec 11, 2026)
 TestFlight: 3.226.0, no new build (web only)
 - Explore, Home: when one of your teams is in the game the day's main card is about, the card's photo now shows your team. Tonight's NBA Cup final wears ESPN's photo of Jayson Tatum guarded by Victor Wembanyama for a Celtics fan, where it showed the Spurs bench. The app reads the team's roster from ESPN so it knows which players are yours, and a photo with a player from each side wins. Someone who follows neither team sees the same photo as before.
