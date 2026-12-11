@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.230.1 (Dec 11, 2026)
+TestFlight: 3.226.0, no new build (web only)
+- Today's Slate, folded Duo: the Sort button stays clear of the clock. On the phone it couldn't find the Search button to line up with, so it went all the way to the right edge. Now it lines up with Search, and on the folded Duo it never goes past the clock's edge.
+
 ## 3.230.0 (Dec 11, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - Matchup page: the top card is redesigned as a "fight poster". The two teams now face each other with big logos on a diagonal split of their team colors. Each team shows its name, record and standing, plus its score once the game starts. The countdown, clock or Final sits in a box in the middle with the TV channel. The betting line, venue, On your slate and Add bet now sit centered inside the card, where before they floated below it.

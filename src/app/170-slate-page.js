@@ -142,7 +142,7 @@
     row.classList.remove("ride"); row.style.removeProperty("--sl-ride");
     // 3.229.2 (DJ: "Align the new button with the settings and search buttons"): its right edge lines up with Search's,
     // which also keeps it clear of the folded Duo's clock
-    var fb = $("btn-find"), fr = fb && fb.offsetParent ? fb.getBoundingClientRect() : null, rr0 = row.getBoundingClientRect();
+    var fb = $("btn-find"), fr = fb && fb.getClientRects().length ? fb.getBoundingClientRect() : null, rr0 = row.getBoundingClientRect();
     body.style.setProperty("--sl-pr", fr && fr.right < rr0.right && fr.right > rr0.left + 120 ? Math.round(rr0.right - fr.right) + "px" : "0px");
     if (row.querySelector(".lo-board")) return;  // Classic menu: Board shares the row
     var hd = null, nx = row.nextElementSibling;
