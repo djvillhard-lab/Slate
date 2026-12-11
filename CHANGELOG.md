@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.224.0 (Dec 11, 2026)
+TestFlight: 3.182.1 (63), no new build (web only)
+- Explore, Make Picks leaderboard: it ranks by points (since 3.219.0), and now it says so. The percent right is gone from each row, the number on the right reads "pts", and a line under the board says "Ranked by points. Underdogs pay more than favorites, so the most right picks doesn't always lead." The percent stays in a person's all-time record as "Picks right".
+- Tap anyone on the board to see their week in full: every finished pick, day by day, with the score, what they picked, what it paid and why (big favorite 2, favorite or toss-up 3, underdog 4, big underdog 5, spread and total 3), right or wrong, the lock's double, perfect nights, a total for each day and the week total that matches the board. Arrows step back through every week played. Picks on games that aren't final stay hidden for other people, shown only as a count. Their all-time record sits under it.
+- The app tour's Make Picks stop now mentions tapping a person on the board.
+
 ## 3.223.5 (Dec 11, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - All games: every league says "Starting at 6:00 PM" under its name. Leagues with several games used to say "Games starting at", so NHL read differently from the rest. The number of games is on the right.
