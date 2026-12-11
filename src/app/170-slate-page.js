@@ -143,7 +143,7 @@
     // 3.229.2 (DJ: "Align the new button with the settings and search buttons"): its right edge lines up with Search's,
     // which also keeps it clear of the folded Duo's clock
     var fb = $("btn-find"), fr = fb && fb.getClientRects().length ? fb.getBoundingClientRect() : null, rr0 = row.getBoundingClientRect();
-    body.style.setProperty("--sl-pr", fr && fr.right < rr0.right && fr.right > rr0.left + 120 ? Math.round(rr0.right - fr.right) + "px" : "0px");
+    if (fr && rr0.width && fr.right < rr0.right && fr.right > rr0.left + 120) body.style.setProperty("--sl-pr", Math.round(rr0.right - fr.right) + "px");  // a failed measure keeps the last good one
     if (row.querySelector(".lo-board")) return;  // Classic menu: Board shares the row
     var hd = null, nx = row.nextElementSibling;
     while (nx && !nx.offsetHeight) nx = nx.nextElementSibling;
@@ -276,6 +276,9 @@
     if (lg.length && state.slateSort === "league" && !state.slOrderEdit) { var orw = el("div", "sl-ord-row"); orw.appendChild(slOrdBtn("sl-ordb")); body.appendChild(orw); }
     }
     slSortPlace();  // 3.228.0: the Sort button rides on the first heading's line
+    // 3.230.2 (DJ: still under the clock): measure again once the header has settled (on the phone the header and its
+    // Search button can be drawn after the slate)
+    if (!slSortPlace.q) { slSortPlace.q = 1; requestAnimationFrame(function () { slSortPlace.q = 0; slSortPlace(); }); setTimeout(slSortPlace, 400); }
     if (loading) return;
     var sg = suggestionBlock("slate"); if (sg) body.appendChild(sg);
     var bts = betsBlock(lgAll); if (bts) body.appendChild(bts);  // the whole slate: finished games (in their own group) and the Live-only filter must not take picks away (3.45.1)

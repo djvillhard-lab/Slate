@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.230.2 (Dec 11, 2026)
+TestFlight: 3.226.0, no new build (web only)
+- Today's Slate, folded Duo: the Sort button is measured again once the top of the page has finished drawing, so it lines up under Search there too. Before, it could be measured too early and slide back under the clock. It also always stops short of the clock with the app's new clock (iPhone app 3.226.0).
+
 ## 3.230.1 (Dec 11, 2026)
 TestFlight: 3.226.0, no new build (web only)
 - Today's Slate, folded Duo: the Sort button stays clear of the clock. On the phone it couldn't find the Search button to line up with, so it went all the way to the right edge. Now it lines up with Search, and on the folded Duo it never goes past the clock's edge.
