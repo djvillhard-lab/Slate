@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.227.1 (Dec 11, 2026)
+TestFlight: 3.226.0, no new build (web only)
+- All games: the switch at the top reads All, Live, Completed ("Final" is now "Completed").
+- All games: each league row is one line again, just the logo, the league name and its game count. The line under the name ("Starting at 7:00 PM", "All games completed today", "2 live") is gone.
+- The app tour's All games stop uses the new word.
+
 ## 3.227.0 (Dec 11, 2026)
 TestFlight: 3.226.0, no new build (web only)
 - Game quick look (tap a game on the slate or All games), before the game: the two players to watch are now two slim rows in one box, with the position and team over the full name and the stat on the right (31.6 PPG), instead of two big cards.

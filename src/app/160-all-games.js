@@ -260,7 +260,7 @@
     // 3.223.2 (DJ didn't follow "Next" and picked removing it): All, Live, Final; the row shows when one of those cuts the day
     if (st === "next") st = state.agSt = "all";
     var useful = ["live", "final"].some(function (k) { return cnt[k] && cnt[k] < cnt.all; });
-    if (useful) [["all", "All"], ["live", "Live"], ["final", "Final"]].forEach(function (o) {
+    if (useful) [["all", "All"], ["live", "Live"], ["final", "Completed"]].forEach(function (o) {
       if (!cnt[o[0]] && o[0] !== "all") return;
       var b = el("button", "cf-tab" + (o[0] === "live" ? " ag-st-live" : "")); b.type = "button";
       if (o[0] === "live") b.appendChild(el("i", "ag-dot"));
@@ -359,7 +359,7 @@
     var bits = [];
     if (nx) bits.push(fin ? "Next game at " + timeText(nx.start) : "Starting at " + timeText(nx.start)  /* 3.223.4 (DJ: "Why does nhl say games and the others don't?"): the same words for every league; the count is on the right */);
     // 3.226.6 (DJ: "Instead of final, say all games completed today or something like that")
-    if (fin) bits.push(fin === gs.length ? "All games completed" /* every league the same, even one game (DJ) */ + (state.date === todayInHome() ? " today" : "") : fin + " final");
+    if (fin) bits.push(fin === gs.length ? "All games completed" /* every league the same, even one game (DJ) */ + (state.date === todayInHome() ? " today" : "") : fin + " completed");  // DJ: "Completed", not "final"
     bits.forEach(function (t) { if (p.childNodes.length) p.appendChild(document.createTextNode(" · ")); p.appendChild(document.createTextNode(t)); });
     return p;
   }
@@ -389,7 +389,7 @@
     var sec = el(many ? "button" : "div", "sec ag-sec" + (many ? " sec-tg" : "") + (shut ? " shut" : ""));
     if (many) { sec.type = "button"; sec.setAttribute("aria-expanded", shut ? "false" : "true"); }
     sec.appendChild(agLogo(lg));
-    var tt = el("span", "sec-t"); tt.appendChild(el("h2", null, title)); tt.appendChild(agLgLine(lg)); sec.appendChild(tt);
+    var tt = el("span", "sec-t"); tt.appendChild(el("h2", null, title)); sec.appendChild(tt);  // 3.227.1 (DJ: "I don't want any text beneath the league name"): one line; agLgLine kept, unused
     var cn = el("span", "count");
     if (shown.length !== list.length) { cn.appendChild(el("em", null, String(shown.length))); cn.appendChild(document.createTextNode(" of " + list.length)); }
     else cn.textContent = list.length + (list.length === 1 ? " game" : " games");
