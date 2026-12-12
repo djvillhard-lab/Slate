@@ -12,3 +12,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 | DJ | shared: 283-three-pages.js (Standings page) | 283-three-pages.js | 2026-12-12 00:55 |
 | DJ | shared: body.html (Standings page) | body.html | 2026-12-12 00:55 |
 | DJ | shared: 280-ios-bridge.js (Standings page) | 280-ios-bridge.js | 2026-12-12 01:05 |
+| DJ | Header clock under the logo + Explore header (folded Duo) | src/app/286-duo-clock.js, new src/styles/123-header-clock.css, ios/ (branch only) | 2026-12-12 00:55 |
