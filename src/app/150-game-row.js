@@ -203,6 +203,10 @@
       }
       row.appendChild(p);
     }
+    // 3.232.0 (DJ, Dec 11, option B: "the team one liners need color even if not live ... difficult to tell which team is which"):
+    // on the slate every team line is in its team's color (made readable on the card), before, during and after the game.
+    // A line about both teams stays as it is; a live line with no team stays red
+    if (mode === "lineup" && !g.custom) [].forEach.call(row.querySelectorAll("p.hl"), function (p) { hlTeamInk(g, p); });
     if (row.classList.contains("panel") && !g.custom) teamStripe(row, g);   // 3.91.0: the two teams' colors down the left edge
     return row;
   }

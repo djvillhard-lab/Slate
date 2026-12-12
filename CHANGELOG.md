@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.232.0 (Dec 11, 2026)
+TestFlight: 3.226.0, no new build (web only)
+- Today's Slate: each team's one-liner is now in that team's color before, during and after the game, not only while it's live, so you can tell at a glance which line goes with which team. The colors are lightened where needed so they stay easy to read on the card. The line about both teams stays in plain italics.
+
 ## 3.231.2 (Dec 11, 2026)
 TestFlight: 3.182.1 (63), no new build (web only)
 - Matchup page: fixed 3.231.1. The standing ("1st West", "2nd East") is back on its own line under the team name. Only the favorite star sits beside the name, and nothing overlaps.
