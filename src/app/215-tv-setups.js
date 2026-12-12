@@ -832,28 +832,54 @@
   function tvsRedrawRules() { var body = $("tv-body"); if (!body || !TVS.edit || !TVS.edit.rules) return; keepScroll(function () { body.textContent = ""; tvsRulesPage(body); }); }
   // drag a league by its handle: only that row moves while the finger is down; the order is saved when it lifts
   function tvsLgDrag(grip, row, list) {
-    grip.addEventListener("pointerdown", function (e) {
-      if (e.button) return;
-      e.preventDefault(); try { grip.setPointerCapture(e.pointerId); } catch (er) {}
+    tvsFinger(grip, function () {
       row.classList.add("drag");
-      function mv(ev) {
-        var rows = [].slice.call(list.children), y = ev.clientY;
-        for (var i = 0; i < rows.length; i++) {
-          var r = rows[i]; if (r === row) continue;
-          var b = r.getBoundingClientRect(), mid = b.top + b.height / 2;
-          if (y < mid && rows.indexOf(row) > i) { list.insertBefore(row, r); break; }
-          if (y > mid && rows.indexOf(row) < i && (i === rows.length - 1 || y < rows[i + 1].getBoundingClientRect().top + rows[i + 1].getBoundingClientRect().height / 2 || rows[i + 1] === row)) { list.insertBefore(row, r.nextSibling); break; }
+      return {
+        move: function (x, y) {
+          var rows = [].slice.call(list.children);
+          for (var i = 0; i < rows.length; i++) {
+            var r = rows[i]; if (r === row) continue;
+            var b = r.getBoundingClientRect(), mid = b.top + b.height / 2;
+            if (y < mid && rows.indexOf(row) > i) { list.insertBefore(row, r); break; }
+            if (y > mid && rows.indexOf(row) < i && (i === rows.length - 1 || y < rows[i + 1].getBoundingClientRect().top + rows[i + 1].getBoundingClientRect().height / 2 || rows[i + 1] === row)) { list.insertBefore(row, r.nextSibling); break; }
+          }
+        },
+        up: function () {
+          row.classList.remove("drag");
+          var byK = {}; TVS.rules.lg.forEach(function (x) { byK[x.k] = x; });
+          TVS.rules.lg = [].map.call(list.children, function (r) { return byK[r.getAttribute("data-k")]; }).filter(Boolean);
+          [].forEach.call(list.children, function (r, i) { var n = r.querySelector(".num"); if (n) n.textContent = String(i + 1); });
+          tvsRulesSave();
         }
-      }
-      function up() {
-        grip.removeEventListener("pointermove", mv); grip.removeEventListener("pointerup", up); grip.removeEventListener("pointercancel", up);
-        row.classList.remove("drag");
-        var byK = {}; TVS.rules.lg.forEach(function (x) { byK[x.k] = x; });
-        TVS.rules.lg = [].map.call(list.children, function (r) { return byK[r.getAttribute("data-k")]; }).filter(Boolean);
-        [].forEach.call(list.children, function (r, i) { var n = r.querySelector(".num"); if (n) n.textContent = String(i + 1); });
-        tvsRulesSave();
-      }
-      grip.addEventListener("pointermove", mv); grip.addEventListener("pointerup", up); grip.addEventListener("pointercancel", up);
+      };
+    });
+  }
+  // 3.236.2 (DJ: "I can't drag or resize the TVs"): a finger drag runs on touch events, not pointer events. On the iPhone
+  // the pointer version could be cancelled as soon as the finger moved (the page took the touch to scroll), so the TV never
+  // moved. Here the TV's own touchstart and touchmove say "not a scroll" (preventDefault), which iOS always honors.
+  // A mouse or pencil still uses pointer events. down(x, y, target) starts a drag and returns {move(x, y), up()}, or nothing.
+  function tvsFinger(node, down) {
+    var cur = null;
+    function end() { var c = cur; cur = null; if (c && c.up) c.up(); }
+    node.addEventListener("touchstart", function (e) {
+      if (e.touches.length !== 1) { end(); return; }
+      var p = e.touches[0]; cur = down(p.clientX, p.clientY, e.target) || null;
+      if (cur && e.cancelable) e.preventDefault();
+    }, { passive: false });
+    node.addEventListener("touchmove", function (e) {
+      if (!cur) return;
+      if (e.cancelable) e.preventDefault();
+      var p = e.touches[0]; if (p) cur.move(p.clientX, p.clientY);
+    }, { passive: false });
+    node.addEventListener("touchend", end, { passive: true });
+    node.addEventListener("touchcancel", end, { passive: true });
+    node.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "touch" || e.button) return;   // fingers go through the touch events above
+      var c = down(e.clientX, e.clientY, e.target); if (!c) return;
+      e.preventDefault(); try { node.setPointerCapture(e.pointerId); } catch (er) {}
+      function mv(ev) { c.move(ev.clientX, ev.clientY); }
+      function up() { node.removeEventListener("pointermove", mv); node.removeEventListener("pointerup", up); node.removeEventListener("pointercancel", up); if (c.up) c.up(); }
+      node.addEventListener("pointermove", mv); node.addEventListener("pointerup", up); node.addEventListener("pointercancel", up);
     });
   }
   // redraws only the wall and the panel (never during a drag: a drag moves the one TV's box)
@@ -942,25 +968,20 @@
   }
   // drag a TV, or its corner, in grid steps. Only the TV's own box moves while the finger is down; the panel redraws after.
   function tvsDrag(node, rz, t, i, wall) {
-    node.addEventListener("pointerdown", function (e) {
-      if (e.button) return;
-      var resize = e.target === rz, r = wall.getBoundingClientRect(), ux = r.width / TVW, uy = r.height / TVH;
-      var sx = e.clientX, sy = e.clientY, o = { x: t.x, y: t.y, w: t.w, h: t.h }, moved = false;
-      try { node.setPointerCapture(e.pointerId); } catch (er) {}
-      e.preventDefault();
+    tvsFinger(node, function (sx, sy, target) {
+      var resize = target === rz, r = wall.getBoundingClientRect(), ux = r.width / TVW, uy = r.height / TVH;
+      var o = { x: t.x, y: t.y, w: t.w, h: t.h }, moved = false;
       if (TVS.sel !== i) { TVS.sel = i; [].forEach.call(wall.children, function (c, k) { c.classList.toggle("sel", k === i); }); }
-      function mv(ev) {
-        var dx = Math.round((ev.clientX - sx) / ux), dy = Math.round((ev.clientY - sy) / uy);
-        if (dx || dy) moved = true;
-        if (resize) { t.w = Math.max(4, Math.min(TVW - o.x, o.w + dx)); t.h = Math.max(3, Math.min(TVH - o.y, o.h + dy)); }
-        else { t.x = Math.max(0, Math.min(TVW - o.w, o.x + dx)); t.y = Math.max(0, Math.min(TVH - o.h, o.y + dy)); }
-        tvsPlace(node, t);
-      }
-      function up() {
-        node.removeEventListener("pointermove", mv); node.removeEventListener("pointerup", up); node.removeEventListener("pointercancel", up);
-        // the redraw waits until the finger has been up 0.4s, like every other redraw in Slate
-        setTimeout(function () { if (TVS.edit) tvsEdRedraw(); }, moved ? 420 : 0);
-      }
-      node.addEventListener("pointermove", mv); node.addEventListener("pointerup", up); node.addEventListener("pointercancel", up);
+      return {
+        move: function (x, y) {
+          var dx = Math.round((x - sx) / ux), dy = Math.round((y - sy) / uy);
+          if (dx || dy) moved = true;
+          if (resize) { t.w = Math.max(4, Math.min(TVW - o.x, o.w + dx)); t.h = Math.max(3, Math.min(TVH - o.y, o.h + dy)); }
+          else { t.x = Math.max(0, Math.min(TVW - o.w, o.x + dx)); t.y = Math.max(0, Math.min(TVH - o.h, o.y + dy)); }
+          tvsPlace(node, t);
+        },
+        // the redraw waits until the finger has been up 0.4s, like every other redraw in Slate (a tap redraws at once, for the panel)
+        up: function () { setTimeout(function () { if (TVS.edit) tvsEdRedraw(); }, moved ? 420 : 0); }
+      };
     });
   }

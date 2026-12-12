@@ -33,6 +33,8 @@ Code: `src/app/210-tv.js` (its new styles are injected from the file as `#tv-css
 
 - 3.176.0 (DJ): "Put a game on a TV" is laid out like All games ALL: a `lo-btn` Live toggle (only when it narrows the list), league `sec sec-tg` drop-downs in your All games tab order, folded by default (`TVS.pkShut`, `slate-tv-pkshut`), 10 cards then "Show all" (`TVS.pkAll`). Cards are `gameRow(g, "games")` with "Put on" TV buttons under them (`tvsPickCard`).
 
+- 3.236.2 (DJ, Dec 12: "I can't drag or resize the TVs"): finger drags in the editor (move, corner resize) and the league grip in Rules run on touch events with preventDefault (`tvsFinger` in `215-tv-setups.js`), not pointer events. On the iPhone the pointer version got cancelled as the page took the touch as a scroll; Chromium never showed it. Mouse and pencil still use pointer events. Check a drag with `scripts/shots.py tv --click ".tvs-acts .rlink:last-child" --drag ".tvs-ed .tvs-tv@60,40"` (new `--drag` option: a real finger drag, prints where the box ended up).
+
 ## Open
 - Second release (DJ picked it): learning from swaps (which leagues/teams land on which TV), and a red "Close game: put it on the main TV?" note.
 - Hidden channels are per phone. Saving them with the profile needs `260-persistence.js` (shared file).

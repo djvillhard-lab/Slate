@@ -10,7 +10,7 @@
     python3 scripts/shots.py lineup --gate                                  (the log-in page; --gate invite = the sign-up page)
     SLATE_PASS=... python3 scripts/shots.py settings --readonly --name welcome-2 --eval "document.querySelector('#acct button').click(); document.querySelector('.wl-next').click()"
 
-Options: --text xs|s|m|l|xl|auto (the Text size setting, for this run only), --look dark|paper (the theme, with its own accent, for this run only), --font archivo|mona|flex|saira|noto|serif (the Font setting, for this run only), --teams "A,B" (favorite teams for this run; add --readonly so they are never saved), --newsletters "pulse,bounce" (The Athletic newsletters under the slate, for this run), --tap "sel" (a real finger tap on the first visible match, after --click), --yesterday (the day before: finished games), --tomorrow (the slate's next day:
+Options: --text xs|s|m|l|xl|auto (the Text size setting, for this run only), --look dark|paper (the theme, with its own accent, for this run only), --font archivo|mona|flex|saira|noto|serif (the Font setting, for this run only), --teams "A,B" (favorite teams for this run; add --readonly so they are never saved), --newsletters "pulse,bounce" (The Athletic newsletters under the slate, for this run), --tap "sel" (a real finger tap on the first visible match, after --click), --drag "sel@dx,dy[,ms]" (a real finger drag of the first visible match, after --tap, taking ms (default 400); prints where it ended up), --yesterday (the day before: finished games), --tomorrow (the slate's next day:
 upcoming games), --full (the whole page, not just the first screen), --wait seconds,
 --espn-swap "a=>b,c=>d" (change ESPN request URLs, e.g. "dates=202611=>dates=202511" to show last season's games),
 --init "js" (run before the page loads, e.g. "localStorage.setItem('slate-welcome','1')" opens the welcome a new person gets), --eval "js" (run in the page just before each screenshot, e.g. to tap something; what it returns is printed), --name label (added to the file names),
@@ -81,6 +81,7 @@ def main():
     prof = 0  # --profile SECONDS: record the page's CPU use for that long (after --tap) and print where the time went
     # (line numbers are index.html's: build with python3 build.py --plain first to get real ones, then build normally again)
     tap = None  # --tap "sel": a real touch tap, after --click
+    drag = None  # --drag "sel@dx,dy": a real finger drag (touch down, move in steps, lift) from the middle of the first visible match, after --tap
     nls = None  # --newsletters "pulse,bounce": The Athletic newsletters shown under the slate, for this run only
     teams = None  # --teams "Notre Dame,Duke": favorite teams for this run only (read-only, never saved)
     sizes, wait, scroll, pages, text, tomorrow, full, look, league, filt, click = list(SIZES), 6.0, None, [], None, False, False, None, None, None, None
@@ -108,6 +109,7 @@ def main():
         if a == "--look": look = args[i + 1]; i += 2; continue
         if a == "--profile": prof = float(args[i + 1]); i += 2; continue
         if a == "--tap": tap = args[i + 1]; i += 2; continue
+        if a == "--drag": drag = args[i + 1]; i += 2; continue
         if a == "--newsletters": nls = [t.strip() for t in args[i + 1].split(",") if t.strip()]; i += 2; continue
         if a == "--teams": teams = [t.strip() for t in args[i + 1].split(",") if t.strip()]; i += 2; continue
         if a == "--league": league = args[i + 1]; i += 2; continue
@@ -287,6 +289,26 @@ def main():
                         hit = host.evaluate("(([x, y]) => { const e = document.elementFromPoint(x, y); return e ? e.tagName + '.' + (e.className.baseVal !== undefined ? e.className.baseVal : e.className) : 'nothing'; })(%s)" % json.dumps([box[0] + off[0], box[1] + off[1]]))
                         print(f"  {size}: tapping {tap} at {round(box[0] + off[0])},{round(box[1] + off[1])} (top of the screen there: {hit})")
                         host.touchscreen.tap(box[0] + off[0], box[1] + off[1]); page.wait_for_timeout(1200)
+                if drag:  # a real finger drag: what's under the finger, then where the element ended up
+                    dsel, _, dd = drag.rpartition("@"); dv = [float(v) for v in dd.split(",")]; ddx, ddy = dv[0], dv[1]; dms = dv[2] if len(dv) > 2 else 400
+                    box = page.evaluate("(s => { const e = [...document.querySelectorAll(s)].find(x => x.offsetWidth); if (!e) return null; e.scrollIntoView({block: 'center'}); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })(%s)" % json.dumps(dsel))
+                    if box is None: print(f"  {size}: nothing visible matches --drag {dsel}")
+                    else:
+                        off = [0, 0]
+                        if page is not host:
+                            fe = page.frame_element(); fb = fe.bounding_box(); off = [fb["x"], fb["y"]]
+                        x0, y0 = box[0] + off[0], box[1] + off[1]
+                        where = "(s => { const e = [...document.querySelectorAll(s)].find(x => x.offsetWidth); if (!e) return 'gone'; const r = e.getBoundingClientRect(); return Math.round(r.left) + ',' + Math.round(r.top) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height); })(%s)" % json.dumps(dsel)
+                        before = page.evaluate(where)
+                        hit = host.evaluate("(([x, y]) => { const e = document.elementFromPoint(x, y); return e ? e.tagName + '.' + (e.className.baseVal !== undefined ? e.className.baseVal : e.className) : 'nothing'; })(%s)" % json.dumps([x0, y0]))
+                        cdp = host.context.new_cdp_session(host)
+                        def touch(t, x, y): cdp.send("Input.dispatchTouchEvent", {"type": t, "touchPoints": [] if t == "touchEnd" else [{"x": x, "y": y, "id": 1}]})
+                        touch("touchStart", x0, y0); host.wait_for_timeout(80)
+                        nst = max(12, int(dms / 30))
+                        for k in range(1, nst + 1): touch("touchMove", x0 + ddx * k / nst, y0 + ddy * k / nst); host.wait_for_timeout(max(1, dms / nst))
+                        mid = page.evaluate(where)
+                        touch("touchEnd", 0, 0); host.wait_for_timeout(900)
+                        print(f"  {size}: dragging {dsel} by {ddx:g},{ddy:g} from {round(x0)},{round(y0)} (under the finger: {hit}): {before} -> {mid} while down -> {page.evaluate(where)} after")
                 if prof:
                     cdp = host.context.new_cdp_session(host if page is host else page)
                     cdp.send("Profiler.enable"); cdp.send("Profiler.setSamplingInterval", {"interval": 500}); cdp.send("Profiler.start")

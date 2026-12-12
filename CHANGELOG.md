@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.236.2 (Dec 12, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- On TV, setting up your TVs: dragging a TV to move it and dragging its corner to resize it work again on the iPhone. The finger was being taken by the page as a scroll the moment it moved, so the TV stayed put. Dragging a league into order in TV Rules had the same problem and works again too.
+
 ## 3.236.1 (Dec 12, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Today's Slate: the Suggestions button is just the ✦ icon now, no word. It's a round button left of Sort; tapping it opens the same list. On the Duo the list now runs all the way to the right side of the sheet instead of stopping short.

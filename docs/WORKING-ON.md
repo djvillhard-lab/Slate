@@ -7,4 +7,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
 | DJ | News page: Explore Home (league picks: More / Normal / Hide) | src/app/204-discover.js, src/styles/103-news-front.css, src/app/234-tour.js | 2026-12-12 23:46 |
-| DJ | On TV (TV setups drag) | src/app/215-tv-setups.js, scripts/shots.py | 2026-12-12 23:58 |
