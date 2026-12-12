@@ -92,3 +92,5 @@ good story, each tagged with why, only when tapped, easy to add, closing goes ba
 - App tour: new "Suggestions" stop after "Sort the slate".
 - Open: no thumbs in the sheet (adding already teaches `logAct("add")`). Storyline only appears once that league's news notes
   have loaded this session.
+- 3.236.1 (DJ): the button is just the ✦ icon (round, 36pt, 44pt tap area). The sheet ignores the right safe-area inset
+  (the folded Duo's old side column) so its content runs to the right edge; the sheet starts below the camera.

@@ -11,7 +11,7 @@
   var SSG = { kept: {}, open: false };
   function ssgBtn() {
     var b = el("button", "ssg-btn"); b.type = "button";
-    b.appendChild(icon("sparkle")); b.appendChild(el("span", null, "Suggestions"));
+    b.appendChild(icon("sparkle"));  // 3.236.1 (DJ: "just the icon, not the word")
     b.setAttribute("aria-haspopup", "dialog");
     b.setAttribute("aria-label", "Suggestions: other games " + ssgWhen() + " you may want to add to your slate");
     b.addEventListener("click", function (e) { e.stopPropagation(); if (typeof slMenuClose === "function") slMenuClose(); ssgOpen(); });

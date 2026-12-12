@@ -4,7 +4,10 @@
   border-radius: 999px; background: var(--lg-fill); border: 1px solid var(--lg-edge); box-shadow: var(--lg-hi); color: var(--ink);
   font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; position: relative; margin-left: auto; flex: none; }
 #lineup-body .ssg-btn::after { content: ""; position: absolute; inset: -4px 0; }  /* 44-point tap height */
-#lineup-body .ssg-btn svg { width: 16px; height: 16px; flex: none; color: var(--accent); }
+#lineup-body .ssg-btn svg { width: 18px; height: 18px; flex: none; color: var(--accent); }
+/* 3.236.1 (DJ): icon only, a round 36-point button; ::after makes the tap area 44 points */
+#lineup-body .ssg-btn { width: 36px; padding: 0; min-width: 36px; }
+#lineup-body .ssg-btn::after { inset: -4px; }
 #lineup-body .ssg-btn + .sl-sort { margin-left: 8px !important; }
 #lineup-body .sl-sort-row.ride .ssg-btn { transform: translateY(var(--sl-ride, 0px)); }
 #lineup-body .ssg-row { display: flex; justify-content: flex-end; margin: 8px 0 10px; }
@@ -32,3 +35,6 @@
 html:has(#sheet-ssg.open), html:has(#sheet-ssg.open) body { overflow: hidden !important; }
 /* no Feed button on the cards here: it sat over the TV line and the + (the button kit shows it with two :not(#_)) */
 #sheet-ssg .ssg-item .g .g-feed:not(#_):not(#_):not(#_) { display: none !important; }
+/* 3.236.1 (DJ: "On duo, move this content over to the right side"): the folded Duo's right safe area (the old side column)
+   padded the sheet's right side; the sheet starts below the camera, so it uses the full width like the left side */
+html body #sheet-ssg .sheet.ssg-sheet { padding-right: 16px !important; padding-left: 16px !important; }
