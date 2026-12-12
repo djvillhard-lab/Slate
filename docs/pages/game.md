@@ -176,3 +176,4 @@ Code: `src/app/146-game-graphics.js` (styles inside, `GFX_CSS`), two `section("g
 - Open: inside the preview, "Before the game" (after a recap) and "The deep dive" are still tap-to-open.
 - 3.231.1: the favorite star sits beside the name with a negative right margin, so the name stays centered and both sides line up (DJ).
 - 3.231.2: in 3.231.1 the poster's 'flex: none' rule overrode .rec's flex-basis, so on DJ's phone the standing moved onto the name line under the star. Now .rec is flex: 0 0 100%. Checked in the Saira and Archivo fonts.
+- 3.232.3 (DJ, Dec 11): The Athletic's headlines card is the last thing on the Matchup page (end of renderGame), not inside the preview or recap section (pvExtras).

@@ -97,8 +97,6 @@
     // standings live with team stats; previews keep the Athletic links and byline
     function pvExtras(box) {
       if (!sport) standFill(box);
-      var ath = athFor(g.league, [short(g, "away"), short(g, "home")]);
-      if (ath.length) box.appendChild(linkList("From The Athletic", ath.slice(0, 5)));
     }
     function boxFill(box) {
       if (live) {
@@ -161,6 +159,9 @@
       if (sport) { if (sport !== "soccer") section("box", "Player stats", "This season", boxFill); teamSec(); }
     }
     if (gcTop) body.appendChild(gcTop);
+    // 3.232.3 (DJ, Dec 11: "Move these headlines to the bottom of this matchup page"): The Athletic's stories end the page
+    var ath = athFor(g.league, [short(g, "away"), short(g, "home")]);
+    if (ath.length) body.appendChild(linkList("From The Athletic", ath.slice(0, 5)));
   }
   // the matchup page's preview sections (odds, quick read or recap, deep dive, players, form, headlines)
   // the game's top performers straight from the box score, each with a full line (at least four stats)

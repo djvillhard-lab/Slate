@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.232.3 (Dec 12, 2026)
+TestFlight: 3.226.0 (68), no new build (web only)
+- Matchup page: the "From The Athletic" headlines are now at the very bottom of the page instead of in the middle of the preview.
+
 ## 3.232.2 (Dec 12, 2026)
 TestFlight: 3.226.0 (68), no new build (web only)
 - All games: standings and playoff brackets are gone from the page. The Standings button inside each league is removed, and so are the "Standings" link on team pages and "Full standings" on the matchup page, which opened them there. They get their own new page next, for every sport and league.
