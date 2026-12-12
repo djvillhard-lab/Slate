@@ -10,3 +10,9 @@ html.page-clk.side-col:not(.duo) .title.has-brand > svg.brand { grid-row: 1 !imp
 html.page-clk.side-col:not(.duo) .title.has-brand > #hdr-clk { display: block; grid-column: 1; grid-row: 2; justify-self: center; align-self: start; margin-top: 2px; font-size: 14px; font-weight: 800; line-height: 1.2; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
 html.page-clk.side-col:not(.duo) .title.has-brand.one-line > svg.brand { width: 34px !important; height: 34px !important; }
 html.page-clk.side-col:not(.duo) .title:not(.has-brand) > #hdr-clk { display: none; }
+
+/* The camera (3.234.4, DJ: "I do have to worry about the top right corner for folded duo because of camera punch out"):
+   the camera hole sits at the top of the old side column, about 400-437 points across of 466. Only the top bar is level
+   with it, so only the top bar's buttons stop short of it (Search ends about 394); rows below run to the normal margin. */
+html[data-native].page-clk.side-col:not(.duo) .toprow:not(#pane-l .toprow),
+html[data-native].page-clk.side-col:not(.duo) .toprow.lineup-top:not(#pane-l .toprow) { padding-right: calc(72px / var(--z, 1)) !important; }
