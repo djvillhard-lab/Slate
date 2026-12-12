@@ -4,6 +4,8 @@
 #lineup-body .sl-sort-row { display: flex; padding-right: var(--sl-pr, 0px) !important; justify-content: flex-end !important; margin: 8px 0 10px !important; min-height: 0; }
 #lineup-body .sl-sort-row.ride { height: 0; margin: 0 !important; align-items: flex-start; overflow: visible; position: relative; z-index: 2; }
 #lineup-body .sl-sort-row.ride .sl-sort { transform: translateY(var(--sl-ride, 0px)); }
+/* 3.234.2 (DJ: "move it away from the matchup card slightly"): a little more room between the button and the first card */
+#lineup-body .sl-sort-row.ride + .tgroups > .tgroup:first-child > .tg-games { margin-top: 6px; }
 #lineup-body .sl-sort { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; min-width: 44px; padding: 0 14px 0 11px;
   border-radius: 999px; background: var(--lg-fill); border: 1px solid var(--lg-edge); box-shadow: var(--lg-hi); color: var(--ink);
   font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; position: relative; margin-left: auto !important; }

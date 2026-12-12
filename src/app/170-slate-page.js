@@ -143,7 +143,10 @@
     // 3.229.2 (DJ: "Align the new button with the settings and search buttons"): its right edge lines up with Search's,
     // which also keeps it clear of the folded Duo's clock
     var fb = $("btn-find"), fr = fb && fb.getClientRects().length ? fb.getBoundingClientRect() : null, rr0 = row.getBoundingClientRect();
-    if (fr && rr0.width && fr.right < rr0.right && fr.right > rr0.left + 120) body.style.setProperty("--sl-pr", Math.round(rr0.right - fr.right) + "px");  // a failed measure keeps the last good one
+    // 3.234.2 (DJ: "Center the sort button with the settings and search buttons"): its middle sits under the middle of the pair
+    var gb = $("btn-settings"), gr = gb && gb.getClientRects().length ? gb.getBoundingClientRect() : null, pw = row.querySelector(".sl-sort").offsetWidth || 84;
+    if (fr && gr && rr0.width && fr.right <= rr0.right + 1 && gr.left > rr0.left + 60) body.style.setProperty("--sl-pr", Math.max(0, Math.round(rr0.right - ((gr.left + fr.right) / 2 + pw / 2))) + "px");
+    else if (fr && rr0.width && fr.right < rr0.right && fr.right > rr0.left + 120) body.style.setProperty("--sl-pr", Math.round(rr0.right - fr.right) + "px");  // a failed measure keeps the last good one
     if (row.querySelector(".lo-board")) return;  // Classic menu: Board shares the row
     var hd = null, nx = row.nextElementSibling;
     while (nx && !nx.offsetHeight) nx = nx.nextElementSibling;
@@ -156,7 +159,7 @@
     if (!hd) return;
     row.classList.add("ride");
     var rb = row.getBoundingClientRect(), hb = hd.getBoundingClientRect(), bt = row.querySelector(".sl-sort").offsetHeight || 36;
-    row.style.setProperty("--sl-ride", Math.round(hb.top - rb.top + (hb.height - bt) / 2) + "px");
+    row.style.setProperty("--sl-ride", Math.round(hb.top - rb.top + (hb.height - bt) / 2 - 3) + "px");  // 3 points up, away from the card under it (3.234.2)
     // 3.229.2 (DJ: "I don't like the dropdown arrow and number of games being pushed over"): a league heading keeps its
     // count and arrow where every other league has them; the button rides only where it clears them, else it gets its own line
     if (nx.classList.contains("sl-sec")) {
