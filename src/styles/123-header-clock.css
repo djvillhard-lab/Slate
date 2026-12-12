@@ -1,0 +1,12 @@
+/* Explore's header, like the Slate's and All games' (286-duo-clock.js): the day under the name, beside the calendar mark */
+#title-sub.dv-day { display: inline-flex !important; align-items: center; gap: 4px; font-size: 15px; font-weight: 700; color: var(--muted); }
+#title-sub.dv-day svg { flex: none; width: 19px; height: 19px; color: var(--dim); }
+
+/* The clock under the hammer (DJ, Dec 11, 2026), folded Duo with an app build that leaves the clock to the page
+   (html.page-clk, 286-duo-clock.js). The mark shrinks a little and sits in the top row; the time is centered under it,
+   level with the line under the page name. Pages without the mark show no clock. */
+#hdr-clk { display: none; }
+html.page-clk.side-col:not(.duo) .title.has-brand > svg.brand { grid-row: 1 !important; align-self: end !important; width: 34px !important; height: 34px !important; margin: 0 auto !important; }
+html.page-clk.side-col:not(.duo) .title.has-brand > #hdr-clk { display: block; grid-column: 1; grid-row: 2; justify-self: center; align-self: start; margin-top: 2px; font-size: 14px; font-weight: 800; line-height: 1.2; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+html.page-clk.side-col:not(.duo) .title.has-brand.one-line > svg.brand { width: 34px !important; height: 34px !important; }
+html.page-clk.side-col:not(.duo) .title:not(.has-brand) > #hdr-clk { display: none; }

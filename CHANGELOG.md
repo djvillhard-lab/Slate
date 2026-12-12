@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.233.0 (Dec 12, 2026)
+TestFlight: 3.226.0 (68), no new build (web only)
+- Explore: the header matches the Slate and All games: the same size hammer, and the day ("Fri, Dec 11") under the name with the calendar mark (DJ).
+- Folded Duo: the page is ready to show the clock right under a slightly smaller hammer, in the same spot on every page that has the hammer (pages without it show no clock). It turns on with the next iPhone app build, which stops drawing the clock in the side bar. Until then nothing changes.
+
 ## 3.232.6 (Dec 12, 2026)
 TestFlight: 3.226.0 (68), no new build (web only)
 - Live feed: opening Box score no longer changes anything above it (DJ: "I don't want box score button to change anything on page above it when pressed"). The score bar, records and win probability look the same with it open or closed. The box score itself stays tighter.

@@ -23,3 +23,44 @@
   }
   window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(pin); } }, { passive: true });
 })();
+
+// Explore's header matches the Slate's and All games' (DJ, Dec 11, 2026): the same full-size mark and a second line with
+// the day ("Fri, Dec 11" beside the calendar mark), instead of the short one-line header. Explore shows today, so the
+// line is plain text, not a date picker. Three pages navigation only; the open Duo's two panes keep their own headers.
+(function () {
+  var cal = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h16V20H4zM4 10.5h16M8.5 4v4M15.5 4v4"/></svg>';
+  var rt0 = renderTop;
+  renderTop = function () {
+    rt0();
+    var sub = $("title-sub"), tl = $("title"), td = $("title-d");
+    if (state.view !== "news" || isDuo || !sub || !tl || (td && !td.hidden) || !(typeof n3On === "function" && n3On())) { if (sub) sub.classList.remove("dv-day"); return; }
+    var t = todayInHome(), txt = fmtDate(t, { weekday: "short" }) + ", " + fmtDate(t, { month: "short", day: "numeric" });
+    if (sub.getAttribute("data-day") !== txt || !sub.querySelector("svg")) { sub.innerHTML = cal + "<span></span>"; sub.lastChild.textContent = txt; sub.setAttribute("data-day", txt); }
+    sub.classList.add("dv-day"); sub.hidden = false; tl.classList.remove("one-line");
+  };
+})();
+
+// The clock under the mark (DJ, Dec 11, 2026: "shrink the logo slightly and add the clock directly beneath it"; "Pages
+// without the hammer will just not show the clock"). An iPhone app build that no longer draws its own clock in the side
+// column says so with SLATE_NATIVE.pageClock; then, on the folded Duo, the page shows the time under the hammer in the
+// top left of every page that has it, in the same spot on every page (styles/123-header-clock.css).
+(function () {
+  var N = window.SLATE_NATIVE;
+  if (!N || !N.pageClock) return;
+  var root = document.documentElement, tl = $("title"), mark = $("brand-r");
+  if (!tl || !mark) return;
+  root.classList.add("page-clk");
+  var c = document.createElement("span"); c.id = "hdr-clk"; c.setAttribute("role", "timer"); c.setAttribute("aria-label", "Time");
+  mark.insertAdjacentElement("afterend", c);
+  var fmt;
+  try { fmt = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }); } catch (e) { fmt = null; }
+  function tick() {
+    var d = new Date(), s;
+    if (fmt && fmt.formatToParts) s = fmt.formatToParts(d).filter(function (p) { return p.type !== "dayPeriod"; }).map(function (p) { return p.value; }).join("").trim();
+    else s = (d.getHours() % 12 || 12) + ":" + String(d.getMinutes()).padStart(2, "0");
+    if (c.textContent !== s) c.textContent = s;
+  }
+  tick();
+  setInterval(tick, 5000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) tick(); });
+})();

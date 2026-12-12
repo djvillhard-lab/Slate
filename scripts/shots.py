@@ -86,6 +86,7 @@ def main():
     sizes, wait, scroll, pages, text, tomorrow, full, look, league, filt, click = list(SIZES), 6.0, None, [], None, False, False, None, None, None, None
     oldapp = False
     appver = "3.0"
+    pageclk = False
     two = False
     safari = False  # --safari: the website in Safari on an iPhone (no app shell), with a pretend TestFlight link for invites
     simple = ""  # --simple [l|xl|xxl]: Simple mode on for this run (287-simple.js), at that text size
@@ -120,7 +121,8 @@ def main():
         if a == "--full": full = True; i += 1; continue
         if a == "--two": two = True; i += 1; continue  # open Duo (3.141.0): two pages side by side instead of one full-screen page
         if a == "--old-app": oldapp = True; i += 1; continue
-        if a == "--app": appver = args[i + 1]; i += 2; continue  # the iPhone app's version the page is told (default 3.0), e.g. 3.226.0 for Slate's own Duo clock
+        if a == "--app": appver = args[i + 1]; i += 2; continue
+        if a == "--page-clock": pageclk = True; i += 1; continue  # an app build that leaves the folded Duo's clock to the page (under the hammer)  # the iPhone app's version the page is told (default 3.0), e.g. 3.226.0 for Slate's own Duo clock
         if a == "--eval": ev = args[i + 1]; i += 2; continue
         if a == "--init": inits.append(args[i + 1]); i += 2; continue
         if a == "--name": name = args[i + 1]; i += 2; continue
@@ -193,7 +195,7 @@ def main():
             page.on("console", lambda m: errors.append("blocked by the script rule: " + m.text[9:]) if m.text.startswith("SLATECSP ") and ("blocked by the script rule: " + m.text[9:]) not in errors else None)
             page.add_init_script("document.addEventListener('securitypolicyviolation',function(e){console.log('SLATECSP '+e.effectiveDirective+' '+(e.blockedURI||'inline')+(e.sample?' ['+e.sample+']':''))});")
             if safari: page.add_init_script("try{localStorage.setItem('slate-app-link','https://testflight.apple.com/join/SHOTS123')}catch(e){}")
-            else: page.add_init_script("window.SLATE_NATIVE={platform:'ios',app:'" + appver + "',strip:%s,webNav:%s};try{var k='lineup.look',v=JSON.parse(localStorage.getItem(k)||'{}');v.device='%s';localStorage.setItem(k,JSON.stringify(v));}catch(e){}" % ("true" if S["strip"] else "false", "false" if oldapp else "true", S["device"]))
+            else: page.add_init_script("window.SLATE_NATIVE={platform:'ios',app:'" + appver + "',pageClock:" + ("true" if pageclk else "false") + ",strip:%s,webNav:%s};try{var k='lineup.look',v=JSON.parse(localStorage.getItem(k)||'{}');v.device='%s';localStorage.setItem(k,JSON.stringify(v));}catch(e){}" % ("true" if S["strip"] else "false", "false" if oldapp else "true", S["device"]))
             # the once-only "Pick a username" page (3.213.0) would cover every shot of the test account; skip it like "Not now"
             page.add_init_script("try{sessionStorage.setItem('slate-uname-later','1')}catch(e){}")
             for js in inits: page.add_init_script("try{%s}catch(e){}" % js)
