@@ -424,7 +424,7 @@
   // a finished game's line is kept on this phone, so reopening Slate doesn't refetch every final's game data
   // 3.134.6 (DJ: "Please reset all the one liners so I can test the new ones"): once per phone, the one-liners saved on it (finals'
   // lines and preview lines) are dropped, so every line is worked out again with the current rules. Change the stamp to reset again
-  (function () { try { if (localStorage.getItem("slate-lines-reset") !== "3.221.7") { localStorage.removeItem("slate-hlc"); localStorage.removeItem("slate-pv"); localStorage.setItem("slate-lines-reset", "3.221.7"); } } catch (e) {} })();
+  (function () { try { if (localStorage.getItem("slate-lines-reset") !== "3.232.1") { localStorage.removeItem("slate-hlc"); localStorage.removeItem("slate-pv"); localStorage.setItem("slate-lines-reset", "3.232.1"); } } catch (e) {} })();
   var HLC = (function () { try { var m = JSON.parse(localStorage.getItem("slate-hlc") || "{}") || {}, cut = Date.now() - 3 * 864e5; Object.keys(m).forEach(function (k) { if (!(m[k].at > cut) || !("tm" in m[k]) || /^[^:]{3,40}: \d+ (passing|rushing|receiving) yds/.test(m[k].t || "")) delete m[k]; }); return m; } catch (e) { return {}; } })();
   function hlcPut(id, text, tm) { if (HLC[id] && HLC[id].t === text && HLC[id].tm === tm) return; HLC[id] = { t: text, tm: tm || "", at: Date.now() }; try { localStorage.setItem("slate-hlc", JSON.stringify(HLC)); } catch (e) {} }
   // a line about one team gets that team's abbreviation in front ("TEX: Manning threw 3 interceptions"),
@@ -606,6 +606,19 @@
       // "won five in a row" counted a Carabao Cup and a Europa League win on a 4-3-3 league record)
       var ln = String(e.leagueName || e.leagueAbbreviation || ""), gl = String(((sum.header || {}).league || {}).name || ""), ga = String(((sum.header || {}).league || {}).abbreviation || "");
       return sport !== "soccer" || !ln || !gl || ln === gl || ln === ga || String(e.leagueAbbreviation || "") === ga; }); formEv[i] = form[i]; form[i] = form[i].map(function (e) { return e.gameResult; }); });  // this season only (3.91.3)
+    // 3.232.1 (DJ wants true lines that differ game to game, not one table template): goals in this competition's last five games,
+    // counted from ESPN's results. A matchup line only when the two sides' numbers make a contrast or a shared story
+    if (sport === "soccer") { var g5 = {}; ids.forEach(function (i) { var ev = formEv[i] || []; if (ev.length < 5) return; var f0 = 0, a0 = 0;
+        ev.forEach(function (e) { var hs = +e.homeTeamScore || 0, as = +e.awayTeamScore || 0, home = String(e.homeTeamId) === i; f0 += home ? hs : as; a0 += home ? as : hs; }); g5[i] = { f: f0, a: a0 }; });
+      if (g5[A] && g5[H]) { var gw = function (n) { return n === 1 ? "one goal" : (NW[n] || n) + " goals"; }, sc0 = null;
+        ids.forEach(function (i) { var o = oth(i); if (g5[i].f >= 9 && g5[o].a >= 7 && !sc0) sc0 = [44, T[i].name + " have scored " + g5[i].f + " in their last five league games, " + T[o].name + " have conceded " + g5[o].a, i]; });
+        if (!sc0 && g5[A].a <= 2 && g5[H].a <= 2) sc0 = [42, "Two tight defences: " + T[H].name + " have let in " + gw(g5[H].a) + " in their last five league games, " + T[A].name + " " + gw(g5[A].a)];
+        if (!sc0 && g5[A].f >= 9 && g5[H].f >= 9) sc0 = [40, "Goals likely: " + T[H].name + " have " + g5[H].f + " in their last five league games, " + T[A].name + " " + g5[A].f];
+        if (!sc0) ids.forEach(function (i) { var o = oth(i); if (g5[i].f <= 2 && g5[o].a <= 3 && !sc0) sc0 = [38, T[i].name + " have scored " + gw(g5[i].f) + " in their last five league games, against a " + T[o].name + " side that has let in " + gw(g5[o].a)]; });
+        if (sc0) add("g5", sc0[0], sc0[1]); var g5t = sc0 && sc0[2];
+        // one side's own run of goals, when the pair makes no contrast: "Ipswich have conceded 10 in their last five league games"
+        ids.forEach(function (i) { if (g5t) return; if (g5[i].a >= 10) add("g5a|" + i, 34, T[i].name + " have conceded " + g5[i].a + " in their last five league games");
+          else if (g5[i].f >= 10) add("g5f|" + i, 32, T[i].name + " have scored " + g5[i].f + " in their last five league games"); }); } }
     // Nov 20, 2026 (DJ: "I'd like to know who Murray State lost to"): the one game that broke a four-of-five run, by name
     var oppNm = function (o) { var dn = String((o || {}).displayName || ""), row = ((typeof window !== "undefined" && window.TEAM_LIST) || []).filter(function (r) { return r[0] === dn; })[0]; return row && row[5] && row[5].length <= 18 ? row[5] : dn; };
     var odd = function (i, res) { var ev = formEv[i] || [], k = -1, n = 0; ev.forEach(function (e, j) { if (e.gameResult !== "W" && res === "W" || e.gameResult === "W" && res !== "W") { n++; k = j; } }); if (n !== 1 || !(ev[k].opponent || {}).displayName) return "";
@@ -665,7 +678,7 @@
       // 3.197.2 (DJ: "I'm one-click away from seeing the line, so not really helpful… unless there is something more to it"): a big
       // spread alone is gone too; only the surprising favorite stays
       if (rkF > rkD && rkD < 99) add("line", 40, T[fav].name + " favored by " + sp + " over higher-ranked " + dog0);
-      else if (wl(dg) - wl(fav) >= 4) add("line", 38, T[fav].name + " (" + T[fav].rec.total + ") favored by " + sp + " over " + the0 + dog0 + " (" + T[dg].rec.total + ")"); }
+      else if (wl(dg) - wl(fav) >= 4) add("line", 38, T[fav].name + " favored by " + sp + " over " + the0 + dog0 + " despite the worse record"); }   // 3.232.1 (DJ: "shouldn't mention their records, I can see the record on the card already")
     if (m && byAbbr[m[1]] && byAbbr[m[1]] !== H && parseFloat(m[2]) <= -1 && sport !== "football" && sport !== "bball") {}
     // 3.144.1 (DJ: "I expect more with the one liners"): how the betting line has moved since it opened (DraftKings, in ESPN's pick center)
     var psp = (pk && pk.pointSpread) || {}, oH = parseFloat(((psp.home || {}).open || {}).line), cH = parseFloat(((psp.home || {}).close || {}).line);
@@ -720,7 +733,8 @@
             // its value: the top of the table and escaping the drop matter most; a climb into the top four by how far it goes
             var v0 = / top of/.test(why0) ? 56 : /drop zone/.test(why0) ? 48 : /top four/.test(why0) ? 34 + (pos[i] - best) : 22 + (pos[i] - best);
             if (why0 && (!jb || v0 > jb.v)) jb = { i: i, tx: why0, up: pos[i] - best, v: v0 }; });
-          if (jb) add("jump|" + (/drop zone/.test(jb.tx) ? "dz" + jb.i : ""), jb.v, "Beating " + T[oth(jb.i)].name + " would lift " + T[jb.i].name + jb.tx); }
+          // 3.232.1 (DJ: "not really true because other teams will be moving too in the table. And it's repetitive on all the matchups"): off
+          if (false && jb) add("jump|" + (/drop zone/.test(jb.tx) ? "dz" + jb.i : ""), jb.v, "Beating " + T[oth(jb.i)].name + " would lift " + T[jb.i].name + jb.tx); }
         var dp = Math.abs(ptsOf(A) - ptsOf(H)); if (true) {} else if (Math.abs(pos[A] - pos[H]) <= 4 && dp <= 2) add("close", 40, dp ? "Only " + pw(dp) + " between them in the table" : "Level on points in the table");
         else if (Math.abs(pos[A] - pos[H]) <= 4 && dp <= 3) add("close", 34, "A win would lift " + T[ptsOf(A) < ptsOf(H) ? A : H].name + " level on points with " + T[ptsOf(A) < ptsOf(H) ? H : A].name); } }
     // 3.100.9: "still unbeaten" / "looking for a first win" are on the card's record already, so these two stay off
@@ -975,7 +989,7 @@
     var N = "(?:" + names.join("|") + ")";
     // 3.220.1 (DJ: "Grizzlies and Spurs play Tuesday in NBA Cup semifinals… just repeats info I already knew"): "X and Y play/meet…"
     if (new RegExp("^(the )?" + N + " (and|&) (the )?" + N + " (play|meet|face|face off|square off|clash|battle|tip off|renew|lock horns|collide|go head to head)\\b", "i").test(t)) return true;
-    return new RegExp("^(the )?" + N + "('s?)? (take on|takes on|face|faces|host|hosts|visit|visits|travels? to|heads? to|goes to|go to|meet|meets|battle|battles|play|plays|welcome|welcomes|square off( with| against)?|squares off( with| against)?|face off( with| against)?|faces off( with| against)?|clash with|clashes with|vs\\.?|at) ", "i").test(t);
+    return new RegExp("^(the )?" + N + "('s?)? (?:(?:to|will) )?(take on|takes on|face|faces|host|hosts|visit|visits|travels? to|heads? to|goes to|go to|meet|meets|battle|battles|play|plays|welcome|welcomes|square off( with| against)?|squares off( with| against)?|face off( with| against)?|faces off( with| against)?|clash with|clashes with|vs\\.?|at) ", "i").test(t);
   }
   function pvBlandHead(t, names) {
     // ranks are on the card already (DJ, Nov 19: "No. 8 Houston faces No. 11 Kansas" is repetitive): "No. 8", "#8", "8th-ranked" don't count as a number
@@ -984,7 +998,7 @@
     names = (names || []).filter(function (x) { return x && String(x).length >= 2; }).sort(function (a, b) { return b.length - a.length; });
     if (!names.length) return false;
     var N = "(?:" + names.map(esc).join("|") + ")";
-    if (!new RegExp("^(the )?" + N + "('s?)? (take on|takes on|face|faces|host|hosts|visit|visits|travels? to|heads? to|goes to|go to|meet|meets|battle|battles|play|plays|welcome|welcomes|square off|squares off|face off|faces off|tip off|tips off|clash|vs\\.?|at|and)\\b", "i").test(t)) return false;
+    if (!new RegExp("^(the )?" + N + "('s?)? (?:(?:to|will) )?(take on|takes on|face|faces|host|hosts|visit|visits|travels? to|heads? to|goes to|go to|meet|meets|battle|battles|play|plays|welcome|welcomes|square off|squares off|face off|faces off|tip off|tips off|clash|vs\\.?|at|and)\\b", "i").test(t)) return false;
     var rest = t.replace(new RegExp("(^|[^\\w])" + N + "('s?)?(?![\\w])", "g"), " ");
     // 3.144.1: where they play ("…meet in Cypress Lake, Florida") and a school's state tag ("Saint Mary's (CA)") aren't news either
     rest = rest.replace(/\([^)]{1,12}\)/g, " ").replace(/\s+(in|at)\s+[A-Z][\w'.-]*(\s+[A-Z][\w'.-]*)*(,\s+[A-Z][\w.]*(\s+[A-Z][\w.]*)*)?\s*$/, "");
@@ -998,7 +1012,10 @@
   // true when the records a line was built from disagree with the records on the game's card (3.120.x)
   function pvRecOff(g, recs) {
     if (!g || !recs) return false;
-    return ["away", "home"].some(function (sd) { var c = String(g[sd + "Record"] || "").trim(), r = String(recs[sd] || "").trim(); return c && r && c !== r; });
+    var off = function (fl) { return ["away", "home"].some(function (sd) { var c = String(g[sd + "Record"] || "").trim(), r = String(recs[fl ? (sd === "away" ? "home" : "away") : sd] || "").trim(); return c && r && c !== r; }); };
+    // 3.232.1: a neutral-site game ESPN lists the other way round (Nebraska vs Missouri, Dec 12) had its records compared side for side
+    // and lost its line. Records that match with the sides swapped are fine
+    return off(false) && off(true);
   }
   function pvNode(g) {
     var p = PV[g.id]; if (p && p.text) pvShare();

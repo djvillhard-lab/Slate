@@ -5,6 +5,13 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.232.1 (Dec 12, 2026)
+TestFlight: 3.226.0 (68), no new build (web only)
+- Today's Slate: Premier League games no longer get the "a win would lift them to …th" line on every game. It wasn't really true, since other teams play the same weekend, and it repeated on each matchup. In its place, lines that differ game to game from each team's last five league games, like "Brentford has scored 10 in its last five league games, Fulham has conceded 7", or a team's leaky defense or hot attack on its own row.
+- Today's Slate: Missouri vs No. 24 Nebraska (and other neutral-site games ESPN lists the other way round) showed no one-liners. They show again.
+- Today's Slate: the "favored by" line no longer repeats the records you already see on the card. It now reads like "Dayton favored by 2.5 over South Florida despite the worse record".
+- Today's Slate: headlines that only say who plays whom, like "Boston University to visit Maine Saturday", are left out too.
+
 ## 3.232.0 (Dec 11, 2026)
 TestFlight: 3.226.0, no new build (web only)
 - Today's Slate: each team's one-liner is now in that team's color before, during and after the game, not only while it's live, so you can tell at a glance which line goes with which team. The colors are lightened where needed so they stay easy to read on the card. The line about both teams stays in plain italics.
