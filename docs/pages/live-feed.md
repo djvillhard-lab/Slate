@@ -355,3 +355,11 @@ Also 3.81.3: `fdList` no longer pins the on-screen game first once a filter was 
 - 3.221.6 (same check, 3rd quarter): the `.fd-chip.on` in `.fd-top` repeated the score bar with the scoreboard's lagging clock; hidden in
   `097-panes.css`, and the strip goes away (bar spans the row) when no other chip is left. Field, win probability and Scoring filter were right.
 
+
+## 3.232.5 (Dec 12): Box score open = box score first
+- DJ (folded Duo): "When I hit box score from this view, I want to see basically the whole box score without having to scroll very far."
+- `fdBxMode` in `145-live-feed.js` puts `fd-bxon` on `#view-feed` while the box score is open in the one-column feed (not the unfolded sideways
+  split; `fdLdHook` clears it first on every draw). Styles in `src/styles/121-feed-box-compact.css`: score bar slim (22px scores, no records),
+  win probability / top players / football field cards hidden, thinner box card, 44-point team switch, totals without the repeated logo and
+  name, 32px faces and 5px row padding. Folded Duo: first player row moved from ~525 to ~415 px; about 5 starters show instead of 2.
+- Kept on purpose: the league tabs and game chips (switching games still works with the box open) and the pinned score bar.

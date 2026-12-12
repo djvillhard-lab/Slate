@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.232.5 (Dec 12, 2026)
+TestFlight: 3.226.0 (68), no new build (web only)
+- Live feed: with Box score open, the box score now starts much higher on the screen (DJ: "too much space being taken up above the actual box score"). The score bar slims to one line without the records, the win probability card steps aside (it's back when you close the box score), and the team switch, team totals and player rows are tighter. On the folded Duo about twice as many players show before you scroll.
+- The unfolded Duo held sideways, with the box score beside the plays, is unchanged.
+
 ## 3.232.4 (Dec 12, 2026)
 TestFlight: 3.226.0 (68), no new build (web only)
 - Folded Duo: the Live feed's score bar and the cards under it run to the right edge again, like every other card (DJ: "Don't need to push content for the iPhone Duo anymore"). Scrolled down, while the score bar is pinned at the top level with the clock, it still stops short of the clock.

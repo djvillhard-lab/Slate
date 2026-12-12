@@ -644,13 +644,18 @@
     if (w.children.length < 2) w.appendChild(el("p", "pv-none", "No drives yet."));
     var aft = list.querySelector(".fd-dlrow") || fb; list.insertBefore(w, aft.nextSibling);
   }
+  // 3.232.5 (DJ, Dec 11: "When I hit box score ... I want to see basically the whole box score without having to scroll very far"): while the
+  // box score is open (not the unfolded sideways split, where it sits beside the plays), #view-feed gets fd-bxon and 121-feed-box-compact.css
+  // slims the score bar, hides the win-probability/field cards and tightens the team switch, totals and player rows.
+  function fdBxMode(on) { var vf = document.getElementById("view-feed"); if (vf) vf.classList.toggle("fd-bxon", !!on); }
   function fdLdHook(list, g, sum) {
+    fdBxMode(false);
     var bx = null; try { bx = feedBox(g, sum); } catch (e) { bx = null; } if (!bx) return;
     var fb = list.querySelector(".fd-bar"); if (!fb) { fb = el("div", "fd-bar"); fb.appendChild(el("p", "fd-ago", "")); list.insertBefore(fb, list.firstChild); }
     var on = fdBoxOpen(), lb = el("button", "fd-scf fd-ldb fd-bxb" + (on ? " on" : ""), BX_SPORT[g.league] === "soccer" ? "Lineup" : "Box score");  /* DJ, Dec 2: in soccer it opens the lineups, so it says so */ lb.type = "button"; lb.setAttribute("aria-expanded", on ? "true" : "false");
     lb.addEventListener("click", function () { try { localStorage.setItem("slate-feed-box", on ? "0" : "1"); if (!on) localStorage.setItem("slate-feed-drives", "0"); } catch (e) {} fdKeepY(renderFeed); });
     fb.insertBefore(lb, fb.querySelector(".fd-dlw"));
-    if (on) { var aft = list.querySelector(".fd-dlrow") || fb, nx = aft.nextSibling; while (nx && nx.classList && nx.classList.contains("sc-stats")) nx = nx.nextSibling; list.insertBefore(bx, nx); }
+    if (on) { fdBxMode(!fdWide()); var aft = list.querySelector(".fd-dlrow") || fb, nx = aft.nextSibling; while (nx && nx.classList && nx.classList.contains("sc-stats")) nx = nx.nextSibling; list.insertBefore(bx, nx); }
   }
   // 3.162.0 (DJ: "highlighting specific players or stats to catch the users eye"): in the feed's box score, each column's best number on the
   // team is lit in the accent, and the player with the most of them gets a tinted row and a word on why ("Double-double", "Team high: 24 PTS").

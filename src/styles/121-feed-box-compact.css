@@ -1,0 +1,29 @@
+/* 3.232.5 (DJ, Dec 11): Live feed with Box score open = the box score first. #view-feed.fd-bxon is set by fdLdHook (145-live-feed.js)
+   while the box score is open in the normal one-column feed (not the unfolded sideways split). Everything above the player rows gets slim. */
+/* score bar: one slim line, records off (the chip row above says the same) */
+#view-feed.fd-bxon #feed-body > .fd-bug { padding-top: 3px; padding-bottom: 3px; }
+#view-feed.fd-bxon #feed-body > .fd-bug .fd-sc { font-size: 22px; }
+#view-feed.fd-bxon #feed-body > .fd-bug .fd-tm > b { display: none; }
+#view-feed.fd-bxon #feed-body > .fd-bug .fd-mid { gap: 0; }
+#view-feed.fd-bxon #feed-body > .fd-bug .fd-mid .fd-mw { margin-top: 1px; }
+/* win probability, top players, the football field: the plays view has them; here they only push the box score down */
+#view-feed.fd-bxon #feed-body > .fd-field, #view-feed.fd-bxon #feed-body > .hp-top { display: none; }
+#view-feed.fd-bxon #feed-body > .fd-bug + .fd-list { margin-top: 6px; }
+#view-feed.fd-bxon #feed-body .fd-list > .fd-bar { margin-bottom: 4px; }
+/* the box: thinner card, team switch at the 44-point minimum, totals without the repeated logo and name */
+#view-feed.fd-bxon #feed-body .fd-list > .fd-box { padding: 6px 8px 2px; }
+#view-feed.fd-bxon #feed-body .fd-box .bx-tabs2 { margin: 0 0 4px; padding: 2px; }
+#view-feed.fd-bxon #feed-body .fd-box .bx-tabs2 button { min-height: 44px; font-size: 15px; }
+#view-feed.fd-bxon #feed-body .fd-box .bxt { display: block; padding: 2px 0 6px; }
+#view-feed.fd-bxon #feed-body .fd-box .bxt > .badge, #view-feed.fd-bxon #feed-body .fd-box .bxt-nm { display: none; }
+#view-feed.fd-bxon #feed-body .fd-box .bxt-cells { gap: 12px; }
+#view-feed.fd-bxon #feed-body .fd-box .bxt-cells .bxp-c b { font-size: 15px; }
+#view-feed.fd-bxon #feed-body .fd-box .bxt-cells .bxp-c em { font-size: 11px; line-height: 1.1; }
+/* player rows: same columns, less air */
+#view-feed.fd-bxon #feed-body .fd-box .bxp-sec, #view-feed.fd-bxon #feed-body .fd-box .bxp-grp { margin: 6px 0 0; font-size: 13px; }
+#view-feed.fd-bxon #feed-body .fd-box .bxp { grid-template-columns: 32px minmax(0, 1fr); gap: 8px; padding-top: 5px; padding-bottom: 5px; }
+#view-feed.fd-bxon #feed-body .fd-box .bxp-face { width: 32px; height: 32px; }
+#view-feed.fd-bxon #feed-body .fd-box .bxp-face img { width: 46px; }
+#view-feed.fd-bxon #feed-body .fd-box .bxp-c b { font-size: 15px; }
+#view-feed.fd-bxon #feed-body .fd-box .bxp-c i { font-size: 10px; }
+#view-feed.fd-bxon #feed-body .fd-box .bx-chip { font-size: 11px; padding-top: 1px; padding-bottom: 1px; }
