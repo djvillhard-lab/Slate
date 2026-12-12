@@ -1,15 +1,7 @@
 /* 3.232.5 (DJ, Dec 11): Live feed with Box score open = the box score first. #view-feed.fd-bxon is set by fdLdHook (145-live-feed.js)
-   while the box score is open in the normal one-column feed (not the unfolded sideways split). Everything above the player rows gets slim. */
-/* score bar: one slim line, records off (the chip row above says the same) */
-#view-feed.fd-bxon #feed-body > .fd-bug { padding-top: 3px; padding-bottom: 3px; }
-#view-feed.fd-bxon #feed-body > .fd-bug .fd-sc { font-size: 22px; }
-#view-feed.fd-bxon #feed-body > .fd-bug .fd-tm > b { display: none; }
-#view-feed.fd-bxon #feed-body > .fd-bug .fd-mid { gap: 0; }
-#view-feed.fd-bxon #feed-body > .fd-bug .fd-mid .fd-mw { margin-top: 1px; }
-/* win probability, top players, the football field: the plays view has them; here they only push the box score down */
-#view-feed.fd-bxon #feed-body > .fd-field, #view-feed.fd-bxon #feed-body > .hp-top { display: none; }
-#view-feed.fd-bxon #feed-body > .fd-bug + .fd-list { margin-top: 6px; }
-#view-feed.fd-bxon #feed-body .fd-list > .fd-bar { margin-bottom: 4px; }
+   while the box score is open in the normal one-column feed (not the unfolded sideways split). Only the box itself gets tighter:
+   3.232.6 (DJ: "I don't want box score button to change anything on page above it when pressed") put the score bar, records and
+   win probability back the way they are with the box score closed. */
 /* the box: thinner card, team switch at the 44-point minimum, totals without the repeated logo and name */
 #view-feed.fd-bxon #feed-body .fd-list > .fd-box { padding: 6px 8px 2px; }
 #view-feed.fd-bxon #feed-body .fd-box .bx-tabs2 { margin: 0 0 4px; padding: 2px; }

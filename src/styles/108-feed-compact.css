@@ -10,6 +10,7 @@ html.fd-cmp[data-view="feed"] #feed-body > .fd-strip { display: none !important;
 html.fd-cmp[data-view="feed"] #feed-body { --fd-top: calc(env(safe-area-inset-top, 0px) + 4px); }
 html.fd-cmp[data-view="feed"] #feed-body > .fd-bug { display: flex; align-items: center; gap: 8px; height: 42px; box-sizing: border-box; padding: 0 12px; margin: 0; overflow: hidden; border-radius: 8px 8px 0 0 !important; border-bottom: 0; background: var(--card); box-shadow: 0 -14px 0 var(--bg); }
 html.fd-cmp[data-view="feed"] #feed-body > .fd-bug > * { margin: 0; flex: none; }
+html.fd-cmp[data-view="feed"] #feed-body > .fd-bug { justify-content: center; }  /* 3.232.6 (DJ: "too pushed to the left"): the score sits in the middle; football's down and distance still goes right (margin-left: auto) */
 html.fd-cmp[data-view="feed"] #feed-body > .fd-bug > .fd-tm > b, html.fd-cmp[data-view="feed"] #feed-body > .fd-bug .fd-mw { display: none; }
 html.fd-cmp[data-view="feed"] #feed-body > .fd-bug > .fd-sc { font-size: 24px; line-height: 1; min-width: 0; }
 html.fd-cmp[data-view="feed"] #feed-body > .fd-bug > .fd-mid { padding: 0 6px; }

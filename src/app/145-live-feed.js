@@ -647,7 +647,7 @@
   // 3.232.5 (DJ, Dec 11: "When I hit box score ... I want to see basically the whole box score without having to scroll very far"): while the
   // box score is open (not the unfolded sideways split, where it sits beside the plays), #view-feed gets fd-bxon and 121-feed-box-compact.css
   // slims the score bar, hides the win-probability/field cards and tightens the team switch, totals and player rows.
-  function fdBxMode(on) { var vf = document.getElementById("view-feed"); if (vf) vf.classList.toggle("fd-bxon", !!on); }
+  function fdBxMode(on) {  /* 3.232.6: the class now only tightens the box itself, nothing above it */ var vf = document.getElementById("view-feed"); if (vf) vf.classList.toggle("fd-bxon", !!on); }
   function fdLdHook(list, g, sum) {
     fdBxMode(false);
     var bx = null; try { bx = feedBox(g, sum); } catch (e) { bx = null; } if (!bx) return;

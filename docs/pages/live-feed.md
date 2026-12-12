@@ -363,3 +363,7 @@ Also 3.81.3: `fdList` no longer pins the on-screen game first once a filter was 
   win probability / top players / football field cards hidden, thinner box card, 44-point team switch, totals without the repeated logo and
   name, 32px faces and 5px row padding. Folded Duo: first player row moved from ~525 to ~415 px; about 5 starters show instead of 2.
 - Kept on purpose: the league tabs and game chips (switching games still works with the box open) and the pinned score bar.
+- 3.232.6 (DJ: "I don't want box score button to change anything on page above it when pressed"): the score bar, records and win
+  probability are no longer touched in box score mode; `fd-bxon` only tightens the box itself. Don't slim the top for the box score again.
+- 3.232.6 focus view (DJ: "too pushed to the left"): the slim score bar is centered (`108-feed-compact.css`); on the folded Duo with the new
+  app clock (`own-clk`) the Last play row spreads out with "Last play" on one line and stops 56px short of the clock (`118-duo-clock.css`).

@@ -11,4 +11,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 | DJ | shared: 070-navigation.js (Standings page) | 070-navigation.js | 2026-12-12 00:55 |
 | DJ | shared: 283-three-pages.js (Standings page) | 283-three-pages.js | 2026-12-12 00:55 |
 | DJ | shared: body.html (Standings page) | body.html | 2026-12-12 00:55 |
-| DJ | Live feed (focus view width, box score top) | src/styles/121-feed-box-compact.css, 118-duo-clock.css, 108-feed-compact.css, 145-live-feed.js | 2026-12-12 00:55 |

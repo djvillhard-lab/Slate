@@ -24,3 +24,9 @@ html[data-native].side-col.own-clk:not(.duo) #feed-body > .fd-field { padding-ri
 html[data-native].side-col.own-clk:not(.duo):not(.fd-pin).fd-cmp[data-view="feed"] #feed-body > .fd-bug { padding: 0 12px !important; }
 html[data-native].side-col.own-clk:not(.duo).fd-cmp[data-view="feed"] #feed-body > .fd-field:not(.hp-top) { margin-right: 0; }
 html[data-native].side-col.own-clk:not(.duo).fd-cmp[data-view="feed"] #feed-body .fd-list > .fd-bar { padding-right: 0; }
+
+/* Focus view (3.232.6, DJ: "This view is too pushed to the left"): the Last play row was packed to the left with "Last play"
+   on two lines (108-feed-compact.css, for the old clock and Wi-Fi). Now "Last play" is one line and the buttons sit at the
+   right, stopping just short of Slate's small clock (x 400 and right of it), which is level with this row. */
+html[data-native].side-col.own-clk:not(.duo).fd-cmp[data-view="feed"] #feed-body .fd-list > .fd-bar { justify-content: space-between; padding-right: 56px; }
+html[data-native].side-col.own-clk:not(.duo).fd-cmp[data-view="feed"] #feed-body .fd-list > .fd-bar > .fd-ago { flex: 1 1 auto; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
