@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.234.1 (Dec 12, 2026)
+TestFlight: 3.234.1, new build (DJ said yes to it on the card, Dec 11)
+- iPhone app, folded Duo: the clock moves from the top of the side bar to right under the hammer, at the top left of every page that has the hammer, always in the same spot (DJ). The hammer is a little smaller to make room. Pages without the hammer show no clock. Wi-Fi, signal and battery stay hidden.
+- This also ends the clock dropping onto a card when your Board or a game's live notification is on.
+
 ## 3.234.0 (Dec 12, 2026)
 TestFlight: 3.226.0 (68), no new build (web only)
 - New Standings page, under the hammer beside Box Office, On TV and Teams (tap the lit hammer on the slate, then Standings). It's also in the Classic menu.

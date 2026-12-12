@@ -26,10 +26,10 @@ Last updated: Nov 22, 2026, 3.122.1
 - 3.232.4 (DJ, Dec 12: "Don't need to push content for the iPhone Duo anymore"): the isl-on class is gone. iOS hides Slate's own Live Activity in the island while Slate is open (DJ's screenshot), so it never needs room. The feed's score bar keeps its cut only while pinned at the top (`fd-pin`, set on scroll in 286-duo-clock.js).
 - Measured clock zone from DJ's Dec 11 screenshots: x 400-440, y 82-104 (camera island above it). Check with shots.py folded and an --eval that adds own-clk plus a red box 66 x 106 at the top right.
 
-## Clock under the hammer (3.233.0 web, app build pending)
+## Clock under the hammer (3.233.0 web, app 3.234.1)
 - DJ (Dec 11): clock "permanently in the header", "directly beneath" a slightly smaller logo, "in one spot no matter where I am"; pages without the hammer show no clock. Rejected: time beside Settings, on the date line, in a pill (mockups /mnt/project-files/duo-clock/).
 - Web: `286-duo-clock.js` adds `#hdr-clk` after `#brand-r` when `SLATE_NATIVE.pageClock`; `123-header-clock.css` (html.page-clk.side-col:not(.duo)) puts the 34 pt mark in row 1 and the time in row 2 of the title grid. shots.py `--page-clock` shows it.
-- App (branch claude/project-thread-e0an2a, waiting for DJ's OK): RootView drops ColumnClock (status bar stays hidden on the folded Duo) and SlateWebView's boot says `pageClock: true` on the folded Duo.
+- App (shipped 3.234.1, DJ said yes Dec 11): RootView dropped ColumnClock (status bar stays hidden on the folded Duo) and SlateWebView's boot says `pageClock: true` on the folded Duo.
 - Explore's header got the same second line as the Slate (`#title-sub.dv-day`, plain today's date).
 
 ## Open
