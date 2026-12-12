@@ -20,6 +20,12 @@ under the hammer. B (a bar button opening a sheet from any page) and C (an Explo
 - From the hammer: bar shows and no swipe Back. Opened from a team page or matchup: Back shows (n3BarOn checks
   `state.backTo`) and a swipe goes back; the logo rows (`.std-strip`) never swipe.
 
+## Live soccer tables (3.235.0, DJ Dec 12: "Ensure soccer tables are live, in the same way FotMob does it")
+- `sdgLive` in 135 (called from sdgRender): ESPN's table counts finished games only, so each game "in" on the league's
+  scoreboard (`slvLoad`, every minute while live) is added as if it ended now, then the group is re-sorted (points, GD,
+  goals for, ESPN order). Zone notes stay with the places. Dots: `.sdg-lv` w (accent) / l (live red) / d (dim), per
+  DJ's FotMob screenshot. Finals are never added (ESPN already has them). Checked against FotMob on Dec 12: identical.
+
 ## Open
 - No NBA Cup bracket (ESPN marks no knockout games; the Cup final was Dec 11). Champions League knockout bracket,
   NFL playoffs and March Madness are next candidates, each after DJ's OK.

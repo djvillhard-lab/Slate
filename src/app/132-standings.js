@@ -49,7 +49,7 @@
       var rows = es.map(function (e) {
         var st = {}; (e.stats || []).forEach(function (x) { if (x && x.name && !(x.name in st)) st[x.name] = x.displayValue != null ? String(x.displayValue) : ""; });
         var t = e.team || {};
-        return { name: t.displayName || t.name || "", short: t.shortDisplayName || t.displayName || "", abbr: t.abbreviation || "", st: st, note: (e.note || {}).description || "" };
+        return { id: String(t.id || ""), name: t.displayName || t.name || "", short: t.shortDisplayName || t.displayName || "", abbr: t.abbreviation || "", st: st, note: (e.note || {}).description || "" };
       });
       var num = function (r, k) { var v = parseFloat(r.st[k]); return isFinite(v) && v > 0 ? v : null; };
       var key = rows.every(function (r) { return num(r, "rank") != null; }) ? "rank" : rows.every(function (r) { return num(r, "playoffSeed") != null; }) ? "playoffSeed" : "";
@@ -97,6 +97,7 @@
       body.appendChild(sg);
     }
     var c = sdgLoad(lg, div), groups = c.data;
+    if (groups && typeof sdgLive === "function") groups = sdgLive(lg, groups, body);  // 3.235.0: soccer tables count games in play (135-standings-page.js)
     if (!groups) { body.appendChild(el("p", "notice", c.failed ? "Standings didn't load. Check the connection and open Standings again." : "Loading standings…")); return; }
     if (!groups.length) { body.appendChild(el("p", "notice", "ESPN has no " + LEAGUES[lg].name + " standings right now.")); return; }
     var mine = myTeamList().filter(function (t) { return t.lg === lg; });
@@ -126,7 +127,7 @@
         if (r.note !== zone) { zone = r.note; if (zone) box.appendChild(el("div", "sdg-zone", sdgZone(zone))); }
         var row = el("button", "sdg-row" + (isMine(r) ? " on" : "")); row.type = "button"; row.setAttribute("aria-label", r.name + ", " + (i + 1));
         row.appendChild(el("span", "sdg-rk", String(i + 1)));
-        var tm = el("span", "sdg-tm"); tm.appendChild(badgeFor(r.abbr, r.name)); tm.appendChild(el("span", "n", r.short)); row.appendChild(tm);
+        var tm = el("span", "sdg-tm"); tm.appendChild(badgeFor(r.abbr, r.name)); tm.appendChild(el("span", "n", r.short)); if (r.lv) { var dt = el("i", "sdg-lv " + r.lv); dt.setAttribute("aria-label", r.lv === "w" ? "winning now" : r.lv === "l" ? "losing now" : "level now"); tm.appendChild(dt); } row.appendChild(tm);
         cols.forEach(function (cdef) { row.appendChild(el("span", "sdg-c" + (cdef[2] ? " b" : ""), cdef[1](r) || "–")); });
         row.addEventListener("click", function () { openTeam(r.name, lg); });
         box.appendChild(row);

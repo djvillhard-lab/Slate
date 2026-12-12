@@ -34,7 +34,12 @@
     ".cfp-m .lv { position: absolute; top: -3px; right: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--live); }" +
     ".cfp-w { font-size: 11px; color: var(--dim); margin: 2px 0 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }" +
     ".cfp-fin { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 10px; align-items: center; margin: 12px 0 0; }" +
-    ".cfp-fin p { margin: 0; font-size: 12px; color: var(--dim); }";
+    ".cfp-fin p { margin: 0; font-size: 12px; color: var(--dim); }" +
+    // 3.235.0: live soccer tables (like FotMob): a dot by each team in play, green winning, red losing, gray level
+    ".sdg-lv { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--dim); margin-left: 2px; }" +
+    ".sdg-lv.w { background: var(--accent); } .sdg-lv.l { background: var(--live); }" +
+    ".sdg-lvh { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; font-size: 13px; font-weight: 800; color: var(--ink); }" +
+    ".sdg-lvh i { width: 8px; height: 8px; border-radius: 50%; background: var(--live); } .sdg-lvh span { font-weight: 700; color: var(--muted); }";
   (function () { var st = document.createElement("style"); st.id = "std-css"; st.textContent = STD_CSS; document.head.appendChild(st); })();
 
   // tournaments, each shown only in its months: [id, name, short name, logo key, months (1-12)]
@@ -185,6 +190,62 @@
     if (!finSet && fin) body.appendChild(finBox());
     body.appendChild(el("p", "sdg-src", "Seeds from the College Football Playoff committee and games from ESPN. Tap a game for its matchup."));
   }
+
+  // ---- Live soccer tables (3.235.0, DJ Dec 12: "Ensure soccer tables are live, in the same way FotMob does it") ----
+  // ESPN's table counts finished games only. While a league game is on, its current score is added as if it ended now
+  // (win 3, draw 1), the order is worked out again (points, goal difference, goals scored, then ESPN's own order), each
+  // team in play gets a dot, and a "Live" line says how many games it counts. Finished games are never added again: ESPN's
+  // table already has them. The league's scoreboard is read once a minute while a game is on.
+  var SLV = {};
+  function slvLoad(lg) {
+    var c = SLV[lg], ttl = c && c.live ? 60000 : 300000;
+    if (c && (c.busy || Date.now() - c.at < ttl)) return c;
+    c = SLV[lg] = { at: Date.now(), busy: true, evs: c ? c.evs : null, live: c && c.live };
+    rkFetch(bxApi(lg, "scoreboard")).then(function (j) {
+      c.busy = false; c.at = Date.now(); if (j) c.evs = j.events || [];
+      var was = c.live; c.live = (c.evs || []).some(function (e) { return brkState(e) === "in"; });
+      if ((c.live || was) && SDG.lg === lg || SDG.tour === "ucl" && lg === "ucl") sdgRedraw();
+    });
+    return c;
+  }
+  function sdgLive(lg, groups, body) {
+    if (BX_SPORT[lg] !== "soccer") return groups;
+    var c = slvLoad(lg), on = {};
+    (c.evs || []).forEach(function (e) {
+      if (brkState(e) !== "in") return;
+      var cs = ((e.competitions || [])[0] || {}).competitors || []; if (cs.length !== 2) return;
+      var sc = cs.map(function (x) { return parseInt(x.score && typeof x.score === "object" ? x.score.value : x.score, 10) || 0; });
+      cs.forEach(function (x, i) { var id = String((x.team || {}).id || ""); if (id) on[id] = { gf: sc[i], ga: sc[1 - i] }; });
+    });
+    var n = 0, out = groups.map(function (gr) {
+      var hit = gr.rows.some(function (r) { return on[r.id]; }); if (!hit) return gr;
+      var rows = gr.rows.map(function (r, i) {
+        var x = on[r.id], o = { id: r.id, name: r.name, short: r.short, abbr: r.abbr, note: "", st: Object.assign({}, r.st), at: i };
+        if (!x) return o;
+        n++;
+        var num = function (k) { return parseInt(String(r.st[k] || "0").replace("+", ""), 10) || 0; };
+        var res = x.gf > x.ga ? "w" : x.gf < x.ga ? "l" : "d";
+        var w = num("wins") + (res === "w" ? 1 : 0), d = num("ties") + (res === "d" ? 1 : 0), l = num("losses") + (res === "l" ? 1 : 0);
+        var gf = num("pointsFor") + x.gf, ga = num("pointsAgainst") + x.ga, gd = gf - ga;
+        o.st.wins = String(w); o.st.ties = String(d); o.st.losses = String(l); o.st.gamesPlayed = String(num("gamesPlayed") + 1);
+        o.st.pointsFor = String(gf); o.st.pointsAgainst = String(ga); o.st.pointDifferential = (gd > 0 ? "+" : "") + gd;
+        o.st.points = String(num("points") + (res === "w" ? 3 : res === "d" ? 1 : 0)); o.st.overall = w + "-" + d + "-" + l;
+        o.lv = res; return o;
+      });
+      var v = function (r, k) { return parseInt(String(r.st[k] || "0").replace("+", ""), 10) || 0; };
+      rows.sort(function (a, b) { return v(b, "points") - v(a, "points") || v(b, "pointDifferential") - v(a, "pointDifferential") || v(b, "pointsFor") - v(a, "pointsFor") || a.at - b.at; });
+      rows.forEach(function (r, i) { r.note = gr.rows[i].note; });  // the zones (Champions League places, the drop) belong to the places, not the teams
+      return { name: gr.name, seeded: gr.seeded, rows: rows };
+    });
+    if (n) { var h = el("p", "sdg-lvh"); h.appendChild(el("i")); h.appendChild(document.createTextNode("Live")); h.appendChild(el("span", null, (n / 2) + (n === 2 ? " game" : " games") + " in play counted as they stand")); body.appendChild(h); }
+    return out;
+  }
+  // once a minute while the page shows a live table, read the scores again (never while a finger is on the screen)
+  setInterval(function () {
+    if (state.view !== "standings" || document.hidden) return;
+    var lg = SDG.tour === "ucl" ? "ucl" : SDG.tour ? "" : SDG.lg, c = lg && SLV[lg];
+    if (c && c.live && !(typeof renderHeld === "function" && renderHeld())) slvLoad(lg);
+  }, 30000);
 
   // the classic menu's Standings row (body.html), like the menu's other pages
   (function () { var b = $("nav-standings"); if (b) b.addEventListener("click", function () { menuGo("standings"); }); })();
