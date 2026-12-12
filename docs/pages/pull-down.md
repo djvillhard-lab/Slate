@@ -22,8 +22,8 @@ Last updated: Nov 22, 2026, 3.122.1
 - If it looks off on the phone: adjust the two y values in `ColumnClock`.
 
 ## Rows use the room (3.226.1, web)
-- With app 3.226.0+ on the folded Duo the page gets `own-clk` (`src/app/286-duo-clock.js`, from SLATE_NATIVE.app) and `isl-on` while the app reports a Slate game or Board Live Activity (SlateApp.liveShowing; ended ones count too until dismissed).
-- `own-clk:not(.isl-on)`: rows below about 106 pt run full width (`src/styles/118-duo-clock.css`: slate sort row, .rlink, .wal-x; `099-duo-corner.css`: matchup scores and Explore's rundown). Rows level with the clock (top bar, Explore tabs, All games filters, Box Office league tabs, Settings' first row and the other first rows in 099) keep their cut. Live feed untouched.
+- With app 3.226.0+ on the folded Duo the page gets `own-clk` (`src/app/286-duo-clock.js`, from SLATE_NATIVE.app). Rows below about 106 pt run full width (`118-duo-clock.css`: slate rows, .rlink, .wal-x, Live feed score bar and field; `099-duo-corner.css` and `120-matchup-poster.css`: matchup scores, Explore's rundown). Rows level with the clock (top bar, slate sort button, Explore tabs, All games filters, feed league row, Box Office league tabs, Settings' first row) keep their cut.
+- 3.232.4 (DJ, Dec 12: "Don't need to push content for the iPhone Duo anymore"): the isl-on class is gone. iOS hides Slate's own Live Activity in the island while Slate is open (DJ's screenshot), so it never needs room. The feed's score bar keeps its cut only while pinned at the top (`fd-pin`, set on scroll in 286-duo-clock.js).
 - Measured clock zone from DJ's Dec 11 screenshots: x 400-440, y 82-104 (camera island above it). Check with shots.py folded and an --eval that adds own-clk plus a red box 66 x 106 at the top right.
 
 ## Open

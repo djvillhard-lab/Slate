@@ -17,7 +17,7 @@
 /* 3.230.3: placed like All games' tiles button (117-all-games-today.css: the strip's width off the right). The selector
    outranks 118-duo-clock.css, whose own-clk rule set this row's padding to 0 and put the button under the clock */
 html.side-col:not(.duo) #lineup-body .lo-row.sl-sort-row:not(#pane-l .lo-row),
-html[data-native].side-col.own-clk:not(.duo):not(.isl-on) #lineup-body .lo-row.sl-sort-row:not(#pane-l .lo-row) { padding-right: max(var(--sl-pr, 0px), calc(var(--strip-w, 0px) / var(--z, 1))) !important; }
+html[data-native].side-col.own-clk:not(.duo) #lineup-body .lo-row.sl-sort-row:not(#pane-l .lo-row) { padding-right: max(var(--sl-pr, 0px), calc(var(--strip-w, 0px) / var(--z, 1))) !important; }
 
 /* the menu it opens: a solid card with a glass edge, 44-point rows, the picked one ticked in the accent */
 .sl-menu { position: fixed; z-index: 60; width: 220px; padding: 6px; border-radius: 8px; background: var(--card); border: 1px solid var(--lg-edge);

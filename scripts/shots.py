@@ -15,7 +15,7 @@ upcoming games), --full (the whole page, not just the first screen), --wait seco
 --espn-swap "a=>b,c=>d" (change ESPN request URLs, e.g. "dates=202611=>dates=202511" to show last season's games),
 --init "js" (run before the page loads, e.g. "localStorage.setItem('slate-welcome','1')" opens the welcome a new person gets), --eval "js" (run in the page just before each screenshot, e.g. to tap something; what it returns is printed), --name label (added to the file names),
 --simple [l|xl|xxl] (Simple mode on for this run, at that text size; tap its buttons with --eval),
---old-app (an iPhone app build from before Three pages: shows the Classic menu; without it the app hands the bottom of the screen to the page),
+--old-app (an iPhone app build from before Three pages: shows the Classic menu; without it the app hands the bottom of the screen to the page), --app 3.226.0 (the iPhone app version the page is told; 3.226.0+ draws its own small clock on the folded Duo),
 --pane left|right (open Duo: which side the page, game, filters and --click go to; default right; --eval runs on the whole screen),
 --two (open Duo, 3.141.0: show two pages side by side; without it the page is full screen),
 --doc "path=file.json" (show a shared document, e.g. newsdeep/play-day-2026-12-02, with that file's contents for this run),
@@ -85,6 +85,7 @@ def main():
     teams = None  # --teams "Notre Dame,Duke": favorite teams for this run only (read-only, never saved)
     sizes, wait, scroll, pages, text, tomorrow, full, look, league, filt, click = list(SIZES), 6.0, None, [], None, False, False, None, None, None, None
     oldapp = False
+    appver = "3.0"
     two = False
     safari = False  # --safari: the website in Safari on an iPhone (no app shell), with a pretend TestFlight link for invites
     simple = ""  # --simple [l|xl|xxl]: Simple mode on for this run (287-simple.js), at that text size
@@ -118,7 +119,8 @@ def main():
         if a == "--yesterday": tomorrow = "prev"; i += 1; continue  # the day before: finished games
         if a == "--full": full = True; i += 1; continue
         if a == "--two": two = True; i += 1; continue  # open Duo (3.141.0): two pages side by side instead of one full-screen page
-        if a == "--old-app": oldapp = True; i += 1; continue  # an iPhone app build from before Three pages (3.128.0): the Classic menu
+        if a == "--old-app": oldapp = True; i += 1; continue
+        if a == "--app": appver = args[i + 1]; i += 2; continue  # the iPhone app's version the page is told (default 3.0), e.g. 3.226.0 for Slate's own Duo clock
         if a == "--eval": ev = args[i + 1]; i += 2; continue
         if a == "--init": inits.append(args[i + 1]); i += 2; continue
         if a == "--name": name = args[i + 1]; i += 2; continue
@@ -191,7 +193,7 @@ def main():
             page.on("console", lambda m: errors.append("blocked by the script rule: " + m.text[9:]) if m.text.startswith("SLATECSP ") and ("blocked by the script rule: " + m.text[9:]) not in errors else None)
             page.add_init_script("document.addEventListener('securitypolicyviolation',function(e){console.log('SLATECSP '+e.effectiveDirective+' '+(e.blockedURI||'inline')+(e.sample?' ['+e.sample+']':''))});")
             if safari: page.add_init_script("try{localStorage.setItem('slate-app-link','https://testflight.apple.com/join/SHOTS123')}catch(e){}")
-            else: page.add_init_script("window.SLATE_NATIVE={platform:'ios',app:'3.0',strip:%s,webNav:%s};try{var k='lineup.look',v=JSON.parse(localStorage.getItem(k)||'{}');v.device='%s';localStorage.setItem(k,JSON.stringify(v));}catch(e){}" % ("true" if S["strip"] else "false", "false" if oldapp else "true", S["device"]))
+            else: page.add_init_script("window.SLATE_NATIVE={platform:'ios',app:'" + appver + "',strip:%s,webNav:%s};try{var k='lineup.look',v=JSON.parse(localStorage.getItem(k)||'{}');v.device='%s';localStorage.setItem(k,JSON.stringify(v));}catch(e){}" % ("true" if S["strip"] else "false", "false" if oldapp else "true", S["device"]))
             # the once-only "Pick a username" page (3.213.0) would cover every shot of the test account; skip it like "Not now"
             page.add_init_script("try{sessionStorage.setItem('slate-uname-later','1')}catch(e){}")
             for js in inits: page.add_init_script("try{%s}catch(e){}" % js)

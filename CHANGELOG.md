@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.232.4 (Dec 12, 2026)
+TestFlight: 3.226.0 (68), no new build (web only)
+- Folded Duo: the Live feed's score bar and the cards under it run to the right edge again, like every other card (DJ: "Don't need to push content for the iPhone Duo anymore"). Scrolled down, while the score bar is pinned at the top level with the clock, it still stops short of the clock.
+- Folded Duo: your own live games and the Board no longer push anything in. iOS hides Slate's own live notification in the island while Slate is open, so there's nothing there to make room for.
+- Rows level with the clock (the top bar, the slate's sort button, Explore's tabs, All games' and the Live feed's league rows, Settings' first row) still stop just short of it.
+
 ## 3.232.3 (Dec 12, 2026)
 TestFlight: 3.226.0 (68), no new build (web only)
 - Matchup page: the "From The Athletic" headlines are now at the very bottom of the page instead of in the middle of the preview.

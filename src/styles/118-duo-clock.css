@@ -1,12 +1,26 @@
 /* Folded iPhone Duo, iPhone app 3.226.0+ (DJ, Dec 11, 2026: "rework the app for the duo as there is no longer that area
    that the app needed to avoid"). Only Slate's small clock is left at the top right (x 400-440, down to about 106
    points), so rows below it run to the right edge like the cards do. The top bar and any row level with the clock keep
-   their cut. While a Slate live game or the Board is in the island (isl-on) everything stays as before.
+   their cut. Slate's own live games and Board never show in the island while Slate is open (iOS hides an app's own
+   Live Activity in the foreground), so they don't move anything (DJ, Dec 11: "Don't need to push content for the iPhone
+   Duo anymore").
    The class own-clk comes from src/app/286-duo-clock.js. */
 
 /* Today's Slate: Time / League / grid / Live row (about 120-150 points down) */
-html[data-native].side-col.own-clk:not(.duo):not(.isl-on) #lineup-body .lo-row:not(#pane-l .lo-row) { padding-right: 0 !important; }
+html[data-native].side-col.own-clk:not(.duo) #lineup-body .lo-row:not(#pane-l .lo-row) { padding-right: 0 !important; }
 
 /* text links (On TV's Rules and Edit, Teams' Edit order, Reset...) and Worth a look's close button: none sit by the clock */
-html[data-native].side-col.own-clk:not(.duo):not(.isl-on) .rlink:not(#pane-l .rlink),
-html[data-native].side-col.own-clk:not(.duo):not(.isl-on) .wal-x:not(#pane-l .wal-x) { margin-right: 0; }
+html[data-native].side-col.own-clk:not(.duo) .rlink:not(#pane-l .rlink),
+html[data-native].side-col.own-clk:not(.duo) .wal-x:not(#pane-l .wal-x) { margin-right: 0; }
+
+/* bigger text: the same sort row */
+html[data-native].bigtext.side-col.own-clk:not(.duo) #lineup-body .lo-row:not(#pane-l .lo-row) { padding-right: 0 !important; }
+
+/* Live feed (3.232.4): the score bar and the cards under it run to the right edge (3.66.8 and 3.91.4 kept them short of the
+   old clock and Wi-Fi). Pinned at the top while scrolling (fd-pin, 286-duo-clock.js) the score bar is level with the clock,
+   so it keeps its old cut there. The league row at the top stays short of the clock too. */
+html[data-native].side-col.own-clk:not(.duo):not(.fd-pin) #feed-body .fd-bug { padding-right: 10px; }
+html[data-native].side-col.own-clk:not(.duo) #feed-body > .fd-field { padding-right: 12px; }
+html[data-native].side-col.own-clk:not(.duo):not(.fd-pin).fd-cmp[data-view="feed"] #feed-body > .fd-bug { padding: 0 12px !important; }
+html[data-native].side-col.own-clk:not(.duo).fd-cmp[data-view="feed"] #feed-body > .fd-field:not(.hp-top) { margin-right: 0; }
+html[data-native].side-col.own-clk:not(.duo).fd-cmp[data-view="feed"] #feed-body .fd-list > .fd-bar { padding-right: 0; }
