@@ -234,7 +234,7 @@
       });
       var v = function (r, k) { return parseInt(String(r.st[k] || "0").replace("+", ""), 10) || 0; };
       rows.sort(function (a, b) { return v(b, "points") - v(a, "points") || v(b, "pointDifferential") - v(a, "pointDifferential") || v(b, "pointsFor") - v(a, "pointsFor") || a.at - b.at; });
-      rows.forEach(function (r, i) { r.note = gr.rows[i].note; });  // the zones (Champions League places, the drop) belong to the places, not the teams
+      rows.forEach(function (r, i) { r.note = gr.rows[i].note; r.zc = gr.rows[i].zc; });  // the zones (Champions League places, the drop) belong to the places, not the teams
       return { name: gr.name, seeded: gr.seeded, rows: rows };
     });
     if (n) { var h = el("p", "sdg-lvh"); h.appendChild(el("i")); h.appendChild(document.createTextNode("Live")); h.appendChild(el("span", null, (n / 2) + (n === 2 ? " game" : " games") + " in play counted as they stand")); body.appendChild(h); }

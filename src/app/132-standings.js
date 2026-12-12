@@ -27,7 +27,14 @@
     ".sdg-line::before, .sdg-line::after { content: ''; flex: 1; border-top: 1px dashed var(--line); }" +
     ".sdg-zone { margin: 8px 0 2px 8px; font-size: 11px; font-weight: 700; color: var(--dim); }" +
     ".tm-stl { display: block; text-align: left; padding: 4px 0; min-height: 28px; }" +
-    ".sdg-src { margin: 16px 0 0; font-size: 12px; color: var(--dim); }";
+    ".sdg-src { margin: 16px 0 0; font-size: 12px; color: var(--dim); }" +
+    // 3.235.1: the full soccer table (7 columns, like FotMob): tighter number columns, and the place's color bar on the left
+    ".sdg-soc .sdg-row { grid-template-columns: 18px minmax(0, 1fr) 22px 18px 18px 18px 42px 30px 26px; gap: 5px; padding-left: 10px; }" +
+    ".sdg-soc .sdg-c { min-width: 0; } .sdg-soc .sdg-tm { gap: 6px; font-size: 14px; } .sdg-soc .sdg-tm .badge, .sdg-soc .sdg-tm img { flex: none; }" +
+    "@media (max-width: 420px) { .sdg-soc .sdg-row { grid-template-columns: 15px minmax(0, 1fr) 17px 15px 15px 15px 36px 26px 22px; gap: 4px; padding-left: 7px; padding-right: 4px; font-size: 12px; } .sdg-soc .sdg-tm { font-size: 13px; } .sdg-soc .sdg-tm .badge { width: 22px; height: 22px; min-width: 0; } .sdg-soc .sdg-tm .badge img { width: 22px; height: 22px; } }" +
+    ".sdg-row.zb { box-shadow: inset 3px 0 0 var(--zc); }" +
+    ".sdg-key { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; font-size: 12px; color: var(--muted); }" +
+    ".sdg-key span { display: inline-flex; align-items: center; gap: 6px; } .sdg-key i { width: 3px; height: 14px; border-radius: 2px; }";
   (function () { var st = document.createElement("style"); st.id = "sdg-css"; st.textContent = SDG_CSS; document.head.appendChild(st); })();
 
   function sdgUrl(lg, div) { return "https://site.api.espn.com/apis/v2/sports/" + bxBase(lg) + "/standings" + (div ? "?level=3" : ""); }
@@ -49,7 +56,7 @@
       var rows = es.map(function (e) {
         var st = {}; (e.stats || []).forEach(function (x) { if (x && x.name && !(x.name in st)) st[x.name] = x.displayValue != null ? String(x.displayValue) : ""; });
         var t = e.team || {};
-        return { id: String(t.id || ""), name: t.displayName || t.name || "", short: t.shortDisplayName || t.displayName || "", abbr: t.abbreviation || "", st: st, note: (e.note || {}).description || "" };
+        return { id: String(t.id || ""), name: t.displayName || t.name || "", short: t.shortDisplayName || t.displayName || "", abbr: t.abbreviation || "", st: st, note: (e.note || {}).description || "", zc: (String((e.note || {}).color || "").match(/[0-9a-f]{6}/i) || [""])[0] };
       });
       var num = function (r, k) { var v = parseFloat(r.st[k]); return isFinite(v) && v > 0 ? v : null; };
       var key = rows.every(function (r) { return num(r, "rank") != null; }) ? "rank" : rows.every(function (r) { return num(r, "playoffSeed") != null; }) ? "playoffSeed" : "";
@@ -59,9 +66,12 @@
     return groups;
   }
   // the columns each sport's table shows: [label, value(row), bold]
-  function sdgCols(lg) {
+  function sdgCols(lg, full) {
     var sp = BX_SPORT[lg], S = function (k) { return function (r) { return r.st[k] || ""; }; };
     var rec = function (r) { var o = (r.st.overall || "").split(",")[0]; return o || (r.st.wins != null && r.st.losses != null ? r.st.wins + "-" + r.st.losses : ""); };
+    // 3.235.1 (DJ, Dec 12: "I want the full table like the screenshot", FotMob's): PL, W, D, L, goals, GD, Pts on the
+    // Standings page; Box Office's short Premier League table keeps the three columns
+    if (sp === "soccer" && full) return [["PL", S("gamesPlayed")], ["W", S("wins")], ["D", S("ties")], ["L", S("losses")], ["+/-", function (r) { return r.st.pointsFor != null && r.st.pointsAgainst != null ? r.st.pointsFor + "-" + r.st.pointsAgainst : ""; }], ["GD", S("pointDifferential")], ["Pts", S("points"), 1]];
     if (sp === "soccer") return [["W-D-L", rec], ["GD", S("pointDifferential")], ["Pts", S("points"), 1]];  // no games-played column: W-D-L adds up to it, and it cut club names short on a phone
     if (sp === "hockey") return [["GP", S("gamesPlayed")], ["W-L-OTL", rec], ["Pts", S("points"), 1], ["Strk", S("streak")]];
     if ((LEAGUES[lg] || {}).college) return [["Overall", rec, 1], ["Conf", S("vs. Conf.")], ["Strk", S("streak")]];
@@ -115,17 +125,20 @@
       body.appendChild(cs);
       groups = [pick];
     }
-    var cols = sdgCols(lg), lines = !div && SDG_LINES[lg] || [];
+    var soc = BX_SPORT[lg] === "soccer", cols = sdgCols(lg, true), lines = !div && SDG_LINES[lg] || [], zones = [];
     groups.forEach(function (gr) {
-      var box = el("div", "sdg-grp"); box.style.setProperty("--sdg-n", String(cols.length));
+      var box = el("div", "sdg-grp" + (soc ? " sdg-soc" : "")); box.style.setProperty("--sdg-n", String(cols.length));
       box.appendChild(el("h3", null, gr.name));
       var hd = el("div", "sdg-row sdg-hd"); hd.appendChild(el("span")); hd.appendChild(el("span"));
       cols.forEach(function (cdef) { hd.appendChild(el("span", "sdg-c", cdef[0])); });
       box.appendChild(hd);
       var zone = "";
       gr.rows.forEach(function (r, i) {
-        if (r.note !== zone) { zone = r.note; if (zone) box.appendChild(el("div", "sdg-zone", sdgZone(zone))); }
-        var row = el("button", "sdg-row" + (isMine(r) ? " on" : "")); row.type = "button"; row.setAttribute("aria-label", r.name + ", " + (i + 1));
+        // soccer: a colored bar down the left of each place that qualifies or goes down (ESPN's colors), named once under the table
+        if (soc) { if (r.note && r.zc && !zones.some(function (z) { return z[0] === r.note; })) zones.push([r.note, r.zc]); }
+        else if (r.note !== zone) { zone = r.note; if (zone) box.appendChild(el("div", "sdg-zone", sdgZone(zone))); }
+        var row = el("button", "sdg-row" + (isMine(r) ? " on" : ""));
+        if (soc && r.zc) { row.classList.add("zb"); row.style.setProperty("--zc", "#" + r.zc); } row.type = "button"; row.setAttribute("aria-label", r.name + ", " + (i + 1));
         row.appendChild(el("span", "sdg-rk", String(i + 1)));
         var tm = el("span", "sdg-tm"); tm.appendChild(badgeFor(r.abbr, r.name)); tm.appendChild(el("span", "n", r.short)); if (r.lv) { var dt = el("i", "sdg-lv " + r.lv); dt.setAttribute("aria-label", r.lv === "w" ? "winning now" : r.lv === "l" ? "losing now" : "level now"); tm.appendChild(dt); } row.appendChild(tm);
         cols.forEach(function (cdef) { row.appendChild(el("span", "sdg-c" + (cdef[2] ? " b" : ""), cdef[1](r) || "–")); });
@@ -135,5 +148,6 @@
       });
       body.appendChild(box);
     });
+    if (zones.length) { var lg2 = el("div", "sdg-key"); zones.forEach(function (z) { var k = el("span"); var b = el("i"); b.style.background = "#" + z[1]; k.appendChild(b); k.appendChild(document.createTextNode(sdgZone(z[0]))); lg2.appendChild(k); }); body.appendChild(lg2); }
     body.appendChild(el("p", "sdg-src", "Standings from ESPN. Tap a team for its page."));
   }

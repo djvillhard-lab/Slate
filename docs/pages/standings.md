@@ -21,6 +21,7 @@ under the hammer. B (a bar button opening a sheet from any page) and C (an Explo
   `state.backTo`) and a swipe goes back; the logo rows (`.std-strip`) never swipe.
 
 ## Live soccer tables (3.235.0, DJ Dec 12: "Ensure soccer tables are live, in the same way FotMob does it")
+- 3.235.1: full soccer table (PL W D L +/- GD Pts, `sdgCols(lg, true)`), zone color bars from ESPN note colors (`r.zc`) with a key under the table; Box Office EPL keeps 3 columns.
 - `sdgLive` in 135 (called from sdgRender): ESPN's table counts finished games only, so each game "in" on the league's
   scoreboard (`slvLoad`, every minute while live) is added as if it ended now, then the group is re-sorted (points, GD,
   goals for, ESPN order). Zone notes stay with the places. Dots: `.sdg-lv` w (accent) / l (live red) / d (dim), per

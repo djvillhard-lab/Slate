@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.235.1 (Dec 12, 2026)
+TestFlight: 3.226.0 (68), no new build (web only)
+- Standings: soccer tables are now the full table, like FotMob: played, won, drawn, lost, goals for and against, goal difference and points for every team. Places that qualify for Europe or go down have a colored bar on the left (ESPN's colors), named once under the table. Still live while games are on. Box Office's short Premier League table is unchanged.
+
 ## 3.235.0 (Dec 12, 2026)
 TestFlight: 3.226.0 (68), no new build (web only)
 - Standings: soccer tables are live, like FotMob. While a league game is on, its current score counts as if it ended now: wins, draws, losses, goal difference and points change, and teams move up or down the table. Each team playing has a dot by its name (green winning, red losing, gray level), and a "Live" line above the table says how many games it's counting. Scores are read again every minute while a game is on. Premier League, La Liga, Serie A, Bundesliga, Ligue 1, MLS and the Champions League all work this way.
