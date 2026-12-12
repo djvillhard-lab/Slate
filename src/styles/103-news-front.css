@@ -679,3 +679,19 @@ button.dv-lb.sel { background: color-mix(in srgb, var(--accent) 12%, transparent
 .dv-bdt { margin-top: 10px; padding: 10px 0 4px; border-top: 2px solid var(--line); text-align: right; font-size: 15px; font-weight: 900; color: var(--ink); }
 /* the rundown's second part (Happening today) starts under a rule with room above it, so its heading reads as a heading */
 .dv .dv-run h4.dv-runsec { margin-top: 8px; padding-top: 16px; border-top: 2px solid color-mix(in srgb, var(--accent) 45%, var(--line)); }
+/* 3.237.0: Explore Home's league picks: the button row, then (opened) every league with More / Normal / Hide */
+.dv-tune { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; }
+.dv-tune > span { min-width: 0; font-size: 12px; font-weight: 700; color: var(--muted); }
+.dv-tuneb { flex: none; min-height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--raise); color: var(--ink); font: inherit; font-size: 13px; font-weight: 800; position: relative; }
+.dv-tuneb::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+.dv-tuneb.on { border-color: transparent; background: var(--accent-fill); color: var(--on-accent, #fff); }
+.dv-card.dv-tunep { gap: 8px; }
+.dv .dv-tunep h4 { margin-top: 6px; font-size: 11px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.dv-tuner { display: flex; align-items: center; gap: 10px; }
+.dv-tuner > b { flex: 1; min-width: 0; font-size: 15px; font-weight: 700; color: var(--ink); }
+.dv-tunes { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.dv-tunes button { min-height: 44px; min-width: 62px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--raise); color: var(--muted); font: inherit; font-size: 12px; font-weight: 800; }
+.dv-tunes button[aria-pressed="true"] { border-color: transparent; background: var(--accent-fill); color: var(--on-accent, #fff); }
+.dv-tunes button.hide[aria-pressed="true"] { background: var(--line); color: var(--ink); }
+.dv-tune { justify-content: flex-start; }
+.dv-tunes button.norm[aria-pressed="true"] { background: var(--raise); border-color: var(--muted); color: var(--ink); }

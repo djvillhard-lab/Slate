@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.237.0 (Dec 12, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Explore, Home: new Your leagues button at the top. It opens a list of every league by sport, each with More, Normal and Hide. More puts that league's stories and games first in every section, Hide leaves the league out of Explore Home, and Normal is how it has been. A story or game about one of your own teams always shows, even from a hidden league. Your picks are saved with your account, so they follow you to another phone. "Show every league again" resets it.
+- This shapes the Home tab only: the top headlines, the day's main card, headlines, live games, big games, stories, finals and stats. Make Picks stays the same games for everyone, and My Teams is already yours.
+- The app tour: the Explore Home stop now mentions Your leagues.
+
 ## 3.236.2 (Dec 12, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - On TV, setting up your TVs: dragging a TV to move it and dragging its corner to resize it work again on the iPhone. The finger was being taken by the page as a scroll the moment it moved, so the TV stayed put. Dragging a league into order in TV Rules had the same problem and works again too.
