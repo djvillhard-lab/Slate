@@ -6,3 +6,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
+| DJ | Standings and tournaments (new page); removing standings from All games | 160-all-games.js, 132-standings.js, 133-brackets.js, standings links in 130-teams.js and 140-game.js | 2026-12-12 00:20 |
