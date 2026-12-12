@@ -240,12 +240,13 @@
     // 3.223.0: no league tabs any more (every league is on one page, each with its own filters). Anything that asks for
     // a league (a link, an old setting) opens that league's section on the page instead.
     if (state.league !== "all") { if (LEAGUES[state.league]) COLLAPSED[LEAGUES[state.league].name] = 0; state.league = "all"; state.conf = "all"; state.leagueAuto = false; }
-    // 3.174.0 (DJ): the Standings button flips All games to the standings (132-standings.js)
-    if (sdgShowing()) { sdgGames(body); return; }
+    // 3.232.2 (DJ, Dec 12: "Remove all the standings from all games ... standings needs a new place"): no standings or
+    // brackets here any more. The data code stays in 132-standings.js / 133-brackets.js for the new page.
+    state.agStand = false;
     // a golf or F1 tab (3.116.0): that sport's events only
     if (EV_SPORTS[state.league]) { if (!evGamesSections(body, state.league)) body.appendChild(el("div", "notice", "No " + EV_SPORTS[state.league].name.toLowerCase() + " on this day. Pick another day above.")); return; }
     if (!games().length && state.league === "all" && evList(state.date).length) { evGamesSections(body); return; }
-    if (!games().length) { var lo0 = el("div", "lo-row gm-live"); lo0.appendChild(sdgBtn()); body.appendChild(lo0); if (isDuo) body.appendChild(el("div", "notice", noticeText() || "No games found for this day.")); else emptyDay(body); return; }
+    if (!games().length) { if (isDuo) body.appendChild(el("div", "notice", noticeText() || "No games found for this day.")); else emptyDay(body); return; }
     var list = gamesFiltered();
     // 3.223.0 (DJ, Dec 11: "make it obvious these are games on today ... easy way to filter for each sport/league"; he
     // picked concept A): the All / Best / National TV words and the Live button became one slim row of words for the
@@ -400,19 +401,14 @@
     if (many) sec.appendChild(icon("more"));
     body.appendChild(sec);
     var box = el("div", "glist"), extra = [];
-    if (!shut && (opts.length || (typeof SDG_LGS !== "undefined" && SDG_LGS.indexOf(lg) !== -1))) {
+    if (!shut && opts.length) {
       var fr = el("div", "substrip ag-lf");
-      if (opts.length) [["all", "All", list.length]].concat(opts).forEach(function (o) {
+      [["all", "All", list.length]].concat(opts).forEach(function (o) {
         var b = el("button", "cf-tab", o[1]); b.type = "button"; b.appendChild(el("b", null, String(o[2])));
         b.setAttribute("aria-pressed", lf === o[0] ? "true" : "false"); b.setAttribute("aria-label", title + ": " + o[1] + ", " + o[2] + (o[2] === 1 ? " game" : " games"));
         b.addEventListener("click", function () { agLfSet(lg, o[0]); keepScroll(renderGames); });
         fr.appendChild(b);
       });
-      if (typeof SDG_LGS !== "undefined" && SDG_LGS.indexOf(lg) !== -1) {
-        var sb = el("button", "cf-tab ag-sdg", "Standings"); sb.type = "button"; sb.setAttribute("aria-label", title + " standings");
-        sb.addEventListener("click", function () { state.agStand = true; SDG.lg = lg; SDG.agLg = state.league; window.scrollTo(0, 0); keepScroll(renderGames); });
-        fr.appendChild(sb);
-      }
       body.appendChild(fr); extra.push(fr);
     }
     // 3.97.0 (DJ: "not more than 10 live games ... can't be any more than about 15 or 20"): every game of an open section

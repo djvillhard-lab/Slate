@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.232.2 (Dec 12, 2026)
+TestFlight: 3.226.0 (68), no new build (web only)
+- All games: standings and playoff brackets are gone from the page. The Standings button inside each league is removed, and so are the "Standings" link on team pages and "Full standings" on the matchup page, which opened them there. They get their own new page next, for every sport and league.
+- App tour: the All games stop no longer mentions standings.
+
 ## 3.232.1 (Dec 12, 2026)
 TestFlight: 3.226.0 (68), no new build (web only)
 - Today's Slate: Premier League games no longer get the "a win would lift them to …th" line on every game. It wasn't really true, since other teams play the same weekend, and it repeated on each matchup. In its place, lines that differ game to game from each team's last five league games, like "Brentford has scored 10 in its last five league games, Fulham has conceded 7", or a team's leaky defense or hot attack on its own row.

@@ -3,6 +3,9 @@
   // nothing is worked out here except the order (ESPN's seed or rank) and where the playoff line falls.
   var SDG = { cache: {}, lg: "", div: {}, conf: {} };
   var SDG_LGS = ["nfl", "nba", "nhl", "mlb", "ncaaf", "ncaam", "ncaaw", "epl", "mls", "wnba", "laliga", "seriea", "bundesliga", "ligue1"];
+  // 3.232.2 (DJ, Dec 12): standings left All games. Links to them (team page, matchup) stay hidden until the new
+  // standings and tournaments page is built; it turns this on.
+  var SDG_HOME = false;
   var SDG_DIV = { nfl: 1, nba: 1, nhl: 1, mlb: 1 };  // leagues with divisions inside each conference
   // how many teams per conference reach the playoffs (league rules, not a stat): [after seed, label]
   var SDG_LINES = { nfl: [[7, "Playoff line"]], nba: [[6, "Playoff line"], [10, "Play-in line"]], wnba: [[8, "Playoff line"]], nhl: [[8, "Playoff line"]], mlb: [[6, "Playoff line"]] };
