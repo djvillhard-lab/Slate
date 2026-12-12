@@ -1,0 +1,34 @@
+/* Today's Slate: the Suggestions button and sheet (3.235.0, DJ Dec 12; 173-slate-suggest.js). The button is a glass
+   capsule like Sort, just left of it on the first heading's line; the sheet is the usual bottom sheet with reason tags. */
+#lineup-body .ssg-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; min-width: 44px; padding: 0 14px 0 11px;
+  border-radius: 999px; background: var(--lg-fill); border: 1px solid var(--lg-edge); box-shadow: var(--lg-hi); color: var(--ink);
+  font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; position: relative; margin-left: auto; flex: none; }
+#lineup-body .ssg-btn::after { content: ""; position: absolute; inset: -4px 0; }  /* 44-point tap height */
+#lineup-body .ssg-btn svg { width: 16px; height: 16px; flex: none; color: var(--accent); }
+#lineup-body .ssg-btn + .sl-sort { margin-left: 8px !important; }
+#lineup-body .sl-sort-row.ride .ssg-btn { transform: translateY(var(--sl-ride, 0px)); }
+#lineup-body .ssg-row { display: flex; justify-content: flex-end; margin: 8px 0 10px; }
+
+/* the sheet */
+#sheet-ssg { overscroll-behavior: contain; }
+#sheet-ssg .ssg-sheet { display: flex; flex-direction: column; gap: 8px; overflow: hidden; max-height: min(90%, 90dvh); }
+.ssg-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none; }
+.ssg-x { position: relative; height: 32px; padding: 0 14px; border-radius: 999px; background: var(--lg-fill); border: 1px solid var(--lg-edge);
+  box-shadow: var(--lg-hi); color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; flex: none; cursor: pointer; }
+.ssg-x::after { content: ""; position: absolute; inset: -6px -4px; }
+.ssg-sub { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.35; flex: none; }
+.ssg-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-bottom: 8px; }
+.ssg-sec { margin: 12px 2px 6px; font-size: 13px; font-weight: 800; color: var(--head); }
+.ssg-sec:first-child { margin-top: 4px; }
+.ssg-item { padding: 10px 0 12px; border-top: 1px solid var(--hair); }
+.ssg-sec + .ssg-item, .ssg-list > .ssg-item:first-child { border-top: 0; }
+.ssg-why { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 2px 6px; }
+.ssg-tag { padding: 3px 9px; border-radius: 4px; background: var(--raise); color: var(--muted); font-size: 12px; font-weight: 800; line-height: 1.3; }
+.ssg-tag.lead { background: color-mix(in srgb, var(--accent) 16%, var(--raise)); color: var(--ink); }
+.ssg-tag.live { background: color-mix(in srgb, var(--live) 22%, var(--raise)); color: var(--ink); }
+.ssg-tx { margin: 0 2px 8px; color: var(--ink); font-size: 14px; line-height: 1.35; }
+.ssg-item .g { margin: 0; }
+.ssg-empty { margin: 16px 2px; color: var(--muted); font-size: 15px; line-height: 1.4; }
+html:has(#sheet-ssg.open), html:has(#sheet-ssg.open) body { overflow: hidden !important; }
+/* no Feed button on the cards here: it sat over the TV line and the + (the button kit shows it with two :not(#_)) */
+#sheet-ssg .ssg-item .g .g-feed:not(#_):not(#_):not(#_) { display: none !important; }

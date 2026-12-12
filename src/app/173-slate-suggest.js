@@ -1,0 +1,129 @@
+  // ---------- Today's Slate: the Suggestions button and its sheet (3.235.0) ----------
+  // DJ (Dec 12, 2026): "some sort of suggestions button that gives me other games today I may want to add to my slate that
+  // weren't captured by my slate rules. Show like the biggest games of the day outside of my slate games, plus any with a good
+  // story behind them. Give each a tag as to why it's being suggested. Only shown if button is selected. Easy to add directly
+  // to my slate. Closing it should go back to my slate page until button pressed again."
+  // The button sits left of Sort on the slate's first heading line. The sheet lists live and upcoming games that aren't on the
+  // slate (and weren't taken off it by hand), best first, each with its reason tag and one line on why. The + on each card adds
+  // it; added games stay in the sheet, ticked, until it closes. Reasons come from suggReasons (180-worth-a-look.js, the old
+  // Suggested for you scoring) plus live drama (walEval), a news storyline (pvNote) and DJ's United rule. Unlike Suggested for
+  // you there is no score bar, so a light day still lists its best games.
+  var SSG = { kept: {}, open: false };
+  function ssgBtn() {
+    var b = el("button", "ssg-btn"); b.type = "button";
+    b.appendChild(icon("sparkle")); b.appendChild(el("span", null, "Suggestions"));
+    b.setAttribute("aria-haspopup", "dialog");
+    b.setAttribute("aria-label", "Suggestions: other games " + ssgWhen() + " you may want to add to your slate");
+    b.addEventListener("click", function (e) { e.stopPropagation(); if (typeof slMenuClose === "function") slMenuClose(); ssgOpen(); });
+    return b;
+  }
+  function ssgWhen() { return state.date === todayInHome() ? "today" : "this day"; }
+  var SSG_UNITED = /\bmanchester united\b|\bman(chester)? utd\b/i;
+  // every game worth suggesting, best first: [{ g, score, tags: [tag, …], text, live }]
+  function ssgList() {
+    if (isPastDay()) return [];
+    var rec = actRecent(60), cx = { adds: uniq(rec.filter(function (e) { return e.a === "add"; })), opens: rec.filter(function (e) { return e.a === "open"; }),
+      rems: uniq(rec.filter(function (e) { return e.a === "remove"; })), aff: leagueAffinity() };
+    var sk = suggestSkipped(), removed = {}, wr = walRules(), out = [];
+    (state.lineup.removed || []).forEach(function (id) { removed[id] = 1; });
+    games().forEach(function (g) {
+      if (g.custom || removed[g.id] || sk[state.date + "|" + g.id]) return;
+      if (inLineup(g.id) && !SSG.kept[g.id]) return;
+      var kind = status(g).kind; if (kind !== "upcoming" && kind !== "live") return;
+      var rw = suggReasons(g, cx); if (rw.veto) return;
+      var why = rw.why.slice(), add = function (sc, tag, text) { why.push({ sc: sc, tag: tag, text: text || "" }); };
+      // DJ's rule (Dec 2): a Manchester United game is always flagged, for fun
+      if (SOCCER[g.league] && (SSG_UNITED.test(g.away || "") || SSG_UNITED.test(g.home || ""))) add(90, "Biggest club in the world", "");
+      // live now: a close finish, an upset brewing or a big night (Worth a look's reasons, whatever its own settings)
+      if (kind === "live") { var lv = null; try { lv = walEval(g, scoreRaw(g.id), { close: true, upset: true, big: true }, cx.aff); } catch (e) {} if (lv) add(lv.score - ((LEAGUES[g.league] || {}).college && !g.awayRank && !g.homeRank && !natFor(g) ? 15 : 0), lv.tag, lv.why); }  // a close one between two unranked college teams on an app ranks lower
+      // a good story: a newsworthy note from today's news (the same notes as the slate's 📰 News line)
+      if (!rw.friendly) { var nt = null; try { nt = pvNote(g); } catch (e) {} if (nt && nt.sc >= 60) add(50 + Math.min(12, Math.round((nt.sc - 60) / 2)), "Storyline", nt.text); }
+      // quieter reasons, so a light day still has a list (only when nothing bigger applies)
+      var quiet = !why.length;
+      if (!why.length && !rw.friendly) {
+        var ra = Number(g.awayRank) || 0, rh = Number(g.homeRank) || 0, rk = ra && rh ? Math.min(ra, rh) : ra || rh;
+        if (rk) { add(30 + (25 - rk), rk <= 10 ? "Top 10" : "Ranked", ""); }
+        var tn = TOP_N[g.league] || 0, sa = standNo(g, "away"), sh = standNo(g, "home");
+        if (tn && ((sa && sa <= tn) || (sh && sh <= tn))) { var ts = sa && sa <= tn && (!sh || sh > tn || sa <= sh) ? "away" : "home"; add(30, "Top team", short(g, ts) + ", " + (g[ts + "Standing"] || ordN(standNo(g, ts)))); }
+        var pa = recPct(g, "away"), ph = recPct(g, "home");
+        if (pa >= 0.55 && ph >= 0.55) add(28, "Winning teams", "");
+        if (natFor(g)) { add(24, "National TV", ""); }
+      }
+      // an early cup round (Coupe de France, Coppa Italia…) is a knockout but rarely a big game: it counts as a quiet reason
+      why.forEach(function (x) { if (x.tag === "Knockout" && !/final|semi|quarter|round of (16|8)\b/i.test(String(g.note || "") + " " + String(g.stage || ""))) x.sc = 30; });
+      if (!why.length) return;
+      why.sort(function (a, b) { return b.sc - a.sc; });
+      var fa = { adj: 0 }; try { fa = fbAdj(g, why[0].tag); } catch (e) {} if (fa.veto) return;
+      var score = why[0].sc + (why[1] ? why[1].sc / 3 : 0) + Math.min(12, cx.aff[g.league] || 0) + (fa.adj || 0) + (kind === "live" ? 4 : 0);
+      var tags = [why[0].tag]; why.forEach(function (x) { if (tags.length < 2 && tags.indexOf(x.tag) === -1 && x.tag !== "Spotlight") tags.push(x.tag); });
+      tags = tags.map(function (t) { return t === "Spotlight" ? "National TV" : t; });
+      var text = why[0].text || (why[1] && why[1].text) || "";
+      out.push({ g: g, score: score, tags: tags, text: text, live: kind === "live", quiet: quiet || why[0].sc <= 30 || why[0].tag === "Spotlight" });
+    });
+    out.sort(function (a, b) { return b.score - a.score; });
+    // the quiet ones (a ranked team, winning records, national TV, an early cup round) only fill in on a light day
+    var strong = out.filter(function (s) { return !s.quiet; });
+    if (strong.length >= 6) out = strong;
+    // at most four live games, so the day's big games still lead the sheet
+    var nLive = 0; out = out.filter(function (s) { return !s.live || ++nLive <= 4; });
+    // some variety: at most three from one league while others qualify, twelve in all
+    var pick = [], per = {}, nMax = 12;
+    out.forEach(function (s) { if (pick.length < nMax && (per[s.g.league] || 0) < 3) { pick.push(s); per[s.g.league] = (per[s.g.league] || 0) + 1; } });
+    out.forEach(function (s) { if (pick.length < nMax && pick.indexOf(s) === -1) pick.push(s); });
+    pick.sort(function (a, b) { return b.score - a.score; });
+    return pick;
+  }
+  function ssgItem(s) {
+    var c = el("div", "ssg-item"); c.setAttribute("data-gid", s.g.id);
+    var hd = el("div", "ssg-why");
+    s.tags.forEach(function (t, i) { hd.appendChild(el("span", "ssg-tag" + (i === 0 && s.live && /^(Close finish|Upset watch|Big night)$/.test(t) ? " live" : i === 0 ? " lead" : ""), t)); });
+    c.appendChild(hd);
+    if (s.text) c.appendChild(el("p", "ssg-tx", s.text));
+    var row = gameRow(s.g, "games");
+    // the reason tag above stands in for All games' corner tab
+    [].slice.call(row.querySelectorAll(":scope > .ctag")).forEach(function (t) { t.remove(); }); row.classList.remove("tagged");
+    c.appendChild(row);
+    return c;
+  }
+  function ssgFill() {
+    var bd = $("sheet-ssg"); if (!bd) return;
+    var list = bd.querySelector(".ssg-list"), y = list ? list.scrollTop : 0;
+    list.textContent = "";
+    var all = []; try { all = ssgList(); } catch (e) { all = []; }
+    var live = all.filter(function (s) { return s.live; }), next = all.filter(function (s) { return !s.live; });
+    if (!all.length) { list.appendChild(el("p", "ssg-empty", "Nothing else stands out " + ssgWhen() + ". Your slate already has the big games.")); return; }
+    [[live, "On now"], [next, "Coming up"]].forEach(function (gp) {
+      if (!gp[0].length) return;
+      if (live.length && next.length) list.appendChild(el("h4", "ssg-sec", gp[1]));
+      gp[0].forEach(function (s) { list.appendChild(ssgItem(s)); });
+    });
+    list.scrollTop = y;
+  }
+  function ssgOpen() {
+    var bd = $("sheet-ssg");
+    if (!bd) {
+      bd = el("div", "sheet-backdrop"); bd.id = "sheet-ssg";
+      bd.setAttribute("role", "dialog"); bd.setAttribute("aria-modal", "true"); bd.setAttribute("aria-labelledby", "ssg-title");
+      bd.addEventListener("click", function (e) { if (e.target === bd) ssgClose(); });
+      var sh = el("div", "sheet ssg-sheet");
+      var h = el("div", "ssg-head"), t = el("h3", null, "Suggestions"); t.id = "ssg-title"; h.appendChild(t);
+      var x = el("button", "ssg-x", "Close"); x.type = "button"; x.addEventListener("click", ssgClose); h.appendChild(x);
+      sh.appendChild(h);
+      sh.appendChild(el("p", "ssg-sub"));
+      sh.appendChild(el("div", "ssg-list"));
+      bd.appendChild(sh); document.body.appendChild(bd);
+      // + on a card: toggle() adds it and redraws the slate; redraw the list so it shows the tick (it stays here until closed)
+      sh.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest(".ssg-item .add"); if (!a) return;
+        var it = a.closest(".ssg-item"), id = it ? it.getAttribute("data-gid") : null;
+        if (id) SSG.kept[id] = 1;
+        setTimeout(ssgFill, 0);
+      }, true);  // capture: the card's + stops its click from bubbling
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape" && SSG.open) ssgClose(); });
+    }
+    SSG.kept = {}; actLoad();
+    bd.querySelector(".ssg-sub").textContent = "Big games and good stories " + ssgWhen() + " that your slate rules didn't pick. Tap + to add one.";
+    bd.querySelector(".ssg-list").scrollTop = 0;
+    ssgFill(); bd.classList.add("open"); SSG.open = true;
+  }
+  function ssgClose() { var bd = $("sheet-ssg"); if (bd) bd.classList.remove("open"); SSG.open = false; SSG.kept = {}; }

@@ -166,6 +166,13 @@
       var pl = row.querySelector(".sl-sort").getBoundingClientRect(), cl = hd.querySelector(".count"), cb = cl ? cl.getBoundingClientRect() : null;
       if (cb && pl.right > cb.left - 8) { row.classList.remove("ride"); row.style.removeProperty("--sl-ride"); }
     }
+    // 3.235.0: the Suggestions button to its left must clear the heading's words (a time and its arrow, or a league's name)
+    var sg = row.querySelector(".ssg-btn");
+    if (sg && row.classList.contains("ride")) {
+      var sl = sg.getBoundingClientRect().left, wr = 0;
+      [].forEach.call(hd.children, function (k) { if (k.classList.contains("count") || k.tagName.toLowerCase() === "svg") return; var r = k.getBoundingClientRect(); if (r.width) wr = Math.max(wr, r.right); });
+      if (wr && sl < wr + 8) { row.classList.remove("ride"); row.style.removeProperty("--sl-ride"); }
+    }
   }
   function renderLineup() {
     var body = $("lineup-body"); body.textContent = "";
@@ -187,8 +194,13 @@
         // into the day line under the title (slDaySub), and Time | League plus the tiles button became one small Sort
         // button that opens a menu. It rides on the first time or league heading's line (slSortPlace) so it adds no row.
         lo = el("div", "lo-row sl-sort-row");
+        // 3.235.0 (DJ, Dec 12): Suggestions, left of Sort, opens other games worth adding (173-slate-suggest.js)
+        if (!isPastDay()) lo.appendChild(ssgBtn());
         lo.appendChild(slSortBtn());
         body.appendChild(lo);
+      } else if (!isPastDay() && state.slateStatus === "ready") {
+        // nothing on the slate yet: Suggestions still gets its own row
+        var sr = el("div", "lo-row ssg-row"); sr.appendChild(ssgBtn()); body.appendChild(sr);
       }
       if (state.date === todayInHome() && lg.length) {
         // 3.155.1: Board sits at the end of the row (DJ, Dec 11, 3.226.1: the Live button and its count are gone from the slate)

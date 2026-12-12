@@ -56,6 +56,7 @@
       { title: "Your slate", text: "Tonight's games, picked by your slate rules. Tap a game for its quick look: the line, players to watch, then the live score and how it ended. Press and hold a game for the full matchup page.",
         at: ["#lineup-body .g"], go: function () { tourGo("lineup"); } },
       { title: "Sort the slate", text: "The Sort button sorts the slate by time or by league, and can show two columns of small cards.", at: ["#lineup-body .sl-sort"], go: function () { tourGo("lineup"); tourTop(); } },
+      { title: "Suggestions", text: "Suggestions shows other games today that your slate rules didn't pick: the biggest games and the ones with a good story, each tagged with why. Tap + to add one to your slate.", at: ["#lineup-body .ssg-btn"], go: function () { tourGo("lineup"); tourTop(); } },
       { title: "Board", text: NATIVE ? "Your slate's games, 4 at a time, in one live scoreboard on your Lock Screen. All day rotates through the slate; star a game to put it first. Or pick your own 4. While it's on, other live notifications stay off."
           : "In the iPhone app, Board puts 4 of your games in one live scoreboard on your Lock Screen.",
         at: ["#n3-bd", "#lineup-body .lo-board"], go: function () { tourGo("lineup"); } },

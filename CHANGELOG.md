@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.236.0 (Dec 12, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Today's Slate: a new Suggestions button, just left of Sort, shows other games today that your slate rules didn't pick. It lists the biggest games of the day and the ones with a good story behind them, live games first, each with a tag saying why: Rivalry, Ranked, Top clash, Knockout, Big game, Storyline (from today's news), Close finish or Upset watch for live games, For you (teams you keep adding), and "Biggest club in the world" whenever Manchester United play. Tap + on a card to add it to your slate; it stays in the list with a tick until you close it. Close it (or tap outside it) and you're back on your slate; it only shows when you tap the button. Games you took off your slate stay off the list. On a quiet day it still shows the best games there are (ranked teams, top teams, winning teams, national TV). The app tour has a new stop for it.
+
 ## 3.235.1 (Dec 12, 2026)
 TestFlight: 3.226.0 (68), no new build (web only)
 - Standings: soccer tables are now the full table, like FotMob: played, won, drawn, lost, goals for and against, goal difference and points for every team. Places that qualify for Europe or go down have a colored bar on the left (ESPN's colors), named once under the table. Still live while games are on. Box Office's short Premier League table is unchanged.

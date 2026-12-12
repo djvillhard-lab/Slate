@@ -72,3 +72,23 @@ DJ asked for more specific Worth a look rules for college and other leagues (onl
 - Worth a look defaults to OFF. `walOnFor(r)`: a Settings choice made from 3.173.2 on is saved as `walRules.on2` and wins;
   without it, profiles `dj` and `bro` (Drew) keep the old meaning (on unless `on === false`), everyone else (Dad = `dad`,
   new people, `tester`) is off. Profile id comes from localStorage `slate-user` (empty = dj). No one's saved data was changed.
+
+## Suggestions button on Today's Slate (3.236.0, Dec 12, 2026)
+DJ: a button that shows other games today worth adding that the slate rules didn't pick, the biggest games plus ones with a
+good story, each tagged with why, only when tapped, easy to add, closing goes back to the slate.
+- Code: `src/app/173-slate-suggest.js` (button `ssgBtn`, list `ssgList`, sheet `ssgOpen`/`ssgFill`/`ssgClose`), styles
+  `src/styles/124-slate-suggest.css`. The button sits left of Sort in `.sl-sort-row` (170-slate-page.js); with no games on the
+  slate it gets its own `.ssg-row`. Not on past days. `slSortPlace` drops the ride onto the heading line when the button would
+  touch the heading's words, so sorted by league the pair gets its own row.
+- Reasons: `suggReasons(g, cx)` in 180-worth-a-look.js (pulled out of `gameSuggestions`, which still uses it) plus, in the
+  sheet: live drama from `walEval` (Close finish, Upset watch, Big night; whatever Worth a look's own settings are; unranked
+  college games off national TV rank 15 lower), "Storyline" from `pvNote` (the slate's 📰 News notes, 60+), and "Biggest club
+  in the world" for any Manchester United game (DJ's Dec 2 rule). Quiet reasons (a ranked team, top-N team, winning records,
+  national TV, Spotlight, an early cup round) only fill in when fewer than 6 strong games qualify, so a light day is never empty.
+- No score bar. Up to 12 games, at most 3 per league while others qualify, at most 4 live. "On now" and "Coming up" headings.
+  Skips games on the slate, games DJ took off it, games ✕'d in Worth a look today, and thumbs-down vetoes (fbAdj).
+- The + on each card is the normal `toggle()`; a capture listener remembers the id (`SSG.kept`) and redraws so it stays, ticked,
+  until the sheet closes. Feed buttons are hidden on these cards (they covered the TV line and the +). Close, tap outside or Esc.
+- App tour: new "Suggestions" stop after "Sort the slate".
+- Open: no thumbs in the sheet (adding already teaches `logAct("add")`). Storyline only appears once that league's news notes
+  have loaded this session.

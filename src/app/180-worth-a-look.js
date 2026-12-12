@@ -210,46 +210,54 @@
     walSeenSet(seen);
     return shown;
   }
+  // every reason a game is worth adding ({sc, tag, text}, best first not guaranteed), and whether your habits veto it.
+  // Shared by Suggested for you (gameSuggestions) and the slate's Suggestions sheet (173-slate-suggest.js, 3.235.0).
+  // cx = { adds, opens, rems, aff } from the activity log
+  function suggReasons(g, cx) {
+    var adds = cx.adds, opens = cx.opens, rems = cx.rems, aff = cx.aff;
+    var why = [], veto = false, tag = info(g).tag, nm = function (sd) { return short(g, sd); };
+    var add = function (sc, label, text) { why.push({ sc: sc, tag: label, text: text }); };
+    // from the media: what makes this a big game
+    var friendly = /friendl/i.test(String(g.comp || "") + " " + String(g.note || "") + " " + String(g.leagueLabel || ""));
+    if (isEvent(g)) { var big = /final|championship|playoff|bowl|derby|rivalry|world series|super bowl|cup/i.test(g.note || "") && !/preseason|exhibition/i.test(g.note || "");
+      add(big ? 62 : 28, big ? "Big game" : "Event", (big ? "" : "Part of the ") + eventKey(g)); }
+    if (rivalOf(g)) add(60, "Rivalry", nm("away") + " and " + nm("home") + " is one of the big rivalries in " + (SOCCER[g.league] ? "football" : (LEAGUES[g.league] || {}).name || tag));
+    var ra = Number(g.awayRank) || 0, rh = Number(g.homeRank) || 0;
+    if (ra && rh) add(50 + Math.max(0, 25 - (ra + rh) / 2), "Ranked", "No. " + ra + " " + nm("away") + " vs No. " + rh + " " + nm("home"));
+    var sa = standNo(g, "away"), sh = standNo(g, "home"), tn = TOP_N[g.league] || 4;
+    if (TOP_N[g.league] && sa && sh && sa <= tn && sh <= tn) add(56 - Math.abs(sa - sh), "Top clash", (function () { var f = sa <= sh ? "away" : "home", l = f === "away" ? "home" : "away"; return nm(f) + " (" + (g[f + "Standing"] || ordN(standNo(g, f))) + ") vs " + nm(l) + " (" + (g[l + "Standing"] || ordN(standNo(g, l))) + ")"; })());
+    if (isKnockout(g) && !friendly) add(48, "Knockout", "A knockout tie, so it counts");
+    var pa = recPct(g, "away"), ph = recPct(g, "home");
+    if (pa >= 0.62 && ph >= 0.62 && !(LEAGUES[g.league] || {}).college) add(40 + Math.round((pa + ph) * 10), "Good teams", "Two of the better teams: " + nm("away") + " (" + g.awayRecord + ") and " + nm("home") + " (" + g.homeRecord + ")");
+    if (MATCH.bigclubs(g, "both") || MATCH.bigsix(g, "both")) add(46, "Big clubs", nm("away") + " vs " + nm("home") + ", two of the biggest clubs around");
+    if (MATCH.bignations(g, "both")) add(46, "Heavyweights", nm("away") + " vs " + nm("home"));
+    if (natFor(g) && (g.league === "nba" || g.league === "nhl" || (LEAGUES[g.league] || {}).college)) { var tvn = (g.tv || []).filter(function (n) { return NATIONAL_TV.indexOf(n) !== -1; })[0]; if (tvn) add(26 + ((aff[g.league] || 0) >= 8 ? 10 : 0), "Spotlight", "Picked for national TV on " + (NET_SHORT[tvn] || tvn)); }  // a league you follow closely: its national TV games reach the bar (3.58.2)
+    // from how DJ uses the app
+    ["away", "home"].forEach(function (sd) {
+      var t = g[sd]; if (!t) return;
+      var has = function (e) { return e.league === g.league && (e.away === t || e.home === t); };
+      var nA = adds.filter(has).length, nO = opens.filter(has).length, nR = rems.filter(has).length;
+      if (nR >= 2 && nR >= nA) veto = true;
+      if (nA >= 2) add(30 + 4 * nA, "For you", "You've added " + nm(sd) + " games " + nA + " times");
+      else if (nO >= 3) add(24 + 2 * nO, "For you", "You keep opening " + nm(sd) + " games");
+      (state.players || []).forEach(function (pl) { if (pl.lg === g.league && pl.team && String(pl.team).toUpperCase() === String(abbr(g, sd)).toUpperCase()) add(52, "Your player", pl.name + " plays for " + nm(sd)); });
+    });
+    // a team you gave thumbs up to
+    var lk = fbLikedTeam(g); if (lk) add(40 + Math.min(8, Math.round(lk.w * 2)), "For you", "You gave " + nm(lk.side) + " a thumbs up");
+    if (friendly) why = why.filter(function (x) { return x.tag === "For you" || x.tag === "Your player"; });
+    return { why: why, veto: veto, friendly: friendly };
+  }
   // coming up: the big games of the day the rules didn't pick, and the ones DJ's habits point to
   function gameSuggestions() {
     if (!ACT.loaded || isPastDay()) return [];
     var rec = actRecent(60), adds = uniq(rec.filter(function (e) { return e.a === "add"; })), opens = rec.filter(function (e) { return e.a === "open"; });
     var rems = uniq(rec.filter(function (e) { return e.a === "remove"; })), sk = suggestSkipped(), aff = leagueAffinity();
     var removed = {}; (state.lineup.removed || []).forEach(function (id) { removed[id] = 1; });
-    var out = [];
+    var out = [], cx = { adds: adds, opens: opens, rems: rems, aff: aff };
     games().forEach(function (g) {
       if (g.custom || inLineup(g.id) || removed[g.id] || sk[state.date + "|" + g.id]) return;
       if (status(g).kind !== "upcoming") return;
-      var why = [], veto = false, tag = info(g).tag, nm = function (sd) { return short(g, sd); };
-      var add = function (sc, label, text) { why.push({ sc: sc, tag: label, text: text }); };
-      // from the media: what makes this a big game
-      var friendly = /friendl/i.test(String(g.comp || "") + " " + String(g.note || "") + " " + String(g.leagueLabel || ""));
-      if (isEvent(g)) { var big = /final|championship|playoff|bowl|derby|rivalry|world series|super bowl|cup/i.test(g.note || "") && !/preseason|exhibition/i.test(g.note || "");
-        add(big ? 62 : 28, big ? "Big game" : "Event", (big ? "" : "Part of the ") + eventKey(g)); }
-      if (rivalOf(g)) add(60, "Rivalry", nm("away") + " and " + nm("home") + " is one of the big rivalries in " + (SOCCER[g.league] ? "football" : (LEAGUES[g.league] || {}).name || tag));
-      var ra = Number(g.awayRank) || 0, rh = Number(g.homeRank) || 0;
-      if (ra && rh) add(50 + Math.max(0, 25 - (ra + rh) / 2), "Ranked", "No. " + ra + " " + nm("away") + " vs No. " + rh + " " + nm("home"));
-      var sa = standNo(g, "away"), sh = standNo(g, "home"), tn = TOP_N[g.league] || 4;
-      if (TOP_N[g.league] && sa && sh && sa <= tn && sh <= tn) add(56 - Math.abs(sa - sh), "Top clash", (function () { var f = sa <= sh ? "away" : "home", l = f === "away" ? "home" : "away"; return nm(f) + " (" + (g[f + "Standing"] || ordN(standNo(g, f))) + ") vs " + nm(l) + " (" + (g[l + "Standing"] || ordN(standNo(g, l))) + ")"; })());
-      if (isKnockout(g) && !friendly) add(48, "Knockout", "A knockout tie, so it counts");
-      var pa = recPct(g, "away"), ph = recPct(g, "home");
-      if (pa >= 0.62 && ph >= 0.62 && !(LEAGUES[g.league] || {}).college) add(40 + Math.round((pa + ph) * 10), "Good teams", "Two of the better teams: " + nm("away") + " (" + g.awayRecord + ") and " + nm("home") + " (" + g.homeRecord + ")");
-      if (MATCH.bigclubs(g, "both") || MATCH.bigsix(g, "both")) add(46, "Big clubs", nm("away") + " vs " + nm("home") + ", two of the biggest clubs around");
-      if (MATCH.bignations(g, "both")) add(46, "Heavyweights", nm("away") + " vs " + nm("home"));
-      if (natFor(g) && (g.league === "nba" || g.league === "nhl" || (LEAGUES[g.league] || {}).college)) { var tvn = (g.tv || []).filter(function (n) { return NATIONAL_TV.indexOf(n) !== -1; })[0]; if (tvn) add(26 + ((aff[g.league] || 0) >= 8 ? 10 : 0), "Spotlight", "Picked for national TV on " + (NET_SHORT[tvn] || tvn)); }  // a league you follow closely: its national TV games reach the bar (3.58.2)
-      // from how DJ uses the app
-      ["away", "home"].forEach(function (sd) {
-        var t = g[sd]; if (!t) return;
-        var has = function (e) { return e.league === g.league && (e.away === t || e.home === t); };
-        var nA = adds.filter(has).length, nO = opens.filter(has).length, nR = rems.filter(has).length;
-        if (nR >= 2 && nR >= nA) veto = true;
-        if (nA >= 2) add(30 + 4 * nA, "For you", "You've added " + nm(sd) + " games " + nA + " times");
-        else if (nO >= 3) add(24 + 2 * nO, "For you", "You keep opening " + nm(sd) + " games");
-        (state.players || []).forEach(function (pl) { if (pl.lg === g.league && pl.team && String(pl.team).toUpperCase() === String(abbr(g, sd)).toUpperCase()) add(52, "Your player", pl.name + " plays for " + nm(sd)); });
-      });
-      // a team you gave thumbs up to
-      var lk = fbLikedTeam(g); if (lk) add(40 + Math.min(8, Math.round(lk.w * 2)), "For you", "You gave " + nm(lk.side) + " a thumbs up");
-      if (friendly) why = why.filter(function (x) { return x.tag === "For you" || x.tag === "Your player"; });
+      var rw = suggReasons(g, cx), why = rw.why, veto = rw.veto, nm = function (sd) { return short(g, sd); };
       if (veto || !why.length) return;
       why.sort(function (a, b) { return b.sc - a.sc; });
       // a league DJ watches a lot lifts its big games; late starts he usually drops sink
