@@ -1,0 +1,26 @@
+# Standings page (3.234.0, Dec 12 2026)
+
+DJ (Dec 12): "Remove all the standings from all games ... standings needs a new place and new methods to get to that
+page, which should make it very easy to view standings for all sports and leagues", then "And tournaments". 3.232.2
+removed them from All games; DJ picked concept A of three (https://claude.ai/artifact/Hc4SLHp66KkejN5PEtTAe3): a page
+under the hammer. B (a bar button opening a sheet from any page) and C (an Explore tab) were not picked.
+
+## What's built
+- View `standings` (`#view-standings` in body.html), drawn by `renderStandings` in `src/app/135-standings-page.js`.
+  Reached from the hammer row (N3_MORE, 4 buttons now; `.n3-row` is 292px wide in 101-three-pages.css), the Classic
+  menu (`#nav-standings`), `openStandings(lg)` (team page "Standings", matchup "Full standings"; `SDG_HOME` true).
+- Top: league logo row (`stdOrder`: your teams' leagues, then today's, then the rest), then a Tournaments row
+  (`STD_TOURS`, each only in its months): College Football Playoff (Dec, Jan), Champions League table (Sep to Jan),
+  MLS Cup bracket (Oct to Dec). The pick is kept in localStorage `slate-std`.
+- Tables: `sdgRender` in 132-standings.js (unchanged rules). MLS Cup: 133-brackets.js. Both redraw via `sdgRedraw`.
+- CFP bracket (`cfpRender`): seeds from ESPN rankings ("College Football Playoff Seedings"), games from the CFB
+  scoreboard `seasontype=3&groups=80` whose note says College Football Playoff. Fixed bracket 8/9→1, 5/12→4, 6/11→3,
+  7/10→2; 1 and 4 sides meet, 2 and 3 sides meet. A known game opens its matchup via `rgOpen(rgFromEvent(...))`.
+  The final moves above the bracket once both teams are set.
+- From the hammer: bar shows and no swipe Back. Opened from a team page or matchup: Back shows (n3BarOn checks
+  `state.backTo`) and a swipe goes back; the logo rows (`.std-strip`) never swipe.
+
+## Open
+- No NBA Cup bracket (ESPN marks no knockout games; the Cup final was Dec 11). Champions League knockout bracket,
+  NFL playoffs and March Madness are next candidates, each after DJ's OK.
+- The native Duo strip has no Standings button (needs an iPhone build); the hammer row covers it.

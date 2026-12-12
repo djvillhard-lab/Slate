@@ -1,0 +1,190 @@
+  // ---------- The Standings page (3.234.0) ----------
+  // DJ (Dec 12, 2026): "Remove all the standings from all games ... standings needs a new place and new methods to get to
+  // that page, which should make it very easy to view standings for all sports and leagues", then "And tournaments". He
+  // picked concept A: a page under the hammer (Box Office, On TV, Teams, Standings). On top, a row of league logos (your
+  // teams' leagues first, then leagues playing today, then the rest) and a row of the tournaments that are on; below it,
+  // the pick's tables (sdgRender in 132-standings.js) or its bracket (MLS Cup in 133-brackets.js, the College Football
+  // Playoff here). The pick is kept on this phone ("slate-std").
+  var STD_CSS = "" +
+    ".std-strip { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 4px calc(-1 * var(--pad, 16px)) 0; padding: 6px var(--pad, 16px) 4px; }" +
+    ".std-strip::-webkit-scrollbar { display: none; }" +
+    ".std-b { flex: none; display: grid; justify-items: center; align-content: start; gap: 4px; width: 64px; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 11px; font-weight: 800; font-stretch: 90%; line-height: 1.1; text-align: center; -webkit-tap-highlight-color: transparent; }" +
+    ".std-b .std-i { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; background: var(--lg-fill, rgba(255,255,255,.1)); border: 1px solid var(--lg-edge, rgba(255,255,255,.18)); box-shadow: var(--lg-hi, none); }" +
+    ".std-b .std-i img { width: 30px; height: 30px; object-fit: contain; }" +
+    ".std-b .std-i b { font-size: 13px; font-weight: 800; color: var(--ink); }" +
+    ".std-b[aria-pressed=\"true\"] { color: var(--ink); }" +
+    ".std-b[aria-pressed=\"true\"] .std-i { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }" +
+    ".std-lab { margin: 10px 0 0; font-size: 12px; font-weight: 800; color: var(--dim); }" +
+    ".std-h { margin: 14px 0 0; font-size: 20px; font-weight: 800; font-stretch: 108%; color: var(--ink); }" +
+    ".std-sub { margin: 2px 0 0; font-size: 13px; color: var(--muted); }" +
+    // the College Football Playoff bracket: first round, quarterfinals, semifinals side by side; the final on top once it's set
+    ".cfp-rh { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 10px; margin: 12px 0 4px; font-size: 11px; font-weight: 700; color: var(--dim); }" +
+    ".cfp-g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 10px; align-items: center; }" +
+    ".cfp-m { display: block; width: 100%; min-width: 0; padding: 2px 6px; border: 1px solid var(--hair); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; text-align: left; position: relative; }" +
+    ".cfp-m.tbd { background: none; }" +
+    ".cfp-t { display: flex; align-items: center; gap: 5px; min-height: 30px; min-width: 0; }" +
+    ".cfp-t + .cfp-t { border-top: 1px solid var(--hair); }" +
+    ".cfp-t small { flex: none; width: 14px; text-align: right; font-size: 11px; font-weight: 700; color: var(--dim); }" +
+    ".cfp-t img { flex: none; width: 18px; height: 18px; object-fit: contain; }" +
+    ".cfp-t .n { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; font-size: 13px; font-weight: 800; font-stretch: 82%; }" +
+    ".cfp-t .s { flex: none; font-size: 15px; font-weight: 800; font-stretch: 66%; }" +
+    ".cfp-t.tbd .n { color: var(--dim); font-weight: 700; }" +
+    ".cfp-t.out { opacity: .55; }" +
+    ".cfp-t.mine { background: color-mix(in srgb, var(--accent-fill) 16%, transparent); border-radius: 4px; }" +
+    ".cfp-m .lv { position: absolute; top: -3px; right: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--live); }" +
+    ".cfp-w { font-size: 11px; color: var(--dim); margin: 2px 0 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }" +
+    ".cfp-fin { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 10px; align-items: center; margin: 12px 0 0; }" +
+    ".cfp-fin p { margin: 0; font-size: 12px; color: var(--dim); }";
+  (function () { var st = document.createElement("style"); st.id = "std-css"; st.textContent = STD_CSS; document.head.appendChild(st); })();
+
+  // tournaments, each shown only in its months: [id, name, short name, logo key, months (1-12)]
+  var STD_TOURS = [
+    ["cfp", "College Football Playoff", "CFP", "ncaaf", [12, 1]],
+    ["ucl", "Champions League", "Champions", "ucl", [9, 10, 11, 12, 1]],
+    ["mlscup", "MLS Cup playoffs", "MLS Cup", "mls", [10, 11, 12]]
+  ];
+  (function () { try { var o = JSON.parse(localStorage.getItem("slate-std") || "{}"); if (o.lg && SDG_LGS.indexOf(o.lg) !== -1) SDG.lg = o.lg; if (o.tour) SDG.tour = o.tour; } catch (e) {} })();
+  function stdSave() { try { localStorage.setItem("slate-std", JSON.stringify({ lg: SDG.lg || "", tour: SDG.tour || "" })); } catch (e) {} }
+  function stdTours() { var m = new Date().getMonth() + 1; return STD_TOURS.filter(function (t) { return t[4].indexOf(m) !== -1; }); }
+  // your teams' leagues first, then the leagues playing today, then the rest in the app's order
+  function stdOrder() {
+    var mine = {}, today = {};
+    myTeamList().forEach(function (t) { mine[t.lg] = 1; });
+    games().forEach(function (g) { today[g.league] = 1; });
+    return SDG_LGS.map(function (k, i) { return [mine[k] ? 0 : today[k] ? 1 : 2, i, k]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
+  }
+  function stdBtn(logoLg, label, aria, on, go) {
+    var b = el("button", "std-b"); b.type = "button"; b.setAttribute("aria-pressed", on ? "true" : "false"); b.setAttribute("aria-label", aria);
+    var i = el("span", "std-i"), lo = agLogo(logoLg).querySelector("img");
+    var DARK = { epl: 23, ucl: 2 };  // their usual logos are dark on dark; ESPN has a light version
+    if (lo && DARK[logoLg]) lo.src = "https://a.espncdn.com/combiner/i?img=/i/leaguelogos/soccer/500-dark/" + DARK[logoLg] + ".png&w=64&h=64";
+    if (lo) { lo.addEventListener("error", function () { i.appendChild(el("b", null, label.slice(0, 3))); }); i.appendChild(lo); } else i.appendChild(el("b", null, label.slice(0, 3)));
+    b.appendChild(i); b.appendChild(el("span", null, label));
+    b.addEventListener("click", function () { go(); stdSave(); sdgRedraw(); });
+    return b;
+  }
+  var STD_X = {};  // each strip's sideways scroll, kept across redraws
+  function stdStrip(body, id, kids) {
+    var s = el("div", "std-strip"); s.setAttribute("role", "group"); kids.forEach(function (k) { s.appendChild(k); }); body.appendChild(s);
+    s.addEventListener("scroll", function () { STD_X[id] = s.scrollLeft; }, { passive: true });
+    setTimeout(function () {
+      if (STD_X[id] != null) { s.scrollLeft = STD_X[id]; return; }
+      var on = s.querySelector('[aria-pressed="true"]'); if (!on) return; var a = on.getBoundingClientRect(), r = s.getBoundingClientRect();
+      if (a.right > r.right - 16) s.scrollLeft += a.left - r.left - 16;
+    }, 0);
+    return s;
+  }
+  function renderStandings() {
+    var body = $("standings-body"); if (!body) return; body.textContent = "";
+    var tours = stdTours();
+    if (SDG.tour && !tours.some(function (t) { return t[0] === SDG.tour; })) SDG.tour = "";
+    if (!SDG.lg || SDG_LGS.indexOf(SDG.lg) === -1) SDG.lg = sdgDefaultLg();
+    var lgs = stdOrder().map(function (k) {
+      var on = !SDG.tour && SDG.lg === k, L = LEAGUES[k];
+      return stdBtn(k, k === "epl" ? "Premier" : L.name.length > 10 ? L.tag : L.name, L.name + " standings", on, function () { SDG.tour = ""; SDG.lg = k; if (k === "mls") BRK.view.mls = "table"; });
+    });
+    body.appendChild(el("p", "std-lab", "Leagues"));
+    stdStrip(body, "lg", lgs);
+    if (tours.length) {
+      body.appendChild(el("p", "std-lab", "Tournaments"));
+      stdStrip(body, "tour", tours.map(function (t) {
+        return stdBtn(t[3], t[2], t[1], SDG.tour === t[0], function () { SDG.tour = t[0]; if (t[0] === "mlscup") BRK.view.mls = "bracket"; });
+      }));
+    }
+    var tr = STD_TOURS.filter(function (t) { return t[0] === SDG.tour; })[0];
+    body.appendChild(el("h2", "std-h", tr ? tr[1] : LEAGUES[SDG.lg].name));
+    if (SDG.tour === "cfp") { cfpRender(body); return; }
+    if (SDG.tour === "ucl" || SDG.tour === "mlscup") {
+      var keep = SDG.lg; SDG.lg = SDG.tour === "ucl" ? "ucl" : "mls";
+      if (SDG.tour === "ucl") body.appendChild(el("p", "std-sub", "League phase: the top 8 go straight to the round of 16, 9th to 24th play off for the other places."));
+      sdgRender(body); SDG.lg = keep; return;
+    }
+    sdgRender(body);
+  }
+
+  // ---- College Football Playoff: the committee's seeds (ESPN's rankings feed) and the playoff games (ESPN's bowl list) ----
+  var CFP = { at: 0, busy: false, seeds: null, evs: null };
+  function cfpLoad() {
+    var ttl = CFP.live ? 60000 : 600000;
+    if (CFP.busy || (CFP.evs && Date.now() - CFP.at < ttl)) return CFP;
+    CFP.busy = true;
+    var base = "https://site.api.espn.com/apis/site/v2/sports/football/college-football/";
+    Promise.all([rkFetch(base + "rankings"), rkFetch(base + "scoreboard?seasontype=3&groups=80&limit=300")]).then(function (rs) {
+      CFP.busy = false; CFP.at = Date.now();
+      var rk = ((rs[0] || {}).rankings || []).filter(function (r) { return /Playoff Seed/i.test(r.name || ""); })[0];
+      if (rk) { CFP.seeds = {}; (rk.ranks || []).forEach(function (x) { if (x.team && x.team.id) CFP.seeds[String(x.team.id)] = x.current; }); }
+      if (rs[1]) CFP.evs = (rs[1].events || []).filter(function (e) { return /College Football Playoff/i.test(cfpNote(e)); });
+      CFP.failed = !rs[0] && !rs[1] && !CFP.evs;
+      CFP.live = (CFP.evs || []).some(function (e) { return brkState(e) === "in"; });
+      if (SDG.tour === "cfp") sdgRedraw();
+    });
+    return CFP;
+  }
+  function cfpNote(e) { return ((((e.competitions || [])[0] || {}).notes || [])[0] || {}).headline || ""; }
+  function cfpRound(e) { var n = cfpNote(e); return /First Round/i.test(n) ? 0 : /Quarterfinal/i.test(n) ? 1 : /Semifinal/i.test(n) ? 2 : /Championship/i.test(n) ? 3 : -1; }
+  function cfpSides(e) {
+    var cs = ((e.competitions || [])[0] || {}).competitors || [];
+    return cs.map(function (x) {
+      var t = x.team || {}, id = String(t.id || ""), tbd = brkTbd(t) || /^-/.test(id);
+      return { id: id, tbd: tbd, name: t.displayName || "", short: t.shortDisplayName || t.location || "", abbr: t.abbreviation || "", logo: ((t.logos || [])[0] || {}).href || t.logo || "",
+        seed: CFP.seeds && CFP.seeds[id] || 0, score: x.score && typeof x.score === "object" ? x.score.displayValue : x.score, win: !!x.winner, home: x.homeAway === "home" };
+    }).sort(function (a, b) { return (a.tbd ? 99 : a.seed || 50) - (b.tbd ? 99 : b.seed || 50); });
+  }
+  function cfpBowl(e) { var m = cfpNote(e).match(/at the (.+)$/); return m ? m[1].replace(/ Presented by.*$/i, "").replace(/^(Vrbo|Goodyear|Chick-fil-A|Capital One|Allstate) /, "") : ""; }
+  function cfpBox(e, slots) {
+    // slots: the seeds this game is for, used for "Winner 8/9" while ESPN still lists a team as TBD
+    var my = myTeamList().filter(function (t) { return t.lg === "ncaaf"; });
+    var mine = function (s) { return my.some(function (m) { return teamMatch(s.name, m.name, "ncaaf") || teamMatch(s.short, m.name, "ncaaf"); }); };
+    var sides = e ? cfpSides(e) : [], st = e ? brkState(e) : "", known = sides.filter(function (s) { return !s.tbd; }).length === 2;
+    var m = el(known ? "button" : "div", "cfp-m" + (known ? "" : " tbd")); if (known) m.type = "button";
+    for (var i = 0; i < 2; i++) {
+      var s = sides[i] || { tbd: true }, row = el("div", "cfp-t" + (s.tbd ? " tbd" : "") + (st === "post" && known && !s.win ? " out" : "") + (!s.tbd && mine(s) ? " mine" : ""));
+      row.appendChild(el("small", null, s.tbd ? "" : s.seed ? String(s.seed) : ""));
+      if (!s.tbd && s.logo) { var im = document.createElement("img"); im.alt = ""; im.loading = "lazy"; im.src = s.logo; im.addEventListener("error", function () { this.remove(); }); row.appendChild(im); }
+      row.appendChild(el("span", "n", s.tbd ? (slots && slots[i] ? "Winner " + slots[i] : "Winner") : s.abbr || s.short));
+      if (!s.tbd && st && st !== "pre" && s.score != null && s.score !== "") row.appendChild(el("span", "s", String(s.score)));
+      m.appendChild(row);
+    }
+    if (st === "in") m.appendChild(el("i", "lv"));
+    if (known) {
+      m.setAttribute("aria-label", sides.map(function (s) { return (s.seed ? "No. " + s.seed + " " : "") + s.short + (st !== "pre" && s.score != null ? " " + s.score : ""); }).join(", ") + (st === "in" ? ", live" : st === "post" ? ", final" : ""));
+      m.addEventListener("click", function () { rgOpen(rgFromEvent("ncaaf", e)); });
+    }
+    var w = el("div"); w.appendChild(m);
+    if (e) { var when = st === "pre" ? new Date(e.date).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: HOME_TZ }) : st === "in" ? "Live" : "Final"; var bw = cfpBowl(e); w.appendChild(el("div", "cfp-w", when + (bw ? " · " + bw : ""))); }
+    return w;
+  }
+  function cfpRender(body) {
+    var c = cfpLoad();
+    if (!c.evs) { body.appendChild(el("p", "notice", c.failed ? "The playoff didn't load. Check the connection and open it again." : "Loading the playoff…")); return; }
+    if (!c.evs.length) { body.appendChild(el("p", "notice", "ESPN has no College Football Playoff games yet. The bracket shows here once the committee sets the field.")); return; }
+    var byR = [[], [], [], []]; c.evs.forEach(function (e) { var r = cfpRound(e); if (r >= 0) byR[r].push(e); });
+    var has = function (e, seed) { return e && cfpSides(e).some(function (s) { return !s.tbd && s.seed === seed; }); };
+    // the bracket is fixed: 8/9 plays at 1, 5/12 at 4, 6/11 at 3, 7/10 at 2; the 1 and 4 sides meet, and the 2 and 3 sides
+    var paths = [[8, 9, 1], [5, 12, 4], [6, 11, 3], [7, 10, 2]];
+    var fr = paths.map(function (p) { return byR[0].filter(function (e) { return has(e, p[0]) || has(e, p[1]); })[0] || null; });
+    var qf = paths.map(function (p, i) { return byR[1].filter(function (e) { return has(e, p[2]); })[0] || (fr[i] && byR[1].filter(function (e) { return cfpSides(e).some(function (s) { return cfpSides(fr[i]).some(function (f) { return !f.tbd && f.id === s.id; }); }); })[0]) || null; });
+    var sfLeft = byR[2].slice().sort(function (a, b) { return new Date(a.date) - new Date(b.date); });
+    var inSide = function (e, i, j) { return e && cfpSides(e).some(function (s) { return [qf[i], qf[j]].some(function (q) { return q && cfpSides(q).some(function (x) { return !x.tbd && x.id === s.id; }); }); }); };
+    var sf = [byR[2].filter(function (e) { return inSide(e, 0, 1); })[0] || null, byR[2].filter(function (e) { return inSide(e, 2, 3); })[0] || null];
+    sfLeft = sfLeft.filter(function (e) { return e !== sf[0] && e !== sf[1]; }); if (!sf[0]) sf[0] = sfLeft.shift() || null; if (!sf[1]) sf[1] = sfLeft.shift() || null;
+    var fin = byR[3][0] || null;
+    // once the final is set, it goes on top (as with MLS Cup, DJ Nov 19)
+    var finBox = function () { var f = el("div", "cfp-fin"); f.appendChild(cfpBox(fin, ["", ""])); f.appendChild(el("p", null, "National Championship")); return f; };
+    var finSet = fin && cfpSides(fin).filter(function (s) { return !s.tbd; }).length === 2;
+    if (finSet) body.appendChild(finBox());
+    var rh = el("div", "cfp-rh"); ["First round", "Quarterfinals", "Semifinals"].forEach(function (t) { rh.appendChild(el("span", null, t)); }); body.appendChild(rh);
+    var g = el("div", "cfp-g");
+    paths.forEach(function (p, i) {
+      g.appendChild(cfpBox(fr[i], [p[0] + "/" + p[1], ""]));
+      g.appendChild(cfpBox(qf[i], ["", p[0] + "/" + p[1]]));
+      var sfi = i < 2 ? 0 : 1;
+      if (i % 2 === 0) { var cell = cfpBox(sf[sfi], ["", ""]); cell.style.gridRow = "span 2"; g.appendChild(cell); }
+    });
+    body.appendChild(g);
+    if (!finSet && fin) body.appendChild(finBox());
+    body.appendChild(el("p", "sdg-src", "Seeds from the College Football Playoff committee and games from ESPN. Tap a game for its matchup."));
+  }
+
+  // the classic menu's Standings row (body.html), like the menu's other pages
+  (function () { var b = $("nav-standings"); if (b) b.addEventListener("click", function () { menuGo("standings"); }); })();

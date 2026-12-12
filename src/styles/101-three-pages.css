@@ -40,7 +40,7 @@ html.wl-on .n3, html.panes:not(.in-pane) .n3 { display: none !important; }
 /* 3.140.4 (DJ, Nov 25): no red dot on the All games button in the bar; leagues in the filter keep theirs */
 
 /* the other pages: a row that grows out of the hammer */
-.n3-row { position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); z-index: 2; width: min(222px, calc(100vw - 24px)); height: 70px; padding: 0 6px; border-radius: 26px; display: grid; grid-template-columns: repeat(3, 1fr); align-items: center;
+.n3-row { position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); z-index: 2; width: min(292px, calc(100vw - 24px)); height: 70px; padding: 0 6px; border-radius: 26px; display: grid; grid-template-columns: repeat(4, 1fr); align-items: center;
   background: var(--n3-panel); border: 1px solid var(--n3-line); -webkit-backdrop-filter: blur(10px) saturate(1.8); backdrop-filter: blur(10px) saturate(1.8); box-shadow: var(--n3-hi); transform-origin: 50% 100%; animation: n3Grow .2s cubic-bezier(.2,.8,.2,1); }
 .n3-more { display: grid; justify-items: center; gap: 2px; height: 62px; align-content: center; color: var(--ink); background: none; border: 0; padding: 0; border-radius: 20px; -webkit-tap-highlight-color: transparent; }
 .n3-more:active { background: var(--n3-lit); }

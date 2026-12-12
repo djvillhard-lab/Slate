@@ -5,6 +5,14 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.234.0 (Dec 12, 2026)
+TestFlight: 3.226.0 (68), no new build (web only)
+- New Standings page, under the hammer beside Box Office, On TV and Teams (tap the lit hammer on the slate, then Standings). It's also in the Classic menu.
+- At the top, a row of league logos: your teams' leagues first, then the leagues playing today, then the rest. Tap one for its tables, same as before (playoff picture or divisions, college conferences, soccer zones), with your teams lit.
+- Below that, a row of the tournaments that are on: the College Football Playoff (new: the 12-team bracket with seeds, bowl and date for each game, scores as they come in, tap a game for its matchup), the Champions League table, and the MLS Cup bracket.
+- The "Standings" link on team pages and "Full standings" on the matchup page are back and open this page at that league, with Back to where you were.
+- App tour: the hammer stop now mentions Standings.
+
 ## 3.233.0 (Dec 12, 2026)
 TestFlight: 3.226.0 (68), no new build (web only)
 - Explore: the header matches the Slate and All games: the same size hammer, and the day ("Fri, Dec 11") under the name with the calendar mark (DJ).

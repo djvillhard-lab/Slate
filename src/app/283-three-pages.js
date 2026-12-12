@@ -7,8 +7,8 @@
   // its header. The old layout is kept whole: Settings > Look and text size > Navigation > Classic menu.
   // The iPhone app draws its own menu button, so this layout only runs there on builds that can hand the bottom of the
   // screen to the page (SLATE_NATIVE.webNav); older builds stay on the Classic menu by themselves.
-  var N3_PAGES = ["news", "lineup", "games"], N3_MORE = [["moments", "Box Office"], ["tv", "On TV"], ["teams", "Teams"]];  // 3.129.3 (DJ): Settings moved to a button beside Search
-  var N3_UNDER = ["moments", "tv", "teams", "settings"];
+  var N3_PAGES = ["news", "lineup", "games"], N3_MORE = [["moments", "Box Office"], ["tv", "On TV"], ["teams", "Teams"], ["standings", "Standings"]];  // 3.234.0 (DJ): Standings joins them  // 3.129.3 (DJ): Settings moved to a button beside Search
+  var N3_UNDER = ["moments", "tv", "teams", "standings", "settings"];
   var N3 = { row: false, filt: false, el: null, sig: "", fsig: "", told: null };
   function n3Pref() { try { return localStorage.getItem("slate-nav") === "classic" ? "classic" : "three"; } catch (e) { return "three"; } }
   function n3HostNative() { if (!PANE) return NATIVE; try { return window.parent.slateHostNative(); } catch (e) { return NATIVE; } }
@@ -23,7 +23,8 @@
     var v = state.view;
     if (v === "news") return !(typeof nw !== "undefined" && nw.deep) && !(typeof nlOpen === "function" && nlOpen());   // an opened News story or section is a page you opened: Back instead of the bar
     if (v === "settings") return !state.setPage;
-    return v === "lineup" || v === "games" || v === "tv" || v === "teams" || v === "moments";
+    if (v === "standings") return !state.backTo;  // 3.234.0: opened from a team page or a matchup, it shows Back to there instead
+    return v === "lineup" || v === "games" || v === "tv" || v === "teams" || v === "standings" || v === "moments";
   }
   // the filter button: All games on the iPhone Duo (folded, or a side of the unfolded screen)
   // 3.129.x (DJ, Nov 23): News too, in place of its row of tabs (Press Box and the leagues), not inside a breakdown
@@ -48,6 +49,7 @@
     N3.row = false; N3.filt = false;
     if (state.view === v) { render(); return; }
     if (v === "lineup" || v === "news" || v === "games") { if (v === "games") state.gamesLive = false; setView(v); renderTop(); if (typeof nativeSync === "function") nativeSync(); }
+    else if (v === "standings") { menuGo(v); renderTop(); if (typeof nativeSync === "function") nativeSync(); }
     else window.SlateApp.go(v);
   }
   function n3Page(step) { var v = n3Next(step); if (v) n3Go(v); }
@@ -335,7 +337,7 @@
     var cur = n3Pref() === "three" && n3Can() ? "three" : "classic";
     Array.prototype.forEach.call(seg.children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-nav") === cur ? "true" : "false"); });
     $("nav-hint").textContent = !n3Can() ? "This iPhone app build has the Classic menu only. Three pages arrives with the next app build."
-      : cur === "three" ? "Explore, Slate and All games sit on a bar at the bottom, a swipe apart. Tap the hammer on the slate for Box Office, On TV, Teams and Settings."
+      : cur === "three" ? "Explore, Slate and All games sit on a bar at the bottom, a swipe apart. Tap the hammer on the slate for Box Office, On TV, Teams and Standings."
       : "One menu button at the bottom right opens every page.";
   }
   // the other side of the unfolded Duo (and other tabs) follow the switch

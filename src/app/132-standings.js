@@ -1,16 +1,16 @@
-  // Standings and playoff picture (3.102.0): on All games since 3.174.0 (DJ: "Standings shouldn't be in teams page"); the
-  // Standings button in the row with Live flips the page from games to standings. It was a tab on the Teams page. Every number is ESPN's own standings feed;
+  // Standings and playoff picture (3.102.0): a tab on Teams, then on All games (3.174.0), and since 3.234.0 their own page
+  // under the hammer (DJ, Dec 12, 2026; 135-standings-page.js draws the page, this file the tables). Every number is ESPN's own standings feed;
   // nothing is worked out here except the order (ESPN's seed or rank) and where the playoff line falls.
   var SDG = { cache: {}, lg: "", div: {}, conf: {} };
   var SDG_LGS = ["nfl", "nba", "nhl", "mlb", "ncaaf", "ncaam", "ncaaw", "epl", "mls", "wnba", "laliga", "seriea", "bundesliga", "ligue1"];
   // 3.232.2 (DJ, Dec 12): standings left All games. Links to them (team page, matchup) stay hidden until the new
   // standings and tournaments page is built; it turns this on.
-  var SDG_HOME = false;
+  var SDG_HOME = true;  // 3.234.0: the Standings page exists (135-standings-page.js), so the links are back
   var SDG_DIV = { nfl: 1, nba: 1, nhl: 1, mlb: 1 };  // leagues with divisions inside each conference
   // how many teams per conference reach the playoffs (league rules, not a stat): [after seed, label]
   var SDG_LINES = { nfl: [[7, "Playoff line"]], nba: [[6, "Playoff line"], [10, "Play-in line"]], wnba: [[8, "Playoff line"]], nhl: [[8, "Playoff line"]], mlb: [[6, "Playoff line"]] };
   var SDG_CSS = "" +
-    ".sdg-lgs { margin-bottom: 4px; } #games-body .lo-row .sdg-btn { margin-right: auto; } #games-body .lo-row .ag2-btn:has(+ .sdg-btn) { margin-right: 8px; } .lo-btn.sdg-btn svg { flex: none; } #games-body .lo-btn.sdg-btn.on { border-color: var(--accent) !important; color: var(--accent) !important; background: none !important; }" +
+    "" +
     ".sdg-grp { margin: 16px 0 0; }" +
     ".sdg-grp h3 { font-size: 15px; font-weight: 800; color: var(--head); margin: 0 0 6px; }" +
     ".sdg-row { display: grid; grid-template-columns: 22px minmax(0, 1fr) repeat(var(--sdg-n, 3), minmax(38px, auto)); gap: 8px; align-items: center; width: 100%; min-height: 44px; padding: 4px 8px; border: 0; border-radius: 8px; background: none; color: var(--head); font: inherit; font-size: 13px; font-variant-numeric: tabular-nums; text-align: left; }" +
@@ -37,7 +37,7 @@
     c = SDG.cache[key] = { at: Date.now(), busy: true, data: c ? c.data : null };
     fetch(sdgUrl(lg, div)).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (d) {
       c.busy = false; c.at = Date.now(); if (d) c.data = sdgParse(d); else c.failed = !c.data;
-      if (sdgShowing()) keepScroll(renderGames);
+      if (sdgShowing()) sdgRedraw();
     });
     return c;
   }
@@ -68,59 +68,36 @@
     if (sp === "football") return [["W-L", rec, 1], ["Diff", S("pointDifferential")], ["Strk", S("streak")]];
     return [["W-L", rec, 1], ["GB", S("gamesBehind")], ["Strk", S("streak")]];
   }
-  function sdgZone(s) { return String(s || "").replace(/^Qualifies for /, "").replace(/ Best-of-\d+ series$/i, "").replace(/ Matches$/, "").replace(" - ", ": "); }
+  function sdgZone(s) { s = String(s || ""); s = s.charAt(0).toUpperCase() + s.slice(1); return s.replace(/^Qualifies for /, "").replace(/ Best-of-\d+ series$/i, "").replace(/ Matches$/, "").replace(" - ", ": "); }
   function sdgDefaultLg() {
     var mine = myTeamList().map(function (t) { return t.lg; }).filter(function (l) { return SDG_LGS.indexOf(l) !== -1; });
     var today = {}; games().forEach(function (g) { today[g.league] = 1; });
     return mine.filter(function (l) { return today[l]; })[0] || mine[0] || SDG_LGS.filter(function (l) { return today[l]; })[0] || "nfl";
   }
+  // 3.234.0 (DJ, Dec 12, picked concept A): standings have their own page under the hammer (135-standings-page.js).
+  // A "Standings" link on a team page or a matchup opens it at that league; Back returns there.
   function openStandings(lg) {
-    if (lg && SDG_LGS.indexOf(lg) !== -1) SDG.lg = lg;
-    state.agStand = true; SDG.agLg = state.league;
-    if (state.view === "games") keepScroll(renderGames); else openSub("games");
+    if (lg && SDG_LGS.indexOf(lg) !== -1) { SDG.lg = lg; SDG.tour = ""; }
+    if (state.view === "standings") sdgRedraw(); else { openSub("standings"); renderTop(); }  // renderTop: the bar gives way to Back now that there is a page to go back to
     if (isDuo) { var pr = $("pane-r"); if (pr) pr.scrollTop = 0; } else window.scrollTo(0, 0);
   }
-  // is All games showing standings right now? (not on a golf or F1 tab, which have none)
-  function sdgShowing() { return state.view === "games" && !!state.agStand && !(typeof EV_SPORTS !== "undefined" && EV_SPORTS[state.league]); }
-  // the Standings button in All games' Live row: flips the page between games and standings
-  function sdgBtn() {
-    var on = !!state.agStand, b = el("button", "lo-btn sdg-btn" + (on ? " on" : "")); b.type = "button";
-    b.setAttribute("aria-pressed", on ? "true" : "false"); b.setAttribute("aria-label", on ? "Back to games" : "Show standings");
-    b.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 3.5h1.5M2 8h1.5M2 12.5h1.5M6 3.5h8M6 8h6M6 12.5h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-    b.appendChild(el("span", null, "Standings"));
-    b.addEventListener("click", function () { state.agStand = !state.agStand; if (state.agStand) SDG.agLg = ""; keepScroll(renderGames); });
-    return b;
-  }
-  // All games in standings mode: the Standings button (lit) to go back, then the league's tables
-  function sdgGames(body) {
-    // follow the league picked on All games, when it has standings, each time that pick changes
-    if (SDG.agLg !== state.league) { SDG.agLg = state.league; if (SDG_LGS.indexOf(state.league) !== -1) SDG.lg = state.league; }
-    var lo = el("div", "lo-row gm-live"); lo.appendChild(sdgBtn()); body.appendChild(lo);
-    sdgRender(body);
-  }
+  function sdgShowing() { return state.view === "standings"; }
+  function sdgRedraw() { if (sdgShowing() && typeof renderStandings === "function") keepScroll(renderStandings); }
   function sdgRender(body) {
-    var lg = SDG.lg && SDG_LGS.indexOf(SDG.lg) !== -1 ? SDG.lg : (SDG.lg = sdgDefaultLg());
-    var tabs = el("div", "substrip sdg-lgs");
-    SDG_LGS.forEach(function (k) {
-      var b = el("button", "cf-tab", LEAGUES[k].tag); b.type = "button"; b.setAttribute("aria-pressed", k === lg ? "true" : "false"); b.setAttribute("aria-label", LEAGUES[k].name + " standings");
-      b.addEventListener("click", function () { SDG.lg = k; keepScroll(renderGames); });
-      tabs.appendChild(b);
-    });
-    body.appendChild(tabs);
-    setTimeout(function () { var on = tabs.querySelector('[aria-pressed="true"]'); if (!on) return; var a = on.getBoundingClientRect(), b = tabs.getBoundingClientRect(); if (a.right > b.right - 24 || a.left < b.left) tabs.scrollLeft += a.left - b.left - 16; }, 0);
+    var lg = SDG.lg && (SDG_LGS.indexOf(SDG.lg) !== -1 || SDG.lg === "ucl") ? SDG.lg : (SDG.lg = sdgDefaultLg());
     if (brkSeg(body, lg)) return;  // a league with playoffs going gets Table / Bracket (133-brackets.js)
     var hasDiv = !!SDG_DIV[lg], div = hasDiv && !!SDG.div[lg];
     if (hasDiv) {
       var sg = el("div", "seg segw2");
       [[0, "Playoff picture"], [1, "Divisions"]].forEach(function (o) {
         var b = el("button", null, o[1]); b.type = "button"; b.setAttribute("aria-pressed", !!o[0] === div ? "true" : "false");
-        b.addEventListener("click", function () { SDG.div[lg] = !!o[0]; keepScroll(renderGames); });
+        b.addEventListener("click", function () { SDG.div[lg] = !!o[0]; sdgRedraw(); });
         sg.appendChild(b);
       });
       body.appendChild(sg);
     }
     var c = sdgLoad(lg, div), groups = c.data;
-    if (!groups) { body.appendChild(el("p", "notice", c.failed ? "Standings didn't load. Check the connection and tap Standings again." : "Loading standings…")); return; }
+    if (!groups) { body.appendChild(el("p", "notice", c.failed ? "Standings didn't load. Check the connection and open Standings again." : "Loading standings…")); return; }
     if (!groups.length) { body.appendChild(el("p", "notice", "ESPN has no " + LEAGUES[lg].name + " standings right now.")); return; }
     var mine = myTeamList().filter(function (t) { return t.lg === lg; });
     var isMine = function (r) { return mine.some(function (t) { return teamMatch(r.name, t.name, lg) || teamMatch(r.short, t.name, lg); }); };
@@ -131,7 +108,7 @@
       var cs = el("div", "substrip");
       ord.forEach(function (g) {
         var b = el("button", "cf-tab", g.name.replace(/ Conference$/, "")); b.type = "button"; b.setAttribute("aria-pressed", g === pick ? "true" : "false");
-        b.addEventListener("click", function () { SDG.conf[lg] = g.name; keepScroll(renderGames); });
+        b.addEventListener("click", function () { SDG.conf[lg] = g.name; sdgRedraw(); });
         cs.appendChild(b);
       });
       body.appendChild(cs);

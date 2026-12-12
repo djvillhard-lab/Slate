@@ -38,7 +38,7 @@
   function homeView() { return isDuo ? "games" : "lineup"; }  // unfolded, the right side opens on All games
   // pages reached from another page (Notifications or Slate rules from Settings, a team from Teams, a matchup from
   // All games or On TV): Back returns there, where you were. The menu's own pages go back to the home page.
-  var MENU_PAGES = ["lineup", "games", "tv", "teams", "moments", "news", "settings"];
+  var MENU_PAGES = ["lineup", "games", "tv", "teams", "standings", "moments", "news", "settings"];
   function goBack() {
     if (typeof plrBack === "function" && plrBack()) return true;  // 3.112.2: an open player page closes first
     if (typeof findBack === "function" && findBack()) return true;  // 3.119.0: then an open search

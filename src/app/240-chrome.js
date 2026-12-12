@@ -67,7 +67,7 @@
     var shortDate = fmtDate(state.date, { weekday: "short" }) + ", " + fmtDate(state.date, { month: "short", day: "numeric" });
     // today reads "Today's Slate" until 5 PM, then "Tonight's Slate" (the page re-renders every minute, so it flips on its own)
     var slateTitle = state.date === today ? (new Date().getHours() < 17 ? "Today's Slate" : "Tonight's Slate") : named ? dl.charAt(0).toUpperCase() + dl.slice(1) + "'s Slate" : shortDate;
-    $("title-t").textContent = v === "news" ? "Explore" : v === "settings" ? setTitle() : v === "notify" ? "Alerts and email" : v === "tv" ? "On TV" : v === "games" ? agDayTitle() : v === "rules" ? "Slate rules" : v === "game" ? "Matchup" : v === "feed" ? "Live feed" : v === "best" ? "Player rankings" : v === "moments" ? "Box Office" : v === "teams" ? "Teams" : v === "team" ? "Team" : v === "tabs" ? "Edit tabs" : slateTitle;
+    $("title-t").textContent = v === "news" ? "Explore" : v === "settings" ? setTitle() : v === "notify" ? "Alerts and email" : v === "tv" ? "On TV" : v === "games" ? agDayTitle() : v === "rules" ? "Slate rules" : v === "game" ? "Matchup" : v === "feed" ? "Live feed" : v === "best" ? "Player rankings" : v === "moments" ? "Box Office" : v === "teams" ? "Teams" : v === "standings" ? "Standings" : v === "team" ? "Team" : v === "tabs" ? "Edit tabs" : slateTitle;
     $("l-title-t").textContent = slateTitle;
     var tl = $("title"); if (tl) tl.classList.add("has-brand");
     $("btn-rules").hidden = v !== "lineup"; $("btn-copy").hidden = v !== "lineup"; $("btn-find").hidden = !$("view-" + v);  // 3.119.0: Search on every page
@@ -188,9 +188,9 @@
 
     $("view-news").hidden = v !== "news";
     var ns2 = $("nav-settings2"); if (ns2) { if (v === "settings" || v === "notify" || v === "rules") ns2.setAttribute("aria-current", "page"); else ns2.removeAttribute("aria-current"); }
-    ["lineup", "rules", "games", "best", "moments", "teams", "tv", "news"].forEach(function (k) { var b = $("nav-" + k); if (!b) return; if (v === k || (k === "teams" && v === "team")) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+    ["lineup", "rules", "games", "best", "moments", "teams", "standings", "tv", "news"].forEach(function (k) { var b = $("nav-" + k); if (!b) return; if (v === k || (k === "teams" && v === "team")) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     placeMenuPop(); $("menu-pop").hidden = !state.menuOpen; $("menu-scrim").hidden = !state.menuOpen; $("menu-fab").setAttribute("aria-expanded", state.menuOpen ? "true" : "false");
-    $("view-rules").hidden = v !== "rules"; $("view-game").hidden = v !== "game"; $("view-feed").hidden = v !== "feed"; $("view-best").hidden = v !== "best"; $("view-moments").hidden = v !== "moments"; $("view-teams").hidden = v !== "teams"; $("view-tabs").hidden = v !== "tabs"; $("view-team").hidden = v !== "team";
+    $("view-rules").hidden = v !== "rules"; $("view-game").hidden = v !== "game"; $("view-feed").hidden = v !== "feed"; $("view-best").hidden = v !== "best"; $("view-moments").hidden = v !== "moments"; $("view-teams").hidden = v !== "teams"; $("view-standings").hidden = v !== "standings"; $("view-tabs").hidden = v !== "tabs"; $("view-team").hidden = v !== "team";
     var cnt = lineupGames().length, nc = $("nav-count"); nc.textContent = String(cnt); nc.hidden = !cnt;
     $("view-lineup").hidden = !isDuo && v !== "lineup"; $("view-games").hidden = v !== "games"; $("view-tv").hidden = v !== "tv"; $("view-settings").hidden = v !== "settings"; $("view-notify").hidden = v !== "notify";
   }
@@ -304,6 +304,6 @@
     // a hidden page is redrawn when it's opened (every way of opening a page calls render). Before, each live score
     // update rebuilt all fourteen pages, which froze taps for a moment on a phone with 20 live games.
     var on = function (v) { var sc = $("view-" + v); return !sc || !sc.hidden; };
-    if (on("lineup")) renderLineup(); if (on("rules")) renderRules(); if (on("game")) renderGame(); if (on("feed")) renderFeed(); if (on("best")) renderBest(); if (on("moments")) renderMoments(); if (on("teams")) renderTeams(); if (on("team")) renderTeam(); if (on("tabs")) renderTabs(); if (on("games")) renderGames(); if (on("tv")) renderTV(); if (on("news")) renderNews(); if (on("settings")) renderSettings(); if (on("notify") || on("settings")) renderNotify();  // its Settings row lives on Settings
+    if (on("lineup")) renderLineup(); if (on("rules")) renderRules(); if (on("game")) renderGame(); if (on("feed")) renderFeed(); if (on("best")) renderBest(); if (on("moments")) renderMoments(); if (on("teams")) renderTeams(); if (on("standings")) renderStandings(); if (on("team")) renderTeam(); if (on("tabs")) renderTabs(); if (on("games")) renderGames(); if (on("tv")) renderTV(); if (on("news")) renderNews(); if (on("settings")) renderSettings(); if (on("notify") || on("settings")) renderNotify();  // its Settings row lives on Settings
     renderFoot(); renderBack(); if (on("lineup")) { alignSides($("lineup-body")); fitScores($("lineup-body")); } }); }
 
