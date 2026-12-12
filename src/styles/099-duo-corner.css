@@ -7,34 +7,36 @@
    App 3.226.0+ (own-clk, 118-duo-clock.css): only a small clock is left, down to about 106 points, so the matchup scores
    and Explore's rundown (both lower than that) run the full width again. (Slate's own Live Activities never show in the
    island while Slate is open, so they don't count.)
-   The rows level with the clock (Settings' first row and the other first rows here) keep their cut. */
-html[data-native].side-col:not(.duo) { --duo-cut: calc(var(--strip-w, 0px) / var(--z, 1) - 12px); }
+   The rows level with the clock (Settings' first row and the other first rows here) keep their cut.
+   App 3.234.1+ (page-clk: the clock sits under the hammer, DJ Dec 11 "we no longer need to account for the clock on the
+   right hand side at all"): none of this applies, and 286-duo-clock.js sets --strip-w to 0. */
+html[data-native].side-col:not(.duo):not(.page-clk) { --duo-cut: calc(var(--strip-w, 0px) / var(--z, 1) - 12px); }
 
 /* inside a card (16-point padding): its right-hand column */
-html[data-native].side-col:not(.duo):not(.own-clk) #game-body > .gv-head:first-child .g-side,   /* matchup: countdown or score, bell, On your slate */
-html[data-native].side-col:not(.duo):not(.own-clk) #game-body > .gv-head:first-child .gv-teams,   /* 3.208.6 (DJ: "Game score is covered in this view"): matchup, the two scores at the end of the team rows */
-html[data-native].side-col:not(.duo) #team-body .tm-head .tm-top > .star {          /* team page: the star */
+html[data-native].side-col:not(.duo):not(.own-clk):not(.page-clk) #game-body > .gv-head:first-child .g-side,   /* matchup: countdown or score, bell, On your slate */
+html[data-native].side-col:not(.duo):not(.own-clk):not(.page-clk) #game-body > .gv-head:first-child .gv-teams,   /* 3.208.6 (DJ: "Game score is covered in this view"): matchup, the two scores at the end of the team rows */
+html[data-native].side-col:not(.duo):not(.page-clk) #team-body .tm-head .tm-top > .star {          /* team page: the star */
   margin-right: calc(var(--duo-cut) - 16px);
 }
 
 /* whole rows and cards at the top of a page (3.180.0: Show scores and Email me my slate left this list; since 3.175.0 they sit far below the clock) */
-html[data-native].side-col:not(.duo) .set-acts > .navrow.sa:first-child,            /* Settings: Slate rules row (its arrow) */
-html[data-native].side-col:not(.duo) #rules-body > .rsum:first-child,               /* Slate rules: the summary card */
-html[data-native].side-col:not(.duo) #view-notify > .optrow.master,                 /* Notifications: the On/Off switch */
-html[data-native].side-col:not(.duo) #acct > .sec:first-child + .optrow,            /* Settings > Account: Log out */
-html[data-native].side-col:not(.duo) #ver-row,                                      /* Settings > About: Check for updates */
-html[data-native].side-col:not(.duo) #nw-body > .nx-strip + .nx-sec {               /* News: the leagues line beside Headlines */
+html[data-native].side-col:not(.duo):not(.page-clk) .set-acts > .navrow.sa:first-child,            /* Settings: Slate rules row (its arrow) */
+html[data-native].side-col:not(.duo):not(.page-clk) #rules-body > .rsum:first-child,               /* Slate rules: the summary card */
+html[data-native].side-col:not(.duo):not(.page-clk) #view-notify > .optrow.master,                 /* Notifications: the On/Off switch */
+html[data-native].side-col:not(.duo):not(.page-clk) #acct > .sec:first-child + .optrow,            /* Settings > Account: Log out */
+html[data-native].side-col:not(.duo):not(.page-clk) #ver-row,                                      /* Settings > About: Check for updates */
+html[data-native].side-col:not(.duo):not(.page-clk) #nw-body > .nx-strip + .nx-sec {               /* News: the leagues line beside Headlines */
   padding-right: var(--duo-cut) !important;
 }
 
 /* pickers that run the full width: end them short of the clock instead */
-html[data-native].side-col:not(.duo) #device-seg {                                  /* Settings > Look: iPhone Duo / iPhone */
+html[data-native].side-col:not(.duo):not(.page-clk) #device-seg {                                  /* Settings > Look: iPhone Duo / iPhone */
   margin-right: var(--duo-cut) !important;
 }
 
 /* News (DJ, Nov 23): the Generate / Regenerate button on the first card stops short of the clock and Wi-Fi.
    The card has 12 points of padding inside the page's 16, so the button moves in by the cut less 28, plus 10 more to clear the ring around the Wi-Fi. */
-html[data-native].side-col:not(.duo) #nw-body > .nx-gen:first-child .nx-regen {
+html[data-native].side-col:not(.duo):not(.page-clk) #nw-body > .nx-gen:first-child .nx-regen {
   margin-right: calc(var(--duo-cut) - 18px);
 }
 
@@ -42,14 +44,14 @@ html[data-native].side-col:not(.duo) #nw-body > .nx-gen:first-child .nx-regen {
    short of the clock, and so do the first two lines of the sentence under it (a Live Activity in the island pushes the
    clock and Wi-Fi down to about 207 points); the lines below them run the full width. Open, the first story does the same.
    The card has 14 points of padding inside the page's 16. */
-html[data-native].side-col:not(.duo):not(.own-clk) .dv > .dv-tabs + .dv-run .dv-runh { margin-right: calc(var(--duo-cut) - 14px); }
-html[data-native].side-col:not(.duo):not(.own-clk) .dv > .dv-tabs + .dv-run .dv-runl::before { content: ""; float: right; width: calc(var(--duo-cut) - 14px); height: 2.8em; }
-html[data-native].side-col:not(.duo):not(.own-clk) .dv > .dv-tabs + .dv-run > h4 + .dv-runi { padding-right: calc(var(--duo-cut) - 14px); }
+html[data-native].side-col:not(.duo):not(.own-clk):not(.page-clk) .dv > .dv-tabs + .dv-run .dv-runh { margin-right: calc(var(--duo-cut) - 14px); }
+html[data-native].side-col:not(.duo):not(.own-clk):not(.page-clk) .dv > .dv-tabs + .dv-run .dv-runl::before { content: ""; float: right; width: calc(var(--duo-cut) - 14px); height: 2.8em; }
+html[data-native].side-col:not(.duo):not(.own-clk):not(.page-clk) .dv > .dv-tabs + .dv-run > h4 + .dv-runi { padding-right: calc(var(--duo-cut) - 14px); }
 
 /* Unfolded Duo, right-hand page (3.208.6): the same two spots, when the app reports the clock and Wi-Fi over that page
    (--pn-isl, set by pnMark in 288-panes.js; 0 when it reports nothing, and then nothing moves). */
-html.in-pane.pn-right { --pn-cut: calc(var(--pn-isl, 0px) / var(--z, 1) - 12px); }
-html.in-pane.pn-right #game-body > .gv-head:first-child :is(.gv-teams, .g-side) { margin-right: max(0px, calc(var(--pn-cut) - 16px)); }
-html.in-pane.pn-right .dv > .dv-tabs + .dv-run .dv-runh { margin-right: max(0px, calc(var(--pn-cut) - 14px)); }
-html.in-pane.pn-right .dv > .dv-tabs + .dv-run .dv-runl::before { content: ""; float: right; width: max(0px, calc(var(--pn-cut) - 14px)); height: 2.8em; }
-html.in-pane.pn-right .dv > .dv-tabs + .dv-run > h4 + .dv-runi { padding-right: max(0px, calc(var(--pn-cut) - 14px)); }
+html.in-pane.pn-right:not(.page-clk) { --pn-cut: calc(var(--pn-isl, 0px) / var(--z, 1) - 12px); }
+html.in-pane.pn-right:not(.page-clk) #game-body > .gv-head:first-child :is(.gv-teams, .g-side) { margin-right: max(0px, calc(var(--pn-cut) - 16px)); }
+html.in-pane.pn-right:not(.page-clk) .dv > .dv-tabs + .dv-run .dv-runh { margin-right: max(0px, calc(var(--pn-cut) - 14px)); }
+html.in-pane.pn-right:not(.page-clk) .dv > .dv-tabs + .dv-run .dv-runl::before { content: ""; float: right; width: max(0px, calc(var(--pn-cut) - 14px)); height: 2.8em; }
+html.in-pane.pn-right:not(.page-clk) .dv > .dv-tabs + .dv-run > h4 + .dv-runi { padding-right: max(0px, calc(var(--pn-cut) - 14px)); }

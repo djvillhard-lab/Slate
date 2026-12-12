@@ -32,6 +32,9 @@ Last updated: Nov 22, 2026, 3.122.1
 - App (shipped 3.234.1, DJ said yes Dec 11): RootView dropped ColumnClock (status bar stays hidden on the folded Duo) and SlateWebView's boot says `pageClock: true` on the folded Duo.
 - Explore's header got the same second line as the Slate (`#title-sub.dv-day`, plain today's date).
 
+## No room for the clock at all (3.234.3)
+- DJ (Dec 11): "On duo, we no longer need to account for the clock on the right hand side at all. Not on any page." With app 3.234.1+ (page-clk) 286-duo-clock.js wraps SlateApp.setInset so --strip-w is always 0 (side-col stays, so the folded Duo is still known), and every 099 rule carries :not(.page-clk). Everything that read --strip-w (top bar, rows, feed, panes' --pn-isl, Explore's --nf-isl, bottom controls) uses the normal margin. The camera at the top of the old column has nothing under it in DJ's screenshots.
+
 ## Open
 - The Live feed's own pull is still capped at 56 points; DJ may want it to match too.
 

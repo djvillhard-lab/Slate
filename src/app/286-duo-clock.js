@@ -50,6 +50,17 @@
   var root = document.documentElement, tl = $("title"), mark = $("brand-r");
   if (!tl || !mark) return;
   root.classList.add("page-clk");
+  // DJ (Dec 11): "On duo, we no longer need to account for the clock on the right hand side at all. Not on any page".
+  // The app still reports its side column's width (setInset); the page now treats it as 0, so the top bar's buttons, the
+  // rows, the Live feed and the floating controls all use the normal right margin. side-col stays, so the folded Duo is
+  // still known. The open Duo's right page reads the same 0 (288-panes.js, 145-live-feed.js read --strip-w from here).
+  var inset0 = window.SlateApp && window.SlateApp.setInset;
+  if (inset0) window.SlateApp.setInset = function (px) {
+    inset0.apply(this, arguments);
+    root.style.setProperty("--strip-w", "0px");
+    try { applyLook(); fitTitle($("title-t")); repinDock(); } catch (e) {}
+  };
+  if (parseFloat(root.style.getPropertyValue("--strip-w")) > 0) root.style.setProperty("--strip-w", "0px");
   var c = document.createElement("span"); c.id = "hdr-clk"; c.setAttribute("role", "timer"); c.setAttribute("aria-label", "Time");
   mark.insertAdjacentElement("afterend", c);
   var fmt;
