@@ -70,16 +70,16 @@ html[data-design="glass"] #lineup-body .sl-sort-row.ride + .tgroups > .tgroup:fi
 html[data-design="glass"] #games-body .sec.ag-sec:not(#_):not(#_):not(#_) { background: var(--gl-fill) !important; border: 1px solid var(--gl-edge) !important; border-radius: 18px !important; padding: 8px 14px !important; margin-top: 8px; min-height: 52px; box-shadow: inset 0 1px 0 rgba(255,255,255,.16) !important; }
 html[data-design="glass"] #games-body .sec.ag-sec:not(.shut):not(#_):not(#_):not(#_) { background: rgba(143,211,255,.14) !important; border-color: rgba(143,211,255,.4) !important; }
 html[data-design="glass"] #games-body .glist:not(#_):not(#_):not(#_) { gap: 12px !important; }
-html[data-design="glass"] #games-body.ag2 .glist:not(#_):not(#_):not(#_) { gap: 10px !important; }
-html[data-design="glass"] #games-body.ag2 .g.panel:not(:has(> .tray)):not(#_):not(#_):not(#_) { border-radius: 18px !important; padding: 10px 12px !important; grid-template-columns: minmax(0, 1fr) !important; }
-html[data-design="glass"] #games-body.ag2 .g.panel:not(:has(> .tray)) .tm:not(#_):not(#_):not(#_) { min-height: 30px !important; grid-template-columns: 30px minmax(0, 1fr) auto !important; }
-html[data-design="glass"] #games-body.ag2 .g.panel:not(:has(> .tray)) .tm .badge:not(#_):not(#_):not(#_) { width: 26px !important; height: 26px !important; }
-html[data-design="glass"] #games-body.ag2 .g.panel:not(:has(> .tray)) .tm .badge .badge-logo:not(#_):not(#_):not(#_) { height: 20px !important; margin-top: -10px !important; }
-html[data-design="glass"] #games-body.ag2 .g.panel:not(:has(> .tray)) .tm .nm:not(#_):not(#_):not(#_) { }
-html[data-design="glass"] #games-body.ag2 .g.panel:not(:has(> .tray)) .tm .sc:not(#_):not(#_):not(#_) { line-height: 24px !important; }
-html[data-design="glass"] #games-body.ag2 .g.panel:not(:has(> .tray)) > .g-side:not(#_):not(#_):not(#_) { padding-top: 0 !important; justify-items: start; }
-html[data-design="glass"] #games-body.ag2 .g.panel:not(:has(> .tray)):has(> .ag2s) > .g-side:not(#_):not(#_):not(#_) { display: none !important; }
-html[data-design="glass"] #games-body.ag2 .g.panel:not(:has(> .tray)) > .add:not(#_):not(#_):not(#_) { display: none !important; }
+html[data-design="glass"] #games-body.ag2 .glist:not(#_):not(#_):not(#_), html[data-design="glass"] #lineup-body.sl2 .tgroups:not(#_):not(#_):not(#_) { gap: 10px !important; }
+html[data-design="glass"] #games-body.ag2 .g.panel:not(:has(> .tray)):not(#_):not(#_):not(#_), html[data-design="glass"] #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)):not(#_):not(#_):not(#_) { border-radius: 18px !important; padding: 10px 12px !important; grid-template-columns: minmax(0, 1fr) !important; }
+html[data-design="glass"] #games-body.ag2 .g.panel:not(:has(> .tray)) .tm:not(#_):not(#_):not(#_), html[data-design="glass"] #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) .tm:not(#_):not(#_):not(#_) { min-height: 30px !important; grid-template-columns: 30px minmax(0, 1fr) auto !important; }
+html[data-design="glass"] #games-body.ag2 .g.panel:not(:has(> .tray)) .tm .badge:not(#_):not(#_):not(#_), html[data-design="glass"] #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) .tm .badge:not(#_):not(#_):not(#_) { width: 26px !important; height: 26px !important; }
+html[data-design="glass"] #games-body.ag2 .g.panel:not(:has(> .tray)) .tm .badge .badge-logo:not(#_):not(#_):not(#_), html[data-design="glass"] #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) .tm .badge .badge-logo:not(#_):not(#_):not(#_) { height: 20px !important; margin-top: -10px !important; }
+html[data-design="glass"] #games-body.ag2 .g.panel:not(:has(> .tray)) .tm .nm:not(#_):not(#_):not(#_), html[data-design="glass"] #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) .tm .nm:not(#_):not(#_):not(#_) { }
+html[data-design="glass"] #games-body.ag2 .g.panel:not(:has(> .tray)) .tm .sc:not(#_):not(#_):not(#_), html[data-design="glass"] #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) .tm .sc:not(#_):not(#_):not(#_) { line-height: 24px !important; }
+html[data-design="glass"] #games-body.ag2 .g.panel:not(:has(> .tray)) > .g-side:not(#_):not(#_):not(#_), html[data-design="glass"] #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) > .g-side:not(#_):not(#_):not(#_) { padding-top: 0 !important; justify-items: start; }
+html[data-design="glass"] #games-body.ag2 .g.panel:not(:has(> .tray)):has(> .ag2s) > .g-side:not(#_):not(#_):not(#_), html[data-design="glass"] #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)):has(> .ag2s) > .g-side:not(#_):not(#_):not(#_) { display: none !important; }
+html[data-design="glass"] #games-body.ag2 .g.panel:not(:has(> .tray)) > .add:not(#_):not(#_):not(#_), html[data-design="glass"] #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) > .add:not(#_):not(#_):not(#_) { display: none !important; }
 
 /* 3.247.0 EVERY OTHER PAGE in Glass (matchup, quick look, Live feed, Explore, Box Office, On TV, Teams, Settings).
    One layer instead of page-by-page rules: every card becomes a rounded pane of glass with a bright top edge. */
@@ -93,3 +93,16 @@ html[data-design="glass"] #app .bx-tabs2 button:not(#_):not(#_):not(#_):not(#_),
 /* 3.247.4 (DJ: same text size in every design): at 13px the league line may take two lines instead of being cut to "CBB ·" */
 html[data-design="glass"] :is(#lineup-body, #games-body) .g-lg:not(#_):not(#_):not(#_):not(#_) { height: auto !important; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 html[data-design="glass"] :is(#lineup-body, #games-body) .g.panel.tagged .g-lg:not(#_):not(#_):not(#_):not(#_) { padding-right: 28px; }
+/* 3.247.6 (DJ: "2 columns view isn't set up for the other designs"): the slate's 2 columns view. The time headings are
+   hidden and every start time's cards run on in one grid, exactly as in Classic (109-slate-two.css); the small cards
+   use the same rules as All games' small cards above. */
+html[data-design="glass"] #lineup-body.sl2 .tgroups:not(#_):not(#_):not(#_):not(#_):not(#_) { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; align-items: stretch; }
+html[data-design="glass"].in-pane.pn-full #lineup-body.sl2 .tgroups:not(#_):not(#_):not(#_):not(#_):not(#_) { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+html[data-design="glass"] #lineup-body.sl2 .tgroup:not(#_):not(#_):not(#_):not(#_):not(#_), html[data-design="glass"] #lineup-body.sl2 .tgroup .tg-games:not(#_):not(#_):not(#_):not(#_):not(#_) { display: contents !important; }
+html[data-design="glass"] #lineup-body.sl2 .tgroup > :not(.tg-games):not(#_):not(#_):not(#_):not(#_):not(#_) { display: none !important; }
+html[data-design="glass"] #lineup-body.sl2 .tg-games > .g.panel:has(> .tray):not(#_):not(#_):not(#_):not(#_):not(#_), html[data-design="glass"] #lineup-body.sl2 .tg-games > :not(.g):not(#_):not(#_):not(#_):not(#_):not(#_) { grid-column: 1 / -1 !important; }
+/* 3.247.6 (DJ, open Duo: "Buttons covered"): this design gives the slate's Suggestions and Sort row its own line with no
+   right padding, which also dropped the room Classic keeps for iOS's clock and Wi-Fi at the top right of the open Duo.
+   The row stops short of them again, by the same amount as All games' first row (123-header-clock.css). */
+html[data-design="glass"].open-duo:not(.pn-left) #lineup-body .sl-sort-row:not(#_):not(#_):not(#_):not(#_):not(#_) { padding-right: calc(max(84px, var(--strip-w, 0px), var(--pn-isl, 0px)) / var(--z, 1)) !important; }
+html[data-design="glass"].in-pane.pn-right #lineup-body .sl-sort-row:not(#_):not(#_):not(#_):not(#_):not(#_) { padding-right: max(var(--sl-pr, 0px), calc(var(--pn-isl, 0px) / var(--z, 1))) !important; }

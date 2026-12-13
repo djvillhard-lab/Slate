@@ -5,6 +5,13 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.247.6 (Dec 13, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- The slate's 2 columns view now works in Glass, Marquee and Press Box. It was only set up for Classic: in the other designs the time headings stayed, cards sat in one narrow column and scores landed on top of clocks. Now each design shows its own small cards two across (four across on the open Duo), like All games' small cards.
+- Open Duo, Glass and Press Box: the Suggestions and Sort buttons stop short of iOS's clock and Wi-Fi at the top right, as they already did in Classic and Marquee.
+- Open Duo, Press Box: two games at the same time sit side by side with space between them. Before, the left game's scores and clock ran into the right game's league line.
+- Checked in all four designs at the smallest and largest text size on open Duo, folded Duo and iPhone, in both slate layouts. At the end of the page the last card scrolls clear of the bottom bar in every one.
+
 ## 3.247.5 (Dec 13, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Glass design: scores now line up in one column on every game card, on Today's Slate and All games. Before, each card's score sat wherever its own clock and channel left room, so a card with a wide channel pushed its score further left than the next one.

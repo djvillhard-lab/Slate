@@ -104,11 +104,11 @@ html[data-design="marquee"] #games-body .lo-btn:not(#_):not(#_):not(#_):not(#_) 
 html[data-design="marquee"] #games-body .g.panel .s-ftime:not(#_):not(#_):not(#_):not(#_) { font-family: var(--mq-d) !important; font-weight: 700 !important; letter-spacing: .05em; color: var(--muted) !important; }
 
 /* 3.245.0: the small two-column cards keep one line under the teams, like Classic */
-html[data-design="marquee"] #games-body.ag2 .g.panel:not(:has(> .tray)):not(#_):not(#_):not(#_):not(#_) { padding-top: 0 !important; }
-html[data-design="marquee"] #games-body.ag2 .g.panel:not(:has(> .tray)) > .g-side:not(#_):not(#_):not(#_):not(#_) { position: static !important; height: auto !important; justify-content: flex-end; }
-html[data-design="marquee"] #games-body.ag2 .g.panel:not(:has(> .tray)):has(> .ag2s) > .g-side:not(#_):not(#_):not(#_):not(#_) { display: none !important; }
-html[data-design="marquee"] #games-body.ag2 .g.panel:not(:has(> .tray)) > .add:not(#_):not(#_):not(#_):not(#_) { display: none !important; }
-html[data-design="marquee"] #games-body.ag2 .glist:not(#_):not(#_):not(#_):not(#_) { gap: 12px 10px !important; }
+html[data-design="marquee"] #games-body.ag2 .g.panel:not(:has(> .tray)):not(#_):not(#_):not(#_):not(#_), html[data-design="marquee"] #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)):not(#_):not(#_):not(#_):not(#_) { padding-top: 0 !important; }
+html[data-design="marquee"] #games-body.ag2 .g.panel:not(:has(> .tray)) > .g-side:not(#_):not(#_):not(#_):not(#_), html[data-design="marquee"] #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) > .g-side:not(#_):not(#_):not(#_):not(#_) { position: static !important; height: auto !important; justify-content: flex-end; }
+html[data-design="marquee"] #games-body.ag2 .g.panel:not(:has(> .tray)):has(> .ag2s) > .g-side:not(#_):not(#_):not(#_):not(#_), html[data-design="marquee"] #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)):has(> .ag2s) > .g-side:not(#_):not(#_):not(#_):not(#_) { display: none !important; }
+html[data-design="marquee"] #games-body.ag2 .g.panel:not(:has(> .tray)) > .add:not(#_):not(#_):not(#_):not(#_), html[data-design="marquee"] #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) > .add:not(#_):not(#_):not(#_):not(#_) { display: none !important; }
+html[data-design="marquee"] #games-body.ag2 .glist:not(#_):not(#_):not(#_):not(#_), html[data-design="marquee"] #lineup-body.sl2 .tgroups:not(#_):not(#_):not(#_):not(#_) { gap: 12px 10px !important; }
 html[data-design="marquee"] #games-body .glist:not(#_):not(#_):not(#_) { column-gap: 12px !important; }
 html[data-design="marquee"] :is(#lineup-body, #games-body) .g-lg:not(#_):not(#_):not(#_):not(#_) { max-width: 48%; padding-right: 0 !important; box-sizing: border-box; }
 
@@ -128,3 +128,11 @@ html[data-design="marquee"] #app .field:not(#_):not(#_):not(#_):not(#_), html[da
 html[data-design="marquee"] .fdc-btn:not(#_):not(#_):not(#_):not(#_):not(#_), html[data-design="marquee"] .sheet:not(#_):not(#_):not(#_):not(#_), html[data-design="marquee"] .sheet *:not(i):not(img):not(.tog):not(.tog *):not(.switch):not(.switch *):not(input):not(#_):not(#_):not(#_):not(#_) { border-radius: 0 !important; }
 html[data-design="marquee"] .sheet h3:not(#_):not(#_):not(#_):not(#_) { font-family: var(--mq-d) !important; font-weight: 900 !important; font-stretch: 100% !important; text-transform: uppercase; }
 html[data-design="marquee"] .sheet:not(#_):not(#_):not(#_):not(#_) { background: #0B0B0D !important; border-top: 3px solid var(--accent) !important; }
+/* 3.247.6 (DJ: "2 columns view isn't set up for the other designs"): the slate's 2 columns view. The time headings are
+   hidden and every start time's cards run on in one grid, exactly as in Classic (109-slate-two.css); the small cards
+   use the same rules as All games' small cards above. */
+html[data-design="marquee"] #lineup-body.sl2 .tgroups:not(#_):not(#_):not(#_):not(#_):not(#_) { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; align-items: stretch; }
+html[data-design="marquee"].in-pane.pn-full #lineup-body.sl2 .tgroups:not(#_):not(#_):not(#_):not(#_):not(#_) { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+html[data-design="marquee"] #lineup-body.sl2 .tgroup:not(#_):not(#_):not(#_):not(#_):not(#_), html[data-design="marquee"] #lineup-body.sl2 .tgroup .tg-games:not(#_):not(#_):not(#_):not(#_):not(#_) { display: contents !important; }
+html[data-design="marquee"] #lineup-body.sl2 .tgroup > :not(.tg-games):not(#_):not(#_):not(#_):not(#_):not(#_) { display: none !important; }
+html[data-design="marquee"] #lineup-body.sl2 .tg-games > .g.panel:has(> .tray):not(#_):not(#_):not(#_):not(#_):not(#_), html[data-design="marquee"] #lineup-body.sl2 .tg-games > :not(.g):not(#_):not(#_):not(#_):not(#_):not(#_) { grid-column: 1 / -1 !important; }

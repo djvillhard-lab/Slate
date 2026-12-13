@@ -104,14 +104,14 @@ html[data-design="pressbox"] #games-body .g.panel .s-ftime:not(#_):not(#_):not(#
 html[data-design="pressbox"] #games-body .g.panel:not(:has(.g-lg)):not(#_):not(#_):not(#_):not(#_) { padding-top: 36px !important; }
 
 /* 3.245.0: the small two-column cards keep one line under the teams, like Classic */
-html[data-design="pressbox"] #games-body.ag2 .g.panel:not(:has(> .tray)):not(#_):not(#_):not(#_):not(#_) { padding-top: 0 !important; }
-html[data-design="pressbox"] #games-body.ag2 .g.panel:not(:has(> .tray)) > .g-side:not(#_):not(#_):not(#_):not(#_) { position: static !important; height: auto !important; justify-content: flex-end; }
-html[data-design="pressbox"] #games-body.ag2 .g.panel:not(:has(> .tray)):has(> .ag2s) > .g-side:not(#_):not(#_):not(#_):not(#_) { display: none !important; }
-html[data-design="pressbox"] #games-body.ag2 .g.panel:not(:has(> .tray)) > .add:not(#_):not(#_):not(#_):not(#_) { display: none !important; }
-html[data-design="pressbox"] #games-body.ag2 .glist:not(#_):not(#_):not(#_):not(#_) { gap: 12px 10px !important; }
-html[data-design="pressbox"] #games-body.ag2 .g.panel:not(:has(> .tray)) .tm .nm:not(#_):not(#_):not(#_):not(#_) { }
-html[data-design="pressbox"] #games-body.ag2 .g.panel:not(:has(> .tray)) .tm .sc:not(#_):not(#_):not(#_):not(#_) { }
-html[data-design="pressbox"] #games-body.ag2 .g.panel:not(:has(> .tray)):not(#_):not(#_):not(#_):not(#_) { padding: 0 4px 8px !important; }
+html[data-design="pressbox"] #games-body.ag2 .g.panel:not(:has(> .tray)):not(#_):not(#_):not(#_):not(#_), html[data-design="pressbox"] #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)):not(#_):not(#_):not(#_):not(#_) { padding-top: 0 !important; }
+html[data-design="pressbox"] #games-body.ag2 .g.panel:not(:has(> .tray)) > .g-side:not(#_):not(#_):not(#_):not(#_), html[data-design="pressbox"] #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) > .g-side:not(#_):not(#_):not(#_):not(#_) { position: static !important; height: auto !important; justify-content: flex-end; }
+html[data-design="pressbox"] #games-body.ag2 .g.panel:not(:has(> .tray)):has(> .ag2s) > .g-side:not(#_):not(#_):not(#_):not(#_), html[data-design="pressbox"] #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)):has(> .ag2s) > .g-side:not(#_):not(#_):not(#_):not(#_) { display: none !important; }
+html[data-design="pressbox"] #games-body.ag2 .g.panel:not(:has(> .tray)) > .add:not(#_):not(#_):not(#_):not(#_), html[data-design="pressbox"] #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) > .add:not(#_):not(#_):not(#_):not(#_) { display: none !important; }
+html[data-design="pressbox"] #games-body.ag2 .glist:not(#_):not(#_):not(#_):not(#_), html[data-design="pressbox"] #lineup-body.sl2 .tgroups:not(#_):not(#_):not(#_):not(#_) { gap: 12px 10px !important; }
+html[data-design="pressbox"] #games-body.ag2 .g.panel:not(:has(> .tray)) .tm .nm:not(#_):not(#_):not(#_):not(#_), html[data-design="pressbox"] #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) .tm .nm:not(#_):not(#_):not(#_):not(#_) { }
+html[data-design="pressbox"] #games-body.ag2 .g.panel:not(:has(> .tray)) .tm .sc:not(#_):not(#_):not(#_):not(#_), html[data-design="pressbox"] #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) .tm .sc:not(#_):not(#_):not(#_):not(#_) { }
+html[data-design="pressbox"] #games-body.ag2 .g.panel:not(:has(> .tray)):not(#_):not(#_):not(#_):not(#_), html[data-design="pressbox"] #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)):not(#_):not(#_):not(#_):not(#_) { padding: 0 4px 8px !important; }
 html[data-design="pressbox"] #games-body .cf-tab:not(#_):not(#_):not(#_):not(#_) { padding-left: 9px !important; padding-right: 9px !important; }
 html[data-design="pressbox"] #games-body .glist:not(#_):not(#_):not(#_) { column-gap: 22px !important; }
 
@@ -136,3 +136,21 @@ html[data-design="pressbox"] #app .fd-play:not(#_):not(#_):not(#_):not(#_) { bac
 html[data-design="pressbox"] .sheet h3:not(#_):not(#_):not(#_):not(#_) { font-family: var(--pb-s) !important; font-weight: 600 !important; font-stretch: 100% !important; }
 /* 3.247.4 (DJ: same text size in every design): the league line is 13px like Classic, so it stops at half the card and never runs under the channel and clock on its right */
 html[data-design="pressbox"] :is(#lineup-body, #games-body) .g-lg:not(#_):not(#_):not(#_):not(#_) { max-width: 50%; padding-right: 0 !important; box-sizing: border-box; }
+/* 3.247.6 (DJ: "2 columns view isn't set up for the other designs"): the slate's 2 columns view. The time headings are
+   hidden and every start time's cards run on in one grid, exactly as in Classic (109-slate-two.css); the small cards
+   use the same rules as All games' small cards above. */
+html[data-design="pressbox"] #lineup-body.sl2 .tgroups:not(#_):not(#_):not(#_):not(#_):not(#_) { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; align-items: stretch; }
+html[data-design="pressbox"].in-pane.pn-full #lineup-body.sl2 .tgroups:not(#_):not(#_):not(#_):not(#_):not(#_) { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+html[data-design="pressbox"] #lineup-body.sl2 .tgroup:not(#_):not(#_):not(#_):not(#_):not(#_), html[data-design="pressbox"] #lineup-body.sl2 .tgroup .tg-games:not(#_):not(#_):not(#_):not(#_):not(#_) { display: contents !important; }
+html[data-design="pressbox"] #lineup-body.sl2 .tgroup > :not(.tg-games):not(#_):not(#_):not(#_):not(#_):not(#_) { display: none !important; }
+html[data-design="pressbox"] #lineup-body.sl2 .tg-games > .g.panel:has(> .tray):not(#_):not(#_):not(#_):not(#_):not(#_), html[data-design="pressbox"] #lineup-body.sl2 .tg-games > :not(.g):not(#_):not(#_):not(#_):not(#_):not(#_) { grid-column: 1 / -1 !important; }
+html[data-design="pressbox"] #lineup-body.sl2 .tgroups:not(#_):not(#_):not(#_):not(#_):not(#_) { gap: 16px 24px !important; }
+/* 3.247.6 (DJ, open Duo: "Buttons covered"): this design gives the slate's Suggestions and Sort row its own line with no
+   right padding, which also dropped the room Classic keeps for iOS's clock and Wi-Fi at the top right of the open Duo.
+   The row stops short of them again, by the same amount as All games' first row (123-header-clock.css). */
+html[data-design="pressbox"].open-duo:not(.pn-left) #lineup-body .sl-sort-row:not(#_):not(#_):not(#_):not(#_):not(#_) { padding-right: calc(max(84px, var(--strip-w, 0px), var(--pn-isl, 0px)) / var(--z, 1)) !important; }
+html[data-design="pressbox"].in-pane.pn-right #lineup-body .sl-sort-row:not(#_):not(#_):not(#_):not(#_):not(#_) { padding-right: max(var(--sl-pr, 0px), calc(var(--pn-isl, 0px) / var(--z, 1))) !important; }
+/* open Duo, one page full screen: two games of the same time sit side by side (097-panes.css). Press Box cards have no
+   box, so without a gap the left game's scores and clock ran into the right game's league line. */
+html[data-design="pressbox"].in-pane.pn-full #lineup-body:not(.sl2) .tg-games:not(#_):not(#_):not(#_):not(#_):not(#_) { column-gap: 36px !important; }
+html[data-design="pressbox"].in-pane.pn-full #lineup-body .wal-list:not(#_):not(#_):not(#_):not(#_):not(#_) { column-gap: 36px !important; }
