@@ -73,7 +73,7 @@ html[data-design="rundown"] #n3 .n3-b[aria-current="page"]:not(#_):not(#_):not(#
 html[data-design="rundown"] #n3 .n3-more:not(#_):not(#_):not(#_) { border-radius: 6px !important; }
 html[data-design="rundown"] #n3 .n3-dn b:not(#_):not(#_):not(#_) { font-stretch: 66%; }
 @keyframes rd-pulse { 50% { box-shadow: 0 0 0 7px transparent; } }
-@media (prefers-reduced-motion: reduce) { html[data-design="rundown"] #lineup-body .g.panel::after { animation: none !importantmportant; } }
+@media (prefers-reduced-motion: reduce) { html[data-design="rundown"] #lineup-body .g.panel::after { animation: none !important; } }
 
 /* 3.244.4 (DJ screenshot, Marquee): Worth a look cards. The + stays inside the card, the clock and channel get their own
    strip above the teams instead of covering a score, and the reason is not repeated under the teams. */

@@ -10,6 +10,12 @@ DJ, Dec 12, 2026: asked for a full visual redesign, saw three directions, then c
 - Marquee team bars: `155-team-stripe.js` sets `--ts-ab/--ts-at` (away bar, text) and `--ts-hb/--ts-ht` with `tsBar()`, which keeps the lettering at 4.5:1 or better.
 - The rules use `:not(#_):not(#_):not(#_)` to beat the older layered styles. They were first written with a small generator, but the three CSS files are the source now: edit them directly.
 
+## All games (Web 3.245.0)
+- Marquee and Press Box only. The card rules are shared: every slate card rule is scoped `:is(#lineup-body, #games-body)`, so a card fix lands on both pages. All games' own parts (league headings `.sec.ag-sec`, tabs `.cf-tab`, the small two-column cards `#games-body.ag2`) are at the end of 132 and 133.
+- Rundown has no All games rules: DJ is replacing it (Dec 12: "too similar to classic"). Three replacement mockups (Scorebug, Flipboard, Blackout) are in /mnt/project-files/redesign/concepts/ as injectable CSS; his pick is pending.
+- Marquee's losing bar is #17171B with #B4B4BC lettering (no filter): the old dimming failed contrast.
+- The page title rule is app-wide in Marquee and Press Box (`.toprow .title > .t`).
+
 ## Rule for every release (DJ, Dec 12, 2026)
 "For all of these designs, need to ensure that all text sizes are tested and are compatible. Including classic." Before shipping anything that changes how a page looks, run it in all four designs at the smallest and largest text size, on iPhone and folded Duo:
 `for d in classic rundown marquee pressbox; do for t in xs xl; do python3 scripts/shots.py <page> --readonly --text $t --sizes folded,iphone --name $d-$t --init "localStorage.setItem('slate-design','$d')"; done; done`
@@ -26,7 +32,7 @@ DJ, Dec 12, 2026: asked for a full visual redesign, saw three directions, then c
 - Differences from the mockups (`mockups/redesign/` on branch `claude/project-thread-2i0k0j`): the page header keeps Classic's structure; Marquee finals are two bars with the loser dimmed, not one diagonal split bar; Press Box has no separate ledger header.
 
 ## Open
-- Next pages, one release each, in this order: All games, matchup and quick look, Live feed, Explore, Box Office, On TV, Teams, Settings.
+- Next pages, one release each, in this order: matchup and quick look, Live feed, Explore, Box Office, On TV, Teams, Settings.
 - The iPhone app's own edges (background behind the page, widgets, Live Activity) stay Classic. Matching them needs an `ios/` build, which waits for DJ's yes.
 - Not checked yet: the designs with the Sunday Paper theme, other fonts, and XL text.
 - The choice is per phone, not per account (like the theme). Syncing it would be a small change if DJ wants it.

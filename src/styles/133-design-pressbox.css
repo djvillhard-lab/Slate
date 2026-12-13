@@ -6,69 +6,69 @@ html[data-design="pressbox"] { --pb-s: "Slate Fraunces", Georgia, serif; --pb-r:
   --ink: #F1EADB !important; --muted: #BDB5A4 !important; --dim: #958E7F !important; --head: #DDD5C4 !important; --nav-sel: #26241F !important;
   --glass: rgba(19,18,16,.9) !important; --accent: #F1EADB !important; --accent-fill: #F1EADB !important; --accent-deep: #6B6657 !important; --on-accent: #131210 !important; --live: #FF6A55 !important; }
 html[data-design="pressbox"] body { background: #131210; }
-html[data-design="pressbox"] .toprow.lineup-top .title.has-brand > .t:not(#_):not(#_):not(#_) { font-family: var(--pb-s) !importantmportant; font-style: italic; font-weight: 600 !importantmportant; font-stretch: 100% !importantmportant; font-size: 30px !importantmportant; }
+html[data-design="pressbox"] .toprow .title > .t:not(#_):not(#_):not(#_) { font-family: var(--pb-s) !important; font-style: italic; font-weight: 600 !important; font-stretch: 100% !important; font-size: 25px !important; }
 /* time headings: a small italic time between two rules */
-html[data-design="pressbox"] #lineup-body .tgroup:not(#_):not(#_):not(#_) { grid-template-columns: minmax(0, 1fr) !important; row-gap: 0 !important; opacity: 1 !important; }
-html[data-design="pressbox"] #lineup-body .tg-time:not(#_):not(#_):not(#_) { display: flex !important; align-items: center; justify-content: center; gap: 5px; width: 100%; padding: 0 !important; margin: 14px 0 0; min-height: 36px; }
-html[data-design="pressbox"] #lineup-body .tg-time:not(#_):not(#_):not(#_)::before, html[data-design="pressbox"] #lineup-body .tg-time:not(#_):not(#_):not(#_)::after { content: "" !important; position: static !important; flex: 1; height: 1px; width: auto !important; background: var(--pb-r); transform: none !important; inset: auto !important; }
-html[data-design="pressbox"] #lineup-body .tg-time:not(#_):not(#_):not(#_)::before { order: -1; margin-right: 8px; }
-html[data-design="pressbox"] #lineup-body .tg-time:not(#_):not(#_):not(#_)::after { order: 5; margin-left: 8px; }
-html[data-design="pressbox"] #lineup-body .tg-time b:not(#_):not(#_):not(#_) { font: italic 500 17px var(--pb-s) !important; color: var(--muted) !important; }
-html[data-design="pressbox"] #lineup-body .tg-time i:not(#_):not(#_):not(#_) { font: italic 500 15px var(--pb-s) !important; color: var(--muted) !important; margin: 0 !important; }
-html[data-design="pressbox"] #lineup-body .tg-time .tg-chev:not(#_):not(#_):not(#_) { opacity: .6; }
-html[data-design="pressbox"] #lineup-body .tg-games:not(#_):not(#_):not(#_) { margin: 0 !important; gap: 0 !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .tgroup:not(#_):not(#_):not(#_) { grid-template-columns: minmax(0, 1fr) !important; row-gap: 0 !important; opacity: 1 !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .tg-time:not(#_):not(#_):not(#_) { display: flex !important; align-items: center; justify-content: center; gap: 5px; width: 100%; padding: 0 !important; margin: 14px 0 0; min-height: 36px; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .tg-time:not(#_):not(#_):not(#_)::before, html[data-design="pressbox"] :is(#lineup-body, #games-body) .tg-time:not(#_):not(#_):not(#_)::after { content: "" !important; position: static !important; flex: 1; height: 1px; width: auto !important; background: var(--pb-r); transform: none !important; inset: auto !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .tg-time:not(#_):not(#_):not(#_)::before { order: -1; margin-right: 8px; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .tg-time:not(#_):not(#_):not(#_)::after { order: 5; margin-left: 8px; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .tg-time b:not(#_):not(#_):not(#_) { font: italic 500 17px var(--pb-s) !important; color: var(--muted) !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .tg-time i:not(#_):not(#_):not(#_) { font: italic 500 15px var(--pb-s) !important; color: var(--muted) !important; margin: 0 !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .tg-time .tg-chev:not(#_):not(#_):not(#_) { opacity: .6; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .tg-games:not(#_):not(#_):not(#_) { margin: 0 !important; gap: 0 !important; }
 /* a game: a rule under it, the story on top, then the box score */
-html[data-design="pressbox"] #lineup-body .g.panel:not(#_):not(#_):not(#_) { background: none !important; border: 0 !important; border-bottom: 1px solid var(--pb-r) !important; border-radius: 0 !important; box-shadow: none !important; padding: 12px 0 14px !important; grid-template-columns: minmax(0, 1fr) !important; row-gap: 0 !important; overflow: visible !important; }
-html[data-design="pressbox"] #lineup-body .tg-games > .g.panel:last-child:not(#_):not(#_):not(#_) { border-bottom: 0 !important; }
-html[data-design="pressbox"] #lineup-body .g.panel.tstripe:not(#_):not(#_):not(#_)::before { inset: 44px auto auto -9px !important; height: 56px !important; z-index: 0; width: 3px !important; min-width: 0 !important; border-radius: 0 !important; background: linear-gradient(var(--ts-a) 50%, var(--ts-h) 50%) !important; border: 0 !important; -webkit-mask: none !important; mask: none !important; opacity: 1 !important; }
-html[data-design="pressbox"] #lineup-body .g.panel:active:not(#_):not(#_):not(#_) { background: rgba(241,234,219,.04) !important; }
-html[data-design="pressbox"] #lineup-body .g-main:not(#_):not(#_):not(#_) { grid-column: 1 !important; padding: 0 !important; }
-html[data-design="pressbox"] #lineup-body .g-lg:not(#_):not(#_):not(#_) { font: 700 10.5px/20px var(--font) !important; letter-spacing: .13em; text-transform: uppercase; color: var(--dim) !important; height: 20px !important; margin: 0 0 12px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 110px; display: block; }
-html[data-design="pressbox"] #lineup-body .g-lg svg:not(#_):not(#_):not(#_) { display: none !important; }
-html[data-design="pressbox"] #lineup-body .g-lg span:not(#_):not(#_):not(#_) { font: inherit !important; color: inherit !important; }
-html[data-design="pressbox"] #lineup-body .g-lg .lgn:not(#_):not(#_):not(#_) { display: inline !important; }
-html[data-design="pressbox"] #lineup-body .g-lg:has(.lgt) .lgn:not(#_):not(#_):not(#_) { display: none !important; }
-html[data-design="pressbox"] #lineup-body .g-lg .lgt:not(#_):not(#_):not(#_) { display: inline !important; }
-html[data-design="pressbox"] #lineup-body .g-lg .lgt + .nt:not(#_):not(#_):not(#_)::before { content: "\00a0· "; }
-html[data-design="pressbox"] #lineup-body .tm:not(#_):not(#_):not(#_) { width: auto !important; max-width: none !important; height: 28px !important; padding-left: 0 !important; grid-template-columns: 26px minmax(0, 1fr) auto !important; column-gap: 6px !important; align-items: baseline !important; }
-html[data-design="pressbox"] #lineup-body .tm .badge:not(#_):not(#_):not(#_) { width: 22px !important; height: 22px !important; align-self: center; }
-html[data-design="pressbox"] #lineup-body .tm .nmw:not(#_):not(#_):not(#_) { align-items: baseline !important; gap: 7px !important; }
-html[data-design="pressbox"] #lineup-body .tm .nm:not(#_):not(#_):not(#_) { font: 600 19px var(--pb-s) !important; letter-spacing: -.005em; flex: 0 1 auto; }
-html[data-design="pressbox"] #lineup-body .tm .nmw:not(#_):not(#_):not(#_)::after { content: ""; flex: 1 1 14px; min-width: 14px; border-bottom: 1.5px dotted var(--pb-r2); transform: translateY(-4px); order: 9; }
-html[data-design="pressbox"] #lineup-body .tm .nmw.rec-under:not(#_):not(#_):not(#_)::after { display: none; }
-html[data-design="pressbox"] #lineup-body .tm .rk:not(#_):not(#_):not(#_) { font: 500 12px var(--pb-s) !important; color: var(--dim) !important; }
-html[data-design="pressbox"] #lineup-body .tm .rec:not(#_):not(#_):not(#_) { font-size: 11.5px !important; color: var(--dim) !important; }
-html[data-design="pressbox"] #lineup-body .tm .sc:not(#_):not(#_):not(#_) { font: 700 26px/1 var(--pb-s) !important; font-feature-settings: "lnum", "tnum"; min-width: 30px; text-align: right; }
-html[data-design="pressbox"] #lineup-body .tm.lose .nm:not(#_):not(#_):not(#_) { color: var(--muted) !important; font-weight: 500 !important; }
-html[data-design="pressbox"] #lineup-body .tm.lose .sc:not(#_):not(#_):not(#_) { color: var(--dim) !important; font-weight: 500 !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .g.panel:not(#_):not(#_):not(#_) { background: none !important; border: 0 !important; border-bottom: 1px solid var(--pb-r) !important; border-radius: 0 !important; box-shadow: none !important; padding: 12px 0 14px !important; grid-template-columns: minmax(0, 1fr) !important; row-gap: 0 !important; overflow: visible !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .tg-games > .g.panel:last-child:not(#_):not(#_):not(#_) { border-bottom: 0 !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .g.panel.tstripe:not(#_):not(#_):not(#_)::before { inset: 44px auto auto -9px !important; height: 56px !important; z-index: 0; width: 3px !important; min-width: 0 !important; border-radius: 0 !important; background: linear-gradient(var(--ts-a) 50%, var(--ts-h) 50%) !important; border: 0 !important; -webkit-mask: none !important; mask: none !important; opacity: 1 !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .g.panel:active:not(#_):not(#_):not(#_) { background: rgba(241,234,219,.04) !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .g-main:not(#_):not(#_):not(#_) { grid-column: 1 !important; padding: 0 !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .g-lg:not(#_):not(#_):not(#_) { font: 700 10.5px/20px var(--font) !important; letter-spacing: .13em; text-transform: uppercase; color: var(--dim) !important; height: 20px !important; margin: 0 0 12px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 110px; display: block; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .g-lg svg:not(#_):not(#_):not(#_) { display: none !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .g-lg span:not(#_):not(#_):not(#_) { font: inherit !important; color: inherit !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .g-lg .lgn:not(#_):not(#_):not(#_) { display: inline !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .g-lg:has(.lgt) .lgn:not(#_):not(#_):not(#_) { display: none !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .g-lg .lgt:not(#_):not(#_):not(#_) { display: inline !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .g-lg .lgt + .nt:not(#_):not(#_):not(#_)::before { content: "\00a0· "; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .tm:not(#_):not(#_):not(#_) { width: auto !important; max-width: none !important; height: 28px !important; padding-left: 0 !important; grid-template-columns: 26px minmax(0, 1fr) auto !important; column-gap: 6px !important; align-items: baseline !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .tm .badge:not(#_):not(#_):not(#_) { width: 22px !important; height: 22px !important; align-self: center; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .tm .nmw:not(#_):not(#_):not(#_) { align-items: baseline !important; gap: 7px !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .tm .nm:not(#_):not(#_):not(#_) { font: 600 19px var(--pb-s) !important; letter-spacing: -.005em; flex: 0 1 auto; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .tm .nmw:not(#_):not(#_):not(#_)::after { content: ""; flex: 1 1 14px; min-width: 14px; border-bottom: 1.5px dotted var(--pb-r2); transform: translateY(-4px); order: 9; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .tm .nmw.rec-under:not(#_):not(#_):not(#_)::after { display: none; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .tm .rk:not(#_):not(#_):not(#_) { font: 500 12px var(--pb-s) !important; color: var(--dim) !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .tm .rec:not(#_):not(#_):not(#_) { font-size: 11.5px !important; color: var(--dim) !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .tm .sc:not(#_):not(#_):not(#_) { font: 700 26px/1 var(--pb-s) !important; font-feature-settings: "lnum", "tnum"; min-width: 30px; text-align: right; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .tm.lose .nm:not(#_):not(#_):not(#_) { color: var(--muted) !important; font-weight: 500 !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .tm.lose .sc:not(#_):not(#_):not(#_) { color: var(--dim) !important; font-weight: 500 !important; }
 /* status and channel: small capitals, top right, level with the league line */
-html[data-design="pressbox"] #lineup-body .g-side:not(#_):not(#_):not(#_) { position: absolute !important; top: 12px; right: 0; height: 20px; margin: 0 !important; padding: 0 !important; width: auto !important; display: flex !important; flex-direction: row-reverse; align-items: center; gap: 10px !important; }
-html[data-design="pressbox"] #lineup-body .g-side .s-row:not(#_):not(#_):not(#_) { margin: 0 !important; }
-html[data-design="pressbox"] #lineup-body .g-side .s-live:not(#_):not(#_):not(#_), html[data-design="pressbox"] #lineup-body .g-side .s-row > *:not(#_):not(#_):not(#_), html[data-design="pressbox"] #lineup-body .g-side .s-final:not(#_):not(#_):not(#_) { font: 700 10.5px var(--font) !important; letter-spacing: .13em; text-transform: uppercase; white-space: nowrap; }
-html[data-design="pressbox"] #lineup-body .g-side .s-live:not(#_):not(#_):not(#_) { color: var(--live) !important; }
-html[data-design="pressbox"] #lineup-body .g-side .s-final:not(#_):not(#_):not(#_), html[data-design="pressbox"] #lineup-body .g-side .s-row > :not(.s-live):not(#_):not(#_):not(#_) { color: var(--ink) !important; }
-html[data-design="pressbox"] #lineup-body .g-side .net:not(#_):not(#_):not(#_) { font: 700 12px var(--font) !important; color: var(--ink) !important; padding-top: 0 !important; padding-bottom: 0 !important; margin: 0 !important; min-height: 0 !important; height: 20px !important; }
-html[data-design="pressbox"] #lineup-body .g-side .s-wx:not(#_):not(#_):not(#_) { font-size: 12px !important; color: var(--dim) !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .g-side:not(#_):not(#_):not(#_) { position: absolute !important; top: 12px; right: 0; height: 20px; margin: 0 !important; padding: 0 !important; width: auto !important; display: flex !important; flex-direction: row-reverse; align-items: center; gap: 10px !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .g-side .s-row:not(#_):not(#_):not(#_) { margin: 0 !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .g-side .s-live:not(#_):not(#_):not(#_), html[data-design="pressbox"] :is(#lineup-body, #games-body) .g-side .s-row > *:not(#_):not(#_):not(#_), html[data-design="pressbox"] :is(#lineup-body, #games-body) .g-side .s-final:not(#_):not(#_):not(#_) { font: 700 10.5px var(--font) !important; letter-spacing: .13em; text-transform: uppercase; white-space: nowrap; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .g-side .s-live:not(#_):not(#_):not(#_) { color: var(--live) !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .g-side .s-final:not(#_):not(#_):not(#_), html[data-design="pressbox"] :is(#lineup-body, #games-body) .g-side .s-row > :not(.s-live):not(#_):not(#_):not(#_) { color: var(--ink) !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .g-side .net:not(#_):not(#_):not(#_) { font: 700 12px var(--font) !important; color: var(--ink) !important; padding-top: 0 !important; padding-bottom: 0 !important; margin: 0 !important; min-height: 0 !important; height: 20px !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .g-side .s-wx:not(#_):not(#_):not(#_) { font-size: 12px !important; color: var(--dim) !important; }
 /* the app's own one-liner. A single story line reads as a headline above the box; a pair of stat lines stays small print */
-html[data-design="pressbox"] #lineup-body p.hl:not(#_):not(#_):not(#_) { grid-column: 1 / -1 !important; grid-row: auto !important; border: 0 !important; margin: 7px 0 0 !important; padding: 0 !important; font-size: 13.5px !important; line-height: 1.42 !important; font-stretch: 94%; color: var(--muted) !important; }
-html[data-design="pressbox"] #lineup-body p.hl .hl-row:not(#_):not(#_):not(#_) { padding: 0 !important; margin: 0 !important; border: 0 !important; color: var(--muted) !important; }
-html[data-design="pressbox"] #lineup-body p.hl .hl-tm:not(#_):not(#_):not(#_) { color: var(--ink) !important; font-size: 11px; letter-spacing: .09em; }
-html[data-design="pressbox"] #lineup-body p.hl:not(.hl-rows):not(#_):not(#_):not(#_) { font: 600 19px/1.2 var(--pb-s) !important; color: var(--ink) !important; letter-spacing: -.01em; text-wrap: balance; margin-top: 8px !important; }
-html[data-design="pressbox"] #lineup-body p.hl:not(.hl-rows) .hl-tm:not(#_):not(#_):not(#_), html[data-design="pressbox"] #lineup-body p.hl:not(.hl-rows) b:not(#_):not(#_):not(#_) { font: italic 500 19px var(--pb-s) !important; letter-spacing: 0; color: var(--muted) !important; }
-html[data-design="pressbox"] #lineup-body .g.panel.has-feed p.hl:not(#_):not(#_):not(#_) { padding-right: 96px !important; min-height: 40px; }
-html[data-design="pressbox"] #lineup-body .g-feed:not(#_):not(#_):not(#_) { border-radius: 0 !important; height: 32px !important; right: 0 !important; bottom: 12px !important; top: auto !important; border: 0 !important; border-bottom: 1.5px solid var(--live) !important; background: none !important; color: var(--live) !important; font: italic 600 15px var(--pb-s) !important; box-shadow: none !important; padding: 0 !important; }
-html[data-design="pressbox"] #lineup-body .g-feed .g-feed-dot:not(#_):not(#_):not(#_) { display: none !important; }
-html[data-design="pressbox"] #lineup-body .ctag:not(#_):not(#_):not(#_) { position: static !important; grid-column: 1 / -1; justify-self: start; margin-top: 6px; background: none !important; padding: 0 !important; border-radius: 0 !important; font: italic 500 13px var(--pb-s) !important; color: var(--dim) !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) p.hl:not(#_):not(#_):not(#_) { grid-column: 1 / -1 !important; grid-row: auto !important; border: 0 !important; margin: 7px 0 0 !important; padding: 0 !important; font-size: 13.5px !important; line-height: 1.42 !important; font-stretch: 94%; color: var(--muted) !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) p.hl .hl-row:not(#_):not(#_):not(#_) { padding: 0 !important; margin: 0 !important; border: 0 !important; color: var(--muted) !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) p.hl .hl-tm:not(#_):not(#_):not(#_) { color: var(--ink) !important; font-size: 11px; letter-spacing: .09em; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) p.hl:not(.hl-rows):not(#_):not(#_):not(#_) { font: 600 19px/1.2 var(--pb-s) !important; color: var(--ink) !important; letter-spacing: -.01em; text-wrap: balance; margin-top: 8px !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) p.hl:not(.hl-rows) .hl-tm:not(#_):not(#_):not(#_), html[data-design="pressbox"] :is(#lineup-body, #games-body) p.hl:not(.hl-rows) b:not(#_):not(#_):not(#_) { font: italic 500 19px var(--pb-s) !important; letter-spacing: 0; color: var(--muted) !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .g.panel.has-feed p.hl:not(#_):not(#_):not(#_) { padding-right: 96px !important; min-height: 40px; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .g-feed:not(#_):not(#_):not(#_) { border-radius: 0 !important; height: 32px !important; right: 0 !important; bottom: 12px !important; top: auto !important; border: 0 !important; border-bottom: 1.5px solid var(--live) !important; background: none !important; color: var(--live) !important; font: italic 600 15px var(--pb-s) !important; box-shadow: none !important; padding: 0 !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .g-feed .g-feed-dot:not(#_):not(#_):not(#_) { display: none !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .ctag:not(#_):not(#_):not(#_) { position: static !important; grid-column: 1 / -1; justify-self: start; margin-top: 6px; background: none !important; padding: 0 !important; border-radius: 0 !important; font: italic 500 13px var(--pb-s) !important; color: var(--dim) !important; }
 /* events (golf, races) */
-html[data-design="pressbox"] #lineup-body .ev-card:not(#_):not(#_):not(#_) { background: none !important; border: 0 !important; border-bottom: 1px solid var(--pb-r) !important; border-radius: 0 !important; box-shadow: none !important; padding-left: 0 !important; padding-right: 0 !important; }
-html[data-design="pressbox"] #lineup-body .ev-card .ev-name:not(#_):not(#_):not(#_) { font: 600 21px/1.2 var(--pb-s) !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .ev-card:not(#_):not(#_):not(#_) { background: none !important; border: 0 !important; border-bottom: 1px solid var(--pb-r) !important; border-radius: 0 !important; box-shadow: none !important; padding-left: 0 !important; padding-right: 0 !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .ev-card .ev-name:not(#_):not(#_):not(#_) { font: 600 21px/1.2 var(--pb-s) !important; }
 /* section titles: centered, between a double rule and a rule */
-html[data-design="pressbox"] #lineup-body .sl-h:not(#_):not(#_):not(#_) { background: none !important; border: 0 !important; border-top: 3px double var(--pb-r2) !important; border-bottom: 1px solid var(--pb-r2) !important; border-radius: 0 !important; padding: 8px 0 !important; margin-top: 18px; justify-content: center; gap: 8px; }
-html[data-design="pressbox"] #lineup-body .sl-h b:not(#_):not(#_):not(#_) { font: italic 600 22px var(--pb-s) !important; flex: none !important; }
-html[data-design="pressbox"] #lineup-body .sl-h .count:not(#_):not(#_):not(#_) { font: 500 15px var(--pb-s) !important; color: var(--muted) !important; background: none !important; padding: 0 !important; margin: 0 !important; flex: none !important; }
-html[data-design="pressbox"] #lineup-body .sl-h > svg:not(#_):not(#_):not(#_) { position: absolute; right: 2px; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .sl-h:not(#_):not(#_):not(#_) { background: none !important; border: 0 !important; border-top: 3px double var(--pb-r2) !important; border-bottom: 1px solid var(--pb-r2) !important; border-radius: 0 !important; padding: 8px 0 !important; margin-top: 18px; justify-content: center; gap: 8px; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .sl-h b:not(#_):not(#_):not(#_) { font: italic 600 22px var(--pb-s) !important; flex: none !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .sl-h .count:not(#_):not(#_):not(#_) { font: 500 15px var(--pb-s) !important; color: var(--muted) !important; background: none !important; padding: 0 !important; margin: 0 !important; flex: none !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .sl-h > svg:not(#_):not(#_):not(#_) { position: absolute; right: 2px; }
 /* Suggestions and Sort: fine outlines */
-html[data-design="pressbox"] #lineup-body .sl-sort-row .sl-sort:not(#_):not(#_):not(#_), html[data-design="pressbox"] #lineup-body .sl-sort-row .ssg-btn:not(#_):not(#_):not(#_) { background: none !important; border: 1px solid var(--pb-r2) !important; box-shadow: none !important; font: italic 500 15px var(--pb-s) !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .sl-sort-row .sl-sort:not(#_):not(#_):not(#_), html[data-design="pressbox"] :is(#lineup-body, #games-body) .sl-sort-row .ssg-btn:not(#_):not(#_):not(#_) { background: none !important; border: 1px solid var(--pb-r2) !important; box-shadow: none !important; font: italic 500 15px var(--pb-s) !important; }
 /* the bar, Board and the day arrows: drawn in fine line */
 html[data-design="pressbox"] #n3 .n3-bar:not(#_):not(#_):not(#_), html[data-design="pressbox"] #n3 .n3-dr:not(#_):not(#_):not(#_), html[data-design="pressbox"] #n3 .n3-bd:not(#_):not(#_):not(#_), html[data-design="pressbox"] #n3 .n3-row:not(#_):not(#_):not(#_), html[data-design="pressbox"] #n3 .n3-dt:not(#_):not(#_):not(#_), html[data-design="pressbox"] #n3 .n3-fb:not(#_):not(#_):not(#_) { background: rgba(19,18,16,.9) !important; border: 1px solid var(--pb-r2) !important; box-shadow: 0 8px 22px rgba(0,0,0,.5) !important; }
 html[data-design="pressbox"] #n3 .n3-b[aria-current="page"]:not(#_):not(#_):not(#_) { background: var(--ink) !important; color: #131210 !important; box-shadow: none !important; }
@@ -79,13 +79,38 @@ html[data-design="pressbox"] #n3 .n3-dn b:not(#_):not(#_):not(#_) { font: 600 19
 
 /* 3.244.3 (DJ: "Issue with the first time and the line break overlapping"): Suggestions and Sort keep their own line here,
    so they never ride on the first time's centered rule */
-html[data-design="pressbox"] #lineup-body .sl-sort-row:not(#_):not(#_):not(#_) { height: auto !important; margin: 0 !important; padding: 6px 0 0 !important; }
-html[data-design="pressbox"] #lineup-body .sl-sort-row .sl-sort:not(#_):not(#_):not(#_), html[data-design="pressbox"] #lineup-body .sl-sort-row .ssg-btn:not(#_):not(#_):not(#_) { transform: none !important; }
-html[data-design="pressbox"] #lineup-body .sl-sort-row.ride + .tgroups > .tgroup:first-child > .tg-games:not(#_):not(#_):not(#_) { margin-top: 0 !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .sl-sort-row:not(#_):not(#_):not(#_) { height: auto !important; margin: 0 !important; padding: 6px 0 0 !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .sl-sort-row .sl-sort:not(#_):not(#_):not(#_), html[data-design="pressbox"] :is(#lineup-body, #games-body) .sl-sort-row .ssg-btn:not(#_):not(#_):not(#_) { transform: none !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .sl-sort-row.ride + .tgroups > .tgroup:first-child > .tg-games:not(#_):not(#_):not(#_) { margin-top: 0 !important; }
 
 /* 3.244.4 (DJ screenshot, Marquee): Worth a look cards. The + stays inside the card, the clock and channel get their own
    strip above the teams instead of covering a score, and the reason is not repeated under the teams. */
-html[data-design="pressbox"] #lineup-body .g.gpick > .add:not(#_):not(#_):not(#_):not(#_) { position: absolute !important; top: 0; right: 0; grid-column: auto !important; grid-row: auto !important; width: 30px !important; height: 26px !important; margin: 0 !important; display: grid; place-items: center; }
-html[data-design="pressbox"] #lineup-body .wal-item .ctag:not(#_):not(#_):not(#_):not(#_) { display: none !important; }
-html[data-design="pressbox"] #lineup-body .g.gpick > .g-side:not(#_):not(#_):not(#_):not(#_) { right: 38px !important; }
-html[data-design="pressbox"] #lineup-body .g.panel:not(:has(.g-lg)):not(#_):not(#_):not(#_):not(#_) { padding-top: 30px !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .g.gpick > .add:not(#_):not(#_):not(#_):not(#_) { position: absolute !important; top: 0; right: 0; grid-column: auto !important; grid-row: auto !important; width: 30px !important; height: 26px !important; margin: 0 !important; display: grid; place-items: center; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .wal-item .ctag:not(#_):not(#_):not(#_):not(#_) { display: none !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .g.gpick > .g-side:not(#_):not(#_):not(#_):not(#_) { right: 38px !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .g.panel:not(:has(.g-lg)):not(#_):not(#_):not(#_):not(#_) { padding-top: 30px !important; }
+
+/* 3.245.0 ALL GAMES in Press Box. The cards reuse the slate's rules (:is(#lineup-body, #games-body) above). Here: league
+   headings in the serif with a double rule when open, plain underlined tabs, outlined chips. */
+html[data-design="pressbox"] #games-body .sec.ag-sec:not(#_):not(#_):not(#_):not(#_) { background: none !important; border: 0 !important; border-bottom: 1px solid var(--pb-r) !important; border-radius: 0 !important; padding: 10px 0 !important; min-height: 52px; }
+html[data-design="pressbox"] #games-body .sec.ag-sec .sec-t h2:not(#_):not(#_):not(#_):not(#_) { font: 600 21px/1.1 var(--pb-s) !important; letter-spacing: 0; }
+html[data-design="pressbox"] #games-body .sec.ag-sec .count:not(#_):not(#_):not(#_):not(#_) { font: italic 500 14px var(--pb-s) !important; color: var(--muted) !important; }
+html[data-design="pressbox"] #games-body .sec.ag-sec:not(.shut):not(#_):not(#_):not(#_):not(#_) { border-bottom: 3px double var(--pb-r2) !important; }
+html[data-design="pressbox"] #games-body .substrip:not(#_):not(#_):not(#_):not(#_) { background: none !important; border: 0 !important; border-bottom: 1px solid var(--pb-r) !important; border-radius: 0 !important; box-shadow: none !important; }
+html[data-design="pressbox"] #games-body .cf-tab:not(#_):not(#_):not(#_):not(#_) { background: none !important; border-radius: 0 !important; box-shadow: none !important; font: italic 500 16px var(--pb-s) !important; color: var(--muted) !important; }
+html[data-design="pressbox"] #games-body .cf-tab[aria-pressed="true"]:not(#_):not(#_):not(#_):not(#_) { color: var(--ink) !important; box-shadow: inset 0 -2px 0 var(--ink) !important; }
+html[data-design="pressbox"] #games-body .lo-btn:not(#_):not(#_):not(#_):not(#_) { background: none !important; border: 1px solid var(--pb-r2) !important; box-shadow: none !important; }
+html[data-design="pressbox"] #games-body .g.panel .s-ftime:not(#_):not(#_):not(#_):not(#_) { font: 500 11px var(--font) !important; letter-spacing: .1em; color: var(--dim) !important; }
+html[data-design="pressbox"] #games-body .g.panel:not(:has(.g-lg)):not(#_):not(#_):not(#_):not(#_) { padding-top: 36px !important; }
+
+/* 3.245.0: the small two-column cards keep one line under the teams, like Classic */
+html[data-design="pressbox"] #games-body.ag2 .g.panel:not(:has(> .tray)):not(#_):not(#_):not(#_):not(#_) { padding-top: 0 !important; }
+html[data-design="pressbox"] #games-body.ag2 .g.panel:not(:has(> .tray)) > .g-side:not(#_):not(#_):not(#_):not(#_) { position: static !important; height: auto !important; justify-content: flex-end; }
+html[data-design="pressbox"] #games-body.ag2 .g.panel:not(:has(> .tray)):has(> .ag2s) > .g-side:not(#_):not(#_):not(#_):not(#_) { display: none !important; }
+html[data-design="pressbox"] #games-body.ag2 .g.panel:not(:has(> .tray)) > .add:not(#_):not(#_):not(#_):not(#_) { display: none !important; }
+html[data-design="pressbox"] #games-body.ag2 .glist:not(#_):not(#_):not(#_):not(#_) { gap: 12px 10px !important; }
+html[data-design="pressbox"] #games-body.ag2 .g.panel:not(:has(> .tray)) .tm .nm:not(#_):not(#_):not(#_):not(#_) { font-size: 17px !important; }
+html[data-design="pressbox"] #games-body.ag2 .g.panel:not(:has(> .tray)) .tm .sc:not(#_):not(#_):not(#_):not(#_) { font-size: 20px !important; }
+html[data-design="pressbox"] #games-body.ag2 .g.panel:not(:has(> .tray)):not(#_):not(#_):not(#_):not(#_) { padding: 0 4px 8px !important; }
+html[data-design="pressbox"] #games-body .cf-tab:not(#_):not(#_):not(#_):not(#_) { font-size: 14.5px !important; padding-left: 9px !important; padding-right: 9px !important; }
+html[data-design="pressbox"] #games-body .glist:not(#_):not(#_):not(#_) { column-gap: 22px !important; }
