@@ -1,6 +1,6 @@
   // ---- Explain this call (3.240.0, DJ, Dec 12) ----
   // On a Live feed play that turns on a rule (a penalty, a review, a flagrant, VAR, a hockey penalty), a small "Explain this call"
-  // button asks Claude (Haiku, through /api/explain) for two or three plain sentences on the rule and what it means right now.
+  // button asks Claude (Sonnet at low effort, through /api/explain) for two or three plain sentences on the rule and what it means right now.
   // One answer per play, saved for everyone in live/calls-<ESPN event> and never rewritten, so once anyone taps, everyone
   // who opens that game sees the explanation under the play. Notes: docs/pages/claude.md.
   var XC = { docs: {}, at: {}, ask: {} };

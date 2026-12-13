@@ -354,7 +354,7 @@ export default {
       await putDoc(env, path, out);
       return json({ ok: true });
     }
-    // 3.240.0 (DJ, Dec 12: "Explain this call"): a tap on a Live feed play asks Claude (Haiku) to explain the call in plain words.
+    // 3.240.0 (DJ, Dec 12: "Explain this call"): a tap on a Live feed play asks Claude (Sonnet, low effort: Haiku got hockey rules wrong in testing) to explain the call in plain words.
     // One answer per play, saved for everyone in live/calls-<ESPN event> and never rewritten. The server reads the play from
     // ESPN itself (the app only names it), so nothing the app sends goes to Claude. Counts toward the tapper's 10 a day (DJ).
     if (url.pathname === "/api/explain" && req.method === "POST") {
@@ -383,11 +383,11 @@ The play, as ESPN wrote it: ${fp.text}
 ${fp.when ? "When: " + fp.when + "\n" : ""}${fp.before.length ? "The plays just before it:\n- " + fp.before.join("\n- ") + "\n" : ""}
 Explain the call to a casual fan in 2 or 3 short sentences, 60 words at most: what the rule is, why it applies here, and what it means right now (yards, free throws, a power play, a restart). Use only the play text above and the sport's general rules; never add facts about this game, players or teams that the text doesn't give. Be exact about the rule itself; leave out any detail you are not sure of rather than guess. "Served by" on a bench penalty names the player who sits in the box for the team. If the play is not a call or a rule, say plainly what happened and why it matters. Write like a news report: never say "I" or "we", no greeting, no heading, no markdown.`;
       let out;
-      try { out = await claudeStream(env, { model: "claude-haiku-5-5", max_tokens: 600, thinking: { type: "disabled" }, output_config: { effort: "low" }, messages: [{ role: "user", content: text }] }); }
+      try { out = await claudeStream(env, { model: MODEL, max_tokens: 3000, output_config: { effort: "low" }, messages: [{ role: "user", content: text }] }); }
       catch (e) { return json({ error: "Claude didn't answer. Try again.", why: String(e && e.message || e).slice(0, 160) }, 502); }
       if (!out.ok) return json({ error: /credit balance/i.test(JSON.stringify(out.body || {})) ? "Claude is out of API credits." : "Claude didn't answer. Try again.", why: out.status + " " + JSON.stringify(out.body || {}).slice(0, 160) }, 502);
       const ans = tidy((out.body.content || []).filter((b) => b.type === "text").map((b) => b.text).join(" ").replace(/\s+/g, " ").trim()).slice(0, 600);
-      ctx.waitUntil(logUsage(env, me.id, out.body.usage || {}, "haiku55").catch(() => {}));
+      ctx.waitUntil(logUsage(env, me.id, out.body.usage || {}, null).catch(() => {}));
       if (!ans) return json({ error: "Claude didn't answer. Try again.", why: "empty: " + JSON.stringify(out.body.content || []).slice(0, 160) }, 502);
       const play = { text: ans, at: new Date().toISOString() };
       await mergeDoc(env, docPath, { plays: { [pid]: play }, updatedAt: play.at });
