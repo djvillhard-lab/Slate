@@ -1,0 +1,106 @@
+/* B. MARQUEE: black, team colour as the content, arena-scoreboard numerals. The diagonal is the signature. */
+:root{--bg:#09090B;--ink:#FFFFFF;--muted:#B4B4BC;--dim:#8C8C96;--line:#26262B;--volt:#D8FF3D;--live:#FF4A3D;
+  --font:"Archivo",system-ui,sans-serif;--disp:"Big Shoulders Display","Archivo",sans-serif}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-weight:500}
+.cap{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);font-stretch:92%}
+#hd{padding:12px 14px 4px;display:flex;align-items:flex-start;gap:10px}
+.h-mark{color:var(--volt);font-size:32px;display:grid;justify-items:center;padding-top:6px}
+.h-mark .clk{font:700 12px var(--font);color:var(--muted);margin-top:2px}
+.h-t{flex:1;min-width:0}
+.h-t h1{font:900 58px/.84 var(--disp);text-transform:uppercase;letter-spacing:.005em}
+.h-t .cap{margin-top:7px;color:var(--muted)}
+.h-t .cap b{color:var(--live)}
+.h-btn{width:44px;height:44px;display:grid;place-items:center;font-size:22px;color:var(--ink)}
+.h-btn:active{color:var(--volt)}
+html.duo #hd{padding-right:66px}
+#pg{padding:0 14px}
+/* a time heading: big numerals and a rule */
+.th{display:flex;align-items:baseline;gap:6px;margin:20px 0 8px;width:100%}
+.th b{font:900 30px/1 var(--disp)}
+.th i{font:700 14px var(--disp);font-style:normal;color:var(--muted);letter-spacing:.04em}
+.th::after{content:"";flex:1;height:2px;background:var(--line);align-self:center;margin-left:6px}
+.th .key{order:3}
+.key{height:32px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;font:700 15px var(--disp);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);background:#18181C;transform:skewX(-10deg);margin-left:6px;align-self:center}
+.key>*{transform:skewX(10deg)}
+.key svg{font-size:14px}
+.key.sg{color:var(--volt)}
+.key:active{background:var(--volt);color:#000}
+/* a game: two bars of team colour */
+.g{margin-bottom:18px}
+.g:active .bars{transform:scale(.985)}
+.gm{display:flex;align-items:center;gap:8px;height:26px;white-space:nowrap}
+.gm .ev{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.gm .tag{color:var(--volt)}
+.live-s{background:var(--live);color:#000;font:900 16px/22px var(--disp);letter-spacing:.04em;padding:0 8px;text-transform:uppercase;transform:skewX(-10deg);display:inline-flex;align-items:center;gap:6px}
+.live-s i{width:7px;height:7px;border-radius:50%;background:#000;animation:blink 1.4s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.pre-s{font:900 17px var(--disp);letter-spacing:.04em;text-transform:uppercase}
+.bars{display:grid;gap:2px;transition:transform .12s}
+.bar{display:flex;align-items:center;gap:10px;height:56px;padding:0 12px 0 8px;background:var(--c);color:var(--t);position:relative;overflow:hidden}
+.bar::after{content:"";position:absolute;right:66px;top:0;bottom:0;width:34px;background:linear-gradient(100deg,transparent 49%,rgba(0,0,0,.16) 50%);pointer-events:none}
+.bar .lgo{width:38px;height:38px;object-fit:contain;flex:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+.bar .rk{font:700 15px var(--disp);opacity:.85;margin-right:-4px}
+.bar .nm{font:900 27px/1 var(--disp);text-transform:uppercase;letter-spacing:.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bar .rec{font-size:12px;font-weight:700;opacity:.82;flex:none;font-stretch:88%}
+.bar .sc{margin-left:auto;font:900 46px/1 var(--disp);min-width:54px;text-align:right;position:relative;z-index:1;flex:none}
+.bar.dimmed .sc{opacity:.8}
+.gf{display:flex;align-items:flex-end;gap:10px;margin-top:8px}
+.gl{flex:1;min-width:0;font-size:13.5px;line-height:1.4;color:var(--muted);font-stretch:90%}
+.wt{display:flex;gap:12px;align-items:center;margin-top:6px}
+.gl b{font-weight:800;color:var(--ink)}
+.acts{display:flex;gap:6px;align-items:center;flex:none}
+.net{height:26px;padding:0 8px;border:1.5px solid #3A3A42;font:700 14px var(--disp);letter-spacing:.06em;text-transform:uppercase;display:inline-flex;align-items:center;gap:5px;color:var(--ink);white-space:nowrap}
+.net .pl{font-size:9px;color:var(--volt)}
+.net:active{border-color:var(--volt)}
+.feed{height:44px;padding:0 12px;background:var(--live);color:#000;font:900 15px var(--disp);letter-spacing:.06em;text-transform:uppercase;display:inline-flex;align-items:center;gap:4px}
+.feed svg{font-size:12px;stroke-width:3.4}
+.feed:active{background:#fff}
+.wx{font-size:12px;color:var(--dim);display:inline-flex;gap:3px;align-items:center;font-weight:700}
+/* finished: one split bar, the two colours meeting on a diagonal */
+.split{display:grid;grid-template-columns:1fr 1fr;height:46px;position:relative}
+.half{display:flex;align-items:center;gap:8px;background:var(--c);color:var(--t);padding:0 14px 0 8px;min-width:0}
+.half.r{flex-direction:row-reverse;padding:0 8px 0 14px;clip-path:polygon(14px 0,100% 0,100% 100%,0 100%);margin-left:-13px}
+.half .lgo{width:28px;height:28px;object-fit:contain;flex:none}
+.half .ab{font:900 21px var(--disp);letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.half .ab small{font:700 12px var(--disp);opacity:.85;margin-right:3px}
+.half .sc{font:900 32px/1 var(--disp);margin-left:auto;flex:none}
+.half.r .sc{margin-left:0;margin-right:auto;padding-left:10px}
+.g.fin{margin-bottom:14px}.g.fin .gl{font-size:12.5px}
+.sec{display:flex;align-items:center;gap:10px;width:100%;margin:26px 0 12px;padding:0 0 0 0}
+.sec h2{font:900 34px/1 var(--disp);text-transform:uppercase}
+.sec .n{font:900 20px var(--disp);background:var(--ink);color:#000;padding:1px 7px;transform:skewX(-10deg)}
+.sec .sub{flex:1;text-align:right;font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec svg{font-size:18px;color:var(--muted);transition:transform .2s;margin-left:auto}
+.sec .sub+svg{margin-left:0}
+.fold.shut .sec svg{transform:rotate(-90deg)}.fold.shut .body{display:none}
+.golf{border-left:6px solid var(--volt);padding:2px 0 2px 12px}
+.golf h3{font:900 27px/1 var(--disp);text-transform:uppercase}
+.gsub{font-size:12.5px;color:var(--dim);margin-top:4px}
+.gpl{font-size:13.5px;color:var(--muted);margin-top:8px;line-height:1.45}
+.gft{display:flex;gap:6px;align-items:center;margin-top:10px}
+.lnk{color:var(--volt);font:700 15px var(--disp);letter-spacing:.06em;text-transform:uppercase}
+/* the bar: the same three pages, leaning */
+.nk{background:rgba(14,14,17,.9);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1.5px solid #34343C;height:54px;display:flex;align-items:center;transform:skewX(-10deg);box-shadow:0 10px 26px rgba(0,0,0,.6)}
+.nk>*{transform:skewX(10deg)}
+#n-board{width:56px;flex-direction:column;justify-content:center;gap:1px;font:700 12px var(--disp);letter-spacing:.06em;text-transform:uppercase}
+#n-board>*{transform:none}#n-board{transform:skewX(-10deg)}
+#n-board svg{font-size:20px;transform:skewX(10deg)}
+#n-board span{transform:skewX(10deg)}
+#n-board:active,#n-bar button:active{background:#26262B}
+#n-bar{padding:0}
+#n-bar button{width:60px;height:51px;display:grid;place-items:center;font-size:24px;color:var(--muted);transform:none}
+#n-bar button svg{transform:skewX(10deg)}
+#n-bar button.on{background:var(--volt);color:#000}
+#n-bar .hm{font-size:28px}
+#n-day{padding:0 2px}
+#n-day button{width:30px;height:44px;display:grid;place-items:center;font-size:16px}
+#n-day div{text-align:center;line-height:.95}
+#n-day small{display:block;font:700 12px var(--disp);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+#n-day b{font:900 23px var(--disp)}
+.nwrap{position:relative}
+#more{position:absolute;bottom:64px;left:50%;transform:translateX(-50%) skewX(-10deg);height:auto;animation:up .18s ease-out}
+#more button{width:70px;height:54px;display:grid;place-items:center;align-content:center;gap:2px;font:700 13px var(--disp);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+#more button:active{background:var(--volt);color:#000}
+#more svg{font-size:20px}
+@keyframes up{from{opacity:0;transform:translateX(-50%) translateY(8px) skewX(-10deg)}}
+html.duo .bar .nm{font-size:29px}

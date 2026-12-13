@@ -1,0 +1,862 @@
+[
+ {
+  "stripe": [
+   "#cd1241",
+   "#000000"
+  ],
+  "aria": "South Dakota Coyotes at Tarleton State Texans, 6:45 PM. Show options",
+  "lg": [
+   "College Football",
+   "CFB",
+   "FCS Championship\u00a0\u00b7 Quarterfinals"
+  ],
+  "teams": [
+   {
+    "abbr": "SDAK",
+    "style": "background: rgb(205, 18, 65); --ring: #f0f0f0;",
+    "logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500-dark/233.png&w=96&h=96",
+    "rk": "",
+    "nm": "South Dakota",
+    "rec": "10-3",
+    "sc": "23",
+    "cls": "tm"
+   },
+   {
+    "abbr": "TAR",
+    "style": "background: rgb(0, 0, 0); --ring: #ffffff;",
+    "logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500-dark/2627.png&w=96&h=96",
+    "rk": "",
+    "nm": "Tarleton State",
+    "rec": "13-0",
+    "sc": "24",
+    "cls": "tm"
+   }
+  ],
+  "side": [
+   [
+    "s-row",
+    "0:16 - 3rd",
+    ""
+   ],
+   [
+    "net",
+    "ESPN",
+    "Watch ESPN: choose YouTube TV or ESPN"
+   ],
+   [
+    "s-wx",
+    "63\u00b0",
+    "Weather: Clear \u00b7 63\u00b0 \u00b7 wind 8 mph"
+   ]
+  ],
+  "hl": [
+   [
+    "color: rgb(225, 113, 141);",
+    "SDAK: Austyn Modrzewski 167 pass yds, 3 TD"
+   ],
+   [
+    "color: rgb(153, 153, 153);",
+    "TAR: Kaden Anderson 207 pass yds, 2 TD"
+   ]
+  ],
+  "hlcls": "hl hl-rows hl-live",
+  "tag": "Event",
+  "done": false
+ },
+ {
+  "stripe": [
+   "#0051ba",
+   "#0c2340"
+  ],
+  "aria": "Kansas Jayhawks at UConn Huskies, 7:00 PM. Show options",
+  "lg": [
+   "College Hoops"
+  ],
+  "teams": [
+   {
+    "abbr": "KU",
+    "style": "background: rgb(0, 81, 186); --ring: #e8000d;",
+    "logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500-dark/2305.png&w=96&h=96",
+    "rk": "5",
+    "nm": "Kansas",
+    "rec": "9-1",
+    "sc": "63",
+    "cls": "tm"
+   },
+   {
+    "abbr": "CONN",
+    "style": "background: rgb(12, 35, 64); --ring: #a2aaad;",
+    "logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500-dark/41.png&w=96&h=96",
+    "rk": "20",
+    "nm": "UConn",
+    "rec": "6-3",
+    "sc": "69",
+    "cls": "tm"
+   }
+  ],
+  "side": [
+   [
+    "s-row",
+    "4:04 - 2nd",
+    ""
+   ],
+   [
+    "net",
+    "FOX",
+    "Watch FOX: open YouTube TV"
+   ]
+  ],
+  "hl": [
+   [
+    "color: rgb(102, 151, 214);",
+    "KU: Taylen Kinney 14 pts, 6 reb (3-10 FG)"
+   ],
+   [
+    "color: rgb(134, 145, 160);",
+    "CONN: Colben Landrew 28 pts, 9 reb (10-16 FG)"
+   ]
+  ],
+  "hlcls": "hl hl-rows hl-live",
+  "tag": "Ranked",
+  "done": false
+ },
+ {
+  "stripe": [
+   "#ffffff",
+   "#ec1458"
+  ],
+  "aria": "Vancouver Whitecaps versus St. Louis CITY SC, 8:00 PM. Show options",
+  "lg": [
+   "MLS",
+   "MLS",
+   "MLS Cup Playoffs \u00b7 West Conference Final"
+  ],
+  "teams": [
+   {
+    "abbr": "VAN",
+    "style": "background: rgb(18, 40, 76); --ring: #ffffff;",
+    "logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/soccer/500-dark/9727.png&w=96&h=96",
+    "rk": "",
+    "nm": "Vancouver",
+    "rec": "",
+    "sc": "1",
+    "cls": "tm"
+   },
+   {
+    "abbr": "STL",
+    "style": "background: rgb(236, 20, 88); --ring: #001544;",
+    "logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/soccer/500-dark/21812.png&w=96&h=96",
+    "rk": "",
+    "nm": "St. Louis",
+    "rec": "",
+    "sc": "0",
+    "cls": "tm"
+   }
+  ],
+  "side": [
+   [
+    "s-row",
+    "HT",
+    ""
+   ],
+   [
+    "net",
+    "Apple TV",
+    "Watch Apple TV: open Apple TV"
+   ],
+   [
+    "s-wx",
+    "",
+    "Weather: Under a roof"
+   ]
+  ],
+  "hl": [
+   [
+    "",
+    "VAN: White 7'"
+   ]
+  ],
+  "hlcls": "hl hl-live hl-team",
+  "tag": "Event",
+  "done": false
+ },
+ {
+  "stripe": [
+   "#690b0b",
+   "#002148"
+  ],
+  "aria": "Santa Clara Broncos versus Murray State Racers, 10:59 PM. Show options",
+  "lg": [
+   "College Hoops",
+   "CBB",
+   "Jack Jones Classic"
+  ],
+  "teams": [
+   {
+    "abbr": "SCU",
+    "style": "background: rgb(105, 11, 11); --ring: #101010;",
+    "logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500-dark/2541.png&w=96&h=96",
+    "rk": "",
+    "nm": "Santa Clara",
+    "rec": "8-3",
+    "sc": "",
+    "cls": "tm"
+   },
+   {
+    "abbr": "MUR",
+    "style": "background: rgb(0, 33, 72); --ring: #000e00;",
+    "logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500-dark/93.png&w=96&h=96",
+    "rk": "",
+    "nm": "Murray State",
+    "rec": "10-1",
+    "sc": "",
+    "cls": "tm"
+   }
+  ],
+  "side": [
+   [
+    "s-row",
+    "in 1h 49m",
+    ""
+   ],
+   [
+    "net",
+    "CW",
+    "Watch CW: open YouTube TV"
+   ]
+  ],
+  "hl": [
+   [
+    "",
+    "MUR: Won five in a row"
+   ]
+  ],
+  "hlcls": "hl hl-pre hl-one hl-team",
+  "tag": "Event",
+  "done": false
+ },
+ {
+  "stripe": [
+   "#582c83",
+   "#7d1315"
+  ],
+  "aria": "Prairie View A&M Panthers versus South Carolina State Bulldogs, 11:00 AM. Show options",
+  "lg": [
+   "College Football",
+   "CFB",
+   "Cricket Celebration Bowl"
+  ],
+  "teams": [
+   {
+    "abbr": "PV",
+    "style": "background: rgb(88, 44, 131); --ring: #eaaa00;",
+    "logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500-dark/2504.png&w=96&h=96",
+    "rk": "",
+    "nm": "Prairie View A&M",
+    "rec": "9-5",
+    "sc": "51",
+    "cls": "tm"
+   },
+   {
+    "abbr": "SCST",
+    "style": "background: rgb(125, 19, 21); --ring: #104897;",
+    "logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500-dark/2569.png&w=96&h=96",
+    "rk": "",
+    "nm": "SC State",
+    "rec": "10-3",
+    "sc": "34",
+    "cls": "tm lose"
+   }
+  ],
+  "side": [
+   [
+    "s-final",
+    "Final",
+    ""
+   ],
+   [
+    "net",
+    "ABC",
+    "Watch ABC: choose YouTube TV or ESPN"
+   ]
+  ],
+  "hl": [
+   [
+    "color: rgb(155, 128, 181);",
+    "PV: 1 turnover \u00b7 Tevin Carter 309 pass yds, 2 TD"
+   ],
+   [
+    "color: rgb(190, 137, 138);",
+    "SCST: 4 turnovers \u00b7 Keely Watson 327 pass yds, 3 TD"
+   ]
+  ],
+  "hlcls": "hl hl-rows",
+  "tag": "Event",
+  "done": true
+ },
+ {
+  "stripe": [
+   "#e51936",
+   "#0033a0"
+  ],
+  "aria": "Youngstown State Penguins at South Dakota State Jackrabbits, 11:00 AM. Show options",
+  "lg": [
+   "College Football",
+   "CFB",
+   "FCS Championship\u00a0\u00b7 Quarterfinals"
+  ],
+  "teams": [
+   {
+    "abbr": "YSU",
+    "style": "background: rgb(229, 25, 54); --ring: #690717;",
+    "logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500-dark/2754.png&w=96&h=96",
+    "rk": "",
+    "nm": "Youngstown State",
+    "rec": "9-4",
+    "sc": "23",
+    "cls": "tm lose"
+   },
+   {
+    "abbr": "SDST",
+    "style": "background: rgb(0, 51, 160); --ring: #ffd100;",
+    "logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500-dark/2571.png&w=96&h=96",
+    "rk": "",
+    "nm": "South Dakota State",
+    "rec": "12-2",
+    "sc": "33",
+    "cls": "tm"
+   }
+  ],
+  "side": [
+   [
+    "s-final",
+    "Final",
+    ""
+   ],
+   [
+    "net",
+    "ESPN",
+    "Watch ESPN: choose YouTube TV or ESPN"
+   ]
+  ],
+  "hl": [
+   [
+    "color: rgb(237, 94, 114);",
+    "YSU: 2 turnovers \u00b7 Beau Brungard 120 rush yds, 2 TD"
+   ],
+   [
+    "color: rgb(128, 153, 208);",
+    "SDST: No turnovers \u00b7 Josiah Johnson 153 rush yds, 2 TD"
+   ]
+  ],
+  "hlcls": "hl hl-rows",
+  "tag": "Event",
+  "done": true
+ },
+ {
+  "stripe": [
+   "#ad860a",
+   "#00483a"
+  ],
+  "aria": "UMBC Retrievers at Wagner Seahawks, 12:00 PM. Show options",
+  "lg": [
+   "College Hoops"
+  ],
+  "teams": [
+   {
+    "abbr": "UMBC",
+    "style": "background: rgb(0, 0, 0); --ring: #ad860a;",
+    "logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500-dark/2378.png&w=96&h=96",
+    "rk": "",
+    "nm": "UMBC",
+    "rec": "6-8",
+    "sc": "51",
+    "cls": "tm lose"
+   },
+   {
+    "abbr": "WAG",
+    "style": "background: rgb(0, 72, 58); --ring: #ffffff;",
+    "logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500-dark/2681.png&w=96&h=96",
+    "rk": "",
+    "nm": "Wagner",
+    "rec": "3-8",
+    "sc": "62",
+    "cls": "tm"
+   }
+  ],
+  "side": [
+   [
+    "s-final",
+    "Final",
+    ""
+   ]
+  ],
+  "hl": [
+   [
+    "color: rgb(173, 134, 10);",
+    "UMBC: Riley Jacobs 10 pts (4-5 FG)"
+   ],
+   [
+    "color: rgb(102, 145, 137);",
+    "WAG: Daye Kaba 16 pts, 5 reb (5-9 FG)"
+   ]
+  ],
+  "hlcls": "hl hl-rows",
+  "tag": "Added",
+  "done": true
+ },
+ {
+  "stripe": [
+   "#8e0b0b",
+   "#393996"
+  ],
+  "aria": "Austin Peay Governors at Stephen F. Austin Lumberjacks, 2:00 PM. Show options",
+  "lg": [
+   "College Football",
+   "CFB",
+   "FCS Championship\u00a0\u00b7 Quarterfinals"
+  ],
+  "teams": [
+   {
+    "abbr": "APSU",
+    "style": "background: rgb(142, 11, 11); --ring: #ffffff;",
+    "logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500-dark/2046.png&w=96&h=96",
+    "rk": "",
+    "nm": "Austin Peay",
+    "rec": "10-5",
+    "sc": "25",
+    "cls": "tm lose"
+   },
+   {
+    "abbr": "SFA",
+    "style": "background: rgb(57, 57, 150); --ring: #bec0c2;",
+    "logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500-dark/2617.png&w=96&h=96",
+    "rk": "",
+    "nm": "Stephen F. Austin",
+    "rec": "13-1",
+    "sc": "49",
+    "cls": "tm"
+   }
+  ],
+  "side": [
+   [
+    "s-final",
+    "Final",
+    ""
+   ],
+   [
+    "net",
+    "ESPN+",
+    "Watch ESPN+: open ESPN"
+   ]
+  ],
+  "hl": [
+   [
+    "color: rgb(199, 133, 133);",
+    "APSU: Chris Parson 239 pass yds, 1 TD"
+   ],
+   [
+    "color: rgb(136, 136, 192);",
+    "SFA: Outgained APSU 543-303 in total yards \u00b7 Gavin Rutherford 360 pass yds, 5 TD"
+   ]
+  ],
+  "hlcls": "hl hl-rows",
+  "tag": "Event",
+  "done": true
+ },
+ {
+  "stripe": [
+   "#d10000",
+   "#9e1b32"
+  ],
+  "aria": "St. John's Red Storm versus Alabama Crimson Tide, 2:30 PM. Show options",
+  "lg": [
+   "College Hoops",
+   "CBB",
+   "C.M. Newton Classic"
+  ],
+  "teams": [
+   {
+    "abbr": "SJU",
+    "style": "background: rgb(209, 0, 0); --ring: #101010;",
+    "logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500-dark/2599.png&w=96&h=96",
+    "rk": "7",
+    "nm": "St. John's",
+    "rec": "10-2",
+    "sc": "83",
+    "cls": "tm lose"
+   },
+   {
+    "abbr": "ALA",
+    "style": "background: rgb(158, 27, 50); --ring: #ffffff;",
+    "logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500-dark/333.png&w=96&h=96",
+    "rk": "",
+    "nm": "Alabama",
+    "rec": "7-4",
+    "sc": "90",
+    "cls": "tm"
+   }
+  ],
+  "side": [
+   [
+    "s-final",
+    "Final",
+    ""
+   ],
+   [
+    "net",
+    "ESPN",
+    "Watch ESPN: choose YouTube TV or ESPN"
+   ]
+  ],
+  "hl": [
+   [
+    "",
+    "SJU: Keyshawn Hall scored 40 (12-20 FG, 5 threes)"
+   ]
+  ],
+  "hlcls": "hl hl-team",
+  "tag": "Event",
+  "done": true
+ },
+ {
+  "stripe": [
+   "#a60f2d",
+   "#cac8c8"
+  ],
+  "aria": "Washington State Cougars versus UNLV Rebels, 2:45 PM. Show options",
+  "lg": [
+   "College Hoops",
+   "CBB",
+   "Jack Jones Classic"
+  ],
+  "teams": [
+   {
+    "abbr": "WSU",
+    "style": "background: rgb(166, 15, 45); --ring: #4d4d4d;",
+    "logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500-dark/265.png&w=96&h=96",
+    "rk": "",
+    "nm": "Washington State",
+    "rec": "5-8",
+    "sc": "72",
+    "cls": "tm"
+   },
+   {
+    "abbr": "UNLV",
+    "style": "background: rgb(207, 10, 44); --ring: #cac8c8;",
+    "logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500-dark/2439.png&w=96&h=96",
+    "rk": "",
+    "nm": "UNLV",
+    "rec": "6-5",
+    "sc": "66",
+    "cls": "tm lose"
+   }
+  ],
+  "side": [
+   [
+    "s-final",
+    "Final",
+    ""
+   ],
+   [
+    "net",
+    "CW",
+    "Watch CW: open YouTube TV"
+   ]
+  ],
+  "hl": [
+   [
+    "color: rgb(202, 111, 129);",
+    "WSU: Jamari Phillips 23 pts, 11 reb (9-16 FG)"
+   ],
+   [
+    "color: rgb(202, 200, 200);",
+    "UNLV: Tyrin Jones 14 pts, 8 reb (6-10 FG)"
+   ]
+  ],
+  "hlcls": "hl hl-rows",
+  "tag": "Event",
+  "done": true
+ },
+ {
+  "stripe": [
+   "#004c23",
+   "#862633"
+  ],
+  "aria": "Colorado State Rams versus Troy Trojans, 3:15 PM. Show options",
+  "lg": [
+   "Women's Hoops",
+   "WCBB",
+   "San Diego Tournament"
+  ],
+  "teams": [
+   {
+    "abbr": "CSU",
+    "style": "background: rgb(0, 76, 35); --ring: #c8c372;",
+    "logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500-dark/36.png&w=96&h=96",
+    "rk": "",
+    "nm": "Colorado State",
+    "rec": "8-3",
+    "sc": "81",
+    "cls": "tm"
+   },
+   {
+    "abbr": "TROY",
+    "style": "background: rgb(134, 38, 51); --ring: #b1b1b1;",
+    "logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500-dark/2653.png&w=96&h=96",
+    "rk": "",
+    "nm": "Troy",
+    "rec": "4-6",
+    "sc": "54",
+    "cls": "tm lose"
+   }
+  ],
+  "side": [
+   [
+    "s-final",
+    "Final",
+    ""
+   ]
+  ],
+  "hl": [
+   [
+    "color: rgb(102, 148, 123);",
+    "CSU: McKenna Murphy 17 pts, 5 reb (6-11 FG)"
+   ],
+   [
+    "color: rgb(182, 125, 133);",
+    "TROY: Hannah Smith 21 pts (8-14 FG)"
+   ]
+  ],
+  "hlcls": "hl hl-rows",
+  "tag": "Event",
+  "done": true
+ },
+ {
+  "stripe": [
+   "#0857b1",
+   "#ce0e2d"
+  ],
+  "aria": "Seton Hall Pirates at Rutgers Scarlet Knights, 3:30 PM. Show options",
+  "lg": [
+   "College Hoops",
+   "CBB",
+   "Garden State Hardwood Classic"
+  ],
+  "teams": [
+   {
+    "abbr": "HALL",
+    "style": "background: rgb(8, 87, 177); --ring: #8a8d8f;",
+    "logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500-dark/2550.png&w=96&h=96",
+    "rk": "",
+    "nm": "Seton Hall",
+    "rec": "10-1",
+    "sc": "67",
+    "cls": "tm"
+   },
+   {
+    "abbr": "RUTG",
+    "style": "background: rgb(206, 14, 45); --ring: #ffffff;",
+    "logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500-dark/164.png&w=96&h=96",
+    "rk": "",
+    "nm": "Rutgers",
+    "rec": "6-4",
+    "sc": "64",
+    "cls": "tm lose"
+   }
+  ],
+  "side": [
+   [
+    "s-final",
+    "Final",
+    ""
+   ],
+   [
+    "net",
+    "FS1",
+    "Watch FS1: open YouTube TV"
+   ]
+  ],
+  "hl": [
+   [
+    "",
+    "HALL: Won it on Brown's 25-foot three with 0:01 left"
+   ]
+  ],
+  "hlcls": "hl hl-team",
+  "tag": "Event",
+  "done": true
+ },
+ {
+  "stripe": [
+   "#f47423",
+   "#af5c37"
+  ],
+  "aria": "Miami Hurricanes versus Texas Longhorns, 4:50 PM. Show options",
+  "lg": [
+   "College Hoops",
+   "CBB",
+   "Houston Hoopfest"
+  ],
+  "teams": [
+   {
+    "abbr": "MIA",
+    "style": "background: rgb(244, 116, 35); --ring: #035131; color: rgb(12, 17, 23);",
+    "logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500-dark/2390.png&w=96&h=96",
+    "rk": "16",
+    "nm": "Miami",
+    "rec": "9-3",
+    "sc": "80",
+    "cls": "tm lose"
+   },
+   {
+    "abbr": "TEX",
+    "style": "background: rgb(175, 92, 55); --ring: #ffffff;",
+    "logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/251.png&w=96&h=96",
+    "rk": "3",
+    "nm": "Texas",
+    "rec": "11-0",
+    "sc": "85",
+    "cls": "tm"
+   }
+  ],
+  "side": [
+   [
+    "s-final",
+    "Final/OT",
+    ""
+   ],
+   [
+    "net",
+    "ESPN",
+    "Watch ESPN: choose YouTube TV or ESPN"
+   ]
+  ],
+  "hl": [
+   [
+    "",
+    "12 lead changes"
+   ],
+   [
+    "color: rgb(244, 116, 35);",
+    "MIA: Nick Dorn 20 pts (6-9 FG)"
+   ],
+   [
+    "color: rgb(191, 125, 95);",
+    "TEX: David Punch 20 pts, 11 reb (7-12 FG)"
+   ]
+  ],
+  "hlcls": "hl hl-rows",
+  "tag": "Ranked",
+  "done": true
+ },
+ {
+  "stripe": [
+   "#022166",
+   "#0085ca"
+  ],
+  "aria": "New England Revolution versus Charlotte FC, 5:30 PM. Show options",
+  "lg": [
+   "MLS",
+   "MLS",
+   "MLS Cup Playoffs \u00b7 East Conference Final"
+  ],
+  "teams": [
+   {
+    "abbr": "NE",
+    "style": "background: rgb(2, 33, 102); --ring: #ce0e2d;",
+    "logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/soccer/500-dark/189.png&w=96&h=96",
+    "rk": "",
+    "nm": "New England",
+    "rec": "",
+    "sc": "2",
+    "cls": "tm"
+   },
+   {
+    "abbr": "CLT",
+    "style": "background: rgb(0, 133, 202); --ring: #000000; color: rgb(12, 17, 23);",
+    "logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/soccer/500-dark/21300.png&w=96&h=96",
+    "rk": "",
+    "nm": "Charlotte",
+    "rec": "",
+    "sc": "0",
+    "cls": "tm lose"
+   }
+  ],
+  "side": [
+   [
+    "s-final",
+    "Final",
+    ""
+   ],
+   [
+    "net",
+    "Apple TV",
+    "Watch Apple TV: open Apple TV"
+   ]
+  ],
+  "hl": [
+   [
+    "",
+    "NE: Yusuf 13' \u00b7 Miller 35' \u00b7 Ran the game: 58% of the ball and 17 shots to 12"
+   ]
+  ],
+  "hlcls": "hl hl-team",
+  "tag": "Event",
+  "done": true
+ },
+ {
+  "stripe": [
+   "#004a81",
+   "#1e1840"
+  ],
+  "aria": "Yale Bulldogs versus UC Santa Barbara Gauchos, 7:00 PM. Show options",
+  "lg": [
+   "College Hoops",
+   "CBB",
+   "Jack Jones Classic"
+  ],
+  "teams": [
+   {
+    "abbr": "YALE",
+    "style": "background: rgb(0, 74, 129); --ring: #286dc0;",
+    "logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500-dark/43.png&w=96&h=96",
+    "rk": "",
+    "nm": "Yale",
+    "rec": "7-6",
+    "sc": "51",
+    "cls": "tm lose"
+   },
+   {
+    "abbr": "UCSB",
+    "style": "background: rgb(30, 24, 64); --ring: #febc11;",
+    "logo": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500-dark/2540.png&w=96&h=96",
+    "rk": "",
+    "nm": "UC Santa Barbara",
+    "rec": "9-1",
+    "sc": "60",
+    "cls": "tm"
+   }
+  ],
+  "side": [
+   [
+    "s-final",
+    "Final",
+    ""
+   ]
+  ],
+  "hl": [
+   [
+    "color: rgb(102, 146, 179);",
+    "YALE: Riley Fox 18 pts (8-16 FG)"
+   ],
+   [
+    "color: rgb(143, 140, 160);",
+    "UCSB: Aidan Mahaney 18 pts (5-9 FG)"
+   ]
+  ],
+  "hlcls": "hl hl-rows",
+  "tag": "Event",
+  "done": true
+ }
+]

@@ -1,0 +1,110 @@
+/* A. RUNDOWN: Slate's own Midnight colours and Archivo, everything else new. No cards: one sheet, a time spine, one score column. */
+:root{--bg:#121821;--card:#1A2230;--raise:#232D3C;--line:#2B3647;--hair:rgba(148,163,184,.16);--ink:#ECF1F7;--muted:#A0ACBD;--dim:#8794A8;--head:#CAD3DF;--accent:#5FD07C;--live:#FF5A52;
+  --font:"Archivo",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;--sp:54px}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-weight:500}
+.mono{font-family:var(--mono);font-weight:500;font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:var(--dim)}
+#hd{padding:14px 16px 0;position:sticky;top:0;z-index:10;background:linear-gradient(var(--bg) 82%,transparent)}
+.h-top{display:flex;align-items:center;gap:12px}
+.h-mark{color:var(--accent);font-size:34px;display:grid;justify-items:center}
+.h-mark .clk{font:600 11px var(--mono);color:var(--muted);margin-top:1px}
+.h-t{flex:1;min-width:0}
+.h-t h1{font-size:25px;font-weight:800;font-stretch:118%;letter-spacing:-.01em;line-height:1.05;white-space:nowrap}
+.h-t .mono b{color:var(--live);font-weight:600}
+.h-btn{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line);border-radius:6px;font-size:19px;color:var(--head);background:var(--card)}
+.h-btn:active,.key:active{background:var(--raise);transform:translateY(1px)}
+html.duo .h-top{padding-right:52px}
+/* the ledger: the night in three numbers, plus Suggestions and Sort */
+.led{display:flex;align-items:stretch;margin-top:12px;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.led-c{padding:8px 14px 8px 0;margin-right:14px;border-right:1px solid var(--hair);display:flex;align-items:baseline;gap:6px}
+.led-c b{font-size:22px;font-weight:800;font-stretch:66%;line-height:1}
+.led-c.lv b{color:var(--live)}
+.led-c span{font-size:12px;color:var(--muted);font-stretch:88%}
+.led-sp{flex:1}
+.key{align-self:center;height:32px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:4px;font-size:13px;font-weight:700;font-stretch:88%;color:var(--head);background:var(--card);margin-left:8px}
+.key svg{font-size:15px}
+.key.sg svg{color:var(--accent)}
+/* rows */
+#pg{padding:0 16px 0 0}
+.r{display:grid;grid-template-columns:var(--sp) 1fr auto;position:relative;border-bottom:1px solid var(--hair)}
+.r:active .r-b{background-color:rgba(148,163,184,.05)}
+.sp{position:relative;padding:12px 8px 0 0;text-align:right}
+.sp::after{content:"";position:absolute;right:0;top:0;bottom:-1px;width:1px;background:var(--line)}
+.sp-t{font-size:19px;font-weight:800;font-stretch:66%;line-height:1;color:var(--head);display:block}
+.sp-ap{display:block;margin-top:2px;font-size:9.5px}
+.node{position:absolute;right:-4px;top:15px;width:9px;height:9px;border-radius:50%;background:var(--bg);border:1.5px solid var(--dim);z-index:1}
+.r.live .node{background:var(--live);border-color:var(--live);box-shadow:0 0 0 4px rgba(255,90,82,.18);animation:pulse 1.8s ease-in-out infinite}
+.r.final .node{border-color:var(--line);background:var(--line)}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(255,90,82,0)}}
+.r-b{padding:10px 0 12px 12px;position:relative;min-width:0;grid-column:2/4;display:grid;grid-template-columns:1fr 44px 84px;align-items:center}
+.r.live .r-b{background:linear-gradient(90deg,rgba(255,90,82,.07),transparent 55%)}
+.tk{position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(var(--ca) 50%,var(--ch) 50%)}
+.meta{grid-column:1/-1;display:flex;gap:10px;align-items:center;margin-bottom:5px;white-space:nowrap;min-width:0;height:18px}
+.meta .ev{overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.t{display:flex;align-items:center;gap:8px;min-width:0;height:32px}
+.lgo{width:24px;height:24px;object-fit:contain;flex:none}
+.rk{font-size:12px;color:var(--dim);font-weight:700;font-stretch:80%}
+.nm{font-size:16.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-stretch:90%}
+.rec{font-size:12px;color:var(--dim);font-stretch:88%;white-space:nowrap;flex:none}
+.sc{font-size:33px;font-weight:800;font-stretch:62%;text-align:right;line-height:32px;letter-spacing:-.01em}
+.lose .nm{color:var(--muted);font-weight:600}.sc.lose{color:var(--dim)}
+.st{grid-column:3;grid-row:2/4;display:grid;justify-items:end;align-content:center;padding-left:10px}
+.livekey{width:100%;height:52px;border:1px solid rgba(255,90,82,.5);border-radius:4px;background:rgba(255,90,82,.09);display:grid;align-content:center;justify-items:center;gap:1px;color:var(--live)}
+.livekey:active{background:rgba(255,90,82,.22)}
+.livekey b{font-size:17px;font-weight:800;font-stretch:66%;line-height:1.1;white-space:nowrap}
+.livekey span{font-size:11.5px;font-weight:800;font-stretch:88%;display:inline-flex;align-items:center;gap:2px;color:#FFB3AE}
+.livekey svg{font-size:10px;stroke-width:3.2}
+.st-p{color:var(--ink);font-weight:800;font-stretch:70%;font-size:16px;white-space:nowrap}
+.st-f{color:var(--dim)}
+.net{display:inline-flex;align-items:center;gap:3px;font-family:var(--font);font-size:12px;font-weight:700;font-stretch:88%;color:var(--head);white-space:nowrap;letter-spacing:0;text-transform:none}
+.net .pl{color:var(--accent);font-size:9px}
+.wx{font-family:var(--font);font-size:12px;color:var(--dim);display:inline-flex;gap:3px;align-items:center;letter-spacing:0}
+.ln{grid-column:1/-1;margin-top:6px;font-size:13.5px;line-height:1.38;font-stretch:92%;color:var(--muted);min-width:0;display:flex;align-items:flex-end;gap:10px}
+.ln div{flex:1;min-width:0}
+.ln p b{font-weight:800}
+.ln .tag{color:var(--accent);line-height:1.7}
+/* final rows are tighter */
+.r.final .t{height:27px}.r.final .nm{font-size:15px}.r.final .sc{font-size:26px;line-height:27px}.r.final .lgo{width:20px;height:20px}
+.r.final .ln{font-size:12.5px}
+.r.final .r-b{padding-top:9px;padding-bottom:10px}
+.r.final .r-b{grid-template-columns:1fr 44px}.r.final .st{display:none}
+.meta .fin{color:var(--muted)}
+/* the now line */
+.now{display:flex;align-items:center;gap:8px;height:26px;margin-left:calc(var(--sp) - 26px)}
+.now i{width:9px;height:9px;border-radius:50%;background:var(--live);margin-left:22px}
+.now span{color:var(--live);font-weight:600}
+.now::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--live),transparent)}
+/* section bars */
+.sec{display:flex;align-items:center;gap:10px;width:100%;padding:16px 0 10px 16px;border-bottom:1px solid var(--line)}
+.sec h2{font-size:16px;font-weight:800;font-stretch:112%}
+.sec .n{font-size:15px;font-weight:800;font-stretch:66%;color:var(--dim)}
+.sec .sub{flex:1;text-align:right;font-size:12px;color:var(--dim);font-stretch:88%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec svg{font-size:16px;color:var(--dim);transition:transform .2s}
+.fold.shut .sec svg{transform:rotate(-90deg)}.fold.shut .body{display:none}
+.gname{font-size:16.5px;font-weight:700}
+.gsub{font-size:12.5px;color:var(--dim);margin-top:2px;line-height:1.35}
+.gpl{font-size:13.5px;color:var(--muted);margin-top:7px;line-height:1.45}
+.gft{display:flex;gap:14px;align-items:center;margin-top:8px}
+.lnk{color:var(--accent);font-size:13px;font-weight:700}
+/* the bar: same three pages, Board and day arrows, as sharp keys */
+.nk{background:rgba(26,34,48,.86);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.1);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.45);height:54px;display:flex;align-items:center}
+.nk button:active{background:rgba(255,255,255,.08)}
+#n-board{width:56px;flex-direction:column;justify-content:center;gap:2px;font-size:10px;font-weight:700;color:var(--head)}
+#n-board svg{font-size:20px}
+#n-bar{padding:4px;gap:2px}
+#n-bar button{width:56px;height:44px;display:grid;place-items:center;font-size:23px;border-radius:6px;color:var(--muted);position:relative}
+#n-bar button.on{background:var(--raise);color:var(--accent)}
+#n-bar button.on::before{content:"";position:absolute;left:14px;right:14px;top:-5px;height:3px;background:var(--accent);border-radius:0 0 2px 2px}
+#n-bar .hm{font-size:27px}
+#n-day{padding:0 2px}
+#n-day button{width:30px;height:44px;display:grid;place-items:center;font-size:16px;color:var(--head)}
+#n-day div{text-align:center;line-height:1}
+#n-day small{display:block;font-size:10px;color:var(--muted);font-weight:700}
+#n-day b{font-size:19px;font-weight:800;font-stretch:66%}
+.nwrap{position:relative}
+#more{position:absolute;bottom:62px;left:50%;transform:translateX(-50%);height:auto;padding:4px;gap:2px;animation:up .18s ease-out}
+#more button{width:66px;height:52px;display:grid;place-items:center;align-content:center;gap:3px;font-size:10.5px;font-weight:700;color:var(--head);border-radius:6px;white-space:nowrap}
+#more svg{font-size:20px}
+@keyframes up{from{opacity:0;transform:translateX(-50%) translateY(8px)}}
+/* folded Duo: the extra width goes to the lines, the columns stay put */
+html.duo .r:not(.final) .r-b{grid-template-columns:1fr 58px 96px}
+html.duo .nm{font-size:17px;font-stretch:98%}

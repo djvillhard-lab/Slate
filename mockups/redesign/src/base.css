@@ -1,0 +1,19 @@
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;min-height:100vh}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
+img{display:block}
+svg{display:block;width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg.f{fill:currentColor;stroke:none}
+#phone{max-width:520px;margin:0 auto;position:relative;min-height:100vh;padding-bottom:120px}
+#nav{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;pointer-events:none;z-index:20;padding:0 12px calc(14px + env(safe-area-inset-bottom));display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+#nav>*{pointer-events:auto}
+#cam{display:none}
+/* the folded iPhone Duo (466 x 678): the camera punch-out top right, and the clock the app draws under the hammer */
+html.duo #cam{display:block;position:fixed;z-index:40;top:14px;left:calc(50% + 233px - 58px);width:34px;height:34px;border-radius:50%;background:#000;box-shadow:0 0 0 1.5px rgba(255,255,255,.08)}
+.clk{display:none}
+html.duo .clk{display:block}
+[hidden]{display:none!important}
+.tap{position:relative}
+.tap::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

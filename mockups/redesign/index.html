@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slate redesign directions</title>
+<meta name="claude:search" content="A design review of a phone sports app called Slate: a one-page diagnosis of why it looks templated, then three redesign directions (Rundown, Marquee, Press Box) shown as live phone mockups of the main slate screen at iPhone and folded iPhone Duo size, with a recommendation. Dark page with scrollable phone frames.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<style>
+:root{ /* layout: one reading column; each direction is a live phone frame with its notes under it */
+  --bg:#0E1116;--panel:#161B23;--ink:#EEF1F5;--muted:#A9B2C0;--rule:#2A3240;--mark:#F2C14E;--bad:#FF6A5E;
+  --display:"Archivo",system-ui,sans-serif;--body:"Archivo",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--body);padding:28px 16px 80px}
+main{max-width:680px;margin:0 auto;display:grid;gap:44px}
+h1{font:800 34px/1.05 var(--display);font-stretch:112%;text-wrap:balance}
+h2{font:800 24px/1.15 var(--display);font-stretch:108%;text-wrap:balance}
+h3{font:800 17px/1.3 var(--display)}
+p,li{color:var(--muted)} p b,li b,td b{color:var(--ink);font-weight:700}
+.eye{font:700 12px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--mark)}
+section{display:grid;gap:14px}
+ol,ul{padding-left:20px;display:grid;gap:10px}
+.where{display:block;font-size:13.5px;color:#8792A3}
+.note{border-left:3px solid var(--mark);padding:4px 0 4px 14px}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+img{max-width:100%;display:block;border:1px solid var(--rule)}
+figure{display:grid;gap:6px} figcaption{font-size:13px;color:#8792A3}
+.dir{border-top:1px solid var(--rule);padding-top:28px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{font:700 14px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--rule);height:44px;padding:0 14px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button:focus-visible{outline:2px solid var(--mark);outline-offset:2px}
+.stage{overflow:hidden;margin:0 -16px;position:relative}
+.frame{position:absolute;left:50%;top:0;transform-origin:top center;border:1px solid var(--rule);background:#000}
+iframe{display:block;border:0}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+td{padding:9px 0;border-top:1px solid var(--rule);vertical-align:top;color:var(--muted)}
+td:first-child{width:112px;color:var(--ink);font-weight:700;padding-right:12px}
+.wide{overflow-x:auto}
+.cmp td,.cmp th{padding:9px 10px 9px 0;min-width:120px;text-align:left}
+.cmp th{font-size:13px;color:var(--ink)}
+.pick{background:var(--panel);border:1px solid var(--rule);padding:20px;display:grid;gap:12px}
+a{color:var(--mark)}
+</style>
+</head>
+<body>
+<main>
+<header style="display:grid;gap:12px">
+  <div class="eye">Slate redesign · steps 1 and 2</div>
+  <h1>Why Slate looks templated, and three ways out</h1>
+  <p>Everything below uses the test account's real slate from Saturday, Dec 12 at 9:10 PM Central: 3 games live, 1 still to come, 11 finished. No number is made up. Nothing in the live app has changed.</p>
+</header>
+
+<section>
+  <div class="eye">Step 1</div>
+  <h2>The diagnosis</h2>
+  <div class="shots">
+    <figure><img src="now-slate.jpg" alt="Today's slate screen as it is now"><figcaption>The slate today</figcaption></figure>
+    <figure><img src="now-pages.jpg" alt="Box Office and Settings as they are now"><figcaption>Box Office and Settings today</figcaption></figure>
+  </div>
+  <p>Slate works. What makes it read as machine-made is that every decision is the safe middle one, repeated everywhere:</p>
+  <ol>
+    <li><b>One rounded box does every job.</b> A game, a player, a headline list, a setting and a bet all sit in the same navy panel with the same 8-point corner. Of 471 corner rules in the styles, 165 are that one value.<span class="where">Slate, All games, On TV, Box Office, Explore, Settings, Betting lines</span></li>
+    <li><b>The type has no loud and no quiet.</b> The six most-used sizes all fall between 11 and 16 points. A live score (22) is barely bigger than the team name next to it (16), so nothing tells your eye where to land.<span class="where">Every page; worst on the slate and All games</span></li>
+    <li><b>Capsules and circles everywhere.</b> Settings, Search, Suggestions, Sort, Feed, Board, the bar, the day arrows, tab rows, team chips. The first slate screen alone has nine. When everything is a pill, none of them looks like the main thing.<span class="where">Slate header, On TV (Living room, New, Rules, Edit, Swap, Watch), Teams, Box Office tabs</span></li>
+    <li><b>Five accents on one card.</b> A color stripe, a corner tab (Event, Ranked), tinted stat lines, a red clock and a red Feed pill all compete on each game.<span class="where">Game cards on Slate, All games, On TV</span></li>
+    <li><b>The same gap everywhere.</b> Sixteen points around everything, the same space between a title and a card as between two cards. Even rhythm is the clearest tell of a template.<span class="where">Every page</span></li>
+    <li><b>Stock icons and emoji.</b> The gear, magnifier, compass and sparkle come from the common outline set every generated app uses, and Box Office and the Live feed label things with emoji.<span class="where">Header, bar, Box Office tags, Live feed tags, Explore labels</span></li>
+    <li><b>No signature.</b> Cover the hammer and nothing on screen says Slate. Explore, On TV and Settings look like three different apps.<span class="where">Whole app</span></li>
+    <li><b>The top of the slate spends a quarter of the screen before the first score.</b> Three games fit on an iPhone.<span class="where">Slate, All games</span></li>
+  </ol>
+  <p class="note">Underneath: 43 style files (530 KB) layered one on another, each fixing the last. That is why pages drift apart, and why small tweaks have not changed the overall impression.</p>
+  <h3>What the good ones do</h3>
+  <ul>
+    <li><b>Real and Apple Sports:</b> the score is the biggest thing on screen and almost nothing else is decorated.</li>
+    <li><b>FotMob:</b> no boxes. Tight rows on strict columns, so forty matches scan like a table.</li>
+    <li><b>ESPN:</b> one loud typeface and one color you recognize from across the room.</li>
+    <li><b>Sleeper:</b> personality. Color and motion that feel like a game day, not a spreadsheet.</li>
+    <li><b>2026 Apple Design Award winners</b> (Tide Guide for visuals, Moonlitt for interaction, the NBA app for innovation): each is built around one custom visual that could not be lifted into another app.</li>
+  </ul>
+  <p>The principles to borrow: one hero per screen, a real size jump between loud and quiet, color only where it carries meaning, and one element that belongs to Slate alone.</p>
+</section>
+
+<section>
+  <div class="eye">Step 2</div>
+  <h2>Three directions</h2>
+  <p>Each frame below is live: scroll it, tap the hammer for the other pages, tap a section title to fold it. Switch between a regular iPhone and the folded Duo (camera cut-out top right, clock under the hammer). Features, data and the three-page navigation are identical in all three.</p>
+</section>
+
+<section class="dir" data-k="a">
+  <div class="eye">Direction A · keeps your colors</div>
+  <h2>Rundown</h2>
+  <p><b>The night as a TV control-room rundown: one continuous sheet, a time spine down the left, one column of scores down the right, and a red line marking now.</b></p>
+  <div class="tabs"><button aria-pressed="true" data-s="iphone">iPhone</button><button aria-pressed="false" data-s="duo">Folded Duo</button></div>
+  <div class="stage"><div class="frame"><iframe title="Rundown mockup" src="a.html" width="390" height="760"></iframe></div></div>
+  <table>
+    <tr><td>Type</td><td>Archivo, as now, pushed harder: very narrow, heavy numerals for scores and times, plus a small typewriter face for labels.</td></tr>
+    <tr><td>Density</td><td>High. Four games on the first iPhone screen instead of three, with every stat line kept.</td></tr>
+    <tr><td>Shape</td><td>No cards. Hairlines and square 4-point keys. The only round things are the live dots.</td></tr>
+    <tr><td>Teams and scores</td><td>Names down the left with the two-color team strip you like. Scores stack in one column; the trailing or losing score goes gray.</td></tr>
+    <tr><td>Motion</td><td>The live dot pulses on the spine, the now line slides down as the night goes on, a score flips when it changes.</td></tr>
+    <tr><td>Feels like</td><td>A broadcast truck monitor. Calm, exact, fast to read.</td></tr>
+    <tr><td>Best at</td><td>Seeing the whole night at a glance and finding a score with one look.</td></tr>
+    <tr><td>Trade-off</td><td>The least flashy of the three. Live games are marked by red and the spine, not by size.</td></tr>
+    <tr><td>Work</td><td><b>Medium.</b> About 6 small releases. Web only, no iPhone build, because the colors stay.</td></tr>
+  </table>
+</section>
+
+<section class="dir" data-k="b">
+  <div class="eye">Direction B</div>
+  <h2>Marquee</h2>
+  <p><b>Every game is two bars of team color with arena-scoreboard numerals. Finished games shrink to one bar split on a diagonal.</b></p>
+  <div class="tabs"><button aria-pressed="true" data-s="iphone">iPhone</button><button aria-pressed="false" data-s="duo">Folded Duo</button></div>
+  <div class="stage"><div class="frame"><iframe title="Marquee mockup" src="b.html" width="390" height="760"></iframe></div></div>
+  <table>
+    <tr><td>Type</td><td>Big Shoulders, a tall poster face, in capitals for names and scores. Archivo stays for sentences.</td></tr>
+    <tr><td>Density</td><td>Low for live and upcoming games (two per screen), high for finished ones (five per screen).</td></tr>
+    <tr><td>Shape</td><td>Square corners and a 10-degree lean on buttons, the bar and the live tag. The diagonal is the signature.</td></tr>
+    <tr><td>Teams and scores</td><td>The team color is the row. Both colors always show at full width, unlike the corner gradient you tried and undid. The score is the biggest thing on screen.</td></tr>
+    <tr><td>Motion</td><td>Bars slide in from each side, scores roll like a scoreboard, a pressed game squeezes slightly.</td></tr>
+    <tr><td>Feels like</td><td>The scoreboard above the court. Loud and unmistakably sports.</td></tr>
+    <tr><td>Best at</td><td>Big live nights and reading scores from arm's length.</td></tr>
+    <tr><td>Trade-off</td><td>More scrolling. Some team colors sit badly next to each other. Finished games put the home team on the right instead of names down the left. Black and a yellow-green replace navy and green.</td></tr>
+    <tr><td>Work</td><td><b>Large.</b> About 9 releases, every page needs color rules for readable text. A small iPhone build to match the app's own background, Lock Screen and widgets to the new colors.</td></tr>
+  </table>
+</section>
+
+<section class="dir" data-k="c">
+  <div class="eye">Direction C</div>
+  <h2>Press Box</h2>
+  <p><b>A sports page that keeps itself current. When a game has a story line, that line is the headline; scores sit in a box score with dotted leaders.</b></p>
+  <div class="tabs"><button aria-pressed="true" data-s="iphone">iPhone</button><button aria-pressed="false" data-s="duo">Folded Duo</button></div>
+  <div class="stage"><div class="frame"><iframe title="Press Box mockup" src="c.html" width="390" height="760"></iframe></div></div>
+  <table>
+    <tr><td>Type</td><td>Fraunces, a newspaper serif, for headlines, names and scores. Small spaced capitals for labels.</td></tr>
+    <tr><td>Density</td><td>Medium. Three games per screen, more air than today.</td></tr>
+    <tr><td>Shape</td><td>Fine rules, double rules for sections, no boxes. Controls are thin outlines.</td></tr>
+    <tr><td>Teams and scores</td><td>Names down the left with the two-color strip, a dotted line across to the score. Team color is used the least here.</td></tr>
+    <tr><td>Motion</td><td>Quiet. A new score fades in with a brief underline; sections unfold like a page.</td></tr>
+    <tr><td>Feels like</td><td>The Sunday sports section, at night. Grown-up and unlike any other scores app.</td></tr>
+    <tr><td>Best at</td><td>Showing off the one-liners, which are the thing Slate has that the others don't.</td></tr>
+    <tr><td>Trade-off</td><td>The least sporty. Serif numbers are slower to scan than condensed ones, and only some games have a line that works as a headline. Warm black and cream replace navy and green.</td></tr>
+    <tr><td>Work</td><td><b>Medium to large.</b> About 8 releases. Same small iPhone build as B for the app's background color.</td></tr>
+  </table>
+</section>
+
+<section class="dir">
+  <div class="eye">Side by side</div>
+  <div class="wide"><table class="cmp">
+    <tr><th></th><th>A Rundown</th><th>B Marquee</th><th>C Press Box</th></tr>
+    <tr><td>Games on first iPhone screen</td><td>4</td><td>2</td><td>3</td></tr>
+    <tr><td>Keeps navy and green</td><td>Yes</td><td>No</td><td>No</td></tr>
+    <tr><td>Names down the left</td><td>Always</td><td>Live and upcoming only</td><td>Always</td></tr>
+    <tr><td>Needs an iPhone build</td><td>No</td><td>Small one</td><td>Small one</td></tr>
+    <tr><td>Releases to roll out</td><td>About 6</td><td>About 9</td><td>About 8</td></tr>
+  </table></div>
+  <div class="pick">
+    <div class="eye">My pick</div>
+    <h3>A, Rundown</h3>
+    <p>It is the biggest change in how the app reads while keeping what you have already told me you like: the colors, team names down the left, both team colors on every game. It fits the most on a screen, it suits one-thumb scanning, and it needs no Apple review. The time spine with the red now line is something no other scores app has.</p>
+    <p>If Rundown feels too quiet, the honest second choice is B. It is the most exciting on a busy night, and its diagonal final bars could be borrowed into A later.</p>
+    <p>All three pass text contrast (4.5 to 1 or better, checked in code for every team color) and keep 44-point tap targets. Board, the three-page bar, the hammer row and the day arrows are in the same places in each.</p>
+  </div>
+</section>
+</main>
+<script>
+document.querySelectorAll(".dir[data-k]").forEach(function (sec) {
+  var fr = sec.querySelector("iframe"), box = sec.querySelector(".frame"), stage = sec.querySelector(".stage"), k = sec.dataset.k, size = "iphone";
+  function fit() {
+    var w = size === "duo" ? 466 : 390, h = size === "duo" ? 678 : 760, s = Math.min(1, stage.clientWidth / (w + 2));
+    fr.width = w; fr.height = h; box.style.marginLeft = -(w + 2) / 2 + "px"; box.style.transform = "scale(" + s + ")"; stage.style.height = Math.ceil((h + 2) * s) + "px";
+  }
+  sec.querySelectorAll(".tabs button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      size = b.dataset.s; sec.querySelectorAll(".tabs button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      fr.src = k + ".html" + (size === "duo" ? "#duo" : ""); fit();
+    });
+  });
+  addEventListener("resize", fit); fit();
+});
+</script>
+</body>
+</html>
