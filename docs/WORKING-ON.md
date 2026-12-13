@@ -7,4 +7,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
 | DJ | New user setup (welcome text, story questions, preview rules) | src/app/232-welcome.js, src/styles/085-welcome.css, docs/pages/welcome.md | 2026-12-12 23:55 |
-| DJ | Designs: Glass scores in one column on every card | src/styles/131-design-glass.css, docs/pages/designs.md | 2026-12-13 21:12 |
+| DJ | Slate: one View button beside Suggestions (sort, layout, design, text size) for everyone | src/app/170-slate-page.js, src/app/238-designs.js, src/app/234-tour.js, src/styles/119-slate-sort.css, src/styles/130-designs.css, docs/pages/slate.md, docs/pages/designs.md | 2026-12-13 21:35 |
