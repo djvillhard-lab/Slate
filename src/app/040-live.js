@@ -179,6 +179,8 @@
     if (LIVE_DATE !== state.date) LIVE_AT = {};
     // how often each league is checked: every 10 seconds while a slate game is live or about to start,
     // every minute while any other game is live, every 5 minutes otherwise (start-time changes)
+    // Dec 12, 2026 (speed, DJ): any other live game every 20 seconds, and every 10 while it's on screen (All games, or its
+    // own page or quick look). ESPN's scoreboard is free and changes about every 10 seconds; a minute was the slow part.
     var now = Date.now(), need = {}, list = games(), every = {}, slate = state.slateSet || {};
     list.forEach(function (g) {
       var t = new Date(g.moved || g.start).getTime(); if (isNaN(t) || !ESPN_URLS[g.league]) return;
@@ -188,7 +190,8 @@
       var stale = s && s.state === "in" && now < t + 36 * 3600000;
       if ((t <= now + 3 * 3600000 && now < t + 8 * 3600000 || stale) && !(s && s.state === "post")) {
         var live = (s && s.state === "in") || (t <= now && now < t + 4 * 3600000);
-        var gap = (slate[g.id] || hasFav(g)) && (live || t - now < 10 * 60000) ? 10000 : live ? 60000 : 300000;
+        var seen = state.view === "games" || state.gameId === g.id || state.openId === g.id || state.feedId === g.id;
+        var gap = (slate[g.id] || hasFav(g) || (seen && live)) && (live || t - now < 10 * 60000) ? 10000 : live ? 20000 : 300000;
         every[g.league] = Math.min(every[g.league] || 1e9, gap);
         need[g.league] = need[g.league] || {}; need[g.league][etDate(t)] = 1;
         if (etHour(t) < 6) need[g.league][etDate(t - 86400000)] = 1;  // 3.141.3: a game after midnight Eastern sits on ESPN's list for the evening before

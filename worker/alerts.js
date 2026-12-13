@@ -47,6 +47,7 @@ async function getDocsFresh(env, paths) {
   if (!r.ok) return getDocs(env, paths);
   const at = {}; for (const x of await r.json()) at[x.path] = x.updated_at;
   for (const p of paths) if (!(p in at)) MEMO.delete(p);
+  for (const p of paths) { const m = MEMO.get(p), t = Date.parse(at[p]); if (m && m.mine && !m.u && t >= m.mine[0] && t <= m.mine[1]) m.u = at[p]; }  // our own save (putDoc)
   const need = paths.filter((p) => p in at && (MEMO.get(p) || {}).u !== at[p]);
   if (need.length) {
     const r2 = await fetch(`${SB}/rest/v1/docs?select=path,data,updated_at&path=in.(${need.map((p) => encodeURIComponent(p)).join(",")})`, { headers: sbHeaders(env) });
@@ -58,7 +59,12 @@ async function getDocsFresh(env, paths) {
   return out;
 }
 async function putDoc(env, path, data) {
-  await fetch(`${SB}/rest/v1/rpc/mirror_doc`, { method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, sbHeaders(env)), body: JSON.stringify({ p_path: path, p_data: data, p_merge: false }) });
+  const t0 = Date.now();
+  const r = await fetch(`${SB}/rest/v1/rpc/mirror_doc`, { method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, sbHeaders(env)), body: JSON.stringify({ p_path: path, p_data: data, p_merge: false }) });
+  // Dec 12 (speed): the minute job now runs twice a minute. Its own sent-<D> record changes nearly every run while games are
+  // on; keep what it just wrote, so the next run doesn't download it again only because its own save moved the time
+  if (r && r.ok && /prefs\/sent-\d/.test(path)) MEMO.set(path, { data: structuredClone(data), mine: [t0 - 60000, Date.now() + 10000] });
+  else MEMO.delete(path);
 }
 
 // ---------- time (Central) ----------
@@ -198,7 +204,7 @@ async function bcSend(env, envName, channel, event, body, prio) {
 }
 let BC_LAST = null;
 export async function bcTest(env, channel, state) { BC_LAST = null; await bcSend(env, "production", channel, "update", { "content-state": state, "stale-date": Math.floor(Date.now() / 1000) + 600 }, 5); return BC_LAST; }
-export async function bcLoad(env) { const d = (await getDocs(env, ["bc/channels"]))["bc/channels"] || {}; d.games = d.games || {}; return d; }
+export async function bcLoad(env, fresh) { const d = (await (fresh ? getDocsFresh : getDocs)(env, ["bc/channels"]))["bc/channels"] || {}; d.games = d.games || {}; return d; }
 export async function bcSave(env, doc) {
   const cut = Date.now() - 2 * 864e5, games = {};
   for (const [i, g] of Object.entries(doc.games || {})) if (Date.parse(g.at || 0) > cut) games[i] = g;
@@ -336,6 +342,10 @@ function preState(g, kick, id) {
   if (id && PVL[id]) { st.pv = fitLine(PVL[id], 80); st.line = fitLine(st.pv, 60); }
   return st;
 }
+// Dec 12, 2026 (speed): live notifications get a fresh score twice a minute now. A score change still goes out at Apple's
+// high priority, but at most once a minute per live notification (Apple holds back one that spends its high-priority
+// budget too fast); a second change inside that minute goes at normal priority, which iPhone still shows right away when it's awake
+function hiPrio(o, want) { const t = Math.floor(Date.now() / 1000); if (!want || t - (Number(o.p10) || 0) < 55) return 5; o.p10 = t; return 10; }
 async function sendLive(env, tok, event, body, prio) {
   const aps = Object.assign({ timestamp: Math.floor(Date.now() / 1000), event }, body);
   return apnsPost(env, tok.token, tok.env, (topic) => ({ "apns-topic": topic + ".push-type.liveactivity", "apns-push-type": "liveactivity", "apns-priority": String(prio) }), { aps });
@@ -409,7 +419,7 @@ async function runLive(env, p, sent, la, ids, games, sc, silent) {
     }
     if (!tok || cur.k === key) continue;
     const scored = !cur.k.startsWith(`${st.a}-${st.h}-`);
-    const r = await sendLive(env, tok, "update", { "content-state": st, "stale-date": Math.floor(Date.now() / 1000) + 10 * 60 }, scored ? 10 : 5);
+    const r = await sendLive(env, tok, "update", { "content-state": st, "stale-date": Math.floor(Date.now() / 1000) + 10 * 60 }, hiPrio(cur, scored));
     if (r === 410) { delete la.acts[id]; gone = true; cur.end = 1; (p.__off = p.__off || []).push(id); } else cur.k = key;  // gone from the phone (swiped away): its switch goes off
   }
   if (gone) la.start = (la.start || []).filter((t) => !t.gone);
@@ -531,7 +541,7 @@ async function runBoard(env, p, sent, la, games, sc, slate) {
   // (iOS dims a stale live notification) (DJ, Dec 2: the Board stays on all day)
   if (!tok || (cur.k === key && now - (cur.u || cur.t || 0) < 8 * 60000)) return gone;
   const scored = list.some((x) => cur.sc && cur.sc[x.id] && cur.sc[x.id] !== scores[x.id]);
-  const r = await sendLive(env, tok, "update", { "content-state": state, "stale-date": Math.floor(now / 1000) + 10 * 60 }, scored ? 10 : 5);
+  const r = await sendLive(env, tok, "update", { "content-state": state, "stale-date": Math.floor(now / 1000) + 10 * 60 }, hiPrio(cur, scored));
   if (r === 410) { delete la.board; gone = true; cur.end = 1; } else { cur.k = key; cur.sc = scores; cur.lead = list[lead].id; cur.u = now; }
   return gone;
 }
@@ -946,11 +956,21 @@ function islandStats(g, c, cs, sit, fin) {
 }
 
 // ---------- the minute job ----------
-export async function runAlerts(env) {
+// Dec 12, 2026 (speed): the worker runs this twice a minute (worker/index.js scheduled, each as its own request with its own
+// 50-request allowance): at the top of the minute, and again 30 seconds later (half = true), so live notifications, the Board
+// and score alerts trail ESPN by about 15 seconds on average instead of 30-plus. A run still going in this copy of the worker
+// isn't started twice.
+let ALERTS_BUSY = 0;
+export async function runAlerts(env, half) {
   if (!env.SUPABASE_SECRET) return;
+  if (ALERTS_BUSY && Date.now() - ALERTS_BUSY < 25000) return;
+  ALERTS_BUSY = Date.now();
+  try { await runAlerts0(env, half); } finally { ALERTS_BUSY = 0; }
+}
+async function runAlerts0(env, half) {
   const now = new Date(), D = ctParts(new Date(now.getTime() - 4 * 3600000)).date, ct = ctParts(now);
-  if (now.getUTCMinutes() % 10 === 0) await putDoc(env, "stats/cron", { at: now.toISOString() });  // heartbeat: shows the minute job is running
-  if (now.getUTCMinutes() % 10 === 5) await feedsAlert(env).catch((e) => console.log("feeds alert error", String(e)));
+  if (!half && now.getUTCMinutes() % 10 === 0) await putDoc(env, "stats/cron", { at: now.toISOString() });  // heartbeat: shows the minute job is running
+  if (!half && now.getUTCMinutes() % 10 === 5) await feedsAlert(env).catch((e) => console.log("feeds alert error", String(e)));
   const base = await getDocsFresh(env, [`alertsets/${D}`]);
   const aset = base[`alertsets/${D}`]; if (!aset || !aset.people) return;
   const people = aset.people, games = aset.games || {};
@@ -978,7 +998,7 @@ export async function runAlerts(env) {
     return BOX[i];
   };
   const list = Object.entries(games).map(([id, g]) => Object.assign({ id }, g)), byid = {}; for (const g of list) byid[g.id] = g;
-  BC = (await apnsReady(env)) ? { doc: await bcLoad(env), want: {} } : null;
+  BC = (await apnsReady(env)) ? { doc: await bcLoad(env, true), want: {} } : null;
   for (const w of active) {
     const pre = w.prefix, subs = (docs[pre + "prefs/push"] || {}).subs || [], p = merged(docs[pre + "prefs/notify"]), s0 = docs[`${pre}prefs/sent-${D}`] || {};
     TZ = typeof p.tz === "string" && /^[A-Za-z_]+\/[A-Za-z_\/-]+$/.test(p.tz) ? p.tz : "America/Chicago";
@@ -1061,10 +1081,11 @@ export async function runAlerts(env) {
       const key = `${st.a}-${st.h}-${st.detail}-${st.sit || ""}-${st.line || ""}-${st.lp || ""}-${st.ap || ""}-${st.hp || ""}-${st.pv || ""}-${st.tag || ""}`;
       if (g.end || g.k === key) continue;
       const fin = st.state === "post", scored = !String(g.k || "").startsWith(`${st.a}-${st.h}-`);
+      const pr = fin ? 10 : hiPrio(g, scored);
       for (const envName of ["production", "sandbox"]) {
         if (!g[envName]) continue;
         await bcSend(env, envName, g[envName], fin ? "end" : "update",
-          fin ? { "content-state": st, "dismissal-date": Math.floor(Date.now() / 1000) + LA_LINGER } : { "content-state": st, "stale-date": Math.floor(Date.now() / 1000) + 10 * 60 }, fin || scored ? 10 : 5);
+          fin ? { "content-state": st, "dismissal-date": Math.floor(Date.now() / 1000) + LA_LINGER } : { "content-state": st, "stale-date": Math.floor(Date.now() / 1000) + 10 * 60 }, pr);
       }
       g.k = key; if (fin) g.end = 1; BC.doc.dirty = true;
     }

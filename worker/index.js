@@ -225,7 +225,14 @@ export default {
         : runMorningEmail(env);
       ctx.waitUntil(run.catch((e) => console.log("morning email error", String(e)))); return;
     }
-    ctx.waitUntil(runAlerts(env).catch((e) => console.log("alerts error", String(e))));
+    // Dec 12, 2026 (speed): phone alerts, live notifications and the Board run twice a minute, now and 30 seconds later. Each
+    // pass is its own request through the worker's binding to itself, so each gets its own 50 outside requests (a busy night's
+    // pass no longer shares one allowance with the newsletters check)
+    if (env.SELF) {
+      const pass = (half) => env.SELF.fetch("https://slate.internal/api/alerts/run" + (half ? "?half=1" : ""), { method: "POST", headers: { "x-slate-run": slateKey(env) } }).then((r) => r.text());
+      ctx.waitUntil(pass(false).catch((e) => console.log("alerts error", String(e))));
+      ctx.waitUntil(new Promise((r) => setTimeout(r, 30000)).then(() => pass(true)).catch((e) => console.log("alerts error", String(e))));
+    } else ctx.waitUntil(runAlerts(env).catch((e) => console.log("alerts error", String(e))));
     ctx.waitUntil(runNewsletters(env, getDoc, putDoc).catch((e) => console.log("newsletters error", String(e))));
     // the number job (scripts/tick.py on GitHub) every 10 minutes, started from here: GitHub's own schedule only
     // ran it every few hours at night. Needs a GitHub token (Actions: read and write on this repo) saved in Cloudflare as GH_TOKEN.
@@ -242,6 +249,11 @@ export default {
     // a big slate's preview lines, 10 games at a time (worker/morning-email.js buildEmail): only from this worker
     if (url.pathname === "/api/morning-email/lines" && req.method === "POST") { const out = await linesApi(env, req).catch((e) => ({ error: String(e && e.message || e).slice(0, 200) })); return json(out, out.error ? 403 : 200); }
     // the timed run's knock (scheduled() above): only from this worker, which knows the secret
+    // the timed run's knock for the phone alerts (scheduled() above, twice a minute): only from this worker
+    if (url.pathname === "/api/alerts/run" && req.method === "POST") {
+      if (!env.SUPABASE_SECRET || req.headers.get("x-slate-run") !== slateKey(env)) return json({ error: "no" }, 403);
+      try { await runAlerts(env, url.searchParams.get("half") === "1"); return json({ ok: true }); } catch (e) { return json({ error: String(e && e.message || e).slice(0, 200) }, 500); }
+    }
     if (url.pathname === "/api/morning-email/run" && req.method === "POST") {
       if (!env.SUPABASE_SECRET || req.headers.get("x-slate-run") !== slateKey(env)) return json({ error: "no" }, 403);
       try { await runMorningEmail(env); return json({ ok: true }); } catch (e) { return json({ error: String(e && e.message || e).slice(0, 200) }, 500); }

@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.237.1 (Dec 12, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Faster live scores outside the app: live notifications on the Lock Screen and Dynamic Island, the Board, and score alerts now get a fresh score twice a minute instead of once. They used to trail the real game by 30 to 60 seconds; now it's about 15 to 30. Each half-minute check runs on its own, so a busy night can't run out of room partway through.
+- Faster scores for games that aren't on your slate: a live game off your slate now updates every 20 seconds (was once a minute), and every 10 seconds while you're looking at it on All games, its quick look or its matchup. Slate games and your teams stay at every 10 seconds, and the Live feed at every 4.
+- Checked: ESPN's own feed refreshes about every 10 seconds, and asking it for a fresher copy gets nothing newer, so the app now asks about as often as there's anything new.
+
 ## 3.237.0 (Dec 12, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Explore, Home: new Your leagues button at the top. It opens a list of every league by sport, each with More, Normal and Hide. More puts that league's stories and games first in every section, Hide leaves the league out of Explore Home, and Normal is how it has been. A story or game about one of your own teams always shows, even from a hidden league. Your picks are saved with your account, so they follow you to another phone. "Show every league again" resets it.

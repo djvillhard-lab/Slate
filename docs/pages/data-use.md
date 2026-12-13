@@ -22,3 +22,12 @@ Not measured: the private docs (prefs/*, alertsets) can't be read with the publi
 
 ## Open
 - Check the Supabase Usage page around Dec 9 to confirm the daily egress dropped.
+
+## Live speed (Web 3.237.1, Dec 12, 2026)
+DJ asked for the fastest possible live updates. The path, measured Dec 12:
+- ESPN's scoreboard and game summary are cached at ESPN's edge for about 10 seconds. A cache-busting query got nothing newer (NBA, CBB, 24 changes compared, median 0.1s), so don't add one.
+- Phone: slate and favorite games' leagues every 10s (040-live.js livePoll), Live feed every 4s (145-live-feed.js), open box score every 10s. 3.237.1: other live games every 20s (was 60s), every 10s while on screen (All games, quick look, matchup, feed).
+- Worker (Lock Screen live notifications, Board, score alerts): was once a minute. 3.237.1: runAlerts runs twice a minute, each pass a separate SELF request (`/api/alerts/run`, `?half=1` for the :30 pass) with its own 50-request allowance. High-priority APNs at most once a minute per notification (`hiPrio`, `p10`); other changes go at priority 5. Overlap guard `ALERTS_BUSY` per worker copy.
+- Egress: the extra pass costs only the updated_at checks; the worker's own `prefs/sent-<D>` saves are kept in MEMO (putDoc) so they aren't downloaded again; bc/channels is read only when it changed.
+- Cost of a CBB Saturday poll on the phone: 1.8 MB JSON (140 KB gzipped); ~7 ms parse + 4 ms matching on the test machine. Fine; revisit if taps lag.
+- Open: iPhone side (would need DJ's OK): updating a running Live Activity from the page while the app is open; widget refresh is iOS-budgeted.
