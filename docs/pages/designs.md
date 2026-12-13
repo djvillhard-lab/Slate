@@ -43,8 +43,9 @@ DJ, Dec 12, 2026: asked for a full visual redesign, saw three directions, then c
 - Glass (3.247.2, DJ's screenshot Dec 13): the tag pill is absolutely placed top right, so a tagged card's `.g-side` gets 30px top padding. With two channels and weather it used to run under the tag. Any new absolutely placed corner item needs the same.
 - Press Box (3.245.1, DJ Dec 13): start times are left-aligned, not centered.
 - 3.244.4 (DJ): the slate's Suggestions/Sort row never rides on the Worth a look heading (slSortPlace returns early when the next block is `.wal`), in every design. In the designs, a card with a + (`.g.gpick`) keeps the + absolutely placed top right; a card with no league line gets a 30px strip for the clock and channel; `.wal-item .ctag` is hidden (the reason is already in the row above).
-- DJ's test switch (3.244.4): left of Suggestions, design name written out.
-- DJ's test switch (3.244.3): admin-only letter button between Suggestions and Sort on the slate (`dsQuickBtn` in 238-designs.js, wraps `renderLineup`); cycles the designs. Remove it when DJ is done testing.
+- 3.248.0 (DJ, Dec 13: one button beside Suggestions for sort, design and text size, for all users): DJ's admin test switch (`dsQuickBtn`) is REMOVED. Everyone switches designs from the slate's View menu (`slMenu` in 170-slate-page.js, which uses `designList()` and `designSet()` from 238-designs.js) or in Settings. A `storage` listener in 238 makes the open Duo's other page follow. Each design styles `.sl-menu` at the end of its file (no sizes).
+- (history) DJ's test switch (3.244.4): left of Suggestions, design name written out.
+- (history, removed in 3.248.0) DJ's test switch (3.244.3): admin-only letter button between Suggestions and Sort on the slate (`dsQuickBtn` in 238-designs.js, wraps `renderLineup`); cycles the designs. Remove it when DJ is done testing.
 - Press Box (3.244.2, DJ Dec 12): no "On your slate:" lead-in on the reason tag; DJ didn't like it on every matchup. The tag alone stays.
 - Rundown (3.244.1, DJ Dec 12): no time column. DJ: the time "is causing unused space on left side"; matchups run the full width, the time is a row above each group, the rail sits at the left edge (`--rd-sp: 5px`).
 - Classic stays the default and is untouched: with no `data-design` attribute none of the new rules match.

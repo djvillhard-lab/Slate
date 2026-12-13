@@ -5,6 +5,13 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.248.0 (Dec 13, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Today's Slate, for everyone: the row above the games now has two buttons, Suggestions and a new View button. View opens one menu with four things: Sort (by time or by league), Layout (full cards or two columns), Design (Classic, Glass, Marquee, Press Box) and Text size (XS to XL). A design or text size changes right away and the menu stays open so you can try another; the choice you have is filled in.
+- View replaces the Sort button. DJ's own test button for switching designs is gone, since everyone has the real one now.
+- Design and Text size are also still in Settings > Look and text size. On the open Duo, picking a design on one page changes the other page too.
+- The app tour's Sort stop is now a View stop and says what the menu holds.
+
 ## 3.247.6 (Dec 13, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - The slate's 2 columns view now works in Glass, Marquee and Press Box. It was only set up for Classic: in the other designs the time headings stayed, cards sat in one narrow column and scores landed on top of clocks. Now each design shows its own small cards two across (four across on the open Duo), like All games' small cards.

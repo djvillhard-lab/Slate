@@ -40,22 +40,16 @@
     }
     Array.prototype.forEach.call(box.children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-design-k") === DESIGN ? "true" : "false"); });
   }
-  // 3.244.3 (DJ, Dec 12: "Make a button next to the suggestions button that immediately switches the app design, just for
-  // me for testing purposes"): admin only. It sits left of Suggestions and shows the current design's name (3.244.4),
-  // and each tap moves to the next design (Classic, Glass, Marquee, Press Box, round again). Same saved choice as Settings.
-  function dsQuickBtn() {
-    var body = $("lineup-body"), row = body && body.querySelector(".sl-sort-row"); if (!row || row.querySelector(".ds-quick")) return;
-    if (typeof isAdmin !== "function" || !isAdmin()) return;
-    var sort = row.querySelector(".ssg-btn") || row.querySelector(".sl-sort"); if (!sort) return;  // 3.244.4 (DJ): left of Suggestions, name written out
-    var b = el("button", "ssg-btn ds-quick", designName()); b.type = "button";
-    b.setAttribute("aria-label", "Design: " + designName() + ". Tap for the next design");
-    b.addEventListener("click", function (e) {
-      e.stopPropagation();
-      DESIGN = DESIGN_ORDER[(DESIGN_ORDER.indexOf(DESIGN) + 1) % DESIGN_ORDER.length];
-      try { localStorage.setItem("slate-design", DESIGN); } catch (e2) {}
-      applyDesign(); render();
-    });
-    row.insertBefore(b, sort);
-    if (typeof slSortPlace === "function") slSortPlace();
+  // 3.248.0 (DJ, Dec 13): the design is also picked from the slate's View menu (170-slate-page.js), for everyone. That
+  // replaced the admin-only test switch that sat beside Suggestions (3.244.3). designList gives the menu its four rows.
+  function designList() { return DESIGN_ORDER.map(function (k) { return [k, DESIGNS[k][0], k === DESIGN]; }); }
+  function designSet(k) {
+    if (!DESIGNS[k] || k === DESIGN) return;
+    DESIGN = k; try { localStorage.setItem("slate-design", k); } catch (e) {}
+    applyDesign(); render();
   }
-  var renderLineupDs = renderLineup; renderLineup = function () { renderLineupDs.apply(this, arguments); try { dsQuickBtn(); } catch (e) {} };
+  // the open Duo's two pages (and the screen around them) are separate documents: a pick in one reaches the others here
+  window.addEventListener("storage", function (e) {
+    if (e.key !== "slate-design" || !e.newValue || !DESIGNS[e.newValue] || e.newValue === DESIGN) return;
+    DESIGN = e.newValue; applyDesign(); render();
+  });

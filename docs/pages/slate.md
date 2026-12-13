@@ -246,3 +246,8 @@ DJ: "Need to ensure college rankings are updated as AP poll comes out."
 
 ## League line uses the room beside it (Web 3.247.3, DJ Dec 13, 2026)
 - DJ: "There's room here for challenge to go on the top line and not move to it's own line." `slateWidenLeague` (170-slate-page.js, called at the end of `slateFitNames`) gives a wrapping `.g-lg` a negative right margin up to the corner tag (or the card edge), and keeps it only if the line is then one line and overlaps nothing in `.g-side`, `.add` or `.ctag`. Slate only; All games is untouched.
+
+## The View button (3.248.0, DJ Dec 13)
+- DJ: "the suggestions button and one other button next to it that allows for sorting of Slate page, switch to other app design, and easily change app text size. Available to all users". The controls row holds exactly two buttons: Suggestions (`.ssg-btn`) and View (`slSortBtn`, class still `.sl-sort`, so `slSortPlace` and the clock clearance rules are unchanged). Don't add a third button there.
+- `slMenu` groups: Sort, Layout, Design, Text size. Sort and Layout close the menu (the page redraws); Design and Text size redraw and reopen it under the button (`slMenuAgain`) so several can be tried. Text size sets `state.textSizeWide` on the open Duo, `state.textSize` otherwise, same as Settings.
+- Menu is 264 px wide, about 366 tall, buttons 44 high; checked in all four designs at xs/s/l/xl on iPhone and folded and xs/xl on the open Duo. Styles: 119-slate-sort.css plus a block at the end of each design file.

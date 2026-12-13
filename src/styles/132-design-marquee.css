@@ -136,3 +136,7 @@ html[data-design="marquee"].in-pane.pn-full #lineup-body.sl2 .tgroups:not(#_):no
 html[data-design="marquee"] #lineup-body.sl2 .tgroup:not(#_):not(#_):not(#_):not(#_):not(#_), html[data-design="marquee"] #lineup-body.sl2 .tgroup .tg-games:not(#_):not(#_):not(#_):not(#_):not(#_) { display: contents !important; }
 html[data-design="marquee"] #lineup-body.sl2 .tgroup > :not(.tg-games):not(#_):not(#_):not(#_):not(#_):not(#_) { display: none !important; }
 html[data-design="marquee"] #lineup-body.sl2 .tg-games > .g.panel:has(> .tray):not(#_):not(#_):not(#_):not(#_):not(#_), html[data-design="marquee"] #lineup-body.sl2 .tg-games > :not(.g):not(#_):not(#_):not(#_):not(#_):not(#_) { grid-column: 1 / -1 !important; }
+/* 3.248.0: the slate's View menu in this design */
+html[data-design="marquee"] .sl-menu:not(#_):not(#_), html[data-design="marquee"] .sl-menu-o:not(#_):not(#_) { border-radius: 0 !important; }
+html[data-design="marquee"] .sl-menu:not(#_):not(#_) { background: #0B0B0D !important; border: 2px solid #2E2E35 !important; }
+html[data-design="marquee"] .sl-menu-o.on:not(#_):not(#_) { background: var(--accent) !important; color: #000 !important; }

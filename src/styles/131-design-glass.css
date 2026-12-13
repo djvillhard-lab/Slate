@@ -106,3 +106,7 @@ html[data-design="glass"] #lineup-body.sl2 .tg-games > .g.panel:has(> .tray):not
    The row stops short of them again, by the same amount as All games' first row (123-header-clock.css). */
 html[data-design="glass"].open-duo:not(.pn-left) #lineup-body .sl-sort-row:not(#_):not(#_):not(#_):not(#_):not(#_) { padding-right: calc(max(84px, var(--strip-w, 0px), var(--pn-isl, 0px)) / var(--z, 1)) !important; }
 html[data-design="glass"].in-pane.pn-right #lineup-body .sl-sort-row:not(#_):not(#_):not(#_):not(#_):not(#_) { padding-right: max(var(--sl-pr, 0px), calc(var(--pn-isl, 0px) / var(--z, 1))) !important; }
+/* 3.248.0: the slate's View menu in this design */
+html[data-design="glass"] .sl-menu:not(#_):not(#_) { border-radius: 22px !important; background: #141a2c !important; border: 1px solid var(--gl-edge) !important; }
+html[data-design="glass"] .sl-menu-o:not(#_):not(#_) { border-radius: 14px !important; }
+html[data-design="glass"] .sl-menu-o.on:not(#_):not(#_) { background: var(--accent) !important; color: #06101c !important; }

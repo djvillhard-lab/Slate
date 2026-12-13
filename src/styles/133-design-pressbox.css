@@ -154,3 +154,6 @@ html[data-design="pressbox"].in-pane.pn-right #lineup-body .sl-sort-row:not(#_):
    box, so without a gap the left game's scores and clock ran into the right game's league line. */
 html[data-design="pressbox"].in-pane.pn-full #lineup-body:not(.sl2) .tg-games:not(#_):not(#_):not(#_):not(#_):not(#_) { column-gap: 36px !important; }
 html[data-design="pressbox"].in-pane.pn-full #lineup-body .wal-list:not(#_):not(#_):not(#_):not(#_):not(#_) { column-gap: 36px !important; }
+/* 3.248.0: the slate's View menu in this design */
+html[data-design="pressbox"] .sl-menu:not(#_):not(#_) { border-radius: 4px !important; background: #14120F !important; border: 1px solid var(--pb-r2) !important; }
+html[data-design="pressbox"] .sl-menu-o.on:not(#_):not(#_) { background: var(--ink) !important; color: #14120F !important; }

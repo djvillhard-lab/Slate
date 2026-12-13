@@ -96,43 +96,70 @@
     var n = waitMine || (state.slateStatus !== "ready" && state.slateStatus !== "empty") ? 0 : lineupGames().length;
     if (n) sub.appendChild(document.createTextNode(" \u00b7 " + n + (n === 1 ? " game" : " games")));
   }
+  // 3.248.0 (DJ, Dec 13: "the suggestions button and one other button next to it that allows for sorting of Slate page,
+  // switch to other app design, and easily change app text size. Available to all users"): the Sort pill is now the View
+  // button. Its menu holds Sort, Layout, Design and Text size. It keeps the class .sl-sort (placement, tour, styles).
   function slSortBtn() {
     var lgS = (state.slateSort || "time") === "league", b = el("button", "sl-sort"); b.type = "button";
-    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3.5 16.5L7 20l3.5-3.5M17 20V4M13.5 7.5L17 4l3.5 3.5"/></svg>';
-    b.appendChild(el("span", null, lgS ? "League" : "Time"));
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>';
+    b.appendChild(el("span", null, "View"));
     b.setAttribute("aria-haspopup", "menu"); b.setAttribute("aria-expanded", "false");
-    b.setAttribute("aria-label", "Sort and layout: sorted by " + (lgS ? "league" : "time") + (slTwo() ? ", two columns" : ", full cards"));
+    b.setAttribute("aria-label", "View: sort, layout, design and text size. Sorted by " + (lgS ? "league" : "time") + (slTwo() ? ", two columns" : ", full cards"));
     b.addEventListener("click", function (e) { e.stopPropagation(); slMenu(b); });
     return b;
   }
-  function slMenuClose() { var m = $("sl-menu"); if (m) m.remove(); document.querySelectorAll(".sl-sort[aria-expanded='true']").forEach(function (x) { x.setAttribute("aria-expanded", "false"); }); }
+  var slMenuOff = null;
+  function slMenuClose() {
+    var m = $("sl-menu"); if (m) m.remove();
+    if (slMenuOff) { slMenuOff(); slMenuOff = null; }
+    document.querySelectorAll(".sl-sort[aria-expanded='true']").forEach(function (x) { x.setAttribute("aria-expanded", "false"); });
+  }
+  // after a pick that redraws the page (design, text size) the menu is drawn again under the new button, so it stays open
+  function slMenuAgain() {
+    slMenuClose();
+    var b = document.querySelector("#lineup-body .sl-sort"); if (b && b.getClientRects().length) slMenu(b);
+  }
   function slMenu(btn) {
     if ($("sl-menu")) { slMenuClose(); return; }
     var m = el("div", "sl-menu"); m.id = "sl-menu"; m.setAttribute("role", "menu");
     var sort = state.slateSort || "time", two = slTwo();
-    function head(t) { m.appendChild(el("p", "sl-menu-h", t)); }
-    function item(t, on, fn) {
-      var b = el("button", "sl-menu-i" + (on ? " on" : "")); b.type = "button"; b.setAttribute("role", "menuitemradio"); b.setAttribute("aria-checked", on ? "true" : "false");
-      b.appendChild(el("span", null, t)); if (on) b.appendChild(icon("check"));
-      b.addEventListener("click", function (e) { e.stopPropagation(); slMenuClose(); if (!on) fn(); });
-      m.appendChild(b);
+    function group(t, cls, opts) {
+      m.appendChild(el("p", "sl-menu-h", t));
+      var g = el("div", "sl-menu-g " + cls); g.setAttribute("role", "group"); g.setAttribute("aria-label", t);
+      opts.forEach(function (o) {
+        var b = el("button", "sl-menu-o" + (o[1] ? " on" : ""), o[0]); b.type = "button"; b.setAttribute("role", "menuitemradio"); b.setAttribute("aria-checked", o[1] ? "true" : "false");
+        if (o[3]) b.setAttribute("aria-label", o[3]);
+        b.addEventListener("click", function (e) { e.stopPropagation(); if (!o[1]) o[2](); });
+        g.appendChild(b);
+      });
+      m.appendChild(g);
     }
-    head("Sort");
-    item("By time", sort !== "league", function () { state.slateSort = "time"; state.slOrderEdit = false; saveSettings(); keepScroll(renderLineup); });
-    item("By league", sort === "league", function () { state.slateSort = "league"; state.slOrderEdit = false; saveSettings(); keepScroll(renderLineup); });
-    m.appendChild(el("div", "sl-menu-sep"));
-    head("Layout");
-    item("Full cards", !two, function () { slSetTwo(false); keepScroll(renderLineup); });
-    item("Two columns", two, function () { slSetTwo(true); keepScroll(renderLineup); });
+    group("Sort", "g2", [
+      ["By time", sort !== "league", function () { slMenuClose(); state.slateSort = "time"; state.slOrderEdit = false; saveSettings(); keepScroll(renderLineup); }],
+      ["By league", sort === "league", function () { slMenuClose(); state.slateSort = "league"; state.slOrderEdit = false; saveSettings(); keepScroll(renderLineup); }]]);
+    group("Layout", "g2", [
+      ["Full cards", !two, function () { slMenuClose(); slSetTwo(false); keepScroll(renderLineup); }],
+      ["Two columns", two, function () { slMenuClose(); slSetTwo(true); keepScroll(renderLineup); }]]);
+    if (typeof designList === "function") group("Design", "g2", designList().map(function (d) {
+      return [d[1], d[2], function () { designSet(d[0]); slMenuAgain(); }];
+    }));
+    // the text size of the screen in hand: the open Duo has its own setting (Settings > Look and text size), the folded Duo and an iPhone share one
+    var wide = isBig && deviceMode() === "duo", cur = wide ? (state.textSizeWide || state.textSize) : state.textSize;
+    group("Text size", "g5", [["XS", "Extra small"], ["S", "Small"], ["M", "Default"], ["L", "Large"], ["XL", "Extra large"]].map(function (z) {
+      var k = z[0].toLowerCase();
+      return [z[0], cur === k, function () { if (wide) state.textSizeWide = k; else state.textSize = k; applyLook(); saveSettings(); render(); slMenuAgain(); }, z[1] + " text"];
+    }));
     document.body.appendChild(m);
     var r = btn.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight, vh = window.innerHeight;
     m.style.left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8)) + "px";
-    m.style.top = (r.bottom + 8 + h < vh - 8 ? r.bottom + 8 : Math.max(8, r.top - 8 - h)) + "px";
+    m.style.top = (r.bottom + 8 + h < vh - 8 ? r.bottom + 8 : Math.max(8, Math.min(r.top - 8 - h, vh - h - 8))) + "px";
     btn.setAttribute("aria-expanded", "true");
     setTimeout(function () {
-      function off(e) { if ($("sl-menu") && !$("sl-menu").contains(e.target)) { slMenuClose(); } document.removeEventListener("pointerdown", off, true); window.removeEventListener("scroll", sc, true); }
-      function sc() { slMenuClose(); window.removeEventListener("scroll", sc, true); document.removeEventListener("pointerdown", off, true); }
+      if (!$("sl-menu") || slMenuOff) return;
+      function off(e) { var mm = $("sl-menu"), t = e.target; if (!mm || mm.contains(t) || (t && t.closest && t.closest(".sl-sort"))) return; slMenuClose(); }  // a tap on the button itself is left to its own click, which closes the menu
+      function sc(e) { var mm = $("sl-menu"); if (mm && e.target && mm.contains(e.target)) return; slMenuClose(); }
       document.addEventListener("pointerdown", off, true); window.addEventListener("scroll", sc, true);
+      slMenuOff = function () { document.removeEventListener("pointerdown", off, true); window.removeEventListener("scroll", sc, true); };
     }, 0);
   }
   // put the Sort button level with the first heading under it (a time like "7:00 pm", or a league's name) when that
