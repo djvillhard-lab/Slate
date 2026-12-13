@@ -1,0 +1,12 @@
+{
+  "about": "DJ, Dec 13, 2026: game highlights only from official channels (leagues, conferences, the networks that carry the games, the teams themselves), never quick re-uploads. scripts/videos.py keeps a YouTube search result only when its verified channel is named here (or is one of its feed channels, or a team's own channel); worker/index.js /api/videos drops any saved search result from a channel not named here. English-language channels only.",
+  "names": [
+    "NBA", "WNBA", "NFL", "NHL", "MLB", "Major League Soccer", "Premier League", "LALIGA EA SPORTS", "Serie A", "Bundesliga", "UEFA",
+    "ESPN", "ESPN College Football", "ESPN FC", "SEC Network", "ACC Digital Network", "ACC Network",
+    "Big Ten Network", "Big Ten Men's Basketball", "Big Ten Women's Basketball", "Big Ten Football",
+    "Big 12 Conference", "BIG EAST Conference", "Pac-12", "Pac-12 Network", "Mountain West", "American Athletic Conference",
+    "CBS Sports", "CBS Sports Golazo", "CBS Sports College Basketball", "CBS Sports HQ",
+    "FOX Sports", "FOX College Hoops", "FOX Soccer", "Big Noon Kickoff",
+    "NBC Sports", "Peacock", "TNT Sports", "NBA on TNT", "NHL on TNT", "Prime Video Sport", "NFL on Prime Video", "Apple TV", "Sportsnet", "TSN"
+  ]
+}

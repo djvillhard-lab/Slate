@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.248.1 (Dec 13, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Game highlights now come only from official channels: the leagues (NBA, NFL, NHL, MLB, MLS, Premier League and the others), the conferences (ACC, Big Ten, Big 12, BIG EAST, SEC Network, Pac-12), the networks that carry the games (ESPN, CBS Sports, FOX Sports, NBC Sports, TNT Sports) and the two teams' own channels. Before, a backup YouTube search took any channel with a check mark, which let in quick re-uploads (Footballia, Samodelki Vitmana, GAMETIME HIGHLIGHTS and others) on about 40 games since Dec 3.
+- Those re-uploads are taken off past games too. A game with no official video yet shows no Highlights button, and slate games keep being looked for until one is posted.
+
 ## 3.248.0 (Dec 13, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Today's Slate, for everyone: the row above the games now has two buttons, Suggestions and a new View button. View opens one menu with four things: Sort (by time or by league), Layout (full cards or two columns), Design (Classic, Glass, Marquee, Press Box) and Text size (XS to XL). A design or text size changes right away and the menu stays open so you can try another; the choice you have is filled in.

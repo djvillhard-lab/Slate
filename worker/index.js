@@ -14,7 +14,8 @@ import { feedbackRoute } from "./feedback.js";
 import { factCheck, teamFacts } from "./factcheck.js";
 import { usageRoute } from "./usage.js";
 import { photosRoute } from "./photos.js";
-import { weatherRoute } from "./weather.js";  // weather on football, soccer and baseball cards (3.241.0)
+import { weatherRoute } from "./weather.js";
+import OFFICIAL_VIDEOS from "./official-videos.json";  // game highlights from official channels only (DJ, Dec 13)  // weather on football, soccer and baseball cards (3.241.0)
 import { googleRoutes } from "./google.js";
 import { wireRoute } from "./wire.js";
 import { playRoute } from "./play.js";
@@ -303,12 +304,14 @@ export default {
     if (url.pathname === "/api/videos") {
       const d = url.searchParams.get("d") || "";
       if (!/^\d{4}-\d\d-\d\d$/.test(d)) return json({ error: "bad day" }, 400);
-      const key = new Request("https://slate.cache/videos/" + d);
+      const key = new Request("https://slate.cache/videos2/" + d);
       try { const hit = await caches.default.match(key); if (hit) return new Response(hit.body, hit); } catch (e) {}
       const r = await fetch(`${SB}/rest/v1/docs?select=data&path=eq.videos/${d}`, { headers: { apikey: env.SUPABASE_SECRET, Authorization: "Bearer " + env.SUPABASE_SECRET } });
       if (!r.ok) return json({ error: "Couldn't read " + r.status }, 502);
       const row = (await r.json())[0], games = {};
-      Object.entries((row && row.data && row.data.games) || {}).forEach(([id, v]) => { if (v && /^[\w-]{11}$/.test(v.v || "")) games[id] = { v: v.v, ch: String(v.ch || "").slice(0, 60), len: v.len || "" }; });
+      const fold = (x) => String(x || "").toLowerCase().replace(/[’'`]/g, "").replace(/\s+/g, " ").trim(), ok = new Set(OFFICIAL_VIDEOS.names.map(fold));
+      // a search result saved before Dec 13 could be any verified channel's re-upload: only official channels' videos go out
+      Object.entries((row && row.data && row.data.games) || {}).forEach(([id, v]) => { if (v && /^[\w-]{11}$/.test(v.v || "") && (v.src !== "search" || v.team || ok.has(fold(v.ch)))) games[id] = { v: v.v, ch: String(v.ch || "").slice(0, 60), len: v.len || "" }; });
       const out = new Response(JSON.stringify({ games }), { headers: { "content-type": "application/json", "cache-control": "max-age=120", "x-content-type-options": "nosniff" } });
       try { ctx.waitUntil(caches.default.put(key, out.clone())); } catch (e) {}
       return out;

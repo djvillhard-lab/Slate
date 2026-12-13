@@ -6,11 +6,14 @@
 #     NBA, NHL, NFL, MLB, MLS, NBC Sports (Premier League), LALIGA, Serie A, Bundesliga, CBS Sports Golazo,
 #     ESPN (its college "Full Game Highlights"), ACC Digital Network, Big Ten Network, Big 12, BIG EAST.
 #  2. For games on someone's slate that no feed covered (DJ: "some may not be posted by official league channels"):
-#     a YouTube search, keeping only a verified channel's video whose title names both teams and says highlights,
-#     2 to 35 minutes long, uploaded after the game started. Nothing is linked until a real match is found.
+#     a YouTube search, keeping only an OFFICIAL channel's video (DJ, Dec 13: "official game highlights for all games.
+#     Not random ones that are quickly uploaded to YouTube after game time"): one of the feed channels, a verified channel
+#     named in worker/official-videos.json (leagues, conferences, the networks that carry the games), or a verified team
+#     channel of one of the two teams ("PurdueSports"). Title names both teams and says highlights, 2 to 35 minutes long,
+#     uploaded after the game started. Nothing is linked until a real match is found.
 # Saved to videos/<day>: {"games": {id: {"v": youtube id, "ch": channel, "len": "9:52", "src": "feed"|"search", "at"}},
 #                         "pend": {id: {...game, "n": searches so far, "t": last search}}}
-import datetime, html, json, re, unicodedata, urllib.parse, urllib.request
+import datetime, html, json, os, re, unicodedata, urllib.parse, urllib.request
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
 CH = {
@@ -27,6 +30,9 @@ FEEDS = {  # league -> channels, best first
     "ucl": ["golazo"], "uel": ["golazo"], "ncaam": COLLEGE_CH, "ncaaw": COLLEGE_CH, "ncaaf": COLLEGE_CH,
 }
 OFFICIAL_IDS = set(CH.values())
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "worker", "official-videos.json")) as _f:
+    _OFFICIAL_RAW = json.load(_f)["names"]
+TEAM_SUFFIX = ("", "sports", "athletics", "mbb", "wbb", "basketball", "mensbasketball", "womensbasketball", "football", "hoops", "fc", "sc")
 
 HL = re.compile(r"highlight|resumen|sintesi", re.I)
 BAD = re.compile(r"react|postgame|post-game|press conf|rueda de prensa|preview|\blive\b|en directo|stream|simulation|gameplay|"
@@ -55,6 +61,27 @@ ALIAS = {
 def fold(s):
     s = unicodedata.normalize("NFKD", html.unescape(str(s or ""))).encode("ascii", "ignore").decode().lower()
     return re.sub(r"[’'`]", "", re.sub(r"\s+", " ", s)).replace("saint ", "st. ").strip()
+
+OFFICIAL_NAMES = {fold(n) for n in _OFFICIAL_RAW}
+
+def compact(s): return re.sub(r"[^a-z0-9]", "", fold(s))
+
+def team_channel(ch, g):
+    """A verified channel that is one of the two teams' own: its name is the team's name, maybe plus Sports, Athletics,
+    Basketball and the like ("PurdueSports", "Boston Celtics", "Duke Men's Basketball"). Fan channels add other words."""
+    c = compact(ch)
+    for n in g.get("_a", []) + g.get("_h", []):
+        k = compact(n)
+        if len(k) >= 4 and any(c == k + s or c == k + "university" + s for s in TEAM_SUFFIX): return True
+    return False
+
+def official(r, g):
+    """Whose upload can be linked from a search: feed channels by id, else verified and official by name or a team's own."""
+    if r.get("cid") in OFFICIAL_IDS: return "id"
+    if not r.get("ok"): return None
+    if fold(r.get("ch")) in OFFICIAL_NAMES: return "name"
+    if team_channel(r.get("ch"), g): return "team"
+    return None
 
 def names(full, short, abbr):
     full, short = fold(full), fold(short)
@@ -164,7 +191,7 @@ def pick_search(g, res, now, pairs):
     st = parse_t(g.get("start"))
     best = None
     for r in res or []:
-        if not r.get("v") or not (r["ok"] or r["cid"] in OFFICIAL_IDS): continue
+        if not r.get("v") or not official(r, g): continue
         n = secs(r["len"])
         if n < 120 or n > 35 * 60: continue
         hrs = ago_hours(r["ago"])
@@ -180,6 +207,9 @@ def run(now, games, states, focus, docs_get, put, day, iso, max_search=8, log=pr
     doc = docs_get([path]).get(path) or {}
     found = dict(doc.get("games") or {}); pend = dict(doc.get("pend") or {})
     before = json.dumps([found, pend], sort_keys=True)
+    # saved before Dec 13 from any verified channel: drop the unofficial ones (a slate game still in its window is searched again)
+    for i, v in list(found.items()):
+        if v.get("src") == "search" and not v.get("team") and fold(v.get("ch")) not in OFFICIAL_NAMES: found.pop(i)
     byid = {g["id"]: g for g in games if g and g.get("id")}
     for i, p in pend.items(): byid.setdefault(i, dict(p, id=i))
     done = [i for i, g in byid.items() if not (found.get(i) or {}).get("full") and (i not in found or i in pend) and (states.get(i) or g.get("state")) == "post" and g.get("league")]
@@ -221,7 +251,8 @@ def run(now, games, states, focus, docs_get, put, day, iso, max_search=8, log=pr
         p["n"] = p.get("n", 0) + 1; p["t"] = iso(now)
         hit = pick_search(g, res, now, pairs)
         if hit and not (has and not full(hit["t"])):
-            found[i] = {"v": hit["v"], "ch": hit["ch"], "len": hit["len"], "src": "search", "at": iso(now)} | ({"full": True} if full(hit["t"]) else {})
+            found[i] = {"v": hit["v"], "ch": hit["ch"], "len": hit["len"], "src": "search", "at": iso(now)} | ({"full": True} if full(hit["t"]) else {}) \
+                       | ({"team": True} if official(hit, g) == "team" else {})
         if i in found: pend.pop(i, None)
         log("video search", i, "->", (hit or {}).get("t", "none" if res is not None else "no answer"))
     if json.dumps([found, pend], sort_keys=True) != before:
