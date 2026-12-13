@@ -29,7 +29,7 @@ html[data-design="pressbox"] #lineup-body .g-lg span:not(#_):not(#_):not(#_) { f
 html[data-design="pressbox"] #lineup-body .g-lg .lgn:not(#_):not(#_):not(#_) { display: inline !important; }
 html[data-design="pressbox"] #lineup-body .g-lg:has(.lgt) .lgn:not(#_):not(#_):not(#_) { display: none !important; }
 html[data-design="pressbox"] #lineup-body .g-lg .lgt:not(#_):not(#_):not(#_) { display: inline !important; }
-html[data-design="pressbox"] #lineup-body .g-lg .lgt + .nt:not(#_):not(#_):not(#_)::before { content: "· "; }
+html[data-design="pressbox"] #lineup-body .g-lg .lgt + .nt:not(#_):not(#_):not(#_)::before { content: "\00a0· "; }
 html[data-design="pressbox"] #lineup-body .tm:not(#_):not(#_):not(#_) { width: auto !important; max-width: none !important; height: 28px !important; padding-left: 0 !important; grid-template-columns: 26px minmax(0, 1fr) auto !important; column-gap: 6px !important; align-items: baseline !important; }
 html[data-design="pressbox"] #lineup-body .tm .badge:not(#_):not(#_):not(#_) { width: 22px !important; height: 22px !important; align-self: center; }
 html[data-design="pressbox"] #lineup-body .tm .nmw:not(#_):not(#_):not(#_) { align-items: baseline !important; gap: 7px !important; }
@@ -76,3 +76,9 @@ html[data-design="pressbox"] #n3 .n3-b[aria-current="page"] svg:not(#_):not(#_):
 html[data-design="pressbox"] #n3 svg:not(#_):not(#_):not(#_) { stroke-width: 1.7; }
 html[data-design="pressbox"] #n3 .n3-more:not(#_):not(#_):not(#_), html[data-design="pressbox"] #n3 .n3-bd i:not(#_):not(#_):not(#_), html[data-design="pressbox"] #n3 .n3-dn i:not(#_):not(#_):not(#_) { font: italic 500 12px var(--pb-s) !important; }
 html[data-design="pressbox"] #n3 .n3-dn b:not(#_):not(#_):not(#_) { font: 600 19px var(--pb-s) !important; font-feature-settings: "lnum"; }
+
+/* 3.244.3 (DJ: "Issue with the first time and the line break overlapping"): Suggestions and Sort keep their own line here,
+   so they never ride on the first time's centered rule */
+html[data-design="pressbox"] #lineup-body .sl-sort-row:not(#_):not(#_):not(#_) { height: auto !important; margin: 0 !important; padding: 6px 0 0 !important; }
+html[data-design="pressbox"] #lineup-body .sl-sort-row .sl-sort:not(#_):not(#_):not(#_), html[data-design="pressbox"] #lineup-body .sl-sort-row .ssg-btn:not(#_):not(#_):not(#_) { transform: none !important; }
+html[data-design="pressbox"] #lineup-body .sl-sort-row.ride + .tgroups > .tgroup:first-child > .tg-games:not(#_):not(#_):not(#_) { margin-top: 0 !important; }

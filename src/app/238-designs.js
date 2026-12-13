@@ -39,3 +39,22 @@
     }
     Array.prototype.forEach.call(box.children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-design-k") === DESIGN ? "true" : "false"); });
   }
+  // 3.244.3 (DJ, Dec 12: "Make a button next to the suggestions button that immediately switches the app design, just for
+  // me for testing purposes"): admin only. It sits between Suggestions and Sort, shows the current design's first letter,
+  // and each tap moves to the next design (Classic, Rundown, Marquee, Press Box, round again). Same saved choice as Settings.
+  function dsQuickBtn() {
+    var body = $("lineup-body"), row = body && body.querySelector(".sl-sort-row"); if (!row || row.querySelector(".ds-quick")) return;
+    if (typeof isAdmin !== "function" || !isAdmin()) return;
+    var sort = row.querySelector(".sl-sort"); if (!sort) return;
+    var b = el("button", "ssg-btn ds-quick", designName().charAt(0)); b.type = "button";
+    b.setAttribute("aria-label", "Design: " + designName() + ". Tap for the next design");
+    b.addEventListener("click", function (e) {
+      e.stopPropagation();
+      DESIGN = DESIGN_ORDER[(DESIGN_ORDER.indexOf(DESIGN) + 1) % DESIGN_ORDER.length];
+      try { localStorage.setItem("slate-design", DESIGN); } catch (e2) {}
+      applyDesign(); render();
+    });
+    row.insertBefore(b, sort);
+    if (typeof slSortPlace === "function") slSortPlace();
+  }
+  var renderLineupDs = renderLineup; renderLineup = function () { renderLineupDs.apply(this, arguments); try { dsQuickBtn(); } catch (e) {} };

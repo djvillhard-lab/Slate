@@ -11,6 +11,7 @@ DJ, Dec 12, 2026: asked for a full visual redesign, saw three directions, then c
 - The rules use `:not(#_):not(#_):not(#_)` to beat the older layered styles. They were first written with a small generator, but the three CSS files are the source now: edit them directly.
 
 ## Decisions and why
+- DJ's test switch (3.244.3): admin-only letter button between Suggestions and Sort on the slate (`dsQuickBtn` in 238-designs.js, wraps `renderLineup`); cycles the designs. Remove it when DJ is done testing.
 - Press Box (3.244.2, DJ Dec 12): no "On your slate:" lead-in on the reason tag; DJ didn't like it on every matchup. The tag alone stays.
 - Rundown (3.244.1, DJ Dec 12): no time column. DJ: the time "is causing unused space on left side"; matchups run the full width, the time is a row above each group, the rail sits at the left edge (`--rd-sp: 5px`).
 - Classic stays the default and is untouched: with no `data-design` attribute none of the new rules match.

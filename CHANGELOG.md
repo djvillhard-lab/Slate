@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.244.3 (Dec 12, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- For DJ only (testing): a small button between Suggestions and Sort on Today's Slate switches the design right away. It shows the current design's first letter (C, R, M or P) and each tap moves to the next one. Nobody else sees it; everyone still picks in Settings, Look and text size, Design.
+- Press Box design: the line beside the first start time ran straight through the Suggestions and Sort buttons. The buttons now keep their own line above it.
+
 ## 3.244.2 (Dec 12, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Press Box design: the words "On your slate:" are gone from under every matchup. The reason a game is on the slate (Your team, Ranked) still shows there, by itself.
