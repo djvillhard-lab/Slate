@@ -24,6 +24,13 @@ DJ, Dec 12, 2026: asked for a full visual redesign, saw three directions, then c
 - Marquee's losing bar is #17171B with #B4B4BC lettering (no filter): the old dimming failed contrast.
 - The page title rule is app-wide in Marquee and Press Box (`.toprow .title > .t`).
 
+## Every other page (Web 3.247.0, DJ Dec 13: "Do everything for all designs")
+- One app-wide layer per design, at the end of 131, 132 and 133 under the comment `3.247.0 EVERY OTHER PAGE`, instead of page-by-page rules. It covers matchup, quick look, Live feed, Explore, Box Office, On TV, Teams, Settings and its pages, and the sheets.
+- How it works: one list of the app's card classes (`.gv-card, .gv-head, .dv-card, .dv-run, .ev-card, .bet, .sa-row, .tvs-wall, .tvs-tv, .tp.mm-card, .navrow, .panel, .setcard, .optrow, .rpanel, .rsum, .lgcard, .ntm, .ntc, ...`) gets each design's card look. Glass: 22px glass panes. Marquee: every corner in `#app` square (the exceptions that stay round are in the first rule), flat black blocks, h2/h3 in Big Shoulders capitals, the pressed choice in yellow-green. Press Box: cards lose their boxes and sit under a thin rule, h2/h3 in Fraunces, the pressed choice filled cream.
+- A new page or card: add its card class to that list in all three files (the rule is long; search for `.gv-card`). Rules use four `:not(#_)` because `070-ux-review-3.css` has a three-id rule for corners.
+- Traps found: `.tp` is also the standing text on game cards (use `.tp.mm-card`); the on/off switches are `.seg2[data-pref]` and `#score-seg` and must be left out of "pressed" and "square" rules; Live feed play cards (`.fd-play`) keep their team-color left edge.
+- Not design-specific yet (uses the layer only): Explore's game tiles keep their own team-color wash; the matchup poster keeps its diagonal; box score tables keep Archivo numbers in every design, on purpose (numbers must line up).
+
 ## Rule for every release (DJ, Dec 12, 2026)
 "For all of these designs, need to ensure that all text sizes are tested and are compatible. Including classic." Before shipping anything that changes how a page looks, run it in all four designs at the smallest and largest text size, on iPhone and folded Duo:
 `for d in classic glass marquee pressbox; do for t in xs xl; do python3 scripts/shots.py <page> --readonly --text $t --sizes folded,iphone --name $d-$t --init "localStorage.setItem('slate-design','$d')"; done; done`
@@ -41,7 +48,7 @@ DJ, Dec 12, 2026: asked for a full visual redesign, saw three directions, then c
 - Differences from the mockups (`mockups/redesign/` on branch `claude/project-thread-2i0k0j`): the page header keeps Classic's structure; Marquee finals are two bars with the loser dimmed, not one diagonal split bar; Press Box has no separate ledger header.
 
 ## Open
-- Next pages, one release each, in this order: matchup and quick look, Live feed, Explore, Box Office, On TV, Teams, Settings.
+- Every page now follows the design (3.247.0). Left: page-specific polish as DJ reacts to each page on his phone.
 - The iPhone app's own edges (background behind the page, widgets, Live Activity) stay Classic. Matching them needs an `ios/` build, which waits for DJ's yes.
-- Not checked yet: the designs with the Sunday Paper theme, other fonts, and XL text.
+- Not checked yet: the designs with the Sunday Paper theme and other fonts; Simple mode; a live football Live feed (none was on at ship time, checked on a finished basketball game).
 - The choice is per phone, not per account (like the theme). Syncing it would be a small change if DJ wants it.

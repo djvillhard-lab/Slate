@@ -5,6 +5,16 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.247.0 (Dec 13, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Glass, Marquee and Press Box now cover every page, not just Today's Slate and All games: the matchup page, the quick look, the Live feed, Explore, Box Office, On TV, Teams, Settings and the pages inside it, and the sheets that slide up.
+- Glass: every card is a rounded pane of glass with a bright top edge, and tabs, chips and search boxes are rounded to match.
+- Marquee: every corner is square, cards are flat black blocks, section headings are tall capitals, and whatever is picked (a tab, a time, a font) is filled yellow-green.
+- Press Box: cards lose their boxes and sit under thin rules like newspaper columns, section headings are in the serif, and whatever is picked is filled cream.
+- On/off switches still look like switches in every design. Box score numbers keep the same lettering in every design so the columns line up.
+- Settings, Look and text size, Design no longer says the other pages are coming.
+- Classic is unchanged. Checked in all four designs at the smallest and largest text size on iPhone and folded Duo, and on the open Duo.
+
 ## 3.246.0 (Dec 13, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - New design: Glass, in place of Rundown (which sat too close to Classic). Games are frosted, rounded cards that glow with both teams' colors, the away team's from the top left and the home team's from the bottom right, over a soft blue and purple backdrop. The clock, channel and tags are round pills. It covers Today's Slate and All games (league headings, tabs and the small two-column cards included), and its colors carry to every page.
