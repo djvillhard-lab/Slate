@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.246.0 (Dec 13, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- New design: Glass, in place of Rundown (which sat too close to Classic). Games are frosted, rounded cards that glow with both teams' colors, the away team's from the top left and the home team's from the bottom right, over a soft blue and purple backdrop. The clock, channel and tags are round pills. It covers Today's Slate and All games (league headings, tabs and the small two-column cards included), and its colors carry to every page.
+- Anyone who had picked Rundown is moved to Glass. Settings, Look and text size, Design now lists Classic, Glass, Marquee and Press Box.
+- Checked in all four designs at the smallest and largest text size, on iPhone, folded Duo and open Duo.
+
 ## 3.245.2 (Dec 13, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - The slate now moves to the new day at midnight Central. Before, it stayed on the day before until 4 AM, so at 12:19 AM Sunday it was still showing Saturday's slate.
