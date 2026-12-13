@@ -305,6 +305,8 @@
   function dvGame(o, kind, kcls, note, text, label, play) {
     var st = dvState(o), c = dvCard("grp" + (st === "live" ? " lv" : ""), nlHex(o.ac), nlHex(o.hc)), p = dvPart(c);
     p.appendChild(dvHead(o.lg, null, "", st === "live" ? "Live" : st === "fin" ? "Final" : kind, st === "live" ? "red" : st === "fin" ? "dim" : kcls, note || o.note || ""));
+    // 3.242.0 (DJ): the weather icon just left of the card's tag, as on every game card (046-weather.js)
+    var dwg = o.game || games().filter(function (y) { return y.league === o.lg && teamMatch(o.away, y.away, o.lg) && teamMatch(o.home, y.home, o.lg); })[0], dwx = dwg && st !== "fin" ? wxOf(dwg) : null; if (dwx) { var dk = p.querySelector(".dv-h > .dv-kind"), di = wxIcon(dwx, "dv-wx"); di.setAttribute("role", "img"); di.setAttribute("aria-label", "Weather: " + dwx.say); di.title = dwx.say; if (dk) dk.parentNode.insertBefore(di, dk); else p.querySelector(".dv-h").appendChild(di); }
     var m = dvMatch(o); p.appendChild(m); if (o.game) { m.classList.add("tap"); m.addEventListener("click", function () { dvGoGame(o.game); }); }
     // 3.217.0 (DJ: "on the make picks tab, I want a quick read on the matchup and a quick preview for each team, shown before the
     // available picks"): the write-up's notes on each Make Picks game (worker/index.js pnotes, by ESPN game): the matchup read

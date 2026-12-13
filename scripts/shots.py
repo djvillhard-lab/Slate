@@ -153,7 +153,11 @@ def main():
         from urllib.parse import urlparse, parse_qs
         items = (parse_qs(urlparse(route.request.url).query).get("v") or [""])[0].split(";")
         kinds = [(73, 30, 6, 10, 1), (63, 49, 9, 16, 1), (95, 70, 10, 30, 0), (3, 45, 18, 31, 1), (1, 21, 5, 9, 1), (0, 55, 4, 8, 1), (0, 50, 3, 6, 0), (2, 60, 6, 9, 1), (3, 52, 7, 10, 0)]
-        out = {it: dict(zip("ctwgd", kinds[n % len(kinds)])) for n, it in enumerate(sorted(x for x in items if x))}
+        out = {}
+        for n, it in enumerate(sorted(x for x in items if x)):
+            c, t, w, g, d = kinds[n % len(kinds)]
+            out[it] = dict(c=c, t=t, f=t - 6, p=(n * 17) % 90, w=w, g=g, wd=(n * 70) % 360, d=d,
+                           hr=[dict(c=kinds[(n + k) % len(kinds)][0], t=t - k * 2, f=t - k * 2 - 6, p=(n * 17 + k * 10) % 100, w=w + k, g=g + k, d=d) for k in (1, 2, 3)])
         route.fulfill(body=json.dumps({"wx": out}), content_type="application/json")
     def espn(route):  # ESPN, fetched from here (the browser's own requests can be blocked in a sandbox)
         try:

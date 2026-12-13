@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.242.0 (Dec 13, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Weather icon moved to the top-right corner of every game card, just left of the card's tag (Ranked, Division, Event...), or alone in the corner when there's no tag. Same on the slate, All games, Suggestions and Explore's game cards. The dome stays the same.
+- Full matchup page: a new Weather section for football, soccer and baseball. It shows the conditions and temperature at kickoff, what it feels like, the wind (speed, direction and gusts), the chance of rain (or snow when it's cold), then each hour through the game (four for football and baseball, three for soccer) with its icon, temperature and chance of rain or snow. Indoor games say they're under a roof.
+- Quick look: the weather now sits on the same line as the stadium ("Hard Rock Stadium, Miami Gardens, FL · Cloudy · 52°").
+
 ## 3.241.2 (Dec 13, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Open Duo, sideways: Settings, Search, the slate's Sort and sparkle buttons and the rest of the top right step clear of iOS's own clock, Wi-Fi and location again (DJ: "Buttons hidden by WiFi in unfolded horizontal"). 3.234.3 had dropped that room on the open Duo too; only the folded Duo, where the clock sits under the hammer, runs to the edge.

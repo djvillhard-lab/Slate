@@ -146,7 +146,7 @@
       });
     }
     row.appendChild(main);
-    var sideEl = statusSide(g, mode); wxTag(sideEl, g); row.appendChild(sideEl);   // 3.241.0: the weather icon by the time
+    var sideEl = statusSide(g, mode); row.appendChild(sideEl);
     // the bell sits in the card's bottom right corner (3.29.1), clear of the clock and the channels
     // 3.77.0 (DJ): no bell on the slate's cards. In its corner, a quick button straight to the game's live feed (live and finished
     // games that have one). A game's notifications are still in its quick look: Live notification and Game alerts.
@@ -208,6 +208,7 @@
     // A line about both teams stays as it is; a live line with no team stays red
     if (mode === "lineup" && !g.custom) [].forEach.call(row.querySelectorAll("p.hl"), function (p) { hlTeamInk(g, p); });
     if (row.classList.contains("panel") && !g.custom) teamStripe(row, g);   // 3.91.0: the two teams' colors down the left edge
+    wxCorner(row, g);   // 3.242.0: the weather icon in the top-right corner, left of the tag (046-weather.js)
     return row;
   }
 

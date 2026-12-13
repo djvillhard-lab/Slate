@@ -1,14 +1,40 @@
-/* Weather at the game (Web 3.241.0): the small icon left of the time or clock on football, soccer and baseball cards,
-   and the words after the venue on the matchup page and in the quick look. Theme colors only (docs/DESIGN.md). */
-.g-side .s-wx { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+/* Weather at the game (Web 3.241.0; 3.242.0 moved the card icon into the top-right corner, left of the tag, added the
+   matchup page's Weather report and put the quick look's weather on the venue's line). Theme colors only (docs/DESIGN.md). */
 .wx-ic { display: inline-flex; flex: none; color: var(--muted); }
 .wx-ic svg { width: 15px; height: 15px; display: block; }
-.g-side .wx-ic svg { width: 16px; height: 16px; }
-.gv-loc:has(.wx-say) { flex-wrap: wrap; row-gap: 4px; }
-.wx-say { display: inline-flex; align-items: center; gap: 4px; }
-.gv-loc .wx-say .wx-ic svg { opacity: 1; }
-#games-body.ag2 .g.panel:not(:has(> .tray)) > .g-side > .s-wx { display: flex; justify-content: flex-start; }
-/* the weather gets its own line under the venue (centered on the matchup page's poster) */
-.gv-loc .wx-sep { display: none; }
-.gv-loc .wx-say { flex-basis: 100%; }
-.gv-poster > .gv-loc .wx-say { justify-content: center; }
+/* the card's corner: the icon, then the tag (which keeps its own look) */
+.g > .ccorner { position: absolute; top: 0; right: 0; display: flex; align-items: stretch; max-width: 60%; z-index: 1; }
+.g > .ccorner > .ctag { position: static; max-width: none; min-width: 0; }
+.g > .ccorner > .cwx { align-items: center; padding: 0 7px; }
+.g > .ccorner.solo > .cwx { padding: 4px 10px 3px; }
+.g > .ccorner > .cwx svg { width: 17px; height: 17px; }
+.g.panel.over > .ccorner, .sl-fin .g.panel > .ccorner { display: none; }
+/* the quick look: on the venue's line, flowing like text */
+.gv-loc.wx-loc { display: block; }
+.gv-loc.wx-loc > svg { display: inline-block; vertical-align: -2px; margin-right: 4px; }
+.gv-loc.wx-loc .wx-say { display: inline; white-space: nowrap; }
+.gv-loc.wx-loc .wx-say .wx-ic { display: inline-block; vertical-align: -3px; margin-right: 3px; }
+/* Explore's game cards: beside the tag in the header */
+.dv-h > .dv-wx { margin-left: auto; margin-right: 6px; align-self: center; }
+.dv-h > .dv-wx + .dv-kind { margin-left: 0; }
+.dv-h > .dv-wx svg { width: 17px; height: 17px; }
+/* the matchup page's Weather report */
+.wx-card { display: grid; gap: 12px; }
+.wx-top { display: flex; align-items: center; gap: 12px; }
+.wx-top .wx-big { color: var(--head); }
+.wx-top .wx-big svg { width: 38px; height: 38px; }
+.wx-main { display: grid; gap: 2px; min-width: 0; }
+.wx-main b { font-size: 20px; font-weight: 800; font-stretch: 85%; color: var(--ink); }
+.wx-main span { font-size: 14px; color: var(--muted); }
+.wx-facts { display: flex; flex-wrap: wrap; gap: 8px; }
+.wx-fact { display: grid; gap: 1px; padding: 8px 12px; border-radius: 6px; background: var(--raise); min-width: 0; }
+.wx-fact span { font-size: 12px; color: var(--muted); font-weight: 700; }
+.wx-fact b { font-size: 15px; font-weight: 800; color: var(--ink); }
+.wx-sub { margin: 0; font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.wx-hours { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 6px; margin-top: -6px; }
+.wx-hr { display: grid; justify-items: center; gap: 4px; padding: 8px 4px; border-radius: 6px; background: var(--raise); }
+.wx-hr .wx-ic svg { width: 22px; height: 22px; }
+.wx-hr-t { font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.wx-hr b { font-size: 15px; font-weight: 800; color: var(--ink); }
+.wx-hr-p { font-size: 12px; color: var(--muted); min-height: 14px; }
+.wx-card > .pv-at { margin: 0; }

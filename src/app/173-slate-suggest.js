@@ -79,10 +79,10 @@
     // corner tab (top right, red for live drama), and the line on why inside the card, led by any second reason
     var c = el("div", "ssg-item"); c.setAttribute("data-gid", s.g.id);
     var row = gameRow(s.g, "games", { league: true });
-    [].slice.call(row.querySelectorAll(":scope > .ctag")).forEach(function (t) { t.remove(); });
+    [].slice.call(row.querySelectorAll(":scope > .ctag, :scope > .ccorner > .ctag")).forEach(function (t) { t.remove(); });
     var lead = s.tags[0], liveTag = s.live && /^(Close finish|Upset watch|Big night)$/.test(lead);
     var tg = el("span", "ctag ssg-ctag" + (liveTag ? " upset" : ""));
-    tg.textContent = lead; row.appendChild(tg); row.classList.add("tagged");
+    tg.textContent = lead; row.appendChild(tg); row.classList.add("tagged"); wxCorner(row, s.g);   // 3.242.0: the weather icon beside the tag
     var more = s.tags.slice(1);
     if (s.text || more.length) {
       var ln = el("p", "hl ssg-in" + (liveTag ? " ssg-live" : ""));

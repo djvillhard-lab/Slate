@@ -65,6 +65,8 @@
       if (mybk && pa) pa.appendChild(mybk); else if (mybk && !ostrip) hd.insertBefore(mybk.parentNode, pf);
     }
     var mybc = mybCard(g); if (mybc) body.appendChild(mybc);  // Your bets, under the line (3.86.0)
+    // 3.242.0 (DJ: "add the more detailed weather report to the full matchup page"): football, soccer and baseball (046-weather.js)
+    var wxr = wxReport(g); if (wxr) { var wxs = el("div", "gv-sec open gv-sec-flat wx-sec"), wxh = el("div", "gv-sech"); wxh.appendChild(el("h2", null, "Weather")); wxs.appendChild(wxh); var wxi = el("div", "gv-sec-in"); wxi.appendChild(wxr); wxs.appendChild(wxi); body.appendChild(wxs); }
     // Claude's write (or regenerate) button sits right under the location and the betting line, in every sport (DJ, 3.52.5)
     // 3.231.0 (DJ, Dec 11: "I'm confused by the generate button as I don't know what it generates. Feels out of place"):
     // it now sits at the top of the section it writes (Preview before the game and while it's on, Recap after), named for it

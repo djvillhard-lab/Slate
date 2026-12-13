@@ -1,7 +1,9 @@
   // ---------- weather at the game (Web 3.241.0; DJ, Dec 12, 2026) ----------
-  // Football, soccer and baseball cards show one small icon by the start time or clock: a dome when the game is under a roof,
+  // Football, soccer and baseball cards show one small icon in the card's top-right corner, just left of its tag (3.242.0, DJ:
+  // it was by the start time in 3.241.0): a dome when the game is under a roof,
   // otherwise the weather at kickoff, one icon by priority: snow, then rain (or storms), then wind, then cold, then the sky
-  // (sunny, clear night, partly cloudy, cloudy). The matchup page and the quick look spell it out next to the venue.
+  // (sunny, clear night, partly cloudy, cloudy). The quick look says it after the venue, on the same line; the matchup page
+  // has a full Weather report (feels like, wind, rain chance, and the hours through the game).
   // Where: the stadium comes from ESPN's scoreboard, which the app already reads (recLearn → wxLearn): its town and whether
   // it's indoors (football and baseball; soccer has a short list of roofed grounds below). The forecast comes from Slate's
   // server (/api/wx, worker/weather.js, Open-Meteo, free), asked about once an hour for games in the next 7 days,
@@ -11,13 +13,13 @@
   // soccer grounds with a roof that closes (ESPN has no indoor flag for soccer); the roof icon shows there
   var WX_ROOF = /^(bc place|mercedes-benz stadium|johan cruijff arena|veltins-arena|merkur spiel-arena|stade pierre-mauroy|decathlon arena|principality stadium|estadio santiago bernabeu|santiago bernabeu)$/;
   var WX_VEN = {}, WX = {}, WX_ASKED = {}, wxAsking = false, wxFailAt = 0;
-  try { var wx0 = JSON.parse(localStorage.getItem("slate.wx") || "null"); if (wx0 && wx0.v === 1) { WX_VEN = wx0.ven || {}; WX = wx0.fc || {}; } } catch (e) {}
+  try { var wx0 = JSON.parse(localStorage.getItem("slate.wx") || "null"); if (wx0 && wx0.v === 2) { WX_VEN = wx0.ven || {}; WX = wx0.fc || {}; } } catch (e) {}
   function wxSave() {
     var cut = Date.now() - 3 * 86400000, ven = {}, fc = {};
     Object.keys(WX_VEN).forEach(function (k) { if ((WX_VEN[k].at || 0) > cut) ven[k] = WX_VEN[k]; });
     Object.keys(WX).forEach(function (k) { if ((WX[k].at || 0) > cut) fc[k] = WX[k]; });
     WX_VEN = ven; WX = fc;
-    try { localStorage.setItem("slate.wx", JSON.stringify({ v: 1, ven: ven, fc: fc })); } catch (e) {}
+    try { localStorage.setItem("slate.wx", JSON.stringify({ v: 2, ven: ven, fc: fc })); } catch (e) {}
   }
   function wxKey(lg, name, ms) { return recKey(lg, name) + "|" + etDate(ms); }
   function wxTown(s) { return String(s || "").replace(/[,;~<>\\\/]/g, " ").replace(/\s+/g, " ").trim(); }
@@ -102,21 +104,67 @@
     sv.setAttribute("viewBox", "0 0 24 24"); sv.setAttribute("fill", "none"); sv.setAttribute("stroke", "currentColor"); sv.setAttribute("stroke-width", k === "snow" ? "2.2" : "1.8"); sv.setAttribute("stroke-linecap", "round"); sv.setAttribute("stroke-linejoin", "round"); sv.setAttribute("aria-hidden", "true");
     pa.setAttribute("d", WX_PATH[k] || WX_PATH.cloud); sv.appendChild(pa); return sv;
   }
-  // the card: the icon just left of the start time or the clock (upcoming and live games; a final drops it)
-  function wxTag(side, g) {
-    if (!side || !g) return;
-    var st = status(g).kind; if (st !== "upcoming" && st !== "live") return;
-    var w = wxOf(g); if (!w) return;
-    var tm = side.querySelector(".s-cd, .s-time, .s-live"); if (!tm) return;
-    var wrap = el("span", "s-wx"), ic = el("span", "wx-ic wx-" + w.k);
-    ic.appendChild(wxSvg(w.k)); ic.setAttribute("role", "img"); ic.setAttribute("aria-label", "Weather: " + w.say); ic.title = w.say;
-    tm.parentNode.insertBefore(wrap, tm); wrap.appendChild(ic); wrap.appendChild(tm);
+  function wxIcon(w, cls) {
+    var ic = el("span", "wx-ic wx-" + w.k + (cls ? " " + cls : "")); ic.appendChild(wxSvg(w.k)); return ic;
   }
-  // the matchup page and the quick look: the words after the venue ("Lambeau Field, Green Bay · Cold · 28° · wind 14 mph")
+  // the card: the icon in the top-right corner, just left of the card's tag (or alone in the corner). Upcoming and live games;
+  // a final drops it. Called again by anything that replaces the tag afterwards (Suggestions).
+  function wxCorner(row, g) {
+    if (!row || !g) return;
+    var old = row.querySelector(":scope > .ccorner"), tag = row.querySelector(":scope > .ctag") || (old && old.querySelector(".ctag"));
+    if (old) { if (tag) row.appendChild(tag); old.remove(); }
+    var st = status(g).kind, w = st === "upcoming" || st === "live" ? wxOf(g) : null; if (!w) return;
+    var cn = el("span", "ccorner"), ic = wxIcon(w, "cwx");
+    ic.setAttribute("role", "img"); ic.setAttribute("aria-label", "Weather: " + w.say); ic.title = w.say;
+    cn.appendChild(ic); if (tag) cn.appendChild(tag); else cn.classList.add("solo");
+    row.appendChild(cn); row.classList.add("tagged");
+  }
+  // the quick look: the weather after the venue, on the same line ("Hard Rock Stadium, Miami Gardens, FL · Cloudy · 52°")
   function wxLine(g) {
     var w = wxOf(g); if (!w) return null;
-    var sp = el("span", "wx-say"); var ic = el("span", "wx-ic wx-" + w.k); ic.appendChild(wxSvg(w.k)); sp.appendChild(ic);
-    sp.appendChild(document.createTextNode(w.say + (status(g).kind === "over" ? "" : w.k === "dome" ? "" : " at kickoff"))); return sp;
+    var sp = el("span", "wx-say"); sp.appendChild(wxIcon(w));
+    sp.appendChild(document.createTextNode(w.k === "wind" || w.k === "dome" ? w.say.replace(/, gusts \d+/, "") : w.say.split(" · ").slice(0, 2).join(" · "))); return sp;
+  }
+  // the matchup page's Weather report: kickoff conditions, feels like, wind, rain or snow chance, then the hours through the game
+  var WX_DIRS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+  var WX_HRS = { football: 3, baseball: 3, soccer: 2 };
+  function wxReport(g) {
+    var v = wxVenue(g); if (!v) return null;
+    var w = wxOf(g); if (!w) return null;
+    var c = gvCard(null, "wx-card"), top = el("div", "wx-top");
+    top.appendChild(wxIcon(w, "wx-big"));
+    if (w.k === "dome") {
+      var dm = el("div", "wx-main"); dm.appendChild(el("b", null, BX_SPORT[g.league] === "soccer" ? "Under a roof" : "Indoors"));
+      dm.appendChild(el("span", null, "Played under a roof, so the weather outside won't matter.")); top.appendChild(dm); c.appendChild(top); return c;
+    }
+    var f = v.p && WX[v.p + "~" + v.h], ok = f && f.c != null, word = w.say.split(" · ")[0];
+    var main = el("div", "wx-main"), t = ok ? f.t : v.et;
+    main.appendChild(el("b", null, word + (t != null ? " · " + Math.round(t) + "°" : "")));
+    if (ok && f.f != null && Math.abs(f.f - f.t) >= 3) main.appendChild(el("span", null, "Feels like " + f.f + "°"));
+    top.appendChild(main); c.appendChild(top);
+    if (ok) {
+      var facts = el("div", "wx-facts"), snow = (f.c >= 71 && f.c <= 77) || f.c === 85 || f.c === 86 || (f.t != null && f.t <= 32);
+      var add = function (k, val) { var d = el("div", "wx-fact"); d.appendChild(el("span", null, k)); d.appendChild(el("b", null, val)); facts.appendChild(d); };
+      if (f.w != null) add("Wind", f.w + " mph" + (f.wd != null && f.w >= 3 ? " " + WX_DIRS[Math.round(f.wd / 45) % 8] : "") + (f.g != null && f.g >= f.w + 5 ? ", gusts " + f.g : ""));
+      if (f.p != null) add((snow ? "Snow" : "Rain") + " chance", f.p + "%");
+      c.appendChild(facts);
+      var n = WX_HRS[BX_SPORT[g.league]] || 3, hrs = (f.hr || []).slice(0, n);
+      if (hrs.length) {
+        var strip = el("div", "wx-hours"), t0 = Date.UTC(+v.h.slice(0, 4), +v.h.slice(4, 6) - 1, +v.h.slice(6, 8), +v.h.slice(8, 10));
+        [f].concat(hrs).forEach(function (x, i) {
+          var hw = wxPick(x.c, x.t, x.w, x.g, x.d), cell = el("div", "wx-hr");
+          cell.appendChild(el("span", "wx-hr-t", i ? new Date(t0 + i * 3600000).toLocaleTimeString("en-US", { hour: "numeric" }) : "Kickoff"));
+          cell.appendChild(wxIcon(hw)); cell.appendChild(el("b", null, x.t + "°"));
+          cell.appendChild(el("span", "wx-hr-p", x.p != null ? x.p + "%" : ""));
+          cell.setAttribute("aria-label", (i ? "" : "Kickoff: ") + hw.say + (x.p != null ? ", " + x.p + "% chance of rain or snow" : ""));
+          strip.appendChild(cell);
+        });
+        c.appendChild(el("p", "wx-sub", "Through the game"));
+        c.appendChild(strip);
+      }
+      c.appendChild(el("p", "pv-at", "Forecast from Open-Meteo, checked " + nlTime(f.at)));
+    } else c.appendChild(el("p", "pv-at", "ESPN's forecast at kickoff"));
+    return c;
   }
   // ask Slate's server for the forecast of every outdoor game in the next 7 days (or on now) whose forecast is over an hour old
   function wxAsk() {

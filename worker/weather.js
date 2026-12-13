@@ -1,7 +1,7 @@
 // Weather for football, soccer and baseball games (Web 3.241.0, DJ, Dec 12, 2026). GET /api/wx?v=<item>;<item>...
 // Each item is "<city>,<region>,<country>~<YYYYMMDDHH>": the stadium's town as ESPN gives it and the kickoff hour in UTC.
-// Answers { wx: { item: { c, t, w, g, d } } }: c = WMO weather code, t = temperature (°F), w = wind (mph), g = gusts (mph),
-// d = 1 in daylight. Nothing for an item that couldn't be found or is past the forecast.
+// Answers { wx: { item: { c, t, f, p, w, g, wd, d, hr } } } (see atHour; 3.242.0 added feels like, rain chance, wind direction
+// and the next three hours for the matchup page's weather report). Nothing for an item that couldn't be found or is past the forecast.
 // Source: Open-Meteo (open-meteo.com), free with no key. The town is looked up once (its geocoding search) and kept 30 days
 // at the edge; the forecast is one request for every town at once. A whole answer is kept 30 minutes, so phones asking for
 // the same games share it. Cloudflare's free plan allows 50 outside requests per run: at most 30 new towns per answer
@@ -47,19 +47,26 @@ export function parseItems(v) {
     .sort().slice(0, MAX_ITEMS);
 }
 
-// one location's hourly forecast at a UTC hour (YYYYMMDDHH)
+// one location's hourly forecast at a UTC hour (YYYYMMDDHH), plus the three hours after it (through the game)
+// c weather code, t temperature, f feels like, p chance of rain or snow (%), w wind, g gusts, wd wind from (degrees), d daylight
 export function atHour(fc, hour) {
   const h = (fc && fc.hourly) || {}, want = hour.slice(0, 4) + "-" + hour.slice(4, 6) + "-" + hour.slice(6, 8) + "T" + hour.slice(8, 10) + ":00";
   const i = (h.time || []).indexOf(want); if (i < 0) return null;
-  const n = (k) => (h[k] && h[k][i] != null ? Math.round(h[k][i]) : null);
-  const c = n("weather_code"), t = n("temperature_2m"); if (c == null || t == null) return null;
-  return { c, t, w: n("wind_speed_10m"), g: n("wind_gusts_10m"), d: n("is_day") };
+  const one = (j) => {
+    const n = (k) => (h[k] && h[k][j] != null ? Math.round(h[k][j]) : null);
+    const c = n("weather_code"), t = n("temperature_2m"); if (c == null || t == null) return null;
+    return { c, t, f: n("apparent_temperature"), p: n("precipitation_probability"), w: n("wind_speed_10m"), g: n("wind_gusts_10m"), wd: n("wind_direction_10m"), d: n("is_day") };
+  };
+  const x = one(i); if (!x) return null;
+  const hr = []; for (let j = i + 1; j <= i + 3; j++) { const y = one(j); if (!y) break; delete y.wd; hr.push(y); }
+  if (hr.length) x.hr = hr;
+  return x;
 }
 
 export async function weatherRoute(req, url, ctx, h) {
   const items = parseItems(url.searchParams.get("v"));
   if (!items.length) return h.json({ error: "v needed" }, 400);
-  const cache = caches.default, key = new Request("https://slate.cache/wx/v1?" + encodeURIComponent(items.join(";")));
+  const cache = caches.default, key = new Request("https://slate.cache/wx/v2?" + encodeURIComponent(items.join(";")));
   const kept = await cache.match(key); if (kept) return kept;
   const budget = { n: NEW_TOWNS }, places = Array.from(new Set(items.map((s) => s.split("~")[0])));
   const spots = {}; for (const p of places) spots[p] = await geocode(p, cache, ctx, budget);
@@ -68,7 +75,7 @@ export async function weatherRoute(req, url, ctx, h) {
   if (found.length) {
     const lat = found.map((p) => spots[p].lat).join(","), lon = found.map((p) => spots[p].lon).join(",");
     try {
-      const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon + "&hourly=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m,is_day&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=GMT&past_days=1&forecast_days=8");
+      const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon + "&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,is_day&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=GMT&past_days=1&forecast_days=8");
       if (!r.ok) return h.json({ error: "forecast " + r.status }, 502);
       let fc = await r.json(); if (!Array.isArray(fc)) fc = [fc];
       const byPlace = {}; found.forEach((p, i) => { byPlace[p] = fc[i]; });
