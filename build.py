@@ -181,6 +181,10 @@ def main():
     with open(VER, "w", encoding="utf-8", newline="") as f:
         f.write(json.dumps({"build": build}))
     print("Slate %s: built index.html (%d KB), build %s" % (version, len(body.encode("utf-8")) // 1024, build))
+    # docs/STANDARDS.md: the size budget and the secret patterns, checked on every build (GitHub checks them again on push)
+    if not PLAIN:
+        chk = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "scripts", "budget.py"), "--quiet"], capture_output=True, text=True)
+        if chk.returncode: print("STANDARDS CHECK FAILED (docs/STANDARDS.md). Don't push this:\n" + (chk.stdout or chk.stderr).strip())
     if PLAIN:
         print("A --plain build, for looking only. Don't commit it: run python3 build.py again when you're done.")
 

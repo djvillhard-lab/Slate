@@ -1,0 +1,27 @@
+name: Standards check
+# Free checks on every push (docs/STANDARDS.md): no secret in what was pushed, the app within its size budget, and
+# index.html built from src/. A red X here means: stop and tell DJ. It does not block the deploy (Cloudflare ships
+# main by itself), so a failure needs a follow-up push or a revert.
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  standards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Secret scan (whole history)
+        run: |
+          curl -sSL -o /tmp/gitleaks.tgz https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz
+          echo "5bc41815076e6ed6ef8fbecc9d9b75bcae31f39029ceb55da08086315316e3ba  /tmp/gitleaks.tgz" | sha256sum -c -
+          tar -xzf /tmp/gitleaks.tgz -C /tmp gitleaks
+          /tmp/gitleaks git --no-banner --redact .
+      - name: Size budget and secret patterns
+        run: python3 scripts/budget.py
+      - name: index.html matches src/
+        run: python3 build.py --check

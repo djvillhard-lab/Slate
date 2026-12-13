@@ -1,0 +1,11 @@
+# Secret scan settings for .github/workflows/checks.yml (docs/STANDARDS.md).
+# Gitleaks' own rules, minus the two values in this repo that are public on purpose.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Public on purpose: the Supabase publishable key and the web-push public key"
+regexes = [
+  '''sb_publishable_[A-Za-z0-9_-]+''',
+  '''BGOiSg4w33W5Lui867BMvNq2fDnRLjdoOADhr5Vx_C2gOaibYV8joMK8K6ibx9o8sZFByk_K107NupNiJNORWNY''',
+]

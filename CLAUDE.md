@@ -68,7 +68,7 @@ Elsewhere: `worker/` (Cloudflare API, cron, alerts), `scripts/` (tick.py and the
 4. Add the CHANGELOG.md entry on top, in DJ's plain style, with its TestFlight line: `TestFlight: <last build>, no new build (web only)`, or the new build when `ios/` changed (see the top of CHANGELOG.md).
 5. `python3 build.py`. It embeds the changelog, stamps the build time into index.html and version.json together, and refuses if the version and changelog don't match.
 6. Check it: `SLATE_PASS=<test passcode> python3 scripts/shots.py <pages> [--sizes folded,open,iphone]` screenshots the pages you touched at DJ's three phone shapes and prints page errors and pages wider than the screen. Look at every screenshot. Sign in as the **test account** (id `tester`, made Nov 16, 2026 so checks never touch a real person's profile; it is left out of the People counts, feedback and the admin's list of people). In DJ's Claude projects its passcode is in the project files at `/mnt/project-files/test-account/passcode` and shots.py reads it by itself when `SLATE_PASS` isn't set. Never use Drew's or anyone else's passcode for checks, and never put a passcode in the repo (it's public). Check them yourself and ship; show DJ screenshots only when DJ asks or when a request could go two ways.
-7. Commit following **Commit messages** below, then push. If the push is rejected, another chat shipped first: pull --rebase, renumber, rebuild, push.
+7. Check the change against **Standards check** below. Commit following **Commit messages** below, then push. If the push is rejected, another chat shipped first: pull --rebase, renumber, rebuild, push.
    - On a conflict in `index.html` or `version.json`: don't merge them by hand. Resolve `src/` and CHANGELOG.md, then run `python3 build.py --force`.
 8. If the change fixes or answers something a person sent from the app (Settings → Send feedback), mark it addressed so it shows on DJ's Project status page: `python3 scripts/feedback.py --open` lists what's still open with ids, then `python3 scripts/feedback.py --done <id> --note "<what fixed it, a few words>" --version <version>`. Only after it has shipped, and only when it really covers what they wrote. (Needs the reader key in DJ's Claude project files; skip it without one.)
 9. **Keep the app tour current (DJ, Dec 2, 2026: "With updates we make, ensure the new user tour is updated as well").** If the change adds a feature people should know about, or renames, moves or removes something the tour shows (a page, tab, button, the bar, Board, Explore, picks, Settings rows), update its stops in `src/app/234-tour.js` (`tourSteps`: the words and the `at` selectors) in the same push, and say so in the changelog entry. Check the stop with shots.py (`docs/pages/tour.md` has the recipe).
@@ -82,6 +82,20 @@ The app's code goes into index.html with comments and spare spaces stripped (`sc
 - Never write `onclick="..."`, `onerror="..."` or any other `on...=` attribute, or a `javascript:` link, into HTML (in `body.html` or in a string the code builds). The browser ignores them now. Use `addEventListener` or `el.onclick = function`.
 - A new `<script>` block in `src/shell.html` needs nothing: build.py lists every block's fingerprint in the page. A script file from another site is refused; copy it into the repo instead.
 - Fetching from a new outside address? Add it to `connect-src` in `_headers`, or the request fails silently in the app. `scripts/shots.py` sends the page with those headers and prints `blocked by the script rule: ...` when the rule stops something, so check its output.
+
+## Standards check (every change, before you push)
+DJ, Dec 12, 2026: every change is checked against `docs/STANDARDS.md` (read the section your change touches). **If a change would break one, stop and tell DJ.**
+- **Secrets:** no key, token, passcode or passcode hash in code, commits, workflow inputs or logs. Secrets live only in Cloudflare, Supabase and GitHub secrets.
+- **Server:** anything beyond public sports data checks the passcode on the server (`whoIs`); people touch only their own `u/<id>/` space; admin actions check `me.admin`.
+- **Claude:** only on a tap, counted (`logUsage`), stopped by the 10-a-day and daily-budget caps before the call. Nothing else that costs money.
+- **Database:** row level security on every table; the public key reads only shared game data; read only the fields you need, batched, never in a loop or blind on a timer.
+- **Page:** outside text goes in as text (`el`, `textContent`), never `innerHTML`; the script rule above stays; data links are https.
+- **iPhone bridge:** accepts messages only from Slate's own address; validate every message.
+- **No new dependency** and no file loaded from another site without DJ's yes.
+- **Speed:** a page fetches only what it shows and never the same thing twice; live polls cover live games only and stop in the background; no new timer that runs when there is nothing to do.
+- **Server limits:** under 35 outside requests per worker run (the limit is 50, and going over fails silently).
+- **Budgets:** `python3 build.py` runs `scripts/budget.py` (size and secret patterns) and GitHub runs it again with a secret scan on every push ("Standards check"). "STANDARDS CHECK FAILED" or a red X means stop; never raise a budget yourself.
+- Changed what a page fetches? `node scripts/netcount.js` counts requests per page; compare with the table in STANDARDS.md.
 
 ## Commit messages (DJ and Drew read the feed)
 DJ and his brother Drew each run their own Claude on this repo and follow each other's work in the commit feed on GitHub (`/commits/main`). Every commit that lands on main, including a squash or merge commit, must read well there:
