@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.247.3 (Dec 13, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Today's Slate: a long league line on a game ("College Hoops USLBM Coast to Coast Challenge") no longer drops its last word to a second line when there is room beside it. The line now runs on over the empty space above the clock, up to the tag in the corner. If it still wouldn't fit on one line, or would touch anything, it wraps as before.
+- Checked in all four designs at the smallest, large and largest text size on iPhone, folded Duo and open Duo: no league line touches the tag, clock or channel.
+
 ## 3.247.2 (Dec 13, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Glass design: on a game with a tag in the top right corner (All EPL, Ranked, Added), the clock, countdown and channels now start below the tag. Before, with two channels and the weather on the card, the tag sat on top of the countdown.

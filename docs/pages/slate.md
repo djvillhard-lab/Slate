@@ -243,3 +243,6 @@ DJ: "Need to ensure college rankings are updated as AP poll comes out."
 - DJ: "It should switch to Today at midnight if no in progress games are going on the previous days slate". `todayInHome()` (030-helpers) is now the Central calendar day; it used to be 4 AM.
 - Between midnight and 4 AM the day before stays "today" only while a game on that day's slate is live or past its start and delayed (`dayHold`, kept in localStorage `slate.dayHold`). `dayTurn()` in 047-day-turn.js decides it on every render (every minute and every score) and when the app comes back, and moves the slate to the new day when the hold ends. It never moves back, and it only moves you if you were on the day that ended.
 - The title stays "Tonight's Slate" while held. The server (worker/alerts.js Board and alerts) still turns its day at 4 AM; that's separate.
+
+## League line uses the room beside it (Web 3.247.3, DJ Dec 13, 2026)
+- DJ: "There's room here for challenge to go on the top line and not move to it's own line." `slateWidenLeague` (170-slate-page.js, called at the end of `slateFitNames`) gives a wrapping `.g-lg` a negative right margin up to the corner tag (or the card edge), and keeps it only if the line is then one line and overlaps nothing in `.g-side`, `.add` or `.ctag`. Slate only; All games is untouched.

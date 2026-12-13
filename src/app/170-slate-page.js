@@ -354,6 +354,31 @@
         if (n && ab) { n.dataset.full = n.textContent; n.textContent = ab; n.setAttribute("title", n.dataset.full); }
       });
     });
+    slateWidenLeague(box);
+  }
+
+  // 3.247.3 (DJ: "There's room here for challenge to go on the top line and not move to it's own line"): a league line
+  // that wraps is let out to the right, over the empty top of the clock column, as far as the corner tag (or the card's
+  // edge with no tag). It keeps the extra room only if that puts it on one line and it touches nothing; otherwise it
+  // stays as it was. Runs in every design; a design that lays the line out differently just doesn't qualify.
+  function slateWidenLeague(box) {
+    Array.prototype.forEach.call(box.querySelectorAll(".g.panel"), function (p) {
+      var l = p.querySelector(".g-main > .g-lg"); if (!l) return;
+      if (l.style.marginRight) l.style.marginRight = "";
+      if (!l.offsetHeight) return;
+      var cs = getComputedStyle(l), lh = parseFloat(cs.lineHeight) || (parseFloat(cs.fontSize) || 13) * 1.3, pad = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+      var one = function () { return l.clientHeight - pad < lh * 1.6; };
+      if (one()) return;
+      var lr = l.getBoundingClientRect(), pr = p.getBoundingClientRect(), k = lr.width ? l.offsetWidth / lr.width : 1;
+      var tag = null; Array.prototype.forEach.call(p.children, function (c) { if (c.classList.contains("ctag") && c.offsetWidth) tag = c; });
+      var limit = tag ? tag.getBoundingClientRect().left - 8 / k : pr.right - (parseFloat(getComputedStyle(p).paddingRight) || 0) / k;
+      var extra = Math.floor((limit - lr.right) * k); if (extra < 8) return;
+      l.style.marginRight = -extra + "px";
+      var a = l.getBoundingClientRect(), hit = !one();
+      if (!hit) Array.prototype.forEach.call(p.querySelectorAll(".g-side > *, .g-side .s-row > *, .add, .ctag"), function (c) {
+        var b = c.getBoundingClientRect(); if (b.width && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) hit = true; });
+      if (hit) l.style.marginRight = "";
+    });
   }
 
   // ---- The Athletic Newsletters fold up like Betting lines (DJ, 3.77.0) ----
