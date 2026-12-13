@@ -1,24 +1,32 @@
 # Designs (Settings > Look and text size > Design)
 
-DJ, Dec 12, 2026: asked for a full visual redesign, saw three directions, then chose to ship all three next to today's look and let each person pick. Names are his: **Classic** (today's look, the default), **Rundown**, **Marquee**, **Press Box**.
+DJ, Dec 12, 2026: asked for a full visual redesign, saw three directions, then chose to ship all three next to today's look and let each person pick. Names are his: **Classic** (today's look, the default), **Rundown**, **Marquee**, **Press Box**. Dec 13: he had Rundown replaced by **Glass** (below).
 
 ## What's done (Web 3.244.0, web only)
 - Picker: `src/app/238-designs.js` (`DESIGNS`, `applyDesign`, `drawDesigns`), markup in `body.html` (`#design-list`), drawn from `230-settings.js`. Saved per phone in `localStorage["slate-design"]`; Classic = no attribute, the others set `data-design` on `<html>`.
-- One stylesheet per design, every rule scoped under `html[data-design="..."]`: `131-design-rundown.css`, `132-design-marquee.css`, `133-design-pressbox.css`. Shared font faces and the picker's own styles: `130-designs.css`. Fonts in `fonts/` (README there).
+- One stylesheet per design, every rule scoped under `html[data-design="..."]`: `131-design-glass.css`, `132-design-marquee.css`, `133-design-pressbox.css`. Shared font faces and the picker's own styles: `130-designs.css`. Fonts in `fonts/` (README there).
 - Release 1 covers Today's Slate (`#lineup-body`), its title, and the bottom bar (`#n3`). No markup or JS on the slate changed, so features are identical in all four.
 - Marquee and Press Box override the theme color variables, so their colors reach every page; layout elsewhere is still Classic.
 - Marquee team bars: `155-team-stripe.js` sets `--ts-ab/--ts-at` (away bar, text) and `--ts-hb/--ts-ht` with `tsBar()`, which keeps the lettering at 4.5:1 or better.
 - The rules use `:not(#_):not(#_):not(#_)` to beat the older layered styles. They were first written with a small generator, but the three CSS files are the source now: edit them directly.
 
+## Glass replaced Rundown (Web 3.246.0, DJ Dec 13, 2026)
+- DJ: "I think rundown is too similar to classic. Replace rundown with a new design." He turned down a first round (Scorebug: teams side by side; Flipboard: amber arrivals board; Blackout: black and white thin type) and picked Glass over Faceoff and Neon in the second. Don't offer the five rejected ones again. Mockup CSS for all six is in /mnt/project-files/redesign/concepts/.
+- `131-design-glass.css` (the Rundown file is gone). Key `glass`; a saved `rundown` choice is moved to `glass` at load (238-designs.js).
+- Covers Today's Slate and All games; colors app-wide. The bar keeps Classic's glass capsule, which already fits.
+- No `backdrop-filter` on cards, on purpose: dozens of blurred layers cost scrolling speed. The frosted look is gradients over a solid fill.
+- Each card's glow uses `--ts-a` (top left, away) and `--ts-h` (bottom right, home), so both teams' colors show.
+- Shipping lesson: 3.246.0's first push went out with merge-conflict marks in index.html (a `git stash pop` after a pull conflicted there). Commit or discard index.html/version.json before pulling, and grep for conflict marks before every push.
+
 ## All games (Web 3.245.0)
 - Marquee and Press Box only. The card rules are shared: every slate card rule is scoped `:is(#lineup-body, #games-body)`, so a card fix lands on both pages. All games' own parts (league headings `.sec.ag-sec`, tabs `.cf-tab`, the small two-column cards `#games-body.ag2`) are at the end of 132 and 133.
-- Rundown has no All games rules: DJ is replacing it (Dec 12: "too similar to classic"). Three replacement mockups (Scorebug, Flipboard, Blackout) are in /mnt/project-files/redesign/concepts/ as injectable CSS; his pick is pending.
+- Glass has its own All games rules in 131 (see above).
 - Marquee's losing bar is #17171B with #B4B4BC lettering (no filter): the old dimming failed contrast.
 - The page title rule is app-wide in Marquee and Press Box (`.toprow .title > .t`).
 
 ## Rule for every release (DJ, Dec 12, 2026)
 "For all of these designs, need to ensure that all text sizes are tested and are compatible. Including classic." Before shipping anything that changes how a page looks, run it in all four designs at the smallest and largest text size, on iPhone and folded Duo:
-`for d in classic rundown marquee pressbox; do for t in xs xl; do python3 scripts/shots.py <page> --readonly --text $t --sizes folded,iphone --name $d-$t --init "localStorage.setItem('slate-design','$d')"; done; done`
+`for d in classic glass marquee pressbox; do for t in xs xl; do python3 scripts/shots.py <page> --readonly --text $t --sizes folded,iphone --name $d-$t --init "localStorage.setItem('slate-design','$d')"; done; done`
 
 ## Decisions and why
 - Press Box (3.245.1, DJ Dec 13): start times are left-aligned, not centered.
