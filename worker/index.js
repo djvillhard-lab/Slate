@@ -381,7 +381,7 @@ export default {
 
 The play, as ESPN wrote it: ${fp.text}
 ${fp.when ? "When: " + fp.when + "\n" : ""}${fp.before.length ? "The plays just before it:\n- " + fp.before.join("\n- ") + "\n" : ""}
-Explain the call to a casual fan in 2 or 3 short sentences, 60 words at most: what the rule is, why it applies here, and what it means right now (yards, free throws, a power play, a restart). Use only the play text above and the sport's general rules; never add facts about this game, players or teams that the text doesn't give. If the play is not a call or a rule, say plainly what happened and why it matters. Write like a news report: never say "I" or "we", no greeting, no heading, no markdown.`;
+Explain the call to a casual fan in 2 or 3 short sentences, 60 words at most: what the rule is, why it applies here, and what it means right now (yards, free throws, a power play, a restart). Use only the play text above and the sport's general rules; never add facts about this game, players or teams that the text doesn't give. Be exact about the rule itself; leave out any detail you are not sure of rather than guess. "Served by" on a bench penalty names the player who sits in the box for the team. If the play is not a call or a rule, say plainly what happened and why it matters. Write like a news report: never say "I" or "we", no greeting, no heading, no markdown.`;
       let out;
       try { out = await claudeStream(env, { model: "claude-haiku-5-5", max_tokens: 600, thinking: { type: "disabled" }, output_config: { effort: "low" }, messages: [{ role: "user", content: text }] }); }
       catch (e) { return json({ error: "Claude didn't answer. Try again.", why: String(e && e.message || e).slice(0, 160) }, 502); }
