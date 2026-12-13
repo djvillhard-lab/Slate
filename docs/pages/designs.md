@@ -11,6 +11,7 @@ DJ, Dec 12, 2026: asked for a full visual redesign, saw three directions, then c
 - The rules use `:not(#_):not(#_):not(#_)` to beat the older layered styles. They were first written with a small generator, but the three CSS files are the source now: edit them directly.
 
 ## Decisions and why
+- Rundown (3.244.1, DJ Dec 12): no time column. DJ: the time "is causing unused space on left side"; matchups run the full width, the time is a row above each group, the rail sits at the left edge (`--rd-sp: 5px`).
 - Classic stays the default and is untouched: with no `data-design` attribute none of the new rules match.
 - Restore point: branch `pre-designs` (main just before this work). Turning the feature off = remove the four lines in `src/shell.html` and the picker.
 - Don't override `.nm` flex/width in a design: `slateFitNames` (170-slate-page.js) measures it to shorten names.

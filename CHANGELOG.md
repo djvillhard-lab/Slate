@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.244.1 (Dec 12, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Rundown design: the matchups now stretch across the whole page. The start time sat in its own column down the left side and left empty space under it; it is now a short line above each group of games, and the rail with a dot for each game hugs the left edge. Three-digit scores no longer run into the channel name.
+
 ## 3.244.0 (Dec 12, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - New: pick a design. Settings, Look and text size now starts with Design, with four choices: Classic (the look Slate has had all along, and still what everyone starts on), Rundown, Marquee and Press Box. The choice is kept on each phone, so the folded Duo, an iPad and a computer can each have their own.
