@@ -129,7 +129,7 @@
     var wr0 = typeof walRules === "function" ? walRules() : null, nl0 = (state.newsletters || []).length;
     set("sp-slate", ["Slate rules", "scores " + (state.showScores ? "shown" : "hidden"), wr0 ? "Worth a look " + (wr0.on ? "on" : "off") : "", nl0 ? nl0 + " newsletter" + (nl0 > 1 ? "s" : "") : ""].filter(Boolean).join(" · "));
     var th = THEMES[state.look], sz = state.textSize === "auto" ? "Auto" : String(state.textSize || "m").toUpperCase();
-    set("sp-look", (th ? th[0] : "Midnight") + " · " + fontName() + " · text " + sz + (typeof SM === "object" && SM && smOn() ? " · Simple mode" : ""));
+    set("sp-look", (typeof DESIGN === "string" && DESIGN !== "classic" ? designName() + " · " : "") + (th ? th[0] : "Midnight") + " · " + fontName() + " · text " + sz + (typeof SM === "object" && SM && smOn() ? " · Simple mode" : ""));
     set("sp-account", !signed ? "Not logged in on this phone" : "Logged in as " + (me === "dj" ? "DJ" : nm || me) + (isAdmin() ? " · people and invites" : ""));
     set("sp-about", "Send feedback, share the slate · Slate " + SLATE_VERSION);
   }
@@ -154,6 +154,7 @@
       tg.appendChild(b);
     });
     drawFonts();
+    if (typeof drawDesigns === "function") drawDesigns();
     Array.prototype.forEach.call($("size-seg").children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-size") === state.textSize ? "true" : "false"); });
     var asn = $("auto-size-note"); if (asn) { var zz = Math.round(systemTextZoom() * 100); asn.textContent = "Auto matches your iPhone's text size (" + zz + "% right now). M is 100%."; }
     Array.prototype.forEach.call($("size-seg-wide").children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-size") === (state.textSizeWide || state.textSize) ? "true" : "false"); });

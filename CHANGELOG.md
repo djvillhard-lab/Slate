@@ -5,6 +5,15 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.244.0 (Dec 12, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- New: pick a design. Settings, Look and text size now starts with Design, with four choices: Classic (the look Slate has had all along, and still what everyone starts on), Rundown, Marquee and Press Box. The choice is kept on each phone, so the folded Duo, an iPad and a computer can each have their own.
+- Rundown keeps today's colors but drops the cards: a time rail runs down the left with a dot for each game (red while it's live), scores sit in one tall column, and a red "Now" line marks where the live games end.
+- Marquee is black with a yellow-green accent and tall capital letters. Each team is a full-width bar in its own color, with white or black lettering picked so it always reads clearly.
+- Press Box is warm black and cream with a newspaper serif: dotted lines lead from each team to its score, and a game's one-liner reads like a headline.
+- This first release changes Today's Slate and the bottom bar. In Marquee and Press Box the colors and the selected-button color carry to every page; the other pages keep the Classic layout until they are redone one at a time. Nothing about which games show, the data or the buttons changes in any design.
+- The tour's Settings stop now mentions designs.
+
 ## 3.243.8 (Dec 12, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Box Office: the small team logo on each player's photo sat half off the photo and ran into the start of the stat line ("38 PTS") when the cards show in two columns (Duo open sideways). It now sits on the bottom corner of the photo, clear of the text, on every screen.

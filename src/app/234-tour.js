@@ -69,7 +69,7 @@
       { title: "Your lock", text: "Make one game a day your lock and every right pick on it scores double points. You can move it until that game starts.", at: [".dv-lock"], go: function () { tourGo("news"); tourExplore("play"); } },
       { title: "All games", text: "Every game today, league by league. All, Live and Completed narrow the whole day. Open a league for its own filters (ranked, national TV, a conference). The square button fits two columns of games.",
         at: ["#games-body .ag-top", "#games-body .ag-sec"], go: function () { tourExplore("home"); tourGo("games"); tourTop(); } },
-      { title: "Search and Settings", text: "Search finds teams, players and the day's games. Settings has five rows: My slate, Alerts and email, Look and text (themes, fonts, text size, Simple mode), Account, and Help and about, where this tour lives.",
+      { title: "Search and Settings", text: "Search finds teams, players and the day's games. Settings has five rows: My slate, Alerts and email, Look and text (designs, themes, fonts, text size, Simple mode), Account, and Help and about, where this tour lives.",
         at: [".pillgroup:has(#btn-find)", "#btn-settings", "#l-btn-settings"], go: function () { tourGo("lineup"); tourTop(); } },
       { title: "That's the tour", text: "Take it again any time from Settings > Help and about. Enjoy the games.", end: true, go: function () { tourRow(false); tourGo("lineup"); tourTop(); } }
     ].filter(function (s) { return !s.when || s.when(); });
