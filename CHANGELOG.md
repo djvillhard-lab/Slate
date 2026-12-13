@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.247.5 (Dec 13, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Glass design: scores now line up in one column on every game card, on Today's Slate and All games. Before, each card's score sat wherever its own clock and channel left room, so a card with a wide channel pushed its score further left than the next one.
+- Measured at the smallest, normal and largest text size on iPhone and folded Duo: every card on a page has its score at the same spot.
+
 ## 3.247.4 (Dec 13, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Text is now the same size in every design. Glass, Marquee and Press Box each had their own sizes for team names, records, scores, clocks, channels, one-liners, league lines, time headings, tabs, league headings and page titles on Today's Slate and All games. All of those now use Classic's sizes at every Text size setting. Each design keeps its own lettering and style.

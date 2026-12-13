@@ -36,6 +36,7 @@ DJ, Dec 12, 2026: asked for a full visual redesign, saw three directions, then c
 `for d in classic glass marquee pressbox; do for t in xs xl; do python3 scripts/shots.py <page> --readonly --text $t --sizes folded,iphone --name $d-$t --init "localStorage.setItem('slate-design','$d')"; done; done`
 
 ## Decisions and why
+- Glass (3.247.5, DJ: "align scores on matchup cards between all"): the right column uses the app's shared `--side-w` (measured in 240-chrome.js) like Classic, not `width: auto`, so scores share one column. Don't set `.g-side` to auto width in a design that shows scores left of it.
 - SAME TEXT SIZE IN EVERY DESIGN (3.247.4, DJ Dec 13: "it doesn't seem like the font text size is the same and consistent between them"). 131, 132 and 133 contain NO `font-size` and no `font:` shorthand with a size: a design sets font-family, weight, style and line-height only, and Classic's sizes apply. Don't add a size to a design file; if a design seems to need one, ask DJ. To verify, measure computed font-size on the same elements in all four designs (they must be equal). Text size is page zoom (`--z`), so equal at M means equal at every setting.
 - Glass (3.247.2, DJ's screenshot Dec 13): the tag pill is absolutely placed top right, so a tagged card's `.g-side` gets 30px top padding. With two channels and weather it used to run under the tag. Any new absolutely placed corner item needs the same.
 - Press Box (3.245.1, DJ Dec 13): start times are left-aligned, not centered.
