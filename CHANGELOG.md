@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.247.1 (Dec 13, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Explore, Make Picks: soccer games now show the home team first, like the rest of the app. Man Utd at Crystal Palace was showing United on top and first in "Who wins?"; it now reads C Palace, Draw, Man Utd.
+- The same order now holds on the matchup card, "How they come in", the "Who wins?" buttons, the game dots at the top, the lock line and the results on the leaderboard.
+
 ## 3.247.0 (Dec 13, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Glass, Marquee and Press Box now cover every page, not just Today's Slate and All games: the matchup page, the quick look, the Live feed, Explore, Box Office, On TV, Teams, Settings and the pages inside it, and the sheets that slide up.
