@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.243.8 (Dec 12, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Box Office: the small team logo on each player's photo sat half off the photo and ran into the start of the stat line ("38 PTS") when the cards show in two columns (Duo open sideways). It now sits on the bottom corner of the photo, clear of the text, on every screen.
+
 ## 3.243.7 (Dec 12, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Speed review: when a page opens, the shared game data it needs (the day's slate, scores, previews, standouts) is now fetched in one request instead of one request per piece. Opening Today's Slate made 20 separate database requests; it now makes a handful. Nothing looks different; the slate fills in sooner on cellular.

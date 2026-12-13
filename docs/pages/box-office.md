@@ -1,5 +1,5 @@
 # Box Office (and Player rankings)
-Last updated: Nov 30, 2026, 3.198.0
+Last updated: Dec 12, 2026, 3.243.8
 
 Code: `src/app/120-box-office.js` (Box Office = the `moments` view, `renderMoments`; Player rankings = the `best` view, `renderBest`, not in the menu). Styles: `src/styles/095-box-office.css` (plus older `rk-`/`mm-` rules in 040-components.css).
 
@@ -17,6 +17,8 @@ Code: `src/app/120-box-office.js` (Box Office = the `moments` view, `renderMomen
 - Headshot badge logo (3.90.1): `playerFace` uses the logo straight from Box Office's scoreboards (`MM_LOGO` via `mmLogoNote`, by league + abbreviation or #id) as a plain img; only falls back to the lettered chip / shared `addLogo` when there's none or it fails. DJ's phone showed lettered chips for most college teams through the shared lookup even after 3.89.4; not reproducible in a browser.
 
 - "Slate" chip on a card whose game was on your slate that day (`onSlateRow`): the loaded day matches the slate's games by both teams; other days use the saved lineup ids (league-away-home, a "-2" suffix ignored). The 3.76.0 cards had dropped it; back in 3.100.4.
+
+- Headshot badge position (3.243.8, DJ's screenshot Dec 12): in two or more columns (#mm-body 660px+, Duo open sideways) the headshot is 32px and the old right -7px overhang pushed the logo into the stat line. Box Office cards now keep the badge on the photo's bottom corner (right -2px, bottom -3px; scale .4 in columns, .45 in one column), all in 095-box-office.css. The shared rk- rules in 040-components.css are untouched.
 
 ## Open
 - Wild finishes don't follow the Power filter yet.

@@ -17,7 +17,12 @@
 #mm-body .mm-card .rk-fw { width: 44px; height: 44px; }
 #mm-body .mm-card .rk-face i { font-size: 15px; }
 #mm-body .mm-card .rk-face img { width: 62px; }
-#mm-body .mm-card .rk-mark { transform: scale(.45); right: -7px; bottom: -4px; }
+#mm-body .mm-card .rk-mark { transform: scale(.45); right: -2px; bottom: -3px; }
+/* the team badge stays on the photo and clear of the stat line (DJ, Dec 12, 3.244.x): in two or more columns the headshot shrinks
+   to 32px (040-components.css), and the old -7px overhang pushed the logo into "38 PTS" */
+@container (min-width: 660px) {
+  #mm-body .mm-card .rk-mark { transform: scale(.4); right: -2px; bottom: -3px; }
+}
 /* Power conferences only (3.79.0): the All / Power conferences row on the college tabs, the same row as All games filters */
 #mm-body .mm-pw { margin: 4px -16px 8px; }
 /* Premier League Box Office (3.198.0): results with scorers, the table and the Golden Boot race (122-box-office-epl.js) */
