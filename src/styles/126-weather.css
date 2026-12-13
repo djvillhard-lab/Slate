@@ -1,23 +1,19 @@
-/* Weather at the game (Web 3.241.0; 3.242.0 moved the card icon into the top-right corner, left of the tag, added the
+/* Weather at the game (Web 3.241.0; 3.242.0 added the
    matchup page's Weather report and put the quick look's weather on the venue's line). Theme colors only (docs/DESIGN.md). */
 .wx-ic { display: inline-flex; flex: none; color: var(--muted); }
 .wx-ic svg { width: 15px; height: 15px; display: block; }
-/* the card's corner: the icon, then the tag (which keeps its own look) */
-.g > .ccorner { position: absolute; top: 0; right: 0; display: flex; align-items: stretch; max-width: 60%; z-index: 1; }
-.g > .ccorner > .ctag { position: static; max-width: none; min-width: 0; }
-.g > .ccorner > .cwx { align-items: center; padding: 0 7px; }
-.g > .ccorner.solo > .cwx { padding: 4px 10px 3px; }
-.g > .ccorner > .cwx svg { width: 17px; height: 17px; }
-.g.panel.over > .ccorner, .sl-fin .g.panel > .ccorner { display: none; }
+/* the card: a small line under the TV channel in the right-hand stack (3.243.0): icon and temperature */
+.g-side > .s-wx { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.g-side > .s-wx .wx-ic svg { width: 15px; height: 15px; }
+#games-body.ag2 .g.panel:not(:has(> .tray)) > .g-side > .s-wx { display: flex; justify-content: flex-start; }
+/* Explore's own game cards: in the header, left of the tag */
+.dv-h > .dv-wx { margin-left: auto; margin-right: 2px; align-self: center; }
+.dv-h > .dv-wx svg { width: 16px; height: 16px; }
 /* the quick look: on the venue's line, flowing like text */
 .gv-loc.wx-loc { display: block; }
 .gv-loc.wx-loc > svg { display: inline-block; vertical-align: -2px; margin-right: 4px; }
 .gv-loc.wx-loc .wx-say { display: inline; white-space: nowrap; }
 .gv-loc.wx-loc .wx-say .wx-ic { display: inline-block; vertical-align: -3px; margin-right: 3px; }
-/* Explore's game cards: beside the tag in the header */
-.dv-h > .dv-wx { margin-left: auto; margin-right: 6px; align-self: center; }
-.dv-h > .dv-wx + .dv-kind { margin-left: 0; }
-.dv-h > .dv-wx svg { width: 17px; height: 17px; }
 /* the matchup page's Weather report */
 .wx-card { display: grid; gap: 12px; }
 .wx-top { display: flex; align-items: center; gap: 12px; }

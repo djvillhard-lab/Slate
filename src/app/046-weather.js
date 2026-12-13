@@ -1,6 +1,5 @@
   // ---------- weather at the game (Web 3.241.0; DJ, Dec 12, 2026) ----------
-  // Football, soccer and baseball cards show one small icon in the card's top-right corner, just left of its tag (3.242.0, DJ:
-  // it was by the start time in 3.241.0): a dome when the game is under a roof,
+  // Football, soccer and baseball cards show a small line under the TV channel (3.243.0, DJ): a dome when the game is under a roof,
   // otherwise the weather at kickoff, one icon by priority: snow, then rain (or storms), then wind, then cold, then the sky
   // (sunny, clear night, partly cloudy, cloudy). The quick look says it after the venue, on the same line; the matchup page
   // has a full Weather report (feels like, wind, rain chance, and the hours through the game).
@@ -107,17 +106,19 @@
   function wxIcon(w, cls) {
     var ic = el("span", "wx-ic wx-" + w.k + (cls ? " " + cls : "")); ic.appendChild(wxSvg(w.k)); return ic;
   }
-  // the card: the icon in the top-right corner, just left of the card's tag (or alone in the corner). Upcoming and live games;
-  // a final drops it. Called again by anything that replaces the tag afterwards (Suggestions).
+  // the card: a small line under the TV channel in the card's right-hand stack, the icon and the temperature ("☁ 52°")
+  // (3.243.0, DJ: "it should be part of the lines of text on the right side of the matchup card"; he saw it above the clock
+  // and below the channel; below keeps the time or clock as the top line. 3.242.0 had it by the top-right tag, 3.241.0 by
+  // the time). Upcoming and live games; a final drops it. Safe to call again (Suggestions replaces the tag after).
   function wxCorner(row, g) {
     if (!row || !g) return;
-    var old = row.querySelector(":scope > .ccorner"), tag = row.querySelector(":scope > .ctag") || (old && old.querySelector(".ctag"));
-    if (old) { if (tag) row.appendChild(tag); old.remove(); }
+    var side = row.querySelector(":scope > .g-side"); if (!side) return;
+    var old = side.querySelector(":scope > .s-wx"); if (old) old.remove();
     var st = status(g).kind, w = st === "upcoming" || st === "live" ? wxOf(g) : null; if (!w) return;
-    var cn = el("span", "ccorner"), ic = wxIcon(w, "cwx");
-    ic.setAttribute("role", "img"); ic.setAttribute("aria-label", "Weather: " + w.say); ic.title = w.say;
-    cn.appendChild(ic); if (tag) cn.appendChild(tag); else cn.classList.add("solo");
-    row.appendChild(cn); row.classList.add("tagged");
+    var ln = el("span", "s-wx"), m = /(-?\d+)°/.exec(w.say);
+    ln.appendChild(wxIcon(w)); if (m && w.k !== "dome") ln.appendChild(document.createTextNode(m[1] + "°"));
+    ln.setAttribute("role", "img"); ln.setAttribute("aria-label", "Weather: " + w.say); ln.title = w.say;
+    side.appendChild(ln);
   }
   // the quick look: the weather after the venue, on the same line ("Hard Rock Stadium, Miami Gardens, FL · Cloudy · 52°")
   function wxLine(g) {

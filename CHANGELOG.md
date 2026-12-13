@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.243.0 (Dec 13, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Game cards: the weather is now a small line in the stack on the card's right side, under the TV channel: the icon and the temperature ("☁ 52°"), or just the dome for indoor games. The time or clock stays the top line. It's no longer in the top-right corner by the tag. This covers the slate, All games and Suggestions. Explore's own game cards keep the icon in their header, beside the tag.
+
 ## 3.242.1 (Dec 13, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - iPhone Duo, open (sideways or upright): the Settings and Search buttons at the top right always stay clear of iOS's clock, Wi-Fi and location, on every page, the full-screen page and the right page. Before, they only moved when the app reported the side column's width, which it doesn't always do when open. The slate's Suggestions and Sort buttons follow them.
