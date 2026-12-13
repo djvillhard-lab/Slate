@@ -21,3 +21,13 @@ html[data-native].page-clk.side-col:not(.duo) .toprow.lineup-top:not(#pane-l .to
    and location at the top right there, so the slate's Sort row (and the sparkle button beside it) stop short of them,
    like the top bar does (097-panes.css, --pn-isl from the app's column width). */
 html.in-pane.pn-right #lineup-body .lo-row.sl-sort-row:not(#_):not(#_) { padding-right: max(var(--sl-pr, 0px), calc(var(--pn-isl, 0px) / var(--z, 1))) !important; }
+
+/* Folded Duo, app 3.234.1+ (3.242.1, DJ: "Suggestions and filter buttons not pushed to the right"): the slate's
+   Suggestions and Sort buttons sit below the camera, so they reach the normal right edge, in line with the cards,
+   instead of centering under Settings and Search (3.229.2). Only the top bar keeps clear of the camera. */
+html[data-native].side-col.own-clk.page-clk:not(.duo):not(.open-duo) #lineup-body .lo-row.sl-sort-row:not(#pane-l .lo-row):not(#_) { padding-right: 0 !important; }
+/* Open Duo (3.242.1, DJ: "Unfolded horizontal view on duo still has buttons covered by WiFi"): iOS's clock, Wi-Fi and
+   location sit over the top right, sideways and upright, whether or not the app reports its width. The top bar's buttons
+   stay a fixed 84 points clear of the corner (more if the app reports a wider column). Not the left page: nothing covers it.
+   The slate's Sort row follows the buttons by itself (--sl-pr is measured from them). */
+html.open-duo:not(.pn-left) .toprow:not(#_):not(#_):not(#_):not(#_) { padding-right: calc(16px + max(84px, var(--strip-w, 0px), var(--pn-isl, 0px)) / var(--z, 1)) !important; }

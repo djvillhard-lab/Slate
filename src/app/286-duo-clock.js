@@ -80,3 +80,16 @@
   setInterval(tick, 5000);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) tick(); });
 })();
+
+// 3.242.1 (DJ, Dec 13: "Unfolded horizontal view on duo still has buttons covered by WiFi"). Open, iOS draws its own clock,
+// Wi-Fi and location over the top right of the screen, but the app doesn't always report its column's width there, so
+// --strip-w and --pn-isl can be 0. The open Duo (in the app, a screen 520 points or more on its short side and not
+// phone-tall) gets "open-duo", and 123-header-clock.css keeps the top bar's buttons a fixed 84 points clear of the corner,
+// sideways and upright, on a single page, a full-screen page and the right page. Pane pages check the host's app.
+(function () {
+  var N = window.SLATE_NATIVE;
+  try { if (!N && window.parent !== window) N = window.parent.SLATE_NATIVE; } catch (e) {}
+  if (!N || N.platform === "preview") return;
+  var a = screen.width || 0, b = screen.height || 0, s = Math.min(a, b), l = Math.max(a, b);
+  if (s >= 520 && l / s < 1.8) document.documentElement.classList.add("open-duo");
+})();

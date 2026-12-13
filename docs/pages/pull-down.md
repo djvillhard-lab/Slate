@@ -44,3 +44,5 @@ Last updated: Nov 22, 2026, 3.122.1
 ## Decisions
 - 3.65.2 used a JS pull capped at 56 points on every page; DJ said it didn't go as far as the slate, so 3.65.4 switched to iOS's bounce.
 - No gutters, top gaps or sticky offsets for the status cluster (DJ rejected them in 3.36.1 to 3.36.3). Since 3.122.1 only the corner items move (DJ's Nov 22 ask).
+
+**3.242.1 (Dec 13):** open Duo: the app doesn't always report its column's width when open, so `--strip-w`/`--pn-isl` can be 0 and iOS's clock, Wi-Fi and location covered Settings/Search. 286-duo-clock.js adds `open-duo` (in the app, screen short side ≥ 520 and long/short < 1.8; pane pages read the host's SLATE_NATIVE) and 123-header-clock.css keeps every `.toprow` (not the left page) at 16 + max(84 pt, reported width) on the right. The slate's Sort row follows via --sl-pr. Folded Duo: the slate's ✦/Sort row has 0 right padding (reaches the card edge); only the top bar keeps the camera clearance. Check with `shots.py lineup --sizes folded,open,tall --app 3.234.1 --page-clock`.
