@@ -146,7 +146,7 @@
       });
     }
     row.appendChild(main);
-    var sideEl = statusSide(g, mode); row.appendChild(sideEl);
+    var sideEl = statusSide(g, mode); wxTag(sideEl, g); row.appendChild(sideEl);   // 3.241.0: the weather icon by the time
     // the bell sits in the card's bottom right corner (3.29.1), clear of the clock and the channels
     // 3.77.0 (DJ): no bell on the slate's cards. In its corner, a quick button straight to the game's live feed (live and finished
     // games that have one). A game's notifications are still in its quick look: Live notification and Game alerts.

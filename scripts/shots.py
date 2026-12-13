@@ -19,7 +19,7 @@ upcoming games), --full (the whole page, not just the first screen), --wait seco
 --pane left|right (open Duo: which side the page, game, filters and --click go to; default right; --eval runs on the whole screen),
 --two (open Duo, 3.141.0: show two pages side by side; without it the page is full screen),
 --doc "path=file.json" (show a shared document, e.g. newsdeep/play-day-2026-12-02, with that file's contents for this run),
---readonly (with a passcode: log in but block every save), --gate [invite] (no passcode: show the log-in page, or the sign-up page with a pretend invite),
+--readonly (with a passcode: log in but block every save), --wx-demo (made-up weather on football, soccer and baseball games, every icon in turn), --gate [invite] (no passcode: show the log-in page, or the sign-up page with a pretend invite),
 --safari (the website in Safari on an iPhone, not the app; invites get a pretend TestFlight link).
 
 Pages: any view SlateApp.go() opens (lineup, games, tv, teams, moments, best, news, settings, notify, rules),
@@ -94,6 +94,7 @@ def main():
     pane = "right"
     font = ""  # --font: the Font setting for this run (233-fonts.js)
     ev, name, readonly, gate = None, "", False, None
+    wxdemo = False  # --wx-demo: made-up weather for every game (3.241.0)
     inits = []  # --init "js": run before the page loads, every load (e.g. localStorage.setItem('slate-welcome','1') opens the new-person welcome)
     fake_docs = {}  # --doc "path=file.json": show a shared document (e.g. newsdeep/play-day-2026-12-02) with this file's contents
     swaps = []  # --espn-swap "a=>b,c=>d": change ESPN request URLs (e.g. show last season's playoffs: "dates=202611=>dates=202511")
@@ -130,6 +131,7 @@ def main():
         if a == "--name": name = args[i + 1]; i += 2; continue
         if a == "--espn-swap": swaps += [x.split("=>", 1) for x in args[i + 1].split(",") if "=>" in x]; i += 2; continue
         if a == "--readonly": readonly = True; i += 1; continue
+        if a == "--wx-demo": wxdemo = True; i += 1; continue  # 3.241.0: made-up weather from /api/wx (every kind of icon, in turn), since Open-Meteo can't be reached from a sandbox
         if a == "--doc": k, f = args[i + 1].split("=", 1); fake_docs[k] = json.load(open(f)); i += 2; continue  # a shared document as this file has it, for this run only
         if a == "--font": font = args[i + 1]; i += 2; continue
         if a == "--safari": safari = True; i += 1; continue
@@ -147,6 +149,12 @@ def main():
     index, ver = os.path.join(ROOT, "index.html"), os.path.join(ROOT, "version.json")
     os.makedirs(OUT, exist_ok=True)
 
+    def wx_demo(route):  # --wx-demo: a different made-up forecast for each game, cycling through snow, rain, storms, wind, cold and the sky
+        from urllib.parse import urlparse, parse_qs
+        items = (parse_qs(urlparse(route.request.url).query).get("v") or [""])[0].split(";")
+        kinds = [(73, 30, 6, 10, 1), (63, 49, 9, 16, 1), (95, 70, 10, 30, 0), (3, 45, 18, 31, 1), (1, 21, 5, 9, 1), (0, 55, 4, 8, 1), (0, 50, 3, 6, 0), (2, 60, 6, 9, 1), (3, 52, 7, 10, 0)]
+        out = {it: dict(zip("ctwgd", kinds[n % len(kinds)])) for n, it in enumerate(sorted(x for x in items if x))}
+        route.fulfill(body=json.dumps({"wx": out}), content_type="application/json")
     def espn(route):  # ESPN, fetched from here (the browser's own requests can be blocked in a sandbox)
         try:
             u = route.request.url
@@ -207,6 +215,7 @@ def main():
             page.route(re.compile(r"^https://slate\.djvillhard\.workers\.dev/fonts/[\w-]+\.woff2$"), lambda r: r.fulfill(path=os.path.join(ROOT, "fonts", r.request.url.rsplit("/", 1)[-1]), content_type="font/woff2"))  # 3.157.0 font choices, from this copy
             page.route(re.compile(r".*/version\.json.*"), lambda r: r.fulfill(path=ver, content_type="application/json"))
             page.route(re.compile(r"^https://site\.api\.espn\.com/.*"), espn)
+            if wxdemo: page.route(re.compile(r".*/api/wx\?.*"), wx_demo)
             page.route(re.compile(r".*/api/wire\?lg=\w+$"), wire_local)  # News injuries and moves from this copy of worker/wire.js (3.115.0)
             page.route(re.compile(r".*supabase\.co/rest/v1/docs.*user-settings.*"), settings_for(S["device"]))
             page.route(re.compile(r".*/api/docs$"), settings_for(S["device"]))  # 3.83.1: a person's own documents come from the server

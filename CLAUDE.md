@@ -20,6 +20,7 @@ README.md has the full architecture. Several chats work on Slate at once, often 
 | Notifications | `220-notifications.js` |
 | Settings (and team search) | `230-settings.js` |
 | Live scores, Lock Screen scoreboard | `040-live.js` |
+| Weather icon on football, soccer and baseball cards | `046-weather.js` (`worker/weather.js`, `docs/pages/weather.md`) |
 | Claude on demand (summaries) | `080-claude.js` |
 | The app tour (card on the slate, Settings > Help and about) | `234-tour.js` (`docs/pages/tour.md`) |
 | Simple mode (big type, one page, for older users) | `287-simple.js` (one layer over the app; `docs/pages/simple.md`) |

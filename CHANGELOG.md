@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.241.0 (Dec 13, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Weather on game cards: football, soccer and baseball games show a small weather icon just left of the start time (or the clock while it's on), on the slate and All games. A dome means the game is indoors or under a closed roof (ESPN's indoor flag for football and baseball; for soccer, the grounds with a roof that closes, like BC Place and Mercedes-Benz Stadium). Otherwise it's the forecast at kickoff, one icon by priority: snow, then rain or storms, then wind (15 mph or gusts of 25), then cold (32° or below), then the sky: sunny, clear night, partly cloudy or cloudy. Finished games drop it.
+- The matchup page and the quick look spell it out under the venue: "Cloudy · 52° · wind 18 mph, gusts 31 at kickoff", or "Indoors".
+- Where it comes from: the stadium's town is on ESPN's scoreboard, which the app already reads. The forecast comes from Open-Meteo (free, no key) through Slate's server, which keeps each answer 30 minutes so phones share it. Each phone asks about once an hour for its games in the next 7 days and keeps the answers, so the icons show right away next time. Until the first answer, football uses ESPN's own forecast. Nothing new is read from Supabase.
+
 ## 3.240.1 (Dec 13, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Live feed, Explain this call: the test explanation on tonight's Devils at Bruins game (too many men on the ice) had the rule wrong. It's hidden now, and the next tap on that play writes a new one.

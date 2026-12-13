@@ -14,6 +14,7 @@ import { feedbackRoute } from "./feedback.js";
 import { factCheck, teamFacts } from "./factcheck.js";
 import { usageRoute } from "./usage.js";
 import { photosRoute } from "./photos.js";
+import { weatherRoute } from "./weather.js";  // weather on football, soccer and baseball cards (3.241.0)
 import { googleRoutes } from "./google.js";
 import { wireRoute } from "./wire.js";
 import { playRoute } from "./play.js";
@@ -277,6 +278,8 @@ export default {
     if (url.pathname === "/api/wire") return wireRoute(req, url, { json });
     // Soccer player pictures for the lineup pitch, from TheSportsDB (worker/photos.js, 3.124.0)
     if (url.pathname === "/api/photos" || url.pathname === "/api/photos/img") return photosRoute(req, url, ctx, { json, env });
+    // Weather at football, soccer and baseball games, from Open-Meteo (worker/weather.js, 3.241.0)
+    if (url.pathname === "/api/wx") return weatherRoute(req, url, ctx, { json });
     // Full-game highlight videos found for a day's finished games (scripts/videos.py writes videos/<day>; Web 3.212.0).
     // Kept 2 minutes in this location's edge cache, so phones opening finished games don't each read Supabase.
     if (url.pathname === "/api/videos") {

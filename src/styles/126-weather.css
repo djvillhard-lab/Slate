@@ -1,0 +1,14 @@
+/* Weather at the game (Web 3.241.0): the small icon left of the time or clock on football, soccer and baseball cards,
+   and the words after the venue on the matchup page and in the quick look. Theme colors only (docs/DESIGN.md). */
+.g-side .s-wx { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.wx-ic { display: inline-flex; flex: none; color: var(--muted); }
+.wx-ic svg { width: 15px; height: 15px; display: block; }
+.g-side .wx-ic svg { width: 16px; height: 16px; }
+.gv-loc:has(.wx-say) { flex-wrap: wrap; row-gap: 4px; }
+.wx-say { display: inline-flex; align-items: center; gap: 4px; }
+.gv-loc .wx-say .wx-ic svg { opacity: 1; }
+#games-body.ag2 .g.panel:not(:has(> .tray)) > .g-side > .s-wx { display: flex; justify-content: flex-start; }
+/* the weather gets its own line under the venue (centered on the matchup page's poster) */
+.gv-loc .wx-sep { display: none; }
+.gv-loc .wx-say { flex-basis: 100%; }
+.gv-poster > .gv-loc .wx-say { justify-content: center; }

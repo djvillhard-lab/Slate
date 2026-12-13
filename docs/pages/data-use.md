@@ -31,3 +31,6 @@ DJ asked for the fastest possible live updates. The path, measured Dec 12:
 - Egress: the extra pass costs only the updated_at checks; the worker's own `prefs/sent-<D>` saves are kept in MEMO (putDoc) so they aren't downloaded again; bc/channels is read only when it changed.
 - Cost of a CBB Saturday poll on the phone: 1.8 MB JSON (140 KB gzipped); ~7 ms parse + 4 ms matching on the test machine. Fine; revisit if taps lag.
 - Open: iPhone side (would need DJ's OK): updating a running Live Activity from the page while the app is open; widget refresh is iOS-budgeted.
+
+## Weather (Web 3.241.0)
+No Supabase reads. The phone learns stadiums from ESPN scoreboards it already fetches and asks Slate's `/api/wx` (Open-Meteo) about once an hour per game; answers are cached 30 minutes at the edge and kept on the phone. docs/pages/weather.md.

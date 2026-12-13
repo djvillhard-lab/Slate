@@ -485,7 +485,9 @@
   function venueLine(g, cls) {
     var vn = !g.custom && bx.live[g.id] && bx.live[g.id].venue; if (!vn) return null;
     var lc = el("p", cls || "gv-meta gv-loc"); lc.appendChild(icon("pin"));
-    lc.appendChild(document.createTextNode(vn.name + (vn.place ? ", " + vn.place : "") + (g.neutral ? " (neutral site)" : ""))); return lc;
+    lc.appendChild(document.createTextNode(vn.name + (vn.place ? ", " + vn.place : "") + (g.neutral ? " (neutral site)" : "")));
+    var wl = wxLine(g); if (wl) { lc.appendChild(el("span", "wx-sep", " · ")); lc.appendChild(wl); }   // 3.241.0: the weather at kickoff (046-weather.js)
+    return lc;
   }
   // the slate tray: a live or finished game shows its box score where the preview was
   // before tip-off the venue leads; once a game is on, the score and box score lead and the venue sits at the foot (DJ, 3.123.2: it used to vanish at tip-off)

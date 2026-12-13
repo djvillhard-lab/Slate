@@ -136,6 +136,7 @@
   function recKey(lg, name) { return lg + "|" + String(name || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
   function recLearn(lg, evs) {
     var changed = false;
+    try { if (wxLearn(lg, evs)) changed = true; } catch (e) {}   // 3.241.0: each game's stadium, for the weather icon (046-weather.js)
     (evs || []).forEach(function (e) { ((e.competitions && e.competitions[0] || {}).competitors || []).forEach(function (k) {
       var tm = k.team || {}, r = ((k.records || [])[0] || {}).summary;   // the same record the slate is built from (slates.py)
       if (!tm.displayName || !r || !/^\d+(-\d+)+$/.test(r)) return;
@@ -174,7 +175,7 @@
     try { laBetsShare(); } catch (e) {}
     try { laLogos(); } catch (e) {}  // 3.113.0: also unfolded, so the widget and live notifications always have the slate's logos
     if (panesOn()) return;  // 3.80.0: unfolded, the two panes each keep their own scores; the page behind them rests
-    if (window.SLATE_SELF) { try { recSweep(); } catch (e) {} }
+    if (window.SLATE_SELF) { try { recSweep(); } catch (e) {} try { wxAsk(); } catch (e) {} }
     if (!window.SLATE_SELF || livePolling || document.hidden || !state.date) return;
     if (LIVE_DATE !== state.date) LIVE_AT = {};
     // how often each league is checked: every 10 seconds while a slate game is live or about to start,
