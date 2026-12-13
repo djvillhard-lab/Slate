@@ -114,3 +114,9 @@ html[data-design="pressbox"] #games-body.ag2 .g.panel:not(:has(> .tray)) .tm .sc
 html[data-design="pressbox"] #games-body.ag2 .g.panel:not(:has(> .tray)):not(#_):not(#_):not(#_):not(#_) { padding: 0 4px 8px !important; }
 html[data-design="pressbox"] #games-body .cf-tab:not(#_):not(#_):not(#_):not(#_) { font-size: 14.5px !important; padding-left: 9px !important; padding-right: 9px !important; }
 html[data-design="pressbox"] #games-body .glist:not(#_):not(#_):not(#_) { column-gap: 22px !important; }
+
+/* 3.245.1 (DJ: "For press box, move times to the left side of the page instead of centered"): the time starts the line,
+   one rule runs from it to the right edge */
+html[data-design="pressbox"] #lineup-body .tg-time:not(#_):not(#_):not(#_):not(#_) { justify-content: flex-start !important; }
+html[data-design="pressbox"] #lineup-body .tg-time:not(#_):not(#_):not(#_):not(#_)::before { display: none !important; }
+html[data-design="pressbox"] #lineup-body .tg-time .tg-chev:not(#_):not(#_):not(#_):not(#_) { order: 6; margin-left: 6px; }

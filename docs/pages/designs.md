@@ -21,6 +21,7 @@ DJ, Dec 12, 2026: asked for a full visual redesign, saw three directions, then c
 `for d in classic rundown marquee pressbox; do for t in xs xl; do python3 scripts/shots.py <page> --readonly --text $t --sizes folded,iphone --name $d-$t --init "localStorage.setItem('slate-design','$d')"; done; done`
 
 ## Decisions and why
+- Press Box (3.245.1, DJ Dec 13): start times are left-aligned, not centered.
 - 3.244.4 (DJ): the slate's Suggestions/Sort row never rides on the Worth a look heading (slSortPlace returns early when the next block is `.wal`), in every design. In the designs, a card with a + (`.g.gpick`) keeps the + absolutely placed top right; a card with no league line gets a 30px strip for the clock and channel; `.wal-item .ctag` is hidden (the reason is already in the row above).
 - DJ's test switch (3.244.4): left of Suggestions, design name written out.
 - DJ's test switch (3.244.3): admin-only letter button between Suggestions and Sort on the slate (`dsQuickBtn` in 238-designs.js, wraps `renderLineup`); cycles the designs. Remove it when DJ is done testing.
