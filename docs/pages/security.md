@@ -16,7 +16,7 @@ Full review: Claude Doc "Slate safety, security and scaling review" (Nov 17, 202
 
 ## Decisions
 - No IP-wide CAPTCHA or account lockout: a lockout per account would let anyone lock DJ out.
-- The GitHub "Add a person" action still writes plain SHA-256; prefer invites (HMAC) for new people.
+- The GitHub person action only renames and removes since 3.243.5 (its hash input was printed in public run logs). New people come by invite (HMAC).
 
 ## Sign in with Google (Web 3.95.0, Nov 17, 2026)
 - Google is turned on in Supabase Auth (DJ's Google Cloud project "Slate", OAuth client set up Nov 17). Slate only uses Supabase Auth to confirm who someone is; it keeps the Supabase user id and email in `users/google` (private).
@@ -65,3 +65,10 @@ Full report: Claude Doc "Slate code review: security and speed" (linked in the p
 - **Shared write-ups: DJ chose "Only lock down the links".** `worker/index.js` `okLink`: https, no user or port, host espn.com or a subdomain, theathletic.com or a subdomain, or nytimes.com under /athletic. Used wherever a write-up saves a link (reads, a game's read, the lead, a headline's link). On Nov 27 about 6% of team-page links went to other outlets (Claude's own searches); those are now left out. The full fix (the server gathers the facts itself) is still open for before outside testers join.
 - **Live feed players: DJ chose "Fix it".** The extra `}` after `@container bxpl (min-width: 640px)` in 040-components.css is gone, so `.fd-pls` (3.177.0) applies.
 
+
+## Speed and security audit, Dec 12, 2026 (Web 3.243.5 on)
+Report: Claude Doc "Slate speed and security audit (Dec 12, 2026)" (project thread "Make Slate fast and secure"). Restore point: branch `restore/pre-speed-security-2026-12-12`. Standards for all new work: docs/STANDARDS.md.
+- Checked: no secret in any commit on any branch (gitleaks over 1,669 commits plus hand patterns); the public key reads only shared documents; `doc_patch` refuses the public key (one-step-saves.sql has been run); `/api/keycheck` still says the second key is not added.
+- 3.243.5: `/api/claude-ping` is admin only. `pubOver` in worker/index.js: `/api/wire`, `/api/photos`, `/api/photos/img`, `/api/wx`, `/api/athletic`, `/api/videos` answer 429 after `PUB_MAX` (3,000) calls a day from one address (Cloudflare cache, per data center, counted like the login limit). `_headers` sends Strict-Transport-Security. person.yml lost "add".
+- Open, DJ's hands: delete the Nov 16 runs of the person action (their logs show the SHA-256 of Dad's and the test account's passcodes); add `SLATE_KEY`; read database size and egress off the Supabase Usage page.
+- Open, needs DJ's yes: re-store the three plain SHA-256 entries (bro, dad, tester) as HMAC on their next login. The owner passcode is checked by the database function `save_doc`, which the public key can call without the worker's login limit; its source is not in the repo. Never ask DJ to paste it (it may hold the passcode): ask for yes/no facts about it instead.

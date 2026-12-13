@@ -1,25 +1,23 @@
-name: Add, rename or remove a person
-# Gives someone their own Slate passcode (their own teams, settings and slate, 10 Claude summaries a day),
-# or takes it away. The passcode itself never goes here: only its SHA-256 hash, which is what
-# users/registry stores and what the worker (worker/index.js, whoIs) checks a typed passcode against.
-# Make the hash with:  printf %s 'THE-PASSCODE' | shasum -a 256
+name: Rename or remove a person
+# Changes the name shown for someone, or takes their Slate access away.
+# Adding a person is done with an invite in the app (Settings > Account and people), where they pick their own passcode
+# and it is stored sealed with the server's key. This action used to add people from a SHA-256 hash typed in below;
+# that was removed in Web 3.243.5 (security review, Dec 12, 2026): this repo is public, so every run's inputs, the
+# hash included, were printed in a log anyone could read.
 on:
   workflow_dispatch:
     inputs:
       action:
-        description: "add, rename or remove"
+        description: "rename or remove"
         required: true
-        default: add
+        default: rename
         type: choice
-        options: [add, rename, remove]
+        options: [rename, remove]
       id:
-        description: "short id, lowercase letters (e.g. dad); their data lives under u/<id>/"
+        description: "their short id, lowercase letters (e.g. dad); their data lives under u/<id>/"
         required: true
       name:
-        description: "name shown in the app (e.g. Dad); needed to add or rename"
-        required: false
-      hash:
-        description: "SHA-256 hash of their passcode (64 characters); only needed to add"
+        description: "name shown in the app (e.g. Dad); needed to rename"
         required: false
 permissions:
   contents: read
@@ -35,5 +33,4 @@ jobs:
           ACTION: ${{ inputs.action }}
           PID: ${{ inputs.id }}
           PNAME: ${{ inputs.name }}
-          PHASH: ${{ inputs.hash }}
         run: python3 scripts/person.py

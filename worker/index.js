@@ -92,6 +92,19 @@ function userMatches(me, typed) {
 // A right passcode is remembered for 5 minutes (keyed by an HMAC of it, never the passcode), so the app's regular calls
 // don't each re-check it in Supabase.
 const FAIL_MAX = 20, FAIL_SECS = 900, WHO_SECS = 300;
+// the no-login addresses' daily count per network address (Cloudflare's cache, per data center, like the login limit).
+// A phone on a busy day makes a few hundred of these calls; 3,000 leaves room for a whole household on one address.
+const PUB_PATH = /^\/api\/(wire|photos|photos\/img|wx|athletic|videos)$/, PUB_MAX = 3000;
+async function pubOver(ip, ctx) {
+  if (!ip || typeof caches === "undefined") return false;
+  try {
+    const key = new Request("https://slate.cache/pub-day/" + new Date().toISOString().slice(0, 10) + "/" + encodeURIComponent(ip));
+    const hit = await caches.default.match(key), n = (hit ? Number(await hit.text()) || 0 : 0) + 1;
+    if (n > PUB_MAX) return true;
+    ctx.waitUntil(caches.default.put(key, new Response(String(n), { headers: { "cache-control": "max-age=86400" } })).catch(() => {}));
+    return false;
+  } catch (e) { return false; }
+}
 const failReq = (ip) => new Request("https://slate.cache/login-fail/" + encodeURIComponent(ip));
 async function failCount(ip) {
   if (!ip || typeof caches === "undefined") return 0;
@@ -261,9 +274,10 @@ export default {
     }
     // every passcode check below goes through the login limit (see guardWho)
     const ip = req.headers.get("cf-connecting-ip") || "", whoIs = guardWho(ip);
-    // 3.221.3 (Dec 9 write-up outage): can this worker reach Claude at all? Any signed-in passcode; one tiny Haiku call, its status and time
+    // 3.221.3 (Dec 9 write-up outage): can this worker reach Claude at all? The admin's passcode (3.243.5); one tiny Haiku call, its status and time
     if (url.pathname === "/api/claude-ping" && req.method === "POST") {
       const b = await req.json().catch(() => ({})), me = await whoIs(env, b && b.pass); if (!me) return json({ error: "Wrong passcode" }, 403);
+      if (!me.admin) return json({ error: "Only the admin can run this check" }, 403);  // 3.243.5 (security review, S5): each run is a Claude call nobody's daily 10 counts
       const t0 = Date.now(), plain = b.plain === true;
       try {
         if (plain) { const ac = new AbortController(); setTimeout(() => ac.abort(), 60000); const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: ac.signal, headers: { Authorization: "Bearer " + apiKey(env).trim(), "anthropic-version": "2023-06-01", "content-type": "application/json" }, body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 5, messages: [{ role: "user", content: "Say ok" }] }) }); const j = await r.json().catch(() => ({})); return json({ status: r.status, ms: Date.now() - t0, err: ((j.error || {}).message || "").slice(0, 200), stop: j.stop_reason || "" }); }
@@ -274,6 +288,10 @@ export default {
     }
     if (url.pathname.startsWith("/api/") && req.method === "POST" && (await failCount(ip)) >= FAIL_MAX)
       return json({ error: "Too many wrong passcodes from this network. Try again in 15 minutes." }, 429);
+    // 3.243.5 (security review, S6): the addresses below that need no login (injury wire, player pictures, weather, The Athletic's
+    // feed, highlight videos) are held to PUB_MAX calls a day per network address, so one script can't use up Cloudflare's
+    // free 100,000 requests a day (which would stop logins, saves and Claude for everyone until midnight UTC)
+    if (PUB_PATH.test(url.pathname) && (await pubOver(ip, ctx))) return json({ error: "Too many requests from this network today." }, 429);
     // News: ESPN's injury report and trades and signings, trimmed for the phone (worker/wire.js, 3.114.0)
     if (url.pathname === "/api/wire") return wireRoute(req, url, { json });
     // Soccer player pictures for the lineup pitch, from TheSportsDB (worker/photos.js, 3.124.0)

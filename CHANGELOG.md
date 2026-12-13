@@ -5,6 +5,14 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.243.5 (Dec 12, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Security review, first fixes. Nothing looks or works differently in the app.
+- The Claude connection test on the server now answers only the admin. Any signed-in person could run it before, and each run was a small Claude call that no one's daily 10 counted.
+- The parts of Slate's server that need no log-in (the injury wire, soccer player pictures, weather, The Athletic's feed and highlight videos) now stop answering one network address after 3,000 calls in a day. A phone makes a few hundred on a busy day. This keeps one script from using up the server's free daily allowance for everyone.
+- The site now tells browsers to always use a secure connection (it already did; this makes the browser remember it).
+- The "Add a person" action on GitHub can no longer add people, only rename or remove them. It took a fingerprint of the new passcode as an input, and because the repo is public, that fingerprint was printed in a log anyone could read. People are added with an invite in Settings, Account and people, where the passcode is stored sealed.
+
 ## 3.243.4 (Dec 12, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Explore on the unfolded Duo held sideways: the page now uses the width, so much more fits on a screen. Photo tiles run three across (they were two, with tall pictures), live games, big games, stories and finals run two across, the day's games on the main card sit side by side, the breaking story puts its photo beside its words, the main card's photo is a shorter band, and Top headlines is two columns. The folded Duo, the unfolded Duo held upright and a regular iPhone look the same as before.
