@@ -383,7 +383,7 @@ The play, as ESPN wrote it: ${fp.text}
 ${fp.when ? "When: " + fp.when + "\n" : ""}${fp.before.length ? "The plays just before it:\n- " + fp.before.join("\n- ") + "\n" : ""}
 Explain the call to a casual fan in 2 or 3 short sentences, 60 words at most: what the rule is, why it applies here, and what it means right now (yards, free throws, a power play, a restart). Use only the play text above and the sport's general rules; never add facts about this game, players or teams that the text doesn't give. If the play is not a call or a rule, say plainly what happened and why it matters. Write like a news report: never say "I" or "we", no greeting, no heading, no markdown.`;
       let out;
-      try { out = await claudeStream(env, { model: "claude-haiku-5-5", max_tokens: 300, messages: [{ role: "user", content: text }] }); }
+      try { out = await claudeStream(env, { model: "claude-haiku-5-5", max_tokens: 600, thinking: { type: "disabled" }, output_config: { effort: "low" }, messages: [{ role: "user", content: text }] }); }
       catch (e) { return json({ error: "Claude didn't answer. Try again.", why: String(e && e.message || e).slice(0, 160) }, 502); }
       if (!out.ok) return json({ error: /credit balance/i.test(JSON.stringify(out.body || {})) ? "Claude is out of API credits." : "Claude didn't answer. Try again.", why: out.status + " " + JSON.stringify(out.body || {}).slice(0, 160) }, 502);
       const ans = tidy((out.body.content || []).filter((b) => b.type === "text").map((b) => b.text).join(" ").replace(/\s+/g, " ").trim()).slice(0, 600);

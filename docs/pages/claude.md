@@ -18,7 +18,7 @@ Ideas list DJ reviewed: https://claude.ai/artifact/RuJav7mSyEvgWHJfhPjNUh. DJ pi
 - Which plays get the button: `XC_WORTH` regex per sport on ESPN's play text and type (penalties, reviews, flagrant/technical/
   charge/goaltending, VAR/penalty/handball/red card, hockey penalties, baseball balk/interference). Plain fouls, offside, icing are left out on purpose (too many).
 - `POST /api/explain {pass, ev, pid, path}` (worker/index.js): reads the ESPN summary itself, finds the play (`explainFind`, same ids as
-  the feed's data-id: drive plays, plays, soccer commentary `c<sequence>`, key events), asks Claude Haiku 5.5 (no search, 300 tokens),
+  the feed's data-id: drive plays, plays, soccer commentary `c<sequence>`, key events), asks Claude Haiku 5.5 (no search, thinking off: with it on, 300 tokens went to thinking and nothing was written),
   saves `live/calls-<ESPN event>` `{plays: {pid: {text, at}}}` (public read via the `live/` prefix). Never rewritten: a second tap returns the saved one, free.
 - The app reads that doc when the feed opens and at most once a minute while it's open (`xcLoad`), so everyone sees explanations others asked for.
 - Cost: about $0.0003 a play. Counts as 1 of the tapper's 10 a day.
