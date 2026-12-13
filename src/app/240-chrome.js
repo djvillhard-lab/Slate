@@ -65,8 +65,9 @@
     // Today, yesterday and tomorrow get a name; any other day is titled with its date
     var dl = dayLabel(state.date), named = /^(today|yesterday|tomorrow)$/.test(dl);
     var shortDate = fmtDate(state.date, { weekday: "short" }) + ", " + fmtDate(state.date, { month: "short", day: "numeric" });
-    // today reads "Today's Slate" until 5 PM, then "Tonight's Slate" (the page re-renders every minute, so it flips on its own)
-    var slateTitle = state.date === today ? (new Date().getHours() < 17 ? "Today's Slate" : "Tonight's Slate") : named ? dl.charAt(0).toUpperCase() + dl.slice(1) + "'s Slate" : shortDate;
+    // today reads "Today's Slate" until 5 PM, then "Tonight's Slate" (the page re-renders every minute, so it flips on its own);
+    // after midnight, while last night's slate is held because a game is still on, it stays "Tonight's Slate" (3.245.2)
+    var slateTitle = state.date === today ? (new Date().getHours() < 17 && today === calInHome() ? "Today's Slate" : "Tonight's Slate") : named ? dl.charAt(0).toUpperCase() + dl.slice(1) + "'s Slate" : shortDate;
     $("title-t").textContent = v === "news" ? "Explore" : v === "settings" ? setTitle() : v === "notify" ? "Alerts and email" : v === "tv" ? "On TV" : v === "games" ? agDayTitle() : v === "rules" ? "Slate rules" : v === "game" ? "Matchup" : v === "feed" ? "Live feed" : v === "best" ? "Player rankings" : v === "moments" ? "Box Office" : v === "teams" ? "Teams" : v === "standings" ? "Standings" : v === "team" ? "Team" : v === "tabs" ? "Edit tabs" : slateTitle;
     $("l-title-t").textContent = slateTitle;
     var tl = $("title"); if (tl) tl.classList.add("has-brand");
@@ -299,7 +300,7 @@
     if (!rdPending) { rdPending = true; (function wait() { setTimeout(function () { if (agBusy()) wait(); else { rdPending = false; render(); } }, 150); })(); }
     return true;
   }
-  function render() { if (renderHeld()) return; keepScroll(function () { if (!state.rules) state.rules = normRules(); computeSlate(); updateTeamAccent(); renderTop();
+  function render() { if (renderHeld()) return; dayTurn(); keepScroll(function () { if (!state.rules) state.rules = normRules(); computeSlate(); updateTeamAccent(); renderTop();
     // 3.95.1 (speed): renderTop has just shown the page on screen and hidden the rest. Only pages on screen are redrawn;
     // a hidden page is redrawn when it's opened (every way of opening a page calls render). Before, each live score
     // update rebuilt all fourteen pages, which froze taps for a moment on a phone with 20 live games.
