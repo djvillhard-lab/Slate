@@ -17,7 +17,7 @@ TAKE = {
     "050-slate-engine.js": ["RULE_DEFAULTS", "EVENT_RX", "isEvent", "eventKey", "CONF_RX", "EV_SPORT", "evSport", "evGroup", "evGroupOn", "evNameOn",
                             "eventOn", "SOCCER", "LG_OPTS", "CHOICES", "BIG_CLUBS", "ENGLISH", "BIG_NATIONS", "inList", "isUSA", "isKnockout",
                             "isCompetitive", "TOP_N", "NAT_EXTRA", "BIG_SIX", "NFL_DIV", "normLg", "normRules", "natFor", "winRec", "standNo",
-                            "bigSix", "topLabel", "MATCH", "lgRules", "ruleHits"],
+                            "bigSix", "topLabel", "RIVALS", "rivalOf", "MATCH", "lgRules", "ruleHits"],
     "040-live.js": ["homeFirst", "ESPN_URLS", "abbr", "short", "sideOrder", "sep"],
     "060-cards.js": ["SPORT", "SPORT_PATH"],
     "090-box-data.js": ["BX_SPORT"],

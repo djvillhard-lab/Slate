@@ -193,3 +193,37 @@ html.side-col:not(.duo) .sheet.inv { padding-right: calc(16px + var(--strip-w, 0
 .wl2 .wl-rows .optrow { padding: 10px 12px; }
 .wl2 .wl-rows .field, .wl2 .wl-rows .wl-p { margin: 0 12px 10px; width: calc(100% - 24px); }
 .wl-app h2 { margin: 0; font-size: 19px; font-weight: 900; font-stretch: 80%; text-transform: uppercase; }
+
+/* Story questions (3.239.0, DJ Dec 12: tap through like stories). A bar a page across the top; one-answer pages move on by themselves. */
+.wl-story .wl-top { display: grid; gap: 8px; align-items: stretch; justify-content: stretch; border-bottom: 0; padding-bottom: 4px; }
+.wl-bars { display: flex; gap: 3px; }
+.wl-bars i { flex: 1; height: 3px; border-radius: 2px; background: var(--line); }
+.wl-bars i.d { background: var(--ink); }
+.wl-bars i.now { background: var(--accent-fill); }
+.wl-st { display: flex; align-items: center; gap: 10px; }
+.wl-st .wl-skip { margin-left: auto; }
+.wl-story .wl-foot { border-top: 0; }
+.wl-story h1.wl-h { font-size: 32px; }
+.wl-in { animation: wl-in .22s ease-out; }
+.wl-in.back { animation-name: wl-back; }
+@keyframes wl-in { from { opacity: 0; transform: translateX(18px); } }
+@keyframes wl-back { from { opacity: 0; transform: translateX(-18px); } }
+@media (prefers-reduced-motion: reduce) { .wl-in { animation: none; } }
+.wl-lgs { display: flex; flex-wrap: wrap; gap: 8px; }
+.wl-lgc { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 15px; font-weight: 800; }
+.wl-lgc svg { width: 15px; height: 15px; color: var(--accent); }
+.wl-lgc.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--card)); }
+.wl-bigs { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.wl-big { display: grid; place-content: center; gap: 4px; min-height: 76px; padding: 10px 6px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font: inherit; text-align: center; }
+.wl-big b { font-size: 26px; line-height: 1; font-weight: 900; font-stretch: 90%; }
+.wl-big span { font-size: 12px; font-weight: 700; color: var(--muted); }
+.wl-big.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--card)); }
+.wl-use { display: grid; gap: 10px; border: 1.5px solid var(--accent); }
+.wl-use h2 { margin: 0; font-size: 18px; font-weight: 900; font-stretch: 90%; text-transform: uppercase; }
+.wl-use-n { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.wl-use-n div { display: grid; gap: 2px; padding: 10px 12px; border-radius: 8px; background: var(--raise); }
+.wl-use-n b { font-size: 28px; line-height: 1; font-weight: 900; }
+.wl-use-n span { font-size: 13px; font-weight: 700; color: var(--muted); }
+.wl-use .wl-p { margin: 0; }
+.wl-use-b { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.wl-use-b button { min-height: 44px; padding: 0 16px; }

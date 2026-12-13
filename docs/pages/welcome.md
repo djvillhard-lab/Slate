@@ -143,3 +143,24 @@ app" > TestFlight public link > log in to the app with the new passcode (their s
   and the Settings row are still DJ's draft (`TOUR_ALL`).
 - Dropped: the slate size page and Getting around (the tour covers it).
 - Open: DJ will review the questions and redo Notifications next.
+
+## Story questions (3.239.0, DJ Dec 12, 2026)
+- DJ: "work like an Instagram story ... which leagues do you follow, then for each league what kind of games they care about".
+  Concepts: https://claude.ai/artifact/D8ReSpoiqPKNMvPACWMta8 (DJ picked A, plain stories: no live count until the last page).
+- `WL_STEPS` = why, q, rules, notify, tour. The "q" step is the story run (`wlQs`): `leagues` (every league plus Golf and
+  F1 as chips; replaces the old sports + leagues pair), `teams` (`wlTeamsStep`, its league chips limited to the leagues
+  picked, `wlTeamLgs`), one `lg:<league>` page each in `ORDER`, `golf`, `max`, `after`, `wal`. The old events question and
+  `WL_START` are gone. Bars across the top (`.wl-bars`), a slide-in per page (`.wl-in`, off under reduced motion), a tap on the
+  left quarter of the page away from buttons goes back, and `max` / `after` move on by themselves (`wlBig`).
+- A league's answers live in `a.ans[k]` (mine, big, rr, tv, riv, tour, all). `wlAnsList(k)` gives the rows and wording,
+  `wlLgRules(k, ans)` turns them into that league's rules (`by`) plus big-event groups; `wlRules` sets `eventMode: "pick"`
+  with only those groups, and events your teams play in still come along (`wlFavEvents`). Running it again reads answers
+  back from the rules (`wlAnsFrom`, approximate). College "Big games" (a top-10 team) and "Ranked vs ranked" share the one
+  ranked rule, so picking one unpicks the other.
+- Admin preview: the rules page shows tonight's count from these rules beside the admin's own (`wlCountWith`, with his own
+  teams) and Use these as my rules / Keep my rules (`wlUseCard`). Using them sets `state.rules` and the Worth a look picks
+  and keeps them in `wl.keep`; `wlClose` puts his teams back first and only then saves. Undo restores the old ones. It is
+  his own settings document, so there is nothing for the server to guard beyond the admin-only row.
+- `window.slateWelcomePreview(name)` (admin only) opens the preview without the sign-up page; shots.py runs can drive it
+  with `--eval` (override `window.slateIsAdmin` for the test account).
+- Open: the welcome page's three feature cards are waiting on DJ's picks from a longer list (Dec 12).

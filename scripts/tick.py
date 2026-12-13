@@ -103,13 +103,13 @@ def ct_hour(t):  # hour in Central; midnight-4 AM counts as late (24-27)
 NATIONAL_TV = ["ABC", "CBS", "NBC", "FOX", "ESPN", "ESPN2", "ESPNU", "ESPNEWS", "TNT", "TBS", "truTV", "NBCSN", "FS1", "FS2", "CBSSN", "USA", "NBA TV", "NHL Network", "MLB Network", "NFL Network", "BTN", "SEC Network", "ACC Network", "CW", "Golf Channel", "Tennis Channel", "beIN SPORTS", "Telemundo", "Universo", "Univision", "TUDN", "UniMás", "ESPN Deportes", "Fox Deportes"]
 NAT_EXTRA = {"nba": ["prime video", "peacock"], "wnba": ["prime video", "ion"], "mlb": ["apple tv", "netflix", "peacock"], "epl": ["cnbc"], "ncaam": ["peacock"], "ncaaf": ["peacock", "prime video"]}
 LG_OPTS = {
-    "ncaaf": ["ranked", "national", "all"], "ncaam": ["ranked", "national", "all"], "ncaaw": ["ranked", "national", "all"],
-    "nfl": ["prime", "division", "winning", "all"],
-    "nba": ["national", "top", "winning", "all"], "nhl": ["national", "top", "winning", "all"], "wnba": ["national", "top", "winning", "all"],
-    "mlb": ["national", "winning", "all"],
-    "epl": ["bigsix", "top", "national", "all"],
-    "ucl": ["bigclubs", "english", "knockout", "bigsix", "national", "all"], "uel": ["bigclubs", "english", "knockout", "bigsix", "national", "all"], "facup": ["bigsix", "national", "all"],
-    "mls": ["top", "national", "all"], "laliga": ["top", "national", "all"], "seriea": ["top", "national", "all"], "bundesliga": ["top", "national", "all"], "ligue1": ["top", "national", "all"],
+    "ncaaf": ["ranked", "national", "rival", "all"], "ncaam": ["ranked", "national", "rival", "all"], "ncaaw": ["ranked", "national", "rival", "all"],
+    "nfl": ["prime", "division", "rival", "winning", "all"],
+    "nba": ["national", "top", "rival", "winning", "cup", "all"], "nhl": ["national", "top", "rival", "winning", "all"], "wnba": ["national", "top", "winning", "all"],
+    "mlb": ["national", "rival", "winning", "all"],
+    "epl": ["bigsix", "top", "rival", "national", "all"],
+    "ucl": ["bigclubs", "english", "knockout", "bigsix", "national", "all"], "uel": ["bigclubs", "english", "knockout", "bigsix", "national", "all"], "facup": ["bigsix", "rival", "national", "all"],
+    "mls": ["top", "rival", "national", "all"], "laliga": ["top", "rival", "national", "all"], "seriea": ["top", "rival", "national", "all"], "bundesliga": ["top", "rival", "national", "all"], "ligue1": ["top", "rival", "national", "all"],
     "intl": ["usa", "bignations", "competitive", "national", "all"],
 }
 CHOICES = {"ranked": ["both", "top10", "any"], "bigsix": ["both", "any"], "bigclubs": ["both", "any"], "bignations": ["both", "any"]}
@@ -218,6 +218,14 @@ def win_rec(g, s):
 def stand_no(g, s):
     m = re.match(r"^(\d+)", str(g.get(s + "Standing") or "")); return int(m.group(1)) if m else 0
 
+# rivalries (3.239.0): the same pairs as the app (src/app/050-slate-engine.js RIVALS)
+RIVALS = {"nba": [["lakers", "celtics"], ["celtics", "76ers"], ["celtics", "knicks"], ["knicks", "nets"], ["lakers", "clippers"], ["bulls", "pistons"], ["lakers", "warriors"], ["knicks", "heat"], ["celtics", "heat"], ["mavericks", "spurs"], ["suns", "lakers"], ["nuggets", "timberwolves"]], "nhl": [["blues", "blackhawks"], ["bruins", "canadiens"], ["rangers", "islanders"], ["penguins", "flyers"], ["maple leafs", "canadiens"], ["oilers", "flames"], ["avalanche", "red wings"], ["maple leafs", "bruins"], ["capitals", "penguins"], ["kings", "ducks"], ["blues", "predators"]], "nfl": [["bears", "packers"], ["cowboys", "eagles"], ["cowboys", "commanders"], ["eagles", "giants"], ["steelers", "ravens"], ["chiefs", "raiders"], ["patriots", "jets"], ["49ers", "seahawks"], ["49ers", "cowboys"], ["packers", "vikings"], ["bills", "dolphins"], ["chiefs", "broncos"], ["steelers", "browns"]], "mlb": [["yankees", "red sox"], ["cardinals", "cubs"], ["dodgers", "giants"], ["mets", "phillies"], ["yankees", "mets"], ["cubs", "white sox"]], "college": [["michigan wolverines", "ohio state buckeyes"], ["alabama crimson tide", "auburn tigers"], ["duke blue devils", "north carolina tar heels"], ["kentucky wildcats", "louisville cardinals"], ["army black knights", "navy midshipmen"], ["texas longhorns", "oklahoma sooners"], ["usc trojans", "ucla bruins"], ["florida gators", "georgia bulldogs"], ["clemson tigers", "south carolina gamecocks"], ["indiana hoosiers", "purdue boilermakers"], ["iowa hawkeyes", "iowa state cyclones"], ["kansas jayhawks", "missouri tigers"], ["oregon ducks", "washington huskies"], ["notre dame fighting irish", "usc trojans"], ["kansas jayhawks", "kentucky wildcats"], ["illinois fighting illini", "missouri tigers"], ["michigan wolverines", "michigan state spartans"], ["texas longhorns", "texas a&m aggies"], ["ole miss rebels", "mississippi state bulldogs"]], "soccer": [["manchester united", "manchester city"], ["manchester united", "liverpool"], ["liverpool", "everton"], ["arsenal", "tottenham"], ["arsenal", "chelsea"], ["chelsea", "tottenham"], ["manchester united", "leeds"], ["real madrid", "barcelona"], ["real madrid", "atlético"], ["real madrid", "atletico"], ["barcelona", "espanyol"], ["inter", "ac milan"], ["roma", "lazio"], ["juventus", "inter"], ["juventus", "torino"], ["dortmund", "bayern"], ["dortmund", "schalke"], ["paris saint-germain", "marseille"], ["celtic", "rangers"], ["benfica", "porto"], ["ajax", "feyenoord"], ["la galaxy", "lafc"], ["portland timbers", "seattle sounders"], ["new york red bulls", "new york city"]]}
+def rival_of(g):
+    lg = g.get("league"); key = "soccer" if lg in ("mls", "epl", "ucl", "uel", "facup", "laliga", "seriea", "bundesliga", "ligue1", "intl") else "college" if lg in ("ncaaf", "ncaam", "ncaaw") else lg
+    a, h = str(g.get("away") or "").lower(), str(g.get("home") or "").lower()
+    def hit(n, x): return x in n and not (x == "inter" and re.search(r"internacional|inter miami", n)) and not (x == "rangers" and re.search(r"new york|texas", n))
+    return any((hit(a, r[0]) and hit(h, r[1])) or (hit(a, r[1]) and hit(h, r[0])) for r in RIVALS.get(key, []))
+
 def match(key, g, v):
     if key == "ranked":
         ra, rh = int(g.get("awayRank") or 0), int(g.get("homeRank") or 0); both = ra and rh
@@ -244,6 +252,8 @@ def match(key, g, v):
     if key == "division": a, h = NFL_DIV.get(abbr(g, "away")), NFL_DIV.get(abbr(g, "home")); return 56 if a and a == h else None
     if key == "national": return 55 if nat_for(g) else None
     if key == "winning": return 52 if win_rec(g, "away") and win_rec(g, "home") else None
+    if key == "rival": return 64 if rival_of(g) else None
+    if key == "cup": return 54 if re.search(r"nba cup", str(g.get("note") or "") + " " + str(g.get("comp") or ""), re.I) else None
     if key == "all": return 40
     return None
 

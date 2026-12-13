@@ -40,19 +40,6 @@
   // Two kinds. Coming up: big games the rules didn't pick (rivalries, top-of-table and ranked clashes, special events,
   // national spotlights, two winning teams), weighted by what DJ adds, opens and follows. Live now: a close finish or
   // a big individual night in the leagues DJ watches most. Being on League Pass (or any one channel) is never a reason.
-  var RIVALS = {
-    nba: [["lakers", "celtics"], ["celtics", "76ers"], ["celtics", "knicks"], ["knicks", "nets"], ["lakers", "clippers"], ["bulls", "pistons"], ["lakers", "warriors"], ["knicks", "heat"], ["celtics", "heat"], ["mavericks", "spurs"], ["suns", "lakers"], ["nuggets", "timberwolves"]],
-    nhl: [["blues", "blackhawks"], ["bruins", "canadiens"], ["rangers", "islanders"], ["penguins", "flyers"], ["maple leafs", "canadiens"], ["oilers", "flames"], ["avalanche", "red wings"], ["maple leafs", "bruins"], ["capitals", "penguins"], ["kings", "ducks"], ["blues", "predators"]],
-    nfl: [["bears", "packers"], ["cowboys", "eagles"], ["cowboys", "commanders"], ["eagles", "giants"], ["steelers", "ravens"], ["chiefs", "raiders"], ["patriots", "jets"], ["49ers", "seahawks"], ["49ers", "cowboys"], ["packers", "vikings"], ["bills", "dolphins"], ["chiefs", "broncos"], ["steelers", "browns"]],
-    mlb: [["yankees", "red sox"], ["cardinals", "cubs"], ["dodgers", "giants"], ["mets", "phillies"], ["yankees", "mets"], ["cubs", "white sox"]],
-    college: [["michigan wolverines", "ohio state buckeyes"], ["alabama crimson tide", "auburn tigers"], ["duke blue devils", "north carolina tar heels"], ["kentucky wildcats", "louisville cardinals"], ["army black knights", "navy midshipmen"], ["texas longhorns", "oklahoma sooners"], ["usc trojans", "ucla bruins"], ["florida gators", "georgia bulldogs"], ["clemson tigers", "south carolina gamecocks"], ["indiana hoosiers", "purdue boilermakers"], ["iowa hawkeyes", "iowa state cyclones"], ["kansas jayhawks", "missouri tigers"], ["oregon ducks", "washington huskies"], ["notre dame fighting irish", "usc trojans"], ["kansas jayhawks", "kentucky wildcats"], ["illinois fighting illini", "missouri tigers"], ["michigan wolverines", "michigan state spartans"], ["texas longhorns", "texas a&m aggies"], ["ole miss rebels", "mississippi state bulldogs"]],
-    soccer: [["manchester united", "manchester city"], ["manchester united", "liverpool"], ["liverpool", "everton"], ["arsenal", "tottenham"], ["arsenal", "chelsea"], ["chelsea", "tottenham"], ["manchester united", "leeds"], ["real madrid", "barcelona"], ["real madrid", "atlético"], ["real madrid", "atletico"], ["barcelona", "espanyol"], ["inter", "ac milan"], ["roma", "lazio"], ["juventus", "inter"], ["juventus", "torino"], ["dortmund", "bayern"], ["dortmund", "schalke"], ["paris saint-germain", "marseille"], ["celtic", "rangers"], ["benfica", "porto"], ["ajax", "feyenoord"], ["la galaxy", "lafc"], ["portland timbers", "seattle sounders"], ["new york red bulls", "new york city"]]
-  };
-  function rivalOf(g) {
-    var lg = g.league, key = SOCCER[lg] ? "soccer" : (LEAGUES[lg] || {}).college ? "college" : lg, a = String(g.away || "").toLowerCase(), h = String(g.home || "").toLowerCase();
-    var hit = function (n, x) { return n.indexOf(x) !== -1 && !(x === "inter" && /internacional|inter miami/.test(n)) && !(x === "rangers" && /new york|texas/.test(n)); };
-    return (RIVALS[key] || []).some(function (r) { return (hit(a, r[0]) && hit(h, r[1])) || (hit(a, r[1]) && hit(h, r[0])); });
-  }
   function recPct(g, s) { var p = String(g[s + "Record"] || "").split("-").map(Number); if (p.length < 2 || p.some(isNaN)) return -1; var n = p.reduce(function (x, y) { return x + y; }, 0); return n >= 5 ? p[0] / n : -1; }
   function ordN(n) { var v = n % 100; return n + (v >= 11 && v <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"); }
   // how much DJ follows each league: hand adds, opens, rules switched on, his teams and players
@@ -411,6 +398,7 @@
       case "bignations": return { t: "Big nations", p: "Argentina, Brazil, France, England, Spain, Germany, Portugal and other heavyweights.", c: [["both", "Heavyweight clash"], ["any", "Any big nation"]] };
       case "competitive": return { t: "Games that count", p: "World Cup and qualifiers, Nations League, Gold Cup, Copa América and the Euros. No friendlies." };
       case "top": return { t: soc ? "Top of the table" : "Top teams", p: soc ? "Both clubs in the top " + n + " of the table." : "Both teams in the top " + n + " of their conference." };
+      case "rival": return { t: soc ? "Derbies" : "Rivalries", p: soc ? "The big derbies: Manchester, North London, Merseyside, El Clásico, the Milan derby and more." : L.college ? "The great rivalries: Michigan–Ohio State, the Iron Bowl, Duke–North Carolina and more." : k === "nfl" ? "Bears–Packers, Cowboys–Eagles, Steelers–Ravens and more." : k === "nba" ? "Celtics–Lakers, Knicks–Heat, Celtics–76ers and more." : k === "nhl" ? "Bruins–Canadiens, Penguins–Flyers, Oilers–Flames and more." : k === "mlb" ? "Yankees–Red Sox, Cardinals–Cubs, Dodgers–Giants and more." : "The league's big rivalries." };
       case "cup": return { t: "NBA Cup", p: "Every NBA Cup game: group play, the knockout rounds and the final." };
       case "prime": return { t: "Prime time", p: "Kickoff at 7 PM or later: Thursday, Sunday and Monday night." };
       case "division": return { t: "Division games", p: "Both teams from the same division." };
@@ -426,6 +414,7 @@
     if (key === "bigclubs") return v === "both" ? "Giants meet" : "Any giant";
     if (key === "bignations") return v === "both" ? "Heavyweight clash" : "Any big nation";
     if (key === "top") return SOCCER[k] ? "Top of the table" : "Top " + (TOP_N[k] || 4) + " teams";
+    if (key === "rival") return SOCCER[k] ? "Derbies" : "Rivalries";
     return { cup: "NBA Cup", prime: "Prime time", division: "Division games", winning: "Winning teams", national: "National TV", all: "Every game", english: "English clubs", knockout: "Knockouts", usa: "USA", competitive: "Games that count" }[key] || key;
   }
   function optPhrase(k, key, v) {
@@ -434,6 +423,7 @@
     if (key === "bigclubs") return v === "both" ? "between Europe's giants" : "with one of Europe's giants";
     if (key === "bignations") return v === "both" ? "between big nations" : "with a big nation";
     if (key === "top") return SOCCER[k] ? "between top-" + (TOP_N[k] || 4) + " clubs" : "between top-" + (TOP_N[k] || 4) + " teams";
+    if (key === "rival") return SOCCER[k] ? "in a derby" : "between rivals";
     return { cup: "in the NBA Cup", prime: "in prime time", division: "between division rivals", winning: "between winning teams", national: "on national TV", english: "with an English club", knockout: "in the knockout rounds", usa: "with the USA", competitive: "that count" }[key] || "";
   }
   function rulesSentence() {

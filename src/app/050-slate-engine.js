@@ -38,13 +38,13 @@
   function eventOn(g) { return isEvent(g) && evNameOn(eventKey(g), evGroup(eventKey(g), g.league)); }
   var SOCCER = { mls: 1, epl: 1, ucl: 1, uel: 1, facup: 1, laliga: 1, seriea: 1, bundesliga: 1, ligue1: 1, intl: 1 };
   var LG_OPTS = {
-    ncaaf: ["ranked", "national", "all"], ncaam: ["ranked", "national", "all"], ncaaw: ["ranked", "national", "all"],
-    nfl: ["prime", "division", "winning", "all"],
-    nba: ["national", "top", "winning", "cup", "all"], nhl: ["national", "top", "winning", "all"], wnba: ["national", "top", "winning", "all"],
-    mlb: ["national", "winning", "all"],
-    epl: ["bigsix", "top", "national", "all"],
-    ucl: ["bigclubs", "english", "knockout", "bigsix", "national", "all"], uel: ["bigclubs", "english", "knockout", "bigsix", "national", "all"], facup: ["bigsix", "national", "all"],
-    mls: ["top", "national", "all"], laliga: ["top", "national", "all"], seriea: ["top", "national", "all"], bundesliga: ["top", "national", "all"], ligue1: ["top", "national", "all"],
+    ncaaf: ["ranked", "national", "rival", "all"], ncaam: ["ranked", "national", "rival", "all"], ncaaw: ["ranked", "national", "rival", "all"],
+    nfl: ["prime", "division", "rival", "winning", "all"],
+    nba: ["national", "top", "rival", "winning", "cup", "all"], nhl: ["national", "top", "rival", "winning", "all"], wnba: ["national", "top", "winning", "all"],
+    mlb: ["national", "rival", "winning", "all"],
+    epl: ["bigsix", "top", "rival", "national", "all"],
+    ucl: ["bigclubs", "english", "knockout", "bigsix", "national", "all"], uel: ["bigclubs", "english", "knockout", "bigsix", "national", "all"], facup: ["bigsix", "rival", "national", "all"],
+    mls: ["top", "rival", "national", "all"], laliga: ["top", "rival", "national", "all"], seriea: ["top", "rival", "national", "all"], bundesliga: ["top", "rival", "national", "all"], ligue1: ["top", "rival", "national", "all"],
     intl: ["usa", "bignations", "competitive", "national", "all"]
   };
   var CHOICES = { ranked: ["both", "top10", "any"], bigsix: ["both", "any"], bigclubs: ["both", "any"], bignations: ["both", "any"] };
@@ -129,6 +129,20 @@
   function standNo(g, s) { var m = /^(\d+)/.exec(String(g[s + "Standing"] || "")); return m ? Number(m[1]) : 0; }
   function bigSix(name) { name = String(name || "").toLowerCase(); return BIG_SIX.some(function (c) { return name.indexOf(c) !== -1; }); }
   function topLabel(k) { return SOCCER[k] ? "Top of table" : "Top teams"; }
+  // rivalries (3.239.0, DJ: a Rivalries rule for every league; the list Worth a look already used)
+  var RIVALS = {
+    nba: [["lakers", "celtics"], ["celtics", "76ers"], ["celtics", "knicks"], ["knicks", "nets"], ["lakers", "clippers"], ["bulls", "pistons"], ["lakers", "warriors"], ["knicks", "heat"], ["celtics", "heat"], ["mavericks", "spurs"], ["suns", "lakers"], ["nuggets", "timberwolves"]],
+    nhl: [["blues", "blackhawks"], ["bruins", "canadiens"], ["rangers", "islanders"], ["penguins", "flyers"], ["maple leafs", "canadiens"], ["oilers", "flames"], ["avalanche", "red wings"], ["maple leafs", "bruins"], ["capitals", "penguins"], ["kings", "ducks"], ["blues", "predators"]],
+    nfl: [["bears", "packers"], ["cowboys", "eagles"], ["cowboys", "commanders"], ["eagles", "giants"], ["steelers", "ravens"], ["chiefs", "raiders"], ["patriots", "jets"], ["49ers", "seahawks"], ["49ers", "cowboys"], ["packers", "vikings"], ["bills", "dolphins"], ["chiefs", "broncos"], ["steelers", "browns"]],
+    mlb: [["yankees", "red sox"], ["cardinals", "cubs"], ["dodgers", "giants"], ["mets", "phillies"], ["yankees", "mets"], ["cubs", "white sox"]],
+    college: [["michigan wolverines", "ohio state buckeyes"], ["alabama crimson tide", "auburn tigers"], ["duke blue devils", "north carolina tar heels"], ["kentucky wildcats", "louisville cardinals"], ["army black knights", "navy midshipmen"], ["texas longhorns", "oklahoma sooners"], ["usc trojans", "ucla bruins"], ["florida gators", "georgia bulldogs"], ["clemson tigers", "south carolina gamecocks"], ["indiana hoosiers", "purdue boilermakers"], ["iowa hawkeyes", "iowa state cyclones"], ["kansas jayhawks", "missouri tigers"], ["oregon ducks", "washington huskies"], ["notre dame fighting irish", "usc trojans"], ["kansas jayhawks", "kentucky wildcats"], ["illinois fighting illini", "missouri tigers"], ["michigan wolverines", "michigan state spartans"], ["texas longhorns", "texas a&m aggies"], ["ole miss rebels", "mississippi state bulldogs"]],
+    soccer: [["manchester united", "manchester city"], ["manchester united", "liverpool"], ["liverpool", "everton"], ["arsenal", "tottenham"], ["arsenal", "chelsea"], ["chelsea", "tottenham"], ["manchester united", "leeds"], ["real madrid", "barcelona"], ["real madrid", "atlético"], ["real madrid", "atletico"], ["barcelona", "espanyol"], ["inter", "ac milan"], ["roma", "lazio"], ["juventus", "inter"], ["juventus", "torino"], ["dortmund", "bayern"], ["dortmund", "schalke"], ["paris saint-germain", "marseille"], ["celtic", "rangers"], ["benfica", "porto"], ["ajax", "feyenoord"], ["la galaxy", "lafc"], ["portland timbers", "seattle sounders"], ["new york red bulls", "new york city"]]
+  };
+  function rivalOf(g) {
+    var lg = g.league, key = SOCCER[lg] ? "soccer" : (LEAGUES[lg] || {}).college ? "college" : lg, a = String(g.away || "").toLowerCase(), h = String(g.home || "").toLowerCase();
+    var hit = function (n, x) { return n.indexOf(x) !== -1 && !(x === "inter" && /internacional|inter miami/.test(n)) && !(x === "rangers" && /new york|texas/.test(n)); };
+    return (RIVALS[key] || []).some(function (r) { return (hit(a, r[0]) && hit(h, r[1])) || (hit(a, r[1]) && hit(h, r[0])); });
+  }
   // each test returns [corner label, priority] or null
   var MATCH = {
     ranked: function (g, v) {
@@ -149,6 +163,7 @@
     division: function (g) { var a = NFL_DIV[abbr(g, "away")], h = NFL_DIV[abbr(g, "home")]; return a && a === h ? ["Division", 56] : null; },
     national: function (g) { return natFor(g) ? ["National TV", 55] : null; },
     winning: function (g) { return winRec(g, "away") && winRec(g, "home") ? ["Winning teams", 52] : null; },
+    rival: function (g) { return rivalOf(g) ? ["Rivalry", 64] : null; },
     cup: function (g) { return /nba cup/i.test(String(g.note || "") + " " + String(g.comp || "")) ? ["NBA Cup", 54] : null; },
     all: function (g) { return ["All " + info(g).tag, 40]; }
   };

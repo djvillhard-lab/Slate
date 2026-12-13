@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.239.0 (Dec 13, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- New user setup: the questions now work like stories. One question fills the screen, with a bar for each page across the top. It starts with "Which leagues do you follow?", then your teams in those leagues, then one page for each league: which games do you care about? The answers are Only my teams, Big games, On national TV, Rivalries, that league's tournaments (bowls and the Playoff, March Madness, the NBA Cup, knockout rounds) and Every game. Each answer turns on the matching Slate rules, so Settings > Slate rules can change all of it later. Busy nights and earliest start move on by themselves as soon as you tap one. The separate big events question is gone, since tournaments are now asked league by league, and events your teams play in still come along.
+- Slate rules: a new Rivalries rule for every league (Derbies in soccer): Bears–Packers, Celtics–Lakers, Michigan–Ohio State, Yankees–Red Sox, the Manchester derby and more, from the same list Worth a look uses. Games it picks are tagged Rivalry. The morning email and the server's slate know it too. All games gets a matching Rivalries filter in each league.
+- Settings > Account > Try the new user setup (DJ only): the last page now shows tonight's count from the new rules next to yours, with Use these as my rules or Keep my rules. Using them replaces your Slate rules and Worth a look picks (your teams, alerts and everything else stay), with Undo, and saves when the preview closes.
+
 ## 3.238.0 (Dec 13, 2026)
 TestFlight: 3.226.0 (68), no new build (web only)
 - Box scores: the stat names (MIN, PTS, REB, AST...) are one header row at the top of each group, and again over Starters and Bench, instead of a label under every player's numbers (DJ: "Box scores should have column headers for the stats rather than showing pts or ast under every players stats"). Each player row is shorter, so more players fit on the screen. The headers scroll sideways with the numbers. This covers every box score: the matchup page, the quick look and the Live feed, in every sport.

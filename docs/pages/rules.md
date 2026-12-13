@@ -30,3 +30,10 @@ The picker (`eventPicker`, 180-worth-a-look.js) used to leave a switched-off eve
 off, so it came straight back. Now switching an event off always adds it to `eventsOff`, and switching a group off adds
 all its listed events to `eventsOff` (switching the group back on clears them). Unsuffixed college favorites (legacy
 "Texas Longhorns" = every college sport) count as favorites in women's games too, which is how Drew got there.
+
+## Rivalries (3.239.0, DJ Dec 12, 2026)
+New league rule `rival` (Derbies for soccer) for every league with a rivalry list: college, NFL, NBA, NHL, MLB, Premier
+League, FA Cup, MLS and the other European leagues (not WNBA, Champions/Europa League or International). `RIVALS` and
+`rivalOf` moved from 180-worth-a-look.js into 050-slate-engine.js; `MATCH.rival` tags games "Rivalry" (64).
+`scripts/email_kit.py` copies them into worker/slate-kit.js, and scripts/tick.py has a Python copy (`RIVALS`, `rival_of`;
+it also learned `cup`). Change the list in the engine, then run email_kit.py and copy it into tick.py.
