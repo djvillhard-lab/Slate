@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.238.0 (Dec 13, 2026)
+TestFlight: 3.226.0 (68), no new build (web only)
+- Box scores: the stat names (MIN, PTS, REB, AST...) are one header row at the top of each group, and again over Starters and Bench, instead of a label under every player's numbers (DJ: "Box scores should have column headers for the stats rather than showing pts or ast under every players stats"). Each player row is shorter, so more players fit on the screen. The headers scroll sideways with the numbers. This covers every box score: the matchup page, the quick look and the Live feed, in every sport.
+
 ## 3.237.1 (Dec 12, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Faster live scores outside the app: live notifications on the Lock Screen and Dynamic Island, the Board, and score alerts now get a fresh score twice a minute instead of once. They used to trail the real game by 30 to 60 seconds; now it's about 15 to 30. Each half-minute check runs on its own, so a busy night can't run out of room partway through.

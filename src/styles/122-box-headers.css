@@ -1,0 +1,19 @@
+/* 3.238.0 (DJ: "Box scores should have column headers for the stats rather than showing pts or ast under every players stats").
+   bxRows (110-box-score.js) adds a .bxp-hd row of stat names at the top of each group; player rows hide their own labels.
+   Every box score uses it: the matchup page, the quick look and the Live feed. */
+.bxp-sc .bxp:not(.bxp-hd) .bxp-c > i { display: none; }
+.bxp-sc .bxp.bxp-hd { padding-top: 2px; padding-bottom: 3px; align-items: end; }
+.bxp-hd .bxp-face { visibility: hidden; height: 0 !important; }
+.bxp-hd .bxp-nm { display: none; }
+.bxp-hd .bxp-c > i { font-style: normal; font-size: 11px; font-weight: 800; letter-spacing: .04em; line-height: 1.1; color: var(--dim); white-space: nowrap; }
+.bxp-sc .bxp-hd + .bxp { border-top: 1px solid var(--hair); }
+/* few-column groups (name and stats on one line): the name's room stays empty so the headers sit over the stats */
+.bxp-few .bxp-hd .bxp-nm { display: block; }
+.bxp-hd2 { display: none !important; }
+@container bxpl (min-width: 440px) {
+  .bxp-few .bxp-sc > .bxp-hd2 { display: grid !important; }
+  .bxp-few .bxp-hd .bxp-nm { display: none; }
+}
+@container bxpl (min-width: 640px) {
+  .bxp-few .bxp-hd .bxp-nm { display: block; }
+}

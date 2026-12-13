@@ -367,3 +367,10 @@ Also 3.81.3: `fdList` no longer pins the on-screen game first once a filter was 
   probability are no longer touched in box score mode; `fd-bxon` only tightens the box itself. Don't slim the top for the box score again.
 - 3.232.6 focus view (DJ: "too pushed to the left"): the slim score bar is centered (`108-feed-compact.css`); on the folded Duo with the new
   app clock (`own-clk`) the Last play row spreads out with "Last play" on one line and stops 56px short of the clock (`118-duo-clock.css`).
+
+## 3.238.0 (Dec 13): box score column headers (every box score)
+- DJ: "Box scores should have column headers for the stats rather than showing pts or ast under every players stats".
+- `bxRows` in `110-box-score.js` adds a `.bxp-hd` row (hidden face placeholder + label cells at the same widths) at the top of each group and of
+  Starters/Bench; few-column groups get a second one (`.bxp-hd2`) shown only in their two-players-per-row layout. Player cells keep their `<i>`
+  label (fdBoxShine reads it; header rows have no numbers, so they never get a highlight), hidden by `src/styles/122-box-headers.css`.
+- The team totals card (`bxt`) keeps its labels under each number: it is one row, not a table.

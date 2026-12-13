@@ -314,8 +314,18 @@
     var tot = 0; idx.forEach(function (i) { tot += (widths[i] || 26) + 12; }); if (idx.length && tot <= 215) wrap.classList.add("bxp-few");
     var split = sport === "bball" && gr.k !== "game" && played.some(function (r) { return r.st; }) && played.some(function (r) { return !r.st; });
     var parts = split ? [["Starters", played.filter(function (r) { return r.st; })], ["Bench", played.filter(function (r) { return !r.st; })]] : [[null, played]];
+    // 3.238.0 (DJ: "Box scores should have column headers for the stats rather than showing pts or ast under every players stats"): one row of
+    // stat names at the top of each group (and of Starters and Bench), in the same column widths, so it scrolls sideways with the rows.
+    // Each cell still carries its label in a hidden <i> (the Live feed's highlights read it); 122-box-headers.css hides it on player rows.
+    function hdRow(two) {
+      var hr = el("div", "bxp bxp-hd" + (two ? " bxp-hd2" : "")), fw = el("span", "bxp-fw"), ph = el("span", "bxp-face"); ph.setAttribute("aria-hidden", "true"); fw.appendChild(ph); hr.appendChild(fw);
+      var rt = el("div", "bxp-r"); rt.appendChild(el("div", "bxp-nm"));
+      var cr = el("div", "bxp-cells"); idx.forEach(function (i) { var c = el("span", "bxp-c"); if (widths[i]) c.style.width = widths[i] + "px"; c.appendChild(el("i", null, cols[i])); cr.appendChild(c); });
+      rt.appendChild(cr); hr.appendChild(rt); return hr;
+    }
     parts.forEach(function (pt) {
       if (pt[0]) sc.appendChild(el("b", "bxp-sec", pt[0]));
+      if (pt[1].length) { sc.appendChild(hdRow(false)); if (wrap.classList.contains("bxp-few")) sc.appendChild(hdRow(true)); }
       pt[1].forEach(function (r) {
         var row = el("div", "bxp"), fw = el("span", "bxp-fw");
         fw.appendChild(bxFace(g, r, team)); row.appendChild(fw);
