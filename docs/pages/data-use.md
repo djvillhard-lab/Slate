@@ -38,4 +38,5 @@ No Supabase reads. The phone learns stadiums from ESPN scoreboards it already fe
 ## Speed review (Dec 12, 2026, Web 3.243.6)
 Baseline and budgets: docs/STANDARDS.md section 7; re-measure with `node scripts/netcount.js`.
 - 3.243.6: `_headers` caches `/fonts/*` for a year (immutable: never change a font file in place, add a new name) and `supabase.js`, `icon.png`, `icon.svg` for a day (stale-while-revalidate a week). A new `supabase.js` also needs sw.js's `SHELL` name bumped, because the service worker keeps its copy until then.
-- Open: the slate's shared documents are read one request each (20 on first load; batch them in db-shim.js); the same ESPN scoreboard is fetched by more than one part of a page within seconds; nothing is ever deleted from the docs table.
+- 3.243.7: `fetchShared` in db-shim.js reads shared documents asked for within 30 ms in one request (`path=in.(...)`, 40 names at most each), like `fetchPrivate`. The slate's first load went from 20 database requests to 3 or 4. scripts/shots.py `--doc` swaps its fake row into a batched answer.
+- Open: the same ESPN scoreboard is fetched by more than one part of a page within seconds; nothing is ever deleted from the docs table.

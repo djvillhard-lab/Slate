@@ -93,9 +93,9 @@ browser, nothing cached). Re-measure with `node scripts/netcount.js`. The first 
 | index.html as sent (gzip) | 666 KB | 710 KB |
 | index.html as stored | 2,156 KB | 2,300 KB |
 | Files needed to start the app | 3 | 3 |
-| Today's Slate, first load: requests in 8 seconds | 94 | 100 |
+| Today's Slate, first load: requests in 8 seconds | 94 (about 78 since 3.243.7) | 85 |
 | ... of those, to Slate's server | 12 | 12 |
-| ... of those, to the database | 20 | 20 (goal: 4, by batching) |
+| ... of those, to the database | 20 (4 since 3.243.7) | 6 |
 | All games: requests in 6 seconds | 21 | 25 |
 | Explore: requests in 6 seconds | 79 | 85 |
 | Box Office: requests in 6 seconds | 41 | 45 |

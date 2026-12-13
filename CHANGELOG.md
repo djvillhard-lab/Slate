@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.243.7 (Dec 12, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Speed review: when a page opens, the shared game data it needs (the day's slate, scores, previews, standouts) is now fetched in one request instead of one request per piece. Opening Today's Slate made 20 separate database requests; it now makes a handful. Nothing looks different; the slate fills in sooner on cellular.
+
 ## 3.243.6 (Dec 12, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Speed review: the fonts, the app icon and the database library are now kept on the phone (a year for fonts, a day for the others) instead of being checked with the server every time Slate opens. Nothing looks different; opening is a few requests lighter, most of all in the iPhone app.

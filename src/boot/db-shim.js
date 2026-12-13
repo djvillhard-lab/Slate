@@ -310,12 +310,37 @@
     else { pq.paths[path] = 1; delete pq.since[path]; }
     return pq.p.then(function (m) { return m[path] || null; });
   }
+  // 3.243.7 (speed review, Dec 12, 2026): shared documents asked for at the same moment go in one request, like the
+  // private ones above. Opening the slate read 20 documents with 20 requests; now they ride together (40 names at most
+  // per request, so the address stays short). A document that isn't there comes back as null, as before.
+  var sq = null;
+  function fetchShared(path) {
+    if (!sq) {
+      sq = { paths: {}, p: null };
+      var q = sq;
+      q.p = new Promise(function (res) { setTimeout(res, 30); }).then(function () {
+        sq = null;
+        var names = Object.keys(q.paths), parts = [];
+        for (var i = 0; i < names.length; i += 40) parts.push(names.slice(i, i + 40));
+        return Promise.all(parts.map(function (part) {
+          var ask = part.length === 1 ? sb.from("docs").select("path,data,updated_at").eq("path", part[0]) : sb.from("docs").select("path,data,updated_at").in("path", part);
+          return ask.then(function (r) {
+            if (r.error) { var e = new Error(r.error.message); e.code = "unavailable"; throw e; }
+            return r.data || [];
+          });
+        })).then(function (lists) {
+          var m = {};
+          lists.forEach(function (l) { l.forEach(function (x) { m[x.path] = { data: x.data, updated_at: x.updated_at }; }); });
+          return m;
+        });
+      });
+    }
+    sq.paths[path] = 1;
+    return sq.p.then(function (m) { return m[path] || null; });
+  }
   function fetchRow(path) {
     if (!isShared(path)) return fetchPrivate(path).then(function (row) { cachePut(path, row); return row; });
-    return sb.from("docs").select("data,updated_at").eq("path", path).maybeSingle().then(function (r) {
-      if (r.error) { var e = new Error(r.error.message); e.code = "unavailable"; throw e; }
-      cachePut(path, r.data); return r.data;
-    });
+    return fetchShared(path).then(function (row) { cachePut(path, row); return row; });
   }
   var subs = {}, healing = false; // path -> [{cb, err}]
   function notify(path) {

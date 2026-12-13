@@ -227,6 +227,19 @@ def main():
             page.route(re.compile(r".*/api/docs$"), settings_for(S["device"]))  # 3.83.1: a person's own documents come from the server
             for dk, dv in fake_docs.items():
                 page.route(re.compile(r".*supabase\.co/rest/v1/docs.*path=eq\." + re.escape(dk).replace("/", "(/|%2F)") + r"(&.*)?$"), (lambda dk, dv: lambda r: r.fulfill(body=json.dumps([{"path": dk, "data": dv}]), content_type="application/json", headers={"access-control-allow-origin": "*"}))(dk, dv))
+            # 3.243.7: the app asks for several shared documents in one request (path=in.(...)). When one of them is a
+            # --doc, the real answer is fetched and that document's row swapped for the file's contents
+            if fake_docs:
+                def fake_batch(r):
+                    from urllib.parse import unquote
+                    q = unquote(r.request.url)
+                    hit = [dk for dk in fake_docs if '"' + dk + '"' in q or (dk + ",") in q or (dk + ")") in q]
+                    if not hit or "select=path,updated_at" in q.replace("%2C", ","): return r.continue_()
+                    try: rows = r.fetch().json()
+                    except Exception: rows = []
+                    rows = [x for x in rows if isinstance(x, dict) and x.get("path") not in hit] + [{"path": dk, "data": fake_docs[dk], "updated_at": "2026-01-01T00:00:00+00:00"} for dk in hit]
+                    r.fulfill(body=json.dumps(rows), content_type="application/json", headers={"access-control-allow-origin": "*"})
+                page.route(re.compile(r".*supabase\.co/rest/v1/docs.*path=in\..*"), fake_batch)
             # a fake videos/<day> (--doc "videos/2026-12-02=file.json") also answers the worker's /api/videos?d=<day> (Web 3.212.0)
             for dk, dv in fake_docs.items():
                 if dk.startswith("videos/"):
