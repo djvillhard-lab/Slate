@@ -86,7 +86,7 @@
         ((bp && bp.statistics) || []).forEach(function (grp) {
           var rows2 = (grp.athletes || []).map(function (a) {
             var ath = a.athlete || {}, ss = (a.stats || []).map(function (v) { return String(v); });
-            var r = { n: bxName(ath), id: String(ath.id || ""), p: (ath.position || {}).abbreviation || "", st: a.starter ? 1 : 0, s: ss };
+            var r = { n: bxName(ath), id: String(ath.id || ""), num: String(ath.jersey || ""), p: (ath.position || {}).abbreviation || "", st: a.starter ? 1 : 0, s: ss };  /* num: 3.243.1, shown as "#14" in the name column */
             if (a.didNotPlay) r.dnp = a.reason || "DNP"; else if (!ss.length) r.dnp = "";
             return r;
           });
@@ -103,7 +103,7 @@
           var rows3 = (grp.leaders || []).slice(0, BX_SEASON_MAX).map(function (a) {
             var m = {}, ath = a.athlete || {};
             (a.statistics || []).forEach(function (cat) { (cat.stats || []).forEach(function (s) { if (!(s.name in m)) m[s.name] = s.displayValue; }); });
-            return { n: bxName(ath), id: String(ath.id || ""), p: (ath.position || {}).abbreviation || "", s: spec.map(function (c2) { var ks = c2[0].split("|"); for (var i = 0; i < ks.length; i++) if (m[ks[i]] != null) return String(m[ks[i]]); return "–"; }) };
+            return { n: bxName(ath), id: String(ath.id || ""), num: String(ath.jersey || ""), p: (ath.position || {}).abbreviation || "", s: spec.map(function (c2) { var ks = c2[0].split("|"); for (var i = 0; i < ks.length; i++) if (m[ks[i]] != null) return String(m[ks[i]]); return "–"; }) };
           });
           if (rows3.length) t.groups.push({ k: grp.name, cols: spec.map(function (c2) { return c2[1]; }), rows: rows3 });
         });

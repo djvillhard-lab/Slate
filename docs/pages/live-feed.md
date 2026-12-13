@@ -374,3 +374,7 @@ Also 3.81.3: `fdList` no longer pins the on-screen game first once a filter was 
   Starters/Bench; few-column groups get a second one (`.bxp-hd2`) shown only in their two-players-per-row layout. Player cells keep their `<i>`
   label (fdBoxShine reads it; header rows have no numbers, so they never get a highlight), hidden by `src/styles/122-box-headers.css`.
 - The team totals card (`bxt`) keeps its labels under each number: it is one row, not a table.
+- 3.243.1: DJ disliked the 3.238.0 look ("Player names within the columns really mess it up") and sent ESPN's box score as the model. Now a
+  table (`122-box-headers.css`): pinned 138px name column "D. Bane #3" (`num` = ESPN jersey, added in `090-box-data.js`) with a divider,
+  one line per player, stripes, no faces (the name is the player-page tap), STARTERS/BENCH in the header row's name cell (`hdRow(two, label)`).
+  No "Team high" chip, row tint or follow star in the table; lit numbers stay. Mockups A/B/C in project files `box-layout/`.

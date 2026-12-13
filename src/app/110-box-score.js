@@ -317,22 +317,23 @@
     // 3.238.0 (DJ: "Box scores should have column headers for the stats rather than showing pts or ast under every players stats"): one row of
     // stat names at the top of each group (and of Starters and Bench), in the same column widths, so it scrolls sideways with the rows.
     // Each cell still carries its label in a hidden <i> (the Live feed's highlights read it); 122-box-headers.css hides it on player rows.
-    function hdRow(two) {
+    function hdRow(two, label) {
       var hr = el("div", "bxp bxp-hd" + (two ? " bxp-hd2" : "")), fw = el("span", "bxp-fw"), ph = el("span", "bxp-face"); ph.setAttribute("aria-hidden", "true"); fw.appendChild(ph); hr.appendChild(fw);
-      var rt = el("div", "bxp-r"); rt.appendChild(el("div", "bxp-nm"));
+      var rt = el("div", "bxp-r"); rt.appendChild(el("div", "bxp-nm", label || ""));  /* 3.243.1: STARTERS / BENCH sit in the name column, like ESPN */
       var cr = el("div", "bxp-cells"); idx.forEach(function (i) { var c = el("span", "bxp-c"); if (widths[i]) c.style.width = widths[i] + "px"; c.appendChild(el("i", null, cols[i])); cr.appendChild(c); });
       rt.appendChild(cr); hr.appendChild(rt); return hr;
     }
     parts.forEach(function (pt) {
-      if (pt[0]) sc.appendChild(el("b", "bxp-sec", pt[0]));
-      if (pt[1].length) { sc.appendChild(hdRow(false)); if (wrap.classList.contains("bxp-few")) sc.appendChild(hdRow(true)); }
+      if (pt[1].length) { sc.appendChild(hdRow(false, pt[0])); if (wrap.classList.contains("bxp-few")) sc.appendChild(hdRow(true, pt[0])); }
+      else if (pt[0]) sc.appendChild(el("b", "bxp-sec", pt[0]));
       pt[1].forEach(function (r) {
         var row = el("div", "bxp"), fw = el("span", "bxp-fw");
         fw.appendChild(bxFace(g, r, team)); row.appendChild(fw);
         var right = el("div", "bxp-r"), nm = el("div", "bxp-nm");
-        nm.appendChild(el("span", "bxp-n", r.n));
+        var nn = el("span", "bxp-n", r.n); nm.appendChild(nn);
         plrTap(fw, { id: r.id, lg: g.league, name: r.n });   // 3.112.2 (DJ): only the player's picture opens his page
-        if (r.p) nm.appendChild(el("span", "bxp-p", "· " + r.p));
+        plrTap(nn, { id: r.id, lg: g.league, name: r.n });   // 3.243.1: the faces are gone from the table, so the name opens it
+        if (r.num || r.p) nm.appendChild(el("span", "bxp-p", r.num ? "#" + r.num : r.p));  /* 3.243.1 (DJ, like ESPN's): "T. Bryant #14" */
         if (r.st && !split && sport !== "bball") nm.appendChild(el("span", "bxp-s", "S"));
         if (r.id && team) { var ps = playerStar({ id: r.id, name: r.n, lg: g.league, team: team.abbr, teamName: team.name }); ps.classList.add("bxp-star"); nm.appendChild(ps); }
         right.appendChild(nm);

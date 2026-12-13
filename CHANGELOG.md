@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.243.1 (Dec 13, 2026)
+TestFlight: 3.226.0 (68), no new build (web only)
+- Box scores are a table now, like ESPN's (DJ: "Player names within the columns really mess it up ... Just do it in a way similar to this where the player names in their own column, stats start after"). Each player is one line: name and jersey number ("D. Bane #3") in a column on the left with a divider, then the stats, which slide sideways while the names stay put. The header row says STARTERS or BENCH on the left and the stat names over their numbers. Rows are striped and have no headshots; tap a name to open the player's page. The best numbers on the team are still lit green; the "Team high" tag and the follow star are left out of the table. Every box score, every sport.
+
 ## 3.243.0 (Dec 13, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Game cards: the weather is now a small line in the stack on the card's right side, under the TV channel: the icon and the temperature ("☁ 52°"), or just the dome for indoor games. The time or clock stays the top line. It's no longer in the top-right corner by the tag. This covers the slate, All games and Suggestions. Explore's own game cards keep the icon in their header, beside the tag.

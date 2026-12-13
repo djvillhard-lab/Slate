@@ -4,7 +4,6 @@
 .bxp-sc .bxp:not(.bxp-hd) .bxp-c > i { display: none; }
 .bxp-sc .bxp.bxp-hd { padding-top: 2px; padding-bottom: 3px; align-items: end; }
 .bxp-hd .bxp-face { visibility: hidden; height: 0 !important; }
-.bxp-hd .bxp-nm { display: none; }
 .bxp-hd .bxp-c > i { font-style: normal; font-size: 11px; font-weight: 800; letter-spacing: .04em; line-height: 1.1; color: var(--dim); white-space: nowrap; }
 .bxp-sc .bxp-hd + .bxp { border-top: 1px solid var(--hair); }
 /* few-column groups (name and stats on one line): the name's room stays empty so the headers sit over the stats */
@@ -12,8 +11,29 @@
 .bxp-hd2 { display: none !important; }
 @container bxpl (min-width: 440px) {
   .bxp-few .bxp-sc > .bxp-hd2 { display: grid !important; }
-  .bxp-few .bxp-hd .bxp-nm { display: none; }
 }
-@container bxpl (min-width: 640px) {
-  .bxp-few .bxp-hd .bxp-nm { display: block; }
-}
+
+/* 3.243.1 (DJ: "Box score looks terrible. Player names within the columns really mess it up", then "Just do it in a way similar to this
+   where the player names in their own column, stats start after", with ESPN's box score as the example): a table. Each player is one
+   plain line: "T. Bryant #14" in a pinned name column with a divider, then the stats, which scroll sideways under one header row. The
+   header row says STARTERS / BENCH in the name column. No faces (the name opens the player page), no "Team high" chip or row tint, no
+   follow star; the best numbers on the team are still lit. Mockups in /mnt/project-files/box-layout/. */
+.bxp-sc .bxp > .bxp-fw { display: none !important; }
+.bxp-sc .bxp, .bxp-few .bxp-sc .bxp, .bx-pl .bxp-sc .bxp.bx-star { grid-template-columns: minmax(0, 1fr) !important; gap: 0 !important; margin: 0 !important; padding: 0 !important; border-top: 0 !important; border-left: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: transparent !important; }
+.bxp-sc .bxp-r { display: flex !important; align-items: stretch; gap: 0; }
+.bxp-sc .bxp-nm { position: sticky !important; left: 0; z-index: 1; flex: none !important; width: 138px !important; max-width: none !important; box-sizing: border-box; padding: 0 8px 0 0; background: var(--card); border-right: 1px solid var(--hair); display: flex !important; align-items: center; gap: 5px; min-height: 40px; }
+.bxp-sc .bxp-nm .bxp-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); font-size: 14px; font-weight: 700; }
+.bxp-sc .bxp-nm .bxp-p { flex: none; font-size: 12px; font-weight: 600; color: var(--dim); }
+.bxp-sc .bxp-nm .bxp-star, .bxp-sc .bxp-nm .bxp-s, .bxp-sc .bx-chip { display: none !important; }
+.bxp-sc .bxp-cells { align-items: center; padding: 0 8px 0 12px !important; -webkit-mask-image: none !important; mask-image: none !important; }
+.bxp-sc .bxp-c b { font-size: 15px; font-weight: 700; font-stretch: 100%; }
+/* stripes, like ESPN's: the pinned name cell takes the same shade so the stats slide under it cleanly */
+.bxp-sc .bxp:not(.bxp-hd):nth-of-type(even), .bxp-sc .bxp:not(.bxp-hd):nth-of-type(even) .bxp-nm { background: color-mix(in srgb, var(--ink) 4%, var(--card)) !important; }
+.bxp-sc .bxp + .bxp:not(.bxp-hd) { border-top: 0 !important; }
+/* the header row: STARTERS / BENCH, then the stat names, with a line above and below */
+.bxp-sc .bxp.bxp-hd { border-top: 1px solid var(--hair) !important; border-bottom: 1px solid var(--hair) !important; }
+.bxp-sc .bxp-hd .bxp-nm { min-height: 34px; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.bxp-sc .bxp-hd .bxp-c > i { font-size: 12px; }
+.bxp-sc > .bxp-hd:first-child { margin-top: 4px; }
+/* football's few-column groups: the same table, and two side by side only on a wide box score */
+@container bxpl (min-width: 440px) { .bxp-few .bxp-r { display: flex !important; } }
