@@ -354,6 +354,45 @@ export default {
       await putDoc(env, path, out);
       return json({ ok: true });
     }
+    // 3.240.0 (DJ, Dec 12: "Explain this call"): a tap on a Live feed play asks Claude (Haiku) to explain the call in plain words.
+    // One answer per play, saved for everyone in live/calls-<ESPN event> and never rewritten. The server reads the play from
+    // ESPN itself (the app only names it), so nothing the app sends goes to Claude. Counts toward the tapper's 10 a day (DJ).
+    if (url.pathname === "/api/explain" && req.method === "POST") {
+      let p; try { p = await req.json(); } catch { return json({ error: "bad request" }, 400); }
+      const ev = String((p || {}).ev || ""), pid = String((p || {}).pid || ""), path = String((p || {}).path || "");
+      if (!/^\d{3,14}$/.test(ev) || !/^[a-z0-9-]{1,40}$/i.test(pid) || !/^(football|basketball|hockey|soccer|baseball)\/[a-z0-9.\-]{2,40}$/.test(path)) return json({ error: "bad target" }, 400);
+      if (!apiKey(env) || !env.SUPABASE_SECRET) return json({ error: "Claude isn't set up yet." }, 503);
+      const me = await whoIs(env, p.pass);
+      if (!me) return json({ error: "Wrong passcode" }, 403);
+      const docPath = "live/calls-" + ev, cur = (await getDoc(env, docPath)) || {}, had = (cur.plays || {})[pid];
+      if (had && had.text) return json({ ok: true, play: had, shared: true });
+      if (me.cap || !me.admin) {
+        const day = (((await getDoc(env, "stats/usage")) || {}).days || {})[ctDay()] || {};
+        if (me.cap && ((day.by || {})[me.id] || 0) >= me.cap) return json({ error: "That's today's limit of " + me.cap + " Claude write-ups. More tomorrow." }, 429);
+        if (!me.admin && (Number(day.usd) || 0) >= (Number(env.CLAUDE_DAY_USD) || 15)) return json({ error: "Slate has used today's Claude budget. Back tomorrow." }, 429);
+      }
+      const sum = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/summary?event=${ev}`, { cf: { cacheTtl: 10 } }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      if (!sum) return json({ error: "Couldn't reach ESPN. Try again." }, 502);
+      const fp = explainFind(sum, pid);
+      if (!fp) return json({ error: "That play isn't in ESPN's feed anymore." }, 404);
+      const comp = (((sum.header || {}).competitions || [])[0]) || {}, tms = (comp.competitors || []).map((c) => (c.homeAway === "home" ? "home: " : "away: ") + (((c.team || {}).displayName) || ""));
+      const league = String((((sum.header || {}).league) || {}).name || path);
+      const text = `A fan following a live ${league} game (${tms.join(", ")}) tapped "Explain this call" on this play in a sports app.
+
+The play, as ESPN wrote it: ${fp.text}
+${fp.when ? "When: " + fp.when + "\n" : ""}${fp.before.length ? "The plays just before it:\n- " + fp.before.join("\n- ") + "\n" : ""}
+Explain the call to a casual fan in 2 or 3 short sentences, 60 words at most: what the rule is, why it applies here, and what it means right now (yards, free throws, a power play, a restart). Use only the play text above and the sport's general rules; never add facts about this game, players or teams that the text doesn't give. If the play is not a call or a rule, say plainly what happened and why it matters. Write like a news report: never say "I" or "we", no greeting, no heading, no markdown.`;
+      let out;
+      try { out = await claudeStream(env, { model: "claude-haiku-5-5", max_tokens: 300, messages: [{ role: "user", content: text }] }); }
+      catch (e) { return json({ error: "Claude didn't answer. Try again." }, 502); }
+      if (!out.ok) return json({ error: /credit balance/i.test(JSON.stringify(out.body || {})) ? "Claude is out of API credits." : "Claude didn't answer. Try again." }, 502);
+      const ans = tidy((out.body.content || []).filter((b) => b.type === "text").map((b) => b.text).join(" ").replace(/\s+/g, " ").trim()).slice(0, 600);
+      ctx.waitUntil(logUsage(env, me.id, out.body.usage || {}, "haiku55").catch(() => {}));
+      if (!ans) return json({ error: "Claude didn't answer. Try again." }, 502);
+      const play = { text: ans, at: new Date().toISOString() };
+      await mergeDoc(env, docPath, { plays: { [pid]: play }, updatedAt: play.at });
+      return json({ ok: true, play });
+    }
     if (url.pathname === "/api/summary" && req.method === "POST") {
       let p; try { p = await req.json(); } catch { return json({ error: "bad request" }, 400); }
       if (!p || !["preview", "recap", "team", "moments", "news", "deep"].includes(p.kind)) return json({ error: "bad kind" }, 400);
@@ -737,6 +776,21 @@ async function wireTrail(env, stage, extra) {
   try { const lg = (await getDoc(env, "newsdeep/wire-log")) || {}; await putDoc(env, "newsdeep/wire-log", Object.assign({}, lg, { trail: [Object.assign({ at: new Date().toISOString(), stage }, extra || {})].concat(lg.trail || []).slice(0, 60) })); } catch (e) { console.log("wire trail", String(e)); }
 }
 // one Messages API call, streamed, put back together as the plain answer would have been ({ ok, status, body: { content, stop_reason, usage } })
+// Explain this call (3.240.0): find one play in an ESPN game summary by the id the Live feed gives it (football drives,
+// basketball and hockey plays, soccer commentary "c<sequence>" or key events), with the 3 plays before it for context
+function explainFind(sum, pid) {
+  const list = [], txt = (x) => String((x && (x.text || (x.play || {}).text)) || "").replace(/\s+/g, " ").trim().slice(0, 400);
+  const add = (id, x) => { const t = txt(x); if (t) list.push({ id: String(id), x, t }); };
+  const dr = sum.drives || {};
+  [...(dr.previous || []), ...(dr.current ? [dr.current] : [])].forEach((d) => (d.plays || []).forEach((pl) => add(pl.id || pl.sequenceNumber, pl)));
+  if (!list.length) (sum.plays || []).forEach((pl) => add(pl.id || pl.sequenceNumber, pl));
+  if (!list.length) (sum.commentary || []).forEach((c, i) => add("c" + (c.sequence != null ? c.sequence : i), c));
+  (sum.keyEvents || []).forEach((k, i) => { if (!list.some((y) => y.id === String(k.id || "k" + i))) add(k.id || "k" + i, k); });
+  const i = list.findIndex((y) => y.id === pid); if (i < 0) return null;
+  const x = list[i].x, pl = x.play || x, per = ((pl.period || {}).number) || ((pl.period || {}).displayValue) || "", ck = ((pl.clock || x.time || {}).displayValue) || "";
+  const dd = ((pl.start || {}).downDistanceText) || "";
+  return { text: list[i].t, when: [per ? "period " + per : "", ck, dd].filter(Boolean).join(", "), before: list.slice(Math.max(0, i - 3), i).map((y) => y.t) };
+}
 async function claudeStream(env, payload) {
   const ac = new AbortController(), all = setTimeout(() => ac.abort("8 minutes"), 8 * 60000); let idle = setTimeout(() => ac.abort("3 minutes without a word"), 3 * 60000);
   const poke = () => { clearTimeout(idle); idle = setTimeout(() => ac.abort("3 minutes without a word"), 3 * 60000); };

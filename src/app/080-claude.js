@@ -136,7 +136,30 @@
     b.addEventListener("click", function (e) { e.stopPropagation(); go(); }); return b;
   }
   // Regenerate that asks first (the write-ups everyone shares): the button, or "Rewrite this? Yes / No" in its place
+  // 3.240.0 (DJ, Dec 12: one tap updates it for everyone, then a wait before anyone can generate again): the wait is
+  // shown on the button. CL_WAIT mirrors SHARE_MIN in worker/index.js (minutes), and CL_PV_V / CL_RC_V mirror PREVIEW_V /
+  // RECAP_V there: a write-up from older instructions can be rewritten right away, so it shows no wait.
+  var CL_WAIT = { preview: 360, team: 720, recap: 720 }, CL_PV_V = 4, CL_RC_V = 4;
+  function clLeft(ask) {
+    if (!ask || !ask.wait || !CL_WAIT[ask.wait.kind]) return 0;
+    var w = ask.wait, ms = Date.parse(w.at || "");
+    if (!ms || (w.kind === "preview" && (w.v || 1) !== CL_PV_V) || (w.kind === "recap" && w.v !== CL_RC_V)) return 0;
+    var left = ms + CL_WAIT[w.kind] * 60000 - Date.now(); return left > 0 ? left : 0;
+  }
+  function clLeftText(ms) { var m = Math.max(1, Math.ceil(ms / 60000)), h = Math.floor(m / 60); return h ? h + " h" + (m % 60 ? " " + (m % 60) + " min" : "") : m + " min"; }
+  // the waiting button: dimmed, says how long; a tap says why (it never starts Claude)
+  function clWaitBtn(ask, ms) {
+    var b = el("button", "cl-re cl-wait"); b.type = "button"; b.appendChild(icon("sparkle")); b.appendChild(el("span", null, "Rewrite in " + clLeftText(ms)));
+    b.setAttribute("aria-label", "Can be rewritten in " + clLeftText(ms));
+    b.addEventListener("click", function (e) {
+      e.stopPropagation(); var left = clLeft(ask);
+      if (!left) { state.clConfirm = ask.k; keepScroll(render); return; }
+      var t = new Date(Date.now() + left);
+      toast("This was written for everyone. Anyone can ask Claude for a new one at " + timeText(t.toISOString()) + ".");
+    }); return b;
+  }
   function clReNode(ask, lbl) {
+    var left = clLeft(ask); if (left && state.clConfirm !== ask.k) return clWaitBtn(ask, left);
     if (state.clConfirm !== ask.k) return clReBtn(function () { state.clConfirm = ask.k; keepScroll(render); }, null, false, lbl);
     var cf = el("div", "cl-confirm"); cf.appendChild(el("span", null, "Rewrite this?"));
     var y = el("button", "cl-yes", "Yes"); y.type = "button"; y.addEventListener("click", function (e) { e.stopPropagation(); state.clConfirm = null; ask.go(); });
@@ -146,6 +169,7 @@
   // the line under a write-up: the stamp on the left, Regenerate (if given) on the right
   function clFoot(at, re, cls) {
     var f = el("div", "cl-foot" + (cls ? " " + cls : "")), s = at ? clStamp(at) : null;
+    if (s && re) s.textContent += " for everyone";  // 3.240.0: a shared write-up says so
     if (s) f.appendChild(s); if (re) { f.appendChild(re); if (s) f.classList.add("cl-foot-re"); }
     return s || re ? f : null;
   }
@@ -156,7 +180,8 @@
   function gameAsk(g) {
     if (g.custom || isPastDay() && status(g).kind !== "over") return null;
     var pv = (state.previews || {})[g.id], over = status(g).kind === "over", kind = over ? "recap" : "preview";
-    return { pv: pv, over: over, kind: kind, has: over ? !!(pv && pv.recap && pv.recap.text) : !!(pv && pv.summary), ask: { k: "g:" + state.date + ":" + g.id, go: function () { claudeAsk(kind, g); } } };
+    var wait = !pv ? null : over ? (pv.recap ? { kind: "recap", at: pv.recap.at, v: pv.recap.v } : null) : { kind: "preview", at: pv.newsAt, v: pv.pv };
+    return { pv: pv, over: over, kind: kind, has: over ? !!(pv && pv.recap && pv.recap.text) : !!(pv && pv.summary), ask: { k: "g:" + state.date + ":" + g.id, wait: wait, go: function () { claudeAsk(kind, g); } } };
   }
   // stamp: true on the matchup page, where this one slot under the betting line is Generate, then "Claude is writing",
   // then the stamp with Regenerate (the write-up itself is inside sections that may be shut)

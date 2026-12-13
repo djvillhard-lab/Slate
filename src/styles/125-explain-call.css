@@ -1,0 +1,8 @@
+/* 3.240.0: Explain this call on Live feed plays (151-explain-call.js) and the waiting Rewrite button (080-claude.js) */
+.xc-row { margin-top: 8px; display: flex; }
+.xc-busy { font-size: 14px; }
+.xc-box { margin-top: 8px; padding: 8px 10px; border-radius: 6px; background: color-mix(in srgb, var(--accent) 10%, var(--card)); }
+.xc-t { margin: 0; font-size: 14px; line-height: 1.4; color: var(--ink); }
+.xc-box .xc-at { margin: 4px 0 0; }
+html .cl-re.cl-wait:not(#_):not(#_) { opacity: .6; }
+html .cl-re.cl-wait:not(#_):not(#_) svg { color: var(--dim, currentColor); }
