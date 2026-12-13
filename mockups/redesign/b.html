@@ -198,7 +198,8 @@ var LIVE_N = DATA.games.filter(function (g) { return g.state === "live"; }).leng
 function tparts(t) { var m = t.split(" "); return { h: m[0], ap: m[1] }; }
 function liveTxt(s) { return s.replace(" - ", " "); }
 var MORE = [["star", "Box Office"], ["tv", "On TV"], ["shield", "Teams"], ["bars", "Standings"]];
-if (/duo/.test(location.hash) || (innerWidth >= 440 && innerWidth <= 520)) document.documentElement.classList.add("duo");
+function duoCheck() { document.documentElement.classList.toggle("duo", /duo/.test(location.hash) || (innerWidth >= 440 && innerWidth <= 520)); }
+duoCheck(); addEventListener("resize", duoCheck); addEventListener("hashchange", duoCheck);
 function wire() {
   document.addEventListener("click", function (e) {
     var f = e.target.closest("[data-fold]"); if (f) { var s = f.closest(".fold"); s.classList.toggle("shut"); f.setAttribute("aria-expanded", s.classList.contains("shut") ? "false" : "true"); return; }
