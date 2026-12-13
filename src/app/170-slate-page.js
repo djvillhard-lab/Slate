@@ -151,6 +151,8 @@
     var hd = null, nx = row.nextElementSibling;
     while (nx && !nx.offsetHeight) nx = nx.nextElementSibling;
     if (!nx) return;
+    // 3.244.4 (DJ: "Those control buttons should not end up within the worth a look section. Should be above it")
+    if (nx.classList.contains("wal")) return;
     if (nx.classList.contains("sl-sec")) hd = nx.querySelector(".sl-h");
     else if (nx.classList.contains("tgroups") && !body.classList.contains("sl2")) {
       var tg = nx.querySelector(".tgroup"), tt = tg && tg.querySelector(".tg-time"), gs = tg && tg.querySelector(".tg-games");

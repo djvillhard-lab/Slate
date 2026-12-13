@@ -5,6 +5,13 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.244.4 (Dec 12, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Today's Slate, every design including Classic: when Worth a look is the first thing on the page, the Suggestions and Sort buttons now sit on their own line above it instead of inside its box.
+- Worth a look cards in Marquee, Press Box and Rundown: the live clock and channel no longer cover the top team's score (they get their own line above the teams), the + is back inside the card, and the reason (Close finish) shows once instead of twice.
+- For DJ only: the design switch button is now left of Suggestions and has the design's name written on it.
+- Checked at every text size: all four designs were run at the smallest and largest text sizes on iPhone and the folded Duo; nothing overlapped or ran off the screen.
+
 ## 3.244.3 (Dec 12, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - For DJ only (testing): a small button between Suggestions and Sort on Today's Slate switches the design right away. It shows the current design's first letter (C, R, M or P) and each tap moves to the next one. Nobody else sees it; everyone still picks in Settings, Look and text size, Design.

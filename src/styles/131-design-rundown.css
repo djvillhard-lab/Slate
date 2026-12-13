@@ -74,3 +74,9 @@ html[data-design="rundown"] #n3 .n3-more:not(#_):not(#_):not(#_) { border-radius
 html[data-design="rundown"] #n3 .n3-dn b:not(#_):not(#_):not(#_) { font-stretch: 66%; }
 @keyframes rd-pulse { 50% { box-shadow: 0 0 0 7px transparent; } }
 @media (prefers-reduced-motion: reduce) { html[data-design="rundown"] #lineup-body .g.panel::after { animation: none !importantmportant; } }
+
+/* 3.244.4 (DJ screenshot, Marquee): Worth a look cards. The + stays inside the card, the clock and channel get their own
+   strip above the teams instead of covering a score, and the reason is not repeated under the teams. */
+html[data-design="rundown"] #lineup-body .g.gpick > .add:not(#_):not(#_):not(#_):not(#_) { position: absolute !important; top: 0; right: 0; grid-column: auto !important; grid-row: auto !important; width: 30px !important; height: 26px !important; margin: 0 !important; display: grid; place-items: center; }
+html[data-design="rundown"] #lineup-body .wal-item .ctag:not(#_):not(#_):not(#_):not(#_) { display: none !important; }
+html[data-design="rundown"] #lineup-body .g.gpick > .g-side:not(#_):not(#_):not(#_):not(#_) { padding-top: 30px !important; }

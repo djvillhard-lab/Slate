@@ -25,4 +25,5 @@
 .ds-pressbox .ds-pv { background: #131210; border-radius: 0; border-top: 1px solid rgba(241,234,219,.42); border-bottom: 3px double rgba(241,234,219,.42); }
 .ds-pressbox .ds-pv i { height: 9px; background: linear-gradient(90deg, #F1EADB 0 46%, transparent 46% calc(100% - 14px), #F1EADB calc(100% - 14px)), repeating-linear-gradient(90deg, rgba(241,234,219,.5) 0 2px, transparent 2px 5px) 0 7px / 100% 2px no-repeat; }
 /* 3.244.3: DJ's own design switch between Suggestions and Sort (admin only; 238-designs.js) */
-#lineup-body .ssg-btn.ds-quick { margin-left: 8px; font-size: 15px; font-weight: 800; }
+#lineup-body .ssg-btn.ds-quick { width: auto; min-width: 44px; padding: 0 12px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+#lineup-body .ssg-btn.ds-quick + .ssg-btn { margin-left: 8px; }

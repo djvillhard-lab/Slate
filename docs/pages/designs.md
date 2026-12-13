@@ -10,7 +10,13 @@ DJ, Dec 12, 2026: asked for a full visual redesign, saw three directions, then c
 - Marquee team bars: `155-team-stripe.js` sets `--ts-ab/--ts-at` (away bar, text) and `--ts-hb/--ts-ht` with `tsBar()`, which keeps the lettering at 4.5:1 or better.
 - The rules use `:not(#_):not(#_):not(#_)` to beat the older layered styles. They were first written with a small generator, but the three CSS files are the source now: edit them directly.
 
+## Rule for every release (DJ, Dec 12, 2026)
+"For all of these designs, need to ensure that all text sizes are tested and are compatible. Including classic." Before shipping anything that changes how a page looks, run it in all four designs at the smallest and largest text size, on iPhone and folded Duo:
+`for d in classic rundown marquee pressbox; do for t in xs xl; do python3 scripts/shots.py <page> --readonly --text $t --sizes folded,iphone --name $d-$t --init "localStorage.setItem('slate-design','$d')"; done; done`
+
 ## Decisions and why
+- 3.244.4 (DJ): the slate's Suggestions/Sort row never rides on the Worth a look heading (slSortPlace returns early when the next block is `.wal`), in every design. In the designs, a card with a + (`.g.gpick`) keeps the + absolutely placed top right; a card with no league line gets a 30px strip for the clock and channel; `.wal-item .ctag` is hidden (the reason is already in the row above).
+- DJ's test switch (3.244.4): left of Suggestions, design name written out.
 - DJ's test switch (3.244.3): admin-only letter button between Suggestions and Sort on the slate (`dsQuickBtn` in 238-designs.js, wraps `renderLineup`); cycles the designs. Remove it when DJ is done testing.
 - Press Box (3.244.2, DJ Dec 12): no "On your slate:" lead-in on the reason tag; DJ didn't like it on every matchup. The tag alone stays.
 - Rundown (3.244.1, DJ Dec 12): no time column. DJ: the time "is causing unused space on left side"; matchups run the full width, the time is a row above each group, the rail sits at the left edge (`--rd-sp: 5px`).

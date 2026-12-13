@@ -82,3 +82,10 @@ html[data-design="pressbox"] #n3 .n3-dn b:not(#_):not(#_):not(#_) { font: 600 19
 html[data-design="pressbox"] #lineup-body .sl-sort-row:not(#_):not(#_):not(#_) { height: auto !important; margin: 0 !important; padding: 6px 0 0 !important; }
 html[data-design="pressbox"] #lineup-body .sl-sort-row .sl-sort:not(#_):not(#_):not(#_), html[data-design="pressbox"] #lineup-body .sl-sort-row .ssg-btn:not(#_):not(#_):not(#_) { transform: none !important; }
 html[data-design="pressbox"] #lineup-body .sl-sort-row.ride + .tgroups > .tgroup:first-child > .tg-games:not(#_):not(#_):not(#_) { margin-top: 0 !important; }
+
+/* 3.244.4 (DJ screenshot, Marquee): Worth a look cards. The + stays inside the card, the clock and channel get their own
+   strip above the teams instead of covering a score, and the reason is not repeated under the teams. */
+html[data-design="pressbox"] #lineup-body .g.gpick > .add:not(#_):not(#_):not(#_):not(#_) { position: absolute !important; top: 0; right: 0; grid-column: auto !important; grid-row: auto !important; width: 30px !important; height: 26px !important; margin: 0 !important; display: grid; place-items: center; }
+html[data-design="pressbox"] #lineup-body .wal-item .ctag:not(#_):not(#_):not(#_):not(#_) { display: none !important; }
+html[data-design="pressbox"] #lineup-body .g.gpick > .g-side:not(#_):not(#_):not(#_):not(#_) { right: 38px !important; }
+html[data-design="pressbox"] #lineup-body .g.panel:not(:has(.g-lg)):not(#_):not(#_):not(#_):not(#_) { padding-top: 30px !important; }

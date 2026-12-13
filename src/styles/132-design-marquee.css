@@ -79,3 +79,10 @@ html[data-design="marquee"] #n3 .n3-b[aria-current="page"] svg:not(#_):not(#_):n
 html[data-design="marquee"] #n3 .n3-more:not(#_):not(#_):not(#_) { border-radius: 0 !important; font: 700 13px var(--mq-d) !important; letter-spacing: .05em; text-transform: uppercase; }
 html[data-design="marquee"] #n3 .n3-dn b:not(#_):not(#_):not(#_) { font: 900 22px var(--mq-d) !important; }
 html[data-design="marquee"] #n3 .n3-dn i:not(#_):not(#_):not(#_), html[data-design="marquee"] #n3 .n3-bd i:not(#_):not(#_):not(#_) { font: 700 12px var(--mq-d) !important; letter-spacing: .06em; text-transform: uppercase; }
+
+/* 3.244.4 (DJ screenshot, Marquee): Worth a look cards. The + stays inside the card, the clock and channel get their own
+   strip above the teams instead of covering a score, and the reason is not repeated under the teams. */
+html[data-design="marquee"] #lineup-body .g.gpick > .add:not(#_):not(#_):not(#_):not(#_) { position: absolute !important; top: 0; right: 0; grid-column: auto !important; grid-row: auto !important; width: 30px !important; height: 26px !important; margin: 0 !important; display: grid; place-items: center; }
+html[data-design="marquee"] #lineup-body .wal-item .ctag:not(#_):not(#_):not(#_):not(#_) { display: none !important; }
+html[data-design="marquee"] #lineup-body .g.gpick > .g-side:not(#_):not(#_):not(#_):not(#_) { right: 38px !important; }
+html[data-design="marquee"] #lineup-body .g.panel:not(:has(.g-lg)):not(#_):not(#_):not(#_):not(#_) { padding-top: 30px !important; }
