@@ -25,3 +25,4 @@ Ideas list DJ reviewed: https://claude.ai/artifact/RuJav7mSyEvgWHJfhPjNUh. DJ pi
 
 ## Open
 - The other ideas on the list (What to watch now, Catch me up, Best bets case, race explainer, player take, series history, quiz, Ask Claude, Simple mode recap, budget) wait for DJ.
+- 3.240.1: XC_FROM (both files) hides and rewrites explanations saved before 2026-12-13 00:18 UTC (the Haiku test answer with the wrong rule). The app can't delete docs; this is how a bad one is retired.

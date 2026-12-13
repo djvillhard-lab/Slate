@@ -365,7 +365,7 @@ export default {
       const me = await whoIs(env, p.pass);
       if (!me) return json({ error: "Wrong passcode" }, 403);
       const docPath = "live/calls-" + ev, cur = (await getDoc(env, docPath)) || {}, had = (cur.plays || {})[pid];
-      if (had && had.text) return json({ ok: true, play: had, shared: true });
+      if (had && had.text && had.at >= XC_FROM) return json({ ok: true, play: had, shared: true });  // older ones (Haiku's test answers) are written again
       if (me.cap || !me.admin) {
         const day = (((await getDoc(env, "stats/usage")) || {}).days || {})[ctDay()] || {};
         if (me.cap && ((day.by || {})[me.id] || 0) >= me.cap) return json({ error: "That's today's limit of " + me.cap + " Claude write-ups. More tomorrow." }, 429);
@@ -778,6 +778,7 @@ async function wireTrail(env, stage, extra) {
 // one Messages API call, streamed, put back together as the plain answer would have been ({ ok, status, body: { content, stop_reason, usage } })
 // Explain this call (3.240.0): find one play in an ESPN game summary by the id the Live feed gives it (football drives,
 // basketball and hockey plays, soccer commentary "c<sequence>" or key events), with the 3 plays before it for context
+const XC_FROM = "2026-12-13T00:18:00Z";  // explanations saved before this (the Haiku test, one with a wrong rule) are hidden and rewritten (151-explain-call.js has the same)
 function explainFind(sum, pid) {
   const list = [], txt = (x) => String((x && (x.text || (x.play || {}).text)) || "").replace(/\s+/g, " ").trim().slice(0, 400);
   const add = (id, x) => { const t = txt(x); if (t) list.push({ id: String(id), x, t }); };
