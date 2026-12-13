@@ -31,3 +31,9 @@ html[data-native].side-col.own-clk.page-clk:not(.duo):not(.open-duo) #lineup-bod
    stay a fixed 84 points clear of the corner (more if the app reports a wider column). Not the left page: nothing covers it.
    The slate's Sort row follows the buttons by itself (--sl-pr is measured from them). */
 html.open-duo:not(.pn-left) .toprow:not(#_):not(#_):not(#_):not(#_) { padding-right: calc(16px + max(84px, var(--strip-w, 0px), var(--pn-isl, 0px)) / var(--z, 1)) !important; }
+/* Open Duo, 3.243.3 (DJ, Dec 13: "two pages seems to have some old buttons still and buttons not lined up correctly"):
+   the left page drops the date line's own day arrows (the bottom-right day arrows are the one day control, like folded;
+   the Board pill is gone from its Sort row in 170-slate-page.js), and on the other side All games' first row (All / Live /
+   Completed and the tiles button) keeps clear of iOS's clock and Wi-Fi like the top bar does. */
+html.open-duo.pn-left #day-prev:not(#_), html.open-duo.pn-left #day-next:not(#_) { display: none !important; }
+html.open-duo:not(.pn-left) #games-body .ag-top:not(#_) { padding-right: calc(max(84px, var(--strip-w, 0px), var(--pn-isl, 0px)) / var(--z, 1)); }

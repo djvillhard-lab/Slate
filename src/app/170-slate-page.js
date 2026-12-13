@@ -206,7 +206,10 @@
         // 3.155.1: Board sits at the end of the row (DJ, Dec 11, 3.226.1: the Live button and its count are gone from the slate)
         var loEnd = el("span", "lo-end"); lo.appendChild(loEnd);
         // the live scoreboard (3.23.0): up to 4 of these games in one live notification; lit while it's on
-        if (boardCtl() && !n3BoardHere()) {  // DJ (Dec 2): with the glass bar, Board is its own button bottom left (283-three-pages.js)
+        // 3.243.3 (DJ, Dec 13: "old buttons still" on the open Duo's left page): not on the left page of the open Duo either;
+        // the Board button bottom left covers it there
+        var pnL = document.documentElement.classList.contains("open-duo") && document.documentElement.classList.contains("pn-left");
+        if (boardCtl() && !n3BoardHere() && !pnL) {  // DJ (Dec 2): with the glass bar, Board is its own button bottom left (283-three-pages.js)
           var bdn = boardIds().filter(function (id) { return lg.some(function (g) { return g.id === id; }); }).length;
           var bdOn = bdn && boardIsOn(), bb = el("button", "lo-btn lo-board" + (bdOn ? " on" : "")); bb.type = "button";
           bb.appendChild(icon("grid")); bb.appendChild(el("span", null, "Board"));

@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.243.3 (Dec 13, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- iPhone Duo, open with two pages: the left page no longer shows the old day arrows in its date line or the Board button in the slate's Sort row. The day arrows and Board button at the bottom of the screen are the ones to use, like on the folded Duo. With Board gone, the slate's ✦ and Sort buttons line up under Settings and Search again.
+- All games on the open Duo: the first row (All, Live, Completed and the tiles button) keeps clear of iOS's clock and Wi-Fi, like the top bar.
+
 ## 3.243.2 (Dec 13, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - iPhone Duo, open: Settings, Search, Suggestions and Sort really stay clear of iOS's clock and Wi-Fi now. 3.242.1 told folded from open by the phone's screen size, which on the Duo kept the folded size after opening, so the fix never turned on. It now measures Slate's own window, and checks again each time the Duo is folded or opened.
