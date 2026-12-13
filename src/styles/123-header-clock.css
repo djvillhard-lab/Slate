@@ -16,3 +16,8 @@ html.page-clk.side-col:not(.duo) .title:not(.has-brand) > #hdr-clk { display: no
    with it, so only the top bar's buttons stop short of it (Search ends about 394); rows below run to the normal margin. */
 html[data-native].page-clk.side-col:not(.duo) .toprow:not(#pane-l .toprow),
 html[data-native].page-clk.side-col:not(.duo) .toprow.lineup-top:not(#pane-l .toprow) { padding-right: calc(72px / var(--z, 1)) !important; }
+
+/* Open Duo, right page (3.241.2, DJ: "Buttons hidden by WiFi in unfolded horizontal"): iOS still draws its clock, Wi-Fi
+   and location at the top right there, so the slate's Sort row (and the sparkle button beside it) stop short of them,
+   like the top bar does (097-panes.css, --pn-isl from the app's column width). */
+html.in-pane.pn-right #lineup-body .lo-row.sl-sort-row:not(#_):not(#_) { padding-right: max(var(--sl-pr, 0px), calc(var(--pn-isl, 0px) / var(--z, 1))) !important; }

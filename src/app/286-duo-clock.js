@@ -53,14 +53,19 @@
   // DJ (Dec 11): "On duo, we no longer need to account for the clock on the right hand side at all. Not on any page".
   // The app still reports its side column's width (setInset); the page now treats it as 0, so the top bar's buttons, the
   // rows, the Live feed and the floating controls all use the normal right margin. side-col stays, so the folded Duo is
-  // still known. The open Duo's right page reads the same 0 (288-panes.js, 145-live-feed.js read --strip-w from here).
+  // still known. 3.241.2 (DJ, Dec 12: "Buttons hidden by WiFi in unfolded horizontal"): only on the FOLDED Duo. Open, iOS
+  // still draws its own clock, Wi-Fi and location in the column, so the app's width is kept and the page steps around them
+  // as before 3.234.3 (the open Duo's right page reads it too: 288-panes.js, 145-live-feed.js).
+  // Folded = the cover screen, about 466 points on its short side; open, the Duo is 600 or more both ways (shots.py open: 538).
+  function folded() { var a = screen.width || 0, b = screen.height || 0; return a > 0 && Math.min(a, b) < 520; }
   var inset0 = window.SlateApp && window.SlateApp.setInset;
   if (inset0) window.SlateApp.setInset = function (px) {
     inset0.apply(this, arguments);
+    if (!folded()) return;
     root.style.setProperty("--strip-w", "0px");
     try { applyLook(); fitTitle($("title-t")); repinDock(); } catch (e) {}
   };
-  if (parseFloat(root.style.getPropertyValue("--strip-w")) > 0) root.style.setProperty("--strip-w", "0px");
+  if (folded() && parseFloat(root.style.getPropertyValue("--strip-w")) > 0) root.style.setProperty("--strip-w", "0px");
   var c = document.createElement("span"); c.id = "hdr-clk"; c.setAttribute("role", "timer"); c.setAttribute("aria-label", "Time");
   mark.insertAdjacentElement("afterend", c);
   var fmt;

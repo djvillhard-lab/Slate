@@ -35,6 +35,9 @@ Last updated: Nov 22, 2026, 3.122.1
 ## No room for the clock at all (3.234.3)
 - DJ (Dec 11): "On duo, we no longer need to account for the clock on the right hand side at all. Not on any page." With app 3.234.1+ (page-clk) 286-duo-clock.js wraps SlateApp.setInset so --strip-w is always 0 (side-col stays, so the folded Duo is still known), and every 099 rule carries :not(.page-clk). Everything that read --strip-w (top bar, rows, feed, panes' --pn-isl, Explore's --nf-isl, bottom controls) uses the normal margin. DJ (3.234.4): the camera hole at the top of the old column still needs clearing; only the top bar does it (123-header-clock.css, padding-right 72 pt so Search ends about 394 of 466; camera about 400-437).
 
+## Open Duo keeps its room (3.241.2)
+- The --strip-w=0 override in 286-duo-clock.js only runs on the folded Duo (screen's short side under 520 pt). Open, iOS still draws its clock, Wi-Fi and location in the column (DJ's Dec 12 screenshot), so the top bar and the panes' --pn-isl step around them again; the slate's Sort row in the right pane has its own rule in 123-header-clock.css. shots.py open + --eval "SlateApp.setInset(84)" simulates the column.
+
 ## Open
 - The Live feed's own pull is still capped at 56 points; DJ may want it to match too.
 
