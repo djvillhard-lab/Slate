@@ -695,3 +695,22 @@ button.dv-lb.sel { background: color-mix(in srgb, var(--accent) 12%, transparent
 .dv-tunes button.hide[aria-pressed="true"] { background: var(--line); color: var(--ink); }
 .dv-tune { justify-content: flex-start; }
 .dv-tunes button.norm[aria-pressed="true"] { background: var(--raise); border-color: var(--muted); color: var(--ink); }
+/* 3.243.4 (DJ: on the unfolded Duo sideways the tiles and pictures were too big): a wide page, 700 points and up.
+   Photo tiles three across, game and story cards two across, the big photos cut down, the top headlines in two columns.
+   Phones and the folded Duo are narrower than this and are not touched. */
+@media (min-width: 700px) {
+  .dv-two.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dv-two.three .dv-ph43 { aspect-ratio: 16 / 9; }
+  .dv-two.one .dv-ph43 { aspect-ratio: 16 / 5; }
+  .dv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; }
+  .dv-grid > * { min-width: 0; margin: 0; }
+  .dv .dv-thp { aspect-ratio: 16 / 5; }
+  .dv-card.brk .dv-bk { flex-direction: row; align-items: stretch; }
+  .dv-card.brk .dv-bk > .dv-phw, .dv-card.brk .dv-bk > img { flex: 0 0 40%; width: 40%; }
+  .dv-card.brk .dv-bk .dv-ph16 { height: 100%; aspect-ratio: auto; min-height: 150px; object-fit: cover; }
+  .dv-card.brk .dv-bk > .dv-part { flex: 1; min-width: 0; }
+  .dv-grid .dv-ph16 { aspect-ratio: 16 / 6; }
+  .dv-card.theme .dv-part:has(> .dv-mb) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; }
+  .dv-card.theme .dv-part:has(> .dv-mb) > .dv-h { grid-column: 1 / -1; }
+  .dv-run .dv-heads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
+}

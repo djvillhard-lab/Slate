@@ -434,7 +434,12 @@
     else { b.appendChild(el("h4", null, x.title)); var sm = dvSents(dvClean(x.text)); if (x.free) sm = sm.filter(function (q) { return !/[?!]$/.test(q) && !/\b(we|we're|we'll|we've|our|us|I|my|here's|here are)\b/i.test(q); }); var sum = sm[0] || ""; if (sum && sum.length < 90 && sm[1]) sum += " " + sm[1]; if (sum && nlNorm(sum) !== nlNorm(x.title)) b.appendChild(el("p", "dv-tx mu", sum)); }
     b.appendChild(dvSrc(x, dvAgo(x.ms))); a.appendChild(b); return a;
   }
-  function dvPairs(wrap, list) { for (var i = 0; i < list.length; i += 2) { var g = el("div", "dv-two" + (i + 1 >= list.length ? " one" : "")); g.appendChild(dvTile(list[i])); if (list[i + 1]) g.appendChild(dvTile(list[i + 1])); wrap.appendChild(g); } }
+  // 3.243.4 (DJ, Dec 12, the unfolded Duo sideways: "Tiles ... are too big. The pictures are too big and it's not using the
+  // screen real estate well"): on a wide page (700 points and up) the photo tiles run three across and game cards two
+  // across (dvGrid); the photo sizes for it are in 103-news-front.css under the same width.
+  function dvWide() { return window.innerWidth >= 700; }
+  function dvPairs(wrap, list) { var n = dvWide() ? 3 : 2; for (var i = 0; i < list.length; i += n) { var row = list.slice(i, i + n), g = el("div", "dv-two" + (row.length === 1 ? " one" : "") + (n === 3 && row.length > 1 ? " three" : "")); row.forEach(function (x) { g.appendChild(dvTile(x)); }); wrap.appendChild(g); } }
+  function dvGrid(wrap, cards) { if (!dvWide() || cards.length < 2) { cards.forEach(function (c) { wrap.appendChild(c); }); return; } var g = el("div", "dv-grid"); cards.forEach(function (c) { g.appendChild(c); }); wrap.appendChild(g); }
   // a story with Claude's short version under its photo
   function dvStory(x) {
     var c = dvCard("grp", x.c), a = el(x.url ? "a" : "div", "dv-bk"); if (x.url) { a.href = safeUrl(x.url); a.target = "_blank"; a.rel = "noopener"; } dvStoryTap(a, x);
@@ -680,7 +685,7 @@
       }
       // live now
       var lives = dvFirst(nlLive().map(function (x) { return dvFromGame(x.g); }).filter(dvOkGame));
-      if (lives.length) { dvSec(wrap, "Live now", lives.length + (lives.length === 1 ? " game" : " games")); lives.slice(0, 6).forEach(function (o) { wrap.appendChild(dvSlateCard(o) || dvGame(o, "Live", "red", "", "", "")); }); any = true; }
+      if (lives.length) { dvSec(wrap, "Live now", lives.length + (lives.length === 1 ? " game" : " games")); dvGrid(wrap, lives.slice(0, 6).map(function (o) { return dvSlateCard(o) || dvGame(o, "Live", "red", "", "", ""); })); any = true; }
       // the day's games: the pick 'em list first, then the other big ones
       var F = M.page && M.page.feature, big = listed.map(function (o) { return { o: o, text: o.text, label: o.label ? "Why watch" : "What decides it", kind: "Pick 'em" }; });
       (F ? F.games : []).forEach(function (o) { if (!big.some(function (b) { return b.o.ev === o.ev; })) big.push({ o: o, text: o.text, label: "Why watch", kind: o.label || "Big game" }); });
@@ -693,12 +698,12 @@
       var dayN = function (ms) { var d = new Date(ms), t = new Date(); d.setHours(12, 0, 0, 0); t.setHours(12, 0, 0, 0); return Math.round((d - t) / 864e5); };
       [[0, "Today's big games"], [1, "Tomorrow's big games"]].forEach(function (x) {
         var part = big.filter(function (b) { var ms = b.o.ms || Date.parse(b.o.start) || 0; return ms ? dayN(ms) === x[0] || (x[0] === 0 && dayN(ms) < 0) : x[0] === 0; });
-        if (part.length) { dvSec(wrap, x[1], part.length + (part.length === 1 ? " game" : " games")); part.forEach(function (b) { wrap.appendChild(dvSlateCard(b.o) || dvGame(b.o, b.kind, "gold", "", b.text, b.label)); }); any = true; }
+        if (part.length) { dvSec(wrap, x[1], part.length + (part.length === 1 ? " game" : " games")); dvGrid(wrap, part.map(function (b) { return dvSlateCard(b.o) || dvGame(b.o, b.kind, "gold", "", b.text, b.label); })); any = true; }
       });
       // Claude's breakdowns
-      var more = M.stories.filter(function (x) { return !used[x.title]; }).slice(0, 4); if (more.length) { dvSec(wrap, "More on the stories", String(more.length)); more.forEach(function (x) { wrap.appendChild(dvStory(x)); }); any = true; }
+      var more = M.stories.filter(function (x) { return !used[x.title]; }).slice(0, 4); if (more.length) { dvSec(wrap, "More on the stories", String(more.length)); dvGrid(wrap, more.map(dvStory)); any = true; }
       // finished games, with Claude's recap
-      var rc = M.recaps.slice(0, 3); if (rc.length) { dvSec(wrap, "In the books", rc.length + (rc.length === 1 ? " final" : " finals")); rc.forEach(function (o) { wrap.appendChild(dvGame(o, "Final", "dim", "", o.text, o.title || "How it ended")); }); any = true; }
+      var rc = M.recaps.slice(0, 3); if (rc.length) { dvSec(wrap, "In the books", rc.length + (rc.length === 1 ? " final" : " finals")); dvGrid(wrap, rc.map(function (o) { return dvGame(o, "Final", "dim", "", o.text, o.title || "How it ended"); })); any = true; }
       // numbers
       var nums = M.nums.filter(dvOkNum).slice(0, 6); if (nums.length) { dvSec(wrap, "Stats", String(nums.length)); dvPairs(wrap, nums); any = true; }
       // the games: the week's board, the same for everyone, and a way in

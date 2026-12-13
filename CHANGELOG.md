@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.243.4 (Dec 12, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Explore on the unfolded Duo held sideways: the page now uses the width, so much more fits on a screen. Photo tiles run three across (they were two, with tall pictures), live games, big games, stories and finals run two across, the day's games on the main card sit side by side, the breaking story puts its photo beside its words, the main card's photo is a shorter band, and Top headlines is two columns. The folded Duo, the unfolded Duo held upright and a regular iPhone look the same as before.
+
 ## 3.243.3 (Dec 13, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - iPhone Duo, open with two pages: the left page no longer shows the old day arrows in its date line or the Board button in the slate's Sort row. The day arrows and Board button at the bottom of the screen are the ones to use, like on the folded Duo. With Board gone, the slate's ✦ and Sort buttons line up under Settings and Search again.
