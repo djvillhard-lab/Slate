@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.247.2 (Dec 13, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Glass design: on a game with a tag in the top right corner (All EPL, Ranked, Added), the clock, countdown and channels now start below the tag. Before, with two channels and the weather on the card, the tag sat on top of the countdown.
+- Measured in all four designs at the smallest and largest text size on iPhone and folded Duo, on Today's Slate and All games: no tag touches the clock, channels, scores or names.
+
 ## 3.247.1 (Dec 13, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Explore, Make Picks: soccer games now show the home team first, like the rest of the app. Man Utd at Crystal Palace was showing United on top and first in "Who wins?"; it now reads C Palace, Draw, Man Utd.

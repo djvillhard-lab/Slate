@@ -50,6 +50,9 @@ html[data-design="glass"] :is(#lineup-body, #games-body) .g-feed *:not(#_):not(#
 html[data-design="glass"] :is(#lineup-body, #games-body) .g-feed .g-feed-dot:not(#_):not(#_):not(#_) { background: var(--live) !important; }
 html[data-design="glass"] :is(#lineup-body, #games-body) .ctag:not(#_):not(#_):not(#_) { position: absolute !important; top: 12px !important; right: 14px !important; bottom: auto !important; font-size: 11.5px !important; font-weight: 600; color: #fff !important; background: rgba(255,255,255,.14) !important; border-radius: 999px !important; padding: 3px 10px !important; }
 html[data-design="glass"] :is(#lineup-body, #games-body) .g.panel.tagged .g-lg:not(#_):not(#_):not(#_) { padding-right: 110px; }
+/* 3.247.2 (DJ): the tag pill sits in the top right corner, so on a tagged card the clock and channels start below it instead of under it */
+html[data-design="glass"] :is(#lineup-body, #games-body) .g.panel.tagged:not(.gpick) > .g-side:not(#_):not(#_):not(#_) { padding-top: 30px !important; align-content: start; }
+html[data-design="glass"] :is(#lineup-body, #games-body) .wal-item .g.panel.tagged:not(.gpick) > .g-side:not(#_):not(#_):not(#_):not(#_) { padding-top: 0 !important; align-content: center; }
 /* cards with a + (All games, Worth a look) */
 html[data-design="glass"] :is(#lineup-body, #games-body) .g.gpick > .add:not(#_):not(#_):not(#_) { position: absolute !important; top: 8px; right: 10px; grid-column: auto !important; grid-row: auto !important; width: 32px !important; height: 32px !important; margin: 0 !important; display: grid; place-items: center; border-radius: 50%; background: rgba(255,255,255,.12) !important; color: #fff !important; }
 html[data-design="glass"] :is(#lineup-body, #games-body) .g.gpick > .g-side:not(#_):not(#_):not(#_) { padding-top: 34px !important; }
