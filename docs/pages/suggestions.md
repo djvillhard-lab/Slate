@@ -94,3 +94,7 @@ good story, each tagged with why, only when tapped, easy to add, closing goes ba
   have loaded this session.
 - 3.236.1 (DJ): the button is just the ✦ icon (round, 36pt, 44pt tap area). The sheet ignores the right safe-area inset
   (the folded Duo's old side column) so its content runs to the right edge; the sheet starts below the camera.
+- 3.241.1 (DJ: "add league/sport to matchup cards in top left corner… add the other tags directly on the matchup card rather
+  than above. It's hard to follow"): cards use gameRow's `{ league: true }` league line; the main reason is the card's corner
+  tab (`.ctag.ssg-ctag`, accent tint, red tint for live drama); a second reason is a small tag in front of the why line
+  (`p.hl.ssg-in`, inside the card before the tray), which replaces the card's usual one-liners. Line is ink, red only for live drama.

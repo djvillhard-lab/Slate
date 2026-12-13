@@ -74,14 +74,24 @@
     return pick;
   }
   function ssgItem(s) {
+    // 3.240.2 (DJ: "add league/sport to matchup cards in top left corner like elsewhere in the app. And add the other tags
+    // directly on the matchup card rather than above"): the card carries the league line (top left), the main reason in its
+    // corner tab (top right, red for live drama), and the line on why inside the card, led by any second reason
     var c = el("div", "ssg-item"); c.setAttribute("data-gid", s.g.id);
-    var hd = el("div", "ssg-why");
-    s.tags.forEach(function (t, i) { hd.appendChild(el("span", "ssg-tag" + (i === 0 && s.live && /^(Close finish|Upset watch|Big night)$/.test(t) ? " live" : i === 0 ? " lead" : ""), t)); });
-    c.appendChild(hd);
-    if (s.text) c.appendChild(el("p", "ssg-tx", s.text));
-    var row = gameRow(s.g, "games");
-    // the reason tag above stands in for All games' corner tab
-    [].slice.call(row.querySelectorAll(":scope > .ctag")).forEach(function (t) { t.remove(); }); row.classList.remove("tagged");
+    var row = gameRow(s.g, "games", { league: true });
+    [].slice.call(row.querySelectorAll(":scope > .ctag")).forEach(function (t) { t.remove(); });
+    var lead = s.tags[0], liveTag = s.live && /^(Close finish|Upset watch|Big night)$/.test(lead);
+    var tg = el("span", "ctag ssg-ctag" + (liveTag ? " upset" : ""));
+    tg.textContent = lead; row.appendChild(tg); row.classList.add("tagged");
+    var more = s.tags.slice(1);
+    if (s.text || more.length) {
+      var ln = el("p", "hl ssg-in" + (liveTag ? " ssg-live" : ""));
+      more.forEach(function (t) { ln.appendChild(el("span", "ssg-tag", t)); });
+      if (s.text) ln.appendChild(el("span", "ssg-in-t", s.text));
+      // one reason line per card: it stands in for the card's usual one-liners
+      [].slice.call(row.querySelectorAll(":scope > .hl, :scope > p.hl")).forEach(function (h) { h.remove(); });
+      var tray = row.querySelector(":scope > .tray"); if (tray) row.insertBefore(ln, tray); else row.appendChild(ln);
+    }
     c.appendChild(row);
     return c;
   }

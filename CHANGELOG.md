@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.241.1 (Dec 13, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Today's Slate, Suggestions: each game card shows its league in the top left corner, like the rest of the app, and the reasons are on the card itself. The main reason (Big game, Rivalry, Close finish…) sits in the card's top right corner, red for live drama; any second reason and the line explaining it sit inside the card under the teams. Nothing floats above the cards anymore.
+
 ## 3.241.0 (Dec 13, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Weather on game cards: football, soccer and baseball games show a small weather icon just left of the start time (or the clock while it's on), on the slate and All games. A dome means the game is indoors or under a closed roof (ESPN's indoor flag for football and baseball; for soccer, the grounds with a roof that closes, like BC Place and Mercedes-Benz Stadium). Otherwise it's the forecast at kickoff, one icon by priority: snow, then rain or storms, then wind (15 mph or gusts of 25), then cold (32° or below), then the sky: sunny, clear night, partly cloudy or cloudy. Finished games drop it.
