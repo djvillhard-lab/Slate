@@ -1,0 +1,79 @@
+/* 3.246.0 Design: GLASS (238-designs.js). DJ picked it on Dec 13, 2026 to replace Rundown ("too similar to classic").
+   Frosted, rounded cards that glow with both teams' colors (top left = away, bottom right = home) over a soft colored
+   backdrop; round pills for the clock, channel and tags. The one soft design next to the sharp ones. Covers Today's Slate
+   and All games; the colors apply app-wide so pages match. No backdrop blur on the cards (dozens of blurred layers cost
+   scrolling speed on a phone); the frosted look comes from the gradients. Every rule sits under html[data-design="glass"];
+   the :not(#_) tails only outrank the older layers. Edit this file directly. */
+html[data-design="glass"] { --gl-edge: rgba(255,255,255,.16); --gl-fill: rgba(255,255,255,.07);
+  --bg: #070A14 !important; --card: #121728 !important; --raise: #1A2036 !important; --line: rgba(255,255,255,.16) !important; --hair: rgba(255,255,255,.12) !important;
+  --ink: #FFFFFF !important; --muted: #C9D2E6 !important; --dim: #9CA8C2 !important; --head: #FFFFFF !important; --nav-sel: rgba(255,255,255,.14) !important;
+  --accent: #8FD3FF !important; --accent-fill: #8FD3FF !important; --accent-deep: #1D5C86 !important; --on-accent: #06121F !important; --live: #FF5E6C !important; }
+html[data-design="glass"] body { background: radial-gradient(60% 40% at 15% 8%, rgba(64,120,255,.32), transparent 70%), radial-gradient(50% 35% at 92% 42%, rgba(170,80,255,.24), transparent 70%), radial-gradient(60% 40% at 28% 96%, rgba(0,200,180,.18), transparent 70%), #070A14; background-attachment: fixed; }
+/* time headings */
+html[data-design="glass"] #lineup-body .tgroup:not(#_):not(#_):not(#_) { grid-template-columns: minmax(0, 1fr) !important; row-gap: 0 !important; opacity: 1 !important; }
+html[data-design="glass"] #lineup-body .tg-time:not(#_):not(#_):not(#_) { display: flex !important; align-items: baseline; gap: 6px; padding: 18px 4px 8px !important; text-align: left !important; min-height: 44px; }
+html[data-design="glass"] #lineup-body .tg-time b:not(#_):not(#_):not(#_) { font-size: 22px !important; font-weight: 700 !important; font-stretch: 100% !important; color: var(--head); }
+html[data-design="glass"] #lineup-body .tg-time i:not(#_):not(#_):not(#_) { font-size: 12px !important; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--dim) !important; margin: 0 !important; }
+html[data-design="glass"] #lineup-body .tg-sum:not(#_):not(#_):not(#_) { border-radius: 999px !important; }
+html[data-design="glass"] #lineup-body .tg-games:not(#_):not(#_):not(#_) { margin: 0 !important; gap: 12px !important; }
+html[data-design="glass"] #lineup-body .tgroup.shut .tg-games:not(#_):not(#_):not(#_) { display: none !important; }
+/* a game: a frosted, rounded card with both teams' colors glowing from opposite corners */
+html[data-design="glass"] :is(#lineup-body, #games-body) .g.panel:not(#_):not(#_):not(#_) { border: 1px solid var(--gl-edge) !important; border-radius: 24px !important; margin: 0 !important; padding: 14px 16px !important; overflow: hidden !important; grid-template-columns: minmax(0, 1fr) minmax(66px, auto) !important; column-gap: 10px !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 10px 30px rgba(0,0,0,.35) !important; background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--ts-a, #445566) 42%, transparent), transparent 60%), radial-gradient(120% 90% at 100% 100%, color-mix(in srgb, var(--ts-h, #445566) 42%, transparent), transparent 60%), #121728 !important; }
+html[data-design="glass"] :is(#lineup-body, #games-body) .g.panel.tstripe:not(#_):not(#_):not(#_)::before { display: none !important; }
+html[data-design="glass"] :is(#lineup-body, #games-body) .g.panel:active:not(#_):not(#_):not(#_) { filter: brightness(1.12); }
+html[data-design="glass"] :is(#lineup-body, #games-body) .g-lg:not(#_):not(#_):not(#_) { font: 600 12px/18px var(--font) !important; color: var(--muted) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; height: 18px !important; margin: 0 0 6px !important; display: block; }
+html[data-design="glass"] :is(#lineup-body, #games-body) .g-lg svg:not(#_):not(#_):not(#_) { display: none !important; }
+html[data-design="glass"] :is(#lineup-body, #games-body) .g-lg span:not(#_):not(#_):not(#_) { font: inherit !important; color: inherit !important; }
+html[data-design="glass"] :is(#lineup-body, #games-body) .g-lg .lgn:not(#_):not(#_):not(#_) { display: inline !important; }
+html[data-design="glass"] :is(#lineup-body, #games-body) .g-lg:has(.lgt) .lgn:not(#_):not(#_):not(#_) { display: none !important; }
+html[data-design="glass"] :is(#lineup-body, #games-body) .g-lg .lgt:not(#_):not(#_):not(#_) { display: inline !important; }
+html[data-design="glass"] :is(#lineup-body, #games-body) .g-lg .lgt + .nt:not(#_):not(#_):not(#_)::before { content: "\00a0· "; }
+html[data-design="glass"] :is(#lineup-body, #games-body) .tm:not(#_):not(#_):not(#_) { width: auto !important; max-width: none !important; min-height: 40px !important; height: auto !important; align-items: center; grid-template-columns: 36px minmax(0, 1fr) minmax(36px, auto) !important; column-gap: 8px !important; }
+html[data-design="glass"] :is(#lineup-body, #games-body) .tm .badge:not(#_):not(#_):not(#_) { width: 32px !important; height: 32px !important; border-radius: 50% !important; background: rgba(255,255,255,.14) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.3) !important; }
+html[data-design="glass"] :is(#lineup-body, #games-body) .tm .badge .badge-logo:not(#_):not(#_):not(#_) { height: 24px !important; margin-top: -12px !important; }
+html[data-design="glass"] :is(#lineup-body, #games-body) .tm .nm:not(#_):not(#_):not(#_) { font-size: 18px !important; font-weight: 700 !important; font-stretch: 100%; }
+html[data-design="glass"] :is(#lineup-body, #games-body) .tm .nmw .rec:not(#_):not(#_):not(#_) { font-size: 12.5px !important; color: var(--muted) !important; }
+html[data-design="glass"] :is(#lineup-body, #games-body) .tm .sc:not(#_):not(#_):not(#_) { font-size: 30px !important; font-weight: 700 !important; font-stretch: 88% !important; line-height: 32px !important; text-align: right; }
+html[data-design="glass"] :is(#lineup-body, #games-body) .tm.lose .nm:not(#_):not(#_):not(#_), html[data-design="glass"] :is(#lineup-body, #games-body) .tm.lose .sc:not(#_):not(#_):not(#_), html[data-design="glass"] :is(#lineup-body, #games-body) .tm.trail .sc:not(#_):not(#_):not(#_) { color: #AEB9D1 !important; }
+/* the clock, channel and tags: round pills */
+html[data-design="glass"] :is(#lineup-body, #games-body) .g-side:not(#_):not(#_):not(#_) { width: auto !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; display: grid !important; align-content: center; justify-items: end; row-gap: 7px !important; }
+html[data-design="glass"] :is(#lineup-body, #games-body) .g-side .s-row:not(#_):not(#_):not(#_) { margin: 0 !important; display: flex; justify-content: flex-end; }
+html[data-design="glass"] :is(#lineup-body, #games-body) .g-side .s-live:not(#_):not(#_):not(#_) { display: inline-block; background: rgba(255,94,108,.2); border: 1px solid rgba(255,94,108,.5); color: #FFD9DC !important; border-radius: 999px; padding: 3px 10px; font-size: 13px !important; font-weight: 700; font-stretch: 100%; line-height: 1.25; white-space: nowrap; }
+html[data-design="glass"] :is(#lineup-body, #games-body) .g-side .s-live:not(#_):not(#_):not(#_)::before { display: none !important; }
+html[data-design="glass"] :is(#lineup-body, #games-body) .g-side .s-row > :not(.s-live):not(#_):not(#_):not(#_), html[data-design="glass"] :is(#lineup-body, #games-body) .g-side .s-final:not(#_):not(#_):not(#_), html[data-design="glass"] :is(#lineup-body, #games-body) .g-side .s-ftime:not(#_):not(#_):not(#_) { font-size: 12.5px !important; font-weight: 600; color: var(--muted) !important; white-space: nowrap; }
+html[data-design="glass"] :is(#lineup-body, #games-body) .g-side .net:not(#_):not(#_):not(#_) { background: rgba(255,255,255,.12) !important; border: 0 !important; border-radius: 999px !important; padding: 3px 10px !important; margin: 0 !important; min-height: 0 !important; height: auto !important; font-size: 12px !important; font-weight: 700; line-height: 1.3; color: #fff !important; white-space: nowrap; max-width: none !important; }
+html[data-design="glass"] :is(#lineup-body, #games-body) p.hl:not(#_):not(#_):not(#_) { grid-column: 1 / -1 !important; grid-row: auto !important; font-size: 14px !important; line-height: 1.4 !important; margin: 10px 0 0 !important; padding: 10px 0 0 !important; border: 0 !important; border-top: 1px solid var(--hair) !important; }
+html[data-design="glass"] :is(#lineup-body, #games-body) .g.panel.has-feed p.hl:not(#_):not(#_):not(#_) { padding-right: 96px !important; min-height: 46px; }
+html[data-design="glass"] :is(#lineup-body, #games-body) p.hl .hl-row:not(#_):not(#_):not(#_) { padding: 0 !important; margin: 0 !important; border: 0 !important; }
+html[data-design="glass"] :is(#lineup-body, #games-body) .g-feed:not(#_):not(#_):not(#_) { border-radius: 999px !important; height: 36px !important; background: rgba(255,94,108,.22) !important; border: 1px solid rgba(255,94,108,.55) !important; color: #fff !important; box-shadow: none !important; right: 14px !important; bottom: 12px !important; top: auto !important; }
+html[data-design="glass"] :is(#lineup-body, #games-body) .g-feed *:not(#_):not(#_):not(#_) { color: #fff !important; }
+html[data-design="glass"] :is(#lineup-body, #games-body) .g-feed .g-feed-dot:not(#_):not(#_):not(#_) { background: var(--live) !important; }
+html[data-design="glass"] :is(#lineup-body, #games-body) .ctag:not(#_):not(#_):not(#_) { position: absolute !important; top: 12px !important; right: 14px !important; bottom: auto !important; font-size: 11.5px !important; font-weight: 600; color: #fff !important; background: rgba(255,255,255,.14) !important; border-radius: 999px !important; padding: 3px 10px !important; }
+html[data-design="glass"] :is(#lineup-body, #games-body) .g.panel.tagged .g-lg:not(#_):not(#_):not(#_) { padding-right: 110px; }
+/* cards with a + (All games, Worth a look) */
+html[data-design="glass"] :is(#lineup-body, #games-body) .g.gpick > .add:not(#_):not(#_):not(#_) { position: absolute !important; top: 8px; right: 10px; grid-column: auto !important; grid-row: auto !important; width: 32px !important; height: 32px !important; margin: 0 !important; display: grid; place-items: center; border-radius: 50%; background: rgba(255,255,255,.12) !important; color: #fff !important; }
+html[data-design="glass"] :is(#lineup-body, #games-body) .g.gpick > .g-side:not(#_):not(#_):not(#_) { padding-top: 34px !important; }
+html[data-design="glass"] :is(#lineup-body, #games-body) .wal-item .ctag:not(#_):not(#_):not(#_) { display: none !important; }
+/* events (golf, races) and section titles */
+html[data-design="glass"] #lineup-body .ev-card:not(#_):not(#_):not(#_) { border: 1px solid var(--gl-edge) !important; border-radius: 24px !important; background: var(--gl-fill) !important; padding: 14px 16px !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.18) !important; }
+html[data-design="glass"] #lineup-body .ev-card .bug:not(#_):not(#_):not(#_) { border-radius: 999px !important; }
+html[data-design="glass"] #lineup-body .sl-h:not(#_):not(#_):not(#_) { border: 0 !important; background: none !important; }
+html[data-design="glass"] #lineup-body .sl-sec.wal:not(#_):not(#_):not(#_) { border-radius: 28px !important; border: 1px solid var(--gl-edge) !important; background: var(--gl-fill) !important; }
+/* Suggestions and Sort: glass pills on their own line */
+html[data-design="glass"] #lineup-body .sl-sort-row:not(#_):not(#_):not(#_) { height: auto !important; margin: 0 !important; padding: 6px 0 0 !important; }
+html[data-design="glass"] #lineup-body .sl-sort-row .sl-sort:not(#_):not(#_):not(#_), html[data-design="glass"] #lineup-body .sl-sort-row .ssg-btn:not(#_):not(#_):not(#_) { transform: none !important; border-radius: 999px !important; background: rgba(255,255,255,.1) !important; border: 1px solid rgba(255,255,255,.2) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.2) !important; }
+html[data-design="glass"] #lineup-body .sl-sort-row.ride + .tgroups > .tgroup:first-child > .tg-games:not(#_):not(#_):not(#_) { margin-top: 0 !important; }
+/* ALL GAMES: league headings as glass rows, round tabs, small two-column cards */
+html[data-design="glass"] #games-body .sec.ag-sec:not(#_):not(#_):not(#_) { background: var(--gl-fill) !important; border: 1px solid var(--gl-edge) !important; border-radius: 18px !important; padding: 8px 14px !important; margin-top: 8px; min-height: 52px; box-shadow: inset 0 1px 0 rgba(255,255,255,.16) !important; }
+html[data-design="glass"] #games-body .sec.ag-sec:not(.shut):not(#_):not(#_):not(#_) { background: rgba(143,211,255,.14) !important; border-color: rgba(143,211,255,.4) !important; }
+html[data-design="glass"] #games-body .glist:not(#_):not(#_):not(#_) { gap: 12px !important; }
+html[data-design="glass"] #games-body.ag2 .glist:not(#_):not(#_):not(#_) { gap: 10px !important; }
+html[data-design="glass"] #games-body.ag2 .g.panel:not(:has(> .tray)):not(#_):not(#_):not(#_) { border-radius: 18px !important; padding: 10px 12px !important; grid-template-columns: minmax(0, 1fr) !important; }
+html[data-design="glass"] #games-body.ag2 .g.panel:not(:has(> .tray)) .tm:not(#_):not(#_):not(#_) { min-height: 30px !important; grid-template-columns: 30px minmax(0, 1fr) auto !important; }
+html[data-design="glass"] #games-body.ag2 .g.panel:not(:has(> .tray)) .tm .badge:not(#_):not(#_):not(#_) { width: 26px !important; height: 26px !important; }
+html[data-design="glass"] #games-body.ag2 .g.panel:not(:has(> .tray)) .tm .badge .badge-logo:not(#_):not(#_):not(#_) { height: 20px !important; margin-top: -10px !important; }
+html[data-design="glass"] #games-body.ag2 .g.panel:not(:has(> .tray)) .tm .nm:not(#_):not(#_):not(#_) { font-size: 15px !important; }
+html[data-design="glass"] #games-body.ag2 .g.panel:not(:has(> .tray)) .tm .sc:not(#_):not(#_):not(#_) { font-size: 20px !important; line-height: 24px !important; }
+html[data-design="glass"] #games-body.ag2 .g.panel:not(:has(> .tray)) > .g-side:not(#_):not(#_):not(#_) { padding-top: 0 !important; justify-items: start; }
+html[data-design="glass"] #games-body.ag2 .g.panel:not(:has(> .tray)):has(> .ag2s) > .g-side:not(#_):not(#_):not(#_) { display: none !important; }
+html[data-design="glass"] #games-body.ag2 .g.panel:not(:has(> .tray)) > .add:not(#_):not(#_):not(#_) { display: none !important; }

@@ -120,7 +120,7 @@ Only GitHub noreply addresses go here, never a real email. Setup for a new perso
 - When views or native-facing features change, keep `280-ios-bridge.js` and `ios/` (strip buttons, WebModel) in step.
 - Show only stats a source actually provides. Never estimate or recreate one (e.g. no made-up xG).
 - Anything that costs money (Claude summaries) runs only when tapped. Other profiles (his brother's, his dad's) are capped at 10 Claude summaries a day. Free ESPN data needs no limits.
-- Designs (DJ, Dec 12, 2026): people pick Classic, Rundown, Marquee or Press Box in Settings. Any change to how a page looks is checked in all four designs at the smallest and largest text size before it ships (`docs/pages/designs.md` has the command).
+- Designs (DJ, Dec 12, 2026): people pick Classic, Glass, Marquee or Press Box in Settings. Any change to how a page looks is checked in all four designs at the smallest and largest text size before it ships (`docs/pages/designs.md` has the command).
 - Keep the current colors and theme unless DJ asks.
 - No features that only work in a Claude-hosted copy. The Cloudflare site and the iPhone app are the only versions.
 - Plain, specific wording in the app and the changelog.

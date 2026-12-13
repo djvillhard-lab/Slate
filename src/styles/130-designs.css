@@ -1,6 +1,6 @@
 /* 3.244.0 Designs (Settings > Look and text size > Design; 238-designs.js; docs/pages/designs.md).
    This file: the fonts the new designs use (each downloads only when its design is on) and the picker.
-   Each design's own rules are in 131 (Rundown), 132 (Marquee), 133 (Press Box) and apply only under
+   Each design's own rules are in 131 (Glass), 132 (Marquee), 133 (Press Box) and apply only under
    html[data-design="..."]. Classic sets no attribute. To remove a design, delete its file and its line in shell.html. */
 @font-face { font-family: "Slate Plex Mono"; src: url(fonts/plex-mono.woff2) format("woff2"); font-weight: 500; font-display: swap; }
 @font-face { font-family: "Slate Big Shoulders"; src: url(fonts/big-shoulders.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
@@ -18,7 +18,7 @@
 .ds-pv i { display: block; height: auto; min-height: 0; border-radius: 2px; background: linear-gradient(90deg, #8FA8FF 0 12px, transparent 12px 18px, #ECF1F7 18px 62%, transparent 62% calc(100% - 16px), #ECF1F7 calc(100% - 16px)); opacity: .9; }
 .ds-pv .ds-b { opacity: .5; }
 .ds-classic .ds-pv { box-shadow: inset 3px 0 0 #2A4BA8; border-radius: 8px; background: #1A2230; }
-.ds-rundown .ds-pv { border-radius: 0; border-left: 1px solid #2B3647; box-shadow: inset 3px 0 0 #FF5A52; }
+.ds-glass .ds-pv { border-radius: 14px; border: 1px solid rgba(255,255,255,.2); background: radial-gradient(120% 90% at 0% 0%, rgba(64,120,255,.5), transparent 60%), radial-gradient(120% 90% at 100% 100%, rgba(170,80,255,.45), transparent 60%), #121728; }
 .ds-marquee .ds-pv { background: #09090B; grid-auto-rows: 16px; gap: 2px; padding: 5px 0; border-radius: 0; }
 .ds-marquee .ds-pv i { height: 16px; border-radius: 0; opacity: 1; background: linear-gradient(90deg, transparent 0 8px, #fff 8px 58%, transparent 58% calc(100% - 22px), #fff calc(100% - 22px) calc(100% - 8px), transparent calc(100% - 8px)), #0051BA; background-size: 100% 6px, auto; background-repeat: no-repeat; background-position: 0 5px, 0 0; }
 .ds-marquee .ds-pv .ds-b { background-color: #CD1241; opacity: 1; }
