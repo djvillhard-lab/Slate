@@ -20,10 +20,12 @@ html[data-design="marquee"] #lineup-body .g.panel.tstripe:not(#_):not(#_):not(#_
 html[data-design="marquee"] #lineup-body .g.panel:active .tm:not(#_):not(#_):not(#_) { transform: scale(.985); }
 html[data-design="marquee"] #lineup-body .g-main:not(#_):not(#_):not(#_) { grid-column: 1 !important; gap: 2px !important; padding: 0 !important; }
 html[data-design="marquee"] #lineup-body .g-lg:not(#_):not(#_):not(#_) { font: 700 11px/26px var(--font) !important; letter-spacing: .09em; text-transform: uppercase; color: var(--dim) !important; height: 26px !important; margin: 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 96px; display: block; }
-html[data-design="marquee"] #lineup-body .g-lg svg:not(#_):not(#_):not(#_), html[data-design="marquee"] #lineup-body .g-lg .lgn:not(#_):not(#_):not(#_) { display: none !important; }
-html[data-design="marquee"] #lineup-body .g-lg .lgn:only-of-type:not(#_):not(#_):not(#_) { display: inline !important; }
+html[data-design="marquee"] #lineup-body .g-lg svg:not(#_):not(#_):not(#_) { display: none !important; }
 html[data-design="marquee"] #lineup-body .g-lg span:not(#_):not(#_):not(#_) { font: inherit !important; color: inherit !important; }
-html[data-design="marquee"] #lineup-body .g-lg span + span + span:not(#_):not(#_):not(#_)::before { content: " · "; }
+html[data-design="marquee"] #lineup-body .g-lg .lgn:not(#_):not(#_):not(#_) { display: inline !important; }
+html[data-design="marquee"] #lineup-body .g-lg:has(.lgt) .lgn:not(#_):not(#_):not(#_) { display: none !important; }
+html[data-design="marquee"] #lineup-body .g-lg .lgt:not(#_):not(#_):not(#_) { display: inline !important; }
+html[data-design="marquee"] #lineup-body .g-lg .lgt + .nt:not(#_):not(#_):not(#_)::before { content: "· "; }
 html[data-design="marquee"] #lineup-body .tm:not(#_):not(#_):not(#_) { width: auto !important; max-width: none !important; height: 56px !important; padding: 0 12px 0 8px !important; grid-template-columns: 40px minmax(0, 1fr) auto !important; column-gap: 10px !important; align-items: center !important; background: var(--ts-ab, #26262B) !important; color: var(--ts-at, #fff) !important; transition: transform .12s; margin: 0 !important; border-radius: 0 !important; }
 html[data-design="marquee"] #lineup-body .tm ~ .tm:not(#_):not(#_):not(#_) { background: var(--ts-hb, #26262B) !important; color: var(--ts-ht, #fff) !important; }
 html[data-design="marquee"] #lineup-body .tm .badge:not(#_):not(#_):not(#_) { width: 38px !important; height: 38px !important; background: none !important; }
