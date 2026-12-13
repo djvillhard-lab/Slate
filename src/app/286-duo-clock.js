@@ -57,15 +57,24 @@
   // still draws its own clock, Wi-Fi and location in the column, so the app's width is kept and the page steps around them
   // as before 3.234.3 (the open Duo's right page reads it too: 288-panes.js, 145-live-feed.js).
   // Folded = the cover screen, about 466 points on its short side; open, the Duo is 600 or more both ways (shots.py open: 538).
-  function folded() { var a = screen.width || 0, b = screen.height || 0; return a > 0 && Math.min(a, b) < 520; }
-  var inset0 = window.SlateApp && window.SlateApp.setInset;
+  // 3.243.2: measured from the app's window, not screen.width (which can keep the shape the app started in), and again
+  // whenever the Duo is folded or opened, because the app keeps running across the fold.
+  function folded() { return duoFolded(); }
+  var inset0 = window.SlateApp && window.SlateApp.setInset, lastPx = null;
   if (inset0) window.SlateApp.setInset = function (px) {
+    lastPx = px;
     inset0.apply(this, arguments);
     if (!folded()) return;
     root.style.setProperty("--strip-w", "0px");
     try { applyLook(); fitTitle($("title-t")); repinDock(); } catch (e) {}
   };
   if (folded() && parseFloat(root.style.getPropertyValue("--strip-w")) > 0) root.style.setProperty("--strip-w", "0px");
+  var wasF = folded();
+  window.addEventListener("resize", function () {
+    var f = folded(); if (f === wasF) return; wasF = f;
+    if (f) { if (parseFloat(root.style.getPropertyValue("--strip-w")) > 0) root.style.setProperty("--strip-w", "0px"); }
+    else if (inset0 && lastPx != null) { try { inset0.call(window.SlateApp, lastPx); } catch (e) {} }
+  });
   var c = document.createElement("span"); c.id = "hdr-clk"; c.setAttribute("role", "timer"); c.setAttribute("aria-label", "Time");
   mark.insertAdjacentElement("afterend", c);
   var fmt;
@@ -81,15 +90,25 @@
   document.addEventListener("visibilitychange", function () { if (!document.hidden) tick(); });
 })();
 
-// 3.242.1 (DJ, Dec 13: "Unfolded horizontal view on duo still has buttons covered by WiFi"). Open, iOS draws its own clock,
-// Wi-Fi and location over the top right of the screen, but the app doesn't always report its column's width there, so
-// --strip-w and --pn-isl can be 0. The open Duo (in the app, a screen 520 points or more on its short side and not
-// phone-tall) gets "open-duo", and 123-header-clock.css keeps the top bar's buttons a fixed 84 points clear of the corner,
-// sideways and upright, on a single page, a full-screen page and the right page. Pane pages check the host's app.
+// 3.242.1/3.243.2 (DJ, Dec 13: "Unfolded horizontal view on duo still has buttons covered by WiFi"). Open, iOS draws its
+// own clock, Wi-Fi and location over the top right of the screen, but the app doesn't always report its column's width
+// there, so --strip-w and --pn-isl can be 0. The open Duo (in the app, a window 520 points or more on its short side and
+// not phone-tall) gets "open-duo", and 123-header-clock.css keeps the top bar's buttons a fixed 84 points clear of the
+// corner, sideways and upright, on a single page, a full-screen page and the right page. 3.242.1 read screen.width, which
+// on DJ's Duo kept the folded shape after opening; 3.243.2 measures the app's own window (the top one, for pane pages) and
+// checks again on every resize, since folding and opening doesn't reload the page.
+function duoDims() { var w = window; try { if (window.top && window.top.innerWidth) w = window.top; } catch (e) {} return [w.innerWidth || 0, w.innerHeight || 0]; }
+function duoFolded() { var d = duoDims(), s = Math.min(d[0], d[1]); return s > 0 && s < 520; }
 (function () {
   var N = window.SLATE_NATIVE;
   try { if (!N && window.parent !== window) N = window.parent.SLATE_NATIVE; } catch (e) {}
   if (!N || N.platform === "preview") return;
-  var a = screen.width || 0, b = screen.height || 0, s = Math.min(a, b), l = Math.max(a, b);
-  if (s >= 520 && l / s < 1.8) document.documentElement.classList.add("open-duo");
+  function check() {
+    var d = duoDims(), s = Math.min(d[0], d[1]), l = Math.max(d[0], d[1]);
+    var on = s >= 520 && l / s < 1.8, r = document.documentElement;
+    if (on !== r.classList.contains("open-duo")) { r.classList.toggle("open-duo", on); try { if (state.view === "lineup") render(); } catch (e) {} }
+  }
+  check();
+  window.addEventListener("resize", check);
+  try { if (window.top !== window) window.top.addEventListener("resize", check); } catch (e) {}
 })();

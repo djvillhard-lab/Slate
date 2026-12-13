@@ -87,6 +87,7 @@ def main():
     sizes, wait, scroll, pages, text, tomorrow, full, look, league, filt, click = list(SIZES), 6.0, None, [], None, False, False, None, None, None, None
     oldapp = False
     appver = "3.0"
+    rsz = None
     pageclk = False
     two = False
     safari = False  # --safari: the website in Safari on an iPhone (no app shell), with a pretend TestFlight link for invites
@@ -127,6 +128,7 @@ def main():
         if a == "--app": appver = args[i + 1]; i += 2; continue
         if a == "--page-clock": pageclk = True; i += 1; continue  # an app build that leaves the folded Duo's clock to the page (under the hammer)  # the iPhone app's version the page is told (default 3.0), e.g. 3.226.0 for Slate's own Duo clock
         if a == "--eval": ev = args[i + 1]; i += 2; continue
+        if a == "--resize": rsz = [int(x) for x in args[i + 1].lower().split("x")]; i += 2; continue  # --resize 951x669: after load, change the window (folding or opening the Duo)
         if a == "--init": inits.append(args[i + 1]); i += 2; continue
         if a == "--name": name = args[i + 1]; i += 2; continue
         if a == "--espn-swap": swaps += [x.split("=>", 1) for x in args[i + 1].split(",") if "=>" in x]; i += 2; continue
@@ -242,6 +244,7 @@ def main():
                 except Exception: pass
             if S["inset"]: page.evaluate("SlateApp.setInset(%d)" % S["inset"]); page.wait_for_timeout(400)
             if tomorrow: page.evaluate("document.getElementById('l-day-%s').click()" % ("prev" if tomorrow == "prev" else "next")); page.wait_for_timeout(int(wait * 1000))
+            if rsz: page.set_viewport_size({"width": rsz[0], "height": rsz[1]}); page.wait_for_timeout(1500)
             mode = page.evaluate("document.documentElement.className")
             if two and "panes" in mode: page.evaluate("window.slatePaneLayout && window.slatePaneLayout('', 'two')"); page.wait_for_timeout(1500)
             # open Duo (3.80.0): two panes, each its own copy of the page in a frame. Pages, games, filters and clicks
