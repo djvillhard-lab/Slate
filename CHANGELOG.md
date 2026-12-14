@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.248.2 (Dec 13, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Explore, Home: the finished games under In the books no longer have a Box score button. Tap anywhere on the card to open the full matchup recap. The same goes for finished games on My Teams; Make Picks keeps its own buttons.
+- Explore, Home: cards side by side now line up. The big number, the line under it, the story text and the source line sit at the same height in both cards, so a row of stats reads straight across while scrolling. Number cards are paired with number cards and photo cards with photo cards where the list allows, and a card without a photo next to one with a photo shows its team's logo on the team color in that space, so its number still lines up.
+- The scores on finished game cards sit in one right-aligned column.
+
 ## 3.248.1 (Dec 13, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Game highlights now come only from official channels: the leagues (NBA, NFL, NHL, MLB, MLS, Premier League and the others), the conferences (ACC, Big Ten, Big 12, BIG EAST, SEC Network, Pac-12), the networks that carry the games (ESPN, CBS Sports, FOX Sports, NBC Sports, TNT Sports) and the two teams' own channels. Before, a backup YouTube search took any channel with a check mark, which let in quick re-uploads (Footballia, Samodelki Vitmana, GAMETIME HIGHLIGHTS and others) on about 40 games since Dec 3.

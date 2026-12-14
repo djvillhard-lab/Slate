@@ -308,7 +308,7 @@
     p.appendChild(dvHead(o.lg, null, "", st === "live" ? "Live" : st === "fin" ? "Final" : kind, st === "live" ? "red" : st === "fin" ? "dim" : kcls, note || o.note || ""));
     // 3.242.0 (DJ): the weather icon, as on every game card; on Explore's own cards it sits in the header, left of the tag (046-weather.js)
     var dwg = o.game || games().filter(function (y) { return y.league === o.lg && teamMatch(o.away, y.away, o.lg) && teamMatch(o.home, y.home, o.lg); })[0], dwx = dwg && st !== "fin" ? wxOf(dwg) : null; if (dwx) { var dk = p.querySelector(".dv-h > .dv-kind"), di = wxIcon(dwx, "dv-wx"); di.setAttribute("role", "img"); di.setAttribute("aria-label", "Weather: " + dwx.say); di.title = dwx.say; var dk = p.querySelector(".dv-h > .dv-kind"); if (dk) dk.parentNode.insertBefore(di, dk); else p.querySelector(".dv-h").appendChild(di); }
-    var m = dvMatch(o); p.appendChild(m); if (o.game) { m.classList.add("tap"); m.addEventListener("click", function () { dvGoGame(o.game); }); }
+    var m = dvMatch(o); p.appendChild(m); if (o.game && !(st === "fin" && !play)) { m.classList.add("tap"); m.addEventListener("click", function () { dvGoGame(o.game); }); }
     // 3.217.0 (DJ: "on the make picks tab, I want a quick read on the matchup and a quick preview for each team, shown before the
     // available picks"): the write-up's notes on each Make Picks game (worker/index.js pnotes, by ESPN game): the matchup read
     // takes the place of the preview text, then how each team comes in. Finished games drop them (the result says it all).
@@ -351,7 +351,10 @@
       if (lockOn) c.classList.add("locked"); lp.appendChild(lb);
     }
     var g = o.game, acts = dvRow(); if (sg && !play && st === "pre") acts.appendChild(dvBtn(dvMine(o.ev, "win") || dvMine(o.ev, "cov") || dvMine(o.ev, "ou") ? "Your picks" : "Make your picks", "more", true, function () { dv.tab = "play"; dv.jump = String(o.ev); renderNews(true); })); if (st === "live" && g && typeof openFeed === "function" && LEAGUES[g.league] && /^(nfl|ncaaf|nba|wnba|ncaam|ncaaw|nhl|mlb|epl)$/.test(g.league)) acts.appendChild(dvBtn("Live feed", "more", true, function () { openFeed(g); }));
-    if (g) acts.appendChild(dvBtn(st === "fin" ? "Box score" : st === "live" ? "Game page" : "Preview", "more", false, function () { dvGoGame(g); }));
+    // 3.248.2 (DJ, Dec 13: "Remove the box score button and allow selecting the game to see the full matchup recap"): a
+    // finished game off Make Picks has no button; the whole card opens the matchup page, which shows the post-game recap
+    if (st === "fin" && !play) { var fg = g || dwg; if (fg) { c.classList.add("tap"); c.setAttribute("role", "button"); c.setAttribute("tabindex", "0"); c.setAttribute("aria-label", "Open the recap: " + dvShort(o.away) + " at " + dvShort(o.home)); c.addEventListener("click", function () { dvGoGame(fg); }); c.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); dvGoGame(fg); } }); } }
+    else if (g) acts.appendChild(dvBtn(st === "fin" ? "Box score" : st === "live" ? "Game page" : "Preview", "more", false, function () { dvGoGame(g); }));
     if (acts.childNodes.length) dvPart(c).appendChild(acts);
     return c;
   }
@@ -439,7 +442,19 @@
   // screen real estate well"): on a wide page (700 points and up) the photo tiles run three across and game cards two
   // across (dvGrid); the photo sizes for it are in 103-news-front.css under the same width.
   function dvWide() { return window.innerWidth >= 700; }
-  function dvPairs(wrap, list) { var n = dvWide() ? 3 : 2; for (var i = 0; i < list.length; i += n) { var row = list.slice(i, i + n), g = el("div", "dv-two" + (row.length === 1 ? " one" : "") + (n === 3 && row.length > 1 ? " three" : "")); row.forEach(function (x) { g.appendChild(dvTile(x)); }); wrap.appendChild(g); } }
+  // 3.248.2 (DJ, Dec 13: "Align the stats/numbers shown here so it's easier to follow and see them all while scrolling"): tiles
+  // side by side share their rows (CSS subgrid, .dv-two in 103-news-front.css): photo, header, figure or headline, label, text,
+  // source line, so the numbers and headlines sit level across a row. Tiles of a kind go together (number cards with number
+  // cards, photo tiles with photo tiles) where the list allows; a photoless tile beside a photo tile gets its team's logo on
+  // the team color in the photo's place (dvLogoPh), so its figure still lines up with the other's.
+  function dvKey(x) { return (x.value ? "n" : "s") + (x.img ? "p" : ""); }
+  function dvRows(list, n) {
+    var left = list.slice(), out = [];
+    while (left.length) { var row = [left.shift()], k = dvKey(row[0]); for (var j = 0; j < left.length && row.length < n; ) { if (dvKey(left[j]) === k) row.push(left.splice(j, 1)[0]); else j++; } while (row.length < n && left.length) row.push(left.shift()); out.push(row); }
+    return out;
+  }
+  function dvLogoPh(x) { var d = el("div", "dv-ph43 dv-phlogo"); if (x.c) d.style.setProperty("--c1", x.c); if (x.t) d.appendChild(teamBadge(x.t)); else d.appendChild(dvLg(x.lg)); d.setAttribute("aria-hidden", "true"); return d; }
+  function dvPairs(wrap, list) { var n = dvWide() ? 3 : 2; dvRows(list, n).forEach(function (row) { var g = el("div", "dv-two" + (row.length === 1 ? " one" : "") + (n === 3 && row.length > 1 ? " three" : "")), pic = row.length > 1 && row.some(function (x) { return !!x.img; }); row.forEach(function (x) { var t = dvTile(x); if (pic && !t.querySelector(".dv-ph43")) t.insertBefore(dvLogoPh(x), t.firstChild); g.appendChild(t); }); wrap.appendChild(g); }); }
   function dvGrid(wrap, cards) { if (!dvWide() || cards.length < 2) { cards.forEach(function (c) { wrap.appendChild(c); }); return; } var g = el("div", "dv-grid"); cards.forEach(function (c) { g.appendChild(c); }); wrap.appendChild(g); }
   // a story with Claude's short version under its photo
   function dvStory(x) {

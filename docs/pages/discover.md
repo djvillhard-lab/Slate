@@ -65,3 +65,7 @@ Daily trivia, the full-screen Spotlight, an Ask Claude box, Tune your feed, badg
 
 ## Soccer home team first (3.247.1, Dec 13)
 DJ: "Manchester United is not the home team" (Man Utd at Crystal Palace showed United first). Make Picks now follows the app-wide soccer rule (docs/pages/soccer-order.md) using `dvSoc(lg)`: matchup card rows, "How they come in", "Who wins?" buttons (home, Draw, away), the game dots ("CRY v MAN"), the lock line and leaderboard results. The data (worker/play.js) always keeps true away/home; only the drawing order changes.
+
+## Home cards tidy (3.248.2, Dec 13)
+DJ: "Remove the box score button and allow selecting the game to see the full matchup recap" and "Align the stats/numbers shown here so it's easier to follow". `dvGame`: a final off Make Picks (`st === "fin" && !play`) has no button; the whole card is a button that opens the matchup (`dvGoGame`, the game from `o.game` or found in `games()`), which shows the post-game recap. `dvPairs` now groups tiles by kind (`dvRows`/`dvKey`: number vs story, photo vs none) and the tiles in a row share rows by CSS subgrid (end of 103-news-front.css): photo, header, figure (headline spans 3-4), label, text, source. A photoless tile beside a photo tile gets `dvLogoPh` (team logo on its color, 4:3). Known gap: a photo that fails to load is removed by `nwImg`, so that row loses its alignment for the photo slot only. Finals scores: `.dv-tr strong` min 2ch, right-aligned.
+

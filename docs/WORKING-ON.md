@@ -7,4 +7,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
 | DJ | New user setup (welcome text, story questions, preview rules) | src/app/232-welcome.js, src/styles/085-welcome.css, docs/pages/welcome.md | 2026-12-12 23:55 |
-| DJ | Explore page Home cards (finals tap to recap, aligned numbers) | src/app/204-discover.js, discover styles, docs/pages/discover.md | 2026-12-13 23:56 |
