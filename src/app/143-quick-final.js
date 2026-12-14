@@ -242,14 +242,19 @@
     if (BX_SPORT[g.league] === "soccer" || BX_SPORT[g.league] === "hockey") return qlSocWatch(g, j);
     var out = {}, W = { passingYards: [1 / 3, " pass yds"], rushingYards: [1, " rush yds"], receivingYards: [1, " rec yds"] };
     (j.leaders || []).forEach(function (t) {
-      var sd = pdSide(g, j, t.team); if (!sd) return; var best = null;
+      var sd = pdSide(g, j, t.team); if (!sd) return; var best = null, qb = null;
       (t.leaders || []).forEach(function (c) {
         var w = W[c.name], l = (c.leaders || [])[0]; if (!w || !l) return;
         var a = l.athlete || {}, m = /([\d,]+) YDS/.exec(String(l.displayValue || "")); if (!m || !a.displayName) return;
         var y = Number(m[1].replace(/,/g, "")), sc = y * w[0];
-        if (!best || sc > best.sc) best = { sc: sc, sd: sd, id: String(a.id || ""), full: a.displayName, pos: ((a.position || {}).abbreviation) || "", head: ((a.headshot || {}).href) || "", stat: m[1] + w[1] };
+        var row = { sc: sc, sd: sd, id: String(a.id || ""), full: a.displayName, pos: ((a.position || {}).abbreviation) || "", head: ((a.headshot || {}).href) || "", stat: m[1] + w[1] };
+        if (c.name === "passingYards" && c.starter) qb = row;
+        if (!best || sc > best.sc) best = row;
       });
       if (best) out[sd] = best;
+      // 3.249.1 (DJ: "I don't see Rudolph shown on the card still"): the expected starting QB (bxStarterQB) always shows, above the
+      // team's player to watch when that's someone else
+      if (qb && best && qb.id !== best.id) out[sd + "Qb"] = qb;
     });
     return out.away || out.home ? out : null;
   }
@@ -257,7 +262,7 @@
     if (!QL_PRE[BX_SPORT[g.league]] || g.custom) return null;
     var d = qlWatchData(g); if (!d) return null;
     if (BX_SPORT[g.league] === "soccer" || BX_SPORT[g.league] === "hockey") return qlSocWatchBox(g, d);
-    var list = []; sideOrder(g).forEach(function (sd) { if (d[sd]) list.push({ p: d[sd], stat: d[sd].stat }); });
+    var list = []; sideOrder(g).forEach(function (sd) { if (d[sd + "Qb"]) list.push({ p: d[sd + "Qb"], stat: d[sd + "Qb"].stat }); if (d[sd]) list.push({ p: d[sd], stat: d[sd].stat }); });
     return list.length ? qlSlim(g, list) : null;
   }
   // before kickoff: slim the preview block down (the quick read keeps three lines) and put the two players in
