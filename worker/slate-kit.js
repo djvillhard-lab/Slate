@@ -220,6 +220,16 @@ export function slateKit(opts) {
   function bxBase(lg) { var u = (ESPN_URLS[lg] || [])[0]; return u ? u.split("&")[0] : ""; }
   function bxSummaryUrl(lg, ev) { return BX_SPORT[lg] === "soccer" ? "https://site.api.espn.com/apis/site/v2/sports/soccer/all/summary?event=" + ev : bxApi(lg, "summary?event=" + ev); }
   function bxApi(lg, rest) { return "https://site.api.espn.com/apis/site/v2/sports/" + bxBase(lg) + "/" + rest; }
+  var BX_DEPTH = {}, BX_QBST = {};
+  function bxDepth(path, id) {  // a team's offense from its ESPN depth chart, first name at each spot: { qb, qb2, rb, wr1, wr2, wr3, te }
+    var k = path + "|" + id, c = BX_DEPTH[k]; if (c && Date.now() - c.at < 20 * 60000) return c.p;
+    var p = rkFetch("https://site.api.espn.com/apis/site/v2/sports/" + path + "/teams/" + id + "/depthcharts").then(function (d) {
+      var off = ((d && d.depthchart) || []).filter(function (x) { return x.positions && x.positions.qb; })[0], o = {}; if (!off) return null;
+      ["qb", "rb", "wr1", "wr2", "wr3", "te"].forEach(function (k2) { var a = ((off.positions[k2] || {}).athletes || [])[0]; if (a && a.id) o[k2] = { id: String(a.id), name: a.displayName || "", pos: k2.replace(/\d/, "").toUpperCase() }; });
+      var b2 = ((off.positions.qb || {}).athletes || [])[1]; if (b2 && b2.id) o.qb2 = { id: String(b2.id), name: b2.displayName || "", pos: "QB" };
+      return o; });
+    BX_DEPTH[k] = { at: Date.now(), p: p }; return p;
+  }
   // ---- from src/app/100-highlights.js
   function pvCompute(lg, sum, qbx, g) {
     // 3.156.1 (DJ: "The player positions in one-liners are sometimes confusing. And not obvious that they are player positions"),
@@ -616,19 +626,12 @@ export function slateKit(opts) {
   }
   function hlStageOff(g, text) { var cs = hlStage(g && g.note), ts = hlStage(text); return !!(cs && ts && cs !== ts); }
   function pvAllHome(t, W, L) { var r = String((t.rec || {}).total || "").split("-").map(Number); return r.length >= 2 && r[0] === W && r.slice(1).reduce(function (a, b) { return a + (b || 0); }, 0) === L; }
-  var QBD = {};
-  function depthOf(lg, id) {
-    return QBD[lg + "|" + id] || (QBD[lg + "|" + id] = rkFetch(bxApi(lg, "teams/" + id + "/depthcharts")).then(function (d) {
-      var off = ((d && d.depthchart) || []).filter(function (x) { return x.positions && x.positions.qb; })[0], o = {}; if (!off) return null;
-      ["qb", "rb", "wr1", "wr2", "wr3", "te"].forEach(function (k) { var a = ((off.positions[k] || {}).athletes || [])[0]; if (a && a.id) o[k] = { id: String(a.id), name: a.displayName || "", pos: k.replace(/\d/, "").toUpperCase() }; });
-      var b2 = ((off.positions.qb || {}).athletes || [])[1]; if (b2 && b2.id) o.qb2 = { id: String(b2.id), name: b2.displayName || "", pos: "QB" };   // 3.220.0: the starter when QB1 is out
-      return o; }));
-  }
+  function depthOf(lg, id) { return bxDepth(bxBase(lg), id); }
   function pvQB(lg, sum) {
     var comp = ((sum && sum.header || {}).competitions || [])[0] || {}, yr = String(((sum.header || {}).season || {}).year || "");
     if (BX_SPORT[lg] !== "football" || ((comp.status || {}).type || {}).state !== "pre") return Promise.resolve([]);
-    var lead = {}, hurt = {};
-    (sum.leaders || []).forEach(function (L) { var i = String((L.team || {}).id || ""); (L.leaders || []).forEach(function (cat) { if (cat.name === "passingYards") lead[i] = String((((cat.leaders || [])[0] || {}).athlete || {}).id || ""); }); });
+    var lead = {}, hurt = {};  // 3.249.0: lead = the real season passing leader (seasonLeader), not the starter bxStarterQB put in his place
+    (sum.leaders || []).forEach(function (L) { var i = String((L.team || {}).id || ""); (L.leaders || []).forEach(function (cat) { if (cat.name === "passingYards") lead[i] = cat.starter && cat.seasonLeader != null ? cat.seasonLeader : String((((cat.leaders || [])[0] || {}).athlete || {}).id || ""); }); });
     (sum.injuries || []).forEach(function (t) { (t.injuries || []).forEach(function (x) { if (/out|reserve|suspen|doubt/i.test(String(x.status || ""))) hurt[String((x.athlete || {}).id || "")] = 1; }); });
     return Promise.all((comp.competitors || []).map(function (k) {
       // 3.220.0 (DJ: football team lines "always stating the team's starting QB"): every team's starter from its depth chart (the

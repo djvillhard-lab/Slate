@@ -112,7 +112,7 @@
     });
     return rows;
   }
-  function rkFetch(url) { return fetch(url, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; }).then(function (j) { return /\/summary\?event=/.test(url) ? bxGoneLeaders(j) : j; }); }  // 3.248.3: pregame leaders the team has released are dropped
+  function rkFetch(url) { return fetch(url, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; }).then(function (j) { return /\/summary\?event=/.test(url) ? bxStarterQB(bxGoneLeaders(j), url) : j; }); }  // 3.248.3: pregame leaders the team has released are dropped; 3.249.0: football's passing leader is the likely starting QB
   function rkEtDay(iso, add) { return shiftDate(iso, add).replace(/-/g, ""); }
   // self-hosted page only: rebuild the chosen day's rankings straight from ESPN (finished games come from the saved list when it has them)
   function rkPoll(force) {

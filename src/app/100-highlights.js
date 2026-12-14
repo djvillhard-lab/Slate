@@ -897,15 +897,9 @@
   }
   // football, before kickoff: is either team starting a quarterback for the first time this season? The depth chart's QB1 against the team's season
   // passing leader; when they differ, QB1's game log says whether he's had a starter's game (15+ pass attempts) this season. Depth charts are cached for the session.
-  var QBD = {};
   // a team's offense from its ESPN depth chart, first name at each spot: { qb, rb, wr1, wr2, wr3, te } (each { id, name, pos })
-  function depthOf(lg, id) {
-    return QBD[lg + "|" + id] || (QBD[lg + "|" + id] = rkFetch(bxApi(lg, "teams/" + id + "/depthcharts")).then(function (d) {
-      var off = ((d && d.depthchart) || []).filter(function (x) { return x.positions && x.positions.qb; })[0], o = {}; if (!off) return null;
-      ["qb", "rb", "wr1", "wr2", "wr3", "te"].forEach(function (k) { var a = ((off.positions[k] || {}).athletes || [])[0]; if (a && a.id) o[k] = { id: String(a.id), name: a.displayName || "", pos: k.replace(/\d/, "").toUpperCase() }; });
-      var b2 = ((off.positions.qb || {}).athletes || [])[1]; if (b2 && b2.id) o.qb2 = { id: String(b2.id), name: b2.displayName || "", pos: "QB" };   // 3.220.0: the starter when QB1 is out
-      return o; }));
-  }
+  // 3.249.0: shared with the starting-QB step (bxDepth, 110-box-score.js), kept 20 minutes so a change on ESPN shows
+  function depthOf(lg, id) { return bxDepth(bxBase(lg), id); }
   // 3.221.7 (DJ: "Didn't the Spurs beat the Celtics when they played this season?"): ESPN leaves the season series off some games (the
   // NBA Cup final, other neutral-site games). Then the away team's schedule gives this season's earlier meetings: sum.pvMeet = [{ w, l, ws, ls }]
   function pvMeet(lg, sum) {
@@ -924,8 +918,8 @@
   function pvQB(lg, sum) {
     var comp = ((sum && sum.header || {}).competitions || [])[0] || {}, yr = String(((sum.header || {}).season || {}).year || "");
     if (BX_SPORT[lg] !== "football" || ((comp.status || {}).type || {}).state !== "pre") return Promise.resolve([]);
-    var lead = {}, hurt = {};
-    (sum.leaders || []).forEach(function (L) { var i = String((L.team || {}).id || ""); (L.leaders || []).forEach(function (cat) { if (cat.name === "passingYards") lead[i] = String((((cat.leaders || [])[0] || {}).athlete || {}).id || ""); }); });
+    var lead = {}, hurt = {};  // 3.249.0: lead = the real season passing leader (seasonLeader), not the starter bxStarterQB put in his place
+    (sum.leaders || []).forEach(function (L) { var i = String((L.team || {}).id || ""); (L.leaders || []).forEach(function (cat) { if (cat.name === "passingYards") lead[i] = cat.starter && cat.seasonLeader != null ? cat.seasonLeader : String((((cat.leaders || [])[0] || {}).athlete || {}).id || ""); }); });
     (sum.injuries || []).forEach(function (t) { (t.injuries || []).forEach(function (x) { if (/out|reserve|suspen|doubt/i.test(String(x.status || ""))) hurt[String((x.athlete || {}).id || "")] = 1; }); });
     return Promise.all((comp.competitors || []).map(function (k) {
       // 3.220.0 (DJ: football team lines "always stating the team's starting QB"): every team's starter from its depth chart (the

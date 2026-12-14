@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.249.0 (Dec 14, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Football games: before kickoff, each team's passing stat is now its likely starting quarterback, not just whoever has thrown for the most yards this season. Slate takes ESPN's depth chart starter, or the backup when the starter is out, doubtful or suspended, with his own season passing numbers. Tonight that's Mason Rudolph for the Steelers. It shows on the matchup preview, the quick look, Simple mode and in the facts Claude writes from.
+- If the expected starter changes before kickoff, Slate picks up the change within about 20 minutes.
+- Fixes 3.248.3, which left Pittsburgh with no quarterback at all once the released Aaron Rodgers was taken out.
+
 ## 3.248.3 (Dec 14, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Games: a player the team has released no longer shows up before the game. ESPN still listed Aaron Rodgers as the Steelers' passing leader for tonight's game at Jacksonville, though Pittsburgh released him on Nov 26 and Mason Rudolph starts. The matchup preview, quick look, Players to watch, Simple mode and the facts sent to Claude now leave out anyone ESPN marks as a free agent or retired. Finished and live games are unchanged.

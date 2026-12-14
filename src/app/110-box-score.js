@@ -25,6 +25,60 @@
     });
     return sum;
   }
+  // 3.249.0 (DJ: "I want slate to know who the starting qb is or most likely is going to be and show them. More than just leading
+  // pass leader", and "if the QB changes before kickoff, should be updated"): before a football game, each team's passing leader in
+  // the summary becomes its likely starter: the depth chart's QB1, or QB2 when QB1 is out, doubtful, suspended or on reserve (the
+  // summary's own injury report). His season passing line comes from ESPN's athlete stats. Every page that reads the summary (preview,
+  // quick look, Players to watch, Simple mode, Claude's facts) then shows him. Depth charts and his stats are kept 20 minutes, so a
+  // change on ESPN reaches Slate on the next look after that. When the starter is already the leader, nothing changes.
+  var BX_DEPTH = {}, BX_QBST = {};
+  function bxDepth(path, id) {  // a team's offense from its ESPN depth chart, first name at each spot: { qb, qb2, rb, wr1, wr2, wr3, te }
+    var k = path + "|" + id, c = BX_DEPTH[k]; if (c && Date.now() - c.at < 20 * 60000) return c.p;
+    var p = rkFetch("https://site.api.espn.com/apis/site/v2/sports/" + path + "/teams/" + id + "/depthcharts").then(function (d) {
+      var off = ((d && d.depthchart) || []).filter(function (x) { return x.positions && x.positions.qb; })[0], o = {}; if (!off) return null;
+      ["qb", "rb", "wr1", "wr2", "wr3", "te"].forEach(function (k2) { var a = ((off.positions[k2] || {}).athletes || [])[0]; if (a && a.id) o[k2] = { id: String(a.id), name: a.displayName || "", pos: k2.replace(/\d/, "").toUpperCase() }; });
+      var b2 = ((off.positions.qb || {}).athletes || [])[1]; if (b2 && b2.id) o.qb2 = { id: String(b2.id), name: b2.displayName || "", pos: "QB" };
+      return o; });
+    BX_DEPTH[k] = { at: Date.now(), p: p }; return p;
+  }
+  function bxQBSeason(path, id, yr) {  // { c, a, y, td, i } passing this season, all zeros when he hasn't thrown yet; null when ESPN has nothing
+    var k = path + "|" + id + "|" + yr, c = BX_QBST[k]; if (c && Date.now() - c.at < 20 * 60000) return c.p;
+    var p = rkFetch("https://site.api.espn.com/apis/common/v3/sports/" + path + "/athletes/" + id + "/stats").then(function (d) {
+      if (!d) return null; var cat = (d.categories || []).filter(function (x) { return x.name === "passing"; })[0], z = { c: 0, a: 0, y: 0, td: 0, i: 0 }; if (!cat) return z;
+      var nm = cat.names || [], row = (cat.statistics || []).filter(function (r) { return String((r.season || {}).year || "") === String(yr); });
+      if (!row.length) return z;
+      var v = function (n) { var t = 0; row.forEach(function (r) { t += parseFloat(String((r.stats || [])[nm.indexOf(n)] || "0").replace(/,/g, "")) || 0; }); return t; };  // a season with two teams has a row for each
+      return { c: v("completions"), a: v("passingAttempts"), y: v("passingYards"), td: v("passingTouchdowns"), i: v("interceptions") }; });
+    BX_QBST[k] = { at: Date.now(), p: p }; return p;
+  }
+  function bxStarterQB(sum, url) {
+    var m = /\/sports\/(football\/[a-z0-9.\-]+)\/summary/.exec(String(url || "")), comp = ((((sum || {}).header || {}).competitions || [])[0]) || {};
+    if (!m || !sum || ((comp.status || {}).type || {}).state !== "pre") return Promise.resolve(sum);
+    var path = m[1], yr = String((((sum.header || {}).season) || {}).year || ""), hurt = {};
+    (sum.injuries || []).forEach(function (t) { (t.injuries || []).forEach(function (x) { if (/out|reserve|suspen|doubt/i.test(String(x.status || ""))) hurt[String((x.athlete || {}).id || "")] = 1; }); });
+    if (!Array.isArray(sum.leaders)) sum.leaders = [];
+    return Promise.all((comp.competitors || []).map(function (k) {
+      var tm = k.team || {}, id = String(tm.id || ""); if (!id) return null;
+      return bxDepth(path, id).then(function (dc) {
+        var qb = dc && dc.qb; if (qb && hurt[qb.id]) qb = dc.qb2 && !hurt[dc.qb2.id] ? dc.qb2 : null; if (!qb) return null;
+        var T = sum.leaders.filter(function (t) { return String((t.team || {}).id || "") === id; })[0];
+        if (!T) { T = { team: tm, leaders: [] }; sum.leaders.push(T); }
+        T.leaders = T.leaders || [];
+        var cat = T.leaders.filter(function (c) { return c && c.name === "passingYards"; })[0], was = cat && ((cat.leaders || [])[0] || {}).athlete;
+        if (was && String(was.id) === qb.id) { cat.starter = qb.id; return null; }
+        return bxQBSeason(path, qb.id, yr).then(function (q) {
+          if (!q) return;
+          var nm = qb.name, sh = nm.replace(/^(\S)\S*\s+/, "$1. ");
+          var L = { displayValue: q.c + "/" + q.a + ", " + q.y.toLocaleString("en-US") + " YDS, " + q.td + " TD, " + q.i + " INT", value: q.y,
+            athlete: { id: qb.id, displayName: nm, fullName: nm, shortName: sh, jersey: "", position: { abbreviation: "QB", name: "Quarterback" }, status: { type: "active", name: "Active" },
+              headshot: { href: "https://a.espncdn.com/i/headshots/" + (/nfl$/.test(path) ? "nfl" : "college-football") + "/players/full/" + qb.id + ".png", alt: nm } } };
+          if (!cat) { cat = { name: "passingYards", displayName: "Passing Yards", shortDisplayName: "PASS", leaders: [] }; T.leaders.unshift(cat); }
+          cat.seasonLeader = was ? String(was.id) : ""; cat.starter = qb.id; cat.leaders = [L];
+          cat.displayName = "Passing Yards (expected starting QB)";
+        });
+      });
+    })).then(function () { return sum; }, function () { return sum; });
+  }
   function bxApi(lg, rest) { return "https://site.api.espn.com/apis/site/v2/sports/" + bxBase(lg) + "/" + rest; }
   // self-hosted only: find the game's ESPN event on that day's scoreboard (cached ten minutes)
   // 3.141.3 (DJ: "Clemson live feed not loading"): a game that tips after midnight Eastern (Maui, Hawaii, the West Coast late game) is on
