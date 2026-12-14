@@ -9,6 +9,22 @@
   function boxLive(b) { return !!b && (b.state === "in" || b.state === "post"); }
   function bxBase(lg) { var u = (ESPN_URLS[lg] || [])[0]; return u ? u.split("&")[0] : ""; }
   function bxSummaryUrl(lg, ev) { return BX_SPORT[lg] === "soccer" ? "https://site.api.espn.com/apis/site/v2/sports/soccer/all/summary?event=" + ev : bxApi(lg, "summary?event=" + ev); }
+  // 3.248.3 (DJ: "Slate thinks Aaron Rodgers is playing for the Steelers tonight"): before a game, ESPN's "leaders" are season
+  // leaders and can still list a player the team has since released (ESPN marks him "Free Agent"). Drop those from every
+  // pregame summary, so no preview, quick look, Players to watch or Claude fact list puts him in tonight's game.
+  // Finished and live games keep theirs: those leaders played in that game.
+  function bxGoneLeaders(sum) {
+    if (!sum || !Array.isArray(sum.leaders)) return sum;
+    var st = ((((sum.header || {}).competitions || [])[0] || {}).status || {}).type || {};
+    if (st.state && st.state !== "pre") return sum;
+    var gone = function (a) { var s = (a && a.status) || {}; return /^(free-agent|retired)$/i.test(String(s.type || "")) || /free agent|retired|released|waived/i.test(String(s.name || "")); };
+    sum.leaders.forEach(function (t) {
+      if (!t || !Array.isArray(t.leaders)) return;
+      t.leaders.forEach(function (c) { if (c && Array.isArray(c.leaders)) c.leaders = c.leaders.filter(function (l) { return !gone(l && l.athlete); }); });
+      t.leaders = t.leaders.filter(function (c) { return !c || !Array.isArray(c.leaders) || c.leaders.length; });
+    });
+    return sum;
+  }
   function bxApi(lg, rest) { return "https://site.api.espn.com/apis/site/v2/sports/" + bxBase(lg) + "/" + rest; }
   // self-hosted only: find the game's ESPN event on that day's scoreboard (cached ten minutes)
   // 3.141.3 (DJ: "Clemson live feed not loading"): a game that tips after midnight Eastern (Maui, Hawaii, the West Coast late game) is on
