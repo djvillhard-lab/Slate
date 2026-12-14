@@ -299,6 +299,20 @@ export default {
     if (url.pathname === "/api/photos" || url.pathname === "/api/photos/img") return photosRoute(req, url, ctx, { json, env });
     // Weather at football, soccer and baseball games, from Open-Meteo (worker/weather.js, 3.241.0)
     if (url.pathname === "/api/wx") return weatherRoute(req, url, ctx, { json });
+    // 3.249.2 (DJ: the slate card showed "PIT: Jaylen Warren…" with no QB): ESPN's depth charts send no CORS header, so a phone can't
+    // read them. This passes on just each offensive spot's first two names (ESPN's file is ~230 KB), kept 10 minutes. Public sports data.
+    if (url.pathname === "/api/depth") {
+      const path = url.searchParams.get("path") || "", team = url.searchParams.get("team") || "";
+      if (!/^football\/(nfl|college-football)$/.test(path) || !/^\d{1,6}$/.test(team)) return json({ error: "path and team needed" }, 400);
+      const key = new Request("https://slate.cache/depth/v1/" + path + "/" + team), kept = await caches.default.match(key); if (kept) return kept;
+      const d = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/teams/${team}/depthcharts`, { cf: { cacheTtl: 600 } }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      if (!d) return json({ error: "Couldn't reach ESPN" }, 502);
+      const off = (d.depthchart || []).filter((x) => x && x.positions && x.positions.qb)[0], pos = {};
+      if (off) for (const k of ["qb", "rb", "wr1", "wr2", "wr3", "te"]) { const a = ((off.positions[k] || {}).athletes || []).slice(0, 2).filter((x) => x && x.id).map((x) => ({ id: String(x.id), displayName: String(x.displayName || "") })); if (a.length) pos[k] = { athletes: a }; }
+      const res = new Response(JSON.stringify({ depthchart: off ? [{ positions: pos }] : [] }), { headers: { "content-type": "application/json", "cache-control": "public, max-age=600" } });
+      ctx.waitUntil(caches.default.put(key, res.clone()));
+      return res;
+    }
     // Full-game highlight videos found for a day's finished games (scripts/videos.py writes videos/<day>; Web 3.212.0).
     // Kept 2 minutes in this location's edge cache, so phones opening finished games don't each read Supabase.
     if (url.pathname === "/api/videos") {

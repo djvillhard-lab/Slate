@@ -34,7 +34,10 @@
   var BX_DEPTH = {}, BX_QBST = {};
   function bxDepth(path, id) {  // a team's offense from its ESPN depth chart, first name at each spot: { qb, qb2, rb, wr1, wr2, wr3, te }
     var k = path + "|" + id, c = BX_DEPTH[k]; if (c && Date.now() - c.at < 20 * 60000) return c.p;
-    var p = rkFetch("https://site.api.espn.com/apis/site/v2/sports/" + path + "/teams/" + id + "/depthcharts").then(function (d) {
+    // 3.249.2: ESPN's depth charts refuse other websites (no CORS header), so the app asks Slate's server (/api/depth, the same shape,
+    // trimmed). The server's own copy of this code (worker/slate-kit.js, which has no window) still asks ESPN directly.
+    var web = typeof window !== "undefined" && window.location && /^https?:$/.test(window.location.protocol);
+    var p = rkFetch(web ? "/api/depth?path=" + encodeURIComponent(path) + "&team=" + encodeURIComponent(id) : "https://site.api.espn.com/apis/site/v2/sports/" + path + "/teams/" + id + "/depthcharts").then(function (d) {
       var off = ((d && d.depthchart) || []).filter(function (x) { return x.positions && x.positions.qb; })[0], o = {}; if (!off) return null;
       ["qb", "rb", "wr1", "wr2", "wr3", "te"].forEach(function (k2) { var a = ((off.positions[k2] || {}).athletes || [])[0]; if (a && a.id) o[k2] = { id: String(a.id), name: a.displayName || "", pos: k2.replace(/\d/, "").toUpperCase() }; });
       var b2 = ((off.positions.qb || {}).athletes || [])[1]; if (b2 && b2.id) o.qb2 = { id: String(b2.id), name: b2.displayName || "", pos: "QB" };

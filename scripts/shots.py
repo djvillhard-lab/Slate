@@ -39,7 +39,7 @@ Screenshots go to /tmp/slate-shots/ (not the repo). Open them with your image vi
 The passcode: use the test profile's (ask DJ). Never write it into the repo: the repo is public.
 Needs Playwright: pip install playwright --break-system-packages && python3 -m playwright install chromium
 """
-import json, os, re, sys, urllib.request
+import json, os, re, sys, urllib.parse, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -165,8 +165,10 @@ def main():
         try:
             u = route.request.url
             for a, b in swaps: u = u.replace(a, b)
-            body = urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "slate-shots"}), timeout=20).read()
-            route.fulfill(body=body, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"})
+            rs = urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "slate-shots"}), timeout=20); body = rs.read()
+            # 3.249.2: pass on ESPN's own CORS answer. Adding one to every reply hid that depth charts have none, so phones can't read them
+            ac = rs.headers.get("Access-Control-Allow-Origin")
+            route.fulfill(body=body, content_type="application/json", headers={"Access-Control-Allow-Origin": ac} if ac else {})
         except Exception:
             route.fulfill(status=502, body=b"{}", headers={"Access-Control-Allow-Origin": "*"})
 
@@ -188,6 +190,18 @@ def main():
             except Exception:
                 route.continue_()
         return handle
+
+    def depth_local(route):  # /api/depth (worker/index.js, 3.249.2) answered here the same way, before it's deployed
+        try:
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(route.request.url).query)
+            d = json.loads(urllib.request.urlopen(urllib.request.Request("https://site.api.espn.com/apis/site/v2/sports/%s/teams/%s/depthcharts" % (q["path"][0], q["team"][0]), headers={"User-Agent": "slate-shots"}), timeout=20).read())
+            off = [x for x in d.get("depthchart") or [] if (x.get("positions") or {}).get("qb")][:1]; pos = {}
+            for k in (["qb", "rb", "wr1", "wr2", "wr3", "te"] if off else []):
+                a = [{"id": str(x["id"]), "displayName": x.get("displayName", "")} for x in ((off[0]["positions"].get(k) or {}).get("athletes") or [])[:2] if x.get("id")]
+                if a: pos[k] = {"athletes": a}
+            route.fulfill(body=json.dumps({"depthchart": [{"positions": pos}] if off else []}), content_type="application/json")
+        except Exception:
+            route.fulfill(status=502, body=b"{}", content_type="application/json")
 
     wire_cache = {}
     def wire_local(route):
@@ -222,6 +236,7 @@ def main():
             page.route(re.compile(r".*/version\.json.*"), lambda r: r.fulfill(path=ver, content_type="application/json"))
             page.route(re.compile(r"^https://site\.api\.espn\.com/.*"), espn)
             if wxdemo: page.route(re.compile(r".*/api/wx\?.*"), wx_demo)
+            page.route(re.compile(r".*/api/depth\?.*"), depth_local)
             page.route(re.compile(r".*/api/wire\?lg=\w+$"), wire_local)  # News injuries and moves from this copy of worker/wire.js (3.115.0)
             page.route(re.compile(r".*supabase\.co/rest/v1/docs.*user-settings.*"), settings_for(S["device"]))
             page.route(re.compile(r".*/api/docs$"), settings_for(S["device"]))  # 3.83.1: a person's own documents come from the server

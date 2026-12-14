@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.249.2 (Dec 14, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Football: the starting quarterback now shows on phones. ESPN doesn't let other websites read its depth charts, so on a real phone Slate never learned who starts, and the line under the game read "PIT: Jaylen Warren 856 rush yds, 2 TD" with no quarterback. Slate's server now fetches the depth chart for the app, so the line reads "PIT: QB Mason Rudolph · Jaylen Warren…" and the quick look and matchup preview list him too. This also brings back the "first start" note for new quarterbacks.
+
 ## 3.249.1 (Dec 14, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Football quick look: before kickoff, each team's starting quarterback now always shows in the players box. When the team's player to watch is someone else, the quarterback sits above him. Tonight that's Mason Rudolph, then Jaylen Warren, for the Steelers.
