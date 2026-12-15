@@ -145,6 +145,9 @@
     if (typeof designList === "function") group("Design", "g2", designList().map(function (d) {
       return [d[1], d[2], function () { designSet(d[0]); slMenuAgain(); }];
     }));
+    // 3.252.0 (DJ): Light or Dark, in the designs that have both (238-designs.js)
+    var looks = typeof lookList === "function" ? lookList() : [];
+    if (looks.length) group("Light or dark", "g2", looks.map(function (k) { return [k[1], k[2], function () { lookSet(k[0]); slMenuAgain(); }]; }));
     // the text size of the screen in hand: the open Duo has its own setting (Settings > Look and text size), the folded Duo and an iPhone share one
     var wide = isBig && deviceMode() === "duo", cur = wide ? (state.textSizeWide || state.textSize) : state.textSize;
     group("Text size", "g5", [["XS", "Extra small"], ["S", "Small"], ["M", "Default"], ["L", "Large"], ["XL", "Extra large"]].map(function (z) {
@@ -154,8 +157,11 @@
     if (typeof vhMenu === "function") vhMenu(m);  // the first time: a note over the design choices (238-designs.js)
     document.body.appendChild(m);
     var r = btn.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight, vh = window.innerHeight;
-    m.style.left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8)) + "px";
-    m.style.top = (r.bottom + 8 + h < vh - 8 ? r.bottom + 8 : Math.max(8, Math.min(r.top - 8 - h, vh - h - 8))) + "px";
+    // under the button when it fits. On a short screen (the open Duo) it goes beside the button instead, to its left,
+    // so it never covers the button it came from; only with no room there either does it sit over it.
+    var below = r.bottom + 8 + h < vh - 8, beside = !below && r.left - 8 - w >= 8;
+    m.style.left = (beside ? r.left - 8 - w : Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8))) + "px";
+    m.style.top = (below ? r.bottom + 8 : beside ? Math.max(8, Math.min(r.top, vh - h - 8)) : Math.max(8, Math.min(r.top - 8 - h, vh - h - 8))) + "px";
     btn.setAttribute("aria-expanded", "true");
     setTimeout(function () {
       if (!$("sl-menu") || slMenuOff) return;

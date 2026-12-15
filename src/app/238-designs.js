@@ -33,25 +33,41 @@
         b.addEventListener("click", function () {
           if (DESIGN === k) return;
           DESIGN = k; try { localStorage.setItem("slate-design", k); } catch (e) {}
-          applyDesign(); render();
+          applyDesign(); applyLook(); render();
         });
         box.appendChild(b);
       });
     }
     Array.prototype.forEach.call(box.children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-design-k") === DESIGN ? "true" : "false"); });
   }
+  // 3.252.0 (DJ, Dec 15: "Add a light version for marquee. And make a light and dark version selector in the view menu").
+  // Light or dark IS the app's look (state.look: "dark" Midnight, "paper" Sunday Paper), saved with the person's
+  // settings as before. Classic shows those two themes; Marquee has a light palette of its own keyed on data-look
+  // (132-design-marquee.css). Glass and Press Box have no light version: there the page is told it is dark whatever
+  // the saved look says, so logos and team colors are picked for the dark page those designs really draw.
+  var DESIGN_LIGHT = { classic: 1, marquee: 1 };
+  function designHasLight() { return !!DESIGN_LIGHT[DESIGN]; }
+  var applyLookDs = applyLook; applyLook = function () {
+    var o = applyLookDs.apply(this, arguments);
+    if (!designHasLight()) document.documentElement.setAttribute("data-look", "dark");
+    return o;
+  };
+  var themeIsDarkDs = themeIsDark; themeIsDark = function () { return !designHasLight() || themeIsDarkDs(); };
+  // the View menu's row: [key, label, is it the current one]; none for a design with no light version
+  function lookList() { if (!designHasLight()) return []; var lt = THEMES[state.look] && THEMES[state.look][1] === "light"; return [["dark", "Dark", !lt], ["paper", "Light", lt]]; }
+  function lookSet(k) { if (!THEMES[k] || state.look === k) return; state.look = k; state.accent = THEMES[k][2]; applyLook(); saveSettings(); render(); }
   // 3.248.0 (DJ, Dec 13): the design is also picked from the slate's View menu (170-slate-page.js), for everyone. That
   // replaced the admin-only test switch that sat beside Suggestions (3.244.3). designList gives the menu its four rows.
   function designList() { return DESIGN_ORDER.map(function (k) { return [k, DESIGNS[k][0], k === DESIGN]; }); }
   function designSet(k) {
     if (!DESIGNS[k] || k === DESIGN) return;
     DESIGN = k; try { localStorage.setItem("slate-design", k); } catch (e) {}
-    applyDesign(); render();
+    applyDesign(); applyLook(); render();
   }
   // the open Duo's two pages (and the screen around them) are separate documents: a pick in one reaches the others here
   window.addEventListener("storage", function (e) {
     if (e.key !== "slate-design" || !e.newValue || !DESIGNS[e.newValue] || e.newValue === DESIGN) return;
-    DESIGN = e.newValue; applyDesign(); render();
+    DESIGN = e.newValue; applyDesign(); applyLook(); render();
   });
   // 3.251.0 (DJ, Dec 15): "When current users open slate, I want a quick hint pointing to the view button saying there
   // are new designs to choose from. only show this popup once". One small bubble under the slate's View button, shown

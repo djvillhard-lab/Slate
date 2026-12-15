@@ -5,6 +5,14 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.252.0 (Dec 15, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Marquee has a light version: white paper, black scoreboard lettering, the same team-color bars. The yellow-green stays as the fill on pressed buttons; where it was lettering or a thin line it becomes a dark olive, because yellow-green can't be read on white. It covers every page.
+- Today's Slate, View menu: a new "Light or dark" row. In Marquee it switches between the two Marquee versions. In Classic it switches between Midnight and Sunday Paper (the same choice as Settings > Look and text size > Theme). The choice is saved with your settings.
+- Glass and Press Box have no light version yet, so the row doesn't show there, and they now always draw as dark designs even if your saved theme is Sunday Paper (logos and team colors were being picked for a light page).
+- On the open Duo's short screen the View menu now opens beside the View button when it can't fit under it, so it never covers the button.
+- The app tour's View stop mentions light and dark.
+
 ## 3.251.7 (Dec 15, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Team pages: the team's own ranking no longer shows under each date in the Schedule. Opponents' rankings at the time of the game stay before their names.
