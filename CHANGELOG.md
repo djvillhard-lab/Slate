@@ -5,6 +5,14 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.250.0 (Dec 15, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Explore: the My Teams tab is gone. Under the Home and Make Picks tabs there is now a row of leagues that stays at the top while you scroll: All (Explore Home, where the page still opens), then your leagues with the most going on today (your teams' leagues and the ones you put first come first, a red dot means a game is on), then More.
+- Tap a league for its own Explore page: its headlines from ESPN and The Athletic, live games, your teams in that league (the old My Teams cards), the rest of today's games, Claude's breakdowns, finals, stats and a Standings button.
+- More opens every league grouped by sport. Tap a sport's name (Basketball, Soccer...) for one page covering all its leagues. Your leagues (More, Normal, Hide) is there too.
+- The bottom of Explore Home has a By league row to jump into any league playing today.
+- The app tour's My Teams stop now shows the league row.
+
 ## 3.249.2 (Dec 14, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Football: the starting quarterback now shows on phones. ESPN doesn't let other websites read its depth charts, so on a real phone Slate never learned who starts, and the line under the game read "PIT: Jaylen Warren 856 rush yds, 2 TD" with no quarterback. Slate's server now fetches the depth chart for the app, so the line reads "PIT: QB Mason Rudolph · Jaylen Warren…" and the quick look and matchup preview list him too. This also brings back the "first start" note for new quarterbacks.

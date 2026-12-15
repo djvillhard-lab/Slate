@@ -584,13 +584,14 @@
 .dv .dv-tml p.live { color: var(--live); }
 /* 3.204.4 (DJ: "make them three tabs across the top of the screen ... move away from the pill style filter"): Home, My Teams,
    Make Picks as three equal tabs, the chosen one underlined, pinned under the top bar while the page scrolls */
-.dv-tabs { position: -webkit-sticky; position: sticky; top: var(--dv-top, 0px); z-index: 4; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 calc(var(--nf-isl, 0px) / var(--z, 1)) 0 0; border-bottom: 1px solid var(--line); background: var(--bg); }
+.dv-tabs { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-bottom: 1px solid var(--line); background: var(--bg); }
 .dv-tabs button { min-height: 44px; padding: 4px 4px 2px; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; background: none; color: var(--muted); font: inherit; font-size: 15px; font-weight: 800; font-stretch: 90%; text-align: center; white-space: nowrap; }
 .dv-tabs button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--accent); }
 /* 3.204.5 (DJ: "when scrolling on explore, the tabs separate from the header, just keep them connected"): the top bar is
    see-through glass, so cards showed in the strip between it and the tabs. The tabs carry a solid backing that runs up behind
    the top bar and out to both edges of the page, so the two read as one block. */
-.dv-tabs::before { content: ""; position: absolute; z-index: -1; left: -16px; right: calc(-16px - var(--nf-isl, 0px) / var(--z, 1)); top: calc(-1px - var(--dv-top, 0px)); bottom: 0; background: var(--bg); pointer-events: none; }
+.dv-pin { position: -webkit-sticky; position: sticky; top: var(--dv-top, 0px); z-index: 4; margin: 0 calc(var(--nf-isl, 0px) / var(--z, 1)) 0 0; background: var(--bg); }
+.dv-pin::before { content: ""; position: absolute; z-index: -1; left: -16px; right: calc(-16px - var(--nf-isl, 0px) / var(--z, 1)); top: calc(-1px - var(--dv-top, 0px)); bottom: 0; background: var(--bg); pointer-events: none; }
 /* 3.204.5: Show more / Show less on a My Teams card */
 .dv-more { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--raise); color: var(--ink); font: inherit; font-size: 14px; font-weight: 800; }
 .dv-more .dv-chev { margin: 0 0 4px; width: 8px; height: 8px; }
@@ -737,3 +738,33 @@ button.dv-lb.sel { background: color-mix(in srgb, var(--accent) 12%, transparent
 /* 3.248.2: on a finished game the status column only says "Final", so it is narrower (still one width for every final, so
    the scores line up) and long names like Bournemouth no longer split at the largest text size */
 .dv-m.fin .dv-st { width: 56px; }
+
+/* 3.250.0 (DJ, Dec 15: "Remove my teams tab ... a filter always showing with quick access to explore pages for specific
+   leagues/sports"): the league row pinned under the two tabs. One row, never scrolled sideways: as many equal chips as fit
+   (--n, set in dvLgBar), All first and More last. Chips are the button kit's capsule chip (.csp-c); picked is .on. */
+.dv-lgbar { display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--hair, var(--line)); }
+.dv .dv-lgc { justify-content: center; min-width: 0; height: 32px; padding: 0 4px; color: var(--sub); font-size: 13px; font-weight: 800; font-stretch: 88%; white-space: nowrap; }
+.dv .dv-lgc > span { overflow: hidden; text-overflow: clip; }
+.dv .dv-lgc.on { color: var(--ink); background: var(--lg-lit, var(--raise)) !important; }
+.dv .dv-lgc .dv-chev { width: 6px; height: 6px; margin: 0 0 3px 2px; flex: none; }
+.dv .dv-lgm[aria-expanded="true"] .dv-chev { transform: rotate(-135deg); margin: 3px 0 0 2px; }
+.dv-lgdot { flex: none; width: 6px; height: 6px; margin-left: 4px; border-radius: 50%; background: var(--live); }
+.dv-lgc.off > span { opacity: .6; }
+/* More: every league, grouped by sport, each sport's name opens its own page */
+.dv-card.dv-lgsh { gap: 6px; margin-top: 10px; }
+.dv-lgsp { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; }
+.dv-lgsp > b { font-size: 15px; font-weight: 800; }
+.dv-lgsp > span { flex: 1; font-size: 13px; font-weight: 700; color: var(--accent); }
+.dv-lgsp svg { width: 14px; height: 14px; color: var(--muted); }
+.dv-lgsp.on > b { color: var(--accent); }
+.dv-lgrow { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--hair, var(--line)); }
+.dv-lgrow.end { border-bottom: 0; margin-bottom: 8px; }
+.dv-lgrow .dv-lgc { padding: 0 12px; }
+.dv-lgsh .dv-row { margin-top: 4px; }
+/* a league page's title */
+.dv-lgh { display: flex; align-items: center; gap: 12px; padding: 14px 0 4px; }
+.dv-lgh .sec-logo { flex: none; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; }
+.dv-lgh .sec-logo img { width: 36px; height: 36px; object-fit: contain; }
+.dv-lgh h2 { margin: 0; font-size: 28px; line-height: 1.1; font-weight: 800; font-stretch: 112%; color: var(--ink); }
+.dv-lgh span { display: block; margin-top: 2px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.dv-lgst { flex-wrap: wrap; margin-top: 12px; }
