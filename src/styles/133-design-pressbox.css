@@ -165,3 +165,5 @@ html[data-design="pressbox"] #app .dv-lgc:not(#_):not(#_):not(#_):not(#_):not(#_
 html[data-design="pressbox"] #app .dv-lgc.on:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_), html[data-design="pressbox"] #app .dv-lgm[aria-expanded="true"]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { background: none !important; color: var(--ink) !important; box-shadow: inset 0 -2px 0 var(--ink) !important; }
 html[data-design="pressbox"] #app .dv-lgc.on *:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { color: var(--ink) !important; }
 html[data-design="pressbox"] #app .dv-lgrow .dv-lgc:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { padding: 0 8px 0 0 !important; justify-content: flex-start; }
+/* 3.251.3 (DJ, Dec 15: "Okay if cutoff but show a ... at the end"): the event name wrapped to a hidden second line, so the league line just stopped at a word. Kept on one line, it ends in an ellipsis. */
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .g-lg .nt:not(#_):not(#_):not(#_):not(#_) { white-space: nowrap !important; }
