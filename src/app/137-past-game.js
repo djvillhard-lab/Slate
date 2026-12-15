@@ -96,6 +96,8 @@
     st.textContent = ".tm-row.rg-tap{grid-template-columns:56px 1fr auto 14px;min-height:44px;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}" +
       ".tm-row.rg-tap:active{background:var(--raise)}.tm-row .rg-go{width:14px;height:14px;color:var(--dim);transform:rotate(180deg)}" +
       ".tm-sched .rg-more{display:block;margin:6px 0 0}" +
+      ".tm-rk{font-size:13px;font-weight:800;font-stretch:80%;color:var(--muted);margin-right:4px}" +   // DJ's ranking style (.tm .rk)
+      ".tm-mrk{display:block;font-size:11px;font-weight:700;font-stretch:85%;color:var(--dim);margin-top:1px;white-space:nowrap}.tm-mrk b{font-weight:800;color:var(--muted)}" +
       ".pd-tile.rg-tap{cursor:pointer;min-height:44px;-webkit-tap-highlight-color:transparent}.pd-tile.rg-tap:active{background:var(--raise)}";
     document.head.appendChild(st);
   })();

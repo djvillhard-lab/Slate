@@ -292,8 +292,16 @@
     if (!me || !op) return null;
     var st = ((c.status || {}).type || {}).state, sv = function (x) { return x.score && typeof x.score === "object" ? x.score.displayValue : x.score; };
     var r = el("div", "tm-row"), d = new Date(e.date);
-    r.appendChild(el("span", "tm-d", d.toLocaleDateString("en-US", { month: "short", day: "numeric" })));
-    r.appendChild(el("span", "tm-o", (me.homeAway === "home" ? "vs " : "@ ") + (((op.team || {}).shortDisplayName) || (op.team || {}).displayName || "")));
+    // DJ (Dec 15): "show team rankings at the time of the game": ESPN's poll rank on the game itself (curatedRank, 99 = unranked),
+    // a small number before the opponent's name, and this team's own rank then under the date
+    var rkOf = function (x) { var n = +(((x || {}).curatedRank || {}).current); return n >= 1 && n <= 25 ? n : 0; }, myRk = rkOf(me), opRk = rkOf(op);
+    var dc = el("span", "tm-d", d.toLocaleDateString("en-US", { month: "short", day: "numeric" }));
+    if (myRk) { var mr = el("span", "tm-mrk"); mr.appendChild(el("b", null, String(myRk))); mr.appendChild(document.createTextNode(" " + ((me.team || {}).abbreviation || ""))); dc.appendChild(mr); }
+    r.appendChild(dc);
+    var oc = el("span", "tm-o", me.homeAway === "home" ? "vs " : "@ ");
+    if (opRk) oc.appendChild(el("span", "tm-rk", String(opRk)));
+    oc.appendChild(document.createTextNode(((op.team || {}).shortDisplayName) || (op.team || {}).displayName || ""));
+    r.appendChild(oc);
     if (st === "post") {
       var w = me.winner ? "W" : op.winner ? "L" : "T";
       var rs = el("span", "tm-r " + (w === "W" ? "fw" : w === "L" ? "fl" : "")); rs.textContent = state.showScores ? w + " " + sv(me) + "-" + sv(op) : "Final"; r.appendChild(rs);
