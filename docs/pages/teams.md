@@ -80,5 +80,5 @@ Code: `src/app/130-teams.js` (Teams page, team pages), `src/app/132-standings.js
 ## 3.251.6 (Dec 15): rankings at the time of each game
 - DJ: "schedule and recent games, show team rankings at the time of the game". `tmSchedRow` reads ESPN's `curatedRank.current`
   on each schedule event (the poll rank on that game; 99 = unranked, only 1-25 shown): the opponent's rank in small type before
-  its name (`.tm-rk`, the `.tm .rk` style), the team's own rank that day under the date (`.tm-mrk`, "13 DUKE"). Styles are in
+  its name (`.tm-rk`, the `.tm .rk` style). 3.251.7: DJ had the team's own rank under the date removed. Styles are in
   137-past-game.js's `#rg-css`. Pro teams have no rank, so nothing shows. Upcoming games show the current rank.
