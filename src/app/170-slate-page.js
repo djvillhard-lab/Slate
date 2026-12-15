@@ -117,9 +117,11 @@
   // after a pick that redraws the page (design, text size) the menu is drawn again under the new button, so it stays open
   function slMenuAgain() {
     slMenuClose();
-    var b = document.querySelector("#lineup-body .sl-sort"); if (b && b.getClientRects().length) slMenu(b);
+    var b = document.querySelector("#lineup-body .sl-sort"); if (b && b.getClientRects().length) slMenu(b, true);
   }
-  function slMenu(btn) {
+  var slMenuAt = 0;
+  function slMenu(btn, again) {
+    var now = Date.now(); if (!again && now - slMenuAt < 350) return; slMenuAt = now;  // one tap is one toggle, even if the phone sends the click twice
     if ($("sl-menu")) { slMenuClose(); return; }
     var m = el("div", "sl-menu"); m.id = "sl-menu"; m.setAttribute("role", "menu");
     var sort = state.slateSort || "time", two = slTwo();
@@ -149,6 +151,7 @@
       var k = z[0].toLowerCase();
       return [z[0], cur === k, function () { if (wide) state.textSizeWide = k; else state.textSize = k; applyLook(); saveSettings(); render(); slMenuAgain(); }, z[1] + " text"];
     }));
+    if (typeof vhMenu === "function") vhMenu(m);  // the first time: a note over the design choices (238-designs.js)
     document.body.appendChild(m);
     var r = btn.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight, vh = window.innerHeight;
     m.style.left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8)) + "px";
@@ -156,8 +159,17 @@
     btn.setAttribute("aria-expanded", "true");
     setTimeout(function () {
       if (!$("sl-menu") || slMenuOff) return;
+      var r0 = btn.getBoundingClientRect(), y0 = r0.top, x0 = r0.left;
       function off(e) { var mm = $("sl-menu"), t = e.target; if (!mm || mm.contains(t) || (t && t.closest && t.closest(".sl-sort"))) return; slMenuClose(); }  // a tap on the button itself is left to its own click, which closes the menu
-      function sc(e) { var mm = $("sl-menu"); if (mm && e.target && mm.contains(e.target)) return; slMenuClose(); }
+      // DJ, Dec 15: "it opens and closes the menu a few times before working". ANY scroll anywhere used to close it: the
+      // page settling after a swipe, a redraw putting the scroll back, a strip moving on its own. Now only the View
+      // button itself moving more than 12 points (the person scrolled the slate) or leaving the page closes it.
+      function sc(e) {
+        var mm = $("sl-menu"); if (!mm || (e.target && e.target.nodeType === 1 && mm.contains(e.target))) return;
+        var nb = document.querySelector("#lineup-body .sl-sort"), nr = nb && nb.getClientRects().length ? nb.getBoundingClientRect() : null;
+        if (nr && Math.abs(nr.top - y0) <= 12 && Math.abs(nr.left - x0) <= 12) return;
+        slMenuClose();
+      }
       document.addEventListener("pointerdown", off, true); window.addEventListener("scroll", sc, true);
       slMenuOff = function () { document.removeEventListener("pointerdown", off, true); window.removeEventListener("scroll", sc, true); };
     }, 0);

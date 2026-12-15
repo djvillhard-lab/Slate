@@ -5,6 +5,13 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.251.1 (Dec 15, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Today's Slate: the "New designs" note under the View button now stays until you tap View. It no longer goes away on a tap somewhere else or after 30 seconds, and it is back each time you open the slate until View has been tapped.
+- That first tap on View shows a second note inside the menu, right over the design choices: "New designs. Pick one to try it." It stays while you try designs and text sizes, until the menu is closed.
+- Fixed: the View menu sometimes opened and shut again by itself, so it took a few taps. Any scrolling anywhere on the screen closed it, including the page redrawing itself for a live score. Now it closes only when you pick Sort or Layout, tap outside it, tap View again or scroll the slate. One tap also can't count twice.
+- Started over for everyone: people who already saw the first note get it again, once, until they tap View.
+
 ## 3.251.0 (Dec 15, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Today's Slate: the next time each person opens the slate, a small note points at the View button: "New designs. Tap View to try Glass, Marquee or Press Box." It shows once per phone, in whichever design they are on, and goes away on any tap or after 30 seconds. It doesn't show during the welcome, the tour or Simple mode.

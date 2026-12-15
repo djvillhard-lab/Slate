@@ -55,37 +55,53 @@
   });
   // 3.251.0 (DJ, Dec 15): "When current users open slate, I want a quick hint pointing to the view button saying there
   // are new designs to choose from. only show this popup once". One small bubble under the slate's View button, shown
-  // the first time the slate draws on this phone ("slate-view-hint"), gone on any tap or after 30 seconds. Never during
+  // on the slate until View is tapped (see 3.251.1 below). Never during
   // the welcome, the tour or Simple mode. Everyone gets it once, whichever design they are on.
-  var vhEl = null, vhTimer = 0;
-  function vhSeen() { try { return localStorage.getItem("slate-view-hint") === "1"; } catch (e) { return true; } }
+  var vhEl = null;
+  function vhSeen() { try { return localStorage.getItem("slate-view-hint") === "done"; } catch (e) { return true; } }
   function vhBtn() { var b = document.querySelector("#lineup-body .sl-sort"); if (!b) return null; var r = b.getBoundingClientRect(); return r.width > 0 && r.height > 0 ? b : null; }
   function vhPlace() {
     if (!vhEl) return;
-    var b = vhBtn(); if (!b || state.view !== "lineup" || $("sl-menu")) { vhClose(); return; }
+    if ($("sl-menu")) { vhDone(); return; }
+    var b = vhBtn(); if (!b || state.view !== "lineup" || vhSeen()) { vhClose(); return; }  // off the slate it steps aside, and comes back with the slate
     var r = b.getBoundingClientRect(), w = vhEl.offsetWidth, vw = document.documentElement.clientWidth;
     var left = Math.max(8, Math.min(vw - w - 8, r.right - w));
     vhEl.style.left = left + "px"; vhEl.style.top = (r.bottom + 10) + "px";
     vhEl.style.setProperty("--vh-x", Math.max(14, Math.min(w - 14, r.left + r.width / 2 - left)) + "px");
-    vhEl.style.visibility = r.bottom < 0 || r.top > window.innerHeight ? "hidden" : "";
+    vhEl.style.visibility = r.bottom < 0 || r.top > window.innerHeight || r.right < 0 || r.left > vw ? "hidden" : "";
   }
   function vhClose() {
     if (!vhEl) return;
-    vhEl.remove(); vhEl = null; clearTimeout(vhTimer);
-    document.removeEventListener("pointerdown", vhClose, true); document.removeEventListener("scroll", vhPlace, true); window.removeEventListener("resize", vhPlace);
+    vhEl.remove(); vhEl = null;
+    document.removeEventListener("scroll", vhPlace, true); window.removeEventListener("resize", vhPlace);
+  }
+  // 3.251.1 (DJ, Dec 15: "make the popup message stick until the view button is clicked"): no timer and no tap-anywhere.
+  // Only a tap on View marks it done ("slate-view-hint" = "done"); until then it is back every time the slate shows.
+  function vhDone() { try { localStorage.setItem("slate-view-hint", "done"); } catch (e) {} vhClose(); }
+  // DJ, same day: "once clicked, another message pointed to the design choices, always showing until that view menu is
+  // closed". That first tap on View sets vhTip; slMenu calls vhMenu each time it draws the menu (a design or text size
+  // pick draws it again), and the note sits over the Design buttons until the menu is really closed.
+  var vhTip = false, vhTipT = 0;
+  document.addEventListener("click", function (e) { var t = e.target; if (t && t.closest && t.closest("#lineup-body .sl-sort")) { if (!vhSeen()) vhTip = true; vhDone(); } }, true);
+  function vhMenu(m) {
+    if (!vhTip) return;
+    var h = null; Array.prototype.forEach.call(m.querySelectorAll(".sl-menu-h"), function (x) { if (x.textContent === "Design") h = x; });
+    if (!h || !h.nextSibling) return;
+    var n = el("p", "vh-in"); n.setAttribute("role", "status"); n.appendChild(el("b", null, "New designs.")); n.appendChild(document.createTextNode(" Pick one to try it."));
+    m.insertBefore(n, h.nextSibling); h.style.display = "none";  // the note takes the heading's place, so the menu still fits the open Duo's short screen
+    clearInterval(vhTipT); vhTipT = setInterval(function () { if (!$("sl-menu")) { vhTip = false; clearInterval(vhTipT); } }, 400);  // runs only while the note is up
   }
   function vhMaybe() {
     if (vhEl) { vhPlace(); return; }
     var root = document.documentElement.classList;
     if (vhSeen() || document.visibilityState !== "visible" || state.view !== "lineup" || root.contains("wl-on") || root.contains("tour-on") || root.contains("sm-on") || !vhBtn()) return;
-    try { localStorage.setItem("slate-view-hint", "1"); } catch (e) { return; }  // can't remember it was shown: don't show it at all
+    try { localStorage.getItem("slate-view-hint"); } catch (e) { return; }  // can't remember it was tapped: don't show it at all
     vhEl = el("div", "vh"); vhEl.setAttribute("role", "status");
     vhEl.appendChild(el("b", null, "New designs"));
     vhEl.appendChild(el("span", null, "Tap View to try Glass, Marquee or Press Box."));
     document.body.appendChild(vhEl); vhPlace();
     if (!vhEl) return;
-    setTimeout(function () { if (vhEl) document.addEventListener("pointerdown", vhClose, true); }, 600);  // not the tap that opened the page
     document.addEventListener("scroll", vhPlace, true); window.addEventListener("resize", vhPlace);
-    vhTimer = setTimeout(vhClose, 30000);
   }
   var renderLineupVh = renderLineup; renderLineup = function () { renderLineupVh.apply(this, arguments); try { setTimeout(vhMaybe, 400); } catch (e) {} };
+  var renderVh = render; render = function () { var out = renderVh.apply(this, arguments); try { if (vhEl) setTimeout(vhPlace, 50); else if (!vhSeen()) setTimeout(vhMaybe, 400); } catch (e) {} return out; };
