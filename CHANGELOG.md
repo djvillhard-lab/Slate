@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.251.4 (Dec 15, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- The "New designs. Pick one to try it." note now sits to the left of the View menu, level with the four designs, with its arrow pointing at them. It was inside the menu. It still stays until the menu closes.
+- Press Box and Marquee: a long event name on a slate card now runs all the way to the channel and time before it is cut with "…". It used to stop at about half the card even with room left, so "Bad Boy Mowers Series" lost its last word.
+
 ## 3.251.3 (Dec 15, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Press Box and Marquee: an event name too long for its line (like "IS4S Salute to Veterans Bowl") now ends in "…". Before, it just stopped at a word with nothing to show that more was cut off.

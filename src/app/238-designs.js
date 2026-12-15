@@ -81,16 +81,33 @@
   // DJ, same day: "once clicked, another message pointed to the design choices, always showing until that view menu is
   // closed". That first tap on View sets vhTip; slMenu calls vhMenu each time it draws the menu (a design or text size
   // pick draws it again), and the note sits over the Design buttons until the menu is really closed.
-  var vhTip = false, vhTipT = 0;
+  var vhTip = false;
   document.addEventListener("click", function (e) { var t = e.target; if (t && t.closest && t.closest("#lineup-body .sl-sort")) { if (!vhSeen()) vhTip = true; vhDone(); } }, true);
+  // DJ, later the same day: "make that appear to the left of the dropdown menu and point at the 4 new designs". The
+  // note is its own bubble (.vh-side) left of the menu, level with the Design buttons, its arrow pointing right at
+  // them. Only when there is under 72 points beside the menu does it go inside, in the Design heading's place.
+  var vhSide = null, vhObs = null;
+  function vhSideOff() { if (vhSide) { vhSide.remove(); vhSide = null; } }
+  function vhNote(cls) { var n = el("p", cls); n.setAttribute("role", "status"); n.appendChild(el("b", null, "New designs")); n.appendChild(el("span", null, "Pick one to try it.")); return n; }
   function vhMenu(m) {
-    if (!vhTip) return;
+    vhSideOff(); if (!vhTip) return;
     var h = null; Array.prototype.forEach.call(m.querySelectorAll(".sl-menu-h"), function (x) { if (x.textContent === "Design") h = x; });
-    if (!h || !h.nextSibling) return;
-    var n = el("p", "vh-in"); n.setAttribute("role", "status"); n.appendChild(el("b", null, "New designs.")); n.appendChild(document.createTextNode(" Pick one to try it."));
-    m.insertBefore(n, h.nextSibling); h.style.display = "none";  // the note takes the heading's place, so the menu still fits the open Duo's short screen
-    clearInterval(vhTipT); vhTipT = setInterval(function () { if (!$("sl-menu")) { vhTip = false; clearInterval(vhTipT); } }, 400);  // runs only while the note is up
+    var g = h && h.nextElementSibling; if (!g) return;
+    if (!vhObs && window.MutationObserver) {   // the menu is a child of <body>: when it is gone (and not just being redrawn) the note goes too
+      vhObs = new MutationObserver(function () { if (!$("sl-menu")) { vhTip = false; vhSideOff(); vhObs.disconnect(); vhObs = null; } });
+      vhObs.observe(document.body, { childList: true });
+    }
+    setTimeout(function () {   // after slMenu has put the menu on the page and placed it
+      if (!vhTip || !m.parentNode) return;
+      // the menu is still easing in (scaled), so its drawn box is a little off: use where it was placed
+      var ml = m.offsetLeft, gt = m.offsetTop + g.offsetTop - m.scrollTop, room = ml - 8 - 12;
+      if (room < 72) { if (!m.querySelector(".vh-in")) { m.insertBefore(vhNote("vh-in"), g); h.style.display = "none"; } return; }
+      vhSideOff(); vhSide = vhNote("vh-side"); vhSide.style.width = Math.min(132, room) + "px"; document.body.appendChild(vhSide);
+      vhSide.style.left = (ml - 12 - vhSide.offsetWidth) + "px";
+      vhSide.style.top = Math.max(8, Math.min(window.innerHeight - vhSide.offsetHeight - 8, gt + g.offsetHeight / 2 - vhSide.offsetHeight / 2)) + "px";
+    }, 0);
   }
+
   function vhMaybe() {
     if (vhEl) { vhPlace(); return; }
     var root = document.documentElement.classList;
@@ -104,4 +121,30 @@
     document.addEventListener("scroll", vhPlace, true); window.addEventListener("resize", vhPlace);
   }
   var renderLineupVh = renderLineup; renderLineup = function () { renderLineupVh.apply(this, arguments); try { setTimeout(vhMaybe, 400); } catch (e) {} };
-  var renderVh = render; render = function () { var out = renderVh.apply(this, arguments); try { if (vhEl) setTimeout(vhPlace, 50); else if (!vhSeen()) setTimeout(vhMaybe, 400); } catch (e) {} return out; };
+  var renderVh = render; render = function () { var out = renderVh.apply(this, arguments); try { if (vhEl) setTimeout(vhPlace, 50); else if (!vhSeen()) setTimeout(vhMaybe, 400); dsFitSoon(); } catch (e) {} return out; };
+  // 3.251.4 (DJ, Dec 15: "Feels like the word series could fit here"): Marquee and Press Box put the channel and clock on
+  // the league line's own row, at the right, and the league line was simply capped at about half the card, so an event
+  // name was cut with room to spare. Here each league line is given all the room up to the first thing on its right.
+  function dsFitLeague() {
+    if (DESIGN !== "marquee" && DESIGN !== "pressbox") {   // back in a design that sizes the line itself: take the width off again
+      Array.prototype.forEach.call(document.querySelectorAll("#lineup-body .g-lg, #games-body .g-lg"), function (l) { if (l.style.maxWidth) l.style.maxWidth = ""; });
+      return;
+    }
+    var jobs = [];
+    Array.prototype.forEach.call(document.querySelectorAll("#lineup-body .g.panel, #games-body .g.panel"), function (p) {
+      var l = p.querySelector(".g-main > .g-lg"), sd = null; if (!l || !l.offsetWidth) return;
+      Array.prototype.forEach.call(p.children, function (c) { if (c.classList.contains("g-side")) sd = c; });
+      if (!sd || !sd.offsetWidth || getComputedStyle(sd).position !== "absolute") { if (l.style.maxWidth) jobs.push([l, ""]); return; }  // small cards and others stack: the stylesheet's cap stands
+      var lr = l.getBoundingClientRect(), sr = sd.getBoundingClientRect(), k = lr.width ? l.offsetWidth / lr.width : 1;
+      if (sr.bottom <= lr.top || sr.top >= lr.bottom) { if (l.style.maxWidth) jobs.push([l, ""]); return; }
+      var w = Math.floor((sr.left - lr.left) * k - 12); if (w < 60) return;
+      if (l.style.maxWidth !== w + "px") jobs.push([l, w + "px"]);
+    });
+    jobs.forEach(function (j) { j[0].style.maxWidth = j[1]; });  // all the measuring first, then the writing
+  }
+  var dsFitT = 0; function dsFitSoon() { clearTimeout(dsFitT); dsFitT = setTimeout(dsFitLeague, 80); }
+  var renderLineupFit = renderLineup; renderLineup = function () { var o = renderLineupFit.apply(this, arguments); dsFitSoon(); return o; };
+  var renderGamesFit = renderGames; renderGames = function () { var o = renderGamesFit.apply(this, arguments); dsFitSoon(); return o; };
+  if (typeof agDraw === "function") { var agDrawFit = agDraw; agDraw = function () { var o = agDrawFit.apply(this, arguments); dsFitSoon(); return o; }; }
+  window.addEventListener("resize", dsFitSoon);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(dsFitSoon);
