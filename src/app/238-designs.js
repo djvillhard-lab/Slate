@@ -58,7 +58,9 @@
   // on the slate until View is tapped (see 3.251.1 below). Never during
   // the welcome, the tour or Simple mode. Everyone gets it once, whichever design they are on.
   var vhEl = null;
-  function vhSeen() { try { return localStorage.getItem("slate-view-hint") === "done"; } catch (e) { return true; } }
+  // To show both notes to everyone again (DJ asked twice on Dec 15: "reset it for all users"), change this value.
+  var VH_DONE = "done-2";
+  function vhSeen() { try { return localStorage.getItem("slate-view-hint") === VH_DONE; } catch (e) { return true; } }
   function vhBtn() { var b = document.querySelector("#lineup-body .sl-sort"); if (!b) return null; var r = b.getBoundingClientRect(); return r.width > 0 && r.height > 0 ? b : null; }
   function vhPlace() {
     if (!vhEl) return;
@@ -77,7 +79,7 @@
   }
   // 3.251.1 (DJ, Dec 15: "make the popup message stick until the view button is clicked"): no timer and no tap-anywhere.
   // Only a tap on View marks it done ("slate-view-hint" = "done"); until then it is back every time the slate shows.
-  function vhDone() { try { localStorage.setItem("slate-view-hint", "done"); } catch (e) {} vhClose(); }
+  function vhDone() { try { localStorage.setItem("slate-view-hint", VH_DONE); } catch (e) {} vhClose(); }
   // DJ, same day: "once clicked, another message pointed to the design choices, always showing until that view menu is
   // closed". That first tap on View sets vhTip; slMenu calls vhMenu each time it draws the menu (a design or text size
   // pick draws it again), and the note sits over the Design buttons until the menu is really closed.
