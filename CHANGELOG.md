@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.251.2 (Dec 15, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Explore: team logos on the game cards (Live now, Today's big games, league pages) no longer sit in a gray box; they sit right on the card like they do on the slate. The league logo at the top of a league page lost its box too.
+
 ## 3.251.1 (Dec 15, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Today's Slate: the "New designs" note under the View button now stays until you tap View. It no longer goes away on a tap somewhere else or after 30 seconds, and it is back each time you open the slate until View has been tapped.

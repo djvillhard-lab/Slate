@@ -10,6 +10,9 @@
 .nl h4 { font-size: 16px; font-weight: 800; line-height: 1.25; color: var(--ink); overflow-wrap: anywhere; }
 .nl p { font-size: 14px; font-weight: 600; line-height: 1.42; color: var(--muted); }
 .nl img { display: block; object-fit: cover; background: var(--raise); }
+/* 3.251.2 (DJ: "The logos here are in a box. Would rather they be shown there without the outline"): the gray backing is for
+   photos while they load; team and league logos sit straight on the card */
+.nl .badge-logo, .nl .sec-logo img, .nl .dv-lgh img { background: none; }
 
 /* status row: who wrote it, what's new, the Generate / Update button */
 .nl-st { display: flex; align-items: center; gap: 8px; min-height: 44px; }
