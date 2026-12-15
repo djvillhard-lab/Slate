@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.251.0 (Dec 15, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Today's Slate: the next time each person opens the slate, a small note points at the View button: "New designs. Tap View to try Glass, Marquee or Press Box." It shows once per phone, in whichever design they are on, and goes away on any tap or after 30 seconds. It doesn't show during the welcome, the tour or Simple mode.
+
 ## 3.250.1 (Dec 15, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Explore's league row now matches each design. Marquee: square dark blocks in scoreboard capitals, the picked league in yellow-green with black letters, like All games' filters. Press Box: serif words with no boxes, the picked league underlined in ink. Classic and Glass keep the glass chips their filters use everywhere else.
