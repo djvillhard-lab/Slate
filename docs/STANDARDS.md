@@ -82,6 +82,7 @@ notes in docs/pages/security.md and docs/pages/data-use.md). Budgets sit a littl
   lines of Slate's own code can't do the job.
 - No script, style or font loaded from another site at run time. Copy it into the repo.
 - Tools downloaded in a workflow are pinned to a version and checked against a checksum.
+- The Supabase library stays at 2.49.1 for now (DJ, Dec 15, 2026): the current one (2.120.1) is twice the size (57 KB as sent against 28) and the only known issue in the old one is rated low, in a sign-in helper Slate doesn't call with outside input. Recheck monthly with npm's advisory list; update when a real issue appears, and bump sw.js's `SHELL` name with it.
 
 ## 7. Speed budgets
 
