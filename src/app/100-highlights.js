@@ -1017,12 +1017,22 @@
     else if (p.text && !p.busy && pvRecOff(g, p.recs) && Date.now() - p.at > 60000) pvNeed(g);   // a record just changed: build the line again now
     if (!p || !p.text) return null;
     // 3.113.10: the plain records line ("Cincinnati at Orlando") and a headline that only restates the matchup show nothing
-    if (p.fb || pvBlandHead(p.text, pvNames(g)) || pvRecOff(g, p.recs)) return null;
+    if (!pvShowText(g)) return null;
     // 3.131.1 (DJ: "one liners on regular iPhone are shorter than duo. Make sure all are the same"): the full line on every phone,
     // wrapping to a second line when it has to. It used to be cut to the longest version that fit one line (pvFit), so narrower
     // screens got shorter lines
     var ln = hlLine(g, p.text, p.tm, "hl hl-pre hl-one");
     return ln;
+  }
+  // 3.254.0 (app review, change 2): the one test for whether a pre-game line may show, used by every card (slate, All games). Before,
+  // the slate's live cards and All games showed PV's text without it, so the plain records line ("Auburn (7-3) vs Middle Tennessee
+  // (7-4)") showed on a live game, once with the records on the wrong teams (a neutral-site game ESPN lists the other way round).
+  // A line that is only the two names with their records counts as the plain records line too, wherever it came from.
+  function pvShowText(g) {
+    var p = PV[g.id]; if (!p || !p.text || p.fb) return "";
+    var nm = pvNames(g), bare = String(p.text).replace(/\s*\(\d+-\d+(?:-\d+)?\)/g, "");
+    if (pvBlandHead(p.text, nm) || pvBlandHead(bare, nm) || pvRecOff(g, p.recs)) return "";
+    return p.text;
   }
   function pvNeed(g) {
     if (!BX_SPORT[g.league] || !bxBase(g.league) || g.custom) return;

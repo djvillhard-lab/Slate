@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.253.5 (Dec 15, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Game one-liners (app review, change 2): a live game no longer shows the plain records line, like "AUB: (7-3) vs Middle Tennessee (7-4)". Before, it showed on the live Auburn vs Middle Tennessee card, and once with the two records on the wrong teams. The slate's live cards and All games now use the same check the upcoming cards already did: a line that only repeats the names and records, or whose records don't match the card, is left out. A real storyline from before the game still shows until the game has a live line of its own.
+
 ## 3.253.4 (Dec 15, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Speed review, behind the scenes: the server's check for new Athletic newsletters runs every minute but only has something to do every half hour. It used to read its notes from the database every single minute to find that out. It now remembers when the next real check is due, which saves about 280 MB of Supabase data a month (the free plan allows 5.5 GB). Newsletters show up exactly as before.

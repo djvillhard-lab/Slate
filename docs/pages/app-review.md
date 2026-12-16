@@ -18,7 +18,7 @@ Review doc: https://claude.ai/artifact/4u9aVTFVJ1SyhjTKWZE3LB. Screenshots in DJ
 | — | Try Apple's side bar on the folded Duo, on a branch | Waiting |
 
 ## Done
-- (filled in as each release ships)
+- 3.253.5 (change 2): one test, `pvShowText` in `100-highlights.js`, decides if a pre-game line may show; the slate's live cards (`150-game-row.js`) and All games (`160-all-games.js`) used to show PV text without it. A line that is only names and records is treated as the plain records line. A real pre-game storyline still shows on a live game until it has a live line (DJ's one-liner-on-every-game rule, 3.121.1), so this is narrower than "live line or nothing".
 
 ## Open
 - Change 1 is a working rule, written in CLAUDE.md under "Shipping a change".

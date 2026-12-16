@@ -151,12 +151,12 @@
       var ll = kind === "live" ? liveLeadLine(g) : "";
       if (ll) { var lk = hlLine(g, ll, teamOfText(g, ll), "hl hl-live"); if (lk) hlTeamInk(g, lk); return lk; }
       var pv0 = PV[g.id]; if (kind === "live" && pv0 && !pv0.busy && Date.now() - pv0.at > 30 * 60000) agSeen(row, function () { pvNeed(g); });  // an old preview (3.71.3: last week's rank) gets redone
-      return kind === "live" && PV[g.id] && PV[g.id].text ? hlLine(g, PV[g.id].text, PV[g.id].tm, "hl hl-pre") : null;
+      return kind === "live" && pvShowText(g) ? hlLine(g, pvShowText(g), PV[g.id].tm, "hl hl-pre") : null;
     }
     if (kind === "upcoming") {
       var p = PV[g.id];
       if (!p || (!p.busy && Date.now() - p.at > 30 * 60000)) agSeen(row, function () { pvNeed(g); });
-      if (p && p.text) n = hlLine(g, p.text, p.tm, "hl hl-pre");
+      if (p && pvShowText(g)) n = hlLine(g, pvShowText(g), p.tm, "hl hl-pre");
     }
     return n;
   }

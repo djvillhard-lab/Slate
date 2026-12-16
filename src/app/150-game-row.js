@@ -167,7 +167,7 @@
         if (!(st.kind === "over" && HLC[g.id])) bxNeed(g);
         // live with a score but no highlight yet: the game's standout so far, in red; before any score, the pre-game line
         var ll = st.kind === "live" ? liveLeadLine(g) : "";
-        var pk = ll ? hlLine(g, ll, teamOfText(g, ll), "hl hl-live") : PV[g.id] && PV[g.id].text ? hlLine(g, PV[g.id].text, PV[g.id].tm, "hl hl-pre") : (st.kind === "live" ? pvNode(g) : null);
+        var pk = ll ? hlLine(g, ll, teamOfText(g, ll), "hl hl-live") : pvShowText(g) ? hlLine(g, pvShowText(g), PV[g.id].tm, "hl hl-pre") : (st.kind === "live" ? pvNode(g) : null);
         if (pk && ll) hlTeamInk(g, pk);
         if (pk) row.appendChild(pk);
       }
