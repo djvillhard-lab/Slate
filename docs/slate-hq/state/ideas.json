@@ -397,8 +397,8 @@
       "userValue": "Cleaner header before games start.",
       "impact": "Low",
       "effort": "XS",
-      "status": "proposed",
-      "evidence": "Screenshot hq-research/theo/allgames-stray-dot-folded.png",
+      "status": "released",
+      "evidence": "Screenshot hq-research/theo/allgames-stray-dot-folded.png Shipped Web 3.254.6 (DJ picked on the card, Dec 16).",
       "createdAt": "2026-12-16T06:50:00Z",
       "related": []
     },
@@ -411,8 +411,8 @@
       "userValue": "Text no longer covered.",
       "impact": "Medium",
       "effort": "S",
-      "status": "proposed",
-      "evidence": "Screenshot hq-research/theo/slate-open-duo-divider-zoom.png",
+      "status": "released",
+      "evidence": "Screenshot hq-research/theo/slate-open-duo-divider-zoom.png Shipped Web 3.254.6 (DJ picked on the card, Dec 16).",
       "createdAt": "2026-12-16T06:50:00Z",
       "related": []
     },
@@ -537,8 +537,8 @@
       "userValue": "Game no longer covered.",
       "impact": "Medium",
       "effort": "XS",
-      "status": "proposed",
-      "evidence": "Seen covering Duke-UCLA card in shots.py iphone.",
+      "status": "released",
+      "evidence": "Seen covering Duke-UCLA card in shots.py iphone. Shipped Web 3.254.6 (DJ picked on the card, Dec 16).",
       "createdAt": "2026-12-16T06:50:00Z",
       "related": []
     }
