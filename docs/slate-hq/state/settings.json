@@ -1,0 +1,62 @@
+{
+  "_about": "Slate HQ settings. The single source for mode and focus. Read by /hq and Mission Control. Change only through /mode, /focus or the dashboard.",
+  "schema": 1,
+  "founder": "DJ",
+  "coordinator": "alex",
+  "mode": "solo",
+  "modes": {
+    "standby": {
+      "label": "Standby",
+      "maxWorkers": 0,
+      "usage": "LOW",
+      "summary": "No assignments. Questions and status only."
+    },
+    "solo": {
+      "label": "Solo",
+      "maxWorkers": 1,
+      "usage": "LOW",
+      "summary": "One Claude worker. Specialists are perspectives inside the same chat."
+    },
+    "team": {
+      "label": "Team",
+      "maxWorkers": 3,
+      "usage": "MODERATE",
+      "summary": "Up to 3 workers including the lead. Delegate only independent work."
+    },
+    "all-hands": {
+      "label": "All Hands",
+      "maxWorkers": 7,
+      "usage": "HIGH",
+      "summary": "Up to 7 workers including the lead. Needs DJ's explicit yes; ends back in Solo."
+    }
+  },
+  "focus": {
+    "title": null,
+    "initiative": null,
+    "objectives": [],
+    "tasks": [],
+    "setAt": null,
+    "recommendedNext": null
+  },
+  "previousFocus": [],
+  "lastSession": {
+    "at": "2026-12-16T05:59:00Z",
+    "summary": "Set up Slate HQ: team, commands, state, docs, Mission Control.",
+    "next": "Pick a focus, or have Marcus bring options for the size budget (SLATE-004)."
+  },
+  "automation": {
+    "scheduledAutomations": false,
+    "employeeMeetings": false,
+    "competitiveResearch": false,
+    "backlogExecution": false,
+    "modeEscalation": false,
+    "backgroundMonitoring": false
+  },
+  "nextIds": {
+    "task": 7,
+    "decision": 6,
+    "idea": 3,
+    "activity": 5
+  },
+  "updatedAt": "2026-12-16T05:59:00Z"
+}

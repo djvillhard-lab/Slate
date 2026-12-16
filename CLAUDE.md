@@ -131,3 +131,10 @@ Only GitHub noreply addresses go here, never a real email. Setup for a new perso
 - End every thread by updating `docs/pages/<page>.md` (a few lines: what's done, what's open, decisions and why), in the same push as the change. The next thread on that page starts from it instead of re-reading the code.
 - Don't build your own screenshot or test setup: use `scripts/shots.py`, and improve it if it's missing something.
 - Changed the game one-liners (`100-highlights.js`, `105-pv-notes.js`)? Run `node scripts/lines_check.js` before shipping: it runs the real one-liner code on every game today and tomorrow and flags wrong or empty lines (exit 1). Changed what Claude is told (`worker/index.js` RULES, `080-claude.js` facts)? Dates go to Claude in US Eastern time, never UTC.
+
+## Slate HQ (DJ's on-demand team, Dec 16, 2026)
+DJ can run Slate through a small virtual team: Alex (Chief of Staff, the main chat's voice in HQ conversations), Marcus (CTO), Olivia (Product), Theo (Design), Jack (Sports), Maya (Competitors), Claire (QA). Everything about it is in `docs/slate-hq/` (start with `OPERATING_MODEL.md`), the specialists in `.claude/agents/`, the commands in `.claude/skills/` (`/hq`, `/mode`, `/focus`, `/start`, `/pause`, `/inbox`, `/wrapup`, plus slash-only extras).
+- Only when DJ addresses an employee, says "HQ", or uses an HQ command. Otherwise work exactly as this file says, with no HQ steps. Drew's sessions ignore HQ unless Drew asks for it.
+- **HQ never changes the rules above.** Claiming, versioning, checks, commit authorship, automatic shipping of approved web changes, and DJ's yes for iPhone builds all stay as written. A direct request or an approved initiative is approval to finish and ship it.
+- Default mode is Solo: one Claude, no subagents. Never raise the mode, schedule work or start the next backlog item without DJ.
+- HQ files are internal: no version bump or changelog entry; nothing private in them (the repo is public).

@@ -1,0 +1,16 @@
+{
+  "_about": "Idea Lab. Proposals from employees or DJ. status: proposed, approved (becomes a Ready task), rejected, deferred. impact/effort are estimates, not measurements. Empty until someone actually pitches something.",
+  "ideas": [
+    { "id": "IDEA-001", "title": "Make room under the size budget before it blocks features",
+      "from": "marcus", "area": "Performance", "sport": "All",
+      "userValue": "Keeps the app fast to open and keeps new features shippable.",
+      "impact": "High", "effort": "M", "status": "proposed",
+      "evidence": "budget.py Dec 16: 2,292 of 2,300 KB stored.", "createdAt": "2026-12-16T06:00:00Z", "related": ["SLATE-004"] },
+    { "id": "IDEA-002", "title": "Turn the app tour on for everyone",
+      "from": "olivia", "area": "Onboarding", "sport": "All",
+      "userValue": "New testers learn the three pages, Board and picks without asking DJ.",
+      "impact": "Medium", "effort": "XS", "status": "proposed",
+      "evidence": "Verified Dec 16: TOUR_ALL = false in 234-tour.js, so only DJ sees the tour. Value to testers is a hypothesis, not user evidence.",
+      "createdAt": "2026-12-16T06:00:00Z", "related": [] }
+  ]
+}

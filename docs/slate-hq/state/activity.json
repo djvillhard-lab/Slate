@@ -1,0 +1,44 @@
+{
+  "_about": "Meaningful events only: work completed, decisions, assignment and focus changes. Newest first. Not a log of every chat.",
+  "activity": [
+    {
+      "id": "ACT-004",
+      "at": "2026-12-16T05:59:00Z",
+      "who": "dj",
+      "type": "decision",
+      "text": "DJ approved the Slate HQ setup; committed to main (internal, no app version).",
+      "related": [
+        "DEC-001",
+        "SLATE-006"
+      ]
+    },
+    {
+      "id": "ACT-003",
+      "at": "2026-12-16T06:00:00Z",
+      "who": "alex",
+      "type": "work",
+      "text": "Built Slate HQ: 6 specialist agents, HQ commands, state files, company docs, Mission Control. Waiting for DJ's review; nothing committed.",
+      "related": [
+        "SLATE-006"
+      ]
+    },
+    {
+      "id": "ACT-002",
+      "at": "2026-12-16T06:00:00Z",
+      "who": "alex",
+      "type": "mode",
+      "text": "Operating mode set to Solo (default). All automation off.",
+      "related": []
+    },
+    {
+      "id": "ACT-001",
+      "at": "2026-12-16T05:40:00Z",
+      "who": "dj",
+      "type": "initiative",
+      "text": "DJ asked for Slate HQ.",
+      "related": [
+        "SLATE-006"
+      ]
+    }
+  ]
+}

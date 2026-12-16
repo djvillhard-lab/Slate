@@ -1,0 +1,77 @@
+{
+  "_about": "CEO decisions. status: pending (in DJ's inbox), decided, deferred. Decided items are the record of what DJ chose; docs/slate-hq/*.md must agree with them. Seeded with DJ's recent product decisions from the project notes so the history starts real.",
+  "decisions": [
+    {
+      "id": "DEC-001",
+      "title": "Review the Slate HQ setup",
+      "status": "decided",
+      "kind": "approval",
+      "from": "alex",
+      "question": "Is the HQ setup good to commit to main? (internal only, no app version)",
+      "options": [
+        "Commit as is",
+        "Change something first"
+      ],
+      "recommendation": "Commit as is, then adjust from real use.",
+      "decision": "Commit as is (DJ, on the card).",
+      "decidedAt": "2026-12-16T05:59:00Z",
+      "createdAt": "2026-12-16T06:00:00Z",
+      "related": [
+        "SLATE-006"
+      ]
+    },
+    {
+      "id": "DEC-002",
+      "title": "Pace of releases",
+      "status": "decided",
+      "kind": "decision",
+      "from": "dj",
+      "question": "How often do look changes ship?",
+      "decision": "Wrong data, crashes and cut-off things ship same day. Anything that moves, restyles or renames a page waits for one weekly release with a 3-line What's new. A moved page stays put 30 days.",
+      "decidedAt": "2026-12-15T20:58:00-06:00",
+      "createdAt": "2026-12-15T20:44:00-06:00",
+      "related": []
+    },
+    {
+      "id": "DEC-003",
+      "title": "Designs: keep Classic + one favorite",
+      "status": "deferred",
+      "kind": "decision",
+      "from": "dj",
+      "question": "Which design stays next to Classic?",
+      "decision": "Yes to cutting to two by mid-January; DJ picks the favorite in early January.",
+      "decidedAt": "2026-12-15T20:58:00-06:00",
+      "createdAt": "2026-12-15T20:57:00-06:00",
+      "revisitOn": "2027-01-05",
+      "related": [
+        "SLATE-002"
+      ]
+    },
+    {
+      "id": "DEC-004",
+      "title": "Matchup sections stay open",
+      "status": "decided",
+      "kind": "decision",
+      "from": "dj",
+      "question": "Fold matchup sections below team stats?",
+      "decision": "No. Every matchup section stays open.",
+      "decidedAt": "2026-12-15T21:12:00-06:00",
+      "createdAt": "2026-12-15T21:00:00-06:00",
+      "related": []
+    },
+    {
+      "id": "DEC-005",
+      "title": "Folded Duo side bar test build",
+      "status": "deferred",
+      "kind": "approval",
+      "from": "marcus",
+      "question": "Make a TestFlight test build of the native side bar?",
+      "decision": "Not now (Dec 15). Branch waits.",
+      "decidedAt": "2026-12-15T22:00:00-06:00",
+      "createdAt": "2026-12-15T21:00:00-06:00",
+      "related": [
+        "SLATE-001"
+      ]
+    }
+  ]
+}
