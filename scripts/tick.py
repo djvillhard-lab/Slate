@@ -1191,6 +1191,8 @@ def main():
         videos.run(now, games, state, set(focus), sb_get, sb_put, D, iso)
         videos.run(now, [], {}, set(), sb_get, sb_put, PREV, iso, max_search=4)   # last night's slate games still waiting
     except Exception as e: print("videos error", e)
+    # heartbeat (Dec 16, 2026): the Project status page turns red when this run is more than 30 minutes late
+    sb_put("stats/tick", {"at": iso(now), "games": len(games)})
     print("writes:", WRITES or "none")
 
 if __name__ == "__main__":

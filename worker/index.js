@@ -281,10 +281,23 @@ export default {
     }
     if (url.pathname === "/api/morning-email/run" && req.method === "POST") {
       if (!env.SUPABASE_SECRET || req.headers.get("x-slate-run") !== slateKey(env)) return json({ error: "no" }, 403);
-      try { await runMorningEmail(env); return json({ ok: true }); } catch (e) { return json({ error: String(e && e.message || e).slice(0, 200) }, 500); }
+      try {
+        await runMorningEmail(env);
+        // heartbeat (Dec 16, 2026): once every 10 minutes, for the Project status page (/api/health)
+        if (new Date().getUTCMinutes() % 10 < 2) await putDoc(env, "stats/email", { at: new Date().toISOString() });
+        return json({ ok: true });
+      } catch (e) { return json({ error: String(e && e.message || e).slice(0, 200) }, 500); }
     }
     // every passcode check below goes through the login limit (see guardWho)
     const ip = req.headers.get("cf-connecting-ip") || "", whoIs = guardWho(ip);
+    // Dec 16, 2026 (Marcus's heartbeat): when each background job last ran, for DJ's Project status page. Admin only;
+    // three small stamps: the alert pass (stats/cron, every 10 minutes), the tick (stats/tick), the morning email (stats/email)
+    if (url.pathname === "/api/health" && req.method === "POST") {
+      const b = await req.json().catch(() => ({})), me = await whoIs(env, b && b.pass);
+      if (!me || !me.admin) return json({ error: "Wrong passcode" }, 403);
+      const [a, t, e] = await Promise.all(["stats/cron", "stats/tick", "stats/email"].map((p) => getDoc(env, p).catch(() => null)));
+      return json({ now: new Date().toISOString(), alerts: (a || {}).at || null, tick: (t || {}).at || null, games: (t || {}).games, email: (e || {}).at || null });
+    }
     // 3.221.3 (Dec 9 write-up outage): can this worker reach Claude at all? The admin's passcode (3.243.5); one tiny Haiku call, its status and time
     if (url.pathname === "/api/claude-ping" && req.method === "POST") {
       const b = await req.json().catch(() => ({})), me = await whoIs(env, b && b.pass); if (!me) return json({ error: "Wrong passcode" }, 403);

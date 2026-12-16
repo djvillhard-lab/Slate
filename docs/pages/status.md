@@ -54,6 +54,14 @@ Last updated: Nov 16, 2026 (no app version: it is not part of the app)
 - Look (DJ, Nov 16: "in the same style as Slate"): docs/DESIGN.md tokens, Archivo at Slate's widths, sentence case,
   4px chips and 8px cards, red = live, the axe-hammer mark in the header. It follows the theme and accent picked in
   Slate when this browser has them saved (`slate-doc:*/settings`), otherwise Midnight in dark mode and Sunday Paper in light.
+- Heartbeat (DJ approved Marcus's idea, Dec 16, 2026): a "Background jobs" tile and the "Runs on its own" card show when
+  each job last checked in, red once one is more than 30 minutes quiet (`LATE_MIN`). Stamps, each about every 10 minutes:
+  `stats/tick` (end of a full tick.py run; a run that crashes or a Supabase-down skip leaves no stamp), `stats/cron`
+  (the alert pass in worker/alerts.js, already there), `stats/email` (the morning email's 2-minute run, worker/index.js).
+  Read through `POST /api/health {pass}` (admin only, three Supabase reads, polled every 30 s while the page shows).
+  Why: the Dec 8-9 write-up outage ran a day before anyone noticed. The feedback report (a Claude task) has no stamp.
+- iPhone build tile (Dec 16): shows "3.234.1 (69)" from the newest TestFlight line with a build number; it used to print
+  a whole "new build (DJ said yes...)" note.
 
 ## Open
 - Usage counts don't include features yet (adds, thumbs, summaries tapped per page). Thumbs and adds are already in each

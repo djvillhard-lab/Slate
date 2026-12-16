@@ -69,7 +69,9 @@ h1 { margin: 0; font-size: clamp(22px, 6.6vw, 28px); font-weight: 800; font-stre
 /* the six numbers */
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
 @media (min-width: 560px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (min-width: 1000px) { .tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (max-width: 559px) { .tiles > .tile:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@media (min-width: 560px) and (max-width: 999px) { .tiles > .tile:last-child:nth-child(3n+1) { grid-column: 1 / -1; } }
+@media (min-width: 1000px) { .tiles { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
 .tile { background: var(--card); border-radius: 8px; padding: 10px 12px; min-width: 0; }
 .tile .k { font-size: 13px; color: var(--muted); }
 .tile .v { font-size: 30px; font-weight: 800; font-stretch: 66%; line-height: 1.05; margin-top: 2px; }
@@ -211,6 +213,8 @@ section { position: relative; }
 .ops { display: flex; flex-wrap: wrap; gap: 6px; }
 .op { background: var(--raise); border-radius: 8px; padding: 8px 10px; font-size: 15px; font-weight: 800; }
 .op span { display: block; font-size: 13px; color: var(--dim); font-weight: 700; margin-top: 1px; }
+.op.late { box-shadow: inset 0 0 0 1.5px var(--live); }
+.op.late span { color: var(--live); }
 .person { padding: 10px 0; border-top: 1px solid var(--hair); display: flex; gap: 12px; align-items: center; min-width: 0; }
 .person .main { flex: 1; min-width: 0; }
 .person .nm { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -300,12 +304,7 @@ section > h2 .n { font-size: 20px; font-weight: 800; font-stretch: 66%; color: v
       </section>
       <section data-card="pages"><h2>Pages</h2><div class="pages" id="pages"></div></section>
       <section data-card="ops"><h2>Runs on its own</h2>
-        <div class="ops">
-          <div class="op">Feedback report<span>Daily 7:38 AM</span></div>
-          <div class="op">Morning email<span>Each person's time</span></div>
-          <div class="op">Scores and slates<span>Every 10 min</span></div>
-          <div class="op">Alerts<span>Every minute</span></div>
-        </div>
+        <div class="ops" id="ops"></div>
       </section>
   </div>
   <div class="closed" id="closed" hidden></div>
@@ -365,6 +364,9 @@ function render() {
   tiles.appendChild(tile("Working now", String(D.sheet.length), D.sheet.map(function (s) { return s.who; }).filter(function (w, i, a) { return a.indexOf(w) === i; }).join(", ") || "nobody", D.sheet.length ? "hot" : ""));
   var yl = listCounts();
   tiles.appendChild(tile("Your list", String(yl.left), yl.try + " to try · " + yl.rem + " reminders", yl.left ? "you" : ""));
+  var late = jobsLate();
+  tiles.appendChild(tile("Background jobs", !D.health ? "\u2013" : late.length ? late.length + " late" : "Running", !D.health ? "" : late.length ? late.map(function (j) { return j[1]; }).join(", ") : "All checked in", late.length ? "hot" : ""));
+  renderOps();
   document.title = (openFbN ? "(" + openFbN + ") " : "") + "Project status";
 
   renderList();
@@ -493,6 +495,25 @@ function renderList() {
     if (listDone) { doneRel.forEach(rel); doneTodo.forEach(todo); }
   }
 }
+// Heartbeat (Dec 16, 2026): when each background job last checked in (/api/health, admin only). A job that hasn't
+// checked in for 30 minutes turns red here and on the Jobs tile. Each one stamps every 10 minutes.
+var JOBS = [["tick", "Scores and slates", "Every 10 min"], ["alerts", "Alerts and Lock Screen", "Twice a minute"], ["email", "Morning email", "Each person's time"]];
+var LATE_MIN = 30;
+function jobAge(k) { var h = D.health, at = h && h[k]; return at ? (Date.now() - new Date(at).getTime()) / 60000 : null; }
+function jobsLate() { return D.health ? JOBS.filter(function (j) { var a = jobAge(j[0]); return a != null && a > LATE_MIN; }) : []; }
+function renderOps() {
+  var o = $("ops"); if (!o) return; o.textContent = "";
+  JOBS.forEach(function (j) {
+    var a = jobAge(j[0]), late = a != null && a > LATE_MIN, at = D.health && D.health[j[0]];
+    var d = el("div", "op" + (late ? " late" : ""), j[1]);
+    d.appendChild(el("span", null, !D.health ? j[2] : !at ? j[2] + " · no check-in yet" : (late ? "Late · last ran " : "Ran ") + ago(at)));
+    o.appendChild(d);
+  });
+  var f = el("div", "op", "Feedback report"); f.appendChild(el("span", null, "Daily 7:38 AM")); o.appendChild(f);
+}
+function loadHealth() {
+  return api("/api/health", { pass: pass() }).then(function (j) { if (j && j.now) { D.health = j; render(); } }).catch(function () {});
+}
 function loadPeople() {
   return api("/api/usage/all", { pass: pass() }).then(function (j) { if (j.people) { D.people = j.people; D.claude = j.claude || {}; renderPeople(); } }).catch(function () {});
 }
@@ -605,7 +626,10 @@ function buildReleases() {
   if (!all.length) return;
   D.web = all[0].v; D.all = all;
   var b = all.filter(function (e) { return e.tf && e.tf.indexOf("no new build") < 0; })[0];
-  D.build = b ? b.tf : ""; D.buildWith = b ? b.v : "";
+  // the tile shows "3.234.1 (69)": the newest TestFlight line that names its build number (a "new build" line often
+  // has only a note in brackets, and the web-only lines after it carry the number)
+  var bn = null; all.some(function (e) { bn = /(\d+\.\d+(?:\.\d+)?) \((\d+)\)/.exec(e.tf); return !!bn; });
+  D.build = bn ? bn[1] + " (" + bn[2] + ")" : b ? b.tf.split(",")[0] : ""; D.buildWith = b ? b.v : "";
   var hours = []; for (var i = 0; i < 24; i++) hours.push(0);
   D.releases = all.filter(function (e) { return e.date === today; }).map(function (e) {
     var c = commitTimes[e.v], area = "", text = "";
@@ -689,8 +713,8 @@ function start() {
   if (started) return; started = true;
   $("app").hidden = false; var g = $("gate"); if (g) g.remove();
   render();
-  loadFeedback().then(markSeen); loadRepo().then(loadCommits); loadPeople(); loadMarks();
-  timers.push(setInterval(function () { if (document.visibilityState === "visible") { loadPeople(); loadMarks(); } }, 30000));
+  loadFeedback().then(markSeen); loadRepo().then(loadCommits); loadPeople(); loadMarks(); loadHealth();
+  timers.push(setInterval(function () { if (document.visibilityState === "visible") { loadPeople(); loadMarks(); loadHealth(); } }, 30000));
   timers.push(setInterval(function () { if (document.visibilityState === "visible") loadFeedback().then(markSeen); }, 10000));
   timers.push(setInterval(function () { if (document.visibilityState === "visible") loadRepo(); }, 30000));
   timers.push(setInterval(function () { if (document.visibilityState === "visible") loadCommits(); }, 120000));
