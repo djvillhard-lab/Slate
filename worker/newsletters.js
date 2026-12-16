@@ -31,12 +31,18 @@ export async function rss(slug) {
     return out;
   } catch { return []; }
 }
+// 3.253.4 (speed review, Dec 15, 2026): this runs every minute but only has work every 29. It used to read the whole
+// newsletters document (about 9 KB) each minute just to find that out: about 280 MB of Supabase data a month. The time
+// of the next real check is now remembered in this worker copy, so the minutes in between read nothing. A fresh copy of
+// the worker reads once and remembers again. Nothing else writes this document.
+let NEXT_CHECK = 0;
 export async function runNewsletters(env, getDoc, putDoc) {
   const now = Date.now(), c = ct(new Date(now));
   if (c.hour < 3 || c.hour >= 21) return;
+  if (now < NEXT_CHECK) return;
   const have = (await getDoc(env, "news/newsletters")) || {};
   const at = Date.parse(have.updatedAt || "") || 0;
-  if (have.day === c.day && now - at < 29 * 60000) return;
+  if (have.day === c.day && now - at < 29 * 60000) { NEXT_CHECK = at + 29 * 60000; return; }
   const found = have.day === c.day ? { ...(have.found || {}) } : {};
   const sched = { ...(have.sched || {}) }, schedAt = Date.parse(have.schedAt || "") || 0, refresh = now - schedAt > 7 * 86400000;
   // A learned schedule can be wrong: the feeds only reach back a few days, so a day with no edition in view was
