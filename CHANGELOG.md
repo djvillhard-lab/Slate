@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.264.2 (Dec 16, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Slate in a minute: the video is remade to show getting around the app. It films Slate being used, tap by tap: a game's quick look, Full matchup, Back to the slate, the day arrows, View and the four designs, Suggestions, Friends, Board, Explore, All games, the lit hammer's pages and Settings. A short headline above the phone says what each tap does, and the phone follows each tap. The card on the slate comes back once for the new video. Still DJ only.
+
 ## 3.264.1 (Dec 16, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Slate in a minute: the card on top of the slate is back. Watching the first version of the video to the end had removed it for good, so the new video never showed. Now each new version of the video brings the card back once. Still DJ only.

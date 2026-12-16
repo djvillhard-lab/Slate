@@ -9,7 +9,8 @@
   // 3.263.1 (DJ: "I don't have the slate page banner for the video"): watching the first video to the end saved done:3,
   // so the remade one never showed. TOUR_REV now also names the video file's version: re-make the video, bump TOUR_REV,
   // and the card comes back for everyone with the new one.
-  var TOUR_REV = 4;
+  // 3.264.2 (DJ: "too marketing focused. It should still be focused on navigating the app"): the video now films the app being used, tap by tap.
+  var TOUR_REV = 5;
   // 3.261.0 (DJ, Dec 16: "What if instead of a guided tour, you create a short marketing video", then "Video only, retire
   // the tour"): the card, Settings > Help and about and the end of the new user setup open the Slate video
   // (media/slate-video.mp4, a minute, recorded from the real app: scripts/shots.py --video, docs/pages/tour.md). Until
@@ -60,8 +61,8 @@
   function tourWords() {
     // until DJ approves the video (TOUR_ALL), a new person's setup just ends on their slate
     if (!tourFor() && !(typeof wl === "object" && wl.preview)) return { step: "Your slate", h: "You're all set", p: "Your slate is set. Change any of it later in Settings.", stops: [], go: "Go to my slate", skip: "", app: "Your slate is waiting the first time you open the app." };
-    return { step: "Watch the video", h: "Slate in a minute", p: "Your slate is set. A one-minute video shows what Slate can do. Watch it again any time from Settings > Help and about.",
-      stops: [["Your slate", "Tonight's games, a quick look and the full matchup."], ["View", "Four designs, light or dark, and text size."], ["Suggestions and Friends", "Games your rules missed, and what your friends are watching."], ["Explore and All games", "The day in sports, Make Picks, and every game."]],
+    return { step: "Watch the video", h: "Slate in a minute", p: "Your slate is set. A one-minute video shows where everything is and what it does. Watch it again any time from Settings > Help and about.",
+      stops: [["Your slate", "Tonight's games, a quick look and the full matchup."], ["View", "Four designs, light or dark, and text size."], ["Suggestions and Friends", "Games your rules missed, and what your friends are watching."], ["Getting around", "The bar, the day arrows, Explore, All games and Settings."]],
       go: "Watch the video", skip: "Skip the video", app: "The video plays the first time you open the app.", seen: "the video" };
   }
   var tour = { ask: false };
@@ -102,7 +103,7 @@
     }
     var go = el("button", "au-go"); go.type = "button";
     go.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>';
-    var sp = el("span"); sp.appendChild(el("b", null, "Slate in a minute")); sp.appendChild(el("em", null, "A one-minute video of what Slate does, including what's new.")); go.appendChild(sp);
+    var sp = el("span"); sp.appendChild(el("b", null, "Slate in a minute")); sp.appendChild(el("em", null, "A one-minute tour: where everything is and what it does.")); go.appendChild(sp);
     go.addEventListener("click", function () { vidOpen(false); });
     var x = el("button", "au-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Close the tour card");
     x.addEventListener("click", function () { tour.ask = true; keepScroll(renderLineup); });

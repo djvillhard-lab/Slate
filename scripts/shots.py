@@ -186,13 +186,13 @@ def main():
                 req = urllib.request.Request(f"https://xpkzcdaawaqiqgwkkwst.supabase.co/rest/v1/docs?select=games:data->games&path=in.({paths})", headers={"apikey": key, "Authorization": "Bearer " + key})
                 for row in json.load(urllib.request.urlopen(req, timeout=20)): ids += [str(g.get("id")) for g in (row.get("games") or []) if isinstance(g, dict) and g.get("id")]
             except Exception as e: print("frd-demo: couldn't read the day's games:", e)
-            return route.fulfill(body=json.dumps({"ok": True, "name": "Drew", "games": ids[::3][:6]}), content_type="application/json")
+            return route.fulfill(body=json.dumps({"ok": True, "name": "Taylor", "games": ids[::3][:6]}), content_type="application/json")
         if p.get("action") == "search" and not (p.get("q") or "").strip():
-            return route.fulfill(body=json.dumps({"ok": True, "people": [{"id": "dad", "name": "Doug", "user": "doug", "is": "friend"}, {"id": "bro", "name": "Drew", "user": "", "is": ""}]}), content_type="application/json")
+            return route.fulfill(body=json.dumps({"ok": True, "people": [{"id": "dad", "name": "Jordan", "user": "jordanp", "is": "friend"}, {"id": "bro", "name": "Taylor", "user": "", "is": ""}]}), content_type="application/json")
         if p.get("action") == "search":
-            return route.fulfill(body=json.dumps({"ok": True, "people": [{"id": "dj", "name": "DJ", "user": "djv", "is": ""}, {"id": "dad", "name": "Doug", "user": "doug", "is": "friend"}, {"id": "dana", "name": "Dana Ruiz", "user": "danar", "is": "sent"}]}), content_type="application/json")
+            return route.fulfill(body=json.dumps({"ok": True, "people": [{"id": "dj", "name": "Chris", "user": "chrisk", "is": ""}, {"id": "dad", "name": "Jordan", "user": "jordanp", "is": "friend"}, {"id": "dana", "name": "Dana Ruiz", "user": "danar", "is": "sent"}]}), content_type="application/json")
         yes = p.get("action") == "accept"  # Accept or No thanks: Amy's ask goes away (Accept makes her a friend)
-        fr = ([{"id": "amy", "name": "Amy Lee", "user": "amylee"}] if yes else []) + [{"id": "dad", "name": "Doug", "user": "doug"}, {"id": "bro", "name": "Drew", "user": ""}]
+        fr = ([{"id": "amy", "name": "Amy Lee", "user": "amylee"}] if yes else []) + [{"id": "dad", "name": "Jordan", "user": "jordanp"}, {"id": "bro", "name": "Taylor", "user": ""}]
         route.fulfill(body=json.dumps({"ok": True, "me": "tester", "note": "", "friends": fr,
             "asks": [] if p.get("action") in ("accept", "no") else [{"id": "amy", "name": "Amy Lee", "user": "amylee"}], "sent": [{"id": "sam", "name": "Sam", "user": "samb"}]}), content_type="application/json")
     def cw_demo(route):  # --cw-demo: /api/cowatch answers "Drew", "Dad", or both, for each of the day's games (ids from the shared slates/<day>)

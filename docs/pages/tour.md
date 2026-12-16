@@ -11,7 +11,7 @@ shows all of this. Embedded with that same top of Slate popup message that opens
 - `src/app/234-tour.js`: `vidOpen`/`vidClose` (full-screen player: a bar with Close, the video, an end panel with Watch
   again / Done), the slate card (`tourCard`), Settings > Help and about > Watch Slate in a minute (`#set-tour`),
   `tourAfterWelcome` (end of the new user setup) and `tourWords` (the setup's last page wording). Styles: `115-tour.css`.
-- `scripts/video-story.js`: the storyboard (captions, tap circles, the title and end cards) that films the video.
+- `scripts/video/story.js` (films the app), `scripts/video/stage.html` + `make.py` (headlines, phone, camera).
 
 ## Rules
 - Card, Settings row and the end of the new user setup: DJ only until he approves (`TOUR_ALL`, DJ: "Let me test and approve before pushing for all users"). Until then a new person's setup ends on their slate (`tourWords`).
@@ -20,15 +20,20 @@ shows all of this. Embedded with that same top of Slate popup message that opens
 - Close stays clear of the folded Duo's camera and the open Duo's clock (115-tour.css).
 
 ## Re-making the video (do it when a page it shows moves or is renamed; CLAUDE.md step 9)
-3.263.0 (DJ: "fill the width of the screen", "less screen share of the app itself and more of a marketing video", "the
-help text is covering the page"): `scripts/video/stage.html` draws 11 scenes (headline on top, the app in a phone frame
-below, four designs fanned out) as a pure function `render(t)`; `scripts/video/make.py <screens folder>` films it frame
-by frame at 30 fps, 1080x1350 (4:5, fills an upright phone's width), into media/slate-video.mp4. Then bump `TOUR_REV` in
-234-tour.js: it is also the video's `?v=`, so the card comes back once for everyone with the new video (3.264.1). The screens (12 PNGs, names in make.py) are iPhone shots.py captures; the set used is in the project files
-(app-tour/video-src/). Recipe: `shots.py lineup --readonly --cw-demo --cw-names "Sam,Jordan" --frd-demo --sizes iphone`
-with `--init "localStorage.setItem('slate-view-hint','done-2')"`, `--init` a style hiding `.frd-card,#tour-card,.vh`,
-plus `--click` the tray / ✦ / friends / `#n3-bd` / View, `--init slate-design` for each design, `game:<team>`, `games`,
-and `news` with the Make Picks tab clicked. (`shots.py --video` still films a live app run, for clips.)
+3.264.2 (DJ: "too marketing focused. It should still be focused on navigating the app while also showing main
+features"): the video films the real app being used. 3.263.0's marketing scenes (screens fanned out) are gone.
+1. Film: `SLATE_PASS=... python3 scripts/shots.py lineup --readonly --cw-demo --cw-names "Sam,Jordan" --frd-demo --video
+   --sizes iphone --name nav --init "localStorage.setItem('slate-view-hint','done-2');localStorage.setItem('slate-tour','done:5')"
+   --eval "$(cat scripts/video/story.js)" > nav.txt`. story.js taps through 13 steps (slate, quick look, Full matchup,
+   Back, day arrows, View + 4 designs, Suggestions, Friends, Board, Explore + Make Picks, All games, the lit hammer's
+   row, Settings), draws only a tap circle, hides toasts, and returns JSON: `marks` (each step's headline and start)
+   and `taps` (where the camera looks). Its `miss` list must be empty. Line 1 of nav.txt is the clip, then the JSON.
+2. Cut: save the JSON line to nav.json, then `python3 scripts/video/make.py <clip.mp4> nav.json` draws stage.html
+   frame by frame at 30 fps, 1080x1350 (4:5, fills an upright phone's width): the step's headline on top, the phone
+   below as a window on the clip that follows each tap, a title card and an end card.
+3. Bump `TOUR_REV` in 234-tour.js: it is also the video's `?v=`, so the card comes back once for everyone with the
+   new video (3.264.1). Copies of each version are in the project files (app-tour/).
+Test account days with no games (tomorrow was empty on Dec 16) make the day-arrow step dull: go back a day first.
 
 ## History: the guided tour (3.205.0 to 3.258.2)
 
