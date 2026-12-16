@@ -5,6 +5,7 @@
 .ag-sub-lv i, .sec-s .sec-lv i, .ag-st .ag-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--live); margin-right: 4px; vertical-align: 1px; }
 #games-body .ag-top { display: flex; align-items: center; gap: 12px; margin: 0 0 6px; min-height: 44px; }
 #games-body .ag-top .ag-st { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; display: flex; }
+#games-body .ag-top > .ag2-btn:first-child { margin-left: auto; }   /* no Live/Completed switch yet: the grid button keeps its place on the right */
 #games-body .ag-top .ag-st::-webkit-scrollbar { display: none; }
 #games-body .ag-top .ag2-btn { margin-left: auto; flex: none; padding: 0 10px; }
 #games-body .ag-top .ag2-btn span { display: none; }

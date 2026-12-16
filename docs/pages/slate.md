@@ -256,3 +256,4 @@ DJ: "Need to ensure college rankings are updated as AP poll comes out."
 ## Channel buttons on cards (3.253.1, Dec 15)
 - DJ: "Don't show Blues App when I can't even click on it." Cards (slate and All games, `statusSide` in 060-cards.js) show at most two channels, and only ones `watchOptions` can open (national TV via YouTube TV, ESPN/Peacock apps, streamers). Team apps and local channels with no app are left off the card; the matchup page still lists all of them.
 - Golf/F1 event cards (165-events.js) still show a plain label for an unknown channel; not changed.
+- 3.254.6 (HQ review, Dec 16): `slateWidenLeague` (170-slate-page.js) stops a widened league line before the unfolded Duo feature card's one-liner divider (`.hl` in column 3) and counts `.hl` as something it must not touch.

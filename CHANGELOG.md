@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.254.6 (Dec 16, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- The "New designs" note under View no longer covers the first game on the slate. The games now move down to make room for it until you tap View.
+- On the unfolded Duo, a long event name on a wide slate card stops before the divider instead of the divider running through it. It goes onto a second line when it needs to.
+- All games no longer shows a small grey dot under the date before any game has started. The two-column button stays on the right.
+
 ## 3.254.5 (Dec 16, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - The app is about 20 KB lighter to load. What's new (Settings > Help and about) now carries only the newest three releases inside the app and fetches the rest of the release history the first time you open it, so nothing is lost.

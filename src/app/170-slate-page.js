@@ -417,10 +417,14 @@
       var lr = l.getBoundingClientRect(), pr = p.getBoundingClientRect(), k = lr.width ? l.offsetWidth / lr.width : 1;
       var tag = null; Array.prototype.forEach.call(p.children, function (c) { if (c.classList.contains("ctag") && c.offsetWidth) tag = c; });
       var limit = tag ? tag.getBoundingClientRect().left - 8 / k : pr.right - (parseFloat(getComputedStyle(p).paddingRight) || 0) / k;
+      // 3.254.6 (HQ review, Dec 16): the unfolded Duo's feature card has its one-liners on the right behind a divider; the
+      // line was let out across it and the divider ran through the event name. It now stops short of the divider
+      var hl = null; Array.prototype.forEach.call(p.children, function (c) { if (c.classList.contains("hl") && c.offsetWidth) hl = c; });
+      var hr = hl && hl.getBoundingClientRect(); if (hr && hr.left > lr.left + 20 && hr.top < lr.bottom) limit = Math.min(limit, hr.left - 8 / k);
       var extra = Math.floor((limit - lr.right) * k); if (extra < 8) return;
       l.style.marginRight = -extra + "px";
       var a = l.getBoundingClientRect(), hit = !one();
-      if (!hit) Array.prototype.forEach.call(p.querySelectorAll(".g-side > *, .g-side .s-row > *, .add, .ctag"), function (c) {
+      if (!hit) Array.prototype.forEach.call(p.querySelectorAll(".g-side > *, .g-side .s-row > *, .add, .ctag, .g > .hl"), function (c) {
         var b = c.getBoundingClientRect(); if (b.width && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) hit = true; });
       if (hit) l.style.marginRight = "";
     });

@@ -90,10 +90,33 @@
     vhEl.style.left = left + "px"; vhEl.style.top = (r.bottom + 10) + "px";
     vhEl.style.setProperty("--vh-x", Math.max(14, Math.min(w - 14, r.left + r.width / 2 - left)) + "px");
     vhEl.style.visibility = r.bottom < 0 || r.top > window.innerHeight || r.right < 0 || r.left > vw ? "hidden" : "";
+    vhGap(r.bottom);
+  }
+  // 3.254.6 (HQ review, Dec 16: the bubble sat over the first game card until View was tapped): the first thing that
+  // starts below the View button is moved down by the bubble's height, so the games move down and nothing is covered.
+  // It looks inside a block that straddles the button's row (on a phone the first time heading shares that row).
+  var vhSp = null, vhM = 0;
+  function vhGap(below) {
+    var h = vhEl ? vhEl.offsetHeight + 16 : 0;
+    if (vhSp && vhSp.isConnected) { vhSp.style.marginTop = (h + vhM) + "px"; return; }
+    vhSp = null;
+    var box = $("lineup-body"), at = null;
+    for (var depth = 0; box && !at && depth < 4; depth++) {
+      var next = null;
+      Array.prototype.forEach.call(box.children, function (c) {
+        if (at || next || !c.offsetHeight || c.classList.contains("sl-sort-row")) return;
+        var r = c.getBoundingClientRect(); if (r.bottom <= below + 8) return;   // above the button's bottom, or just past it (a time heading)
+        if (r.top >= below - 2) at = c; else next = c;
+      });
+      box = next;
+    }
+    if (!at) return;
+    vhSp = at; vhM = parseFloat(getComputedStyle(at).marginTop) || 0; vhSp.style.marginTop = (h + vhM) + "px";
   }
   // a new person: the welcome still to finish, or finished under three days ago. "New designs" is news only to people who knew Slate before
   function vhNew() { try { var j = Number(localStorage.getItem("slate-joined") || 0); return !!localStorage.getItem("slate-welcome") || (j > 0 && Date.now() - j < 3 * 864e5); } catch (e) { return false; } }
   function vhClose() {
+    if (vhSp) { vhSp.style.marginTop = ""; vhSp = null; }
     if (!vhEl) return;
     vhEl.remove(); vhEl = null;
     document.removeEventListener("scroll", vhPlace, true); window.removeEventListener("resize", vhPlace);

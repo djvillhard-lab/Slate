@@ -271,7 +271,7 @@
       b.addEventListener("click", function () { state.agSt = o[0]; state.gamesLive = o[0] === "live"; window.scrollTo(0, 0); keepScroll(renderGames); });
       words.appendChild(b);
     });
-    top.appendChild(words);
+    if (words.firstChild) top.appendChild(words);   // 3.254.6 (HQ review): an empty switch still drew as a small grey pill
     var tb = el("button", "lo-btn ag2-btn" + (two ? " on" : "")); tb.type = "button";
     tb.setAttribute("aria-pressed", two ? "true" : "false"); tb.setAttribute("aria-label", "Show games in two columns");
     tb.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="1.5" y="2" width="5.5" height="5" rx="1"/><rect x="9" y="2" width="5.5" height="5" rx="1"/><rect x="1.5" y="9" width="5.5" height="5" rx="1"/><rect x="9" y="9" width="5.5" height="5" rx="1"/></svg>';

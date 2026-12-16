@@ -202,3 +202,4 @@ Code: `src/app/160-all-games.js`, the card in `150-game-row.js`, styles in `src/
   `state.agStand` is forced off in renderGames. Data code stays in 132-standings.js / 133-brackets.js for the new page.
   The team page "Standings" and matchup "Full standings" links are hidden behind `SDG_HOME` (false) until that page exists.
   Golf and F1 events of the day still show under the leagues.
+- 3.254.6 (HQ review, Dec 16): the All/Live/Completed switch (`.ag-st`) is left out when it has no buttons (it drew as a grey dot); the grid button keeps its place on the right (117-all-games-today.css).
