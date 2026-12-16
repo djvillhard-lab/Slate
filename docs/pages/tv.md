@@ -42,3 +42,10 @@ Code: `src/app/210-tv.js` (its new styles are injected from the file as `#tv-css
 
 ## Decisions
 - My channels is a button on the page, not a fourth filter tab: the tabs live in a shared file and swipe between each other.
+
+## Channels on game cards (3.262.2, Dec 16)
+- Cards show only channels with a watch link (3.253.1), so channels missing from the 010-core.js lists vanished. Added in
+  `src/app/013-channels.js` (fold into 010-core.js when that shared file is free): ION and BET as national (YouTube TV),
+  SECN+ and ACCNX open the ESPN app, B1G+ opens bigtenplus.com. `scripts/slates.py` renames ESPN's "Tele" to Telemundo.
+- Still hidden on cards: MW+ (Mountain West Network), no confirmed watch address yet. To find more: scan a week of ESPN
+  scoreboards for national broadcast names that `watchOptions` doesn't know.

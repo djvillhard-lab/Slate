@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.262.2 (Dec 16, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Game cards show the channel again when a game is on ION or BET, like Duke vs UCLA and Miami vs USC in tonight's women's hoops showcase. Tap it to watch on YouTube TV.
+- Games on SEC Network+ and ACC Network Extra now show the channel too and open the ESPN app, and Big Ten Plus games open Big Ten Plus. Lots of women's and men's college hoops games are on these.
+- Premier League games on Telemundo say Telemundo instead of a cut-off name.
+
 ## 3.262.1 (Dec 16, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Slate in a minute: the video now downloads whole (2.7 MB, a second or two) before it plays, with "Loading the video…" while it does. The site can't send a video in pieces, which an iPhone needs to stream one. Still DJ only.

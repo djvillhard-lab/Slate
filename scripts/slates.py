@@ -41,7 +41,7 @@ RENAME = {"CBS Sports Network": "CBSSN", "CBS Sports Net": "CBSSN", "USA Net": "
           "ACCN": "ACC Network", "Big Ten Network": "BTN", "B1G Network": "BTN", "Fox": "FOX", "NHL Net": "NHL Network", "NBA TV": "NBA TV",
           "truTV": "truTV", "TRUTV": "truTV", "Tru TV": "truTV", "HBO Max": "HBO Max", "Max": "HBO Max", "Prime Video": "Prime Video",
           "Amazon Prime Video": "Prime Video", "Apple TV+": "Apple TV", "Paramount+": "Paramount+", "ESPN Unlimited": "ESPN+",
-          "The CW": "CW", "CW Network": "CW", "MLB Net": "MLB Network", "NFL Net": "NFL Network"}
+          "The CW": "CW", "Tele": "Telemundo", "CW Network": "CW", "MLB Net": "MLB Network", "NFL Net": "NFL Network"}
 LINEAR = ["ABC", "CBS", "NBC", "FOX", "ESPN", "ESPN2", "ESPNU", "ESPNEWS", "TNT", "TBS", "truTV", "FS1", "FS2", "CBSSN", "USA", "NBA TV",
           "NHL Network", "MLB Network", "NFL Network", "BTN", "SEC Network", "ACC Network", "CW", "Universo", "Telemundo"]
 CONF = {"America East Conference": "America East", "American Conference": "AAC", "Atlantic 10 Conference": "A-10", "Atlantic Coast Conference": "ACC",
