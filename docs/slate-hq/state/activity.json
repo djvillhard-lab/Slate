@@ -2,6 +2,22 @@
   "_about": "Meaningful events only: work completed, decisions, assignment and focus changes. Newest first. Not a log of every chat.",
   "activity": [
     {
+      "id": "ACT-005",
+      "at": "2026-12-16T06:30:00Z",
+      "who": "alex",
+      "type": "meeting",
+      "text": "First team meeting (asked by DJ, Solo: one chat gave each person's view). Five new ideas proposed; none approved.",
+      "related": [
+        "IDEA-003",
+        "IDEA-004",
+        "IDEA-005",
+        "IDEA-006",
+        "IDEA-007",
+        "IDEA-001",
+        "IDEA-002"
+      ]
+    },
+    {
       "id": "ACT-004",
       "at": "2026-12-16T05:59:00Z",
       "who": "dj",

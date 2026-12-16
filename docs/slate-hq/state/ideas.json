@@ -1,16 +1,107 @@
 {
   "_about": "Idea Lab. Proposals from employees or DJ. status: proposed, approved (becomes a Ready task), rejected, deferred. impact/effort are estimates, not measurements. Empty until someone actually pitches something.",
   "ideas": [
-    { "id": "IDEA-001", "title": "Make room under the size budget before it blocks features",
-      "from": "marcus", "area": "Performance", "sport": "All",
+    {
+      "id": "IDEA-001",
+      "title": "Make room under the size budget before it blocks features",
+      "from": "marcus",
+      "area": "Performance",
+      "sport": "All",
       "userValue": "Keeps the app fast to open and keeps new features shippable.",
-      "impact": "High", "effort": "M", "status": "proposed",
-      "evidence": "budget.py Dec 16: 2,292 of 2,300 KB stored.", "createdAt": "2026-12-16T06:00:00Z", "related": ["SLATE-004"] },
-    { "id": "IDEA-002", "title": "Turn the app tour on for everyone",
-      "from": "olivia", "area": "Onboarding", "sport": "All",
+      "impact": "High",
+      "effort": "M",
+      "status": "proposed",
+      "evidence": "budget.py Dec 16: 2,292 of 2,300 KB stored.",
+      "createdAt": "2026-12-16T06:00:00Z",
+      "related": [
+        "SLATE-004"
+      ]
+    },
+    {
+      "id": "IDEA-002",
+      "title": "Turn the app tour on for everyone",
+      "from": "olivia",
+      "area": "Onboarding",
+      "sport": "All",
       "userValue": "New testers learn the three pages, Board and picks without asking DJ.",
-      "impact": "Medium", "effort": "XS", "status": "proposed",
+      "impact": "Medium",
+      "effort": "XS",
+      "status": "proposed",
       "evidence": "Verified Dec 16: TOUR_ALL = false in 234-tour.js, so only DJ sees the tour. Value to testers is a hypothesis, not user evidence.",
-      "createdAt": "2026-12-16T06:00:00Z", "related": [] }
+      "createdAt": "2026-12-16T06:00:00Z",
+      "related": []
+    },
+    {
+      "id": "IDEA-003",
+      "title": "Side-by-side of all four designs for DJ's January pick",
+      "from": "theo",
+      "area": "Design",
+      "sport": "All",
+      "userValue": "DJ picks the design that stays in minutes instead of flipping Settings.",
+      "impact": "Medium",
+      "effort": "S",
+      "status": "proposed",
+      "evidence": "Prep for SLATE-002 (pick ~Jan 5).",
+      "createdAt": "2026-12-16T06:30:00Z",
+      "related": [
+        "SLATE-002"
+      ]
+    },
+    {
+      "id": "IDEA-004",
+      "title": "College Football Playoff bracket",
+      "from": "jack",
+      "area": "Brackets",
+      "sport": "College Football",
+      "userValue": "The biggest college event of the month, right when fans want it.",
+      "impact": "High",
+      "effort": "M",
+      "status": "proposed",
+      "evidence": "Only MLS has a bracket (BRK_LGS in 133-brackets.js); teams.md names CFP as a next candidate. DJ's rule: other brackets wait until he likes the MLS one.",
+      "createdAt": "2026-12-16T06:30:00Z",
+      "related": []
+    },
+    {
+      "id": "IDEA-005",
+      "title": "Fill the 3 slate games with no one-liner",
+      "from": "claire",
+      "area": "One-liners",
+      "sport": "All",
+      "userValue": "DJ wants a real line on every slate game.",
+      "impact": "Low",
+      "effort": "S",
+      "status": "proposed",
+      "evidence": "node scripts/lines_check.js, Dec 16: 181 lines, 0 flagged, 3 games with no line.",
+      "createdAt": "2026-12-16T06:30:00Z",
+      "related": []
+    },
+    {
+      "id": "IDEA-006",
+      "title": "Short smoke list for every release",
+      "from": "claire",
+      "area": "QA",
+      "sport": "All",
+      "userValue": "Fewer regressions at ~820 releases a month.",
+      "impact": "Medium",
+      "effort": "XS",
+      "status": "proposed",
+      "evidence": "CHANGELOG: about 820 v3 releases since Nov 15.",
+      "createdAt": "2026-12-16T06:30:00Z",
+      "related": []
+    },
+    {
+      "id": "IDEA-007",
+      "title": "Define the first 10 seconds of the slate",
+      "from": "olivia",
+      "area": "Today's Slate",
+      "sport": "All",
+      "userValue": "Makes the slate the reason to open Slate every night.",
+      "impact": "High",
+      "effort": "S",
+      "status": "proposed",
+      "evidence": "Hypothesis; no analytics. Ask Drew and Doug what they look at first.",
+      "createdAt": "2026-12-16T06:30:00Z",
+      "related": []
+    }
   ]
 }
