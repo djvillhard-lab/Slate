@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.253.9 (Dec 15, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Matchup page (app review, change 4): the standings under Team stats are one row per team now, with its place, conference or division, record and games back ("2 · North Texas · American · 8-5"), then the "Full ... standings" button to the Standings page. Before, the page showed both teams' full conference tables and the whole Top 25 or playoff ranking, about a screen and a half on an iPhone. The poll rank still shows beside each team's name at the top. (This went live with 3.253.8 a few minutes early; for about two minutes the site was broken by a bad merge and then fixed.)
+
 ## 3.253.8 (Dec 15, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Security (speed and security review): DJ's saves now go through Slate's server, like everyone else's, instead of from the phone straight to the database. That closes the last place where a passcode could be guessed without the limit of 20 wrong tries. Nothing changes in the app and no passcode changes. One step is left for DJ: a short script in Supabase that switches the old direct route off (docs/security/owner-saves.sql).
