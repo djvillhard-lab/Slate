@@ -23,8 +23,8 @@ shows all of this. Embedded with that same top of Slate popup message that opens
 3.263.0 (DJ: "fill the width of the screen", "less screen share of the app itself and more of a marketing video", "the
 help text is covering the page"): `scripts/video/stage.html` draws 11 scenes (headline on top, the app in a phone frame
 below, four designs fanned out) as a pure function `render(t)`; `scripts/video/make.py <screens folder>` films it frame
-by frame at 30 fps, 1080x1350 (4:5, fills an upright phone's width), into media/slate-video.mp4. Then bump `?v=` in
-VID_SRC. The screens (12 PNGs, names in make.py) are iPhone shots.py captures; the set used is in the project files
+by frame at 30 fps, 1080x1350 (4:5, fills an upright phone's width), into media/slate-video.mp4. Then bump `TOUR_REV` in
+234-tour.js: it is also the video's `?v=`, so the card comes back once for everyone with the new video (3.264.1). The screens (12 PNGs, names in make.py) are iPhone shots.py captures; the set used is in the project files
 (app-tour/video-src/). Recipe: `shots.py lineup --readonly --cw-demo --cw-names "Sam,Jordan" --frd-demo --sizes iphone`
 with `--init "localStorage.setItem('slate-view-hint','done-2')"`, `--init` a style hiding `.frd-card,#tour-card,.vh`,
 plus `--click` the tray / ✦ / friends / `#n3-bd` / View, `--init slate-design` for each design, `game:<team>`, `games`,

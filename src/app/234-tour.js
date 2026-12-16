@@ -6,13 +6,16 @@
   // 3.258.0 (DJ, Dec 16): the tour became a walkthrough of what Slate does today, for people already using it. TOUR_REV
   // goes up when the tour gets a real round of new stops: a "done" or "skip" from an older tour no longer counts, so the
   // card comes back once for everyone.
-  var TOUR_REV = 3;
+  // 3.263.1 (DJ: "I don't have the slate page banner for the video"): watching the first video to the end saved done:3,
+  // so the remade one never showed. TOUR_REV now also names the video file's version: re-make the video, bump TOUR_REV,
+  // and the card comes back for everyone with the new one.
+  var TOUR_REV = 4;
   // 3.261.0 (DJ, Dec 16: "What if instead of a guided tour, you create a short marketing video", then "Video only, retire
   // the tour"): the card, Settings > Help and about and the end of the new user setup open the Slate video
   // (media/slate-video.mp4, a minute, recorded from the real app: scripts/shots.py --video, docs/pages/tour.md). Until
   // DJ approves it (TOUR_ALL), only DJ gets the card and the Settings row; new people get the video after the setup. The
   // guided tour (3.205.0 to 3.258.2: a ring around one thing at a time) is gone; its notes stay in docs/pages/tour.md.
-  var VID_SRC = "media/slate-video.mp4?v=2";
+  var VID_SRC = "media/slate-video.mp4?v=" + TOUR_REV;
   var vid = { el: null, done: false };
   function vidOpen(preview) {
     if (vid.el) return;
