@@ -119,7 +119,8 @@
       if (ap) { saveSettings(); maybeAutoAdd(); }
       computeSlate(); return;
     }
-    try { localStorage.removeItem("slate-welcome"); } catch (e) {}
+    // 3.253.6 (app review, change 3): when this phone finished the welcome, so tips meant for people who already know Slate wait a few days
+    try { localStorage.removeItem("slate-welcome"); localStorage.setItem("slate-joined", String(Date.now())); } catch (e) {}
   }
   function wlMarkDone(extra) {
     if (!db || !uid || !slatePass()) return;

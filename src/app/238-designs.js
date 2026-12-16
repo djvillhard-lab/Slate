@@ -81,13 +81,18 @@
   function vhPlace() {
     if (!vhEl) return;
     if ($("sl-menu")) { vhDone(); return; }
-    var b = vhBtn(); if (!b || state.view !== "lineup" || vhSeen()) { vhClose(); return; }  // off the slate it steps aside, and comes back with the slate
+    var b = vhBtn(), rc = document.documentElement.classList;
+    // 3.253.6 (app review, change 3): the welcome, the tour or Simple mode opening after the bubble showed put it on top of them
+    // (a brand-new phone: "New designs" sat over the welcome). It steps aside, not done, and comes back with the slate
+    if (!b || state.view !== "lineup" || vhSeen() || rc.contains("wl-on") || rc.contains("tour-on") || rc.contains("sm-on") || vhNew()) { vhClose(); return; }  // off the slate it steps aside, and comes back with the slate
     var r = b.getBoundingClientRect(), w = vhEl.offsetWidth, vw = document.documentElement.clientWidth;
     var left = Math.max(8, Math.min(vw - w - 8, r.right - w));
     vhEl.style.left = left + "px"; vhEl.style.top = (r.bottom + 10) + "px";
     vhEl.style.setProperty("--vh-x", Math.max(14, Math.min(w - 14, r.left + r.width / 2 - left)) + "px");
     vhEl.style.visibility = r.bottom < 0 || r.top > window.innerHeight || r.right < 0 || r.left > vw ? "hidden" : "";
   }
+  // a new person: the welcome still to finish, or finished under three days ago. "New designs" is news only to people who knew Slate before
+  function vhNew() { try { var j = Number(localStorage.getItem("slate-joined") || 0); return !!localStorage.getItem("slate-welcome") || (j > 0 && Date.now() - j < 3 * 864e5); } catch (e) { return false; } }
   function vhClose() {
     if (!vhEl) return;
     vhEl.remove(); vhEl = null;
@@ -131,6 +136,7 @@
     var root = document.documentElement.classList;
     if (vhSeen() || document.visibilityState !== "visible" || state.view !== "lineup" || root.contains("wl-on") || root.contains("tour-on") || root.contains("sm-on") || !vhBtn()) return;
     try { localStorage.getItem("slate-view-hint"); } catch (e) { return; }  // can't remember it was tapped: don't show it at all
+    if (vhNew()) return;
     vhEl = el("div", "vh"); vhEl.setAttribute("role", "status");
     vhEl.appendChild(el("b", null, "New designs"));
     vhEl.appendChild(el("span", null, "Tap View to try Glass, Marquee or Press Box."));

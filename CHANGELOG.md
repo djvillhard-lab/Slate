@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.253.6 (Dec 15, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- First run (app review, change 3): the green "New designs" bubble no longer appears on top of the welcome, the app tour or Simple mode. On a brand-new phone it used to sit over the welcome screen. Someone new doesn't get it at all until three days after finishing the welcome, since the designs aren't new to them. Everyone else still gets it once, under View, as before.
+- Game cards (Today's Slate and All games): the "Event" corner tag is gone. The league line on the card already names the event ("Frisco Football Classic"). Other reasons, like Ranked or Your team, still show in that corner.
+
 ## 3.253.5 (Dec 15, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Game one-liners (app review, change 2): a live game no longer shows the plain records line, like "AUB: (7-3) vs Middle Tennessee (7-4)". Before, it showed on the live Auburn vs Middle Tennessee card, and once with the two records on the wrong teams. The slate's live cards and All games now use the same check the upcoming cards already did: a line that only repeats the names and records, or whose records don't match the card, is left out. A real storyline from before the game still shows until the game has a live line of its own.

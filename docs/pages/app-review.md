@@ -19,6 +19,7 @@ Review doc: https://claude.ai/artifact/4u9aVTFVJ1SyhjTKWZE3LB. Screenshots in DJ
 
 ## Done
 - 3.253.5 (change 2): one test, `pvShowText` in `100-highlights.js`, decides if a pre-game line may show; the slate's live cards (`150-game-row.js`) and All games (`160-all-games.js`) used to show PV text without it. A line that is only names and records is treated as the plain records line. A real pre-game storyline still shows on a live game until it has a live line (DJ's one-liner-on-every-game rule, 3.121.1), so this is narrower than "live line or nothing".
+- 3.253.6 (change 3): the "New designs" bubble (`238-designs.js`) steps aside while the welcome, tour or Simple mode is open (it only checked when first shown) and skips people who haven't finished the welcome or finished it under 3 days ago (`slate-joined`, set in `232-welcome.js`). The "Event" corner tag is dropped where the league line names the event (`150-game-row.js`). Left alone: the welcome's all-caps headings (DJ chose that Explore look on Dec 3), and its step tabs (step 2 lit is correct once the account exists). The bubble still sits under View over the first card until View is tapped: DJ placed it there on Dec 15.
 
 ## Open
 - Change 1 is a working rule, written in CLAUDE.md under "Shipping a change".
