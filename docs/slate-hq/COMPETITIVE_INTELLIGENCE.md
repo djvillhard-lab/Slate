@@ -15,4 +15,4 @@ Maya keeps this. Every finding has a date and a source; inference is labelled. R
 ESPN, Real, Bleacher Report, theScore, Apple Sports, FotMob, SofaScore, Flashscore, and others as relevant.
 
 ## Findings log
-Add new studies as `research/YYYY-MM-DD-<topic>.md` and one line here. None since Dec 15.
+Add new studies as `research/YYYY-MM-DD-<topic>.md` and one line here. - Dec 16, 2026: what fans hate in ESPN, theScore, Apple Sports: `research/2026-12-16-fan-complaints.md`.
