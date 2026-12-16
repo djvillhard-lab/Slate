@@ -270,7 +270,12 @@
   }
   function whoami() {
     return fetch("/api/whoami", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pass: pass() }) })
-      .then(function (r) { return r.ok ? r.json() : null; }, function () { return null; });
+      .then(function (r) {
+        if (r.ok) return r.json();
+        // wrong: true only when the server is sure the passcode is nobody's (not when it was busy or the phone is offline)
+        if (r.status === 403) return r.json().then(function (j) { return j && j.sure === true ? { wrong: true } : null; }, function () { return null; });
+        return null;
+      }, function () { return null; });
   }
   // keep the last copy of each document on the phone so the app opens instantly, then catch up from the network
   var CK = "slate-doc:";
@@ -439,18 +444,15 @@
       },
       set: function (data) {
         if (!pass()) { askPassNow(); var e0 = new Error("No passcode on this device"); e0.code = "permission-denied"; return Promise.reject(e0); }
-        if (who() !== "dj") return fetch("/api/save", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pass: pass(), path: path, data: data }) }).then(function (r) {
-          if (!r.ok) { var e = new Error("save " + r.status); e.code = r.status === 403 ? "permission-denied" : "unavailable"; throw e; }
-          notify(path);
-        }, function () { var e = new Error("offline"); e.code = "unavailable"; throw e; });
-        return sb.rpc("save_doc", { p_path: path, p_data: data, p_pass: pass(), p_merge: false }).then(function (r) {
-          if (r.error) {
+        // 3.253.8: everyone's saves go through Slate's server, DJ's too (his used to go straight to the database)
+        return fetch("/api/save", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pass: pass(), path: path, data: data }) }).then(function (r) {
+          if (!r.ok) {
             // this phone forgot whose it is (someone else's passcode, treated as DJ's): ask the server, then reopen as them
-            if (/not allowed/.test(r.error.message) && !healing) { healing = true; whoami().then(function (w) { if (w && w.id && w.id !== "dj") { try { localStorage.setItem("slate-user", w.id); localStorage.setItem("slate-user-name", w.name || ""); } catch (x) {} location.reload(); } else healing = false; }); }
-            var e = new Error(r.error.message); e.code = /not allowed/.test(r.error.message) ? "permission-denied" : "unavailable"; throw e;
+            if (r.status === 403 && !healing) { healing = true; var mine = who(); whoami().then(function (w) { if (w && w.id && w.id !== mine) { try { localStorage.setItem("slate-user", w.id); localStorage.setItem("slate-user-name", w.name || ""); } catch (x) {} location.reload(); } else if (!w || !w.id) healing = false; }); }
+            var e = new Error("save " + r.status); e.code = r.status === 403 ? "permission-denied" : "unavailable"; throw e;
           }
           notify(path);
-        });
+        }, function () { var e = new Error("offline"); e.code = "unavailable"; throw e; });
       },
       onSnapshot: function (cb, err) {
         var s = { cb: cb, err: err }; (subs[path] = subs[path] || []).push(s);
@@ -472,11 +474,10 @@
   if (pass()) {
     var check = whoami().then(function (w) {
       if (w && w.id) { var was = known; try { localStorage.setItem("slate-user", w.id); localStorage.setItem("slate-user-name", w.name || ""); if (typeof w.admin === "boolean") localStorage.setItem("slate-admin", w.admin ? "1" : ""); } catch (e) {} if (was && was !== w.id) location.reload(); return; }
-      // no answer: wrong passcode or offline; Supabase tells the two apart
-      return sb.rpc("save_doc", { p_path: "prefs/passcheck", p_data: { at: new Date().toISOString() }, p_pass: pass(), p_merge: false }).then(function (r) {
-        if (r.error && /not allowed/.test(r.error.message)) { try { localStorage.removeItem("slate-pass"); localStorage.removeItem("slate-user"); } catch (e) {} try { sessionStorage.setItem("slate-gate-msg", "That passcode didn't work. Check it and try again."); } catch (e) {} location.reload(); }
-        else if (!r.error) { try { localStorage.setItem("slate-user", "dj"); } catch (e) {} }
-      });
+      // no answer: offline, or the server couldn't check. The saved passcode stays.
+      if (!w || !w.wrong) return;
+      // the server is sure this passcode is nobody's: forget it and ask again
+      try { localStorage.removeItem("slate-pass"); localStorage.removeItem("slate-user"); } catch (e) {} try { sessionStorage.setItem("slate-gate-msg", "That passcode didn't work. Check it and try again."); } catch (e) {} location.reload();
     });
     if (!known) ready = Promise.race([check, new Promise(function (res) { setTimeout(res, 6000); })]);
   } else { try { localStorage.removeItem("slate-user"); } catch (e) {} }

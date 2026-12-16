@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.253.8 (Dec 15, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Security (speed and security review): DJ's saves now go through Slate's server, like everyone else's, instead of from the phone straight to the database. That closes the last place where a passcode could be guessed without the limit of 20 wrong tries. Nothing changes in the app and no passcode changes. One step is left for DJ: a short script in Supabase that switches the old direct route off (docs/security/owner-saves.sql).
+- A phone now forgets its saved passcode only when the server is sure the passcode is wrong, never because the server or the database was busy.
+
 ## 3.253.7 (Dec 15, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Matchup page (app review, change 5): names that don't fit are shortened instead of cut off. A team in the score header shows its abbreviation ("UNT" instead of "NORTH..."), and a player in the box score shows first initial and last name ("T. Shelton Jr." instead of "Terrance She..."). Names that fit are unchanged, and a long press still shows the full name.

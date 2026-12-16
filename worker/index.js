@@ -65,7 +65,11 @@ import { signupRoutes, passKey } from "./signup.js";  // invite-only sign-up; ke
 // who a passcode belongs to: DJ (the Supabase passcode) or someone listed (by passcode hash) in users/registry
 async function whoIsRaw(env, pass) {
   pass = String(pass || ""); if (pass.length < 8) return null;
-  const chk = await rpc(env, "save_doc", { p_path: "prefs/passcheck", p_data: { at: new Date().toISOString(), via: "worker" }, p_pass: pass, p_merge: false }, PUB);
+  // 3.253.8 (security review S2): asked with the server's own key, so the public key can lose the right to call save_doc
+  // at all (docs/security/owner-saves.sql). If that call fails for any reason other than a wrong passcode, ask the old way.
+  const ownerAsk = (key) => rpc(env, "save_doc", { p_path: "prefs/passcheck", p_data: { at: new Date().toISOString(), via: "worker" }, p_pass: pass, p_merge: false }, key);
+  let chk = await ownerAsk();
+  if (!chk.ok && !/not allowed/i.test(chk.text)) chk = await ownerAsk(PUB);
   // admin: may invite and remove people and use the other admin-only actions. The owner's passcode always is one;
   // anyone else only if their users/registry entry says admin: true (nobody does today, and nothing in the app sets it).
   if (chk.ok && !/not allowed|error/i.test(chk.text)) return { id: "dj", name: "DJ", cap: 0, admin: true, user: String(((await getDoc(env, "users/owner")) || {}).user || "") };  // the owner's username (3.213.0) lives in users/owner
@@ -580,16 +584,36 @@ Explain the call to a casual fan in 2 or 3 short sentences, 60 words at most: wh
         return json({ error: "Wrong username or passcode" }, 403);
       }
       // picked: false for people from before usernames, so the app asks them to pick one (DJ, Dec 3: "They pick one")
-      return me ? json({ id: me.id, name: me.name, admin: !!me.admin, user: me.user || me.id, picked: !!me.user }) : json({ error: "Wrong passcode" }, 403);
+      if (me) return json({ id: me.id, name: me.name, admin: !!me.admin, user: me.user || me.id, picked: !!me.user });
+      // sure: the database itself said this passcode is nobody's (3.253.8). Only then does a phone forget its saved
+      // passcode; when the database couldn't be asked, the phone keeps it and tries again later.
+      let sure = false;
+      try {
+        const pw = String((p && p.pass) || "");
+        if (pw.length < 8) sure = true;
+        else {
+          const c = await rpc(env, "save_doc", { p_path: "prefs/passcheck", p_data: { at: new Date().toISOString(), via: "worker" }, p_pass: pw, p_merge: false });
+          const rg = await fetch(`${SB}/rest/v1/docs?select=path&path=eq.users/registry`, { headers: { apikey: env.SUPABASE_SECRET, Authorization: "Bearer " + env.SUPABASE_SECRET } });
+          sure = !c.ok && /not allowed/i.test(c.text) && rg.ok && (await rg.json()).length === 1;
+        }
+      } catch (e) {}
+      return json({ error: "Wrong passcode", sure }, 403);
     }
-    // saves for everyone but DJ: only inside their own u/<id>/ space
+    // saves: everyone but DJ only inside their own u/<id>/ space. DJ's saves come here too since 3.253.8 (they used to
+    // go from the phone straight to the database's save_doc with the public key, which let anyone guess at his passcode
+    // there with no limit); the server passes them to the same save_doc, which checks his passcode again.
     if (url.pathname === "/api/save" && req.method === "POST") {
       let p; try { p = await req.json(); } catch { return json({ error: "bad request" }, 400); }
       const me = await whoIs(env, p && p.pass);
       const path = String(p.path || "");
       // failed saves are noted (last 20) so a problem on someone's phone can be traced
       const fail = async (why, code) => { try { const d = (await getDoc(env, "stats/savefail")) || {}; const l = (d.list || []).slice(-19); l.push({ at: new Date().toISOString(), who: me ? me.id : "?", path: path.slice(0, 80), why, ua: String(req.headers.get("user-agent") || "").slice(0, 80) }); await rpc(env, "mirror_doc", { p_path: "stats/savefail", p_data: { list: l }, p_merge: false }); } catch (e) {} return json({ error: why }, code); };
-      if (!me || me.id === "dj") return fail("Wrong passcode", 403);
+      if (!me) return fail("Wrong passcode", 403);
+      if (me.id === "dj") {
+        if (!path || path.length > 200 || JSON.stringify(p.data || {}).length > 2000000) return fail("Not allowed", 403);
+        const r = await rpc(env, "save_doc", { p_path: path, p_data: p.data || {}, p_pass: String(p.pass || ""), p_merge: false });
+        return r.ok ? json({ ok: true }) : fail(/not allowed/i.test(r.text) ? "Not allowed" : "Couldn't save " + r.status, /not allowed/i.test(r.text) ? 403 : 502);
+      }
       if (!path.startsWith("u/" + me.id + "/") || path.length > 200 || JSON.stringify(p.data || {}).length > 400000) return fail("Not allowed", 403);
       const r = await rpc(env, "mirror_doc", { p_path: path, p_data: p.data || {}, p_merge: !!p.merge });
       return r.ok ? json({ ok: true }) : fail("Couldn't save " + r.status, 502);
