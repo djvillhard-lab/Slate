@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<!-- Slate in a minute (3.263.0): the marketing video's scenes. scripts/video/make.py films it frame by frame (render(t)),
+     with app screens from scripts/shots.py. 4:5, so it fills the width of a phone held upright. docs/pages/tour.md. -->
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../../src/styles/010-fonts.css">
+<style>
+  html, body { margin: 0; width: 540px; height: 675px; overflow: hidden; background: #0b0f14; }
+  body { font-family: "Archivo", system-ui, sans-serif; color: #fff; }
+  #stage { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(70% 45% at 50% 78%, #17402a 0%, #0f1d1c 55%, #0b0f14 100%);  /* every edge #0b0f14, the player's color, so no seam */ }
+  .sc { position: absolute; inset: 0; opacity: 0; }
+  .txt { position: absolute; left: 36px; right: 36px; top: 34px; }
+  .k { font-size: 15px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #5fd07c; font-stretch: 110%; }
+  .h { margin-top: 8px; font-size: 44px; line-height: 1.02; font-weight: 900; font-stretch: 112%; letter-spacing: -.01em; }
+  .s { margin-top: 10px; font-size: 19px; line-height: 1.3; color: #b9c4cf; font-weight: 500; max-width: 440px; }
+  .ph { position: absolute; width: 300px; height: 649px; left: 120px; top: 250px; border-radius: 44px; background: #05070a; padding: 9px; box-sizing: border-box;
+    box-shadow: 0 0 0 2px #2b3542, 0 30px 80px rgba(0,0,0,.6), 0 0 60px rgba(95,208,124,.12); }
+  .ph .scr { width: 100%; height: 100%; border-radius: 36px; overflow: hidden; position: relative; background: #0b0f14; }
+  .ph img { position: absolute; left: 0; top: 0; width: 100%; }
+  .ph.sm { width: 210px; height: 454px; border-radius: 32px; padding: 7px; }
+  .ph.sm .scr { border-radius: 26px; }
+  .mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; }
+  .mid img { width: 120px; height: 120px; border-radius: 28px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+  .mid .h { font-size: 68px; margin: 0; }
+  .mid .s { font-size: 22px; margin: 0 auto; }
+  /* the phones fade into the player's color at the bottom edge instead of stopping at a hard line */
+  #fade { position: absolute; left: 0; right: 0; bottom: 0; height: 90px; background: linear-gradient(rgba(11,15,20,0), #0b0f14); pointer-events: none; }
+  .bar { width: 70px; height: 5px; border-radius: 3px; background: #5fd07c; }
+</style></head><body><div id="stage"></div><div id="fade"></div>
+<script>
+// scenes: [length in s, builder]. render(t) shows the scene at time t; every motion is a pure function of t.
+var SRC = (location.hash.slice(1) || ".") + "/";
+var S = document.getElementById("stage"), scenes = [];
+function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; }
+function ease(x) { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); }
+function txt(k, h, s) { var d = el("div", "txt"); d.appendChild(el("div", "k", k)); d.appendChild(el("div", "h", h)); if (s) d.appendChild(el("div", "s", s)); return d; }
+function phone(img, cls) { var p = el("div", "ph" + (cls ? " " + cls : "")), s = el("div", "scr"), i = el("img"); i.src = SRC + img; s.appendChild(i); p.appendChild(s); return p; }
+// a feature scene: words on top, one phone rising from the bottom, its screen slowly scrolling by pan points
+function feature(len, k, h, s, img, pan) {
+  scenes.push([len, function () {
+    var d = el("div", "sc"), t = txt(k, h, s), p = phone(img); d.appendChild(t); d.appendChild(p); S.appendChild(d);
+    return function (x) {
+      t.style.opacity = ease(x / .5); t.style.transform = "translateY(" + (1 - ease(x / .6)) * 18 + "px)";
+      p.style.transform = "translateY(" + (1 - ease((x - .15) / .8)) * 420 + "px)";
+      p.querySelector("img").style.transform = "translateY(" + (-(pan || 0) * ease((x - 1.2) / (len - 1.8))) + "px)";
+    };
+  }]);
+}
+function card(len, h, s) {
+  scenes.push([len, function () {
+    var d = el("div", "sc"), m = el("div", "mid"), i = el("img"); i.src = "../../icon.png"; m.appendChild(i); m.appendChild(el("div", "h", h)); m.appendChild(el("div", "bar")); m.appendChild(el("div", "s", s)); d.appendChild(m); S.appendChild(d);
+    return function (x) { m.style.transform = "scale(" + (.94 + .06 * ease(x / .8)) + ")"; i.style.transform = "rotate(" + (-8 + 8 * ease(x / .9)) + "deg)"; };
+  }]);
+}
+card(3.2, "Slate", "Tonight's games, picked for you.");
+feature(4.6, "Your slate", "Built around your teams.", "Your slate rules pick tonight's games, so you never miss one you care about.", "slate.png", 160);
+feature(4.2, "Quick look", "Tap for the story.", "The line, the players to watch, then the live score.", "tray.png", 120);
+feature(4.2, "Full matchup", "Every game, inside and out.", "The preview, a live play by play, then the box score.", "matchup.png", 90);
+scenes.push([5.6, function () {
+  var d = el("div", "sc"), t = txt("View", "Make it yours.", "Four designs. Light or dark. Any text size."), ps = [];
+  d.appendChild(t);
+  ["classic.png", "glass.png", "marquee.png", "pressbox.png"].forEach(function (a) { var p = phone(a, "sm"); ps.push(p); d.appendChild(p); });
+  S.appendChild(d);
+  var to = [[-12, -170, 300], [-4, -57, 270], [4, 57, 270], [12, 170, 300]];
+  return function (x) {
+    t.style.opacity = ease(x / .5); t.style.transform = "translateY(" + (1 - ease(x / .6)) * 18 + "px)";
+    ps.forEach(function (p, n) { var k = ease((x - .3 - n * .22) / .8), o = to[n];
+      p.style.left = (270 - 105 + o[1] * k) + "px"; p.style.top = (o[2] + (1 - k) * 420) + "px"; p.style.transform = "rotate(" + o[0] * k + "deg)"; p.style.zIndex = n === 1 || n === 2 ? 2 : 1; });
+  };
+}]);
+feature(4.2, "Suggestions", "Never miss a good one.", "Great games your rules didn't pick, and why they're worth it.", "suggestions.png", 80);
+feature(4.2, "Friends", "Better with friends.", "See what your friends are watching, and add their games to yours.", "friends.png", 80);
+feature(4.0, "Board", "Live on your Lock Screen.", "Your games' scores in one live scoreboard.", "board.png", 400);
+feature(4.2, "Make Picks", "Play along.", "Call the winners on the day's best games and climb the leaderboard.", "picks.png", 120);
+feature(3.8, "All games", "Every game, every league.", "Live, upcoming and finished, league by league.", "games.png", 0);
+card(3.6, "Slate", "Never miss a game you care about.");
+var built = scenes.map(function (s) { return s[1](); });
+// one scene at a time: each fades out over its last 0.3 s, the next fades in over its first 0.3 s (no words on words)
+window.render = function (t) {
+  var at = 0, fade = .3;
+  scenes.forEach(function (s, n) {
+    var x = t - at, len = s[0], d = S.children[n], on = x >= 0 && x < len;
+    d.style.opacity = !on ? 0 : Math.min(1, x / fade, n === scenes.length - 1 ? 1 : (len - x) / fade);
+    if (on) built[n](x);
+    at += len;
+  });
+};
+window.total = scenes.reduce(function (a, s) { return a + s[0]; }, 0);
+render(0);
+</script></body></html>

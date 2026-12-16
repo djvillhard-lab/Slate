@@ -5,6 +5,13 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.263.0 (Dec 16, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+What's new:
+- Slate in a minute is now a real marketing video (46 seconds): one feature at a time, a big headline on top and the app in a phone below, so nothing covers the screens. Your slate, the quick look, the full matchup, the four designs side by side, Suggestions, Friends, Board, Make Picks and All games, between a Slate title and end card.
+- It's shaped 4:5, so it fills the width of the screen on an iPhone and the folded Duo, and the player's background matches the video's.
+- Still DJ only.
+
 ## 3.262.2 (Dec 16, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Game cards show the channel again when a game is on ION or BET, like Duke vs UCLA and Miami vs USC in tonight's women's hoops showcase. Tap it to watch on YouTube TV.

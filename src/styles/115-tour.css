@@ -10,11 +10,11 @@
 .tc-keep { background: var(--raise); color: var(--ink); border: 1px solid var(--line); }
 .tc-skip { background: var(--accent-fill); color: var(--on-accent); }
 /* 3.261.0: the Slate video (vidOpen in 234-tour.js): the whole screen, the video fit inside it, Close top right */
-.vid { position: fixed; inset: 0; z-index: 70; background: #000; display: flex; flex-direction: column; }
+.vid { position: fixed; inset: 0; z-index: 70; background: #0b0f14; display: flex; flex-direction: column; }
 /* a bar of its own above the video, so Close never sits on the video's captions */
 .vid-top { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(env(safe-area-inset-top) + 8px) calc(12px + var(--strip-w, 0px)) 8px 16px; color: #fff; font-family: var(--font); }
 .vid-top b { font-size: 17px; font-weight: 800; }
-.vid-v { flex: 1; min-height: 0; width: 100%; object-fit: contain; background: #000; }
+.vid-v { flex: 1; min-height: 0; width: 100%; object-fit: contain; background: #0b0f14; }  /* 4:5: fills the width of a phone held upright */
 .vid-x { min-width: 44px; height: 44px; padding: 0 16px; border-radius: 8px; background: rgba(40, 46, 56, .9); color: #fff; border: 1px solid rgba(255, 255, 255, .25); font: 800 15px var(--font); }
 .vid-end { position: absolute; left: 16px; right: calc(16px + var(--strip-w, 0px)); bottom: calc(env(safe-area-inset-bottom) + 24px); margin: 0 auto; max-width: 380px; display: grid; gap: 6px;
   padding: 16px; border-radius: 8px; background: var(--card); border: 1px solid var(--line); color: var(--ink); font-family: var(--font); }

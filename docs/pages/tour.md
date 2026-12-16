@@ -19,15 +19,16 @@ shows all of this. Embedded with that same top of Slate popup message that opens
   everyone who finished or skipped the old tour. Closing early keeps the card; its ✕ asks "Skip the video?".
 - Close stays clear of the folded Duo's camera and the open Duo's clock (115-tour.css).
 
-## Re-recording (do it when a page the video shows moves or is renamed; CLAUDE.md step 9)
-```
-SLATE_PASS=... python3 scripts/shots.py lineup --readonly --cw-demo --cw-names "Sam,Jordan" --frd-demo --video \
-  --sizes iphone --name vid --eval "$(cat scripts/video-story.js)"
-cp /tmp/slate-shots/video-lineup-vid-iphone.mp4 media/slate-video.mp4   # then bump ?v= in VID_SRC
-```
-`--video` films the --eval run with fast 2x screenshots (~14 fps) and makes an mp4 with ffmpeg. Explore's photos come
-from a host the cloud sandbox can't reach, so the story skips Explore Home and goes straight to Make Picks. Check a
-contact sheet: `ffmpeg -i <mp4> -vf "fps=1/2,scale=200:-1,tile=10x3" -frames:v 1 sheet.png`.
+## Re-making the video (do it when a page it shows moves or is renamed; CLAUDE.md step 9)
+3.263.0 (DJ: "fill the width of the screen", "less screen share of the app itself and more of a marketing video", "the
+help text is covering the page"): `scripts/video/stage.html` draws 11 scenes (headline on top, the app in a phone frame
+below, four designs fanned out) as a pure function `render(t)`; `scripts/video/make.py <screens folder>` films it frame
+by frame at 30 fps, 1080x1350 (4:5, fills an upright phone's width), into media/slate-video.mp4. Then bump `?v=` in
+VID_SRC. The screens (12 PNGs, names in make.py) are iPhone shots.py captures; the set used is in the project files
+(app-tour/video-src/). Recipe: `shots.py lineup --readonly --cw-demo --cw-names "Sam,Jordan" --frd-demo --sizes iphone`
+with `--init "localStorage.setItem('slate-view-hint','done-2')"`, `--init` a style hiding `.frd-card,#tour-card,.vh`,
+plus `--click` the tray / ✦ / friends / `#n3-bd` / View, `--init slate-design` for each design, `game:<team>`, `games`,
+and `news` with the Make Picks tab clicked. (`shots.py --video` still films a live app run, for clips.)
 
 ## History: the guided tour (3.205.0 to 3.258.2)
 

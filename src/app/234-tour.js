@@ -12,7 +12,7 @@
   // (media/slate-video.mp4, a minute, recorded from the real app: scripts/shots.py --video, docs/pages/tour.md). Until
   // DJ approves it (TOUR_ALL), only DJ gets the card and the Settings row; new people get the video after the setup. The
   // guided tour (3.205.0 to 3.258.2: a ring around one thing at a time) is gone; its notes stay in docs/pages/tour.md.
-  var VID_SRC = "media/slate-video.mp4?v=1";
+  var VID_SRC = "media/slate-video.mp4?v=2";
   var vid = { el: null, done: false };
   function vidOpen(preview) {
     if (vid.el) return;
