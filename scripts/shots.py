@@ -211,6 +211,14 @@ def main():
             try: wire_cache[lg] = subprocess.run(["node", os.path.join(ROOT, "scripts", "wire_local.mjs"), lg], capture_output=True, text=True, timeout=60).stdout or '{"error":"none"}'
             except Exception as e: wire_cache[lg] = json.dumps({"error": str(e)})
         route.fulfill(body=wire_cache[lg], content_type="application/json")
+    lead_cache = {}
+    def leaders_local(route):  # /api/leaders (worker/leaders.js, 3.254.0) from this copy of the worker, before it's deployed
+        lg = route.request.url.rsplit("=", 1)[-1]
+        if lg not in lead_cache:
+            import subprocess
+            try: lead_cache[lg] = subprocess.run(["node", os.path.join(ROOT, "scripts", "leaders_local.mjs"), lg], capture_output=True, text=True, timeout=60).stdout or '{"error":"none"}'
+            except Exception as e: lead_cache[lg] = json.dumps({"error": str(e)})
+        route.fulfill(body=lead_cache[lg], content_type="application/json")
     with sync_playwright() as p:
         _px = os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy")  # a cloud session reaches the web only through its proxy
         browser = p.chromium.launch(executable_path=os.environ.get("SLATE_CHROMIUM") or None, proxy={"server": _px, "bypass": "localhost,127.0.0.1"} if _px else None)  # SLATE_CHROMIUM: a Chromium already on the machine
@@ -237,6 +245,7 @@ def main():
             page.route(re.compile(r"^https://site\.api\.espn\.com/.*"), espn)
             if wxdemo: page.route(re.compile(r".*/api/wx\?.*"), wx_demo)
             page.route(re.compile(r".*/api/depth\?.*"), depth_local)
+            page.route(re.compile(r".*/api/leaders\?lg=\w+$"), leaders_local)
             page.route(re.compile(r".*/api/wire\?lg=\w+$"), wire_local)  # News injuries and moves from this copy of worker/wire.js (3.115.0)
             page.route(re.compile(r".*supabase\.co/rest/v1/docs.*user-settings.*"), settings_for(S["device"]))
             page.route(re.compile(r".*/api/docs$"), settings_for(S["device"]))  # 3.83.1: a person's own documents come from the server
@@ -322,7 +331,8 @@ def main():
                         print(f"  {size}: no '{want}' button in {sel}")
                     page.wait_for_timeout(1500)
                 if click:
-                    page.evaluate("(s => { const e = document.querySelector(s); if (e) e.click(); })(%s)" % json.dumps(click)); page.wait_for_timeout(700)
+                    for c1 in click.split(" ;; "):  # several taps in turn: --click "#a ;; #b"
+                        page.evaluate("(s => { const e = document.querySelector(s); if (e) e.click(); })(%s)" % json.dumps(c1)); page.wait_for_timeout(700)
                 if tap:  # a real finger tap at the middle of the first visible match (catches anything covering it, unlike --click)
                     box = page.evaluate("(s => { const e = [...document.querySelectorAll(s)].find(x => x.offsetWidth); if (!e) return null; e.scrollIntoView({block: 'center'}); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })(%s)" % json.dumps(tap))
                     if box is None: print(f"  {size}: nothing visible matches --tap {tap}")

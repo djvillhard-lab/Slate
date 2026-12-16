@@ -80,3 +80,12 @@ DJ: "Remove my teams tab in the explore page. Design a filter always showing wit
 - Open: `099-duo-corner.css` rules for `.dv > .dv-tabs + .dv-run` no longer match anything (they already didn't on Home since 3.237.0 put Your leagues there); the folded Duo clock rule they served is retired anyway.
 - 3.250.1 (DJ: "The pill style filters don't match the theme of the design for each design"): the league row follows each design like All games' filters: Marquee square dark blocks in scoreboard capitals, picked = accent with black text (132-design-marquee.css); Press Box serif italic words, picked underlined in ink, and `.dv-lgc` is excluded from Press Box's cream pressed-button rule (133-design-pressbox.css). Classic and Glass keep the glass chips.
 - 3.251.2 (DJ: logos on Explore game cards "in a box"): `.nl img` gives photos a gray loading backing, which also boxed team logos (`.badge-logo`) and the league page logo; those now have no backing.
+
+## League pages rework (3.254.0, Dec 16)
+DJ: "Rework the league tabs/filters on the explore page. I want them specific to the league and show a creative layout useful to the user. Such as top players, games, plays, performances ... [want] it to be fun scrolling through the league page."
+- Code moved to `src/app/206-league-page.js` (`dvLgPage`, `lp*`); styles `.lp-*` at the end of 103-news-front.css.
+- Order: title · Live now · top performers (Box Office's `standouts/<today>` if it has rows, else yesterday; top 5 / Top 10; Box Office button) · top headline + 2 · Your teams · Still to come (4, then 16) · Make picks button · Watch (the league feed's `Media` items, ESPN clips, open on ESPN) · Season leaders (`/api/leaders`) · Wild finishes (`moments/<yesterday>`, Claude's list if written, else the auto list) · In the books (4, then 16) · Standings (top 5 of up to two groups, `sdgLoad`; not college) · More headlines · More on the stories · Stats.
+- `/api/leaders?lg=` (worker/leaders.js): ESPN's v3 leaders (US leagues) or `soccer/<x>/statistics`, about 1.2 MB / 0.7 MB raw, trimmed to 6 categories x top 5 (soccer goals and assists), kept an hour in the edge cache. `scripts/leaders_local.mjs` + a route in shots.py answer it before it's deployed.
+- Night documents are read with one `.get()` per path every 10 minutes at most (`lpDoc`), never a listener.
+- Sport pages show leaders for up to two of their leagues playing today; no standings.
+- Live dot on the league row moved into the chip's corner (3.254.0) so "WCBB" isn't cut.

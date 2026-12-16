@@ -5,6 +5,14 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.254.0 (Dec 16, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+What's new: each league in Explore now has its own page, built to scroll through.
+Top performers, video clips, the season's leaders, wild finishes and the standings sit between the games and the headlines.
+Everything on it is ESPN's own numbers; tap a player's picture for his page.
+- Explore league pages (tap NBA, CBB, NFL and so on in the row under the tabs), in this order: Live now; tonight's (or last night's) top performers from Box Office, top 5 with a Top 10 button and a jump to Box Office; the top headline and two more; your teams in that league; games still to come; Watch, ESPN's latest highlight clips; Season leaders, one card per stat (points, rebounds, assists, threes, blocks, steals in basketball; passing, rushing and receiving yards, passing TDs, sacks and interceptions in football; points, goals, assists, plus-minus and goalie stats in hockey; goals and assists in soccer) with the leader's picture and the next two; last night's wild finishes; today's finals; the top of the standings with a Full standings button; then more headlines, Claude's breakdowns and stats.
+- Sport pages (More > Basketball and so on) show the same, with the leaders of up to two leagues playing today.
+
 ## 3.253.13 (Dec 15, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Press Box, Today's Slate: each game now sits on its own faint sheet with a fine edge and a small gap before the next one, so it is easier to see where one matchup ends while scrolling. Dark and light versions, full cards and the two columns view. Nothing inside a card moved. Games inside Worth a look keep their own box.

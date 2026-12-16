@@ -15,6 +15,7 @@ import { factCheck, teamFacts } from "./factcheck.js";
 import { usageRoute } from "./usage.js";
 import { photosRoute } from "./photos.js";
 import { weatherRoute } from "./weather.js";
+import { leadersRoute } from "./leaders.js";  // season stat leaders for Explore league pages (3.254.0)
 import OFFICIAL_VIDEOS from "./official-videos.json";  // game highlights from official channels only (DJ, Dec 13)  // weather on football, soccer and baseball cards (3.241.0)
 import { googleRoutes } from "./google.js";
 import { wireRoute } from "./wire.js";
@@ -308,6 +309,8 @@ export default {
     if (url.pathname === "/api/photos" || url.pathname === "/api/photos/img") return photosRoute(req, url, ctx, { json, env });
     // Weather at football, soccer and baseball games, from Open-Meteo (worker/weather.js, 3.241.0)
     if (url.pathname === "/api/wx") return weatherRoute(req, url, ctx, { json });
+    // Season stat leaders for Explore's league pages, trimmed from ESPN's 1 MB file (worker/leaders.js, 3.254.0)
+    if (url.pathname === "/api/leaders") return leadersRoute(req, url, ctx, { json });
     // 3.249.2 (DJ: the slate card showed "PIT: Jaylen Warren…" with no QB): ESPN's depth charts send no CORS header, so a phone can't
     // read them. This passes on just each offensive spot's first two names (ESPN's file is ~230 KB), kept 10 minutes. Public sports data.
     if (url.pathname === "/api/depth") {

@@ -678,7 +678,7 @@
     DV_SPORTS.forEach(function (sp) {
       var lgs = sp[1].filter(function (l) { return !!LEAGUES[l]; }); if (!lgs.length) return;
       var hk = "sp:" + sp[0].toLowerCase(), h = el("button", "dv-lgsp" + (dv.lg === hk ? " on" : "")); h.type = "button"; h.appendChild(el("b", null, sp[0])); h.appendChild(el("span", null, lgs.length > 1 ? "All " + sp[0].toLowerCase() : "")); h.appendChild(icon("more")); h.addEventListener("click", function () { dvGo(hk); }); c.appendChild(h);
-      var row = el("div", "dv-lgrow"); lgs.forEach(function (lg) { var b = el("button", "csp-c dv-lgc" + (dv.lg === lg ? " on" : "") + (dvLv(lg) === "hide" ? " off" : "")); b.type = "button"; b.appendChild(el("span", null, LEAGUES[lg].name)); if (o.live[lg]) b.appendChild(el("i", "dv-lgdot")); b.addEventListener("click", function () { dvGo(lg); }); row.appendChild(b); }); c.appendChild(row);
+      var row = el("div", "dv-lgrow"); lgs.forEach(function (lg) { var b = el("button", "csp-c dv-lgc" + (dv.lg === lg ? " on" : "") + (dvLv(lg) === "hide" ? " off" : "")); b.type = "button"; b.setAttribute("data-lg", lg); b.appendChild(el("span", null, LEAGUES[lg].name)); if (o.live[lg]) b.appendChild(el("i", "dv-lgdot")); b.addEventListener("click", function () { dvGo(lg); }); row.appendChild(b); }); c.appendChild(row);
     });
     var r = dvRow(); r.appendChild(dvBtn("Your leagues: choose what Home shows", "more", false, function () { dv.tab = "home"; dv.lg = ""; dv.lgMore = false; dv.tune = true; renderNews(true); window.scrollTo(0, 0); })); c.appendChild(r);
     return c;
@@ -688,44 +688,7 @@
     var o = dvBarOrder(), gs = dvToday(), ls = o.list.filter(function (lg) { return gs.some(function (g) { return g.league === lg; }); }).slice(0, 8); if (!ls.length) return;
     dvSec(wrap, "By league", ""); var row = el("div", "dv-lgrow end"); ls.forEach(function (lg) { var b = el("button", "csp-c dv-lgc"); b.type = "button"; b.appendChild(el("span", null, LEAGUES[lg].name)); if (o.live[lg]) b.appendChild(el("i", "dv-lgdot")); b.addEventListener("click", function () { dvGo(lg); }); row.appendChild(b); }); wrap.appendChild(row);
   }
-  // a league's (or sport's) own Explore page: its headlines, live games, the person's teams, the rest of today's games,
-  // Claude's breakdowns, finals and numbers. Everything comes from what Home already loads, plus the league's own ESPN and
-  // Athletic headlines (nwFeed, cached 10 minutes, the same feed News uses). Nothing new is fetched for games.
-  function dvLgPage(wrap, M, listed, none) {
-    var key = dv.lg, lgs = dvLgsOf(key), has = function (lg) { return lgs.indexOf(lg) !== -1; }, sport = !!dvSpOf(key), any = false, now = Date.now();
-    var gs = dvToday().filter(function (g) { return has(g.league); }), byStart = function (a, b) { return (Date.parse(a.moved || a.start) || 0) - (Date.parse(b.moved || b.start) || 0); };
-    var live = gs.filter(function (g) { return status(g).kind === "live"; }), up = gs.filter(function (g) { return status(g).kind === "upcoming"; }).sort(byStart), over = gs.filter(function (g) { return status(g).kind === "over"; }).sort(byStart).reverse();
-    var hd = el("div", "dv-lgh"); if (!sport && typeof agLogo === "function") hd.appendChild(agLogo(key));
-    var tt = el("div"); tt.appendChild(el("h2", null, dvLgName(key))); tt.appendChild(el("span", null, [live.length ? live.length + " live" : "", up.length ? up.length + " to come" : "", over.length ? over.length + (over.length === 1 ? " final" : " finals") : ""].filter(Boolean).join(" · ") || "No games today")); hd.appendChild(tt);
-    if (live.length) hd.classList.add("lv"); wrap.appendChild(hd);
-    var card = function (g) { return dvSlateCard({ game: g, lg: g.league, ac: g.awayColor, hc: g.homeColor, ev: "" }) || dvGame(dvFromGame(g), "Game", "gold", "", "", ""); };
-    var more = function (k, n, total, label) { if (total <= n) return; var r = dvRow(); r.appendChild(dvBtn(dv.lgAll[k] ? "Show less" : "Show all " + total + " " + label, "more", false, function () { dv.lgAll[k] = !dv.lgAll[k]; keepScroll(renderNews); })); wrap.appendChild(r); };
-    // headlines: what the write-up says about these leagues first, then the leagues' own newest headlines
-    var seen = {}, heads = [], push = function (x) { var k2 = String(x.title || "").toLowerCase(); if (!k2 || seen[k2] || (x.url && seen[x.url])) return; seen[k2] = 1; if (x.url) seen[x.url] = 1; heads.push(x); };
-    [M.lead].concat(M.brk, M.items).forEach(function (x) { if (x && has(x.lg) && !x.value && !x.free) push(x); });
-    lgs.forEach(function (lg) {
-      var c = nw.feeds[lg]; if (!c || (!c.busy && now - c.at > 10 * 60000)) nwFeed(lg).then(nwRedraw, function () {});
-      ((c && c.items) || []).forEach(function (a) { var ms = Date.parse(a.at) || 0; if (a.kind === "Media" || /highlights$/i.test(a.title) || now - ms > 3 * 864e5) return; var t = (typeof ncTeamOf === "function" ? ncTeamOf(a) : null) || nwFindTeam(a.title, lg); push({ kind: a.kind === "HeadlineNews" && now - ms < 6 * 3600000 ? "breaking" : "news", lg: lg, title: a.title, text: a.desc && a.desc.length > 20 ? String(a.desc).replace(/^\s*[—-]\s*/, "") : "", url: a.url, src: a.src, at: a.at, img: a.img || "", free: true, t: t, c: (t && nlHex(t.c1)) || "", ms: ms || now }); });
-    });
-    heads = heads.filter(function (x) { return !x.free; }).concat(heads.filter(function (x) { return x.free; }).sort(function (a, b) { return b.ms - a.ms; }));
-    if (heads.length) {
-      var top = heads.filter(function (x) { return x.img; })[0] || heads[0], rest = heads.filter(function (x) { return x !== top; }), n0 = dv.lgAll[key + "|h"] ? 14 : 6;
-      dvSec(wrap, "Headlines", ""); wrap.appendChild(dvBreaking(top)); dvPairs(wrap, rest.slice(0, n0)); more(key + "|h", 6, Math.min(rest.length, 14), "headlines"); any = true;
-    }
-    if (live.length) { var nl0 = dv.lgAll[key + "|l"] ? 16 : 6; dvSec(wrap, "Live now", live.length + (live.length === 1 ? " game" : " games")); dvGrid(wrap, live.slice(0, nl0).map(card).filter(Boolean)); more(key + "|l", 6, Math.min(live.length, 16), "live games"); any = true; }
-    if (dvMineTab(wrap, M, null, lgs) !== false) any = true;
-    if (up.length) { var nu = dv.lgAll[key + "|u"] ? 16 : 6; dvSec(wrap, "Still to come", up.length + (up.length === 1 ? " game" : " games")); dvGrid(wrap, up.slice(0, nu).map(card).filter(Boolean)); more(key + "|u", 6, Math.min(up.length, 16), "games"); any = true; }
-    var pk = listed.filter(function (o) { return has(o.lg) && dvState(o) === "pre"; });
-    if (pk.length) { var pr = dvRow(); pr.appendChild(dvBtn("Make picks on " + pk.length + (pk.length === 1 ? " game" : " games") + " here", "more", true, function () { dv.tab = "play"; dv.lg = ""; dv.jump = String(pk[0].ev); renderNews(true); })); wrap.appendChild(pr); }
-    var st2 = M.stories.filter(function (x) { return has(x.lg); }).slice(0, 4); if (st2.length) { dvSec(wrap, "More on the stories", String(st2.length)); dvGrid(wrap, st2.map(dvStory)); any = true; }
-    var rc = M.recaps.filter(function (o) { return has(o.lg); }), rcd = {}; rc.forEach(function (o) { if (o.game) rcd[o.game.id] = 1; });
-    var fins = rc.map(function (o) { return dvGame(o, "Final", "dim", "", o.text, o.title || "How it ended"); }).concat(over.filter(function (g) { return !rcd[g.id]; }).map(card).filter(Boolean));
-    if (fins.length) { var nf = dv.lgAll[key + "|f"] ? 16 : 6; dvSec(wrap, "In the books", fins.length + (fins.length === 1 ? " final" : " finals")); dvGrid(wrap, fins.slice(0, nf)); more(key + "|f", 6, Math.min(fins.length, 16), "finals"); any = true; }
-    var nums = M.nums.filter(function (x) { return has(x.lg) && dvOkNum(x); }).slice(0, 6); if (nums.length) { dvSec(wrap, "Stats", String(nums.length)); dvPairs(wrap, nums); any = true; }
-    var sl = lgs.filter(function (lg) { return typeof SDG_LGS !== "undefined" && SDG_LGS.indexOf(lg) !== -1; });
-    if (sl.length) { var sr = dvRow(); sr.classList.add("dv-lgst"); sl.forEach(function (lg) { sr.appendChild(dvBtn((sl.length > 1 ? LEAGUES[lg].tag + " " : "") + "Standings", "more", false, function () { openStandings(lg); })); }); wrap.appendChild(sr); }
-    if (!any) none(M.loading ? "Loading " + dvLgName(key) + "…" : "No " + dvLgName(key) + " games or news today.");
-  }
+  // the league and sport pages themselves: 206-league-page.js (dvLgPage, 3.254.0)
 
   function dvRender(body) {
     nl.sbWant = {}; var M = nlModel(), wrap = nlWrap(body, "nf dv"); dv.pn = (M.doc && M.doc.pnotes) || {};

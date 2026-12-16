@@ -1,0 +1,191 @@
+  // ---------- Explore's league and sport pages (3.254.0) ----------
+  // DJ, Dec 15: "Rework the league tabs/filters on the explore page. I want them specific to the league and show a creative layout
+  // useful to the user. Such as top players, games, plays, performances, etc. [I want] it to be fun scrolling through the league page."
+  // The page mixes its pieces so it never reads as one long list: games on now, the night's best performances, headlines, your
+  // teams, games still to come, video, the season's leaders, last night's wild finishes, finals, the standings, more reading.
+  // Every number is ESPN's own (DJ's rule): the Box Office night lists (standouts/<day>, moments/<day>, already saved by tick.py),
+  // ESPN's season leaders (trimmed by the server, /api/leaders, worker/leaders.js), the league's news feed (videos included) and
+  // the standings the Standings page reads. Nothing here calls Claude.
+  var LP = { lead: {}, docs: {}, rd: 0, sdgT: 0 };
+  function lpRedraw() { if (LP.rd) return; LP.rd = setTimeout(function () { LP.rd = 0; if (state.view === "news" && dv.tab === "home" && dv.lg) keepScroll(renderNews); }, 300); }
+  // the league's season leaders, once an hour at most
+  function lpLeaders(lg) {
+    var c = LP.lead[lg]; if (c && (c.busy || Date.now() - c.at < 3600000)) return c.data || null;
+    c = LP.lead[lg] = { busy: true, at: Date.now(), data: c ? c.data : null };
+    fetch("/api/leaders?lg=" + encodeURIComponent(lg)).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; }).then(function (d) { c.busy = false; c.at = Date.now(); if (d && Array.isArray(d.cats)) c.data = d; lpRedraw(); });
+    return c.data;
+  }
+  // one shared night document (Box Office's), read once every 10 minutes while a league page is open; never a live listener
+  function lpDoc(path) {
+    var c = LP.docs[path]; if (c && (c.busy || Date.now() - c.at < 600000)) return c.data;
+    c = LP.docs[path] = { busy: true, at: Date.now(), data: c ? c.data : null };
+    if (!db) { c.busy = false; return null; }
+    db.doc(path).get().then(function (s) { c.busy = false; c.data = s.exists ? (s.data() || {}) : {}; lpRedraw(); }, function () { c.busy = false; c.data = c.data || {}; });
+    return c.data;
+  }
+  function lpAgo(ms) { return typeof dvAgo === "function" ? dvAgo(ms) : ""; }
+  function lpMore(wrap, key, shown, total, label) { if (total <= shown && !dv.lgAll[key]) return; var r = dvRow(); r.appendChild(dvBtn(dv.lgAll[key] ? "Show less" : "Show all " + total + " " + label, "more", false, function () { dv.lgAll[key] = !dv.lgAll[key]; keepScroll(renderNews); })); wrap.appendChild(r); }
+
+  // ----- the night's best performances (Box Office's ranking, top 5, then 10) -----
+  function lpPerf(r, i, lg) {
+    var c = el("div", "lp-pf" + (isFav(r.teamName || "", lg) ? " fav" : "")); if (hexOk(r.color)) c.style.setProperty("--c1", "#" + String(r.color).replace(/^#/, ""));
+    c.appendChild(el("span", "lp-rk" + (i < 3 ? " top" : ""), String(i + 1)));
+    var face = playerFace({ id: r.id, name: r.name, team: r.team, tid: r.tid, teamName: r.teamName || "", color: r.color }, lg); c.appendChild(face);
+    var m = el("div", "lp-pfm"), top = el("div", "lp-pfn"), nm = String(r.name || ""), pt = nm.split(" ");
+    top.appendChild(el("b", null, pt.length > 1 ? pt[0].charAt(0) + ". " + pt.slice(1).join(" ") : nm)); if (r.pos) top.appendChild(el("em", null, r.pos)); if (r.team) top.appendChild(el("span", null, r.team)); m.appendChild(top);
+    if (r.line) { var ln = el("div", "lp-pfl"); String(r.line).replace(/\s*,\s*/g, " · ").split(" · ").forEach(function (x, k) { if (k) ln.appendChild(document.createTextNode(" · ")); ln.appendChild(el("span", null, x)); }); m.appendChild(ln); }
+    c.appendChild(m);
+    var res = String(r.result || ""), wl = /^[WLT] /.test(res) ? res.charAt(0) : "", g = el("div", "lp-pfr");
+    if (r.live) { var lv = el("div"); lv.appendChild(el("i", "rk-dot")); lv.appendChild(el("span", "rk-live", r.detail || "Live")); g.appendChild(lv); }
+    else if (res) { var r1 = el("div"); if (wl) r1.appendChild(el("b", "rk-wl " + wl.toLowerCase(), wl)); r1.appendChild(el("span", null, wl ? res.slice(2) : res)); g.appendChild(r1); }
+    if (r.opp) g.appendChild(el("span", "lp-pfo", (r.home ? "vs " : "@ ") + r.opp)); c.appendChild(g);
+    if (typeof plrTap === "function") plrTap(face, { id: r.id, lg: lg, name: r.name });
+    return c;
+  }
+  function lpPerformers(wrap, lgs, key) {
+    if (typeof RK_KIND === "undefined") return false;
+    var today = todayInHome(), out = null;
+    [today, shiftDate(today, -1)].some(function (day) {
+      var d = lpDoc("standouts/" + day), rows = [];
+      lgs.forEach(function (lg) { if (!RK_KIND[lg]) return; ((d && d.leagues && d.leagues[lg]) || []).forEach(function (r) { rows.push({ r: r, lg: lg }); }); });
+      if (!rows.length) return false;
+      if (lgs.length > 1) rows.sort(function (a, b) { return (Number(b.r.gs) || Number(b.r.score) || 0) - (Number(a.r.gs) || Number(a.r.score) || 0); });
+      out = { day: day, rows: rows }; return true;
+    });
+    if (!out) return false;
+    var n = dv.lgAll[key + "|p"] ? 10 : 5, live = out.rows.some(function (x) { return x.r.live; });
+    dvSec(wrap, out.day === today ? (live ? "Tonight's top performers" : "Today's top performers") : "Last night's top performers", lgs.length > 1 ? "" : "Box Office");
+    var list = el("div", "lp-pfs"); out.rows.slice(0, n).forEach(function (x, i) { list.appendChild(lpPerf(x.r, i, x.lg)); }); wrap.appendChild(list);
+    var b = dvRow(); if (out.rows.length > 5) b.appendChild(dvBtn(dv.lgAll[key + "|p"] ? "Top 5" : "Top 10", "more", false, function () { dv.lgAll[key + "|p"] = !dv.lgAll[key + "|p"]; keepScroll(renderNews); }));
+    if (lgs.length === 1 && typeof mm === "object" && typeof setView === "function") b.appendChild(dvBtn("Box Office", "more", false, function () { mm.lg = lgs[0]; mm.auto = false; mm.picked = true; mm.date = out.day; setView("moments"); }));
+    if (b.childNodes.length) wrap.appendChild(b);
+    return true;
+  }
+
+  // ----- video: ESPN's highlight clips for the league (the feed's Media items), opened on ESPN -----
+  function lpVideos(wrap, lgs, key) {
+    var now = Date.now(), vids = [], seen = {};
+    lgs.forEach(function (lg) { (((nw.feeds[lg] || {}).items) || []).forEach(function (a) { var ms = Date.parse(a.at) || 0; if (a.kind !== "Media" || !a.img || !/^https:\/\//.test(a.url || "") || seen[a.title] || now - ms > 3 * 864e5) return; seen[a.title] = 1; vids.push({ a: a, lg: lg, ms: ms }); }); });
+    if (!vids.length) return false;
+    vids.sort(function (a, b) { return b.ms - a.ms; });
+    var n = dv.lgAll[key + "|v"] ? 8 : 4;
+    vids = vids.slice(0, 8); dvSec(wrap, "Watch", vids.length + (vids.length === 1 ? " clip" : " clips"));
+    var g = el("div", "lp-vids"); vids.slice(0, n).forEach(function (v) {
+      var a = el("a", "lp-vid"); a.href = safeUrl(v.a.url); a.target = "_blank"; a.rel = "noopener";
+      var ph = el("div", "lp-vph"); var vim = nwImg(nwPic(v.a.img, 400), "lp-vim"); if (vim) ph.appendChild(vim); ph.appendChild(el("i", "lp-play")); a.appendChild(ph);
+      var t = el("div", "lp-vt"); t.appendChild(el("b", null, String(v.a.title).replace(/:\s*Game Highlights$/i, " highlights"))); var mt = el("span"); mt.appendChild(dvLg(v.lg)); mt.appendChild(document.createTextNode(" " + lpAgo(v.ms))); t.appendChild(mt); a.appendChild(t);
+      g.appendChild(a);
+    });
+    wrap.appendChild(g); lpMore(wrap, key + "|v", 4, Math.min(vids.length, 8), "clips");
+    return true;
+  }
+
+  // ----- the season's leaders: one card per stat, the leader big, the next two under him -----
+  function lpLeaderCard(cat, lg) {
+    var c = el("div", "dv-card lp-ld"), r0 = cat.rows[0]; if (r0.color) c.style.setProperty("--c1", "#" + r0.color);
+    var h = el("div", "lp-ldh"); h.appendChild(el("b", null, cat.label)); h.appendChild(el("span", null, cat.unit)); c.appendChild(h);
+    var top = el("div", "lp-ld1"), face = playerFace({ id: r0.id, name: r0.name, team: r0.team, teamName: r0.tname, color: r0.color }, lg); top.appendChild(face);
+    var nm = el("div", "lp-ldn"); nm.appendChild(el("b", null, r0.name)); nm.appendChild(el("span", null, [r0.pos, r0.team].filter(Boolean).join(" · ") + (r0.gp ? " · " + r0.gp + " games" : ""))); top.appendChild(nm);
+    top.appendChild(el("strong", "lp-ldv", r0.v)); c.appendChild(top);
+    if (typeof plrTap === "function") plrTap(face, { id: r0.id, lg: lg, name: r0.name });
+    cat.rows.slice(1, 3).forEach(function (r, i) { var row = el("div", "lp-ldr" + (isFav(r.tname, lg) ? " fav" : "")); row.appendChild(el("i", null, String(i + 2))); row.appendChild(el("span", null, r.short || r.name)); row.appendChild(el("em", null, r.team)); row.appendChild(el("b", null, r.v)); c.appendChild(row); });
+    return c;
+  }
+  function lpLeaderSec(wrap, lgs, sport) {
+    var gs = dvToday(), list = lgs.filter(function (lg) { return gs.some(function (g) { return g.league === lg; }); }); if (!list.length) list = lgs.slice(0, 1);
+    var any = false;
+    list.slice(0, sport ? 2 : 1).forEach(function (lg) {
+      var d = lpLeaders(lg); if (!d || !d.cats || !d.cats.length) return;
+      dvSec(wrap, (sport ? (LEAGUES[lg].tag || LEAGUES[lg].name) + " leaders" : "Season leaders"), d.season || "");
+      var g = el("div", "lp-lds"); d.cats.forEach(function (cat) { g.appendChild(lpLeaderCard(cat, lg)); }); wrap.appendChild(g); any = true;
+    });
+    return any;
+  }
+
+  // ----- last night's wild finishes (Box Office's list: upsets, close calls, overtime) -----
+  function lpFinishes(wrap, lgs) {
+    var day = shiftDate(todayInHome(), -1), d = lpDoc("moments/" + day), out = [];
+    lgs.forEach(function (lg) { var L = d && d.leagues && d.leagues[lg]; if (!L) return; ((L.at && (L.games || []).length ? L.games : (L.auto && L.auto.games) || [])).forEach(function (g) { out.push({ g: g, lg: lg }); }); });
+    if (!out.length) return false;
+    dvSec(wrap, "Wild finishes", "Last night");
+    var box = el("div", "lp-wfs"); out.slice(0, 6).forEach(function (x) {
+      var g = x.g, c = el("div", "dv-card lp-wf"), top = el("div", "lp-wft"); if (g.tag) top.appendChild(el("span", "mm-tag t-" + String(g.tag).toLowerCase(), g.tag)); if (lgs.length > 1) top.appendChild(dvLg(x.lg));
+      var sc = String(g.score || ""), sm = typeof MM_SOCCER !== "undefined" && MM_SOCCER[x.lg] && g.home && g.away && /^(\S+) (\d+), (\S+) (\d+)$/.exec(sc); if (sm && sm[1] === g.away && sm[3] === g.home) sc = sm[3] + " " + sm[4] + ", " + sm[1] + " " + sm[2];
+      top.appendChild(el("b", null, sc || ((g.away || "") + " @ " + (g.home || "")))); c.appendChild(top); if (g.why) c.appendChild(el("p", "dv-tx", g.why)); box.appendChild(c);
+    });
+    wrap.appendChild(box); return true;
+  }
+
+  // ----- the top of the standings: five a group, your teams lit, then the full Standings page -----
+  function lpStandings(wrap, lg) {
+    if (typeof sdgLoad !== "function" || typeof SDG_LGS === "undefined" || SDG_LGS.indexOf(lg) === -1 || (LEAGUES[lg] || {}).college) return false;
+    var c = sdgLoad(lg); if (c.busy && !LP.sdgT) LP.sdgT = setTimeout(function () { LP.sdgT = 0; lpRedraw(); }, 1500);
+    var groups = (c.data || []).filter(function (g) { return g.rows && g.rows.length; }); if (!groups.length) return false;
+    var cols = sdgCols(lg).slice(0, 2);
+    dvSec(wrap, "Standings", groups.length > 1 ? "Top 5" : "Top 6");
+    var box = el("div", "lp-sts" + (groups.length > 1 && dvWide() ? " two" : ""));
+    groups.slice(0, 2).forEach(function (gp) {
+      var t = el("div", "dv-card lp-st"); if (groups.length > 1) t.appendChild(el("h4", null, gp.name));
+      var hr = el("div", "lp-str hd"); hr.appendChild(el("i")); hr.appendChild(el("span")); cols.forEach(function (cl) { hr.appendChild(el("em", null, cl[0])); }); t.appendChild(hr);
+      gp.rows.slice(0, groups.length > 1 ? 5 : 6).forEach(function (r, i) {
+        var row = el("div", "lp-str" + (isFav(r.name, lg) ? " fav" : "")); row.appendChild(el("i", null, String(i + 1)));
+        var nm = el("span"); var bd = badgeFor(r.abbr, r.name); nm.appendChild(bd); nm.appendChild(el("b", null, r.short || r.name)); if (isFav(r.name, lg)) nm.appendChild(dvStar()); row.appendChild(nm);
+        cols.forEach(function (cl) { row.appendChild(el(cl[2] ? "strong" : "em", null, cl[1](r))); }); t.appendChild(row);
+      });
+      box.appendChild(t);
+    });
+    wrap.appendChild(box);
+    var b = dvRow(); b.appendChild(dvBtn("Full standings", "more", false, function () { openStandings(lg); })); wrap.appendChild(b);
+    return true;
+  }
+
+  // ----- the page -----
+  function dvLgPage(wrap, M, listed, none) {
+    var key = dv.lg, lgs = dvLgsOf(key), has = function (lg) { return lgs.indexOf(lg) !== -1; }, sport = !!dvSpOf(key), any = false, now = Date.now();
+    var gs = dvToday().filter(function (g) { return has(g.league); }), byStart = function (a, b) { return (Date.parse(a.moved || a.start) || 0) - (Date.parse(b.moved || b.start) || 0); };
+    var live = gs.filter(function (g) { return status(g).kind === "live"; }), up = gs.filter(function (g) { return status(g).kind === "upcoming"; }).sort(byStart), over = gs.filter(function (g) { return status(g).kind === "over"; }).sort(byStart).reverse();
+    // the title: logo, name, what's on today
+    var hd = el("div", "dv-lgh"); if (!sport && typeof agLogo === "function") hd.appendChild(agLogo(key));
+    var tt = el("div"); tt.appendChild(el("h2", null, dvLgName(key))); tt.appendChild(el("span", null, [live.length ? live.length + " live" : "", up.length ? up.length + " to come" : "", over.length ? over.length + (over.length === 1 ? " final" : " finals") : ""].filter(Boolean).join(" · ") || "No games today"));
+    hd.appendChild(tt); if (live.length) hd.classList.add("lv"); wrap.appendChild(hd);
+    var card = function (g) { return dvSlateCard({ game: g, lg: g.league, ac: g.awayColor, hc: g.homeColor, ev: "" }) || dvGame(dvFromGame(g), "Game", "gold", "", "", ""); };
+    // headlines: the write-up's own for these leagues first, then the leagues' newest from ESPN and The Athletic (videos go to Watch)
+    var seen = {}, heads = [], push = function (x) { var k2 = String(x.title || "").toLowerCase(); if (!k2 || seen[k2] || (x.url && seen[x.url])) return; seen[k2] = 1; if (x.url) seen[x.url] = 1; heads.push(x); };
+    [M.lead].concat(M.brk, M.items).forEach(function (x) { if (x && has(x.lg) && !x.value && !x.free) push(x); });
+    lgs.forEach(function (lg) {
+      var c = nw.feeds[lg]; if (!c || (!c.busy && now - c.at > 10 * 60000)) nwFeed(lg).then(nwRedraw, function () {});
+      ((c && c.items) || []).forEach(function (a) { var ms = Date.parse(a.at) || 0; if (a.kind === "Media" || /highlights$/i.test(a.title) || now - ms > 3 * 864e5) return; var t = (typeof ncTeamOf === "function" ? ncTeamOf(a) : null) || nwFindTeam(a.title, lg); push({ kind: a.kind === "HeadlineNews" && now - ms < 6 * 3600000 ? "breaking" : "news", lg: lg, title: a.title, text: a.desc && a.desc.length > 20 ? String(a.desc).replace(/^\s*[—-]\s*/, "") : "", url: a.url, src: a.src, at: a.at, img: a.img || "", free: true, t: t, c: (t && nlHex(t.c1)) || "", ms: ms || now }); });
+    });
+    heads = heads.filter(function (x) { return !x.free; }).concat(heads.filter(function (x) { return x.free; }).sort(function (a, b) { return b.ms - a.ms; }));
+    var topH = heads.filter(function (x) { return x.img; })[0] || heads[0], rest = heads.filter(function (x) { return x !== topH; });
+
+    // 1. on now
+    if (live.length) { var nl0 = dv.lgAll[key + "|l"] ? 16 : 6; dvSec(wrap, "Live now", live.length + (live.length === 1 ? " game" : " games")); dvGrid(wrap, live.slice(0, nl0).map(card).filter(Boolean)); lpMore(wrap, key + "|l", 6, Math.min(live.length, 16), "live games"); any = true; }
+    // 2. the night's best performances
+    if (lpPerformers(wrap, lgs, key)) any = true;
+    // 3. the top story and two more
+    if (topH) { dvSec(wrap, "Headlines", ""); wrap.appendChild(dvBreaking(topH)); dvPairs(wrap, rest.slice(0, 2)); any = true; }
+    // 4. the person's teams in this league (the old My Teams cards)
+    if (dvMineTab(wrap, M, null, lgs) !== false) any = true;
+    // 5. games still to come, and the picks game when it has one here
+    if (up.length) { var nu = dv.lgAll[key + "|u"] ? 16 : 4; dvSec(wrap, "Still to come", up.length + (up.length === 1 ? " game" : " games")); dvGrid(wrap, up.slice(0, nu).map(card).filter(Boolean)); lpMore(wrap, key + "|u", 4, Math.min(up.length, 16), "games"); any = true; }
+    var pk = listed.filter(function (o) { return has(o.lg) && dvState(o) === "pre"; });
+    if (pk.length) { var pr = dvRow(); pr.appendChild(dvBtn("Make picks on " + pk.length + (pk.length === 1 ? " game" : " games") + " here", "more", true, function () { dv.tab = "play"; dv.lg = ""; dv.jump = String(pk[0].ev); renderNews(true); })); wrap.appendChild(pr); }
+    // 6. video
+    if (lpVideos(wrap, lgs, key)) any = true;
+    // 7. the season's leaders
+    if (lpLeaderSec(wrap, lgs, sport)) any = true;
+    // 8. last night's wild finishes, then today's finals
+    if (lpFinishes(wrap, lgs)) any = true;
+    var rc = M.recaps.filter(function (o) { return has(o.lg); }), rcd = {}; rc.forEach(function (o) { if (o.game) rcd[o.game.id] = 1; });
+    var fins = rc.map(function (o) { return dvGame(o, "Final", "dim", "", o.text, o.title || "How it ended"); }).concat(over.filter(function (g) { return !rcd[g.id]; }).map(card).filter(Boolean));
+    if (fins.length) { var nf = dv.lgAll[key + "|f"] ? 16 : 4; dvSec(wrap, "In the books", fins.length + (fins.length === 1 ? " final" : " finals")); dvGrid(wrap, fins.slice(0, nf)); lpMore(wrap, key + "|f", 4, Math.min(fins.length, 16), "finals"); any = true; }
+    // 9. the standings (one league's page only)
+    if (!sport && lpStandings(wrap, key)) any = true;
+    // 10. more to read: the rest of the headlines, Claude's breakdowns, the numbers
+    var more = rest.slice(2); if (more.length) { var nh = dv.lgAll[key + "|h"] ? 12 : 4; dvSec(wrap, "More headlines", ""); dvPairs(wrap, more.slice(0, nh)); lpMore(wrap, key + "|h", 4, Math.min(more.length, 12), "headlines"); any = true; }
+    var st2 = M.stories.filter(function (x) { return has(x.lg); }).slice(0, 4); if (st2.length) { dvSec(wrap, "More on the stories", String(st2.length)); dvGrid(wrap, st2.map(dvStory)); any = true; }
+    var nums = M.nums.filter(function (x) { return has(x.lg) && dvOkNum(x); }).slice(0, 6); if (nums.length) { dvSec(wrap, "Stats", String(nums.length)); dvPairs(wrap, nums); any = true; }
+    if (!any) none(M.loading ? "Loading " + dvLgName(key) + "…" : "No " + dvLgName(key) + " games or news today.");
+    else wrap.appendChild(el("p", "pv-at lp-src", "Scores, players, leaders and standings from ESPN. Top performers ranked by Box Office."));
+  }

@@ -752,6 +752,8 @@ button.dv-lb.sel { background: color-mix(in srgb, var(--accent) 12%, transparent
 .dv .dv-lgc .dv-chev { width: 6px; height: 6px; margin: 0 0 3px 2px; flex: none; }
 .dv .dv-lgm[aria-expanded="true"] .dv-chev { transform: rotate(-135deg); margin: 3px 0 0 2px; }
 .dv-lgdot { flex: none; width: 6px; height: 6px; margin-left: 4px; border-radius: 50%; background: var(--live); }
+/* 3.254.0: on the row the dot sits in the chip's top right corner, so it never squeezes the league's name ("WCBB" was cut to "WCBI") */
+.dv-lgbar .dv-lgdot { position: absolute; top: 4px; right: 5px; margin: 0; width: 5px; height: 5px; }
 .dv-lgc.off > span { opacity: .6; }
 /* More: every league, grouped by sport, each sport's name opens its own page */
 .dv-card.dv-lgsh { gap: 6px; margin-top: 10px; }
@@ -771,3 +773,71 @@ button.dv-lb.sel { background: color-mix(in srgb, var(--accent) 12%, transparent
 .dv-lgh h2 { margin: 0; font-size: 28px; line-height: 1.1; font-weight: 800; font-stretch: 112%; color: var(--ink); }
 .dv-lgh span { display: block; margin-top: 2px; font-size: 13px; font-weight: 700; color: var(--muted); }
 .dv-lgst { flex-wrap: wrap; margin-top: 12px; }
+/* 3.254.0 (DJ, Dec 15: league pages with "top players, games, plays, performances ... fun scrolling"): 206-league-page.js */
+.nl .rk-face img, .nl .lp-pf .badge-logo, .nl .lp-ld .badge-logo { background: none; }
+.nl .rk-face img { object-fit: contain; }
+/* the night's top performers: rank, headshot, name and stat line, the result on the right */
+.lp-pfs { display: flex; flex-direction: column; gap: 6px; }
+.lp-pf { display: grid; grid-template-columns: 22px 44px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: linear-gradient(100deg, color-mix(in srgb, var(--c1, var(--card)) 22%, var(--card)), var(--card) 55%); }
+.lp-pf.fav { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.lp-rk { font-size: 15px; font-weight: 800; font-stretch: 66%; color: var(--muted); text-align: center; }
+.lp-rk.top { color: var(--accent); font-size: 20px; }
+.lp-pf .rk-fw { width: 44px; height: 44px; } .lp-pf .rk-face i { font-size: 15px; } .lp-pf .rk-face img { width: 62px; } .lp-pf .rk-mark { transform: scale(.45); right: -7px; bottom: -4px; }
+.lp-pfm { min-width: 0; }
+.lp-pfn { display: flex; align-items: baseline; gap: 6px; min-width: 0; flex-wrap: wrap; }
+.lp-pfn b { font-size: 15px; font-weight: 800; color: var(--ink); }
+.lp-pfn em, .lp-pfn span { font-style: normal; font-size: 12px; font-weight: 700; color: var(--muted); }
+.lp-pfl { margin-top: 2px; font-size: 13px; font-weight: 800; font-stretch: 88%; color: var(--ink); line-height: 1.3; }
+.lp-pfl span { white-space: nowrap; }
+.lp-pfr { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.lp-pfr > div { display: flex; align-items: center; gap: 4px; color: var(--ink); font-weight: 800; }
+/* Watch: ESPN clips, two across, play button over the picture */
+.lp-vids { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.lp-vid { display: flex; flex-direction: column; gap: 6px; min-width: 0; color: inherit; text-decoration: none; }
+.lp-vph { position: relative; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: var(--raise); }
+.lp-vph img { width: 100%; height: 100%; object-fit: cover; }
+.lp-play { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: rgba(0,0,0,.55); box-shadow: 0 0 0 2px rgba(255,255,255,.85); }
+.lp-play::after { content: ""; position: absolute; left: 16px; top: 12px; border-style: solid; border-width: 8px 0 8px 13px; border-color: transparent transparent transparent #fff; }
+.lp-vt b { display: block; font-size: 14px; line-height: 1.25; font-weight: 800; color: var(--ink); }
+.lp-vt span { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 12px; font-weight: 700; color: var(--muted); }
+/* Season leaders: one card per stat */
+.lp-lds { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+.dv-card.lp-ld { gap: 6px; padding: 12px; background: linear-gradient(160deg, color-mix(in srgb, var(--c1, var(--card)) 30%, var(--card)), var(--card) 60%); }
+.lp-ldh { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.lp-ldh b { font-size: 12px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.lp-ldh span { font-size: 11px; font-weight: 700; color: var(--muted); }
+.lp-ld1 { display: grid; grid-template-columns: 44px minmax(0, 1fr); grid-template-areas: "f n" "v v"; gap: 4px 10px; align-items: center; }
+.lp-ld1 .rk-fw { grid-area: f; width: 44px; height: 44px; } .lp-ld .rk-face i { font-size: 15px; } .lp-ld .rk-face img { width: 62px; } .lp-ld .rk-mark { transform: scale(.45); right: -7px; bottom: -4px; }
+.lp-ldn { grid-area: n; min-width: 0; }
+.lp-ldn b { display: block; font-size: 15px; line-height: 1.15; font-weight: 800; color: var(--ink); }
+.lp-ldn span { display: block; margin-top: 2px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.lp-ldv { grid-area: v; font-size: 34px; line-height: 1; font-weight: 800; font-stretch: 66%; color: var(--ink); }
+.lp-ldr { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto auto; gap: 6px; align-items: baseline; padding-top: 5px; border-top: 1px solid var(--hair, var(--line)); font-size: 13px; }
+.lp-ldr i { font-style: normal; font-weight: 800; color: var(--muted); }
+.lp-ldr span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; color: var(--ink); }
+.lp-ldr em { font-style: normal; font-size: 11px; font-weight: 700; color: var(--muted); }
+.lp-ldr b { font-weight: 800; font-stretch: 66%; font-size: 15px; color: var(--ink); }
+.lp-ldr.fav span { color: var(--accent); }
+/* Wild finishes */
+.lp-wfs { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.dv-card.lp-wf { gap: 6px; }
+.lp-wft { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.lp-wft b { font-size: 15px; font-weight: 800; font-stretch: 88%; color: var(--ink); }
+/* the standings, top of each group */
+.lp-sts { display: grid; gap: 10px; }
+.lp-sts.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dv-card.lp-st { gap: 0; padding: 8px 12px; }
+.lp-st h4 { margin: 2px 0 4px; font-size: 12px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.lp-str { display: grid; grid-template-columns: 18px minmax(0, 1fr) 62px 44px; gap: 8px; align-items: center; min-height: 36px; border-top: 1px solid var(--hair, var(--line)); font-size: 14px; }
+.lp-str.hd { min-height: 22px; border-top: 0; }
+.lp-str i { font-style: normal; font-weight: 800; color: var(--muted); text-align: center; }
+.lp-str > span { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.lp-str > span .badge { flex: none; transform: scale(.75); transform-origin: left center; margin-right: -10px; }
+.lp-str > span b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; color: var(--ink); }
+.lp-str em, .lp-str strong { font-style: normal; text-align: right; font-stretch: 88%; font-weight: 700; color: var(--muted); }
+.lp-str strong { font-weight: 800; color: var(--ink); }
+.lp-str.hd em { font-size: 11px; font-weight: 800; letter-spacing: .04em; }
+.lp-str.fav b { color: var(--accent); }
+.lp-src { margin-top: 18px; }
+/* the finish tags' text follows the design's own on-accent color (Press Box light's accent is near black) */
+.lp-wft .mm-tag.t-thriller, .lp-wft .mm-tag.t-overtime, .lp-wft .mm-tag.t-late-winner, .lp-wft .mm-tag.t-late-equaliser { background: var(--accent-fill, var(--accent)); color: var(--on-accent, #0b1a10); }
