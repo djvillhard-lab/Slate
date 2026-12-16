@@ -99,13 +99,12 @@
     if (g.moved && st.kind === "upcoming") side.appendChild(el("span", "s-moved", "Was " + timeText(g.moved)));
     var tv = (g.tv || []).filter(Boolean);
     if (mode === "lineup" || mode === "games") {
-      // at most two channels on the card, ones you can tap to watch first; the matchup page lists them all (All games too since 3.81.1)
-      var linked = tv.filter(function (n) { return !!watchLink(n, "net", n); });
-      var shown = linked.concat(tv.filter(function (n) { return linked.indexOf(n) === -1; })).slice(0, 2);
-      tv = tv.filter(function (n) { return shown.indexOf(n) !== -1; }).sort(function (a, b) { return shown.indexOf(a) - shown.indexOf(b); });
+      // at most two channels on the card, only ones you can tap to watch (DJ, Dec 15: "Don't show Blues App when I
+      // can't even click on it", 3.253.1); the matchup page still lists every channel
+      tv = tv.filter(function (n) { return !!watchOptions(n).length; }).slice(0, 2);
       tv.forEach(function (n) {
         var lbl = NET_SHORT[n] || n;
-        var a = watchLink(n, "net", lbl) || el("span", "net", lbl);
+        var a = watchLink(n, "net", lbl);
         a.addEventListener("click", function (e) { e.stopPropagation(); });
         side.appendChild(a);
       });
