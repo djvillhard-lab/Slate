@@ -176,3 +176,12 @@ html[data-design="pressbox"][data-look="light"] { --pb-r: rgba(27,24,19,.24); --
   --ink: #1B1813 !important; --muted: #544D40 !important; --dim: #6B6353 !important; --head: #2E2A22 !important; --nav-sel: #E7DFCC !important;
   --glass: rgba(250,246,236,.93) !important; --accent: #1B1813 !important; --accent-fill: #1B1813 !important; --accent-deep: #8C8371 !important; --on-accent: #F6F1E4 !important; --live: #B3261A !important;
   --pb-press: rgba(27,24,19,.05); --pb-shadow: rgba(60,45,20,.22); --pb-sheet: #FAF6EC; }
+/* 3.253.13 (DJ, Dec 15: "Press box needs the matchups to be slightly more distinct on the slate page when scrolling"):
+   each game on the slate sits on its own faint sheet with a fine edge and a gap before the next one. It is painted
+   behind the card (::after), reaching 10 points past it on each side, so nothing inside the card moves and the team
+   stripe lands on the sheet's left edge. Not inside Worth a look (already a box), and tighter on the small cards. */
+html[data-design="pressbox"] #lineup-body .tg-games > .g.panel:not(#_):not(#_):not(#_):not(#_) { isolation: isolate; border-bottom: 0 !important; }
+html[data-design="pressbox"] #lineup-body .tg-games > .g.panel:not(#_):not(#_):not(#_):not(#_)::after { content: ""; position: absolute; inset: 3px -10px 5px -10px; z-index: -1; background: var(--card); border: 1px solid var(--pb-r); border-radius: 3px; pointer-events: none; }
+html[data-design="pressbox"] #lineup-body .tg-games > .g.panel:active:not(#_):not(#_):not(#_):not(#_)::after { background: var(--raise); }
+html[data-design="pressbox"] #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)):not(#_):not(#_):not(#_):not(#_)::after { inset: -6px -6px 0 -6px; }
+html[data-design="pressbox"] #lineup-body.sl2 .tg-games > .g.panel.tstripe:not(:has(> .tray)):not(#_):not(#_):not(#_):not(#_)::before { inset: 4px auto auto -6px !important; height: 76px !important; }
