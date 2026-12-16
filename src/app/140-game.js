@@ -87,14 +87,29 @@
       body.appendChild(wrap);
     }
     // finished: recap + box score, team stats, pregame preview. live: box score, team stats, preview. upcoming: preview, player stats, team stats
+    // 3.253.8 (app review, change 4): the matchup page showed every table these teams are in (two full conference tables and the
+    // whole Top 25: about a screen and a half on an iPhone). Now one row per team, its place in its own table, then the button to
+    // the Standings page. The rank in the poll is already beside the team's name at the top of the page.
     function standFill(box) {
       var marks = [abbr(g, "away"), abbr(g, "home")].map(function (x) { return x.toUpperCase(); });
-      var groups = Array.isArray(lg.standings) ? lg.standings : [];
-      var show = groups.filter(function (gr) { return (gr.rows || []).some(function (r) { return marks.indexOf(String(r.abbr || "").toUpperCase()) !== -1; }); });
-      if (!show.length && groups.length) show = groups.slice(0, 1);
-      show.forEach(function (gr) { box.appendChild(standTable((gr.name || L.name) + " standings", gr.rows || [], marks)); });
-      if (show.length && SDG_HOME && SDG_LGS.indexOf(g.league) !== -1) { var fs = el("button", "rlink", "Full " + L.name + " standings"); fs.type = "button"; fs.addEventListener("click", function () { openStandings(g.league); }); box.appendChild(fs); }
-      if (Array.isArray(lg.poll) && lg.poll.length) box.appendChild(standTable(lg.pollName || "AP Top 25", lg.poll, marks));
+      var groups = Array.isArray(lg.standings) ? lg.standings : [], rows = [];
+      sideOrder(g).forEach(function (sd) {
+        var ab = String(abbr(g, sd) || "").toUpperCase(), hit = null;
+        groups.some(function (gr) { var rs = gr.rows || []; for (var i = 0; i < rs.length; i++) if (String(rs[i].abbr || "").toUpperCase() === ab) { hit = { gr: gr, r: rs[i], at: i + 1 }; return true; } return false; });
+        if (hit) rows.push(hit);
+      });
+      if (!rows.length) return;
+      var c = gvCard("Standings", "gv-stand"), tb = el("div", "st-rows");
+      rows.forEach(function (h) {
+        var tr = el("div", "st-row on"), gn = String(h.gr.name || L.name || "").replace(/\s+standings$/i, "").replace(/\s+(Conference|Division)$/i, "");
+        tr.appendChild(el("span", "st-rk", String(h.r.rank != null ? h.r.rank : h.at)));
+        tr.appendChild(el("span", "st-tm", (h.r.team || h.r.abbr || "") + (gn ? " \u00b7 " + gn : "")));
+        tr.appendChild(el("span", "st-rec", h.r.record || ""));
+        tr.appendChild(el("span", "st-x", h.r.extra || ""));
+        tb.appendChild(tr);
+      });
+      c.appendChild(tb); box.appendChild(c);
+      if (SDG_HOME && SDG_LGS.indexOf(g.league) !== -1) { var fs = el("button", "rlink", "Full " + L.name + " standings"); fs.type = "button"; fs.addEventListener("click", function () { openStandings(g.league); }); box.appendChild(fs); }
     }
     // standings live with team stats; previews keep the Athletic links and byline
     function pvExtras(box) {
@@ -383,19 +398,6 @@
       li.appendChild(a); if (h.source) li.appendChild(el("span", null, h.source)); ul.appendChild(li);
     });
     c.appendChild(ul); return c;
-  }
-  function standTable(title, rows, marks) {
-    var c = gvCard(title, "gv-stand"), tb = el("div", "st-rows");
-    rows.slice(0, 25).forEach(function (r) {
-      var on = marks.indexOf(String(r.abbr || "").toUpperCase()) !== -1;
-      var tr = el("div", "st-row" + (on ? " on" : ""));
-      tr.appendChild(el("span", "st-rk", r.rank != null ? String(r.rank) : ""));
-      tr.appendChild(el("span", "st-tm", r.team || r.abbr || ""));
-      tr.appendChild(el("span", "st-rec", r.record || ""));
-      tr.appendChild(el("span", "st-x", r.extra || ""));
-      tb.appendChild(tr);
-    });
-    c.appendChild(tb); return c;
   }
   function gvStatCss() {
     if (document.getElementById("gv-stat-css")) return;
