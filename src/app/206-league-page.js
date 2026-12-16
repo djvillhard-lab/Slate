@@ -62,21 +62,92 @@
     return true;
   }
 
-  // ----- video: ESPN's highlight clips for the league (the feed's Media items), opened on ESPN -----
-  function lpVideos(wrap, lgs, key) {
-    var now = Date.now(), vids = [], seen = {};
-    lgs.forEach(function (lg) { (((nw.feeds[lg] || {}).items) || []).forEach(function (a) { var ms = Date.parse(a.at) || 0; if (a.kind !== "Media" || !a.img || !/^https:\/\//.test(a.url || "") || seen[a.title] || now - ms > 3 * 864e5) return; seen[a.title] = 1; vids.push({ a: a, lg: lg, ms: ms }); }); });
-    if (!vids.length) return false;
-    vids.sort(function (a, b) { return b.ms - a.ms; });
-    var n = dv.lgAll[key + "|v"] ? 8 : 4;
-    vids = vids.slice(0, 8); dvSec(wrap, "Watch", vids.length + (vids.length === 1 ? " clip" : " clips"));
-    var g = el("div", "lp-vids"); vids.slice(0, n).forEach(function (v) {
-      var a = el("a", "lp-vid"); a.href = safeUrl(v.a.url); a.target = "_blank"; a.rel = "noopener";
-      var ph = el("div", "lp-vph"); var vim = nwImg(nwPic(v.a.img, 400), "lp-vim"); if (vim) ph.appendChild(vim); ph.appendChild(el("i", "lp-play")); a.appendChild(ph);
-      var t = el("div", "lp-vt"); t.appendChild(el("b", null, String(v.a.title).replace(/:\s*Game Highlights$/i, " highlights"))); var mt = el("span"); mt.appendChild(dvLg(v.lg)); mt.appendChild(document.createTextNode(" " + lpAgo(v.ms))); t.appendChild(mt); a.appendChild(t);
-      g.appendChild(a);
+  // ----- Watch: full-game highlights of the day's finished games (3.254.1) -----
+  // DJ, Dec 16: "only show full game highlights from the days completed games from legit sources, espn or YouTube for example. For
+  // college, only show the days top games there. Show like 4 at a time and make it a scroll wheel to show them all", and "Is there
+  // any way to embed these videos so they don't have to open a new app". The videos are the ones the matchup page links
+  // (144-game-video.js): scripts/videos.py finds each finished game's full-game highlights on the official channels (the
+  // league's, the conference's, the team's) and saves videos/<day>, read through /api/videos. Today's finals first; until today
+  // has any, last night's, whose games come from ESPN's scoreboard for that day (for college ESPN's default board is its top
+  // games). College keeps only ranked teams, your teams and games on your slate. They play in Slate's own player sheet (lpPlay).
+  LP.sb = {};
+  function lpBoard(lg, day) {
+    var k = lg + "|" + day, c = LP.sb[k]; if (c) return c.data;
+    c = LP.sb[k] = { data: null };
+    var base = typeof bxBase === "function" ? bxBase(lg) : ""; if (!base) return null;
+    fetch("https://site.api.espn.com/apis/site/v2/sports/" + base + "/scoreboard?dates=" + day.replace(/-/g, "")).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; }).then(function (d) {
+      var out = []; ((d && d.events) || []).forEach(function (e) {
+        var cp = (e.competitions || [])[0] || {}, st = ((e.status || {}).type || {}).state; if (st !== "post") return;
+        var a = null, h = null; (cp.competitors || []).forEach(function (x) { var t = x.team || {}, o = { name: t.displayName || t.name || "", short: t.shortDisplayName || t.name || "", abbr: t.abbreviation || "", color: t.color || "", score: x.score, win: !!x.winner, rank: ((x.curatedRank || {}).current || 99) }; if (x.homeAway === "home") h = o; else a = o; });
+        if (a && h) out.push({ id: (lg + "-" + a.abbr + "-" + h.abbr).toLowerCase().replace(/[^a-z0-9-]/g, ""), lg: lg, a: a, h: h });
+      });
+      c.data = out; lpRedraw();
     });
-    wrap.appendChild(g); lpMore(wrap, key + "|v", 4, Math.min(vids.length, 8), "clips");
+    return null;
+  }
+  function lpVidRows(lgs) {
+    var today = todayInHome(), out = [];
+    if (typeof vidLoad !== "function") return { rows: [] };
+    var wait = function (day) { vidLoad(day); var c = VID[day]; if (c && c.busy && !LP.vidT) LP.vidT = setTimeout(function () { LP.vidT = 0; lpRedraw(); }, 1500); return (c && c.games) || {}; };
+    var college = function (lg) { return !!(LEAGUES[lg] || {}).college; };
+    if (state.date === today) {
+      var V = wait(today);
+      dvToday().forEach(function (g) {
+        if (lgs.indexOf(g.league) === -1 || status(g).kind !== "over" || !V[g.id]) return;
+        if (college(g.league) && !(Number(g.awayRank) <= 25 || Number(g.homeRank) <= 25 || isFav(g.away, g.league) || isFav(g.home, g.league) || inLineup(g.id))) return;
+        var sc = scoreOf(g) || {}; out.push({ v: V[g.id], lg: g.league, game: g, a: { name: g.away, short: dvShort(g.away), score: sc.a, rank: Number(g.awayRank) || 99 }, h: { name: g.home, short: dvShort(g.home), score: sc.h, rank: Number(g.homeRank) || 99 }, ms: Date.parse(g.start) || 0 });
+      });
+      if (out.length) return { rows: out, day: today };
+    }
+    var y = shiftDate(today, -1), VY = wait(y);
+    lgs.forEach(function (lg) { (lpBoard(lg, y) || []).forEach(function (x) {
+      var v = VY[x.id] || VY[x.id + "-2"]; if (!v) return;
+      if (college(lg) && !(x.a.rank <= 25 || x.h.rank <= 25 || isFav(x.a.name, lg) || isFav(x.h.name, lg))) return;
+      out.push({ v: v, lg: lg, a: x.a, h: x.h, ms: 0 });
+    }); });
+    return { rows: out, day: y };
+  }
+  function lpYtThumb(id) { return "https://i.ytimg.com/vi/" + encodeURIComponent(id) + "/mqdefault.jpg"; }
+  // the player: a sheet over the page (outside the page's own redraws, so a score update never restarts the video)
+  function lpPlay(x) {
+    lpPlayClose();
+    var id = String(x.v.v || ""); if (!/^[\w-]{6,20}$/.test(id)) return;
+    var bg = el("div", "lp-pl"); bg.id = "lp-pl"; bg.setAttribute("role", "dialog"); bg.setAttribute("aria-label", "Full-game highlights");
+    var box = el("div", "lp-plb"), fr = document.createElement("iframe");
+    fr.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&playsinline=1&rel=0&modestbranding=1";
+    fr.title = "Full-game highlights"; fr.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen"); fr.setAttribute("allowfullscreen", ""); fr.referrerPolicy = "strict-origin-when-cross-origin";
+    var fw = el("div", "lp-plf"); fw.appendChild(fr); box.appendChild(fw);
+    var meta = el("div", "lp-plm"), t = el("div"); t.appendChild(el("b", null, lpVidTitle(x))); t.appendChild(el("span", null, "Full-game highlights · " + (x.v.ch ? vidCh(x.v.ch) : "YouTube"))); meta.appendChild(t); box.appendChild(meta);
+    var row = el("div", "lp-plr"), url = "https://www.youtube.com/watch?v=" + id;
+    var yt = el("a", "dv-btn"); yt.href = url; yt.target = "_blank"; yt.rel = "noopener"; yt.appendChild(el("span", null, "Open on YouTube")); yt.addEventListener("click", function (e) { if (inApp()) { e.preventDefault(); nativePost({ t: "open", url: url }); } });
+    var cl = el("button", "dv-btn main"); cl.type = "button"; cl.appendChild(el("span", null, "Close")); cl.addEventListener("click", lpPlayClose);
+    row.appendChild(yt); row.appendChild(cl); box.appendChild(row);
+    bg.addEventListener("click", function (e) { if (e.target === bg) lpPlayClose(); });
+    bg.appendChild(box); document.body.appendChild(bg);
+    LP.esc = function (e) { if (e.key === "Escape") lpPlayClose(); }; document.addEventListener("keydown", LP.esc);
+  }
+  function lpPlayClose() { var b = document.getElementById("lp-pl"); if (b) b.remove(); if (LP.esc) { document.removeEventListener("keydown", LP.esc); LP.esc = null; } }
+  function lpVidTitle(x) { var rk = function (t) { return t.rank && t.rank <= 25 ? t.rank + " " : ""; }; return rk(x.a) + (x.a.short || x.a.name) + (dvSoc(x.lg) ? " vs " : " at ") + rk(x.h) + (x.h.short || x.h.name); }
+  function lpVideos(wrap, lgs, key) {
+    var R = lpVidRows(lgs), rows = R.rows; if (!rows.length) return false;
+    // soccer reads home first (the app-wide rule); the winner's score in ink, the loser's muted
+    rows.sort(function (p, q) { return Math.min(p.a.rank, p.h.rank) - Math.min(q.a.rank, q.h.rank) || q.ms - p.ms; });
+    dvSec(wrap, "Full-game highlights", (R.day === todayInHome() ? "Today · " : "Last night · ") + rows.length + (rows.length === 1 ? " game" : " games"));
+    var wh = el("div", "lp-wheel" + (rows.length > 4 ? " more" : "")); wh.setAttribute("role", "list");
+    rows.forEach(function (x) {
+      var b = el("button", "lp-vr"); b.type = "button"; b.setAttribute("role", "listitem");
+      var ph = el("span", "lp-vth"), im = document.createElement("img"); im.alt = ""; im.loading = "lazy"; im.decoding = "async"; im.src = lpYtThumb(x.v.v); im.addEventListener("error", function () { im.remove(); }); ph.appendChild(im); ph.appendChild(el("i", "lp-play")); if (x.v.len) ph.appendChild(el("em", null, x.v.len)); b.appendChild(ph);
+      var m = el("span", "lp-vm"), sides = dvSoc(x.lg) ? [x.h, x.a] : [x.a, x.h];
+      sides.forEach(function (t) { var r = el("span", "lp-vs" + (t.score != null && t.score !== "" && sides.every(function (o) { return o === t || Number(t.score) >= Number(o.score); }) ? " w" : "")); r.appendChild(el("b", null, (t.rank && t.rank <= 25 ? t.rank + " " : "") + (t.short || t.name))); r.appendChild(el("strong", null, t.score != null ? String(t.score) : "")); m.appendChild(r); });
+      var sub = el("span", "lp-vc"); if (lgs.length > 1) sub.appendChild(dvLg(x.lg)); sub.appendChild(document.createTextNode((x.v.ch ? vidCh(x.v.ch) : "YouTube"))); m.appendChild(sub);
+      b.appendChild(m); b.setAttribute("aria-label", "Play full-game highlights: " + lpVidTitle(x));
+      b.addEventListener("click", function () { lpPlay(x); });
+      wh.appendChild(b);
+    });
+    // the wheel keeps its place when the page redraws for a score
+    var wk = key + "|" + R.day; wh.addEventListener("scroll", function () { LP.wtop = LP.wtop || {}; LP.wtop[wk] = wh.scrollTop; }, { passive: true });
+    wrap.appendChild(wh); if (LP.wtop && LP.wtop[wk]) wh.scrollTop = LP.wtop[wk];
+    if (rows.length > 4) wrap.appendChild(el("p", "lp-wh-n", "Scroll for all " + rows.length));
     return true;
   }
 
@@ -171,7 +242,7 @@
     if (up.length) { var nu = dv.lgAll[key + "|u"] ? 16 : 4; dvSec(wrap, "Still to come", up.length + (up.length === 1 ? " game" : " games")); dvGrid(wrap, up.slice(0, nu).map(card).filter(Boolean)); lpMore(wrap, key + "|u", 4, Math.min(up.length, 16), "games"); any = true; }
     var pk = listed.filter(function (o) { return has(o.lg) && dvState(o) === "pre"; });
     if (pk.length) { var pr = dvRow(); pr.appendChild(dvBtn("Make picks on " + pk.length + (pk.length === 1 ? " game" : " games") + " here", "more", true, function () { dv.tab = "play"; dv.lg = ""; dv.jump = String(pk[0].ev); renderNews(true); })); wrap.appendChild(pr); }
-    // 6. video
+    // 6. full-game highlights of the day's finished games, played inside Slate
     if (lpVideos(wrap, lgs, key)) any = true;
     // 7. the season's leaders
     if (lpLeaderSec(wrap, lgs, sport)) any = true;

@@ -791,15 +791,34 @@ button.dv-lb.sel { background: color-mix(in srgb, var(--accent) 12%, transparent
 .lp-pfl span { white-space: nowrap; }
 .lp-pfr { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
 .lp-pfr > div { display: flex; align-items: center; gap: 4px; color: var(--ink); font-weight: 800; }
-/* Watch: ESPN clips, two across, play button over the picture */
-.lp-vids { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.lp-vid { display: flex; flex-direction: column; gap: 6px; min-width: 0; color: inherit; text-decoration: none; }
-.lp-vph { position: relative; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: var(--raise); }
-.lp-vph img { width: 100%; height: 100%; object-fit: cover; }
+/* 3.254.1 Full-game highlights: a scroll wheel four rows tall (it scrolls inside itself, rows snap), the page keeps scrolling past it */
+.lp-wheel { --vr: 82px; display: flex; flex-direction: column; gap: 6px; max-height: calc(var(--vr) * 4 + 18px); overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; -webkit-overflow-scrolling: touch; padding: 0 2px 0 0; scrollbar-width: none; }
+.lp-wheel::-webkit-scrollbar { display: none; }
+.lp-wheel.more { -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent); }
+.lp-vr { flex: none; display: grid; grid-template-columns: 128px minmax(0, 1fr); align-items: center; gap: 12px; min-height: var(--vr); padding: 6px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: inherit; font: inherit; text-align: left; scroll-snap-align: start; }
+.lp-vth { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 6px; overflow: hidden; background: var(--raise); }
+.lp-vth img { width: 100%; height: 100%; object-fit: cover; background: none; }
+.lp-vth .lp-play { width: 30px; height: 30px; margin: -15px 0 0 -15px; }
+.lp-vth .lp-play::after { left: 12px; top: 9px; border-width: 6px 0 6px 9px; }
+.lp-vth em { position: absolute; right: 4px; bottom: 4px; padding: 1px 4px; border-radius: 3px; background: rgba(0,0,0,.75); color: #fff; font-style: normal; font-size: 11px; font-weight: 700; }
+.lp-vm { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lp-vs { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; color: var(--muted); }
+.lp-vs b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 800; }
+.lp-vs strong { font-size: 17px; font-weight: 800; font-stretch: 66%; }
+.lp-vs.w { color: var(--ink); }
+.lp-vc { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.lp-wh-n { margin: 6px 0 0; text-align: center; font-size: 12px; font-weight: 700; color: var(--muted); }
 .lp-play { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: rgba(0,0,0,.55); box-shadow: 0 0 0 2px rgba(255,255,255,.85); }
 .lp-play::after { content: ""; position: absolute; left: 16px; top: 12px; border-style: solid; border-width: 8px 0 8px 13px; border-color: transparent transparent transparent #fff; }
-.lp-vt b { display: block; font-size: 14px; line-height: 1.25; font-weight: 800; color: var(--ink); }
-.lp-vt span { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 12px; font-weight: 700; color: var(--muted); }
+/* the player sheet: over everything, anchored to the bottom (one hand), the video full width */
+.lp-pl { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: flex-end; justify-content: center; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); background: rgba(0,0,0,.6); }
+.lp-plb { width: 100%; max-width: 720px; display: flex; flex-direction: column; gap: 10px; padding: 10px; border-radius: 24px; background: var(--card); border: 1px solid var(--line); }
+.lp-plf { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #000; }
+.lp-plf iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.lp-plm b { display: block; font-size: 16px; font-weight: 800; color: var(--ink); }
+.lp-plm span { display: block; margin-top: 2px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.lp-plr { display: flex; justify-content: flex-end; gap: 8px; }
+.lp-plr .dv-btn { min-height: 44px; padding: 0 16px; text-decoration: none; }
 /* Season leaders: one card per stat */
 .lp-lds { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
 .dv-card.lp-ld { gap: 6px; padding: 12px; background: linear-gradient(160deg, color-mix(in srgb, var(--c1, var(--card)) 30%, var(--card)), var(--card) 60%); }

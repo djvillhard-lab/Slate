@@ -81,6 +81,13 @@ DJ: "Remove my teams tab in the explore page. Design a filter always showing wit
 - 3.250.1 (DJ: "The pill style filters don't match the theme of the design for each design"): the league row follows each design like All games' filters: Marquee square dark blocks in scoreboard capitals, picked = accent with black text (132-design-marquee.css); Press Box serif italic words, picked underlined in ink, and `.dv-lgc` is excluded from Press Box's cream pressed-button rule (133-design-pressbox.css). Classic and Glass keep the glass chips.
 - 3.251.2 (DJ: logos on Explore game cards "in a box"): `.nl img` gives photos a gray loading backing, which also boxed team logos (`.badge-logo`) and the league page logo; those now have no backing.
 
+## Full-game highlights on league pages (3.254.2, Dec 16)
+DJ: only full-game highlights of the day's finished games from real sources; college only the top games; about 4 at a time in a scroll wheel; play inside the app.
+- `lpVideos` (206-league-page.js) replaces the ESPN Media clips. Rows come from `videos/<day>` (scripts/videos.py, official league/network YouTube channels): today's finals, or last night's via `lpBoard` (ESPN scoreboard) when today has none. College keeps ranked (AP top 25), favorite teams and lineup games only.
+- Wheel = vertical box 4 rows tall with snap scrolling (`.lp-wheel`), never sideways (page swipes, DJ's no-sideways rule). Scroll spot kept in `LP.wtop`.
+- Tap plays in a sheet on document.body (`lpPlay`, youtube-nocookie embed, playsinline) so page redraws never stop it. "Open on YouTube" always shows because a channel can block embedding and the page can't tell.
+- `_headers` frame-src = 'self' + YouTube. Keep 'self': the unfolded Duo panes are Slate frames and go blank without it. Works with iPhone 3.234.1 (69) (WebView allows inline media and subframes).
+
 ## League pages rework (3.254.0, Dec 16)
 DJ: "Rework the league tabs/filters on the explore page. I want them specific to the league and show a creative layout useful to the user. Such as top players, games, plays, performances ... [want] it to be fun scrolling through the league page."
 - Code moved to `src/app/206-league-page.js` (`dvLgPage`, `lp*`); styles `.lp-*` at the end of 103-news-front.css.
