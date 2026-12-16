@@ -537,9 +537,10 @@
       // page 2 (DJ): why Slate, three things no other sports app does, the last one starting the slate rules
       body.appendChild(el("h1", "wl-h", wl.fresh && me ? "Welcome, " + me : "Create your Slate rules"));
       body.appendChild(el("p", "wl-p", "Here's what makes Slate different from other sports apps."));
-      [["It tells you what to watch", "Other apps show every score. Slate picks the games worth your time every day, from every league you follow, and puts them on one page: your slate.", ""],
-       ["Live, only where it counts", "Scores, play by play and box scores for your games, where to watch each one, and Worth a look when another game gets good.", ""],
-       ["Your rules, your slate", "You decide what makes a game worth watching: your teams, ranked matchups, prime time, rivalries, a start time that fits your night. A few quick taps set your Slate rules: the leagues you follow, your teams, and the kind of games you care about in each.", "theme"]].forEach(function (p, i) {
+      // DJ Dec 15: picked 1, 5 and 12 from a list of 12 Slate features (only things other sports apps don't do)
+      [["Tonight's games, picked for you", "Every morning Slate builds your slate from every league you follow, by your own rules: your teams, big games, rivalries, prime time. No scrolling through scores.", ""],
+       ["The story on tap", "Tap any game for a quick read before it starts, a recap after it ends, or the stakes while it's on.", ""],
+       ["Yours, top to bottom", "Every rule, alert and setting can be changed later. Next, a few quick taps set your Slate rules: the leagues you follow, your teams and the kind of games you care about.", "theme"]].forEach(function (p, i) {
         var c = el("div", "dv-card wl-why" + (p[2] ? " " + p[2] : "")); var h = el("div", "wl-why-h"); h.appendChild(el("i", null, String(i + 1))); h.appendChild(el("b", null, p[0])); c.appendChild(h); c.appendChild(el("p", null, p[1])); body.appendChild(c);
       });
       next.textContent = "Start"; foot.appendChild(next);

@@ -163,4 +163,4 @@ app" > TestFlight public link > log in to the app with the new passcode (their s
   his own settings document, so there is nothing for the server to guard beyond the admin-only row.
 - `window.slateWelcomePreview(name)` (admin only) opens the preview without the sign-up page; shots.py runs can drive it
   with `--eval` (override `window.slateIsAdmin` for the test account).
-- Open: the welcome page's three feature cards are waiting on DJ's picks from a longer list (Dec 12).
+- Welcome cards (DJ Dec 15, 3.253.11): he picked 1, 5 and 12 from a list of 12: Tonight's games picked for you, The story on tap, Yours top to bottom. Others offered: Worth a look, the Board, one-liners, Suggestions, On TV, morning brief, Box Office, Make Picks, team events.
