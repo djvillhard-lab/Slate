@@ -184,6 +184,7 @@
   function n3Draw() {
     if (N3S && N3S.view !== state.view) { N3S.view = state.view; N3S.down = 0; n3Away(false); }
     var h = document.documentElement, on = n3On(), bar = n3BarOn(), filt = n3FiltOn(), dayb = n3DayOn();
+    if (NATIVE && NATIVE.sideBar) bar = false;   // app review branch test: Apple's side bar holds the pages on the folded Duo
     if (!N3.el) { if (!on) { n3Tell(false); h.removeAttribute("data-nav3"); return; } n3Build(); }
     if (!bar) N3.row = false; if (state.view !== "lineup") N3.row = false; if (!filt) N3.filt = false;
     if (on) h.setAttribute("data-nav3", ""); else h.removeAttribute("data-nav3");

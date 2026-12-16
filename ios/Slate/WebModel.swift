@@ -24,6 +24,9 @@ final class WebModel: ObservableObject {
     // Folded Duo, upright (3.226.0, DJ): iOS's clock and Wi-Fi are hidden and the app draws its own clock at the top of
     // the side column instead (iOS can't hide the Wi-Fi alone). Battery and signal go with them.
     @Published private(set) var ownClock = false
+    // App review (Dec 15, 2026), branch test: on the folded Duo the pages go in Apple's own side bar (the bottom toolbar, which
+    // iOS moves into the right-hand column there) instead of the page's floating bar. The page is told (SlateApp.setSideBar).
+    @Published private(set) var sideBar = false
     @Published var loadError: String?
 
     weak var webView: WKWebView?
@@ -130,6 +133,13 @@ final class WebModel: ObservableObject {
         if own != ownClock { ownClock = own; setStripInset(trailingInset) }
         setStrip(DeviceShape.isWideScreen && device != "iphone" && column > 0)
         setFloat(!strip)
+        setSideBar(own && strip)
+    }
+
+    func setSideBar(_ on: Bool) {
+        guard on != sideBar else { return }
+        sideBar = on
+        js("window.SlateApp && SlateApp.setSideBar && SlateApp.setSideBar(\(on))")
     }
 
     func setFloat(_ on: Bool) {
@@ -185,7 +195,7 @@ final class WebModel: ObservableObject {
             loadError = nil
             pageReady = true
             webNav = false  // a fresh page says again whether it draws the bar
-            js("window.SlateApp && SlateApp.setStrip(\(strip)); window.SlateApp && SlateApp.setInset && SlateApp.setInset(\(Int(stripInset.rounded()))); window.SlateApp && SlateApp.setFloat && SlateApp.setFloat(\(float))")
+            js("window.SlateApp && SlateApp.setStrip(\(strip)); window.SlateApp && SlateApp.setInset && SlateApp.setInset(\(Int(stripInset.rounded()))); window.SlateApp && SlateApp.setFloat && SlateApp.setFloat(\(float)); window.SlateApp && SlateApp.setSideBar && SlateApp.setSideBar(\(sideBar))")
             sendMenuAnchor()
             sendFold()
             LiveActivities.shared.reportShowing()
