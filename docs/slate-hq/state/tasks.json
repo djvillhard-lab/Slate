@@ -72,18 +72,18 @@
       "title": "index.html is at its size budget",
       "description": "scripts/budget.py on Dec 16: index.html 2,292 KB stored of a 2,300 KB budget (689 of 710 KB sent). The next few features will fail the Standards check. CLAUDE.md says never raise a budget without DJ.",
       "owner": "marcus",
-      "status": "backlog",
+      "status": "released",
       "priority": "P1",
       "effort": "M",
       "initiative": null,
-      "approval": "needs-dj",
+      "approval": "approved",
       "needsIphoneBuild": false,
       "blocker": null,
-      "nextAction": "Marcus proposes options (trim dead code, split rarely used pages, or DJ raises the budget).",
-      "completionEvidence": null,
+      "nextAction": "If room runs out again: look at the embedded font and styles.",
+      "completionEvidence": "Web 3.254.5: release notes load when opened; budget.py 2,270 of 2,300 KB stored (was 2,292), 683 of 710 KB sent.",
       "source": "python3 scripts/budget.py, run Dec 16, 2026",
       "verify": false,
-      "updatedAt": "2026-12-16T06:00:00Z"
+      "updatedAt": "2026-12-16T06:30:00Z"
     },
     {
       "id": "SLATE-005",

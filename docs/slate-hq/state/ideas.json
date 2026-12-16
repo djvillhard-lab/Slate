@@ -10,7 +10,7 @@
       "userValue": "Keeps the app fast to open and keeps new features shippable.",
       "impact": "High",
       "effort": "M",
-      "status": "proposed",
+      "status": "approved",
       "evidence": "budget.py Dec 16: 2,292 of 2,300 KB stored.",
       "createdAt": "2026-12-16T06:00:00Z",
       "related": [
@@ -112,7 +112,7 @@
       "userValue": "Frees room under the size budget so features stay shippable.",
       "impact": "High",
       "effort": "M",
-      "status": "proposed",
+      "status": "approved",
       "evidence": "budget.py Dec 16: 2,292 of 2,300 KB; changelog is embedded in index.html.",
       "createdAt": "2026-12-16T06:20:00Z",
       "related": [

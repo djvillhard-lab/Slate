@@ -2,6 +2,17 @@
   "_about": "Meaningful events only: work completed, decisions, assignment and focus changes. Newest first. Not a log of every chat.",
   "activity": [
     {
+      "id": "ACT-008",
+      "at": "2026-12-16T06:30:00Z",
+      "who": "marcus",
+      "type": "work",
+      "text": "DJ picked Marcus: make room under the size limit. Shipped Web 3.254.5: 22 KB freed (30 KB room now).",
+      "related": [
+        "SLATE-004",
+        "IDEA-008"
+      ]
+    },
+    {
       "id": "ACT-007",
       "at": "2026-12-16T06:20:00Z",
       "who": "alex",

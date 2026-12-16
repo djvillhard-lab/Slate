@@ -36,7 +36,7 @@ def one(text):  # a file's text without its final newline (the marker's own line
     return text[:-1] if text.endswith("\n") else text
 
 
-RECENT = 40  # release notes built into the page; Settings > Release history loads the rest from /CHANGELOG.md when opened
+RECENT = 3  # release notes built into the page (3.254.5: was 40, ~23 KB); Settings > Release history loads the rest from /CHANGELOG.md when opened
 
 
 def recent(log):  # the changelog's opening lines and its newest entries (the whole file was 14% of the page, on every load)
