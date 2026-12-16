@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.262.0 (Dec 16, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Explore: every story card has a Learn more button. It opens a full-page sheet for that story. Tap Write it and Claude reads up on the story and writes the background, why it matters and what's next.
+- One write-up per story, shared by everyone. Anyone can ask for a fresh one after 12 hours, and the sheet says how long is left. Nothing runs until someone taps, and each write-up counts toward that person's 10 a day.
+- Game cards and number cards don't have the button.
+
 ## 3.261.0 (Dec 16, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 What's new:

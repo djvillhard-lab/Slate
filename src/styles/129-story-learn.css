@@ -1,0 +1,15 @@
+/* Learn more on Explore stories (3.262.0; 208-story-learn.js). The card's button is the Claude button (.cl-re); the sheet is
+   the usual sheet, made full height so the write-up reads like a page. */
+html .sl-btn:not(#_):not(#_):not(#_) { margin: 0 14px 14px; align-self: flex-start; }
+.dv-ago:has(.sl-btn) { flex-wrap: wrap; }
+html .dv-ago .sl-btn:not(#_):not(#_):not(#_) { margin: 6px 0 0; }
+#sheet-sl { overscroll-behavior: contain; }
+#sheet-sl .sl-sheet { display: flex; flex-direction: column; gap: 10px; height: calc(100% - 8px); max-height: none; overflow: hidden; }
+#sheet-sl .sl-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-bottom: 24px; }
+.sl-t { margin: 2px 0 12px; font-size: 20px; line-height: 1.25; color: var(--head); }
+.sl-h { display: block; margin: 14px 0 4px; font-size: 13px; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
+.sl-p { margin: 0; font-size: 16px; line-height: 1.45; color: var(--ink); }
+.sl-p.sl-mu { color: var(--muted); margin-bottom: 14px; }
+#sheet-sl .sl-go { width: 100%; }
+#sheet-sl .cl-foot { margin-top: 16px; }
+html:has(#sheet-sl.open), html:has(#sheet-sl.open) body { overflow: hidden !important; }

@@ -458,6 +458,43 @@ Explain the call to a casual fan in 2 or 3 short sentences, 60 words at most: wh
       await mergeDoc(env, docPath, { plays: { [pid]: play }, updatedAt: play.at });
       return json({ ok: true, play });
     }
+    // Learn more on an Explore story (Web 3.262.0, DJ, Dec 16, 2026): on a tap, Claude reads up on the story (web search) and
+    // writes the background, why it matters and what's next. One write-up per story, shared by everyone (live/learn-<key>,
+    // public read); a new one only after LEARN_MIN (208-story-learn.js shows the wait). Counts toward the 10 a day and the budget.
+    if (url.pathname === "/api/learn" && req.method === "POST") {
+      let p; try { p = await req.json(); } catch { return json({ error: "bad request" }, 400); }
+      const title = String((p || {}).title || "").replace(/\s+/g, " ").trim(), sumIn = String(p.text || "").replace(/\s+/g, " ").trim().slice(0, 1200);
+      const link = /^https:\/\/([a-z0-9-]+\.)*(espn\.com|nytimes\.com|theathletic\.com)\//i.test(String(p.url || "")) ? String(p.url).slice(0, 400) : "";
+      if (title.length < 8 || title.length > 240 || String(p.key || "") !== learnKey(link || title)) return json({ error: "bad story" }, 400);
+      if (!apiKey(env) || !env.SUPABASE_SECRET) return json({ error: "Claude isn't set up yet." }, 503);
+      const me = await whoIs(env, p.pass); if (!me) return json({ error: "Wrong passcode" }, 403);
+      const docPath = "live/learn-" + p.key, cur = await getDoc(env, docPath);
+      if (cur && cur.bg && Date.now() - Date.parse(cur.at) < LEARN_MIN * 60000) return json({ ok: true, doc: cur, shared: true });
+      if (me.cap || !me.admin) {
+        const day = (((await getDoc(env, "stats/usage")) || {}).days || {})[ctDay()] || {};
+        if (me.cap && ((day.by || {})[me.id] || 0) >= me.cap) return json({ error: "That's today's limit of " + me.cap + " Claude write-ups. More tomorrow." }, 429);
+        if (!me.admin && (Number(day.usd) || 0) >= (Number(env.CLAUDE_DAY_USD) || 15)) return json({ error: "Slate has used today's Claude budget. Back tomorrow." }, 429);
+      }
+      const text = `A sports fan reading a news story in a sports app tapped "Learn more". Today is ${etToday()} (US Eastern).
+
+The story's headline: ${title}
+${sumIn ? "The app's short version of it: " + sumIn + "\n" : ""}${link ? "The story: " + link + "\n" : ""}
+Search the web to read up on this story, then write three short parts for a casual fan:
+- bg: the background, what led to this (2 or 3 sentences)
+- why: why it matters (2 or 3 sentences)
+- next: what happens next, with dates when they are known (1 or 2 sentences)
+Each part 60 words at most. Write like a news report: never "I", "we", "us" or "our", no questions, no hype. Use only facts you found in your searches; if something isn't known, leave it out. Dates are US Eastern.
+Answer with only <json>{"bg": "...", "why": "...", "next": "..."}</json>`;
+      let out;
+      try { out = await askClaude(env, text, 2500, 3, { effort: "low" }); }
+      catch (e) { return json({ error: "Claude didn't answer. Try again.", why: String(e && e.message || e).slice(0, 160) }, 502); }
+      ctx.waitUntil(logUsage(env, me.id, out.usage || {}, null).catch(() => {}));
+      const a = out.ans || {}, part = (k) => tidy(String(a[k] || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim()).slice(0, 500);
+      const doc = { title, bg: part("bg"), why: part("why"), next: part("next"), at: new Date().toISOString() };
+      if (!doc.bg || !doc.why) return json({ error: "Claude didn't answer. Try again." }, 502);
+      await mergeDoc(env, docPath, doc);
+      return json({ ok: true, doc });
+    }
     if (url.pathname === "/api/summary" && req.method === "POST") {
       let p; try { p = await req.json(); } catch { return json({ error: "bad request" }, 400); }
       if (!p || !["preview", "recap", "team", "moments", "news", "deep"].includes(p.kind)) return json({ error: "bad kind" }, 400);
@@ -879,6 +916,9 @@ async function wireTrail(env, stage, extra) {
 // one Messages API call, streamed, put back together as the plain answer would have been ({ ok, status, body: { content, stop_reason, usage } })
 // Explain this call (3.240.0): find one play in an ESPN game summary by the id the Live feed gives it (football drives,
 // basketball and hockey plays, soccer commentary "c<sequence>" or key events), with the 3 plays before it for context
+const LEARN_MIN = 720;  // a story's Learn more can be written again after 12 hours (208-story-learn.js SL_WAIT has the same)
+// a story's key: two FNV-1a hashes of its link (or headline), 16 hex letters (208-story-learn.js slKey is the same)
+function learnKey(s) { let a = 0x811c9dc5, b = 0x01000193 ^ 0x5bd1e995; s = String(s); for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = Math.imul(b ^ c, 16777619) ^ (b >>> 13); } return ((a >>> 0).toString(16).padStart(8, "0") + (b >>> 0).toString(16).padStart(8, "0")); }
 const XC_FROM = "2026-12-13T00:18:00Z";  // explanations saved before this (the Haiku test, one with a wrong rule) are hidden and rewritten (151-explain-call.js has the same)
 function explainFind(sum, pid) {
   const list = [], txt = (x) => String((x && (x.text || (x.play || {}).text)) || "").replace(/\s+/g, " ").trim().slice(0, 400);

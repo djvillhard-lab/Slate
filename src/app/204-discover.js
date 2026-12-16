@@ -415,7 +415,7 @@
     var c = dvCard("grp brk", x.c), a = el(x.url ? "a" : "div", "dv-bk"); if (x.url) { a.href = safeUrl(x.url); a.target = "_blank"; a.rel = "noopener"; } dvStoryTap(a, x);
     var im = x.img ? nwImg(nwPic(x.img, 800), "dv-ph16") : null; if (im) { var ph = el("div", "dv-phw"); ph.appendChild(im); if (x.kind === "breaking") ph.appendChild(el("span", "dv-flag", "BREAKING")); a.appendChild(ph); }
     var p = el("div", "dv-part"); p.appendChild(dvHead(x.lg, x.t, x.t ? dvShort(x.t.name) : "", !im && x.kind === "breaking" ? "Breaking" : dvAgo(x.ms), !im && x.kind === "breaking" ? "gold" : "dim"));
-    p.appendChild(el("h3", "dv-big", x.title)); var bt = dvClean(x.text); if (bt) p.appendChild(el("p", "dv-tx mu", bt)); var bs = dvSrc(x, ""); if (bs) p.appendChild(bs); a.appendChild(p); c.appendChild(a); return c;
+    p.appendChild(el("h3", "dv-big", x.title)); var bt = dvClean(x.text); if (bt) p.appendChild(el("p", "dv-tx mu", bt)); var bs = dvSrc(x, ""); if (bs) p.appendChild(bs); a.appendChild(p); c.appendChild(a); var slb = slLearnBtn(x); if (slb) c.appendChild(slb); return c;   // 3.262.0: Learn more (208-story-learn.js)
   }
   function dvTile(x) {
     var a = el(x.url ? "a" : "div", "dv-card dv-tile" + (x.c ? " tint" : "")); if (x.c) a.style.setProperty("--c1", x.c); if (x.url) { a.href = safeUrl(x.url); a.target = "_blank"; a.rel = "noopener"; } dvStoryTap(a, x);
@@ -429,7 +429,7 @@
     // two of the write-up's own summary (ESPN's own line for a headline Claude has not written up yet, without its teaser
     // sentences: questions, exclamations, "we"), never a repeat of the headline
     else { b.appendChild(el("h4", null, x.title)); var sm = dvSents(dvClean(x.text)); if (x.free) sm = sm.filter(function (q) { return !/[?!]$/.test(q) && !/\b(we|we're|we'll|we've|our|us|I|my|here's|here are)\b/i.test(q); }); var sum = sm[0] || ""; if (sum && sum.length < 90 && sm[1]) sum += " " + sm[1]; if (sum && nlNorm(sum) !== nlNorm(x.title)) b.appendChild(el("p", "dv-tx mu", sum)); }
-    b.appendChild(dvSrc(x, dvAgo(x.ms))); a.appendChild(b); return a;
+    var sg = dvSrc(x, dvAgo(x.ms)), slb = slLearnBtn(x); if (slb) sg.appendChild(slb); b.appendChild(sg); a.appendChild(b); return a;
   }
   // 3.243.4 (DJ, Dec 12, the unfolded Duo sideways: "Tiles ... are too big. The pictures are too big and it's not using the
   // screen real estate well"): on a wide page (700 points and up) the photo tiles run three across and game cards two
@@ -454,7 +454,7 @@
     var c = dvCard("grp", x.c), a = el(x.url ? "a" : "div", "dv-bk"); if (x.url) { a.href = safeUrl(x.url); a.target = "_blank"; a.rel = "noopener"; } dvStoryTap(a, x);
     var im = x.img ? nwImg(nwPic(x.img, 800), "dv-ph16") : null; if (im) a.appendChild(im);
     var p = el("div", "dv-part"); p.appendChild(dvHead(x.lg, x.t, x.t ? dvShort(x.t.name) : "", x.tag || "Story", "blue", dvAgo(x.ms))); p.appendChild(el("h3", "dv-hl", x.title));
-    if (x.text) p.appendChild(dvClaude("The short version", x.text)); var wy = dvClean(x.why); if (wy) p.appendChild(el("p", "dv-tx mu", wy)); var ss = dvSrc(x, ""); if (ss) p.appendChild(ss); a.appendChild(p); c.appendChild(a); c.appendChild(scSlot(x, "dv-sc")); return c;
+    if (x.text) p.appendChild(dvClaude("The short version", x.text)); var wy = dvClean(x.why); if (wy) p.appendChild(el("p", "dv-tx mu", wy)); var ss = dvSrc(x, ""); if (ss) p.appendChild(ss); a.appendChild(p); c.appendChild(a); c.appendChild(scSlot(x, "dv-sc")); var slb = slLearnBtn(x); if (slb) c.appendChild(slb); return c;
   }
 
   // ----- the games section and tab: your score, the leaderboard, what is open, what was settled, the rules -----

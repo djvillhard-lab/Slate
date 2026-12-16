@@ -26,3 +26,9 @@ Ideas list DJ reviewed: https://claude.ai/artifact/RuJav7mSyEvgWHJfhPjNUh. DJ pi
 ## Open
 - The other ideas on the list (What to watch now, Catch me up, Best bets case, race explainer, player take, series history, quiz, Ask Claude, Simple mode recap, budget) wait for DJ.
 - 3.240.1: XC_FROM (both files) hides and rewrites explanations saved before 2026-12-13 00:18 UTC (the Haiku test answer with the wrong rule). The app can't delete docs; this is how a bad one is retired.
+
+## Learn more on Explore stories (3.262.0, DJ Dec 16, 2026)
+- `src/app/208-story-learn.js`: `slLearnBtn(x)` on dvBreaking, dvStory (under the card) and dvTile (inside the source line) in 204-discover.js; no button on number cards (`x.value`) or game cards. Styles `styles/129-story-learn.css` (button = the `.cl-re` Claude button; sheet = the usual sheet, full height).
+- Sheet: Write it (nothing runs before) → `POST /api/learn {pass, key, title, url, text}` (worker/index.js): Sonnet 5.5 with up to 3 web searches, low effort, JSON `{bg, why, next}`, passed through `tidy` (no "I"/"we"). Saved to `live/learn-<key>` (public read), read once per story when the sheet opens.
+- Key = `slKey`/`learnKey` (two FNV-1a hashes of the story's ESPN/Athletic link, else its headline). The server recomputes it, so a key can't point at another story. **Change both together.**
+- Wait: `SL_WAIT` (client) = `LEARN_MIN` (worker), 720 min. Before that the server returns the saved one free; the sheet shows "Rewrite in X h" dimmed and a tap toasts the time. Counts toward the 10 a day and the daily budget.
