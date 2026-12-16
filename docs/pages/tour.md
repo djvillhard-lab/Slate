@@ -1,4 +1,34 @@
-# The app tour (3.205.0, DJ Dec 2, 2026)
+# Slate in a minute: the video (3.261.0, DJ Dec 16, 2026), which replaced the app tour
+
+DJ (after three rounds on the guided tour): "What if instead of a guided tour, you create a short marketing video that
+shows all of this. Embedded with that same top of Slate popup message that opens the video to watch." He picked
+"Video only, retire the tour" on the card. The guided tour code is gone; its history is below.
+
+## Files
+- `media/slate-video.mp4`: the video (about 60 s, 780x1688 H.264, ~2.7 MB, no sound). Served as a plain file by
+  Cloudflare (ranges work, so the phone can seek); it loads only when someone taps to watch.
+- `src/app/234-tour.js`: `vidOpen`/`vidClose` (full-screen player: a bar with Close, the video, an end panel with Watch
+  again / Done), the slate card (`tourCard`), Settings > Help and about > Watch Slate in a minute (`#set-tour`),
+  `tourAfterWelcome` (end of the new user setup) and `tourWords` (the setup's last page wording). Styles: `115-tour.css`.
+- `scripts/video-story.js`: the storyboard (captions, tap circles, the title and end cards) that films the video.
+
+## Rules
+- Card, Settings row and the end of the new user setup: DJ only until he approves (`TOUR_ALL`, DJ: "Let me test and approve before pushing for all users"). Until then a new person's setup ends on their slate (`tourWords`).
+- Watching to the end or past 90% removes the card (`slate-tour` = `done:3`); `TOUR_REV` 3 brought the card back for
+  everyone who finished or skipped the old tour. Closing early keeps the card; its ✕ asks "Skip the video?".
+- Close stays clear of the folded Duo's camera and the open Duo's clock (115-tour.css).
+
+## Re-recording (do it when a page the video shows moves or is renamed; CLAUDE.md step 9)
+```
+SLATE_PASS=... python3 scripts/shots.py lineup --readonly --cw-demo --cw-names "Sam,Jordan" --frd-demo --video \
+  --sizes iphone --name vid --eval "$(cat scripts/video-story.js)"
+cp /tmp/slate-shots/video-lineup-vid-iphone.mp4 media/slate-video.mp4   # then bump ?v= in VID_SRC
+```
+`--video` films the --eval run with fast 2x screenshots (~14 fps) and makes an mp4 with ffmpeg. Explore's photos come
+from a host the cloud sandbox can't reach, so the story skips Explore Home and goes straight to Make Picks. Check a
+contact sheet: `ffmpeg -i <mp4> -vf "fps=1/2,scale=200:-1,tile=10x3" -frames:v 1 sheet.png`.
+
+## History: the guided tour (3.205.0 to 3.258.2)
 
 DJ: "create the new user tour of the app, and make it available for existing users as a card on top of slate page". A
 draft for DJ only first; it goes to everyone once DJ says it's good.

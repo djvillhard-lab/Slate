@@ -137,7 +137,7 @@
   // the last page: save everything, then the tour (3.212.0: every new person, not only DJ; the card on the slate is still DJ's draft)
   function wlFinish(takeTour) {
     var a = wl.a, go = function () { if (takeTour && typeof tourAfterWelcome === "function") tourAfterWelcome(!!wl.preview, true); };
-    if (wl.preview) { var ap = wl.applied; wlClose(); render(); toast(ap ? "That's the new user setup. Your Slate rules are now the ones from the questions." + (takeTour ? " Here's the tour a new person gets." : "") : takeTour ? "That's the new user setup. Nothing was saved. Here's the tour a new person gets." : "That's the new user setup. Nothing was saved, and your own slate is unchanged.", null, 6000); if (takeTour) tourAfterWelcome(true, true); return; }
+    if (wl.preview) { var ap = wl.applied; wlClose(); render(); toast(ap ? "That's the new user setup. Your Slate rules are now the ones from the questions." + (takeTour ? " Here's the " + "video" + " a new person gets." : "") : takeTour ? "That's the new user setup. Nothing was saved. Here's the " + "video" + " a new person gets." : "That's the new user setup. Nothing was saved, and your own slate is unchanged.", null, 6000); if (takeTour) tourAfterWelcome(true, true); return; }
     state.rules = wlRules(a);
     state.walRules = Object.assign({}, state.walRules || {}, { on: wlWalOn(a), on2: wlWalOn(a), close: a.wal.close, upset: a.wal.upset, big: a.wal.big });
     if (state.notifyLoaded) {
@@ -204,7 +204,7 @@
   // the three steps of setting up, the same row the sign-up page shows (db-shim.js steps3)
   function wlSteps3(on) {
     var st = el("ol", "st3"); st.setAttribute("aria-label", "Setting up Slate, step " + on + " of 3");
-    ["Make an account", "Create your Slate rules", "Tour the app"].forEach(function (t, i) { var li = el("li", i + 1 === on ? "on" : i + 1 < on ? "done" : null); li.appendChild(el("i", null, String(i + 1))); li.appendChild(el("span", null, t)); st.appendChild(li); });
+    ["Make an account", "Create your Slate rules", (typeof tourWords === "function" && tourWords() || {}).step || "Tour the app"].forEach(function (t, i) { var li = el("li", i + 1 === on ? "on" : i + 1 < on ? "done" : null); li.appendChild(el("i", null, String(i + 1))); li.appendChild(el("span", null, t)); st.appendChild(li); });
     return st;
   }
 
@@ -589,15 +589,17 @@
       foot.appendChild(back); foot.appendChild(next);
     } else {
       // step 3 (DJ): the kickoff to the app tour, which starts on the real screens when they tap Start the tour
-      body.appendChild(el("h1", "wl-h", "Tour the app"));
-      body.appendChild(el("p", "wl-p", "Your slate is set. A one-minute tour shows you around on the real screens. End it any time, and take it again from Settings > Help and about."));
+      // 3.261.0: once DJ approves the Slate video, this page offers the video instead (tourWords in 234-tour.js)
+      var tw = typeof tourWords === "function" ? tourWords() : null;
+      body.appendChild(el("h1", "wl-h", tw ? tw.h : "Tour the app"));
+      body.appendChild(el("p", "wl-p", tw ? tw.p : "Your slate is set. A one-minute tour shows you around on the real screens. End it any time, and take it again from Settings > Help and about."));
       var tc = el("div", "dv-card grp wl-q wl-stops");
-      [["Your slate", "Tonight's games, sorting, the live scoreboard and changing the day."], ["The bar at the bottom", "Explore, your slate and All games, and the pages behind the hammer."], ["Explore and Make Picks", "News on your teams, plus picks and your daily lock."], ["Search and Settings", "Find any team or player, and change anything you set up today."]].forEach(function (p, i) {
+      (tw ? tw.stops : [["Your slate", "Tonight's games, sorting, the live scoreboard and changing the day."], ["The bar at the bottom", "Explore, your slate and All games, and the pages behind the hammer."], ["Explore and Make Picks", "News on your teams, plus picks and your daily lock."], ["Search and Settings", "Find any team or player, and change anything you set up today."]]).forEach(function (p, i) {
         var r = el("div", "wl-stop"); r.appendChild(el("i", null, String(i + 1))); var t = el("div"); t.appendChild(el("b", null, p[0])); t.appendChild(el("span", null, p[1])); r.appendChild(t); tc.appendChild(r);
       });
-      body.appendChild(tc);
-      next.textContent = "Start the tour"; nextFn = function () { wlFinish(true); };
-      var later = el("button", "outline quiet wl-back", "Skip the tour"); later.type = "button"; later.addEventListener("click", function () { wlFinish(false); });
+      if (tc.children.length) body.appendChild(tc);
+      next.textContent = tw ? tw.go : "Start the tour"; nextFn = function () { wlFinish(true); };
+      var later = el("button", "outline quiet wl-back", tw ? tw.skip : "Skip the tour"); later.type = "button"; later.addEventListener("click", function () { wlFinish(false); }); if (tw && !tw.skip) later.hidden = true;
       // someone new on an iPhone, in Safari: the app is the last stop (3.155.0). Their slate is saved first, so the
       // app opens straight onto it after they log in, and the tour starts there on its first open
       var app = (wl.fresh || wl.preview) && window.slateWantsApp ? window.slateWantsApp() : "";
@@ -605,7 +607,7 @@
       if (app) {
         var ap = el("div", "dv-card wl-app");
         ap.appendChild(el("h2", null, "First, get the iPhone app"));
-        ap.appendChild(el("p", "wl-p", "The tour starts the first time you open the app."));
+        ap.appendChild(el("p", "wl-p", tw ? tw.app : "The tour starts the first time you open the app."));
         var ol = el("ol", "wl-app-steps");
         ["Tap Get the app. Apple opens TestFlight, its app for trying new apps. Install TestFlight if you don't have it.",
          "In TestFlight, tap Accept, then Install.",
@@ -726,7 +728,7 @@
   // ---------- people from before usernames pick one, once (3.213.0, DJ: "They pick one") ----------
   // Until they do, their first name works as the username at log in. "Not now" asks again the next time Slate opens.
   function unameAsk() {
-    if ($("uname") || $("gate") || wl.open || (typeof tour === "object" && tour.open) || $("app-wait")) { setTimeout(unameAsk, 4000); return; }
+    if ($("uname") || $("gate") || wl.open || (typeof vid === "object" && vid.el) || $("app-wait")) { setTimeout(unameAsk, 4000); return; }
     var g = el("div", "gate"); g.id = "uname"; g.setAttribute("role", "dialog"); g.setAttribute("aria-modal", "true"); g.setAttribute("aria-label", "Pick a username");
     var box = el("form", "gate-in"); box.setAttribute("novalidate", ""); g.appendChild(box);
     box.appendChild(el("div", "gate-mark", "Slate"));

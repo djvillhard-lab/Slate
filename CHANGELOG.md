@@ -5,6 +5,13 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.261.0 (Dec 16, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+What's new:
+- Slate in a minute: a one-minute video, filmed from the real app with short captions, replaces the guided app tour. It shows your slate, the quick look and full matchup, Watching too, View and the four designs, Suggestions, Friends, Board, Explore with Make Picks, and All games.
+- The card on top of the slate and Settings > Help and about > Watch Slate in a minute play it. Watching it to the end removes the card; Watch again plays it over. It's still DJ only on the card until DJ approves it.
+- New people get it at the end of the new user setup once DJ approves it; until then the setup just ends on their slate. The guided tour is gone.
+
 ## 3.260.0 (Dec 16, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Key plays: a finished game's matchup page (under the recap) and its quick look now have a row of that game's clips, like "Jokic, Morant ejected after scuffle late in game" or a buzzer-beater. Two at a time, swipe sideways for the rest.

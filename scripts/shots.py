@@ -39,7 +39,7 @@ Screenshots go to /tmp/slate-shots/ (not the repo). Open them with your image vi
 The passcode: use the test profile's (ask DJ). Never write it into the repo: the repo is public.
 Needs Playwright: pip install playwright --break-system-packages && python3 -m playwright install chromium
 """
-import json, os, re, sys, urllib.parse, urllib.request
+import json, os, re, sys, time, urllib.parse, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -66,6 +66,23 @@ SIZES = {
     "iphone": {"w": 390, "h": 844, "device": "iphone", "strip": False, "inset": 0},
 }
 OUT = "/tmp/slate-shots"
+
+
+def make_video(frames, out):  # --video: screencast frames (time, jpeg) -> an H.264 mp4 that plays on an iPhone
+    import base64, shutil, subprocess, tempfile
+    if not frames: return "no frames"
+    d = tempfile.mkdtemp(prefix="slate-video-")
+    lines = []
+    for n, (t, data) in enumerate(frames):
+        f = os.path.join(d, f"{n:05d}.jpg"); open(f, "wb").write(base64.b64decode(data))
+        dur = (frames[n + 1][0] - t) if n + 1 < len(frames) else 0.5
+        lines += [f"file '{f}'", f"duration {max(dur, 0.001):.4f}"]
+    lines.append(f"file '{os.path.join(d, f'{len(frames) - 1:05d}.jpg')}'")
+    open(os.path.join(d, "list.txt"), "w").write("\n".join(lines) + "\n")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", os.path.join(d, "list.txt"), "-vf", "fps=30,scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p",
+                    "-c:v", "libx264", "-profile:v", "high", "-crf", "26", "-preset", "slow", "-movflags", "+faststart", out], check=True)
+    shutil.rmtree(d, ignore_errors=True)
+    return f"{out} ({len(frames)} frames, {frames[-1][0] - frames[0][0]:.1f}s, {os.path.getsize(out) // 1024} KB)"
 
 
 def main():
@@ -101,6 +118,7 @@ def main():
     inits = []  # --init "js": run before the page loads, every load (e.g. localStorage.setItem('slate-welcome','1') opens the new-person welcome)
     fake_docs = {}  # --doc "path=file.json": show a shared document (e.g. newsdeep/play-day-2026-12-02) with this file's contents
     swaps = []  # --espn-swap "a=>b,c=>d": change ESPN request URLs (e.g. show last season's playoffs: "dates=202611=>dates=202511")
+    video, cwnames = False, []
     i = 0
     while i < len(args):
         a = args[i]
@@ -133,6 +151,8 @@ def main():
         if a == "--resize": rsz = [int(x) for x in args[i + 1].lower().split("x")]; i += 2; continue  # --resize 951x669: after load, change the window (folding or opening the Duo)
         if a == "--init": inits.append(args[i + 1]); i += 2; continue
         if a == "--name": name = args[i + 1]; i += 2; continue
+        if a == "--video": video = True; i += 1; continue  # record the run as a video (the Slate video, 3.259.0); prints where it is and when --eval started
+        if a == "--cw-names": cwnames = [t.strip() for t in args[i + 1].split(",") if t.strip()]; i += 2; continue
         if a == "--espn-swap": swaps += [x.split("=>", 1) for x in args[i + 1].split(",") if "=>" in x]; i += 2; continue
         if a == "--readonly": readonly = True; i += 1; continue
         if a == "--frd-demo": frddemo = True; i += 1; continue  # 3.257.0: /api/friends answers with made-up friends
@@ -186,6 +206,7 @@ def main():
             for row in json.load(urllib.request.urlopen(req, timeout=20)): ids += [str(g.get("id")) for g in (row.get("games") or []) if isinstance(g, dict) and g.get("id")]
         except Exception as e: print("cw-demo: couldn't read the day's games:", e)
         names = [["Drew"], ["Dad"], ["Dad", "Drew"], ["Dad", "DJ", "Drew"]]
+        if cwnames: names = [[cwnames[n % len(cwnames)]] if n % 3 else cwnames[:2] for n in range(4)]  # --cw-names "Sam,Jordan" (a video for everyone)
         route.fulfill(body=json.dumps({"ok": True, "off": False, "family": True, "games": {g: names[n % len(names)] for n, g in enumerate(ids)}}), content_type="application/json")
     def wx_demo(route):  # --wx-demo: a different made-up forecast for each game, cycling through snow, rain, storms, wind, cold and the sky
         from urllib.parse import urlparse, parse_qs
@@ -277,6 +298,7 @@ def main():
             if simple: page.add_init_script("try{localStorage.setItem('slate-simple',JSON.stringify({on:true,size:'%s'}));}catch(e){}" % simple)
             page.route(re.compile(r"^https://slate\.djvillhard\.workers\.dev/(\?.*)?(#.*)?$"), lambda r: r.fulfill(path=index, content_type="text/html", headers=SITE_HEADERS))
             page.route(re.compile(r"^https://slate\.djvillhard\.workers\.dev/fonts/[\w-]+\.woff2$"), lambda r: r.fulfill(path=os.path.join(ROOT, "fonts", r.request.url.rsplit("/", 1)[-1]), content_type="font/woff2"))  # 3.157.0 font choices, from this copy
+            page.route(re.compile(r"^https://slate\.djvillhard\.workers\.dev/media/[\w.-]+(\?.*)?$"), lambda r: r.fulfill(path=os.path.join(ROOT, "media", r.request.url.split("?")[0].rsplit("/", 1)[-1]), content_type="video/mp4"))  # the Slate video (3.261.0), from this copy
             page.route(re.compile(r".*/version\.json.*"), lambda r: r.fulfill(path=ver, content_type="application/json"))
             page.route(re.compile(r"^https://site\.api\.espn\.com/.*"), espn)
             if wxdemo: page.route(re.compile(r".*/api/wx\?.*"), wx_demo)
@@ -430,7 +452,21 @@ def main():
                     page.evaluate("(s => { const e = document.querySelector(s); if (e) e.scrollIntoView({block: 'start'}); })(%s)" % json.dumps(scroll)); page.wait_for_timeout(500)
                 page = host
                 if ev:
-                    r = page.evaluate(ev); page.wait_for_timeout(1200)
+                    if video:  # --video: the --eval run filmed with fast screenshots at the phone's full sharpness, made into an mp4 by ffmpeg
+                        frames, cdp = [], ctx.new_cdp_session(page)
+                        page.evaluate("(() => { window.__vid = null; Promise.resolve(" + ev.strip().rstrip(";") + ").then(r => { window.__vid = String(r); }, e => { window.__vid = 'error ' + e; }); })()")
+                        t0, r = time.time(), None
+                        while time.time() - t0 < 240:
+                            sx, sy = page.evaluate("[scrollX, scrollY]")  # the clip is in page coordinates: follow the scroll
+                            shot = cdp.send("Page.captureScreenshot", {"format": "jpeg", "quality": 88, "optimizeForSpeed": True, "clip": {"x": sx, "y": sy, "width": S["w"], "height": S["h"], "scale": 2}})
+                            frames.append((time.time(), shot["data"]))
+                            if len(frames) % 8 == 0:
+                                r = page.evaluate("window.__vid")
+                                if r is not None: break
+                        print("video:", make_video(frames, os.path.join(OUT, f"video-{pg}{'-' + name if name else ''}-{size}.mp4")))
+                    else:
+                        r = page.evaluate(ev)
+                    page.wait_for_timeout(1200)
                     if r is not None: print(r)  # whatever the script returns (e.g. computed styles)
                 wide = max([page.evaluate("document.scrollingElement.scrollWidth - innerWidth")] + [fr.evaluate("document.scrollingElement.scrollWidth - innerWidth") for fr in page.frames[1:] if "pane=" in fr.url])
                 path = os.path.join(OUT, f"{re.sub(r'[^A-Za-z0-9]+', '-', pg).strip('-')}{'-' + name if name else ''}-{size}{'-' + text if text else ''}{'-' + look if look else ''}{'-' + font if font else ''}{('-yesterday' if tomorrow == 'prev' else '-tomorrow') if tomorrow else ''}.png")
