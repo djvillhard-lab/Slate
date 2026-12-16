@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.259.0 (Dec 16, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Explore stories about one moment in a game now carry the clip of that moment. Example: the Jokic and Morant ejection story shows "Watch the clip: Jokic, Morant ejected after scuffle late in game".
+- The clip is ESPN's own, posted on that game, so it is official, never a re-upload. It shows only when the clip's headline names a player and what happened that the story also names; otherwise nothing shows.
+- Tap it and it plays inside Slate, in the same sheet as full-game highlights, with Open on ESPN as a backup. Also in an opened story.
+
 ## 3.258.2 (Dec 16, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - App tour, DJ's second round: the slate's buttons now open what they show, one stop each. View opens its menu and lights it (on the open Duo, just the four design buttons), Suggestions and Friends open their sheets, and in the app Board opens its sheet. Each stop closes what the one before opened.

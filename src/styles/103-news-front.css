@@ -865,3 +865,14 @@ button.dv-lb.sel { background: color-mix(in srgb, var(--accent) 12%, transparent
 .lp-src { margin-top: 18px; }
 /* the finish tags' text follows the design's own on-accent color (Press Box light's accent is near black) */
 .lp-wft .mm-tag.t-thriller, .lp-wft .mm-tag.t-overtime, .lp-wft .mm-tag.t-late-winner, .lp-wft .mm-tag.t-late-equaliser { background: var(--accent-fill, var(--accent)); color: var(--on-accent, #0b1a10); }
+
+/* 3.259.0: a story's own clip (207-story-clips.js): a row under the story, its picture on the left; plays in the .lp-pl sheet */
+.sc-slot:empty { display: none; }
+.dv-sc { padding: 0 12px 12px; }
+.sc-clip { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--raise); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.sc-clip .lp-vth { flex: 0 0 128px; }
+.sc-cm { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sc-cm b { font-size: 11px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.sc-cm span { font-size: 14px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.sc-cm em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--muted); }
+.lp-plf video { position: absolute; inset: 0; width: 100%; height: 100%; background: #000; }

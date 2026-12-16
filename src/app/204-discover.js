@@ -461,7 +461,7 @@
     var c = dvCard("grp", x.c), a = el(x.url ? "a" : "div", "dv-bk"); if (x.url) { a.href = safeUrl(x.url); a.target = "_blank"; a.rel = "noopener"; } dvStoryTap(a, x);
     var im = x.img ? nwImg(nwPic(x.img, 800), "dv-ph16") : null; if (im) a.appendChild(im);
     var p = el("div", "dv-part"); p.appendChild(dvHead(x.lg, x.t, x.t ? dvShort(x.t.name) : "", x.tag || "Story", "blue", dvAgo(x.ms))); p.appendChild(el("h3", "dv-hl", x.title));
-    if (x.text) p.appendChild(dvClaude("The short version", x.text)); var wy = dvClean(x.why); if (wy) p.appendChild(el("p", "dv-tx mu", wy)); var ss = dvSrc(x, ""); if (ss) p.appendChild(ss); a.appendChild(p); c.appendChild(a); return c;
+    if (x.text) p.appendChild(dvClaude("The short version", x.text)); var wy = dvClean(x.why); if (wy) p.appendChild(el("p", "dv-tx mu", wy)); var ss = dvSrc(x, ""); if (ss) p.appendChild(ss); a.appendChild(p); c.appendChild(a); c.appendChild(scSlot(x, "dv-sc")); return c;
   }
 
   // ----- the games section and tab: your score, the leaderboard, what is open, what was settled, the rules -----

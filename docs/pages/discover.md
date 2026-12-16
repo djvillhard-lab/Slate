@@ -97,3 +97,11 @@ DJ: "Rework the league tabs/filters on the explore page. I want them specific to
 - Night documents are read with one `.get()` per path every 10 minutes at most (`lpDoc`), never a listener.
 - Sport pages show leaders for up to two of their leagues playing today; no standings.
 - Live dot on the league row moved into the chip's corner (3.254.0) so "WCBB" isn't cut.
+
+## Clips in stories (3.259.0, Dec 16)
+DJ (on the Jokic-Morant ejection story): "I'm sure there's a clip of it out there. Would love to have that clip embedded here."
+- `src/app/207-story-clips.js` (`sc*`). Story cards (`dvStory`) and the opened story (`nlStoryRender`) get `scSlot(x)`: empty until a clip matches, then a "Watch the clip" row (`.sc-clip`, styles at the end of 103-news-front.css) that plays in the full-game highlights sheet (`.lp-pl`) with an HTML `<video>` (ESPN mp4) and Open on ESPN.
+- Source: ESPN's own clips on the game (`videos?event=<id>`, ~30 KB, CORS open). ESPN is the TV partner, so these are official; "Game Highlights" clips are skipped (full games come from YouTube, docs/pages/game.md).
+- Finding it: the story's team -> its games on the scoreboard (`bxDayEvents`) the day before, of and after the story's time (story times can be hours off), started already, newest 2 -> clips. Match (`scFit`): the clip headline must share a player name (capitalized in both) AND an action word with the story's title, short version, why or tag; team names and generic words (`SC_GEN`) don't count. Score >= 2. Checked on Dec 14-15 NBA/NHL/NFL/CBB stories: 6 matches, all right.
+- Cached per story (10 min retry while none) and per game (10 min). Thumbnails and mp4s are on espnmedia-cdn.akamaized.net, which cloud sessions can't reach (screenshots show no picture and "won't play here"); checked playing in a normal browser (1080p).
+- Ideas for other places (not built): see the decision card in the thread "Embed video clips in Explore stories".
