@@ -53,4 +53,10 @@ most out of it." Then: "Let me test and approve before pushing for all users", s
 - The one-time "New designs" hint (`.vh`) is hidden while the tour is open (it sat over the panel).
 - Checking as admin from shots.py: `--init "Object.defineProperty(window,'slateIsAdmin',{value:function(){return true}})"`
   (slate-admin in localStorage no longer makes you admin), `--cw-demo` for the Watching too stop.
+- 3.258.1, DJ's notes on 3.258.0: less info, a quick tour of the core features; Your slate = "built from your slate
+  rules, unique to you, never miss a game you care about"; never say "family" (say other Slate users, "can be turned
+  off in Settings"); expand View and point at the designs. Every stop is now one or two short sentences, the card says
+  "A quick tour of Slate", "Make the slate yours" was folded into Your slate, and a new "Four designs" stop opens the
+  View menu (`tourMenu`, lowered under the shade while the tour is on) and lights its Design buttons (`find: tourDesigns`).
+  Every step's go closes the menu first (`tourMenuOff`).
 - Open: flip TOUR_ALL once DJ approves.

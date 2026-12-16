@@ -33,3 +33,5 @@ html.tour-on .toast { z-index: 56; }
 @media (prefers-reduced-motion: reduce) { .tour-ring, .tour-shade { transition: none; } }
 /* 3.258.0: the one-time "New designs" hint waits while the tour is open (it sat over the tour panel) */
 html.tour-on .vh { display: none; }
+html.tour-on .vh-side, html.tour-on .vh-in { display: none; }
+html.tour-on #sl-menu { z-index: 54; }
