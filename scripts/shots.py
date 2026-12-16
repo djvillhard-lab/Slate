@@ -167,6 +167,8 @@ def main():
                 for row in json.load(urllib.request.urlopen(req, timeout=20)): ids += [str(g.get("id")) for g in (row.get("games") or []) if isinstance(g, dict) and g.get("id")]
             except Exception as e: print("frd-demo: couldn't read the day's games:", e)
             return route.fulfill(body=json.dumps({"ok": True, "name": "Drew", "games": ids[::3][:6]}), content_type="application/json")
+        if p.get("action") == "search" and not (p.get("q") or "").strip():
+            return route.fulfill(body=json.dumps({"ok": True, "people": [{"id": "dad", "name": "Doug", "user": "doug", "is": "friend"}, {"id": "bro", "name": "Drew", "user": "", "is": ""}]}), content_type="application/json")
         if p.get("action") == "search":
             return route.fulfill(body=json.dumps({"ok": True, "people": [{"id": "dj", "name": "DJ", "user": "djv", "is": ""}, {"id": "dad", "name": "Doug", "user": "doug", "is": "friend"}, {"id": "dana", "name": "Dana Ruiz", "user": "danar", "is": "sent"}]}), content_type="application/json")
         yes = p.get("action") == "accept"  # Accept or No thanks: Amy's ask goes away (Accept makes her a friend)

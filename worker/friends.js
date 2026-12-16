@@ -5,7 +5,7 @@
 //   accept {id} | no {id} | cancel {id} | remove {id}  → then the same answer as list
 //   slate {id, date}     → {ok, name, games: [gameId, …] | null} only for a friend: their slate that day
 //   search {q}           → {ok, people: [{id, name, user, is: "friend"|"sent"|"asks"|""}]} up to 8 whose username or name
-//                          starts with what's typed (2+ letters), so DJ can tap Drew and Doug instead of typing their usernames
+//                          starts with what's typed; nothing typed = the family (3.257.1), so DJ can just tap Drew and Doug
 // A new ask sends the other person a push ("DJ wants to be your friend"), and a yes tells the one who asked; inside the app
 // the slate shows a card and the Friends button a dot while someone is asking (174-friends.js).
 // Both people have to say yes before either sees the other's slate. Stored in users/friends:
@@ -27,8 +27,9 @@ async function tell(env, id, msg) {
 // people whose username, first name or id starts with what's typed, best match first
 export function search(all, q, me) {
   const t = String(q || "").trim().toLowerCase().replace(/^@/, "");
-  if (t.length < 2) return [];
-  const hit = (p) => { const w = [p.user, p.id, ...p.name.toLowerCase().split(/\s+/)].filter(Boolean); return w.some((x) => x === t) ? 2 : w.some((x) => x.startsWith(t)) ? 1 : 0; };
+  // 3.257.1 (DJ: "I don't see Drew and Doug listed"): nothing typed = the family (DJ and the people he added, not app sign-ups)
+  if (!t) return Object.values(all).filter((p) => p.id !== me && (p.id === "dj" || p.fam)).sort((a, b) => a.name.localeCompare(b.name)).slice(0, 8);
+  const hit = (p) => { const w = [p.user, p.id, ...p.name.toLowerCase().split(/\s+/)].filter(Boolean); return w.some((x) => x === t) ? 3 : w.some((x) => x.startsWith(t)) ? 2 : p.name.toLowerCase().includes(t) ? 1 : 0; };
   return Object.values(all).filter((p) => p.id !== me && hit(p)).sort((a, b) => hit(b) - hit(a) || a.name.localeCompare(b.name)).slice(0, 8);
 }
 
@@ -45,7 +46,7 @@ export function people(reg, owner) {
   const out = { dj: { id: "dj", name: "DJ", user: String((owner && owner.user) || "") } };
   for (const u of Object.values((reg && reg.users) || {})) {
     if (!u || !u.id || u.id === "dj" || u.id === "tester") continue;
-    out[u.id] = { id: u.id, name: String(u.name || u.id).trim().slice(0, 30), user: String(u.user || "") };
+    out[u.id] = { id: u.id, name: String(u.name || u.id).trim().slice(0, 30), user: String(u.user || ""), fam: u.via !== "app" };
   }
   return out;
 }
@@ -64,7 +65,7 @@ export const pairKey = (a, b) => [a, b].sort().join("|");
 // my friends, the people asking me, the people I asked
 export function lists(doc, all, me) {
   const pairs = (doc && doc.pairs) || {}, asks = (doc && doc.asks) || {};
-  const pub = (id) => ({ id, name: all[id].name, user: all[id].user });
+  const pub = (id) => ({ id, name: all[id].name, user: all[id].user });  // never the fam flag
   const friends = [], inn = [], out = [];
   for (const k in pairs) { const [a, b] = k.split("|"); const o = a === me ? b : b === me ? a : null; if (o && all[o]) friends.push(pub(o)); }
   for (const k in asks) { const [f, t] = k.split(">"); if (t === me && all[f]) inn.push(pub(f)); else if (f === me && all[t]) out.push(pub(t)); }

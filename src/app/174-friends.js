@@ -4,7 +4,7 @@
   // (Accept / No thanks), and Add a friend by username. Both people say yes before either sees the other's slate.
   // The server keeps the list (worker/friends.js, POST /api/friends). Asked when the sheet opens, and once when the slate
   // draws (at most every 10 minutes, no timer) so the button can show a dot when someone is asking.
-  var FRD = { at: 0, busy: false, data: null, pick: "", slates: {}, msg: "", open: false, q: "", fresh: "", seen: null };
+  var FRD = { at: 0, busy: false, data: null, pick: "", slates: {}, msg: "", open: false, q: "", fresh: "", seen: null, hits: {} };
   var FRD_EVERY = 10 * 60000;
   try { FRD.pick = localStorage.getItem("slate-frd-pick") || ""; FRD.seen = JSON.parse(localStorage.getItem("slate-frd-seen") || "null"); } catch (e) {}
   function frdAsk(body, then) {
@@ -19,7 +19,7 @@
     var had = FRD.data && FRD.data.asks.length;
     frdAsk(body || { action: "list" }, function (j) {
       FRD.busy = false;
-      if (j.ok) { FRD.data = { friends: j.friends || [], asks: j.asks || [], sent: j.sent || [], me: j.me || "" }; FRD.msg = j.note || ""; }
+      if (j.ok) { if (body && body.action) FRD.hits = {}; FRD.data = { friends: j.friends || [], asks: j.asks || [], sent: j.sent || [], me: j.me || "" }; FRD.msg = j.note || ""; }
       else FRD.msg = j.error || "Couldn't save.";
       if (j.ok) frdNew();
       if (FRD.open) frdFill();
@@ -116,8 +116,8 @@
     }
     // add a friend by username
     list.appendChild(el("h4", "ssg-sec", "Add a friend"));
-    var fm = el("form", "frd-add"), inp = el("input"); inp.type = "text"; inp.placeholder = "Their username";
-    inp.setAttribute("autocapitalize", "none"); inp.setAttribute("autocorrect", "off"); inp.setAttribute("spellcheck", "false"); inp.setAttribute("aria-label", "Their username"); inp.maxLength = 40;
+    var fm = el("form", "frd-add"), inp = el("input"); inp.type = "text"; inp.placeholder = "Name or username";
+    inp.setAttribute("autocapitalize", "none"); inp.setAttribute("autocorrect", "off"); inp.setAttribute("spellcheck", "false"); inp.setAttribute("aria-label", "Name or username"); inp.maxLength = 40;
     var go = el("button", "frd-act on", "Ask"); go.type = "submit";
     fm.appendChild(inp); fm.appendChild(go);
     fm.addEventListener("submit", function (e) { e.preventDefault(); var u = inp.value.trim(); if (!u) return; go.disabled = true; FRD.msg = ""; FRD.q = ""; frdList({ action: "ask", user: u }); });
@@ -126,23 +126,27 @@
     inp.value = FRD.q || "";
     inp.addEventListener("input", function () {
       FRD.q = inp.value; clearTimeout(qt);
-      var q = inp.value.trim(); if (q.replace(/^@/, "").length < 2) { hits.textContent = ""; return; }
+      var q = inp.value.trim();
+      var got = FRD.hits[q.toLowerCase()];
       qt = setTimeout(function () {
-        frdAsk({ action: "search", q: q }, function (j) {
+        (got ? function (q2, fn) { fn(got); } : function (q2, fn) { frdAsk({ action: "search", q: q2 }, fn); })(q, function (j) {
+          if (j.ok) FRD.hits[q.toLowerCase()] = j;   // kept until the sheet closes or the list changes: one ask per search
           if (inp.value.trim() !== q) return;
           hits.textContent = "";
           if (!j.ok) { hits.appendChild(el("p", "frd-msg", j.error || "Couldn't search.")); return; }
-          if (!j.people.length) { hits.appendChild(el("p", "frd-msg", "No one by that name yet.")); return; }
+          if (!j.people.length) { if (q) hits.appendChild(el("p", "frd-msg", "No one by that name yet.")); return; }
+          // 3.257.1 (DJ: "I don't see Drew and Doug listed"): before anything is typed, the family is listed to tap
+          if (!q) hits.appendChild(el("p", "frd-msg", "People you know"));
           j.people.forEach(function (p) {
             var lab = { friend: "Friends", sent: "Asked" }[p.is];
             if (lab) { var r = el("div", "frd-row"); r.appendChild(el("span", "frd-who", frdName(p))); r.appendChild(el("span", "frd-state", lab)); hits.appendChild(r); }
             else hits.appendChild(frdPerson(p, [p.is === "asks" ? ["Accept", "accept", 1] : ["Ask", "ask", 1]]));
           });
         });
-      }, 300);
+      }, q && !got ? 300 : 0);
     });
     list.appendChild(fm); list.appendChild(hits);
-    if (FRD.q) setTimeout(function () { inp.dispatchEvent(new Event("input")); }, 0);
+    setTimeout(function () { inp.dispatchEvent(new Event("input")); }, 0);   // the typed search, or the family when nothing is typed
     if (FRD.msg) list.appendChild(el("p", "frd-msg", FRD.msg));
     if (d.me) list.appendChild(el("p", "frd-msg", "Your username is @" + d.me + "."));
     if (d.sent.length) {
@@ -166,7 +170,7 @@
       sh.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".ssg-item .add")) setTimeout(frdFill, 0); }, true);
       document.addEventListener("keydown", function (e) { if (e.key === "Escape" && FRD.open) frdClose(); });
     }
-    FRD.slates = {}; FRD.msg = "";
+    FRD.slates = {}; FRD.msg = ""; FRD.hits = {};
     bd.querySelector(".ssg-sub").textContent = "";
     bd.querySelector(".ssg-list").scrollTop = 0;
     frdFill(); bd.classList.add("open"); FRD.open = true;

@@ -1,5 +1,5 @@
 # Friends (see a friend's slate)
-Last updated: Dec 16, 2026, 3.257.0
+Last updated: Dec 16, 2026, 3.257.1
 
 DJ (Dec 16): "If you're friends with someone, you can view their slate for the day." He picked "Username, and they say yes"
 (both people say yes before either sees the other's slate), and asked for a list of people while typing, an in-app notice
@@ -13,6 +13,7 @@ for a new request that's easy to accept, and showing them how to see a friend's 
 - A friend's slate = their game ids from `alertsets/<day>.people` (tick.py, every 10 minutes; /api/follow right away), one
   small field. Only for a friend; no alertset (a future day) = "isn't ready yet".
 - Pushes (their own `<prefix>prefs/push`, like alerts): "X wants to be your friend" on a new ask, "X said yes" on accept.
+- 3.257.1 (DJ: "I don't see Drew and Doug listed"): nothing typed = search {q: ""} lists the family under "People you know" (registry entries not via app, plus DJ); part of a name matches; results cached per open.
 - App: `src/app/174-friends.js`, styles `src/styles/128-friends.css`. Round two-people button left of Suggestions (carries
   `.ssg-btn`, so all four designs draw it like Suggestions; a dot while someone is asking). Sheet: asks (Accept / No thanks),
   friend chips, the picked friend's slate for the day the slate shows (gameRow "games" cards, + adds to yours, "On yours
