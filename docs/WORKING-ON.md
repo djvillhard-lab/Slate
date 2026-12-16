@@ -10,3 +10,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 | DJ | shared: 280-ios-bridge.js + three-pages bar (same side bar test, branch only) | src/app/280-ios-bridge.js, src/app/283-three-pages.js | 2026-12-16 03:20 |
 | DJ | Covered-content fixes: slate New designs note, open Duo slate divider, All games empty status switch | src/app/238-designs.js, src/styles/097-panes.css, src/app/160-all-games.js | 2026-12-16 06:45 |
 | DJ | Notifications: "Something special" alerts (player milestones) | worker/alerts.js, src/app/220-notifications.js | 2026-12-16 06:50 |
+| DJ | Project status: heartbeat check (status page, server jobs) | status.html, worker/index.js, scripts/tick.py, docs/pages/status.md | 2026-12-16 06:55 |
