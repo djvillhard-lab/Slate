@@ -10,7 +10,7 @@ Review doc: https://claude.ai/artifact/4u9aVTFVJ1SyhjTKWZE3LB. Screenshots in DJ
 | 1 | Look changes ship once a week, fixes any time; a page's home stays put 30 days after a move | Yes |
 | 2 | No wrong or records-only one-liners; no pregame line once a game is live | Yes |
 | 3 | First run: no hints over the welcome, tour or a game card; drop the "Event" tag; sentence case on log-in and welcome | Yes |
-| 4 | Matchup page half as long: standings tables become one line per team; fold what's below team stats | Yes |
+| 4 | Matchup page half as long: standings tables become one line per team; fold what's below team stats | Yes (folding asked again: it would undo DJ's Dec 11 all-open rule) |
 | 5 | Nothing cut off: matchup header names, box score names, open Duo day capsule over Feed | Yes |
 | 6 | Fewer slate buttons: label the Suggestions sparkle, gear out of page headers | Yes |
 | 7 | All games opens on Live while games are live | No |
@@ -22,6 +22,7 @@ Review doc: https://claude.ai/artifact/4u9aVTFVJ1SyhjTKWZE3LB. Screenshots in DJ
 - 3.253.6 (change 3): the "New designs" bubble (`238-designs.js`) steps aside while the welcome, tour or Simple mode is open (it only checked when first shown) and skips people who haven't finished the welcome or finished it under 3 days ago (`slate-joined`, set in `232-welcome.js`). The "Event" corner tag is dropped where the league line names the event (`150-game-row.js`). Left alone: the welcome's all-caps headings (DJ chose that Explore look on Dec 3), and its step tabs (step 2 lit is correct once the account exists). The bubble still sits under View over the first card until View is tapped: DJ placed it there on Dec 15.
 - 3.253.7 (change 5): `fitNames` (end of `110-box-score.js`), run 60 ms after `renderGame` (wrapper at the end of `140-game.js`), shortens only names that overflow: `.bxp-n` players to "F. Last", `.nmw .nm` and `.bx-tn` teams to the abbreviation, full name kept in `title`/`aria-label`. Not done: the Live feed's box score (`145-live-feed.js`, not claimed) and the open Duo items. On a second look the day capsule over Feed is the normal floating-bar overlap while scrolling (the card scrolls clear), and the line column is the panes' own 1fr layout (`097-panes.css`), so neither is cut off.
 - 3.253.9 (change 4, first half): `standFill` in `140-game.js` shows one `.st-row` per team (place, team, group name without "Conference"/"Division", record, extra) plus the Standings page button; `standTable` and the Top 25 card are gone. A live CFB matchup on iPhone measured about 4,630 points tall, down from about 5,440 earlier the same night. Folding what's below Team stats was NOT done: DJ asked on Dec 11 (3.231.0) for every matchup section open with no dropdowns, so that waits for his answer. Lesson: never `git stash pop` over a pull that changed index.html; commit first, and on a conflict run build.py --force before pushing (the 3.253.8 push carried conflict marks for about two minutes).
+- Change 6 not built: both halves undo DJ's own picks that the review missed. The Suggestions button is icon-only because DJ said "just the icon, not the word" (3.236.1), and Settings beside Search on every page is DJ's (3.129.3, and the Nov 27 simplicity review left it alone). Asked DJ on a card (Dec 15).
 
 ## Open
 - Change 1 is a working rule, written in CLAUDE.md under "Shipping a change".
