@@ -2,18 +2,23 @@
   // DJ: "create the new user tour of the app, and make it available for existing users as a card on top of slate page".
   // One guided tour: it moves through the real pages and lights one thing at a time (a ring around it, the rest dimmed)
   // with a small panel that says what it is. New people get it right after the welcome walkthrough; everyone else gets a
-  // "Take a tour of new features" card at the top of the slate. Closing the card asks once more; finishing the tour
+  // "Get the most out of Slate" card at the top of the slate. Closing the card asks once more; finishing the tour
   // removes the card. Settings > Help and about > Take the app tour runs it again any time.
   // DRAFT: only an admin (DJ) sees the card, the Settings row and the tour after the welcome until TOUR_ALL is true.
   // Notes: docs/pages/tour.md. The tour only reads other pages' elements and state (dv.tab for Explore, N3.row for the
   // hammer row); it changes nothing in their files.
   var TOUR_ALL = false;
+  // 3.258.0 (DJ, Dec 16): the tour became a walkthrough of what Slate does today, for people already using it. TOUR_REV
+  // goes up when the tour gets a real round of new stops: a "done" or "skip" from an older tour no longer counts, so the
+  // card comes back once for everyone.
+  var TOUR_REV = 2;
   var tour = { open: false, i: 0, steps: [], ask: false, preview: false, t: 0, el: null, ring: null, box: null, raf: 0 };
   function tourFor() { return TOUR_ALL || isAdmin(); }
-  function tourSeen() { try { return localStorage.getItem("slate-tour") || ""; } catch (e) { return ""; } }
+  function tourSeen() { try { var v = localStorage.getItem("slate-tour") || ""; return v && v.split(":")[1] == TOUR_REV ? v : ""; } catch (e) { return ""; } }
   // "done" (finished it) or "skip" (closed the card and said yes): kept on the phone and in the person's own documents,
   // so a second phone or the app and Safari agree
   function tourMark(how) {
+    how = how + ":" + TOUR_REV;
     try { localStorage.setItem("slate-tour", how); } catch (e) {}
     if (db && uid && slatePass()) db.collection("data/users/" + uid).doc("tour").set({ state: how, at: new Date().toISOString(), v: SLATE_VERSION }).then(function () {}, function () {});
   }
@@ -52,12 +57,16 @@
   function tourSteps() {
     var nav3 = tourNav3();
     return [
-      { title: "A quick tour of Slate", text: "About a minute. Each stop lights up one part of the app and says what it does. Tap Next to keep going, or End tour any time.", go: function () { tourRow(false); tourGo("lineup"); tourTop(); } },
-      { title: "Your slate", text: "Tonight's games, picked by your slate rules. Tap a game for its quick look: the line, players to watch, then the live score and how it ended. Press and hold a game for the full matchup page.",
+      { title: "Get the most out of Slate", text: "A two-minute walk through what Slate does today, including the newest parts. Each stop lights up one part of the app and says what it does. Tap Next to keep going, or End tour any time.", go: function () { tourRow(false); tourGo("lineup"); tourTop(); } },
+      { title: "Your slate", text: "Tonight's games, picked by your slate rules. Tap a game for its quick look: the line, players to watch, then the live score and how it ended. A small icon shows the weather for games played outside. Press and hold a game for the full matchup page.",
         at: ["#lineup-body .g"], go: function () { tourGo("lineup"); } },
+      { title: "Watching too", text: "When someone in the family has the same game on their slate, its card says so, like \"👀 Drew is watching too\". Settings > My slate > Watching too turns it off, and off hides you from them too.",
+        at: ["#lineup-body .g-cw"], when: function () { return !!tourFind(["#lineup-body .g-cw"]); }, go: function () { tourGo("lineup"); } },
       { title: "View", text: "The View button sorts the slate by time or by league, shows two columns of small cards, switches the app's design (Classic, Glass, Marquee, Press Box), picks light or dark, and changes the text size.", at: ["#lineup-body .sl-sort"], go: function () { tourGo("lineup"); tourTop(); } },
       { title: "Suggestions", text: "The ✦ button shows other games today that your slate rules didn't pick: the biggest games and the ones with a good story, each tagged with why. Tap + to add one to your slate.", at: ["#lineup-body .ssg-btn:not(.ds-quick):not(.frd-btn)"], go: function () { tourGo("lineup"); tourTop(); } },
       { title: "Friends", text: "The two-people button shows your friends' slates for the day. Add a friend by their username; once they say yes, you each see what the other is watching, and + adds one of their games to yours.", at: ["#lineup-body .frd-btn"], go: function () { tourGo("lineup"); tourTop(); } },
+      { title: "The matchup page", text: "Press and hold any game for everything about it: the preview before, the live feed play by play during, the box score and highlights after. The Generate buttons have Claude write a preview or recap, only when you tap.", go: function () { tourGo("lineup"); tourTop(); } },
+      { title: "Make the slate yours", text: "Slate picks your games with your slate rules: your teams, the big games, rivalries, national TV, and how many games a night. Change them in Settings > My slate > Slate rules, and tomorrow's slate follows.", go: function () { tourGo("lineup"); tourTop(); } },
       { title: "Board", text: NATIVE ? "Your slate's games, 4 at a time, in one live scoreboard on your Lock Screen. All day rotates through the slate; star a game to put it first. Or pick your own 4. While it's on, other live notifications stay off."
           : "In the iPhone app, Board puts 4 of your games in one live scoreboard on your Lock Screen.",
         at: ["#n3-bd", "#lineup-body .lo-board"], go: function () { tourGo("lineup"); } },
@@ -70,6 +79,7 @@
       { title: "Your lock", text: "Make one game a day your lock and every right pick on it scores double points. You can move it until that game starts.", at: [".dv-lock"], go: function () { tourGo("news"); tourExplore("play"); } },
       { title: "All games", text: "Every game today, league by league. All, Live and Completed narrow the whole day. Open a league for its own filters (ranked, national TV, a conference). The square button fits two columns of games.",
         at: ["#games-body .ag-top", "#games-body .ag-sec"], go: function () { tourExplore("home"); tourGo("games"); tourTop(); } },
+      { title: "Alerts", text: "Settings > Alerts and email picks what reaches your phone: game starting, close finish and final score for your teams, Upset watch, and Something special when a player has a rare night anywhere. Quiet hours are there too, and hiding scores in Settings > My slate keeps alerts spoiler-free.", go: function () { tourGo("lineup"); tourTop(); } },
       { title: "Search and Settings", text: "Search finds teams, players and the day's games. Settings has five rows: My slate, Alerts and email, Look and text (designs, themes, fonts, text size, Simple mode), Account, and Help and about, where this tour lives.",
         at: [".pillgroup:has(#btn-find)", "#btn-settings", "#l-btn-settings"], go: function () { tourGo("lineup"); tourTop(); } },
       { title: "That's the tour", text: "Take it again any time from Settings > Help and about. Enjoy the games.", end: true, go: function () { tourRow(false); tourGo("lineup"); tourTop(); } }
@@ -175,7 +185,7 @@
     }
     var go = el("button", "au-go"); go.type = "button";
     go.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>';
-    var sp = el("span"); sp.appendChild(el("b", null, "Take a tour of new features")); sp.appendChild(el("em", null, "Explore, picks with a lock, the bar and more. About a minute.")); go.appendChild(sp);
+    var sp = el("span"); sp.appendChild(el("b", null, "Get the most out of Slate")); sp.appendChild(el("em", null, "A two-minute walk through what's new: Friends, Watching too, Suggestions, alerts and more.")); go.appendChild(sp);
     go.addEventListener("click", function () { tourStart(false); });
     var x = el("button", "au-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Close the tour card");
     x.addEventListener("click", function () { tour.ask = true; keepScroll(renderLineup); });
@@ -196,7 +206,7 @@
     if (!b) {
       b = el("button", "navrow sa"); b.type = "button"; b.id = "set-tour";
       b.innerHTML = '<i class="sa-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></i>' +
-        '<span><b>Take the app tour</b><span>A minute-long look at the pages and what\'s new</span></span><span class="chev">›</span>';
+        '<span><b>Take the app tour</b><span>A two-minute walk through the app and what\'s new</span></span><span class="chev">›</span>';
       b.addEventListener("click", function () { state.setPage = ""; tourStart(false); });
       acts.appendChild(b);
     }

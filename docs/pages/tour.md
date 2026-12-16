@@ -41,3 +41,16 @@ renames, moves or removes something the tour shows updates `tourSteps` in the sa
 - 3.206.0 (Board thread): Board is the round `#n3-bd` button at the bottom left of today's slate where the bar shows;
   the Board stop lights `#n3-bd` (else `.lo-board`) and says games can be starred to go first.
 - 3.211.1: Make Picks and lock stops reworded for the percent-right leaderboard (3.211.0).
+
+## 3.258.0 (DJ, Dec 16, 2026): a walkthrough of today's features for existing users
+DJ: "build a guided app walkthrough of Slate's current-day features. Helping existing users understand slate and get the
+most out of it." Then: "Let me test and approve before pushing for all users", so TOUR_ALL stays false until DJ says yes.
+- Card and intro renamed "Get the most out of Slate"; about two minutes, 20 stops.
+- New stops: Watching too (lights `.g-cw`, only when a card has one), The matchup page, Make the slate yours (Slate
+  rules), Alerts (incl. Something special). Your slate mentions the weather icon. No ring on the three new middle stops.
+- `TOUR_REV = 2`: saved state is now `done:2` / `skip:2`; anything older doesn't count, so everyone who finished the
+  first tour gets the card once more. Bump TOUR_REV only for a real round of new stops.
+- The one-time "New designs" hint (`.vh`) is hidden while the tour is open (it sat over the panel).
+- Checking as admin from shots.py: `--init "Object.defineProperty(window,'slateIsAdmin',{value:function(){return true}})"`
+  (slate-admin in localStorage no longer makes you admin), `--cw-demo` for the Watching too stop.
+- Open: flip TOUR_ALL once DJ approves.

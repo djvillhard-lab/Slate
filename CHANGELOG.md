@@ -5,6 +5,13 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.258.0 (Dec 16, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- The app tour is now a two-minute walk through what Slate does today, for people already using it: "Get the most out of Slate". New stops for Watching too, the matchup page (preview, live feed, box score, Claude on tap), making the slate yours with Slate rules, and Alerts (including Something special). The slate card has new words to match.
+- Anyone who finished or skipped the old tour gets the card once more, since this one covers more.
+- The one-time "New designs" hint no longer sits on top of the tour.
+- Still DJ only while DJ tries it. Settings > Help and about > Take the app tour runs it any time.
+
 ## 3.257.1 (Dec 16, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Friends: Add a friend now lists the family (DJ, Drew, Dad and the people DJ added) under "People you know" before you type anything, each with an Ask button, so you don't have to search. Typing still narrows the list, and part of a name now finds people too.
