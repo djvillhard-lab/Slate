@@ -11,3 +11,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 | DJ | Covered-content fixes: slate New designs note, open Duo slate divider, All games empty status switch | src/app/238-designs.js, src/styles/097-panes.css, src/app/160-all-games.js | 2026-12-16 06:45 |
 | DJ | Notifications: "Something special" alerts (player milestones) | worker/alerts.js, src/app/220-notifications.js | 2026-12-16 06:50 |
 | DJ | Project status: heartbeat check (status page, server jobs) | status.html, worker/index.js, scripts/tick.py, docs/pages/status.md | 2026-12-16 06:55 |
+| DJ | Slate: "watching too" tag on slate cards (Olivia) | src/app/172-cowatch.js (new), src/app/150-game-row.js, src/body.html (My slate settings row), worker/index.js | 2026-12-16 06:55 |
