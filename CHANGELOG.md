@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.253.12 (Dec 16, 2026)
+TestFlight: 3.226.0 (68), no new build (web only)
+- Standings: the league picker is fixed. The picked league showed as a big square block in Press Box (and could in other designs); now it's the same rounded tile as the others with a ring in the accent color, in every design, light and dark. Every league shows at once in rows instead of running off the right edge, and the Premier League and Champions League logos show on the light themes too.
+
 ## 3.253.11 (Dec 15, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - New user setup: the welcome page's three cards are now the ones DJ picked from a list of Slate features: Tonight's games, picked for you; The story on tap (a quick read, recap or the stakes on any game); and Yours, top to bottom (everything can be changed later), which leads into the questions.

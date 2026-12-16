@@ -6,14 +6,17 @@
   // the pick's tables (sdgRender in 132-standings.js) or its bracket (MLS Cup in 133-brackets.js, the College Football
   // Playoff here). The pick is kept on this phone ("slate-std").
   var STD_CSS = "" +
-    ".std-strip { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 4px calc(-1 * var(--pad, 16px)) 0; padding: 6px var(--pad, 16px) 4px; }" +
+    // 3.253.12 (DJ, Dec 15: "Issue with the league selector format"): every league shows at once in rows that wrap
+    // (it ran off the edge), and the picked one is marked with aria-current, so a design's "pressed button" look
+    // (Press Box's cream block) never reaches these tiles
+    ".std-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 10px 6px; margin: 4px 0 0; padding: 6px 0 4px; }" +
     ".std-strip::-webkit-scrollbar { display: none; }" +
-    ".std-b { flex: none; display: grid; justify-items: center; align-content: start; gap: 4px; width: 64px; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 11px; font-weight: 800; font-stretch: 90%; line-height: 1.1; text-align: center; -webkit-tap-highlight-color: transparent; }" +
-    ".std-b .std-i { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; background: var(--lg-fill, rgba(255,255,255,.1)); border: 1px solid var(--lg-edge, rgba(255,255,255,.18)); box-shadow: var(--lg-hi, none); }" +
-    ".std-b .std-i img { width: 30px; height: 30px; object-fit: contain; }" +
+    ".std-b:not(#_) { display: grid; justify-items: center; align-content: start; gap: 4px; width: auto; min-width: 0; min-height: 0; height: auto; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--muted); font: inherit; font-size: 11px; font-weight: 800; font-stretch: 90%; line-height: 1.1; text-align: center; -webkit-tap-highlight-color: transparent; }" +
+    ".std-b .std-i { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: var(--lg-fill, rgba(255,255,255,.1)); border: 1px solid var(--lg-edge, rgba(255,255,255,.18)); box-shadow: var(--lg-hi, none); }" +
+    ".std-b .std-i img { width: 28px; height: 28px; object-fit: contain; }" +
     ".std-b .std-i b { font-size: 13px; font-weight: 800; color: var(--ink); }" +
-    ".std-b[aria-pressed=\"true\"] { color: var(--ink); }" +
-    ".std-b[aria-pressed=\"true\"] .std-i { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }" +
+    ".std-b[aria-current]:not(#_) { color: var(--ink); background: none; }" +
+    ".std-b[aria-current] .std-i { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }" +
     ".std-lab { margin: 10px 0 0; font-size: 12px; font-weight: 800; color: var(--dim); }" +
     ".std-h { margin: 14px 0 0; font-size: 20px; font-weight: 800; font-stretch: 108%; color: var(--ink); }" +
     ".std-sub { margin: 2px 0 0; font-size: 13px; color: var(--muted); }" +
@@ -59,24 +62,17 @@
     return SDG_LGS.map(function (k, i) { return [mine[k] ? 0 : today[k] ? 1 : 2, i, k]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
   }
   function stdBtn(logoLg, label, aria, on, go) {
-    var b = el("button", "std-b"); b.type = "button"; b.setAttribute("aria-pressed", on ? "true" : "false"); b.setAttribute("aria-label", aria);
+    var b = el("button", "std-b"); b.type = "button"; if (on) b.setAttribute("aria-current", "true"); b.setAttribute("aria-label", aria);
     var i = el("span", "std-i"), lo = agLogo(logoLg).querySelector("img");
     var DARK = { epl: 23, ucl: 2 };  // their usual logos are dark on dark; ESPN has a light version
-    if (lo && DARK[logoLg]) lo.src = "https://a.espncdn.com/combiner/i?img=/i/leaguelogos/soccer/500-dark/" + DARK[logoLg] + ".png&w=64&h=64";
+    if (lo && DARK[logoLg] && document.documentElement.getAttribute("data-look") !== "light") lo.src = "https://a.espncdn.com/combiner/i?img=/i/leaguelogos/soccer/500-dark/" + DARK[logoLg] + ".png&w=64&h=64";
     if (lo) { lo.addEventListener("error", function () { i.appendChild(el("b", null, label.slice(0, 3))); }); i.appendChild(lo); } else i.appendChild(el("b", null, label.slice(0, 3)));
     b.appendChild(i); b.appendChild(el("span", null, label));
     b.addEventListener("click", function () { go(); stdSave(); sdgRedraw(); });
     return b;
   }
-  var STD_X = {};  // each strip's sideways scroll, kept across redraws
   function stdStrip(body, id, kids) {
     var s = el("div", "std-strip"); s.setAttribute("role", "group"); kids.forEach(function (k) { s.appendChild(k); }); body.appendChild(s);
-    s.addEventListener("scroll", function () { STD_X[id] = s.scrollLeft; }, { passive: true });
-    setTimeout(function () {
-      if (STD_X[id] != null) { s.scrollLeft = STD_X[id]; return; }
-      var on = s.querySelector('[aria-pressed="true"]'); if (!on) return; var a = on.getBoundingClientRect(), r = s.getBoundingClientRect();
-      if (a.right > r.right - 16) s.scrollLeft += a.left - r.left - 16;
-    }, 0);
     return s;
   }
   function renderStandings() {

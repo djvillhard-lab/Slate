@@ -27,6 +27,8 @@ under the hammer. B (a bar button opening a sheet from any page) and C (an Explo
   goals for, ESPN order). Zone notes stay with the places. Dots: `.sdg-lv` w (accent) / l (live red) / d (dim), per
   DJ's FotMob screenshot. Finals are never added (ESPN already has them). Checked against FotMob on Dec 12: identical.
 
+- 3.253.12: league/tournament pickers are a wrapping grid (all leagues visible), the pick uses aria-current (designs restyle aria-pressed buttons; Press Box made a cream block), dark-variant logos only on dark looks.
+
 ## Open
 - No NBA Cup bracket (ESPN marks no knockout games; the Cup final was Dec 11). Champions League knockout bracket,
   NFL playoffs and March Madness are next candidates, each after DJ's OK.
