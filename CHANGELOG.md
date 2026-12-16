@@ -5,6 +5,9 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.265.0 (Dec 16, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- App tour: the guided tour is back in place of the Slate video, cut to 8 stops: Your slate, View, Suggestions, Friends, Getting around (the bar and the day arrows), Explore and Make Picks, More pages (the lit hammer) and Settings. View now opens its menu and lights the button and the menu together, with the help panel clear of both (beside them on the open Duo, and a shorter menu on short screens). Suggestions and Friends open their sheets. The card on top of the slate and Settings > Help and about start it. Still DJ only until he says it's ready. The video is gone.
 ## 3.264.3 (Dec 16, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Explore, Learn more: the sheet is now as tall as the write-up, with no empty space under a short one, and the text no longer slides left and right when you scroll it.

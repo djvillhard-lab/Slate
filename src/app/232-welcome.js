@@ -137,7 +137,7 @@
   // the last page: save everything, then the tour (3.212.0: every new person, not only DJ; the card on the slate is still DJ's draft)
   function wlFinish(takeTour) {
     var a = wl.a, go = function () { if (takeTour && typeof tourAfterWelcome === "function") tourAfterWelcome(!!wl.preview, true); };
-    if (wl.preview) { var ap = wl.applied; wlClose(); render(); toast(ap ? "That's the new user setup. Your Slate rules are now the ones from the questions." + (takeTour ? " Here's the " + "video" + " a new person gets." : "") : takeTour ? "That's the new user setup. Nothing was saved. Here's the " + "video" + " a new person gets." : "That's the new user setup. Nothing was saved, and your own slate is unchanged.", null, 6000); if (takeTour) tourAfterWelcome(true, true); return; }
+    if (wl.preview) { var ap = wl.applied; wlClose(); render(); toast(ap ? "That's the new user setup. Your Slate rules are now the ones from the questions." + (takeTour ? " Here's the " + "tour a new person gets." : "") : takeTour ? "That's the new user setup. Nothing was saved. Here's the " + "tour a new person gets." : "That's the new user setup. Nothing was saved, and your own slate is unchanged.", null, 6000); if (takeTour) tourAfterWelcome(true, true); return; }
     state.rules = wlRules(a);
     state.walRules = Object.assign({}, state.walRules || {}, { on: wlWalOn(a), on2: wlWalOn(a), close: a.wal.close, upset: a.wal.upset, big: a.wal.big });
     if (state.notifyLoaded) {
@@ -728,7 +728,7 @@
   // ---------- people from before usernames pick one, once (3.213.0, DJ: "They pick one") ----------
   // Until they do, their first name works as the username at log in. "Not now" asks again the next time Slate opens.
   function unameAsk() {
-    if ($("uname") || $("gate") || wl.open || (typeof vid === "object" && vid.el) || $("app-wait")) { setTimeout(unameAsk, 4000); return; }
+    if ($("uname") || $("gate") || wl.open || (typeof tour === "object" && tour.open) || $("app-wait")) { setTimeout(unameAsk, 4000); return; }
     var g = el("div", "gate"); g.id = "uname"; g.setAttribute("role", "dialog"); g.setAttribute("aria-modal", "true"); g.setAttribute("aria-label", "Pick a username");
     var box = el("form", "gate-in"); box.setAttribute("novalidate", ""); g.appendChild(box);
     box.appendChild(el("div", "gate-mark", "Slate"));

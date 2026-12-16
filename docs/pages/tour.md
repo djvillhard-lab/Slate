@@ -1,4 +1,20 @@
-# Slate in a minute: the video (3.261.0, DJ Dec 16, 2026), which replaced the app tour
+# App tour: back to a guided tour, 8 stops (3.265.0, DJ Dec 16, 2026)
+
+DJ: "I want to get away from the video idea and go to a guided tour again. Simple, no more than 8 total tour stops."
+The video (3.261.0 to 3.264.2) is gone: media/slate-video.mp4, its player and scripts/video/ were removed. Its notes stay
+below for history. `shots.py --video` still films a run of the app.
+
+- Stops (`tourSteps` in 234-tour.js): Your slate, View (opens its menu), Suggestions (opens the sheet), Friends (opens
+  the sheet), Getting around (the bar + day arrows, three-page navigation only), Explore and Make Picks, More pages (the
+  hammer row, three-page only), Settings (the last stop, Finish). Never more than 8: add one only by cutting one.
+- `plus`: a second thing lit in the same ring (View's button with its menu). On a short screen the View stop shows only
+  the menu's Design and Light or dark rows (put back when the stop closes) and places the menu again. On a wide short
+  screen (open Duo) the panel goes beside what is lit when it can't fit above or below.
+- Card, Settings row and the end of new user setup: DJ only until he approves (`TOUR_ALL`). `TOUR_REV` 6.
+- QA (Claire, 3.265.0): every stop at iphone, folded and open: ring found, panel on screen and clear of the ring,
+  Finish closes every menu and sheet and removes the card; a non-admin sees no card.
+
+## Slate in a minute: the video (3.261.0, DJ Dec 16, 2026), which replaced the app tour
 
 DJ (after three rounds on the guided tour): "What if instead of a guided tour, you create a short marketing video that
 shows all of this. Embedded with that same top of Slate popup message that opens the video to watch." He picked

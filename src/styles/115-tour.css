@@ -1,5 +1,26 @@
-/* Slate in a minute (3.261.0, replaced the app tour): the card at the top of the slate reuses the app-update card
-   (.app-upd in 050-ux-review.css); docs/pages/tour.md. */
+/* The app tour (3.205.0): docs/pages/tour.md. A dimmed page with a ring around one thing and a glass panel that says
+   what it is. The card at the top of the slate reuses the app-update card (.app-upd in 050-ux-review.css). */
+.tour { position: fixed; inset: 0; z-index: 55; touch-action: none; }
+.tour-shade { position: absolute; inset: 0; background: rgba(0, 0, 0, .55); transition: background .2s; }
+.tour.lit .tour-shade { background: transparent; }
+.tour-ring { position: fixed; border-radius: 10px; border: 2px solid var(--accent-fill); box-shadow: 0 0 0 9999px rgba(0, 0, 0, .55); pointer-events: none; transition: left .25s, top .25s, width .25s, height .25s; }
+.tour-box { position: fixed; left: 16px; right: calc(16px + var(--strip-w, 0px)); margin: 0 auto; max-width: 380px; box-sizing: border-box; padding: 14px 16px 12px; border-radius: 20px;
+  background: var(--lg-fill-solid, var(--card)); border: 1px solid var(--lg-edge, var(--line)); box-shadow: var(--lg-hi, none), 0 10px 30px rgba(0, 0, 0, .45); color: var(--ink); font-family: var(--font); }
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .tour-box { background: color-mix(in srgb, var(--card) 88%, transparent); -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); }
+}
+.tour-box.mid { top: 50%; transform: translateY(-50%); }
+html.duo .tour-box { left: calc(50% + var(--hinge) / 2 + var(--fold-shift) + 16px); }
+.tour-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tour-n { font-size: 13px; font-weight: 700; color: var(--dim); }
+.tour-end { min-height: 44px; margin: -8px -4px -8px 0; padding: 0 4px; font-size: 14px; font-weight: 700; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.tour-box h3 { margin: 2px 0 4px; font-size: 20px; font-weight: 800; font-stretch: 112%; line-height: 1.2; color: var(--ink); }
+.tour-box p { margin: 0; font-size: 15px; line-height: 1.4; color: var(--muted); }
+.tour-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.tour-back, .tour-next { min-width: 96px; height: 44px; padding: 0 18px; border-radius: 8px; font-size: 16px; font-weight: 800; }
+.tour-back { background: var(--raise); color: var(--ink); border: 1px solid var(--line); }
+.tour-next { background: var(--accent-fill); color: var(--on-accent); }
+html.tour-on .toast { z-index: 56; }
 /* the card on the slate, and its "Skip the tour?" second ask */
 .tour-card.ask { display: grid; gap: 10px; padding: 12px; }
 .tc-ask { display: grid; gap: 2px; }
@@ -9,25 +30,10 @@
 .tc-keep, .tc-skip { height: 44px; padding: 0 16px; border-radius: 8px; font-size: 15px; font-weight: 800; }
 .tc-keep { background: var(--raise); color: var(--ink); border: 1px solid var(--line); }
 .tc-skip { background: var(--accent-fill); color: var(--on-accent); }
-/* 3.261.0: the Slate video (vidOpen in 234-tour.js): the whole screen, the video fit inside it, Close top right */
-.vid { position: fixed; inset: 0; z-index: 70; background: #0b0f14; display: flex; flex-direction: column; }
-/* a bar of its own above the video, so Close never sits on the video's captions */
-.vid-top { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(env(safe-area-inset-top) + 8px) calc(12px + var(--strip-w, 0px)) 8px 16px; color: #fff; font-family: var(--font); }
-.vid-top b { font-size: 17px; font-weight: 800; }
-.vid-v { flex: 1; min-height: 0; width: 100%; object-fit: contain; background: #0b0f14; }  /* 4:5: fills the width of a phone held upright */
-.vid-x { min-width: 44px; height: 44px; padding: 0 16px; border-radius: 8px; background: rgba(40, 46, 56, .9); color: #fff; border: 1px solid rgba(255, 255, 255, .25); font: 800 15px var(--font); }
-.vid-end { position: absolute; left: 16px; right: calc(16px + var(--strip-w, 0px)); bottom: calc(env(safe-area-inset-bottom) + 24px); margin: 0 auto; max-width: 380px; display: grid; gap: 6px;
-  padding: 16px; border-radius: 8px; background: var(--card); border: 1px solid var(--line); color: var(--ink); font-family: var(--font); }
-.vid-end[hidden] { display: none; }
-.vid-end b { font-size: 18px; font-weight: 800; }
-.vid-end span { font-size: 14px; line-height: 1.4; color: var(--muted); }
-.vid-acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
-.vid-again, .vid-ok { height: 44px; padding: 0 18px; border-radius: 8px; font-size: 15px; font-weight: 800; }
-.vid-again { background: var(--raise); color: var(--ink); border: 1px solid var(--line); }
-.vid-ok { background: var(--accent-fill); color: var(--on-accent); }
-html.vid-on, html.vid-on body { overflow: hidden !important; }
-/* folded Duo: Close stops short of the camera at the top right, like the top bar (123-header-clock.css); open Duo's right
-   page: short of iOS's clock and Wi-Fi */
-html[data-native].side-col:not(.duo) .vid-top { padding-right: 72px; }
-html.in-pane.pn-right .vid-top { padding-right: max(12px, var(--pn-isl, 0px)); }
-.vid-wait { position: absolute; left: 0; right: 0; top: 50%; margin: 0; text-align: center; color: #c9d1d9; font: 600 16px var(--font); }
+@media (prefers-reduced-motion: reduce) { .tour-ring, .tour-shade { transition: none; } }
+/* 3.258.0: the one-time "New designs" hint waits while the tour is open (it sat over the tour panel) */
+html.tour-on .vh { display: none; }
+html.tour-on .vh-side, html.tour-on .vh-in { display: none; }
+html.tour-on #sl-menu { z-index: 54; }
+/* 3.258.2: the sheets the tour opens (Suggestions, Friends, Board) sit under its shade; the ring lights them */
+html.tour-on #sheet-ssg, html.tour-on #sheet-frd, html.tour-on #sheet-board { z-index: 54; }
