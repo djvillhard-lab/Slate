@@ -1,0 +1,24 @@
+# App review (Dec 15, 2026)
+Last updated: Dec 15, 2026
+
+DJ asked for an overall review of Slate (research only), then to build only what he approves, one release at a time.
+Review doc: https://claude.ai/artifact/4u9aVTFVJ1SyhjTKWZE3LB. Screenshots in DJ's project files, `app-review-dec15/`.
+
+## DJ's answers (Dec 15, 2026, about 9 PM CT)
+| # | Change | Answer |
+|---|---|---|
+| 1 | Look changes ship once a week, fixes any time; a page's home stays put 30 days after a move | Yes |
+| 2 | No wrong or records-only one-liners; no pregame line once a game is live | Yes |
+| 3 | First run: no hints over the welcome, tour or a game card; drop the "Event" tag; sentence case on log-in and welcome | Yes |
+| 4 | Matchup page half as long: standings tables become one line per team; fold what's below team stats | Yes |
+| 5 | Nothing cut off: matchup header names, box score names, open Duo day capsule over Feed | Yes |
+| 6 | Fewer slate buttons: label the Suggestions sparkle, gear out of page headers | Yes |
+| 7 | All games opens on Live while games are live | No |
+| — | Cut the four designs to Classic plus one by mid-January | Yes; DJ picks which one in early January |
+| — | Try Apple's side bar on the folded Duo, on a branch | Waiting |
+
+## Done
+- (filled in as each release ships)
+
+## Open
+- Change 1 is a working rule, written in CLAUDE.md under "Shipping a change".
