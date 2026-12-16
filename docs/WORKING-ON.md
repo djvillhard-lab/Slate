@@ -11,4 +11,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 | DJ | Text size (all pages): only text grows, not whole pages | build.py, src/styles/030-duo.css, src/styles/106-text-size.css, src/app/287-simple.js, docs/pages/designs.md | 2026-12-16 17:50 |
 | DJ | shared: 010-core.js, 020-look.js (text size scale) | src/app/010-core.js, src/app/020-look.js | 2026-12-16 17:50 |
 | DJ | App tour becomes the Slate video (welcome's last page too) | src/app/234-tour.js, src/styles/115-tour.css, src/app/232-welcome.js, media/, scripts/shots.py, docs/pages/tour.md | 2026-12-16 18:05 |
-| DJ | Explore: Learn more on story cards (Olivia) | src/app/208-story-learn.js (new), src/styles/129-story-learn.css (new), worker/index.js (/api/learn), docs/pages/claude.md; 204-discover.js hook lines via the Video clips thread | 2026-12-16 17:58 |
+| DJ | Explore: Learn more on story cards (Olivia) | src/app/208-story-learn.js (new), src/styles/129-story-learn.css (new), worker/index.js (/api/learn), docs/pages/claude.md, src/app/204-discover.js (3 hook lines), src/shell.html | 2026-12-16 17:58 |
