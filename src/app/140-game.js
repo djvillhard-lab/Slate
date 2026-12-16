@@ -146,6 +146,7 @@
         var tp = live ? boxStars(g, b) : null, rcN = el("div"); previewSections(g, pv, rcN, "recap", true);
         var pg = boxShown(g) ? pgBlock(g, pv, tp, rcN.firstChild ? rcN : null) : null;
         if (pg) box.appendChild(pg); else { while (rcN.firstChild) box.appendChild(rcN.firstChild); if (tp) box.appendChild(tp); }
+        var kp = kpSlot(g); if (kp) box.appendChild(kp);   // 3.260.0: the game's ESPN clips (207-story-clips.js)
         var scbF = live && boxShown(g) ? scoringBlock(g, true) : null; if (scbF) { var scfc = gvCard(null, "gv-box"); scfc.appendChild(scbF); box.appendChild(scfc); }  // the scoring timeline
         if (sport) boxFill(box);
         pvExtras(box);

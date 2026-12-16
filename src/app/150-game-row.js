@@ -49,6 +49,7 @@
           if (feedOk(g)) tray.appendChild(feedBtn(g));  // a live football game: its play-by-play, right above Full matchup
           // a finished game's full-game highlights on YouTube, once a real video is found (144-game-video.js)
           var vdt = vidBtn(g, true); if (vdt) { var vdr = el("div", "tray-vid"); vdr.appendChild(vdt); tray.appendChild(vdr); }
+          var kpt = kpSlot(g, true); if (kpt) tray.appendChild(kpt);   // 3.260.0: Key plays, the game's ESPN clips
           // the way into the big matchup page, always in the same spot. 3.227.0 (DJ, Dec 11: the buttons were "ugly and clunky
           // and take up too much space"): one 44-point line, no second line under it; on the slate, Remove sits beside it.
           var fm = el("button", "full-mu"); fm.type = "button";

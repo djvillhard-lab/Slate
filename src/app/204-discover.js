@@ -22,13 +22,6 @@
   // 3.203.0 (DJ, after trying it: "make live for everyone, replace the current news page"): Discover is the page for everyone.
   // (3.202.0 kept it behind a switch only DJ saw; the old News page's code in 203-news-front.js is still there, unused.)
   function dvOn() { return true; }
-  function dvSet(on) { try { if (on) localStorage.setItem("slate-discover", "1"); else localStorage.removeItem("slate-discover"); } catch (e) {} if (typeof n3Draw === "function") n3Draw(); renderNews(true); window.scrollTo(0, 0); }
-  // the switch itself: on News it offers Discover, on Discover it goes back
-  function dvSwitch(on) {
-    return null;   // no switch since 3.203.0
-    var b = el("button", "lo-btn dv-sw"); b.type = "button"; b.appendChild(el("span", null, on ? "Back to the News page" : "Try the new Discover page")); b.appendChild(icon("more"));
-    b.addEventListener("click", function () { dvSet(!on); }); return b;
-  }
   function dvMe() { var id = "dj"; try { id = localStorage.getItem("slate-user") || "dj"; } catch (e) {} return id; }
   function dvShort(full) {
     if (!dv.shorts) { dv.shorts = {}; (window.TEAM_LIST || []).forEach(function (r) { if (r[5]) dv.shorts[String(r[0]).toLowerCase()] = r[5]; }); }

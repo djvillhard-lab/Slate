@@ -3,7 +3,7 @@
 Trial in Web 3.202.0 (Dec 1, 2026, behind a switch only DJ saw). **Live for everyone since Web 3.203.0** (DJ: "make live for everyone, replace the current news page, create a new explore icon for the menu"). The view is still called `news` in the code.
 
 ## State
-- `dvOn()` returns true, so `nlRender` always draws Discover. The old News page code in `203-news-front.js` (`nlRenderNews` and its helpers) is unused and can be retired; `nlModel`, `nlSbPoll`, `nlFeaturePic`, the story view and the helpers Discover calls must stay.
+- `nlRender` always draws Discover. The old News page code (`nlRenderNews` and its helpers, `dvSwitch`/`dvSet`) was removed in 3.260.0 (21 KB, to make room under the size budget); `nlModel`, `nlSbPoll`, `nlFeaturePic`, the story view and the helpers Discover calls must stay.
 - Name and icon: page title (`240-chrome.js`), bottom bar label (`283-three-pages.js`), menu item and compass icon (`body.html`, `#nav-news`, which the bar copies).
 - The native side strip on the Duo says Discover with the `safari` (compass) symbol since iPhone 3.203.1 (`ios/Slate/RootView.swift`). Still says News: Simple mode's News button and Settings wording.
 - Rankings are a small number in front of the team name (`.dv-rk`), never "No. 11".
@@ -26,7 +26,7 @@ Checking Play games: `scripts/shots.py news --doc "newsdeep/play-day-<day>=file.
 Vertical scrolling only, no text cut off. Every card says league and team up top; a game card's header is only the league tag. Filters are the app's own. Favorites wear the app's star. Another person's pick shows only once made; never say someone hasn't picked. Sections, not a mix. Headlines and breaking news first. No Claude generate button; the rundown starts closed and updates by itself, and opened it is longer and about the biggest stories lately and today. No "Today's theme" tag; theme games are matchups, not one line. No big rank numbers on headline tiles. Photos must be about the story.
 
 ## Not built yet
-Daily trivia, the full-screen Spotlight, an Ask Claude box, Tune your feed, badges. Unused code to retire: `dvSwitch`/`dvSet`, old News `nlRenderNews`.
+Daily trivia, the full-screen Spotlight, an Ask Claude box, Tune your feed, badges. 
 - 3.203.2: Stats cards are the figure, its label (the title, which must say what the number counts), then a full sentence. The write-up prompt was changed to match (worker/index.js, "For number and fun items"); older items whose text opens on a verb get the figure put back in front (`dvTile`).
 - 3.203.3: every card is checked before a write-up is saved (`worker/cards.js`, `checkPage`: whole sentences, real figure on number cards, team named on the card, no rank in a number label, no repeats, no clock times on game cards or the theme) and again as it is drawn (`dvClean`, `dvOkNum` in 204-discover.js). A failing piece is left out; the saved doc keeps `cut`, how many were dropped. Keep the two copies of the rules in step.
 - 3.204.2 (DJ, Dec 2): the tab row is pinned under the top bar (`.dv-strip` sticky, `--dv-top` set in `dvRender`, blurred backing so text under it doesn't show through). My teams: every game today gets Why watch; with no write-up text it uses the slate's own line (`dvWhy`: `PV[g.id]` from 100-highlights.js, else the news note), fetched on first ask with up to 3 timed redraws. DJ: the lock button never says "Move your lock here"; it always reads "Make this your lock for double points."
@@ -105,3 +105,4 @@ DJ (on the Jokic-Morant ejection story): "I'm sure there's a clip of it out ther
 - Finding it: the story's team -> its games on the scoreboard (`bxDayEvents`) the day before, of and after the story's time (story times can be hours off), started already, newest 2 -> clips. Match (`scFit`): the clip headline must share a player name (capitalized in both) AND an action word with the story's title, short version, why or tag; team names and generic words (`SC_GEN`) don't count. Score >= 2. Checked on Dec 14-15 NBA/NHL/NFL/CBB stories: 6 matches, all right.
 - Cached per story (10 min retry while none) and per game (10 min). Thumbnails and mp4s are on espnmedia-cdn.akamaized.net, which cloud sessions can't reach (screenshots show no picture and "won't play here"); checked playing in a normal browser (1080p).
 - Ideas for other places (not built): see the decision card in the thread "Embed video clips in Explore stories".
+- 3.260.0: the same clips also show as Key plays on finished games' matchup page and quick look (docs/pages/game.md).

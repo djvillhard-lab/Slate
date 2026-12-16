@@ -5,6 +5,13 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.260.0 (Dec 16, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Key plays: a finished game's matchup page (under the recap) and its quick look now have a row of that game's clips, like "Jokic, Morant ejected after scuffle late in game" or a buzzer-beater. Two at a time, swipe sideways for the rest.
+- The clips are ESPN's own, posted on that game. They play inside Slate, with Open on ESPN as a backup. The full-game video stays on the Highlights button.
+- Shown only once the score is shown, since a clip's title can give the result away. No clips, no row.
+- Behind the scenes: the old News page code (unused since Explore replaced it) is gone, which makes the page smaller.
+
 ## 3.259.0 (Dec 16, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Explore stories about one moment in a game now carry the clip of that moment. Example: the Jokic and Morant ejection story shows "Watch the clip: Jokic, Morant ejected after scuffle late in game".

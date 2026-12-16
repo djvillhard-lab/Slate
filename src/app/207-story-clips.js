@@ -81,3 +81,42 @@
     SC.esc = function (e) { if (e.key === "Escape") scClose(); }; document.addEventListener("keydown", SC.esc);
   }
   function scClose() { var b = document.getElementById("sc-pl"); if (b) { var vd = b.querySelector("video"); if (vd) vd.pause(); b.remove(); } if (SC.esc) { document.removeEventListener("keydown", SC.esc); SC.esc = null; } }
+
+  // ----- 3.260.0 (DJ, Dec 16, picked "Matchup page: Key plays" on a card): a finished game's own ESPN clips (dunks, goals, ejections),
+  // in ESPN's order, as a sideways row of two a page on the matchup page (under the recap) and in the quick look. Only once the
+  // score is shown: clip titles can give the result away. "Game Highlights" clips are left out (the full-game video is the
+  // YouTube Highlights button). The row fills itself when the clips arrive, so the page never redraws for it.
+  var KP = {};
+  function kpList(g) {
+    var c = KP[g.id]; if (c && Date.now() - c.at < 600000) return c.p;
+    var p = bxFindEvent(g).then(function (ev) { return ev ? scEvClips(g.league, ev) : []; }, function () { return []; }).then(function (vs) { var out = vs.map(scClip).filter(Boolean).slice(0, 12); KP[g.id].v = out; return out; });
+    KP[g.id] = { at: Date.now(), p: p, v: null }; return p;
+  }
+  function kpWheel(list) {
+    var f = document.createDocumentFragment(), wh = el("div", "lp-wheel sc-wh"), pg = null; wh.setAttribute("role", "list");
+    list.forEach(function (v, i) {
+      if (i % 2 === 0) { pg = el("div", "lp-wpg"); wh.appendChild(pg); }
+      var b = el("button", "lp-vr"); b.type = "button"; b.setAttribute("role", "listitem"); b.setAttribute("aria-label", "Play: " + v.h);
+      var ph = el("span", "lp-vth"); if (v.th) { var im = document.createElement("img"); im.alt = ""; im.loading = "lazy"; im.src = v.th; im.addEventListener("error", function () { im.remove(); }); ph.appendChild(im); } ph.appendChild(el("i", "lp-play")); if (v.d) ph.appendChild(el("em", null, scLen(v.d)));
+      b.appendChild(ph); b.appendChild(el("span", "sc-vt", v.h));
+      b.addEventListener("click", function (e) { e.stopPropagation(); scPlay(v); }); pg.appendChild(b);
+    });
+    // a finger in the row slides the row, never the page (the page swipe listens on document)
+    ["touchstart", "touchmove", "touchend"].forEach(function (k) { wh.addEventListener(k, function (e) { e.stopPropagation(); }, { passive: true }); });
+    f.appendChild(wh);
+    var np = Math.ceil(list.length / 2);
+    if (np > 1) {
+      var ft = el("div", "lp-wh-n"), dots = el("span", "lp-wdots"); for (var j = 0; j < np; j++) dots.appendChild(el("i", j ? null : "on"));
+      ft.appendChild(dots); ft.appendChild(el("span", null, "Swipe for all " + list.length)); f.appendChild(ft);
+      wh.addEventListener("scroll", function () { var k = Math.round(wh.scrollLeft / (wh.clientWidth || 1)); Array.prototype.forEach.call(dots.children, function (d, n) { d.classList.toggle("on", n === k); }); }, { passive: true });
+    }
+    return f;
+  }
+  // the Key plays card (matchup page) or block (quick look); null when it can't apply, empty and hidden until clips arrive
+  function kpSlot(g, tray) {
+    if (!window.SLATE_SELF || !g || g.custom || !bxBase(g.league) || status(g).kind !== "over" || !boxShown(g)) return null;
+    var s = tray ? el("div", "sc-kp tray-kp") : gvCard("Key plays", "sc-kp gv-kp");
+    var draw = function (list) { if (!list || !list.length || s.classList.contains("on")) return; if (tray) s.appendChild(el("b", "sc-kph", "Key plays")); s.appendChild(kpWheel(list)); s.classList.add("on"); };
+    var c = KP[g.id]; if (c && c.v) draw(c.v); else kpList(g).then(draw);
+    return s;
+  }
