@@ -404,3 +404,10 @@
       ".gv-stat .g-side>*{margin:0}.gv-stat .s-row{display:inline-flex;align-items:center;gap:8px}";
     document.head.appendChild(st);
   }
+  // 3.253.7 (app review, change 5): long team and player names on the matchup page are shortened only when they don't fit (fitNames, 110-box-score.js)
+  var renderGameFit = renderGame;
+  renderGame = function () {
+    var o = renderGameFit.apply(this, arguments);
+    setTimeout(function () { try { if (state.view !== "game") return; var g = games().filter(function (x) { return x.id === state.gameId; })[0] || rgGame(state.gameId); fitNames($("game-body"), g); } catch (e) {} }, 60);
+    return o;
+  };

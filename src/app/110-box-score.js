@@ -627,3 +627,22 @@
     box.appendChild(el("p", "pv-at", bxStamp(b)));
     return box;
   }
+
+  // 3.253.7 (app review, change 5: nothing cut off): a name that doesn't fit its column became "Terrance She…", "NORTH…". Measured
+  // after the page is drawn (all the measuring first, then the writing): a player becomes "T. Shelton Jr." (the way Top performers
+  // writes them), a team its abbreviation. The full name stays in the title (long press) and for screen readers.
+  function fitNames(root, g) {
+    if (!root) return;
+    var jobs = [];
+    Array.prototype.forEach.call(root.querySelectorAll(".bxp-n"), function (n) {
+      if (n.dataset.full || n.scrollWidth <= n.clientWidth + 1) return;
+      var w = String(n.textContent || "").trim().split(/\s+/); if (w.length < 2) return;
+      jobs.push([n, w[0].charAt(0) + ". " + w.slice(1).join(" ")]);
+    });
+    if (g) Array.prototype.forEach.call(root.querySelectorAll(".nmw .nm, .bx-tn"), function (n) {
+      if (n.dataset.full || n.scrollWidth <= n.clientWidth + 1) return;
+      var t = String(n.textContent || "").trim(), sd = ["away", "home"].filter(function (s) { return t === short(g, s) || t === g[s]; })[0];
+      var ab = sd && abbr(g, sd); if (ab && ab !== t) jobs.push([n, ab]);
+    });
+    jobs.forEach(function (j) { var n = j[0]; n.dataset.full = n.textContent; n.title = n.textContent; n.setAttribute("aria-label", n.textContent); n.textContent = j[1]; });
+  }
