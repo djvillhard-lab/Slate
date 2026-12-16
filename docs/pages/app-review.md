@@ -12,7 +12,7 @@ Review doc: https://claude.ai/artifact/4u9aVTFVJ1SyhjTKWZE3LB. Screenshots in DJ
 | 3 | First run: no hints over the welcome, tour or a game card; drop the "Event" tag; sentence case on log-in and welcome | Yes |
 | 4 | Matchup page half as long: standings tables become one line per team; fold what's below team stats | Yes for standings; folding No (DJ, Dec 15: keep everything open, his Dec 11 rule stands) |
 | 5 | Nothing cut off: matchup header names, box score names, open Duo day capsule over Feed | Yes |
-| 6 | Fewer slate buttons: label the Suggestions sparkle, gear out of page headers | Yes |
+| 6 | Fewer slate buttons: label the Suggestions sparkle, gear out of page headers | No (DJ, Dec 15: skip; both are his own picks, 3.236.1 and 3.129.3) |
 | 7 | All games opens on Live while games are live | No |
 | — | Cut the four designs to Classic plus one by mid-January | Yes; DJ picks which one in early January |
 | — | Try Apple's side bar on the folded Duo, on a branch | Waiting |
