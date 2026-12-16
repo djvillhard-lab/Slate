@@ -22,7 +22,7 @@
     var kinds = [["reminders", "starts"], ["close", "close finishes"], ["ot", "overtime"], ["finals", "finals"], ["goals", "goals"], ["lineups", "soccer lineups"], ["live", "hourly scores"]]
       .filter(function (k) { return who(n[k[0]]).length; }).map(function (k) { return k[1]; });
     var sum = {
-      alerts: kinds.length ? kinds.join(", ").replace(/^./, function (c) { return c.toUpperCase(); }) + (n.upsets && n.upsets.on ? " · upset watch" : "") : n.upsets && n.upsets.on ? "Upset watch only" : "None",
+      alerts: kinds.length ? kinds.join(", ").replace(/^./, function (c) { return c.toUpperCase(); }) + (n.upsets && n.upsets.on ? " · upset watch" : "") + (n.special && n.special.on ? " · something special" : "") : [n.upsets && n.upsets.on && "Upset watch", n.special && n.special.on && "something special"].filter(Boolean).join(" · ").replace(/^./, function (c) { return c.toUpperCase(); }) || "None",
       follow: [n.follow && n.follow.start && "game starting", n.follow && n.follow.final && "their final line"].filter(Boolean).join(", ").replace(/^./, function (c) { return c.toUpperCase(); }) || "Off",
       lock: who(n.liveAct).length ? who(n.liveAct).join(" & ").replace(/^./, function (c) { return c.toUpperCase(); }) : "Off",
       quiet: n.quiet.on ? fmtHour(n.quiet.start) + " to " + fmtHour(n.quiet.end) + (n.days.length === 7 ? ", every day" : n.days.length ? ", " + n.days.length + " days a week" : ", no days") : "Off" + (n.days.length < 7 ? " · " + n.days.length + " days a week" : "")
@@ -53,7 +53,8 @@
       Array.prototype.forEach.call(sg.children, function (b) { b.setAttribute("aria-pressed", (b.getAttribute("data-v") === "on") === v ? "true" : "false"); });
     });
     Array.prototype.forEach.call(document.querySelectorAll("#view-notify select[data-pref]"), function (sl) { sl.value = String(getPref(sl.getAttribute("data-pref"))); });
-    Array.prototype.forEach.call(document.querySelectorAll("#view-notify [data-chip]"), function (b) { b.setAttribute("aria-pressed", getPref(b.getAttribute("data-chip")) ? "true" : "false"); });
+    Array.prototype.forEach.call(document.querySelectorAll("#view-notify [data-chip]"), function (b) { var on = !!getPref(b.getAttribute("data-chip")); b.setAttribute("aria-pressed", on ? "true" : "false"); if (b.classList.contains("csp-c")) b.classList.toggle("on", on); });
+    $("nt-sp-sports").hidden = !getPref("special.on");  // Something special (3.256.0): which sports, once it's on
     var dc = $("nt-days"); dc.textContent = "";
     ["S", "M", "T", "W", "T", "F", "S"].forEach(function (lbl, i) {
       var on = state.notify.days.indexOf(i) !== -1;

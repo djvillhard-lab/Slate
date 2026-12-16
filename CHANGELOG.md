@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.256.0 (Dec 16, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- New alert: Something special (Settings > Alerts, under Upset watch). When a player is having a rare night in any game, not just yours, Slate tells you while it's still on: 40 points or a triple-double in the NBA (35 in the WNBA, with another alert at 50, 60 and 70), a hat trick in the NHL or soccer, and a team with no hits once the 8th inning starts in MLB.
+- It uses only ESPN's own live numbers, so it can miss one but never makes one up. Pick the sports under it. It's off until you turn it on, and quiet hours and spoiler-free alerts still apply.
+
 ## 3.255.0 (Dec 16, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - New on Today's Slate: when someone else in the family has the same game on their slate, its card says so, like "👀 Drew is watching too" or "👀 Dad and Drew are watching too". It shows on games still to come and live games, and updates every 10 minutes while the slate is open.

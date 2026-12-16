@@ -16,7 +16,7 @@ const PATHS = {
   intl: ["soccer/fifa.friendly", "soccer/uefa.nations", "soccer/concacaf.nations.league", "soccer/uefa.euroq", "soccer/fifa.worldq.uefa", "soccer/fifa.worldq.conmebol", "soccer/fifa.worldq.concacaf", "soccer/concacaf.gold", "soccer/conmebol.america", "soccer/fifa.world"],
 };
 const DEFAULTS = { enabled: true, brief: { on: true, hour: 9, myTeams: true, lineup: true, topGames: true }, reminders: { lineup: true, myTeams: true },
-  finals: { myTeams: true, lineup: false }, live: { myTeams: false }, upsets: { on: false },
+  finals: { myTeams: true, lineup: false }, live: { myTeams: false }, upsets: { on: false }, special: { on: false, bball: true, hockey: true, soccer: true, baseball: true },
   close: { lineup: true, myTeams: true }, ot: { lineup: true, myTeams: true }, goals: { myTeams: false }, lineups: { myTeams: true }, follow: { start: true, final: true }, lead: 0,
   liveAct: { on: true, lineup: true, myTeams: false }, quiet: { on: true, start: 23, end: 8 }, days: [0, 1, 2, 3, 4, 5, 6], spoilerFree: false };
 const LEAGUE_NAME = { nfl: "NFL", ncaaf: "College Football", nba: "NBA", wnba: "WNBA", ncaam: "Men's College Hoops", ncaaw: "Women's College Hoops", nhl: "NHL", mlb: "MLB", mls: "MLS",
@@ -687,6 +687,27 @@ function dueAlerts(p, sent, games, byid, sc, slate, mine, customs, now, fol, box
     out.push(["upsets", g.id, "Upset watch", spoil ? `No. ${g[lo + "Rank"]} ${g[lo + "Short"]} trailing ${side(g, hi)} late`
       : `No. ${g[lo + "Rank"]} ${g[lo + "Short"]} trails ${side(g, hi)} ${Math.max(a, h)}-${Math.min(a, h)} · ${s.detail || ""}`]);
   }
+  // Something special (3.256.0): any game in the picked sports, once per player and level
+  const sp = p.special || {};
+  if (sp.on) { sent.special = sent.special || []; for (const g of games) {
+    const s = sc[g.id] || {}, sport = SPORT[g.league]; if (s.state !== "in" || !(s.ms || []).length || sp[sport] === false) continue;
+    const a = Number(s.a), h = Number(s.h), det = String(s.detail || "");
+    const score = spoil || isNaN(a) || isNaN(h) ? pair(g, (sd) => plain(g, sd)) : (laHomeFirst(g) ? `${side(g, "home")} ${h}, ${side(g, "away")} ${a}` : `${side(g, "away")} ${a}, ${side(g, "home")} ${h}`) + (det ? ` · ${det}` : "");
+    const other = (sd) => (sport === "soccer" ? "" : "the ") + plain(g, sd === "away" ? "home" : "away");
+    for (const m of s.ms) {
+      let key = "", say = "";
+      if (m.k === "pts") {
+        const lv = (SPECIAL_PTS[g.league] || []).filter((x) => m.v >= x); if (!lv.length) continue;
+        key = `${g.id}:pts${lv[lv.length - 1]}:${m.id}`; say = `${m.n} has ${m.v} points against ${other(m.sd)}`;
+        if (!sent.special.includes(key)) for (const x of lv.slice(0, -1)) { const k2 = `${g.id}:pts${x}:${m.id}`; if (!sent.special.includes(k2)) sent.special.push(k2); }
+      } else if (m.k === "td") { key = `${g.id}:td:${m.id}`; say = `${m.n} has a triple-double (${m.d})`; }
+      else if (m.k === "hat") { key = `${g.id}:hat:${m.id}`; say = (m.v > 3 ? `${m.n} has ${m.v} goals` : `${m.n} has a hat trick`) + ((m.m || []).length ? ` (${m.m.join(", ")})` : "") + ` against ${other(m.sd)}`; }
+      else if (m.k === "nh") { key = `${g.id}:nh:${m.sd}`; say = `no hits yet for the ${plain(g, m.sd)} against ${other(m.sd)}, a no-hitter is on`; }
+      if (!key || sent.special.includes(key)) continue;
+      if (spoil) say = m.k === "nh" ? "A no-hitter could be on" : `${m.n} is having a big night`;
+      out.push(["special", key, "Something special", `Something special: ${say}\n${score}`]);
+    }
+  } }
   const rem = new Set([...((p.reminders || {}).lineup ? slate : []), ...((p.reminders || {}).myTeams ? mine : [])]);
   for (const i of [...rem].sort((x, y) => startOf(x) - startOf(y))) {
     const g = byid[i], t = startOf(i);
@@ -874,6 +895,7 @@ async function liveScores(games, want, now, early) {
     if (dd) sc[id].dd = String(dd);
     if (pid) sc[id].po = pid === String((cs.away.team || {}).id) ? "away" : pid === String((cs.home.team || {}).id) ? "home" : "";
     if (st.state === "in" || st.state === "post") Object.assign(sc[id], islandStats(g, c, cs, sit, st.state === "post"));
+    if (st.state === "in") { const ms = specials(g, c, cs); if (ms.length) sc[id].ms = ms; }
     if (SPORT[g.league] === "soccer") { const gl = goalLine(c, cs); if (gl.line) Object.assign(sc[id], { gl: gl.line, ag: gl.ag, hg: gl.hg }); }
     if (dd && sc[id].po) {
       const yl = fieldSpot(String(dd).split(" at ").pop(), sc[id].aa, sc[id].ha); if (yl != null) sc[id].yl = yl;
@@ -907,6 +929,44 @@ export async function followNow(env, prefix, p) {
   aset.updatedAt = new Date().toISOString(); delete aset.sig;  // the tick job's next run sees a changed list and rebuilds it
   await putDoc(env, path, aset);
   return { ok: true, changed: true };
+}
+
+// "Something special" (3.256.0, Jack's idea, DJ approved Dec 16): a rare night by one player in any game, from ESPN's own
+// scoreboard numbers only (nothing estimated, and a miss beats a false alarm). Basketball: a team's points leader at 40+ (35+
+// in the WNBA); a triple-double when ESPN's in-game standout line shows three stats at 10+, or one player leads his team in
+// points, rebounds and assists with 10+ each. Hockey: a team's goals leader at 3 (hat trick). Soccer: three goals by one
+// player in ESPN's scoring plays (own goals and shootout kicks don't count). Baseball: a team with no hits once the 8th starts.
+const SPECIAL_LEAGUES = ["nba", "nhl", "epl", "ucl", "mlb", "wnba", "mls", "laliga", "seriea", "bundesliga", "ligue1", "uel", "facup"];
+const SPECIAL_PTS = { nba: [40, 50, 60, 70], wnba: [35, 40, 45, 50] };
+function specials(g, c, cs) {
+  const sport = SPORT[g.league], out = [];
+  for (const sd of ["away", "home"]) {
+    const x = cs[sd]; if (!x) continue;
+    const L = {}; for (const y of x.leaders || []) { const t = (y.leaders || [])[0]; if (t && t.athlete) L[y.name] = t; }
+    const aid = (t) => String((t.athlete || {}).id || ""), nm = (t) => String((t.athlete || {}).displayName || (t.athlete || {}).shortName || "");
+    if (sport === "bball" && SPECIAL_PTS[g.league]) {
+      const pt = L.points; if (pt && aid(pt)) out.push({ k: "pts", sd, id: aid(pt), n: nm(pt), v: Number(pt.value) || 0 });
+      const r = L.rating, big = r ? [...String(r.displayValue || "").matchAll(/(\d+) (PTS|REB|AST|STL|BLK)\b/g)].filter((m) => Number(m[1]) >= 10) : [];
+      if (r && aid(r) && big.length >= 3) out.push({ k: "td", sd, id: aid(r), n: nm(r), d: big.map((m) => `${m[1]} ${m[2]}`).join(", ") });
+      else if (L.points && L.rebounds && L.assists && aid(L.points) && aid(L.points) === aid(L.rebounds) && aid(L.points) === aid(L.assists)
+        && [L.points, L.rebounds, L.assists].every((t) => Number(t.value) >= 10))
+        out.push({ k: "td", sd, id: aid(L.points), n: nm(L.points), d: `${Number(L.points.value)} PTS, ${Number(L.rebounds.value)} REB, ${Number(L.assists.value)} AST` });
+    }
+    if (sport === "hockey" && L.goals && aid(L.goals) && Number(L.goals.value) >= 3) out.push({ k: "hat", sd, id: aid(L.goals), n: nm(L.goals), v: Number(L.goals.value) });
+    if (sport === "baseball" && Number((c.status || {}).period) >= 8 && x.hits != null && Number(x.hits) === 0) out.push({ k: "nh", sd });
+  }
+  if (sport === "soccer") {
+    const ids = {}; for (const sd of ["away", "home"]) ids[String(((cs[sd] || {}).team || {}).id || "")] = sd;
+    const n = {};
+    for (const d of c.details || []) {
+      if (!d.scoringPlay || d.ownGoal || d.shootout) continue;
+      const a = (d.athletesInvolved || [])[0], sd = ids[String((d.team || {}).id || "")]; if (!a || !a.id || !sd) continue;
+      const o = n[a.id] = n[a.id] || { k: "hat", sd, id: String(a.id), n: String(a.displayName || a.shortName || ""), v: 0, m: [] };
+      o.v++; const t = String((d.clock || {}).displayValue || ""); if (t) o.m.push(t);
+    }
+    for (const o of Object.values(n)) if (o.v >= 3) out.push(o);
+  }
+  return out;
 }
 
 // The expanded Dynamic Island's extra lines (3.38.0), only while the game is on and only what ESPN's scoreboard sends
@@ -988,6 +1048,18 @@ async function runAlerts0(env, half) {
     for (const i of Object.keys(followedIn(pw, games))) want.add(i);  // games of players you follow (3.117.0)
     if (bd.on && bd.auto) for (const i of w.slate || []) if (games[String(i)] && !games[String(i)].custom) { want.add(String(i)); early.add(String(i)); }
     if (bd.on && !bd.auto && Array.isArray(bd.ids)) for (const i of bd.ids) if (games[String(i)]) { want.add(String(i)); early.add(String(i)); } }
+  // Something special (3.256.0): live games in the sports someone picked, a few leagues at most so the run stays under its
+  // request limit (each league is one more ESPN scoreboard read; leagues already read for slates cost nothing)
+  { const spSports = new Set(); for (const w of active) { const sp = merged(docs[w.prefix + "prefs/notify"]).special || {}; if (sp.on) for (const k of ["bball", "hockey", "soccer", "baseball"]) if (sp[k] !== false) spSports.add(k); }
+    if (spSports.size) {
+      const have = new Set([...want].map((i) => (games[i] || {}).league)), extra = new Set();
+      for (const lg of SPECIAL_LEAGUES) {
+        if (!spSports.has(SPORT[lg])) continue;
+        const ids = Object.entries(games).filter(([, g]) => g.league === lg && g.ev && now - new Date(g.start) >= -60000 && now - new Date(g.start) <= 5 * 3600000).map(([i]) => i);
+        if (!ids.length) continue;
+        if (!have.has(lg)) { if (extra.size >= 6) continue; extra.add(lg); }
+        ids.forEach((i) => want.add(i));
+      } } }
   const sc = await liveScores(games, want, now, early);
   // ESPN's box score for finished games with a followed player whose final line hasn't gone out yet, once per game this minute
   const BOX = {}, boxFor = async (i) => {
@@ -1016,7 +1088,7 @@ async function runAlerts0(env, half) {
       const t = Date.parse(s.state === "pre" && s.start ? s.start : g.start); if (isNaN(t) || now < t - 80 * 60000 || now > t + 10 * 60000) continue;
       const sum = await boxFor(i); if (sum) lus[i] = sum;
     }
-    const sent = { date: D, brief: !!s0.brief, lineups: [...(s0.lineups || [])], plstart: [...(s0.plstart || [])], plfinal: [...(s0.plfinal || [])], reminders: [...(s0.reminders || [])], finals: [...(s0.finals || [])], live: Object.assign({}, s0.live || {}), liveAt: Object.assign({}, s0.liveAt || {}), upsets: [...(s0.upsets || [])],
+    const sent = { date: D, brief: !!s0.brief, lineups: [...(s0.lineups || [])], plstart: [...(s0.plstart || [])], plfinal: [...(s0.plfinal || [])], reminders: [...(s0.reminders || [])], finals: [...(s0.finals || [])], live: Object.assign({}, s0.live || {}), liveAt: Object.assign({}, s0.liveAt || {}), upsets: [...(s0.upsets || [])], special: [...(s0.special || [])],
       close: [...(s0.close || [])], ot: [...(s0.ot || [])], goals: [...(s0.goals || [])], la: JSON.parse(JSON.stringify(s0.la || {})),
       board: s0.board ? JSON.parse(JSON.stringify(s0.board)) : null, bfin: Object.assign({}, s0.bfin || {}), blive: Object.assign({}, s0.blive || {}), broll: Number(s0.broll) || 0 };
     const before = JSON.stringify(sent);

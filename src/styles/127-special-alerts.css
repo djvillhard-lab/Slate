@@ -1,0 +1,6 @@
+/* Settings > Alerts: Something special's sport chips (3.256.0). The button kit gives them the capsule, its height and the
+   44-point tap area; picked is lit glass in ink, not picked stays plain glass in the quieter text color. */
+.nt-sp-sports { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 0 12px; }
+.nt-sp-sports[hidden] { display: none; }
+html .nt-sp-sports .csp-c:not(#_):not(#_) { padding-left: 12px !important; padding-right: 12px !important; font-weight: 700; color: var(--sub); opacity: .75; }
+html .nt-sp-sports .csp-c.on:not(#_):not(#_) { background: var(--lg-lit) !important; border-color: var(--accent) !important; box-shadow: var(--lg-hi) !important; color: var(--ink); opacity: 1; }

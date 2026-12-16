@@ -1,9 +1,17 @@
 # Notifications (alerts, live notifications, Dynamic Island)
-Last updated: Nov 18, 2026, 3.113.0
+Last updated: Dec 16, 2026, 3.256.0
 Code: `worker/alerts.js` (minute cron: alerts, live notifications, scoreboard), `ios/SlateLive/SlateLiveActivity.swift`,
 `ios/Shared/SlateGameAttributes.swift`; settings page `src/app/220-notifications.js`. Plan: `docs/NOTIFICATIONS-PLAN.md`.
 
 ## Done
+- 3.256.0 (Jack's idea, DJ approved Dec 16): **Something special** alerts, Settings > Alerts under Upset watch, off by
+  default (`special: {on, bball, hockey, soccer, baseball}` in prefs/notify; sport chips show once it's on). Any live game,
+  not just slate/teams. `specials()` in worker/alerts.js reads only ESPN scoreboard numbers: team points leader at
+  40/50/60/70 (WNBA 35/40/45/50, one alert per level, lower levels marked sent), triple-double from the rating leader's
+  line (three stats 10+) or one player leading points+rebounds+assists at 10+, NHL goals leader at 3, soccer 3 scoring
+  plays by one player (no own goals/shootout), MLB a team at 0 hits once period >= 8. A miss is fine; never a false one.
+  Sent list `special` keys `<game>:pts40:<athlete>`, `:td:`, `:hat:`, `:nh:<side>`. Leagues not already read for
+  slates add one scoreboard read each, capped at 6 extra per run (SPECIAL_LEAGUES order). College hoops left out (size).
 - 3.112.0 (iPhone build, competitor review recs 8 and 9):
   - Tonight's slate widget (`ios/SlateLive/SlateTonightWidget.swift`, kind "SlateTonight", small + medium; large
     added in 3.113.0 at DJ's ask: 8 games in 2 columns of 4 as TonightTile: two LeanShape pills (fixed 10 pt lean,
