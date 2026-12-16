@@ -178,6 +178,7 @@
         // 3.90.5: the stats line on one line here too, the longest version that fits, without an "MSU:" in front (as on the slate)
         if (agl && agl.classList.contains("hl-pre") && PV[g.id] && PV[g.id].text) { agl.classList.add("hl-one"); } var agn = pvNewsNode(g); if (agn) row.appendChild(agn); } }   // 3.90.0: 📰 News lines on All games too  // All games: the same one-liners (3.39.0)
     if ((mode === "lineup" || mode === "games") && !g.custom && st.kind === "over") { var wb = wwbNode(g, row, mode === "games"); if (wb) row.appendChild(wb); }  // 3.103.0
+    if (mode === "lineup" && !g.custom && st.kind !== "over") { var cw = cwNode(g); if (cw) row.appendChild(cw); }   // 3.255.0: "👀 Drew is watching too" (172-cowatch.js)
     if ((mode === "lineup" || mode === "games") && !g.custom) mybBars(g).forEach(function (x) { row.appendChild(x); });  // your own bets on this game (3.86.0)
     if (openTray) row.appendChild(openTray);
     if (mode === "lineup" && isDuo && state.view === "game" && state.gameId === g.id) row.classList.add("picked");

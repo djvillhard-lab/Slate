@@ -15,6 +15,7 @@ import { factCheck, teamFacts } from "./factcheck.js";
 import { usageRoute } from "./usage.js";
 import { photosRoute } from "./photos.js";
 import { weatherRoute } from "./weather.js";
+import { cowatchRoute } from "./cowatch.js";  // "watching too" on slate cards (3.255.0)
 import { leadersRoute } from "./leaders.js";  // season stat leaders for Explore league pages (3.254.0)
 import OFFICIAL_VIDEOS from "./official-videos.json";  // game highlights from official channels only (DJ, Dec 13)  // weather on football, soccer and baseball cards (3.241.0)
 import { googleRoutes } from "./google.js";
@@ -549,6 +550,14 @@ Explain the call to a casual fan in 2 or 3 short sentences, 60 words at most: wh
       return json({ prod: await bcRequest(env, "production", "GET", "/all-channels"), sandbox: await bcRequest(env, "sandbox", "GET", "/all-channels") });
     }
     // the slate or teams just changed on the phone: follow those games now, not at the next 10-minute tick
+    // "👀 Drew is watching too": who else in the family has each of today's games on their slate (worker/cowatch.js, 3.255.0)
+    if (url.pathname === "/api/cowatch" && req.method === "POST") {
+      let p; try { p = await req.json(); } catch { return json({ error: "bad request" }, 400); }
+      const me = await whoIs(env, p && p.pass); if (!me) return json({ error: "Wrong passcode" }, 403);
+      if (!env.SUPABASE_SECRET) return json({ error: "not set up" }, 503);
+      const out = await cowatchRoute(env, me, p, { patchDoc }).catch((e) => ({ error: String(e && e.message || e).slice(0, 200) }));
+      return json(out, out.error ? 400 : 200);
+    }
     if (url.pathname === "/api/follow" && req.method === "POST") {
       let p; try { p = await req.json(); } catch { return json({ error: "bad request" }, 400); }
       if (p && p.action === "status" && p.key) { const out = await morningStatus(env, p).catch((e) => ({ error: String(e && e.message || e).slice(0, 200) })); return json(out, out.error ? 400 : 200); }

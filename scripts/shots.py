@@ -19,7 +19,7 @@ upcoming games), --full (the whole page, not just the first screen), --wait seco
 --pane left|right (open Duo: which side the page, game, filters and --click go to; default right; --eval runs on the whole screen),
 --two (open Duo, 3.141.0: show two pages side by side; without it the page is full screen),
 --doc "path=file.json" (show a shared document, e.g. newsdeep/play-day-2026-12-02, with that file's contents for this run),
---readonly (with a passcode: log in but block every save), --wx-demo (made-up weather on football, soccer and baseball games, every icon in turn), --gate [invite] (no passcode: show the log-in page, or the sign-up page with a pretend invite),
+--readonly (with a passcode: log in but block every save), --wx-demo (made-up weather on football, soccer and baseball games, every icon in turn), --cw-demo (made-up "watching too" names on every slate game), --gate [invite] (no passcode: show the log-in page, or the sign-up page with a pretend invite),
 --safari (the website in Safari on an iPhone, not the app; invites get a pretend TestFlight link).
 
 Pages: any view SlateApp.go() opens (lineup, games, tv, teams, moments, best, news, settings, notify, rules),
@@ -96,6 +96,7 @@ def main():
     font = ""  # --font: the Font setting for this run (233-fonts.js)
     ev, name, readonly, gate = None, "", False, None
     wxdemo = False  # --wx-demo: made-up weather for every game (3.241.0)
+    cwdemo = False  # --cw-demo: made-up "watching too" names on every game (3.255.0)
     inits = []  # --init "js": run before the page loads, every load (e.g. localStorage.setItem('slate-welcome','1') opens the new-person welcome)
     fake_docs = {}  # --doc "path=file.json": show a shared document (e.g. newsdeep/play-day-2026-12-02) with this file's contents
     swaps = []  # --espn-swap "a=>b,c=>d": change ESPN request URLs (e.g. show last season's playoffs: "dates=202611=>dates=202511")
@@ -133,6 +134,7 @@ def main():
         if a == "--name": name = args[i + 1]; i += 2; continue
         if a == "--espn-swap": swaps += [x.split("=>", 1) for x in args[i + 1].split(",") if "=>" in x]; i += 2; continue
         if a == "--readonly": readonly = True; i += 1; continue
+        if a == "--cw-demo": cwdemo = True; i += 1; continue  # 3.255.0: made-up "watching too" names on every game of the day (/api/cowatch)
         if a == "--wx-demo": wxdemo = True; i += 1; continue  # 3.241.0: made-up weather from /api/wx (every kind of icon, in turn), since Open-Meteo can't be reached from a sandbox
         if a == "--doc": k, f = args[i + 1].split("=", 1); fake_docs[k] = json.load(open(f)); i += 2; continue  # a shared document as this file has it, for this run only
         if a == "--font": font = args[i + 1]; i += 2; continue
@@ -151,6 +153,18 @@ def main():
     index, ver = os.path.join(ROOT, "index.html"), os.path.join(ROOT, "version.json")
     os.makedirs(OUT, exist_ok=True)
 
+    def cw_demo(route):  # --cw-demo: /api/cowatch answers "Drew", "Dad", or both, for each of the day's games (ids from the shared slates/<day>)
+        import urllib.request, urllib.parse
+        d = (json.loads(route.request.post_data or "{}") or {}).get("date", "")
+        key = re.search(r'const PUB = "([^"]+)"', open(os.path.join(ROOT, "worker", "index.js")).read()).group(1)
+        paths = ",".join(urllib.parse.quote(x, safe="") for x in [f"slates/{d}", f"slates/{d}-ncaam", f"slates/{d}-ncaaw", f"slates/{d}-ncaaf"])
+        ids = []
+        try:
+            req = urllib.request.Request(f"https://xpkzcdaawaqiqgwkkwst.supabase.co/rest/v1/docs?select=games:data->games&path=in.({paths})", headers={"apikey": key, "Authorization": "Bearer " + key})
+            for row in json.load(urllib.request.urlopen(req, timeout=20)): ids += [str(g.get("id")) for g in (row.get("games") or []) if isinstance(g, dict) and g.get("id")]
+        except Exception as e: print("cw-demo: couldn't read the day's games:", e)
+        names = [["Drew"], ["Dad"], ["Dad", "Drew"], ["Dad", "DJ", "Drew"]]
+        route.fulfill(body=json.dumps({"ok": True, "off": False, "family": True, "games": {g: names[n % len(names)] for n, g in enumerate(ids)}}), content_type="application/json")
     def wx_demo(route):  # --wx-demo: a different made-up forecast for each game, cycling through snow, rain, storms, wind, cold and the sky
         from urllib.parse import urlparse, parse_qs
         items = (parse_qs(urlparse(route.request.url).query).get("v") or [""])[0].split(";")
@@ -244,6 +258,7 @@ def main():
             page.route(re.compile(r".*/version\.json.*"), lambda r: r.fulfill(path=ver, content_type="application/json"))
             page.route(re.compile(r"^https://site\.api\.espn\.com/.*"), espn)
             if wxdemo: page.route(re.compile(r".*/api/wx\?.*"), wx_demo)
+            if cwdemo: page.route(re.compile(r".*/api/cowatch$"), cw_demo)
             page.route(re.compile(r".*/api/depth\?.*"), depth_local)
             page.route(re.compile(r".*/api/leaders\?lg=\w+$"), leaders_local)
             page.route(re.compile(r".*/api/wire\?lg=\w+$"), wire_local)  # News injuries and moves from this copy of worker/wire.js (3.115.0)
@@ -269,7 +284,7 @@ def main():
                 if dk.startswith("videos/"):
                     page.route(re.compile(r".*/api/videos\?d=" + re.escape(dk[7:]) + r"$"), (lambda dv: lambda r: r.fulfill(body=json.dumps({"games": dv.get("games") or {}}), content_type="application/json"))(dv))
             if not pw or readonly:  # read-only: nothing this run does can be saved (the passcode check itself still goes through)
-                page.route("**/*", lambda r: r.abort() if r.request.method not in ("GET", "HEAD", "OPTIONS") and "/api/whoami" not in r.request.url and "/api/docs" not in r.request.url else r.fallback())
+                page.route("**/*", lambda r: r.abort() if r.request.method not in ("GET", "HEAD", "OPTIONS") and "/api/whoami" not in r.request.url and "/api/docs" not in r.request.url and not (cwdemo and "/api/cowatch" in r.request.url) else r.fallback())
             if not pw and not gate:  # no passcode: just looking, without the log-in page on top
                 page.add_init_script("try{localStorage.setItem('slate-view-only','1')}catch(e){}")
             if gate == "invite": page.route("**/api/invite-check", lambda r: r.fulfill(body='{"ok":true,"app":"%s"}' % ("https://testflight.apple.com/join/SHOTS123" if safari else ""), content_type="application/json"))

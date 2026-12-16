@@ -257,3 +257,9 @@ DJ: "Need to ensure college rankings are updated as AP poll comes out."
 - DJ: "Don't show Blues App when I can't even click on it." Cards (slate and All games, `statusSide` in 060-cards.js) show at most two channels, and only ones `watchOptions` can open (national TV via YouTube TV, ESPN/Peacock apps, streamers). Team apps and local channels with no app are left off the card; the matchup page still lists all of them.
 - Golf/F1 event cards (165-events.js) still show a plain label for an unknown channel; not changed.
 - 3.254.6 (HQ review, Dec 16): `slateWidenLeague` (170-slate-page.js) stops a widened league line before the unfolded Duo feature card's one-liner divider (`.hl` in column 3) and counts `.hl` as something it must not touch.
+
+## Watching too (3.255.0, DJ Dec 16, 2026: Olivia's idea, on by default)
+- A `.g-lu .g-cw` line on upcoming and live slate cards: "👀 Drew is watching too". Client `172-cowatch.js` (`cwNode`, called from `gameRow` in 150-game-row.js); server `worker/cowatch.js`, POST `/api/cowatch {pass, date, off?}`.
+- Source: `alertsets/<day>.people[].slate` (the alert job's list of everyone's slate games; only its `people` field is read). Family = DJ + registry people not `via: "app"`, never `tester`. Opt-out list `users/cowatch {off: {id: time}}`; off hides you both ways.
+- Asked when the slate draws for today, at most every 10 minutes, no timer. Settings row `#cw-row` (My slate > While you watch) uses the Show-scores switch look (`data-pref="cowatch"`, `#cw-seg` in 070-ux-review-3.css), hidden for people outside the family.
+- Check: `shots.py slate --readonly --cw-demo` answers with made-up names for every game. Not in the app tour (a self-explaining line).
