@@ -5,6 +5,13 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.253.0 (Dec 15, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Glass and Press Box have light versions now, so all four designs come in light and dark. Glass light: near-white frosted cards on a pale sky with a soft wash of color, dark navy lettering, each card still tinted by both teams' colors. Press Box light: the sports page on cream newsprint, dark ink and fine dark rules.
+- Today's Slate, View menu: the "Light or dark" row now shows in every design.
+- If your theme was already Sunday Paper and you use Glass or Press Box, the app turns light with this release. Pick Dark in the View menu to go back.
+- The "New designs" notes use each design's own button colors in light as well.
+
 ## 3.252.0 (Dec 15, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Marquee has a light version: white paper, black scoreboard lettering, the same team-color bars. The yellow-green stays as the fill on pressed buttons; where it was lettering or a thin line it becomes a dark olive, because yellow-green can't be read on white. It covers every page.

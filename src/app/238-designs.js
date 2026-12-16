@@ -45,7 +45,7 @@
   // settings as before. Classic shows those two themes; Marquee has a light palette of its own keyed on data-look
   // (132-design-marquee.css). Glass and Press Box have no light version: there the page is told it is dark whatever
   // the saved look says, so logos and team colors are picked for the dark page those designs really draw.
-  var DESIGN_LIGHT = { classic: 1, marquee: 1 };
+  var DESIGN_LIGHT = { classic: 1, marquee: 1, glass: 1, pressbox: 1 };  // 3.253.0: all four (DJ picked "All four designs get Light")
   function designHasLight() { return !!DESIGN_LIGHT[DESIGN]; }
   var applyLookDs = applyLook; applyLook = function () {
     var o = applyLookDs.apply(this, arguments);
