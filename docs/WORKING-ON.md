@@ -8,3 +8,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 |---|---|---|---|
 | DJ | shared: ios/ (folded Duo native side bar test, branch claude/project-thread-hank9t only, waits for DJ before main) | ios/Slate/RootView.swift, ios/Slate/WebModel.swift | 2026-12-16 03:20 |
 | DJ | shared: 280-ios-bridge.js + three-pages bar (same side bar test, branch only) | src/app/280-ios-bridge.js, src/app/283-three-pages.js | 2026-12-16 03:20 |
+| DJ | Friends (see a friend's slate): new button on Today's Slate | src/app/174-friends.js (new), worker/friends.js (new), worker/index.js (one route), src/app/170-slate-page.js (button), new style file | 2026-12-16 14:45 |
