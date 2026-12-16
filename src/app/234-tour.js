@@ -54,26 +54,37 @@
   }
   // each step: where it happens (go), what to light (at, first match wins; none = the panel sits in the middle), when it
   // applies (when), and what it says. Words are plain and short; the page itself does the showing.
-  // the View menu, open, for the designs stop (under the tour's shade like the page; the ring lights its Design buttons)
-  function tourMenu() { var b = tourFind(["#lineup-body .sl-sort"]); if (b && !$("sl-menu") && typeof slMenu === "function") slMenu(b, true); }
-  function tourMenuOff() { if ($("sl-menu") && typeof slMenuClose === "function") slMenuClose(); }
-  function tourDesigns() { var m = $("sl-menu"), h = m && Array.prototype.filter.call(m.querySelectorAll(".sl-menu-h"), function (x) { return x.textContent === "Design"; })[0]; return h && h.nextElementSibling || m || null; }
+  // 3.258.2 (DJ: "showing off the buttons on slate page, should immediately open them and point to what it's talking
+  // about"): the View menu, Suggestions, Friends and (in the app) Board stops open the real thing, under the tour's shade,
+  // and light it. Every step closes whatever the one before opened.
+  function tourOpen(f) { setTimeout(function () { if (tour.open) { try { f(); } catch (e) {} } }, 60); }
+  function tourMenuOff() {
+    try { if ($("sl-menu") && typeof slMenuClose === "function") slMenuClose(); } catch (e) {}
+    try { if ($("sheet-ssg") && $("sheet-ssg").classList.contains("open")) ssgClose(); } catch (e) {}
+    try { if ($("sheet-frd") && $("sheet-frd").classList.contains("open")) frdClose(); } catch (e) {}
+    try { if ($("sheet-board") && $("sheet-board").classList.contains("open")) closeBoard(); } catch (e) {}
+  }
+  function tourAt(s) { return typeof s.at === "function" ? s.at() : s.at; }
   function tourSteps() {
     var nav3 = tourNav3();
     return [
-      { title: "A quick tour of Slate", text: "Slate's core features, one at a time. Tap Next to keep going, or End tour any time.", go: function () { tourRow(false); tourGo("lineup"); tourTop(); } },
+      { title: "A quick tour of Slate", text: "Slate's core features, one at a time. Tap Start to begin, or End tour any time.", go: function () { tourRow(false); tourGo("lineup"); tourTop(); } },
       { title: "Your slate", text: "Built from your slate rules, so it's unique to you. Never miss a game you care about. Tap a game for a quick look.",
         at: ["#lineup-body .g"], go: function () { tourGo("lineup"); } },
       { title: "Watching too", text: "When other Slate users have the same game on their slate, its card says so. You can turn it off in Settings.",
         at: ["#lineup-body .g-cw"], when: function () { return !!tourFind(["#lineup-body .g-cw"]); }, go: function () { tourGo("lineup"); } },
-      { title: "View", text: "Make Slate look the way you like: sort by time or league, full cards or two columns, light or dark, and the text size.", at: ["#lineup-body .sl-sort"], go: function () { tourGo("lineup"); tourTop(); } },
-      { title: "Four designs", text: "Each design is a whole new look for the app: Classic, Glass, Marquee and Press Box. Try them any time from View.",
-        find: tourDesigns, go: function () { tourGo("lineup"); tourTop(); setTimeout(tourMenu, 60); } },
-      { title: "Suggestions", text: "Good games your rules didn't pick, and why they're worth it. Tap + to add one.", at: ["#lineup-body .ssg-btn:not(.ds-quick):not(.frd-btn)"], go: function () { tourGo("lineup"); tourTop(); } },
-      { title: "Friends", text: "See what your friends are watching. Add one by username; once they say yes, you see each other's slate.", at: ["#lineup-body .frd-btn"], go: function () { tourGo("lineup"); tourTop(); } },
+      { title: "View", text: "Change how Slate looks: four designs (Classic, Glass, Marquee and Press Box), light or dark, sort, layout and text size.",
+        // a short screen (the open Duo sideways) can't show the whole menu with the panel: light just its Design buttons
+        at: function () { var m = $("sl-menu"); return m && m.offsetHeight > window.innerHeight * 0.6 ? ["#sl-menu .tour-ds"] : ["#sl-menu"]; },
+        go: function () { tourGo("lineup"); tourTop(); tourOpen(function () {
+          var b = tourFind(["#lineup-body .sl-sort"]); if (b && typeof slMenu === "function") slMenu(b, true);
+          Array.prototype.forEach.call(document.querySelectorAll("#sl-menu .sl-menu-h"), function (h) { if (h.textContent === "Design" && h.nextElementSibling) h.nextElementSibling.classList.add("tour-ds"); });
+        }); } },
+      { title: "Suggestions", text: "The ✦ button: good games your rules didn't pick, and why they're worth it. Tap + to add one.", at: ["#sheet-ssg.open .sheet"], go: function () { tourGo("lineup"); tourTop(); tourOpen(function () { if (typeof ssgOpen === "function") ssgOpen(); }); } },
+      { title: "Friends", text: "The two-people button: see what your friends are watching. Add one by username; once they say yes, you see each other's slate.", at: ["#sheet-frd.open .sheet"], go: function () { tourGo("lineup"); tourTop(); tourOpen(function () { if (typeof frdOpen === "function") frdOpen(); }); } },
       { title: "The matchup page", text: "Press and hold a game for everything about it: the preview, a live play by play, then the box score and highlights.", go: function () { tourGo("lineup"); tourTop(); } },
       { title: "Board", text: NATIVE ? "Your games in one live scoreboard on your Lock Screen, 4 at a time." : "In the iPhone app, Board puts your games in one live scoreboard on your Lock Screen.",
-        at: ["#n3-bd", "#lineup-body .lo-board"], go: function () { tourGo("lineup"); } },
+        at: NATIVE ? ["#sheet-board.open .sheet"] : ["#n3-bd", "#lineup-body .lo-board"], go: function () { tourGo("lineup"); if (NATIVE) tourOpen(function () { if (typeof openBoard === "function") openBoard(); }); } },
       { title: "Change the day", text: "Go back or ahead a day. Today brings you back.", at: ["#n3-dr"], when: function () { return nav3; }, go: function () { tourGo("lineup"); tourTop(); } },
       { title: "Three pages", text: "Explore, your slate and All games. Tap one, or swipe sideways.", at: ["#n3-bar"], when: function () { return nav3; }, go: function () { tourRow(false); tourGo("lineup"); tourTop(); } },
       { title: "More behind the hammer", text: "Tap the lit hammer for Box Office, On TV, Teams and Standings.", at: ["#n3-row"], when: function () { return nav3; }, go: function () { tourGo("lineup"); tourTop(); tourRow(true); } },
@@ -104,11 +115,13 @@
     document.body.appendChild(o); document.documentElement.classList.add("tour-on");
     tour.el = o; tour.ring = ring; tour.box = box;
     window.addEventListener("resize", tourPlace); window.addEventListener("scroll", tourPlace, true);
+    // a sheet sliding up or a card redrawing moves things without a scroll: keep the ring on it while the tour is open
+    tour.iv = setInterval(tourPlace, 300);
     tourShow();
   }
   function tourClose(finished) {
     if (!tour.open) return;
-    tour.open = false; clearTimeout(tour.t); cancelAnimationFrame(tour.raf);
+    tour.open = false; clearTimeout(tour.t); clearInterval(tour.iv); cancelAnimationFrame(tour.raf);
     window.removeEventListener("resize", tourPlace); window.removeEventListener("scroll", tourPlace, true);
     if (tour.el) tour.el.remove(); tour.el = null; document.documentElement.classList.remove("tour-on");
     tourRow(false); tourExplore("home"); tourMenuOff();
@@ -135,10 +148,10 @@
     var nx = el("button", "tour-next", s.end ? "Finish" : tour.i === 0 ? "Start" : "Next"); nx.type = "button";
     nx.addEventListener("click", function () { if (s.end) { tourClose(true); return; } tour.i++; tourShow(); });
     foot.appendChild(nx); box.appendChild(foot);
-    tour.nudged = false; tour.ring.hidden = true; tour.el.classList.remove("lit"); tour.box.classList.add("mid"); tour.box.style.top = ""; tour.box.style.bottom = "";
+    tour.nudged = false; tour.found = false; tour.ring.hidden = true; tour.el.classList.remove("lit"); tour.box.classList.add("mid"); tour.box.style.top = ""; tour.box.style.bottom = "";
     // the page draws what the step asked for, then the ring finds it (scrolled into view if it is off screen)
     tour.t = setTimeout(function () {
-      var t = s.find ? s.find() : s.at ? tourFind(s.at) : null; tour.target = t;
+      var t = s.at ? tourFind(tourAt(s)) : null; tour.target = t; tour.found = true;
       if (t) { var r = t.getBoundingClientRect(), vh = window.innerHeight; if (r.top < tourHead() + 4 || r.bottom > vh - 140) { t.scrollIntoView({ block: "center" }); } }
       tour.t = setTimeout(tourPlace, t ? 120 : 0);
     }, 260);
@@ -150,7 +163,9 @@
     if (!tour.open) return;
     cancelAnimationFrame(tour.raf);
     tour.raf = requestAnimationFrame(function () {
-      var t = tour.target, ring = tour.ring, box = tour.box;
+      var t = tour.target, ring = tour.ring, box = tour.box, st = tour.steps[tour.i];
+      // the page redrew under the tour (live scores, a sheet filling in): find the lit thing again
+      if (tour.found && (!t || !t.isConnected) && st && st.at) { t = tour.target = tourFind(tourAt(st)); }
       if (!t || !t.isConnected) { ring.hidden = true; tour.el.classList.remove("lit"); box.classList.add("mid"); box.style.top = ""; box.style.bottom = ""; return; }
       var r = t.getBoundingClientRect(), pad = 6, vh = window.innerHeight;
       var top = Math.max(4, r.top - pad), bot = Math.min(vh - 4, r.bottom + pad);
@@ -166,7 +181,7 @@
         // a short screen (the open Duo sideways): the lit thing moves up to just under the header, the ring keeps only its
         // top part, and the panel sits under that
         var hb = tourHead();
-        if (!tour.nudged && getComputedStyle(t).position !== "fixed" && !t.closest(".n3") && Math.abs(r.top - hb - 8) > 4) { tour.nudged = true; var dy = r.top - hb - 8; if (isDuo && $("pane-r")) $("pane-r").scrollTop += dy; else window.scrollBy(0, dy); return; }
+        if (!tour.nudged && getComputedStyle(t).position !== "fixed" && !t.closest(".n3, .sheet-backdrop, #sl-menu") && Math.abs(r.top - hb - 8) > 4) { tour.nudged = true; var dy = r.top - hb - 8; if (isDuo && $("pane-r")) $("pane-r").scrollTop += dy; else window.scrollBy(0, dy); return; }
         var cut = Math.max(top + 40, vh - 8 - h - 12);
         if (cut < bot) ring.style.height = Math.max(0, cut - top) + "px";
         box.style.top = ""; box.style.bottom = "8px";

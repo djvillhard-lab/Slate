@@ -5,6 +5,13 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.258.2 (Dec 16, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- App tour, DJ's second round: the slate's buttons now open what they show, one stop each. View opens its menu and lights it (on the open Duo, just the four design buttons), Suggestions and Friends open their sheets, and in the app Board opens its sheet. Each stop closes what the one before opened.
+- The first stop says "Tap Start" to match its button.
+- The highlight stays on what it points at while the page redraws or a sheet slides up, so it no longer lands beside your game.
+- Still DJ only while DJ tries it.
+
 ## 3.258.1 (Dec 16, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - The app tour is shorter and simpler, from DJ's notes: "A quick tour of Slate", one or two short sentences a stop.

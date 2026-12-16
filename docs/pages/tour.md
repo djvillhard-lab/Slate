@@ -59,4 +59,13 @@ most out of it." Then: "Let me test and approve before pushing for all users", s
   "A quick tour of Slate", "Make the slate yours" was folded into Your slate, and a new "Four designs" stop opens the
   View menu (`tourMenu`, lowered under the shade while the tour is on) and lights its Design buttons (`find: tourDesigns`).
   Every step's go closes the menu first (`tourMenuOff`).
+- 3.258.2, DJ's second round ("showing off the buttons on slate page, should immediately open them and point to what
+  it's talking about. Don't spend more than one step on each"): View, Suggestions, Friends and Board (app only) each open
+  the real menu/sheet (`tourOpen`), lowered under the shade (115-tour.css), and light it; Four designs merged back into
+  View (short screens light `.tour-ds`, the Design buttons). `at` may be a function (`tourAt`). A 300 ms re-place while
+  the tour is open (`tour.iv`) and a re-find when the lit element is redrawn keep the ring on target ("didn't outline
+  my matchup correctly"). Intro says "Tap Start".
+- QA recipe (Claire, 3.258.2): a shots.py --eval that taps through every stop and prints each ring and any panel off
+  screen or over the ring, at iphone, folded and open; open Duo pages live in an iframe (find the document holding
+  `#tour-card`). Use `--cw-demo --frd-demo` so the Watching too and Friends stops have something to show.
 - Open: flip TOUR_ALL once DJ approves.
