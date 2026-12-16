@@ -40,9 +40,9 @@
   },
   "previousFocus": [],
   "lastSession": {
-    "at": "2026-12-16T06:20:00Z",
-    "summary": "First team meeting (All Hands, own agents): intros, first impressions, ideas.",
-    "next": "DJ picks where to begin; Alex recommends Marcus making room under the size budget."
+    "at": "2026-12-16T06:50:00Z",
+    "summary": "Team research + Slate review (each person as their own agent): top 3 learnings and top changes each.",
+    "next": "DJ picks where to start."
   },
   "automation": {
     "scheduledAutomations": false,
@@ -55,8 +55,8 @@
   "nextIds": {
     "task": 7,
     "decision": 7,
-    "idea": 22,
-    "activity": 9
+    "idea": 39,
+    "activity": 10
   },
-  "updatedAt": "2026-12-16T06:30:00Z"
+  "updatedAt": "2026-12-16T06:50:00Z"
 }

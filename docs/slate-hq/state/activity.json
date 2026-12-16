@@ -2,6 +2,17 @@
   "_about": "Meaningful events only: work completed, decisions, assignment and focus changes. Newest first. Not a log of every chat.",
   "activity": [
     {
+      "id": "ACT-009",
+      "at": "2026-12-16T06:50:00Z",
+      "who": "alex",
+      "type": "research",
+      "text": "DJ asked each person to research their field and review Slate. Six agents ran on their own; 17 ideas saved, none approved. Back to Solo.",
+      "related": [
+        "IDEA-022",
+        "IDEA-038"
+      ]
+    },
+    {
       "id": "ACT-008",
       "at": "2026-12-16T06:30:00Z",
       "who": "marcus",
