@@ -15,7 +15,7 @@ Review doc: https://claude.ai/artifact/4u9aVTFVJ1SyhjTKWZE3LB. Screenshots in DJ
 | 6 | Fewer slate buttons: label the Suggestions sparkle, gear out of page headers | No (DJ, Dec 15: skip; both are his own picks, 3.236.1 and 3.129.3) |
 | 7 | All games opens on Live while games are live | No |
 | — | Cut the four designs to Classic plus one by mid-January | Yes; DJ picks which one in early January |
-| — | Try Apple's side bar on the folded Duo, on a branch | Waiting |
+| — | Try Apple's side bar on the folded Duo, on a branch | Yes (DJ, Dec 15: "ok let's try it") |
 
 ## Done
 - 3.253.5 (change 2): one test, `pvShowText` in `100-highlights.js`, decides if a pre-game line may show; the slate's live cards (`150-game-row.js`) and All games (`160-all-games.js`) used to show PV text without it. A line that is only names and records is treated as the plain records line. A real pre-game storyline still shows on a live game until it has a live line (DJ's one-liner-on-every-game rule, 3.121.1), so this is narrower than "live line or nothing".
@@ -23,6 +23,7 @@ Review doc: https://claude.ai/artifact/4u9aVTFVJ1SyhjTKWZE3LB. Screenshots in DJ
 - 3.253.7 (change 5): `fitNames` (end of `110-box-score.js`), run 60 ms after `renderGame` (wrapper at the end of `140-game.js`), shortens only names that overflow: `.bxp-n` players to "F. Last", `.nmw .nm` and `.bx-tn` teams to the abbreviation, full name kept in `title`/`aria-label`. Not done: the Live feed's box score (`145-live-feed.js`, not claimed) and the open Duo items. On a second look the day capsule over Feed is the normal floating-bar overlap while scrolling (the card scrolls clear), and the line column is the panes' own 1fr layout (`097-panes.css`), so neither is cut off.
 - 3.253.9 (change 4, first half): `standFill` in `140-game.js` shows one `.st-row` per team (place, team, group name without "Conference"/"Division", record, extra) plus the Standings page button; `standTable` and the Top 25 card are gone. A live CFB matchup on iPhone measured about 4,630 points tall, down from about 5,440 earlier the same night. Folding what's below Team stats was NOT done: DJ asked on Dec 11 (3.231.0) for every matchup section open with no dropdowns, so that waits for his answer. Lesson: never `git stash pop` over a pull that changed index.html; commit first, and on a conflict run build.py --force before pushing (the 3.253.8 push carried conflict marks for about two minutes).
 - Change 6 not built: both halves undo DJ's own picks that the review missed. The Suggestions button is icon-only because DJ said "just the icon, not the word" (3.236.1), and Settings beside Search on every page is DJ's (3.129.3, and the Nov 27 simplicity review left it alone). Asked DJ on a card (Dec 15).
+- Side bar test: web half on main in 3.253.10 (`SlateApp.setSideBar` in `280-ios-bridge.js`, `283-three-pages.js` hides `#n3-bar` while it's on; old builds never call it). App half only on branch `claude/project-thread-hank9t` (`RootView.swift` bottom toolbar on the folded Duo = Explore, Slate, All games + More menu; `WebModel.swift` `sideBar`, sent on ready and when the fold changes). Written without a compiler; needs DJ to start an Xcode Cloud build from that branch to try it.
 
 ## Open
 - Change 1 is a working rule, written in CLAUDE.md under "Shipping a change".

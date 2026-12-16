@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.253.10 (Dec 15, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Behind the scenes, nothing changes yet: the page is ready for a test iPhone build that puts the pages (Explore, Slate, All games, More) in Apple's own side bar on the folded Duo, the way Apple's iPhone Duo guide asks. When a build like that tells the page, the page leaves out its own floating bar there. Today's app never does, so everything looks the same.
+
 ## 3.253.9 (Dec 15, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Matchup page (app review, change 4): the standings under Team stats are one row per team now, with its place, conference or division, record and games back ("2 · North Texas · American · 8-5"), then the "Full ... standings" button to the Standings page. Before, the page showed both teams' full conference tables and the whole Top 25 or playoff ranking, about a screen and a half on an iPhone. The poll rank still shows beside each team's name at the top. (This went live with 3.253.8 a few minutes early; for about two minutes the site was broken by a bad merge and then fixed.)
