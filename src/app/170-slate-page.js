@@ -228,6 +228,8 @@
     body.classList.toggle("sl2", slTwo());
     // 3.205.0: "Take a tour of new features" on top until the tour is taken or the card is closed (234-tour.js)
     var tcard = typeof tourCard === "function" ? tourCard() : null; if (tcard) body.appendChild(tcard);
+    // 3.257.0 (DJ, Dec 16): someone asking to be your friend, or a new friend and how to see their slate (174-friends.js)
+    if (state.date === todayInHome()) { var fcard = frdCard(); if (fcard) body.appendChild(fcard); }
     // until your settings (rules, teams) arrive, show the loading note rather than a slate built from the defaults
     var waitMine = (!state.settingsLoaded || (uid && !state.lineupLoaded)) && state.slateStatus !== "nodb";
     var lg = waitMine ? [] : lineupGames(), lgAll = lg, loading = (state.slateStatus !== "ready" && state.slateStatus !== "empty") || waitMine;
@@ -242,12 +244,14 @@
         // button that opens a menu. It rides on the first time or league heading's line (slSortPlace) so it adds no row.
         lo = el("div", "lo-row sl-sort-row");
         // 3.235.0 (DJ, Dec 12): Suggestions, left of Sort, opens other games worth adding (173-slate-suggest.js)
+        // 3.257.0 (DJ, Dec 16): Friends, left of Suggestions, opens your friends' slates for the day (174-friends.js)
+        var frb = frdBtn(); if (frb) lo.appendChild(frb);
         if (!isPastDay()) lo.appendChild(ssgBtn());
         lo.appendChild(slSortBtn());
         body.appendChild(lo);
       } else if (!isPastDay() && state.slateStatus === "ready") {
         // nothing on the slate yet: Suggestions still gets its own row
-        var sr = el("div", "lo-row ssg-row"); sr.appendChild(ssgBtn()); body.appendChild(sr);
+        var sr = el("div", "lo-row ssg-row"), frb2 = frdBtn(); if (frb2) sr.appendChild(frb2); sr.appendChild(ssgBtn()); body.appendChild(sr);
       }
       if (state.date === todayInHome() && lg.length) {
         // 3.155.1: Board sits at the end of the row (DJ, Dec 11, 3.226.1: the Live button and its count are gone from the slate)

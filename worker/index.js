@@ -16,6 +16,7 @@ import { usageRoute } from "./usage.js";
 import { photosRoute } from "./photos.js";
 import { weatherRoute } from "./weather.js";
 import { cowatchRoute } from "./cowatch.js";  // "watching too" on slate cards (3.255.0)
+import { friendsRoute } from "./friends.js";  // Friends: see a friend's slate (3.257.0)
 import { leadersRoute } from "./leaders.js";  // season stat leaders for Explore league pages (3.254.0)
 import OFFICIAL_VIDEOS from "./official-videos.json";  // game highlights from official channels only (DJ, Dec 13)  // weather on football, soccer and baseball cards (3.241.0)
 import { googleRoutes } from "./google.js";
@@ -556,6 +557,14 @@ Explain the call to a casual fan in 2 or 3 short sentences, 60 words at most: wh
       const me = await whoIs(env, p && p.pass); if (!me) return json({ error: "Wrong passcode" }, 403);
       if (!env.SUPABASE_SECRET) return json({ error: "not set up" }, 503);
       const out = await cowatchRoute(env, me, p, { patchDoc }).catch((e) => ({ error: String(e && e.message || e).slice(0, 200) }));
+      return json(out, out.error ? 400 : 200);
+    }
+    // Friends: ask, accept, remove, and a friend's slate for the day (worker/friends.js, 3.257.0)
+    if (url.pathname === "/api/friends" && req.method === "POST") {
+      let p; try { p = await req.json(); } catch { return json({ error: "bad request" }, 400); }
+      const me = await whoIs(env, p && p.pass); if (!me) return json({ error: "Wrong passcode" }, 403);
+      if (!env.SUPABASE_SECRET) return json({ error: "not set up" }, 503);
+      const out = await friendsRoute(env, me, p, { patchDoc }).catch((e) => ({ error: String(e && e.message || e).slice(0, 200) }));
       return json(out, out.error ? 400 : 200);
     }
     if (url.pathname === "/api/follow" && req.method === "POST") {

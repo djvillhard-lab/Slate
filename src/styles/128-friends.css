@@ -1,0 +1,33 @@
+/* Friends (3.257.0, DJ Dec 16; 174-friends.js): a round button left of Suggestions (it carries .ssg-btn, so every design
+   draws it the same way) and a bottom sheet built like the Suggestions sheet. */
+#lineup-body .frd-btn svg { color: var(--ink); }
+#lineup-body .frd-btn + .ssg-btn { margin-left: 8px; }
+#lineup-body .frd-btn.dot::before { content: ""; position: absolute; top: 2px; right: 2px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--bg); }
+#sheet-frd { overscroll-behavior: contain; }
+#sheet-frd .ssg-sheet { display: flex; flex-direction: column; gap: 8px; overflow: hidden; max-height: min(90%, 90dvh); }
+html body #sheet-frd .sheet.ssg-sheet { padding-right: 16px !important; padding-left: 16px !important; }
+html:has(#sheet-frd.open), html:has(#sheet-frd.open) body { overflow: hidden !important; }
+#sheet-frd .ssg-item .g .g-feed:not(#_):not(#_):not(#_) { display: none !important; }
+#sheet-frd .ssg-item .ctag.frd-mine { color: var(--head); font-weight: 800; background: color-mix(in srgb, var(--accent) 16%, var(--raise)); }
+.frd-chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 6px; scrollbar-width: none; }
+.frd-chips::-webkit-scrollbar { display: none; }
+.frd-chip { flex: none; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--lg-edge); background: var(--lg-fill); box-shadow: var(--lg-hi); color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.frd-chip[aria-selected="true"] { background: var(--lg-lit); color: var(--ink); font-weight: 800; }
+.frd-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
+.frd-who { flex: 1 1 auto; min-width: 0; font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+.frd-act { flex: none; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--lg-edge); background: var(--lg-fill); box-shadow: var(--lg-hi); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.frd-act.on { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
+.frd-act:disabled { opacity: .5; }
+.frd-add { display: flex; gap: 8px; margin: 2px 0 4px; }
+.frd-add input { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 16px; }
+.frd-msg { margin: 6px 2px; color: var(--muted); font-size: 14px; line-height: 1.35; }
+.frd-link { display: block; min-height: 44px; margin: 6px 0 0; padding: 0 2px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 14px; font-weight: 700; text-align: left; text-decoration: underline; cursor: pointer; }
+.frd-hits { margin: 0 0 4px; }
+.frd-state { flex: none; color: var(--muted); font-size: 14px; font-weight: 700; padding: 0 6px; }
+/* the card on top of Today's Slate: someone asking, or a new friend */
+#lineup-body .frd-card { margin: 8px 0 10px; padding: 12px 14px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 10%, var(--card)); border: 1px solid var(--line); }
+.frd-card-t { margin: 0; font-size: 16px; font-weight: 800; color: var(--head); line-height: 1.25; }
+.frd-card-s { margin: 4px 0 0; font-size: 14px; color: var(--muted); line-height: 1.35; }
+.frd-card-b { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+/* the "New designs" bubble (238-designs.js) floats over everything: not over the open sheet */
+html:has(#sheet-frd.open) .vh { visibility: hidden !important; }

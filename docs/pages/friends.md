@@ -1,0 +1,27 @@
+# Friends (see a friend's slate)
+Last updated: Dec 16, 2026, 3.257.0
+
+DJ (Dec 16): "If you're friends with someone, you can view their slate for the day." He picked "Username, and they say yes"
+(both people say yes before either sees the other's slate), and asked for a list of people while typing, an in-app notice
+for a new request that's easy to accept, and showing them how to see a friend's slate afterwards.
+
+## Done (3.257.0)
+- Server: `worker/friends.js`, POST /api/friends {pass, action}: list, search {q} (2+ letters, up to 8, username / first
+  name / id starts with it), ask {user | id}, accept, no, cancel, remove {id}, slate {id, date}. Stored in `users/friends`
+  {pairs: {"a|b" sorted: time}, asks: {"from>to": time}} with patchDoc. Asking someone who already asked you = friends.
+  Caps: 20 open asks, 50 friends. The test account can list but can't ask, and nobody can find it.
+- A friend's slate = their game ids from `alertsets/<day>.people` (tick.py, every 10 minutes; /api/follow right away), one
+  small field. Only for a friend; no alertset (a future day) = "isn't ready yet".
+- Pushes (their own `<prefix>prefs/push`, like alerts): "X wants to be your friend" on a new ask, "X said yes" on accept.
+- App: `src/app/174-friends.js`, styles `src/styles/128-friends.css`. Round two-people button left of Suggestions (carries
+  `.ssg-btn`, so all four designs draw it like Suggestions; a dot while someone is asking). Sheet: asks (Accept / No thanks),
+  friend chips, the picked friend's slate for the day the slate shows (gameRow "games" cards, + adds to yours, "On yours
+  too" tag, Remove with a second tap), Add a friend (type, matches appear, Ask), your username, Waiting for a yes (Cancel).
+- Card on top of today's slate: an ask with Accept / No thanks; after a yes (either side), "You and X are friends" with
+  "See X's slate" and "Got it" (seen friends in localStorage `slate-frd-seen`; first run on a phone marks all seen).
+- The list is asked once when the slate draws, at most every 10 minutes, no timer; the sheet asks again when opened.
+- Tour stop "Friends" after Suggestions (234-tour.js). Check with `scripts/shots.py lineup --readonly --frd-demo`.
+
+## Open
+- "Watching too" (172-cowatch.js) still uses the family, not friends. DJ may want friends there too.
+- Tapping the push opens the app, not the Friends sheet.
