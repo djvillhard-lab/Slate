@@ -30,3 +30,4 @@ html.vid-on, html.vid-on body { overflow: hidden !important; }
    page: short of iOS's clock and Wi-Fi */
 html[data-native].side-col:not(.duo) .vid-top { padding-right: 72px; }
 html.in-pane.pn-right .vid-top { padding-right: max(12px, var(--pn-isl, 0px)); }
+.vid-wait { position: absolute; left: 0; right: 0; top: 50%; margin: 0; text-align: center; color: #c9d1d9; font: 600 16px var(--font); }

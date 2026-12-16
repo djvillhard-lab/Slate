@@ -6,7 +6,8 @@ shows all of this. Embedded with that same top of Slate popup message that opens
 
 ## Files
 - `media/slate-video.mp4`: the video (about 60 s, 780x1688 H.264, ~2.7 MB, no sound). Served as a plain file by
-  Cloudflare (ranges work, so the phone can seek); it loads only when someone taps to watch.
+  Cloudflare, which sends it whole (no byte ranges, checked 3.261.0), so `vidOpen` fetches it and plays a blob copy
+  (3.262.1); it loads only when someone taps to watch.
 - `src/app/234-tour.js`: `vidOpen`/`vidClose` (full-screen player: a bar with Close, the video, an end panel with Watch
   again / Done), the slate card (`tourCard`), Settings > Help and about > Watch Slate in a minute (`#set-tour`),
   `tourAfterWelcome` (end of the new user setup) and `tourWords` (the setup's last page wording). Styles: `115-tour.css`.

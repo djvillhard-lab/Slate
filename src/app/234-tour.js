@@ -18,7 +18,7 @@
     if (vid.el) return;
     if (state.menuOpen) { state.menuOpen = false; render(); }
     var o = el("div", "vid"); o.id = "vid"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Slate in a minute");
-    var v = document.createElement("video"); v.className = "vid-v"; v.src = VID_SRC; v.muted = true; v.autoplay = true; v.controls = true; v.preload = "auto";
+    var v = document.createElement("video"); v.className = "vid-v"; v.muted = true; v.autoplay = true; v.controls = true; v.preload = "auto";
     v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", ""); v.setAttribute("aria-label", "A one-minute video of what Slate does");
     var x = el("button", "vid-x", "Close"); x.type = "button"; x.addEventListener("click", function () { vidClose(preview); });
     var end = el("div", "vid-end"); end.hidden = true;
@@ -30,16 +30,24 @@
     acts.appendChild(again); acts.appendChild(ok); end.appendChild(acts);
     v.addEventListener("ended", function () { vid.done = true; end.hidden = false; });
     v.addEventListener("timeupdate", function () { if (v.duration && v.currentTime / v.duration > 0.9) vid.done = true; });
-    v.addEventListener("error", function () { vidClose(true); toast("The video didn't load. Check your connection and try again.", null, 4000); });
+    v.addEventListener("error", function () { if (!v.getAttribute("src")) return; vidClose(true); toast("The video didn't load. Check your connection and try again.", null, 4000); });
     var top = el("div", "vid-top"); top.appendChild(el("b", null, "Slate in a minute")); top.appendChild(x);
     o.appendChild(top); o.appendChild(v); o.appendChild(end);
     document.body.appendChild(o); document.documentElement.classList.add("vid-on");
     vid.el = o; vid.done = false;
-    var pl = v.play(); if (pl && pl.catch) pl.catch(function () {});
+    // 3.261.1: the site sends files whole (no byte ranges), and an iPhone won't play a video it can't fetch in pieces,
+    // so the page fetches it (2.7 MB) and plays its own copy
+    var wait = el("p", "vid-wait", "Loading the video…"); o.appendChild(wait);
+    fetch(VID_SRC).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(function (b) {
+      if (vid.el !== o) return;
+      vid.url = URL.createObjectURL(b); v.src = vid.url; wait.remove();
+      var pl = v.play(); if (pl && pl.catch) pl.catch(function () {});
+    }).catch(function () { if (vid.el === o) { vidClose(true); toast("The video didn't load. Check your connection and try again.", null, 4000); } });
   }
   function vidClose(preview) {
     if (!vid.el) return;
     var v = vid.el.querySelector("video"); if (v) { try { v.pause(); } catch (e) {} v.removeAttribute("src"); try { v.load(); } catch (e) {} }
+    if (vid.url) { URL.revokeObjectURL(vid.url); vid.url = ""; }
     vid.el.remove(); vid.el = null; document.documentElement.classList.remove("vid-on");
     if (vid.done && !preview) tourMark("done");
     if (state.view === "lineup") keepScroll(renderLineup);
