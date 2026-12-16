@@ -53,6 +53,7 @@ Elsewhere: `worker/` (Cloudflare API, cron, alerts), `scripts/` (tick.py and the
 - Changing anything people see? Read `docs/DESIGN.md` first and reuse its parts.
 - Only one thread works on a file at a time. Shared files (above) and `ios/` get one thread at a time across the project.
 - One request = one release. Bundle the fixes from one message into one version instead of shipping each tweak.
+- **Pace (DJ, Dec 15, 2026, app review change 1):** wrong data, crashes and things cut off or covered ship the same day. Anything that moves, restyles or renames a page is held for one weekly release with a three-line "What's new" note in its changelog entry. A page that just moved keeps its new home for at least 30 days. `docs/pages/app-review.md` has the reasons.
 - If a request could reasonably go two ways and a wrong guess means redoing it, ask DJ first. Otherwise build.
 
 ## Shipping a change (every time)
