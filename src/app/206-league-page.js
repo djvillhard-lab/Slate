@@ -79,7 +79,7 @@
       var out = []; ((d && d.events) || []).forEach(function (e) {
         var cp = (e.competitions || [])[0] || {}, st = ((e.status || {}).type || {}).state; if (st !== "post") return;
         var a = null, h = null; (cp.competitors || []).forEach(function (x) { var t = x.team || {}, o = { name: t.displayName || t.name || "", short: t.shortDisplayName || t.name || "", abbr: t.abbreviation || "", color: t.color || "", score: x.score, win: !!x.winner, rank: ((x.curatedRank || {}).current || 99) }; if (x.homeAway === "home") h = o; else a = o; });
-        if (a && h) out.push({ id: (lg + "-" + a.abbr + "-" + h.abbr).toLowerCase().replace(/[^a-z0-9-]/g, ""), lg: lg, a: a, h: h });
+        if (a && h) out.push({ id: (lg + "-" + a.abbr + "-" + h.abbr).toLowerCase().replace(/[^a-z0-9-]/g, ""), lg: lg, a: a, h: h, conf: !!cp.conferenceCompetition });
       });
       c.data = out; lpRedraw();
     });
@@ -95,7 +95,7 @@
       dvToday().forEach(function (g) {
         if (lgs.indexOf(g.league) === -1 || status(g).kind !== "over" || !V[g.id]) return;
         if (college(g.league) && !(Number(g.awayRank) <= 25 || Number(g.homeRank) <= 25 || isFav(g.away, g.league) || isFav(g.home, g.league) || inLineup(g.id))) return;
-        var sc = scoreOf(g) || {}; out.push({ v: V[g.id], lg: g.league, game: g, a: { name: g.away, short: dvShort(g.away), score: sc.a, rank: Number(g.awayRank) || 99 }, h: { name: g.home, short: dvShort(g.home), score: sc.h, rank: Number(g.homeRank) || 99 }, ms: Date.parse(g.start) || 0 });
+        var sc = scoreOf(g) || {}; out.push({ v: V[g.id], lg: g.league, game: g, conf: !!(g.awayConf && g.awayConf === g.homeConf), a: { name: g.away, short: dvShort(g.away), score: sc.a, rank: Number(g.awayRank) || 99 }, h: { name: g.home, short: dvShort(g.home), score: sc.h, rank: Number(g.homeRank) || 99 }, ms: Date.parse(g.start) || 0 });
       });
       if (out.length) return { rows: out, day: today };
     }
@@ -103,10 +103,12 @@
     lgs.forEach(function (lg) { (lpBoard(lg, y) || []).forEach(function (x) {
       var v = VY[x.id] || VY[x.id + "-2"]; if (!v) return;
       if (college(lg) && !(x.a.rank <= 25 || x.h.rank <= 25 || isFav(x.a.name, lg) || isFav(x.h.name, lg))) return;
-      out.push({ v: v, lg: lg, a: x.a, h: x.h, ms: 0 });
+      out.push({ v: v, lg: lg, a: x.a, h: x.h, conf: x.conf, ms: 0 });
     }); });
     return { rows: out, day: y };
   }
+  // DJ (Dec 16): a college video names its conference (the channel) only for a conference matchup; otherwise no channel line
+  function lpChName(x) { if ((LEAGUES[x.lg] || {}).college && !x.conf) return ""; return x.v.ch ? vidCh(x.v.ch) : "YouTube"; }
   function lpYtThumb(id) { return "https://i.ytimg.com/vi/" + encodeURIComponent(id) + "/mqdefault.jpg"; }
   // the player: a sheet over the page (outside the page's own redraws, so a score update never restarts the video)
   function lpPlay(x) {
@@ -117,7 +119,7 @@
     fr.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&playsinline=1&rel=0&modestbranding=1";
     fr.title = "Full-game highlights"; fr.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen"); fr.setAttribute("allowfullscreen", ""); fr.referrerPolicy = "strict-origin-when-cross-origin";
     var fw = el("div", "lp-plf"); fw.appendChild(fr); box.appendChild(fw);
-    var meta = el("div", "lp-plm"), t = el("div"); t.appendChild(el("b", null, lpVidTitle(x))); t.appendChild(el("span", null, "Full-game highlights · " + (x.v.ch ? vidCh(x.v.ch) : "YouTube"))); meta.appendChild(t); box.appendChild(meta);
+    var meta = el("div", "lp-plm"), t = el("div"); t.appendChild(el("b", null, lpVidTitle(x))); t.appendChild(el("span", null, "Full-game highlights" + (lpChName(x) ? " · " + lpChName(x) : ""))); meta.appendChild(t); box.appendChild(meta);
     var row = el("div", "lp-plr"), url = "https://www.youtube.com/watch?v=" + id;
     var yt = el("a", "dv-btn"); yt.href = url; yt.target = "_blank"; yt.rel = "noopener"; yt.appendChild(el("span", null, "Open on YouTube")); yt.addEventListener("click", function (e) { if (inApp()) { e.preventDefault(); nativePost({ t: "open", url: url }); } });
     var cl = el("button", "dv-btn main"); cl.type = "button"; cl.appendChild(el("span", null, "Close")); cl.addEventListener("click", lpPlayClose);
@@ -141,7 +143,7 @@
       var ph = el("span", "lp-vth"), im = document.createElement("img"); im.alt = ""; im.loading = "lazy"; im.decoding = "async"; im.src = lpYtThumb(x.v.v); im.addEventListener("error", function () { im.remove(); }); ph.appendChild(im); ph.appendChild(el("i", "lp-play")); if (x.v.len) ph.appendChild(el("em", null, x.v.len)); b.appendChild(ph);
       var m = el("span", "lp-vm"), sides = dvSoc(x.lg) ? [x.h, x.a] : [x.a, x.h];
       sides.forEach(function (t) { var r = el("span", "lp-vs" + (t.score != null && t.score !== "" && sides.every(function (o) { return o === t || Number(t.score) >= Number(o.score); }) ? " w" : "")); r.appendChild(el("b", null, (t.rank && t.rank <= 25 ? t.rank + " " : "") + (t.short || t.name))); r.appendChild(el("strong", null, t.score != null ? String(t.score) : "")); m.appendChild(r); });
-      var sub = el("span", "lp-vc"); if (lgs.length > 1) sub.appendChild(dvLg(x.lg)); sub.appendChild(el("span", null, x.v.ch ? vidCh(x.v.ch) : "YouTube")); m.appendChild(sub);
+      var sub = el("span", "lp-vc"); if (lgs.length > 1) sub.appendChild(dvLg(x.lg)); var chn = lpChName(x); if (chn) sub.appendChild(el("span", null, chn)); if (sub.childNodes.length) m.appendChild(sub);
       b.appendChild(m); b.setAttribute("aria-label", "Play full-game highlights: " + lpVidTitle(x));
       b.addEventListener("click", function () { lpPlay(x); });
       pg.appendChild(b);
