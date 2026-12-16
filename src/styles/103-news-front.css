@@ -791,11 +791,11 @@ button.dv-lb.sel { background: color-mix(in srgb, var(--accent) 12%, transparent
 .lp-pfl span { white-space: nowrap; }
 .lp-pfr { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
 .lp-pfr > div { display: flex; align-items: center; gap: 4px; color: var(--ink); font-weight: 800; }
-/* 3.254.1 Full-game highlights: a scroll wheel four rows tall (it scrolls inside itself, rows snap), the page keeps scrolling past it */
-.lp-wheel { --vr: 82px; display: flex; flex-direction: column; gap: 6px; max-height: calc(var(--vr) * 4 + 18px); overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; -webkit-overflow-scrolling: touch; padding: 0 2px 0 0; scrollbar-width: none; }
+/* 3.254.3 Full-game highlights (DJ: "Scroll right to left"): pages of four tiles, two by two, that slide sideways and snap a page at a time */
+.lp-wheel { display: flex; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; touch-action: pan-x pan-y; }
 .lp-wheel::-webkit-scrollbar { display: none; }
-.lp-wheel.more { -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent); }
-.lp-vr { flex: none; display: grid; grid-template-columns: 128px minmax(0, 1fr); align-items: center; gap: 12px; min-height: var(--vr); padding: 6px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: inherit; font: inherit; text-align: left; scroll-snap-align: start; }
+.lp-wpg { flex: 0 0 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-content: start; scroll-snap-align: start; scroll-snap-stop: always; }
+.lp-vr { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 6px 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: inherit; font: inherit; text-align: left; }
 .lp-vth { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 6px; overflow: hidden; background: var(--raise); }
 .lp-vth img { width: 100%; height: 100%; object-fit: cover; background: none; }
 .lp-vth .lp-play { width: 30px; height: 30px; margin: -15px 0 0 -15px; }
@@ -806,8 +806,13 @@ button.dv-lb.sel { background: color-mix(in srgb, var(--accent) 12%, transparent
 .lp-vs b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 800; }
 .lp-vs strong { font-size: 17px; font-weight: 800; font-stretch: 66%; }
 .lp-vs.w { color: var(--ink); }
-.lp-vc { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 12px; font-weight: 700; color: var(--muted); }
-.lp-wh-n { margin: 6px 0 0; text-align: center; font-size: 12px; font-weight: 700; color: var(--muted); }
+.lp-vc { display: flex; align-items: center; gap: 6px; margin-top: 2px; min-width: 0; font-size: 12px; font-weight: 700; color: var(--muted); }
+.lp-vc > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lp-vm { padding: 0 2px; }
+.lp-wh-n { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px 0 0; font-size: 12px; font-weight: 700; color: var(--muted); }
+.lp-wdots { display: flex; gap: 5px; }
+.lp-wdots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
+.lp-wdots i.on { background: var(--accent); }
 .lp-play { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: rgba(0,0,0,.55); box-shadow: 0 0 0 2px rgba(255,255,255,.85); }
 .lp-play::after { content: ""; position: absolute; left: 16px; top: 12px; border-style: solid; border-width: 8px 0 8px 13px; border-color: transparent transparent transparent #fff; }
 /* the player sheet: over everything, anchored to the bottom (one hand), the video full width */

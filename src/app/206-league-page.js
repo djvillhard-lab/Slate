@@ -133,21 +133,30 @@
     // soccer reads home first (the app-wide rule); the winner's score in ink, the loser's muted
     rows.sort(function (p, q) { return Math.min(p.a.rank, p.h.rank) - Math.min(q.a.rank, q.h.rank) || q.ms - p.ms; });
     dvSec(wrap, "Full-game highlights", (R.day === todayInHome() ? "Today · " : "Last night · ") + rows.length + (rows.length === 1 ? " game" : " games"));
-    var wh = el("div", "lp-wheel" + (rows.length > 4 ? " more" : "")); wh.setAttribute("role", "list");
-    rows.forEach(function (x) {
+    // DJ (Dec 16): "Scroll right to left not up and down". Pages of four (two by two) that slide sideways and snap, dots under them.
+    var wh = el("div", "lp-wheel"), pg = null; wh.setAttribute("role", "list");
+    rows.forEach(function (x, i) {
+      if (i % 4 === 0) { pg = el("div", "lp-wpg"); wh.appendChild(pg); }
       var b = el("button", "lp-vr"); b.type = "button"; b.setAttribute("role", "listitem");
       var ph = el("span", "lp-vth"), im = document.createElement("img"); im.alt = ""; im.loading = "lazy"; im.decoding = "async"; im.src = lpYtThumb(x.v.v); im.addEventListener("error", function () { im.remove(); }); ph.appendChild(im); ph.appendChild(el("i", "lp-play")); if (x.v.len) ph.appendChild(el("em", null, x.v.len)); b.appendChild(ph);
       var m = el("span", "lp-vm"), sides = dvSoc(x.lg) ? [x.h, x.a] : [x.a, x.h];
       sides.forEach(function (t) { var r = el("span", "lp-vs" + (t.score != null && t.score !== "" && sides.every(function (o) { return o === t || Number(t.score) >= Number(o.score); }) ? " w" : "")); r.appendChild(el("b", null, (t.rank && t.rank <= 25 ? t.rank + " " : "") + (t.short || t.name))); r.appendChild(el("strong", null, t.score != null ? String(t.score) : "")); m.appendChild(r); });
-      var sub = el("span", "lp-vc"); if (lgs.length > 1) sub.appendChild(dvLg(x.lg)); sub.appendChild(document.createTextNode((x.v.ch ? vidCh(x.v.ch) : "YouTube"))); m.appendChild(sub);
+      var sub = el("span", "lp-vc"); if (lgs.length > 1) sub.appendChild(dvLg(x.lg)); sub.appendChild(el("span", null, x.v.ch ? vidCh(x.v.ch) : "YouTube")); m.appendChild(sub);
       b.appendChild(m); b.setAttribute("aria-label", "Play full-game highlights: " + lpVidTitle(x));
       b.addEventListener("click", function () { lpPlay(x); });
-      wh.appendChild(b);
+      pg.appendChild(b);
     });
-    // the wheel keeps its place when the page redraws for a score
-    var wk = key + "|" + R.day; wh.addEventListener("scroll", function () { LP.wtop = LP.wtop || {}; LP.wtop[wk] = wh.scrollTop; }, { passive: true });
-    wrap.appendChild(wh); if (LP.wtop && LP.wtop[wk]) wh.scrollTop = LP.wtop[wk];
-    if (rows.length > 4) wrap.appendChild(el("p", "lp-wh-n", "Scroll for all " + rows.length));
+    // a finger in the row slides the row, never the page: the page swipe (and pull-down) listen on document, so stop the touch here
+    ["touchstart", "touchmove", "touchend"].forEach(function (ev) { wh.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true }); });
+    var np = Math.ceil(rows.length / 4), dots = null;
+    function dotsOn() { if (!dots) return; var w = wh.clientWidth || 1, k = Math.round(wh.scrollLeft / w); Array.prototype.forEach.call(dots.children, function (d, j) { d.classList.toggle("on", j === k); }); }
+    // the row keeps its place when the page redraws for a score
+    var wk = key + "|" + R.day; wh.addEventListener("scroll", function () { LP.wtop = LP.wtop || {}; LP.wtop[wk] = wh.scrollLeft; dotsOn(); }, { passive: true });
+    wrap.appendChild(wh); if (LP.wtop && LP.wtop[wk]) wh.scrollLeft = LP.wtop[wk];
+    if (np > 1) {
+      var ft = el("div", "lp-wh-n"); dots = el("span", "lp-wdots"); for (var j = 0; j < np; j++) dots.appendChild(el("i", j ? null : "on"));
+      ft.appendChild(dots); ft.appendChild(el("span", null, "Swipe for all " + rows.length)); wrap.appendChild(ft); dotsOn();
+    }
     return true;
   }
 

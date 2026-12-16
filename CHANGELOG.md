@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.254.3 (Dec 16, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Explore league pages: Full-game highlights now slide right to left instead of up and down. Four show at a time, two by two, and a swipe moves to the next four, with dots underneath showing where you are.
+- Swiping inside the highlights never changes page; swipe anywhere else on the page to move between pages as before.
+
 ## 3.254.2 (Dec 16, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Explore league pages: Watch is now Full-game highlights. It lists only full-game highlight videos of the day's finished games from the official channels (the league's, the conference's or the team's on YouTube), today's once there are any, otherwise last night's. College pages show only the top games: ranked teams, your teams and games on your slate.

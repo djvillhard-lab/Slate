@@ -84,7 +84,7 @@ DJ: "Remove my teams tab in the explore page. Design a filter always showing wit
 ## Full-game highlights on league pages (3.254.2, Dec 16)
 DJ: only full-game highlights of the day's finished games from real sources; college only the top games; about 4 at a time in a scroll wheel; play inside the app.
 - `lpVideos` (206-league-page.js) replaces the ESPN Media clips. Rows come from `videos/<day>` (scripts/videos.py, official league/network YouTube channels): today's finals, or last night's via `lpBoard` (ESPN scoreboard) when today has none. College keeps ranked (AP top 25), favorite teams and lineup games only.
-- Wheel = vertical box 4 rows tall with snap scrolling (`.lp-wheel`), never sideways (page swipes, DJ's no-sideways rule). Scroll spot kept in `LP.wtop`.
+- 3.254.3 (DJ: "Scroll right to left not up and down"): `.lp-wheel` slides sideways in pages of four (`.lp-wpg`, two by two), snap a page at a time, dots + "Swipe for all N" under it. The row stops touchstart/move/end from reaching document, so the page swipe (280-ios-bridge.js) and pull-down never fire inside it (280 was claimed by another thread). Scroll spot kept in `LP.wtop`.
 - Tap plays in a sheet on document.body (`lpPlay`, youtube-nocookie embed, playsinline) so page redraws never stop it. "Open on YouTube" always shows because a channel can block embedding and the page can't tell.
 - `_headers` frame-src = 'self' + YouTube. Keep 'self': the unfolded Duo panes are Slate frames and go blank without it. Works with iPhone 3.234.1 (69) (WebView allows inline media and subframes).
 
