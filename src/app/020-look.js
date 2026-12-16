@@ -72,9 +72,12 @@
     // 3.144.3: a page shown full screen on the unfolded Duo keeps the text size it has as one of two pages, so nothing
     // changes size when the layout switches
     if (typeof PANE !== "undefined" && PANE && root.classList.contains("pn-full")) availW = availW / 2;
-    if (availW > 0) z = Math.max(0.8, Math.min(z, Math.floor(availW / SIZE_MIN_W * 100) / 100));
+    // 3.264.0: only the words grow now, so a narrow page needs less room for a big size (was SIZE_MIN_W, 340 points)
+    if (availW > 0) z = Math.max(0.8, Math.min(z, Math.floor(availW / 300 * 100) / 100));
+    // 3.264.0: the size grows the words only (--f sets 1rem; build.py writes font sizes in rem). Pages are no longer
+    // zoomed, so --z, which the older rules divide by to undo the zoom, stays 1 and "zoomed" stays off.
     root.classList.toggle("bigtext", z >= 1.08);
-    root.style.setProperty("--z", String(z)); root.classList.toggle("zoomed", z > 1.1);
+    root.style.setProperty("--f", String(z)); root.style.setProperty("--z", "1"); root.classList.remove("zoomed");
     if (["auto", "right", "bottom"].indexOf(state.navPos) === -1) state.navPos = "auto";
     applyFont();  // the Font choice (233-fonts.js)
     try { localStorage.setItem("lineup.look", JSON.stringify({ look: state.look, accent: state.accent, textSize: state.textSize, textSizeWide: state.textSizeWide, device: state.device, navPos: state.navPos, foldNudge: state.foldNudge })); } catch (e) {}

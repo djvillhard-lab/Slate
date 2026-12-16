@@ -359,8 +359,8 @@
     smLook0.apply(this, arguments);
     if (!SM.peek || !smOn()) return;
     var root = document.documentElement, sw = parseFloat(root.style.getPropertyValue("--strip-w")) || 0, avail = window.innerWidth - sw; if (isDuo) avail = avail / 2 - 20;
-    var z = Math.max(parseFloat(root.style.getPropertyValue("--z")) || 1, Math.min(1.16, Math.floor(avail / SIZE_MIN_W * 100) / 100));
-    root.style.setProperty("--z", String(z)); root.classList.toggle("bigtext", z >= 1.08); root.classList.toggle("zoomed", z > 1.1);
+    var z = Math.max(parseFloat(root.style.getPropertyValue("--f")) || 1, Math.min(1.24, Math.floor(avail / SIZE_MIN_W * 100) / 100));
+    root.style.setProperty("--f", String(z)); root.classList.toggle("bigtext", z >= 1.08);
   };
   // touches on the layer never reach the app's swipe, pull-down or long-press handlers (they listen on document)
   function smQuiet(node) { ["touchstart", "touchmove", "touchend", "touchcancel"].forEach(function (t) { node.addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true }); }); }

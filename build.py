@@ -64,6 +64,23 @@ def shrink_css(css):  # the same for the styles: comments and spare whitespace o
     return rcssmin.cssmin(css)
 
 
+# Text size (3.264.0, DJ: "they don't actually make all text bigger but rather change the entire size of pages"): every
+# font size written in px is sent as rem, and the page sets 1rem = 10px x the Text size (106-text-size.css, applyLook in
+# 020-look.js). So the setting grows the words only; spacing, logos, buttons and cards keep their size. Write sizes in px
+# as before. Simple mode keeps its own sizes (287-simple.js is left as written).
+PX_FONT = re.compile(r"(font-size:\s*)(\d+(?:\.\d+)?)px")
+PX_FONT_SH = re.compile(r"(font:\s*(?:[a-z0-9-]+\s+)*?)(\d+(?:\.\d+)?)px(?=[\s/])")
+
+
+def rem(m):
+    n = float(m.group(2)) / 10
+    return m.group(1) + ("%g" % n).lstrip("0") + "rem" if n else m.group(0)
+
+
+def text_scale(text):
+    return PX_FONT_SH.sub(rem, PX_FONT.sub(rem, text))
+
+
 def assemble(build):
     shell = read(os.path.join(SRC, "shell.html"))
 
@@ -78,7 +95,7 @@ def assemble(build):
         paths = sorted(glob.glob(os.path.join(SRC, key))) if "*" in key else [os.path.join(SRC, key)]
         if not paths or not all(os.path.isfile(p) for p in paths):
             sys.exit("build.py: src/%s not found" % key)
-        text = one("".join(read(p) for p in paths))
+        text = one("".join(text_scale(read(p)) if not p.endswith(("287-simple.js", "010-fonts.css")) else read(p) for p in paths))
         if key.startswith("styles/") and not PLAIN:
             return shrink_css(text)
         return shrink(text) if key == "app/*.js" and not PLAIN else text

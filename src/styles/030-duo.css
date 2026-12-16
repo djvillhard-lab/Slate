@@ -10,7 +10,7 @@ html.duo .app { position: fixed; top: 0; left: 0; right: 0; bottom: 0; height: a
 html.duo .pane { height: 100%; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; min-width: 0; }
 html.duo .hinge { display: block; position: relative; }
 html.duo .hinge::after { content: ""; position: absolute; top: 18px; bottom: 18px; left: 50%; width: 1px; margin-left: -.4px; background: var(--line); }
-header.top, main.wrap, .pbody { zoom: var(--z); }
+/* 3.264.0: pages are no longer zoomed by the text size; only the words grow (106-text-size.css) */
 html.duo .top-inner { max-width: 680px; }
 html.duo main.wrap { max-width: 680px; padding: 4px 16px 120px; }
 html.duo .pbody { max-width: 680px; margin: 0 auto; padding: 4px 16px 40px; }

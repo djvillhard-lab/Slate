@@ -1,7 +1,7 @@
   "use strict";
   // Slate's version, shown in Settings. Every change DJ asks for bumps it: fixes and tweaks 2.0.1, new features 2.1.0.
   // It must match the newest entry in CHANGELOG.md (build.py checks), and the iPhone app's builds read it from index.html.
-  var SLATE_VERSION = "3.263.0";
+  var SLATE_VERSION = "3.264.0";
 
   var HOME_TZ = "America/Chicago";
   var DEFAULT_TEAMS = ["St. Louis Blues", "St. Louis Cardinals", "Manchester United", "St. Louis City SC"];
@@ -40,7 +40,7 @@
   var STREAM_ORDER = ["Peacock", "Prime Video", "Apple TV", "Netflix", "Paramount+", "ESPN+", "HBO Max", "Hulu", "Disney+", "NBA League Pass", "MLB.TV", "YouTube"];
   // Text sizes. Each one is capped so the page never lays out narrower than SIZE_MIN_W (the width the game cards,
   // headers and tabs are built to fit), so a big size on a narrow screen grows as far as it can without breaking.
-  var SIZES = { xs: 0.85, s: 0.92, m: 1, l: 1.08, xl: 1.16 }, SIZE_MIN_W = 340;
+  var SIZES = { xs: 0.88, s: 0.94, m: 1, l: 1.12, xl: 1.24 }, SIZE_MIN_W = 340;
   // Claude's page viewer only opens web links, and iOS hands a web link to an app only when the app claims that
   // exact address (its apple-app-site-association file). Every address below is claimed by its app; bare home
   // pages often aren't (YouTube TV excludes "/"), which is why the first links stayed in Safari.

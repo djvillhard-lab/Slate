@@ -1,5 +1,12 @@
+/* ---- Text size (3.264.0, DJ: "they don't actually make all text bigger but rather change the entire size of pages") ----
+   The Text size sets --f (applyLook, 020-look.js) and 1rem = 10px x --f. build.py sends every px font size as rem,
+   so only the words grow; spacing, logos, buttons and cards keep their size. Write font sizes in px as usual. */
+html { font-size: calc(10px * var(--f, 1)); }
+/* text fields stay at least 16px, or iOS zooms in when you type */
+input, select, textarea { font-size: max(16px, 1.6rem) !important; }
+
 /* ---- Larger text sizes (3.155.1, DJ: "XL font size, some things are cut off" / "XL also removes team records") ----
-   html.bigtext = text size L and up; html.zoomed = XL where it really grows (folded Duo, iPhone). */
+   html.bigtext = text size L and up. (html.zoomed and its header rules went with page zoom in 3.264.0.) */
 
 /* Team records stay at every text size. A name never gets cut for its record: the name takes the room it needs and
    only shrinks when the row is full (then the page's fit step steps in). On the slate, a card whose names don't fit
@@ -15,15 +22,12 @@
    the wrap is only a last resort for a screen narrower than any phone. */
 .lo-row .lo-end { display: flex; align-items: center; margin-left: auto; }
 .lo-row:has(.lo-end) { flex-wrap: wrap; row-gap: 8px; }
-html.bigtext #lineup-body .lo-row { zoom: calc(1 / var(--z, 1)); }
-html[data-native].bigtext #lineup-body .lo-row:not(#pane-l .lo-row) { padding-right: var(--strip-w, 0px); }
 
-/* Every other page's header (All games, News, On TV...): at XL on the folded Duo and an iPhone the next-day arrow ran under Settings. Settings and
-   Search stack, the way the slate's header already does next to the Duo's column. */
-html.zoomed:not(.panes):not(.in-pane) #toprow-r > .pillgroup, html.zoomed[data-view]:not(.panes):not(.in-pane) #toprow-r > .pillgroup { flex-direction: column; height: auto !important; gap: 8px; align-self: center; }
-/* the slate's own header on a regular iPhone at XL: the same (it already stacked next to the folded Duo's column) */
-html.zoomed:not(.panes):not(.in-pane) .toprow.lineup-top:not(#pane-l .toprow) > .pillgroup { grid-template-columns: calc(44px / var(--z, 1)) !important; grid-template-rows: repeat(2, calc(44px / var(--z, 1))) !important; }
 /* Box Office and a game's top performers: at large sizes a long name ("Q. Montague") was cut short by the position,
    team and Slate tags beside it. The name stays whole and the tags move under it when they don't fit. */
 html.bigtext .tp-top { flex-wrap: wrap; row-gap: 2px; }
 html.bigtext .tp-top > .tp-n { max-width: 100%; }
+
+/* 3.264.0: page headers at L and XL: the title grows, the date line under it keeps its normal size so it never runs
+   under Settings and Search */
+html.bigtext .toprow .title .d { zoom: calc(1 / var(--f)); }
