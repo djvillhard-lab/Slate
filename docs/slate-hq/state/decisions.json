@@ -2,6 +2,24 @@
   "_about": "CEO decisions. status: pending (in DJ's inbox), decided, deferred. Decided items are the record of what DJ chose; docs/slate-hq/*.md must agree with them. Seeded with DJ's recent product decisions from the project notes so the history starts real.",
   "decisions": [
     {
+      "id": "DEC-006",
+      "title": "All Hands for the first team meeting only",
+      "status": "decided",
+      "kind": "mode",
+      "from": "alex",
+      "question": "Should each person prepare their intro as their own agent?",
+      "options": [
+        "Yes, All Hands for this meeting",
+        "Team mode, two at a time",
+        "Stay Solo, fuller intros"
+      ],
+      "recommendation": "Yes, All Hands for this meeting only.",
+      "decision": "Yes, All Hands for this meeting (DJ, on the card). Back to Solo after.",
+      "decidedAt": "2026-12-16T06:10:27Z",
+      "createdAt": "2026-12-16T06:10:00Z",
+      "related": []
+    },
+    {
       "id": "DEC-001",
       "title": "Review the Slate HQ setup",
       "status": "decided",

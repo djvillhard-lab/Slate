@@ -2,6 +2,40 @@
   "_about": "Meaningful events only: work completed, decisions, assignment and focus changes. Newest first. Not a log of every chat.",
   "activity": [
     {
+      "id": "ACT-007",
+      "at": "2026-12-16T06:20:00Z",
+      "who": "alex",
+      "type": "meeting",
+      "text": "First team meeting: six specialists, each as their own agent, gave intros, first impressions and ideas. 14 ideas added; none approved. DJ asked where to begin.",
+      "related": [
+        "DEC-006",
+        "IDEA-008",
+        "IDEA-009",
+        "IDEA-010",
+        "IDEA-011",
+        "IDEA-012",
+        "IDEA-013",
+        "IDEA-014",
+        "IDEA-015",
+        "IDEA-016",
+        "IDEA-017",
+        "IDEA-018",
+        "IDEA-019",
+        "IDEA-020",
+        "IDEA-021"
+      ]
+    },
+    {
+      "id": "ACT-006",
+      "at": "2026-12-16T06:20:00Z",
+      "who": "alex",
+      "type": "mode",
+      "text": "Mode All Hands for the team meeting (DJ's yes), then back to Solo.",
+      "related": [
+        "DEC-006"
+      ]
+    },
+    {
       "id": "ACT-005",
       "at": "2026-12-16T06:30:00Z",
       "who": "alex",

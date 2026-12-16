@@ -40,9 +40,9 @@
   },
   "previousFocus": [],
   "lastSession": {
-    "at": "2026-12-16T06:30:00Z",
-    "summary": "First team meeting: introductions, takes on Slate, where each person wants to start.",
-    "next": "DJ picks where to begin; Alex recommends the size budget (SLATE-004)."
+    "at": "2026-12-16T06:20:00Z",
+    "summary": "First team meeting (All Hands, own agents): intros, first impressions, ideas.",
+    "next": "DJ picks where to begin; Alex recommends Marcus making room under the size budget."
   },
   "automation": {
     "scheduledAutomations": false,
@@ -54,9 +54,9 @@
   },
   "nextIds": {
     "task": 7,
-    "decision": 6,
-    "idea": 8,
-    "activity": 6
+    "decision": 7,
+    "idea": 22,
+    "activity": 8
   },
-  "updatedAt": "2026-12-16T06:30:00Z"
+  "updatedAt": "2026-12-16T06:20:00Z"
 }
