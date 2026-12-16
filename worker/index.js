@@ -69,7 +69,12 @@ async function whoIsRaw(env, pass) {
   // admin: may invite and remove people and use the other admin-only actions. The owner's passcode always is one;
   // anyone else only if their users/registry entry says admin: true (nobody does today, and nothing in the app sets it).
   if (chk.ok && !/not allowed|error/i.test(chk.text)) return { id: "dj", name: "DJ", cap: 0, admin: true, user: String(((await getDoc(env, "users/owner")) || {}).user || "") };  // the owner's username (3.213.0) lives in users/owner
-  const reg = (await getDoc(env, "users/registry")) || {}, u = (reg.users || {})[await sha(pass)] || (reg.users || {})[await passKey(env, pass)];  // the second: a passcode chosen at sign-up (signup.js)
+  const reg = (await getDoc(env, "users/registry")) || {}, plainKey = await sha(pass), old = (reg.users || {})[plainKey];
+  const u = old || (reg.users || {})[await passKey(env, pass)];  // the second: a passcode chosen at sign-up (signup.js)
+  // 3.253.2 (security review, DJ said yes Dec 15, 2026): an entry stored the old way (under a plain SHA-256 of the passcode:
+  // Drew, Dad and the test account, added by the GitHub action before invites) moves to the sealed kind the first time its
+  // passcode is seen here. Same passcode, same entry, one step in the database; if the move fails the old entry stays and works.
+  if (old && old.id) { try { await patchDoc(env, "users/registry", "users", { [await passKey(env, pass)]: old }, [plainKey]); } catch (e) { console.log("passcode re-store failed", String(e).slice(0, 120)); } }
   // a phone signed in with Google (worker/google.js, 3.95.0) has its own device key, kept in users/devices; it acts as that profile
   if (!u && pass.startsWith("g1-")) {
     const dv = ((await getDoc(env, "users/devices")) || {}).keys || {}, d = dv[await passKey(env, pass)];
