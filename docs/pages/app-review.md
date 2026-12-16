@@ -10,7 +10,7 @@ Review doc: https://claude.ai/artifact/4u9aVTFVJ1SyhjTKWZE3LB. Screenshots in DJ
 | 1 | Look changes ship once a week, fixes any time; a page's home stays put 30 days after a move | Yes |
 | 2 | No wrong or records-only one-liners; no pregame line once a game is live | Yes |
 | 3 | First run: no hints over the welcome, tour or a game card; drop the "Event" tag; sentence case on log-in and welcome | Yes |
-| 4 | Matchup page half as long: standings tables become one line per team; fold what's below team stats | Yes (folding asked again: it would undo DJ's Dec 11 all-open rule) |
+| 4 | Matchup page half as long: standings tables become one line per team; fold what's below team stats | Yes for standings; folding No (DJ, Dec 15: keep everything open, his Dec 11 rule stands) |
 | 5 | Nothing cut off: matchup header names, box score names, open Duo day capsule over Feed | Yes |
 | 6 | Fewer slate buttons: label the Suggestions sparkle, gear out of page headers | Yes |
 | 7 | All games opens on Live while games are live | No |
