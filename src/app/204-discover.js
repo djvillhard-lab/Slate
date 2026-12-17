@@ -102,7 +102,14 @@
   // 3.223.3 (DJ: "very small, every news card should contain a small tag for ESPN or The Athletic"): where a story comes
   // from, by the source the feed gave or its link. "" for a story with neither (one from a search or a game's numbers).
   function dvSrcName(x) { var u = String(x.url || ""), s = String(x.src || x.source || ""); return /athletic/i.test(s) || /nytimes\.com\/athletic|theathletic\.com/i.test(u) ? "The Athletic" : /espn/i.test(s) || /espn\.com/i.test(u) ? "ESPN" : ""; }
-  function dvSrc(x, ago) { var n = dvSrcName(x), e = el("em", "dv-ago"); if (n) e.appendChild(el("span", "dv-src", n)); if (ago) e.appendChild(document.createTextNode(ago)); return n || ago ? e : null; }
+  // 3.266.4 (DJ, Dec 17, of The Athletic FC's edition on Explore: "Can you make that known on the card here?"): an edition of
+  // one of The Athletic's newsletters says so: "Newsletter" in the card's top row, the newsletter's own name as its source,
+  // and its name where a photo would go. Found by the edition's link or its feed line, the same marks worker/newsletters.js uses.
+  var DV_NL = [["The Athletic FC", /athletic-fc-newsletter|Athletic FC newsletter/i], ["The Pulse", /-the-pulse\/|The Pulse(?: Newsletter|, The Athletic)/], ["The Bounce", /-the-bounce\/|^The Bounce:/],
+    ["The Windup", /-the-windup\/|Welcome to The Windup/], ["Money Call", /-moneycall\/|sports business newsletter/], ["Peak", /\/\d{4}\/\d\d\/\d\d\/[^ ]*-peak\//], ["Prime Tire", /prime-tire|Prime Tire/],
+    ["Full Time", /-full-time\/|Welcome to Full Time/], ["No Offseason", /-no-offseason\/|Welcome to No Offseason/]];
+  function dvNl(x) { if (dvSrcName(x) !== "The Athletic") return ""; var u = String(x.url || ""), t = String(x.title || ""), d = String(x.desc || x.text || ""); for (var i = 0; i < DV_NL.length; i++) if (DV_NL[i][1].test(u) || DV_NL[i][1].test(t) || DV_NL[i][1].test(d)) return DV_NL[i][0]; return ""; }
+  function dvSrc(x, ago) { var n = dvNl(x) || dvSrcName(x), e = el("em", "dv-ago"); if (n) e.appendChild(el("span", "dv-src", n)); if (ago) e.appendChild(document.createTextNode(ago)); return n || ago ? e : null; }
   function dvAgo(ms) { var m = Math.max(0, Math.round((Date.now() - ms) / 60000)); return m < 1 ? "just now" : m < 60 ? m + "m ago" : m < 1440 ? Math.round(m / 60) + "h ago" : Math.round(m / 1440) + "d ago"; }
 
   // ----- checks on what Claude wrote, run again as a card is drawn (3.203.3, DJ: "Review the process for creating these cards
@@ -420,7 +427,7 @@
   function dvTile(x) {
     var a = el(x.url ? "a" : "div", "dv-card dv-tile" + (x.c ? " tint" : "")); if (x.c) a.style.setProperty("--c1", x.c); if (x.url) { a.href = safeUrl(x.url); a.target = "_blank"; a.rel = "noopener"; } dvStoryTap(a, x);
     var im = x.img ? nwImg(nwPic(x.img, 400), "dv-ph43") : null; if (im) a.appendChild(im);
-    var b = el("div", "dv-tb"), h = el("div", "dv-h"); h.appendChild(dvLg(x.lg)); if (x.t) h.appendChild(teamBadge(x.t)); var nm = el("span", "dv-hn"); if (x.t) { nm.appendChild(el("b", null, dvShort(x.t.name))); if (dvFav(x.t.name, x.lg)) nm.appendChild(dvStar()); } h.appendChild(nm); b.appendChild(h);
+    var b = el("div", "dv-tb"), h = el("div", "dv-h"); h.appendChild(dvLg(x.lg)); if (x.t) h.appendChild(teamBadge(x.t)); var nm = el("span", "dv-hn"); if (x.t) { nm.appendChild(el("b", null, dvShort(x.t.name))); if (dvFav(x.t.name, x.lg)) nm.appendChild(dvStar()); } h.appendChild(nm); if (dvNl(x)) h.appendChild(dvKind("Newsletter", "gold")); b.appendChild(h);
     // 3.203.2 (DJ: "This united and Michigan cards don't read right"): a number card is the figure, then what it counts as its
     // label, then the sentence. Write-ups from before this version wrote the text as the rest of a sentence the figure
     // starts ("25" / "Come with seven rebounds..."), so a text that opens on a verb gets the figure back in front of it.
@@ -446,7 +453,7 @@
     while (left.length) { var row = [left.shift()], k = dvKey(row[0]); for (var j = 0; j < left.length && row.length < n; ) { if (dvKey(left[j]) === k) row.push(left.splice(j, 1)[0]); else j++; } while (row.length < n && left.length) row.push(left.shift()); out.push(row); }
     return out;
   }
-  function dvLogoPh(x) { var d = el("div", "dv-ph43 dv-phlogo"); if (x.c) d.style.setProperty("--c1", x.c); if (x.t) d.appendChild(teamBadge(x.t)); else d.appendChild(dvLg(x.lg)); d.setAttribute("aria-hidden", "true"); return d; }
+  function dvLogoPh(x) { var d = el("div", "dv-ph43 dv-phlogo"); if (x.c) d.style.setProperty("--c1", x.c); var nl = dvNl(x); if (nl) { d.classList.add("nled"); d.appendChild(el("em", null, "Newsletter")); d.appendChild(el("b", null, nl)); } else if (x.t) d.appendChild(teamBadge(x.t)); else d.appendChild(dvLg(x.lg)); d.setAttribute("aria-hidden", "true"); return d; }
   function dvPairs(wrap, list) { var n = dvWide() ? 3 : 2; dvRows(list, n).forEach(function (row) { var g = el("div", "dv-two" + (row.length === 1 ? " one" : "") + (n === 3 && row.length > 1 ? " three" : "")), pic = row.length > 1 && row.some(function (x) { return !!x.img; }); row.forEach(function (x) { var t = dvTile(x); if (pic && !t.querySelector(".dv-ph43")) t.insertBefore(dvLogoPh(x), t.firstChild); g.appendChild(t); }); wrap.appendChild(g); }); }
   function dvGrid(wrap, cards) { if (!dvWide() || cards.length < 2) { cards.forEach(function (c) { wrap.appendChild(c); }); return; } var g = el("div", "dv-grid"); cards.forEach(function (c) { g.appendChild(c); }); wrap.appendChild(g); }
   // a story with Claude's short version under its photo
