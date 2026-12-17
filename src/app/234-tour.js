@@ -128,6 +128,10 @@
     // the page stays live under the tour: only the lit thing takes taps (tourGuard), so the shade lets them through
     var shade = el("div", "tour-shade"); o.appendChild(shade);
     var ring = el("div", "tour-ring"); ring.hidden = true; o.appendChild(ring);
+    // 3.266.2 (DJ: "show an icon of sorts of where the user should tap on the screen"): a pulsing finger on the spot to tap
+    var hand = el("div", "tour-tap"); hand.hidden = true; hand.setAttribute("aria-hidden", "true");
+    hand.innerHTML = '<i></i><svg viewBox="0 0 24 24" fill="currentColor" stroke="#000" stroke-width="1" stroke-linejoin="round"><path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10l.1-.1a1.5 1.5 0 0 1 2.9.6v.6a1.5 1.5 0 0 1 2.9.5v.5a1.5 1.5 0 0 1 2.6 1V17a5 5 0 0 1-5 5h-1.8a5 5 0 0 1-4-2l-3.4-4.6a1.5 1.5 0 0 1 2.3-1.9L9 15z"/></svg>';
+    o.appendChild(hand); tour.hand = hand;
     var box = el("div", "tour-box"); box.setAttribute("aria-live", "polite"); o.appendChild(box);
     document.body.appendChild(o); document.documentElement.classList.add("tour-on");
     tour.el = o; tour.ring = ring; tour.box = box;
@@ -168,7 +172,7 @@
   }
   // a tap off the tour: keep going or end it
   function tourAsk() {
-    tour.asking = true; clearTimeout(tour.t);
+    tour.asking = true; clearTimeout(tour.t); if (tour.hand) tour.hand.hidden = true;
     var box = tour.box; box.textContent = "";
     var p = el("p"); p.appendChild(el("b", null, "Leave the tour? ")); p.appendChild(document.createTextNode("It's waiting for a tap on what's lit.")); box.appendChild(p);
     var foot = el("div", "tour-foot");
@@ -223,7 +227,7 @@
       var t = tour.target, ring = tour.ring, box = tour.box, st = tour.steps[tour.i];
       // the page redrew under the tour (live scores, a sheet filling in): find the lit thing again
       if (tour.found && (!t || !t.isConnected) && st) { var sel = tour.see ? (st.at ? tourAt(st) : null) : st.tap; if (sel) t = tour.target = tourFind(sel); }
-      if (!t || !t.isConnected) { ring.hidden = true; tour.el.classList.remove("lit"); box.classList.remove("ar-up", "ar-dn", "ar-rt"); box.classList.add("mid"); box.style.top = ""; box.style.bottom = ""; box.style.left = box.style.right = box.style.margin = box.style.width = ""; box.style.opacity = "1"; return; }
+      if (!t || !t.isConnected) { ring.hidden = true; tour.el.classList.remove("lit"); tour.hand.hidden = true; box.classList.remove("ar-up", "ar-dn", "ar-rt"); box.classList.add("mid"); box.style.top = ""; box.style.bottom = ""; box.style.left = box.style.right = box.style.margin = box.style.width = ""; box.style.opacity = "1"; return; }
       var r = t.getBoundingClientRect(), pad = 6, vh = window.innerHeight;
       // plus: a second thing lit in the same ring (View's button with its menu, the bar with the day arrows)
       var p2 = tour.see && st && st.plus ? tourFind(st.plus) : null;
@@ -231,6 +235,9 @@
       var top = Math.max(4, r.top - pad), bot = Math.min(vh - 4, r.bottom + pad);
       ring.hidden = false; tour.el.classList.add("lit");
       ring.style.left = (r.left - pad) + "px"; ring.style.top = top + "px"; ring.style.width = (r.width + pad * 2) + "px"; ring.style.height = Math.max(0, bot - top) + "px";
+      var hd = tour.hand, ask = !tour.see && !tour.asking;
+      hd.hidden = !ask;
+      if (ask) { var hr = t.getBoundingClientRect(); hd.style.left = (hr.left + hr.width / 2) + "px"; hd.style.top = (hr.top + hr.height / 2) + "px"; }
       box.classList.remove("mid");
       // 3.266.1 (DJ: "use less space for the help text and focus on gently pointing out specific pieces"): a small
       // bubble right next to what is lit, its arrow pointing at it: under it or over it (the side with room, below

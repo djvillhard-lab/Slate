@@ -21,6 +21,13 @@ html.duo .tour-box.mid { left: calc(75% + var(--hinge) / 4 + var(--fold-shift) /
 .tour-end { min-height: 44px; padding: 0 8px; font-size: 14px; font-weight: 700; color: var(--muted); }
 .tour-next { position: relative; min-height: 36px; margin: 4px 0; padding: 0 14px; border-radius: 8px; font-size: 14px; font-weight: 800; background: var(--accent-fill); color: var(--on-accent); }
 .tour-next::after { content: ""; position: absolute; inset: -4px; }  /* a 44-point target */
+/* 3.266.2: the finger on the spot to tap, with a ripple under its tip */
+.tour-tap { position: fixed; width: 0; height: 0; pointer-events: none; z-index: 1; }
+.tour-tap i { position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; border-radius: 50%; border: 2px solid #fff; background: color-mix(in srgb, var(--accent-fill) 45%, transparent); animation: tour-ripple 1.4s ease-out infinite; }
+.tour-tap svg { position: absolute; left: -10px; top: -3px; width: 34px; height: 34px; color: #fff; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .6)); animation: tour-press 1.4s ease-in-out infinite; transform-origin: 30% 10%; }
+@keyframes tour-ripple { 0% { transform: scale(.5); opacity: .95; } 70%, 100% { transform: scale(1.6); opacity: 0; } }
+@keyframes tour-press { 0%, 100% { transform: translate(6px, 8px); } 35% { transform: translate(0, 0) scale(.92); } 55% { transform: translate(0, 0); } }
+@media (prefers-reduced-motion: reduce) { .tour-tap i, .tour-tap svg { animation: none; } }
 html.tour-on .toast { z-index: 56; }
 /* the card on the slate, and its "Skip the tour?" second ask */
 .tour-card.ask { display: grid; gap: 10px; padding: 12px; }

@@ -1,5 +1,10 @@
 # App tour: back to a guided tour, 8 stops (3.265.0, DJ Dec 16, 2026)
 
+## 3.267.1 (DJ, Dec 17): "show an icon of sorts of where the user should tap"
+- `.tour-tap`: a white finger with a pulsing ripple at the middle of the button to tap, only while a stop waits for its
+  tap (hidden once it opens, and while "Leave the tour?" shows). A stop whose button isn't there (✦ on a past day, no
+  games tonight) shows no finger and offers Next.
+
 ## 3.266.1 (DJ, Dec 17): "a little clunky" / "use less space for the help text and focus on gently pointing out specific pieces"
 - The panel is now a small bubble (max 290px, one line: bold title + a few words, then n/8, End, Next) with an arrow
   at what is lit: under it or over it, beside it on a wide short screen (open Duo), at the bottom with no arrow when
