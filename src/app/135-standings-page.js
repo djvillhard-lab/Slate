@@ -42,6 +42,16 @@
     ".sdg-lv { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--dim); margin-left: 2px; }" +
     ".sdg-lv.w { background: var(--accent); } .sdg-lv.l { background: var(--live); }" +
     ".sdg-lvh { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; font-size: 13px; font-weight: 800; color: var(--ink); }" +
+    // 3.267.0 (DJ, Dec 17: "AP top 25 standings in the app"): the polls, one row a team
+    ".ap-row { display: grid; grid-template-columns: 22px 28px minmax(0, 1fr) auto 44px 34px; gap: 8px; align-items: center; width: 100%; min-height: 44px; padding: 4px 8px; border: 0; border-top: 1px solid var(--hair); background: none; color: var(--ink); font: inherit; font-size: 13px; font-variant-numeric: tabular-nums; text-align: left; }" +
+    ".ap-row.hd { min-height: 0; border-top: 0; padding-bottom: 4px; color: var(--dim); font-size: 11px; font-weight: 700; }" +
+    ".ap-row.on { background: color-mix(in srgb, var(--accent-fill) 16%, transparent); border-radius: 8px; }" +
+    ".ap-row .rk { font-weight: 800; color: var(--muted); } .ap-row img { width: 26px; height: 26px; object-fit: contain; }" +
+    ".ap-row .tm { display: flex; align-items: baseline; gap: 6px; min-width: 0; font-size: 15px; font-weight: 800; } .ap-row .tm .n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ap-row .tm small:not(#_) { position: static; flex: none; font-size: 11px; font-weight: 700; color: var(--dim); }" +
+    ".ap-row .rc { color: var(--muted); white-space: nowrap; } .ap-row .pt { text-align: right; color: var(--muted); }" +
+    ".ap-row .tr { text-align: right; font-weight: 800; color: var(--dim); } .ap-row .tr.up { color: var(--accent); } .ap-row .tr.dn { color: var(--live); }" +
+    ".ap-more { margin: 12px 0 0; font-size: 13px; color: var(--muted); line-height: 1.5; } .ap-more b { color: var(--ink); }" +
+    ".std-go { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; }" +
     ".sdg-lvh i { width: 8px; height: 8px; border-radius: 50%; background: var(--live); } .sdg-lvh span { font-weight: 700; color: var(--muted); }";
   (function () { var st = document.createElement("style"); st.id = "std-css"; st.textContent = STD_CSS; document.head.appendChild(st); })();
 
@@ -50,6 +60,12 @@
     ["cfp", "College Football Playoff", "CFP", "ncaaf", [12, 1]],
     ["ucl", "Champions League", "Champions", "ucl", [9, 10, 11, 12, 1]],
     ["mlscup", "MLS Cup playoffs", "MLS Cup", "mls", [10, 11, 12]]
+  ];
+  // the polls: [id, name, short name, logo key, ESPN path, the poll's name in ESPN's rankings feed]
+  var STD_POLLS = [
+    ["ap-cfb", "AP Top 25: college football", "AP · CFB", "ncaaf", "football/college-football", "ncaaf"],
+    ["ap-cbb", "AP Top 25: men's college hoops", "AP · CBB", "ncaam", "basketball/mens-college-basketball", "ncaam"],
+    ["ap-wcbb", "AP Top 25: women's college hoops", "AP · WCBB", "ncaaw", "basketball/womens-college-basketball", "ncaaw"]
   ];
   (function () { try { var o = JSON.parse(localStorage.getItem("slate-std") || "{}"); if (o.lg && SDG_LGS.indexOf(o.lg) !== -1) SDG.lg = o.lg; if (o.tour) SDG.tour = o.tour; } catch (e) {} })();
   function stdSave() { try { localStorage.setItem("slate-std", JSON.stringify({ lg: SDG.lg || "", tour: SDG.tour || "" })); } catch (e) {} }
@@ -78,7 +94,7 @@
   function renderStandings() {
     var body = $("standings-body"); if (!body) return; body.textContent = "";
     var tours = stdTours();
-    if (SDG.tour && !tours.some(function (t) { return t[0] === SDG.tour; })) SDG.tour = "";
+    if (SDG.tour && !tours.some(function (t) { return t[0] === SDG.tour; }) && !STD_POLLS.some(function (p) { return p[0] === SDG.tour; })) SDG.tour = "";
     if (!SDG.lg || SDG_LGS.indexOf(SDG.lg) === -1) SDG.lg = sdgDefaultLg();
     var lgs = stdOrder().map(function (k) {
       var on = !SDG.tour && SDG.lg === k, L = LEAGUES[k];
@@ -92,15 +108,68 @@
         return stdBtn(t[3], t[2], t[1], SDG.tour === t[0], function () { SDG.tour = t[0]; if (t[0] === "mlscup") BRK.view.mls = "bracket"; });
       }));
     }
-    var tr = STD_TOURS.filter(function (t) { return t[0] === SDG.tour; })[0];
+    body.appendChild(el("p", "std-lab", "Rankings"));
+    stdStrip(body, "poll", STD_POLLS.map(function (p) { return stdBtn(p[3], p[2], p[1], SDG.tour === p[0], function () { SDG.tour = p[0]; }); }));
+    var tr = STD_TOURS.concat(STD_POLLS).filter(function (t) { return t[0] === SDG.tour; })[0];
     body.appendChild(el("h2", "std-h", tr ? tr[1] : LEAGUES[SDG.lg].name));
     if (SDG.tour === "cfp") { cfpRender(body); return; }
+    if (tr && /^ap-/.test(tr[0])) { apRender(body, tr); return; }
+    // college football and hoops: the poll (and in Dec and Jan the playoff bracket) one tap away from the conference tables
+    var gos = [];
+    if (SDG.lg === "ncaaf" && tours.some(function (t) { return t[0] === "cfp"; })) gos.push(["cfp", "Playoff bracket"]);
+    STD_POLLS.forEach(function (p) { if (p[5] === SDG.lg) gos.push([p[0], "AP Top 25"]); });
+    if (gos.length) { var gw = el("div", "std-go"); gos.forEach(function (g) { var b = el("button", "rlink", g[1] + " ›"); b.type = "button"; b.addEventListener("click", function () { SDG.tour = g[0]; stdSave(); sdgRedraw(); window.scrollTo(0, 0); }); gw.appendChild(b); }); body.appendChild(gw); }
     if (SDG.tour === "ucl" || SDG.tour === "mlscup") {
       var keep = SDG.lg; SDG.lg = SDG.tour === "ucl" ? "ucl" : "mls";
       if (SDG.tour === "ucl") body.appendChild(el("p", "std-sub", "League phase: the top 8 go straight to the round of 16, 9th to 24th play off for the other places."));
       sdgRender(body); SDG.lg = keep; return;
     }
     sdgRender(body);
+  }
+
+  // ---- AP Top 25 (3.267.0): ESPN's rankings feed, read at most every 30 minutes ----
+  var APC = {};
+  function apLoad(p) {
+    var c = APC[p[0]];
+    if (c && (c.busy || Date.now() - c.at < 1800000)) return c;
+    c = APC[p[0]] = { at: Date.now(), busy: true, poll: c ? c.poll : null };
+    rkFetch("https://site.api.espn.com/apis/site/v2/sports/" + p[4] + "/rankings").then(function (j) {
+      c.busy = false; c.at = Date.now();
+      var pl = ((j || {}).rankings || []).filter(function (r) { return /^AP\b/.test(r.name || r.shortName || ""); })[0];
+      if (pl) c.poll = pl; else c.failed = !c.poll;
+      if (SDG.tour === p[0]) sdgRedraw();
+    });
+    return c;
+  }
+  function apRender(body, p) {
+    var c = apLoad(p), pl = c.poll;
+    if (!pl) { body.appendChild(el("p", "notice", c.failed ? "The poll didn't load, or there's no AP poll this season yet." : "Loading the poll…")); return; }
+    var wk = ((pl.occurrence || {}).displayValue || "");
+    var dt = pl.date ? new Date(pl.date).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: HOME_TZ }) : "";
+    body.appendChild(el("p", "std-sub", [wk, dt ? "released " + dt : ""].filter(Boolean).join(" · ")));
+    var my = myTeamList().filter(function (t) { return t.lg === p[5]; });
+    var mine = function (t) { var n = (t.location || "") + " " + (t.name || ""); return my.some(function (m) { return teamMatch(n, m.name, p[5]) || teamMatch(t.location || "", m.name, p[5]); }); };
+    var box = el("div", "sdg-grp"), hd = el("div", "ap-row hd");
+    ["", "", "", "Record", "Pts", "Move"].forEach(function (t, i) { var x = el("span", i >= 4 ? "pt" : null, t); hd.appendChild(x); }); box.appendChild(hd);
+    (pl.ranks || []).forEach(function (x) {
+      var t = x.team || {}, row = el("button", "ap-row" + (mine(t) ? " on" : "")); row.type = "button";
+      row.appendChild(el("span", "rk", String(x.current)));
+      var im = document.createElement("img"); im.alt = ""; im.loading = "lazy"; im.src = t.logo || ((t.logos || [])[0] || {}).href || ""; im.addEventListener("error", function () { this.style.visibility = "hidden"; }); row.appendChild(im);
+      var nm = el("span", "tm"); nm.appendChild(el("span", "n", t.location || t.nickname || t.name || "")); if (x.firstPlaceVotes) nm.appendChild(el("small", null, "(" + x.firstPlaceVotes + ")")); row.appendChild(nm);
+      row.appendChild(el("span", "rc", x.recordSummary || ""));
+      row.appendChild(el("span", "pt", x.points != null ? String(Math.round(x.points)) : ""));
+      var tr = String(x.trend || "-"), up = /^\+/.test(tr), dn = /^-\d/.test(tr);
+      var mv = el("span", "tr" + (up ? " up" : dn ? " dn" : ""), up ? "▲" + tr.slice(1) : dn ? "▼" + tr.slice(1) : x.previous ? "–" : "New");
+      mv.setAttribute("aria-label", up ? "up " + tr.slice(1) : dn ? "down " + tr.slice(1) : x.previous ? "no change" : "new this week"); row.appendChild(mv);
+      row.setAttribute("aria-label", "No. " + x.current + " " + (t.location || "") + ", " + (x.recordSummary || "") + (x.firstPlaceVotes ? ", " + x.firstPlaceVotes + " first-place votes" : ""));
+      row.addEventListener("click", function () { openTeam((t.location || "") + " " + (t.name || ""), p[5]); });
+      box.appendChild(row);
+    });
+    body.appendChild(box);
+    var names = function (a) { return (a || []).map(function (x) { return ((x.team || {}).location || "") + (x.points ? " " + Math.round(x.points) : ""); }).join(", "); };
+    if ((pl.others || []).length) { var o = el("p", "ap-more"); o.appendChild(el("b", null, "Others receiving votes: ")); o.appendChild(document.createTextNode(names(pl.others))); body.appendChild(o); }
+    if ((pl.droppedOut || []).length) { var d = el("p", "ap-more"); d.appendChild(el("b", null, "Dropped out: ")); d.appendChild(document.createTextNode((pl.droppedOut || []).map(function (x) { return (x.team || {}).location || ""; }).join(", "))); body.appendChild(d); }
+    body.appendChild(el("p", "sdg-src", "The AP poll from ESPN. First-place votes in brackets. Tap a team for its page."));
   }
 
   // ---- College Football Playoff: the committee's seeds (ESPN's rankings feed) and the playoff games (ESPN's bowl list) ----

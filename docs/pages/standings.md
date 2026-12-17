@@ -29,6 +29,8 @@ under the hammer. B (a bar button opening a sheet from any page) and C (an Explo
 
 - 3.253.12: league/tournament pickers are a wrapping grid (all leagues visible), the pick uses aria-current (designs restyle aria-pressed buttons; Press Box made a cream block), dark-variant logos only on dark looks.
 
+- 3.267.0 (DJ Dec 17: "Need a college football playoff bracket. And AP top 25 standings"): Rankings row (`STD_POLLS`, ids ap-cfb/ap-cbb/ap-wcbb kept in SDG.tour) drawn by `apRender` from ESPN /rankings (the AP poll, cached 30 min). CFB/CBB tables get "Playoff bracket ›" / "AP Top 25 ›" links (`.std-go`). The CFP bracket itself shipped in 3.234.0.
+
 ## Open
 - No NBA Cup bracket (ESPN marks no knockout games; the Cup final was Dec 11). Champions League knockout bracket,
   NFL playoffs and March Madness are next candidates, each after DJ's OK.

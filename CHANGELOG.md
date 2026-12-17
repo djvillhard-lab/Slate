@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.267.0 (Dec 17, 2026)
+TestFlight: 3.226.0 (68), no new build (web only)
+- Standings: new Rankings row with the AP Top 25 for college football, men's college hoops and women's college hoops. Each team's record, poll points, first-place votes and how far it moved since last week (green up, red down, "New" for a team that just got in), plus "Others receiving votes" and "Dropped out". Your teams are lit; tap a team for its page.
+- Standings: the College Football Playoff bracket (under Tournaments, Dec and Jan) is now one tap from the College Football table too: "Playoff bracket ›" and "AP Top 25 ›" sit above the conference tables. College hoops get "AP Top 25 ›".
+
 ## 3.266.5 (Dec 17, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Box Office in Marquee: the All / Power conferences filters are square chips in Marquee's scoreboard capitals, with the picked one filled yellow-green. Before, "All" was a bare yellow bar squeezed around the word and Power conferences had no box. The league row above is a flat black block instead of a gray fade.
