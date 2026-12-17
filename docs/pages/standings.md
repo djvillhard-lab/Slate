@@ -35,3 +35,9 @@ under the hammer. B (a bar button opening a sheet from any page) and C (an Explo
 - No NBA Cup bracket (ESPN marks no knockout games; the Cup final was Dec 11). Champions League knockout bracket,
   NFL playoffs and March Madness are next candidates, each after DJ's OK.
 - The native Duo strip has no Standings button (needs an iPhone build); the hammer row covers it.
+
+## 3.267.2 (Dec 17): one row of league tiles
+DJ: "Shouldn't be its own rankings filter. Should show when cbb cfb or wcbb is selected from the already existing filters", then "Same with tournaments. Doesn't need to be its own filter".
+- No Tournaments or Rankings rows. CFB, CBB and WCBB open on the AP Top 25 with a `.seg` switch AP Top 25 / Conferences; CFB adds Playoff (the CFP bracket) in Dec and Jan. `SDG.tour` now means the view inside a college league ("ap" default, "conf", "cfp"); `stdView()` reads it.
+- Champions League is a league tile (after Premier) in its months (`stdLgOk`); MLS Cup is reached by MLS's own Table / Bracket switch.
+- A team page's Standings link sets "conf" so a college team lands on its conference table. Old saved `slate-std` tours are moved to the matching league.

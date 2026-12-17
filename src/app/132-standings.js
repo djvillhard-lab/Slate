@@ -87,7 +87,7 @@
   // 3.234.0 (DJ, Dec 12, picked concept A): standings have their own page under the hammer (135-standings-page.js).
   // A "Standings" link on a team page or a matchup opens it at that league; Back returns there.
   function openStandings(lg) {
-    if (lg && SDG_LGS.indexOf(lg) !== -1) { SDG.lg = lg; SDG.tour = ""; }
+    if (lg && SDG_LGS.indexOf(lg) !== -1) { SDG.lg = lg; SDG.tour = (LEAGUES[lg] || {}).college ? "conf" : ""; }  // from a team page: its conference table
     if (state.view === "standings") sdgRedraw(); else { openSub("standings"); renderTop(); }  // renderTop: the bar gives way to Back now that there is a page to go back to
     if (isDuo) { var pr = $("pane-r"); if (pr) pr.scrollTop = 0; } else window.scrollTo(0, 0);
   }

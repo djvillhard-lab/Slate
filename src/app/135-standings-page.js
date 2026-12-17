@@ -17,7 +17,6 @@
     ".std-b .std-i b { font-size: 13px; font-weight: 800; color: var(--ink); }" +
     ".std-b[aria-current]:not(#_) { color: var(--ink); background: none; }" +
     ".std-b[aria-current] .std-i { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }" +
-    ".std-lab { margin: 10px 0 0; font-size: 12px; font-weight: 800; color: var(--dim); }" +
     ".std-h { margin: 14px 0 0; font-size: 20px; font-weight: 800; font-stretch: 108%; color: var(--ink); }" +
     ".std-sub { margin: 2px 0 0; font-size: 13px; color: var(--muted); }" +
     // the College Football Playoff bracket: first round, quarterfinals, semifinals side by side; the final on top once it's set
@@ -51,7 +50,7 @@
     ".ap-row .rc { color: var(--muted); white-space: nowrap; } .ap-row .pt { text-align: right; color: var(--muted); }" +
     ".ap-row .tr { text-align: right; font-weight: 800; color: var(--dim); } .ap-row .tr.up { color: var(--accent); } .ap-row .tr.dn { color: var(--live); }" +
     ".ap-more { margin: 12px 0 0; font-size: 13px; color: var(--muted); line-height: 1.5; } .ap-more b { color: var(--ink); }" +
-    ".std-go { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; }" +
+    "#standings-body .seg { margin-top: 10px; } #standings-body .seg.segw3 { grid-template-columns: repeat(3, 1fr); }" +
     ".sdg-lvh i { width: 8px; height: 8px; border-radius: 50%; background: var(--live); } .sdg-lvh span { font-weight: 700; color: var(--muted); }";
   (function () { var st = document.createElement("style"); st.id = "std-css"; st.textContent = STD_CSS; document.head.appendChild(st); })();
 
@@ -67,7 +66,22 @@
     ["ap-cbb", "AP Top 25: men's college hoops", "AP · CBB", "ncaam", "basketball/mens-college-basketball", "ncaam"],
     ["ap-wcbb", "AP Top 25: women's college hoops", "AP · WCBB", "ncaaw", "basketball/womens-college-basketball", "ncaaw"]
   ];
-  (function () { try { var o = JSON.parse(localStorage.getItem("slate-std") || "{}"); if (o.lg && SDG_LGS.indexOf(o.lg) !== -1) SDG.lg = o.lg; if (o.tour) SDG.tour = o.tour; } catch (e) {} })();
+  // 3.267.1 (DJ, Dec 17): "Shouldn't be its own rankings filter. Should show when cbb cfb or wcbb is selected from the
+  // already existing filters", then "Same with tournaments. Doesn't need to be its own filter". So there is one row of
+  // league tiles. College football and hoops open on the AP Top 25 with a switch to the conference tables (and, in Dec and
+  // Jan, the playoff bracket); the Champions League is a league tile in its months; MLS keeps its Table / Bracket switch.
+  // SDG.tour now holds the view inside a college league: "" or "ap" = AP Top 25, "conf" = conferences, "cfp" = the playoff.
+  function stdPoll(lg) { return STD_POLLS.filter(function (p) { return p[5] === lg; })[0]; }
+  function stdLgOk(lg) { return SDG_LGS.indexOf(lg) !== -1 || lg === "ucl" && stdTours().some(function (t) { return t[0] === "ucl"; }); }
+  (function () { try {
+    var o = JSON.parse(localStorage.getItem("slate-std") || "{}"), t = o.tour || "", ap = STD_POLLS.filter(function (p) { return p[0] === t; })[0];
+    if (o.lg && stdLgOk(o.lg)) SDG.lg = o.lg;
+    if (ap) { SDG.lg = ap[5]; t = "ap"; }  // saved before 3.267.1, when tournaments and polls had their own tiles
+    else if (t === "cfp") SDG.lg = "ncaaf";
+    else if (t === "ucl") { SDG.lg = "ucl"; t = ""; }
+    else if (t === "mlscup") { SDG.lg = "mls"; t = ""; }
+    SDG.tour = /^(ap|conf|cfp)$/.test(t) ? t : "";
+  } catch (e) {} })();
   function stdSave() { try { localStorage.setItem("slate-std", JSON.stringify({ lg: SDG.lg || "", tour: SDG.tour || "" })); } catch (e) {} }
   function stdTours() { var m = new Date().getMonth() + 1; return STD_TOURS.filter(function (t) { return t[4].indexOf(m) !== -1; }); }
   // your teams' leagues first, then the leagues playing today, then the rest in the app's order
@@ -91,39 +105,39 @@
     var s = el("div", "std-strip"); s.setAttribute("role", "group"); kids.forEach(function (k) { s.appendChild(k); }); body.appendChild(s);
     return s;
   }
+  // the view inside a college league: "ap", "conf" or "cfp"; "" for every other league
+  function stdView() {
+    var p = stdPoll(SDG.lg); if (!p) return "";
+    if (SDG.tour === "cfp" && SDG.lg === "ncaaf" && stdTours().some(function (t) { return t[0] === "cfp"; })) return "cfp";
+    return SDG.tour === "conf" ? "conf" : "ap";
+  }
   function renderStandings() {
     var body = $("standings-body"); if (!body) return; body.textContent = "";
-    var tours = stdTours();
-    if (SDG.tour && !tours.some(function (t) { return t[0] === SDG.tour; }) && !STD_POLLS.some(function (p) { return p[0] === SDG.tour; })) SDG.tour = "";
-    if (!SDG.lg || SDG_LGS.indexOf(SDG.lg) === -1) SDG.lg = sdgDefaultLg();
-    var lgs = stdOrder().map(function (k) {
-      var on = !SDG.tour && SDG.lg === k, L = LEAGUES[k];
-      return stdBtn(k, k === "epl" ? "Premier" : L.name.length > 10 ? L.tag : L.name, L.name + " standings", on, function () { SDG.tour = ""; SDG.lg = k; if (k === "mls") BRK.view.mls = "table"; });
+    if (!SDG.lg || !stdLgOk(SDG.lg)) SDG.lg = sdgDefaultLg();
+    var ks = stdOrder();
+    if (stdLgOk("ucl")) { var at = ks.indexOf("epl"); ks.splice(at === -1 ? ks.length : at + 1, 0, "ucl"); }  // in its months, next to the Premier League
+    var lgs = ks.map(function (k) {
+      var L = LEAGUES[k] || { name: "Champions League", tag: "UCL" };
+      var lab = k === "epl" ? "Premier" : k === "ucl" ? "Champions" : L.name.length > 10 ? L.tag : L.name;
+      return stdBtn(k, lab, L.name + " standings", SDG.lg === k, function () { SDG.tour = ""; SDG.lg = k; if (k === "mls") BRK.view.mls = "table"; });
     });
-    body.appendChild(el("p", "std-lab", "Leagues"));
     stdStrip(body, "lg", lgs);
-    if (tours.length) {
-      body.appendChild(el("p", "std-lab", "Tournaments"));
-      stdStrip(body, "tour", tours.map(function (t) {
-        return stdBtn(t[3], t[2], t[1], SDG.tour === t[0], function () { SDG.tour = t[0]; if (t[0] === "mlscup") BRK.view.mls = "bracket"; });
-      }));
+    body.appendChild(el("h2", "std-h", SDG.lg === "ucl" ? "Champions League" : LEAGUES[SDG.lg].name));
+    var p = stdPoll(SDG.lg), v = stdView();
+    if (p) {
+      var opts = [["ap", "AP Top 25"], ["conf", "Conferences"]];
+      if (SDG.lg === "ncaaf" && stdTours().some(function (t) { return t[0] === "cfp"; })) opts.unshift(["cfp", "Playoff"]);
+      var sg = el("div", "seg segw" + opts.length);
+      opts.forEach(function (o) {
+        var b = el("button", null, o[1]); b.type = "button"; b.setAttribute("aria-pressed", o[0] === v ? "true" : "false");
+        b.addEventListener("click", function () { SDG.tour = o[0]; stdSave(); sdgRedraw(); });
+        sg.appendChild(b);
+      });
+      body.appendChild(sg);
+      if (v === "cfp") { cfpRender(body); return; }
+      if (v === "ap") { apRender(body, p); return; }
     }
-    body.appendChild(el("p", "std-lab", "Rankings"));
-    stdStrip(body, "poll", STD_POLLS.map(function (p) { return stdBtn(p[3], p[2], p[1], SDG.tour === p[0], function () { SDG.tour = p[0]; }); }));
-    var tr = STD_TOURS.concat(STD_POLLS).filter(function (t) { return t[0] === SDG.tour; })[0];
-    body.appendChild(el("h2", "std-h", tr ? tr[1] : LEAGUES[SDG.lg].name));
-    if (SDG.tour === "cfp") { cfpRender(body); return; }
-    if (tr && /^ap-/.test(tr[0])) { apRender(body, tr); return; }
-    // college football and hoops: the poll (and in Dec and Jan the playoff bracket) one tap away from the conference tables
-    var gos = [];
-    if (SDG.lg === "ncaaf" && tours.some(function (t) { return t[0] === "cfp"; })) gos.push(["cfp", "Playoff bracket"]);
-    STD_POLLS.forEach(function (p) { if (p[5] === SDG.lg) gos.push([p[0], "AP Top 25"]); });
-    if (gos.length) { var gw = el("div", "std-go"); gos.forEach(function (g) { var b = el("button", "rlink", g[1] + " ›"); b.type = "button"; b.addEventListener("click", function () { SDG.tour = g[0]; stdSave(); sdgRedraw(); window.scrollTo(0, 0); }); gw.appendChild(b); }); body.appendChild(gw); }
-    if (SDG.tour === "ucl" || SDG.tour === "mlscup") {
-      var keep = SDG.lg; SDG.lg = SDG.tour === "ucl" ? "ucl" : "mls";
-      if (SDG.tour === "ucl") body.appendChild(el("p", "std-sub", "League phase: the top 8 go straight to the round of 16, 9th to 24th play off for the other places."));
-      sdgRender(body); SDG.lg = keep; return;
-    }
+    if (SDG.lg === "ucl") body.appendChild(el("p", "std-sub", "League phase: the top 8 go straight to the round of 16, 9th to 24th play off for the other places."));
     sdgRender(body);
   }
 
@@ -137,7 +151,7 @@
       c.busy = false; c.at = Date.now();
       var pl = ((j || {}).rankings || []).filter(function (r) { return /^AP\b/.test(r.name || r.shortName || ""); })[0];
       if (pl) c.poll = pl; else c.failed = !c.poll;
-      if (SDG.tour === p[0]) sdgRedraw();
+      if (SDG.lg === p[5] && stdView() === "ap") sdgRedraw();
     });
     return c;
   }
@@ -186,7 +200,7 @@
       if (rs[1]) CFP.evs = (rs[1].events || []).filter(function (e) { return /College Football Playoff/i.test(cfpNote(e)); });
       CFP.failed = !rs[0] && !rs[1] && !CFP.evs;
       CFP.live = (CFP.evs || []).some(function (e) { return brkState(e) === "in"; });
-      if (SDG.tour === "cfp") sdgRedraw();
+      if (SDG.lg === "ncaaf" && stdView() === "cfp") sdgRedraw();
     });
     return CFP;
   }
@@ -269,7 +283,7 @@
     rkFetch(bxApi(lg, "scoreboard")).then(function (j) {
       c.busy = false; c.at = Date.now(); if (j) c.evs = j.events || [];
       var was = c.live; c.live = (c.evs || []).some(function (e) { return brkState(e) === "in"; });
-      if ((c.live || was) && SDG.lg === lg || SDG.tour === "ucl" && lg === "ucl") sdgRedraw();
+      if ((c.live || was) && SDG.lg === lg) sdgRedraw();
     });
     return c;
   }
@@ -308,7 +322,7 @@
   // once a minute while the page shows a live table, read the scores again (never while a finger is on the screen)
   setInterval(function () {
     if (state.view !== "standings" || document.hidden) return;
-    var lg = SDG.tour === "ucl" ? "ucl" : SDG.tour ? "" : SDG.lg, c = lg && SLV[lg];
+    var lg = SDG.lg, c = lg && SLV[lg];
     if (c && c.live && !(typeof renderHeld === "function" && renderHeld())) slvLoad(lg);
   }, 30000);
 

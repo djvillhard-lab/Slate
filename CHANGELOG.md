@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.267.2 (Dec 17, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Standings: one row of league tiles, no separate Rankings or Tournaments rows. Tap College Football, Men's or Women's college hoops and it opens on the AP Top 25, with a switch to the conference tables (College Football also gets Playoff for the bracket in December and January). The Champions League is a tile next to the Premier League while it's on, and MLS keeps its Table / Bracket switch. A team page's Standings link still opens its conference table.
+
 ## 3.267.1 (Dec 17, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - App tour: a pulsing finger now sits on the exact spot to tap at each stop, so it's clear where to press. It goes away once you've tapped.
