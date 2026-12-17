@@ -185,3 +185,12 @@ html[data-design="pressbox"] #lineup-body .tg-games > .g.panel:not(#_):not(#_):n
 html[data-design="pressbox"] #lineup-body .tg-games > .g.panel:active:not(#_):not(#_):not(#_):not(#_)::after { background: var(--card); }
 html[data-design="pressbox"] #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)):not(#_):not(#_):not(#_):not(#_)::after { inset: -6px -6px 0 -6px; }
 html[data-design="pressbox"] #lineup-body.sl2 .tg-games > .g.panel.tstripe:not(:has(> .tray)):not(#_):not(#_):not(#_):not(#_)::before { inset: 4px auto auto -6px !important; height: 76px !important; }
+
+/* 3.266.2 (DJ's screenshots, Dec 16): Feed link without the rule under it; a matchup section's note ("Win chance and shot
+   chart", "Final") in the serif italic like the other notes; the matchup's two standings rows as ruled lines, not filled pills */
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .g-feed:not(#_):not(#_):not(#_):not(#_) { border-bottom: 0 !important; }
+html[data-design="pressbox"] .gv-sech > span:not(#_):not(#_):not(#_):not(#_) { font-family: var(--pb-s) !important; font-weight: 500 !important; font-style: italic !important; color: var(--muted) !important; }
+html[data-design="pressbox"] .gv-stand .st-row:not(#_):not(#_):not(#_):not(#_) { background: none !important; border-radius: 0 !important; border-bottom: 1px solid var(--pb-r) !important; }
+html[data-design="pressbox"] .gv-stand .st-row:last-child:not(#_):not(#_):not(#_):not(#_) { border-bottom: 0 !important; }
+/* Worth a look sits on the page like Finished and Betting lines (double rule over its heading), not in Classic's tinted rounded box */
+html[data-design="pressbox"] #lineup-body .sl-sec.wal:not(#_):not(#_):not(#_) { background: none !important; border: 0 !important; border-radius: 0 !important; margin-left: 0 !important; margin-right: 0 !important; padding: 0 0 12px !important; }

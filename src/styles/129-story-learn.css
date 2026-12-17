@@ -8,10 +8,11 @@ html .dv-ago .sl-btn:not(#_):not(#_):not(#_) { margin: 6px 0 0; }
 #sheet-sl { overscroll-behavior: contain; }
 #sheet-sl .sl-sheet { display: flex; flex-direction: column; gap: 10px; height: auto; max-height: calc(100% - 8px); overflow: hidden; }
 #sheet-sl .sl-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overflow-wrap: anywhere; touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-bottom: 24px; }
-.sl-t { margin: 2px 0 12px; font-size: 20px; line-height: 1.25; color: var(--head); }
-.sl-h { display: block; margin: 14px 0 4px; font-size: 13px; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
-.sl-p { margin: 0; font-size: 16px; line-height: 1.45; color: var(--ink); }
-.sl-p.sl-mu { color: var(--muted); margin-bottom: 14px; }
+#sheet-sl .sl-t { margin: 2px 0 12px; font-size: 20px; line-height: 1.25; color: var(--head); }
+#sheet-sl .sl-h { display: block; margin: 14px 0 4px; font-size: 13px; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
+#sheet-sl .sl-p { margin: 0; font-size: 16px; line-height: 1.45; color: var(--ink); }
+#sheet-sl .sl-p.sl-mu { color: var(--muted); margin-bottom: 14px; }
 #sheet-sl .sl-go { width: 100%; }
 #sheet-sl .cl-foot { margin-top: 16px; }
+/* 3.266.2: .sl-t/.sl-h/.sl-p only inside this sheet: a bare .sl-h restyled the slate's section headings (Finished, Worth a look) */
 html:has(#sheet-sl.open), html:has(#sheet-sl.open) body { overflow: hidden !important; }

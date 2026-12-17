@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.266.2 (Dec 17, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Slate section headings look right again in every design: "Finished 3" and "Worth a look · 1 live" have their space back, sit on one line and aren't in capitals. A style for Explore's new Learn more sheet had spilled onto them.
+- Press Box: Worth a look sits on the page under a double rule like Finished, not in a rounded box with extra lines. The Feed link has no line under it (it also showed as a red line under the date button).
+- Press Box matchup: the two Standings rows are plain ruled lines, not gray pills, and section notes like "Win chance and shot chart" are in the serif italic.
+
 ## 3.266.1 (Dec 17, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - App tour: smaller and smoother. The help is now a small bubble right next to the button or popup it's about, with an arrow pointing at it, and one short line of text. The page is dimmed less, and what's lit gets a soft glow. The bubble appears in place instead of jumping, and the tour moves on sooner after your tap.
