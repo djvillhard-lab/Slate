@@ -30,8 +30,29 @@ struct RootView: View {
                     OfflineView(message: err) { model.reload() }
                 }
             }
+            .toolbar {
+                // 3.268.0 (DJ, Dec 17, 2026): Apple's guide for the iPhone Duo says the outer screen's tab bar and
+                // toolbar sit in the right-hand column, under the camera, and not to override that. On the folded Duo the
+                // pages go here (iOS draws them in its column); the page leaves out its own floating bar (SlateApp.setSideBar).
+                if model.showSideBar {
+                    ToolbarItemGroup(placement: .bottomBar) {
+                        ForEach(SideTab.main) { tab in
+                            Button { model.go(tab.target) } label: { SideTabLabel(tab: tab, on: tab.isOn(model.view)) }
+                                .accessibilityLabel(tab.title)
+                                .accessibilityAddTraits(tab.isOn(model.view) ? [.isSelected] : [])
+                        }
+                        Menu {
+                            ForEach(SideTab.more) { tab in
+                                Button { model.go(tab.target) } label: { Label(tab.title, systemImage: tab.symbol) }
+                            }
+                        } label: {
+                            Label("More pages", systemImage: "ellipsis.circle")
+                        }
+                    }
+                }
+            }
             .toolbar(.hidden, for: .navigationBar)
-            .toolbar(.hidden, for: .bottomBar)  // the app draws its own menu everywhere (3.31.0)
+            .toolbar(model.showSideBar ? .visible : .hidden, for: .bottomBar)  // the app draws its own menu everywhere else (3.31.0)
             .statusBarHidden(model.ownClock)  // folded Duo: iOS's clock and Wi-Fi off; the page shows the time under its hammer (3.233.x, DJ)
             .background {
                 // how much room iOS's column takes on the right: the page keeps its buttons this far from the edge
@@ -49,6 +70,46 @@ struct RootView: View {
             Task { @MainActor in try? await Task.sleep(for: .milliseconds(400)); model.sendFold() }
         }
         .onAppear { model.refreshStrip() }
+    }
+}
+
+// The side bar's pages (3.268.0): the web bar's three, then the hammer row's pages under More
+private struct SideTab: Identifiable {
+    let title: String, symbol: String, target: String
+    var id: String { target }
+    static let main = [
+        SideTab(title: "Explore", symbol: "safari", target: "news"),
+        SideTab(title: "Slate", symbol: "slate.axe", target: "lineup"),
+        SideTab(title: "All games", symbol: "list.bullet.rectangle", target: "games"),
+    ]
+    static let more = [
+        SideTab(title: "Box Office", symbol: "ticket", target: "moments"),
+        SideTab(title: "On TV", symbol: "tv", target: "tv"),
+        SideTab(title: "Teams", symbol: "tshirt", target: "teams"),
+        SideTab(title: "Standings", symbol: "list.number", target: "standings"),
+        SideTab(title: "Settings", symbol: "gearshape", target: "settings"),
+    ]
+    // the slate stays lit on the pages under the hammer, like the web bar (3.180.0)
+    func isOn(_ view: String) -> Bool {
+        if target == "lineup" { return view == "lineup" || SideTab.more.contains { $0.target == view } }
+        return view == target
+    }
+}
+
+private struct SideTabLabel: View {
+    let tab: SideTab
+    let on: Bool
+    var body: some View {
+        Label {
+            Text(tab.title)
+        } icon: {
+            if tab.symbol == "slate.axe" {
+                SlateAxeIcon(filled: true).frame(width: 22, height: 22)
+            } else {
+                Image(systemName: tab.symbol).symbolVariant(on ? .fill : .none)
+            }
+        }
+        .foregroundStyle(on ? Color.accentColor : Color.primary)
     }
 }
 

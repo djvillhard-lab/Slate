@@ -5,6 +5,13 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.268.0 (Dec 17, 2026)
+TestFlight: 3.268.0, new build (DJ said yes to it in the project chat, Dec 17)
+What's new: on the folded iPhone Duo, Slate's pages sit in Apple's own side bar under the camera.
+Explore, Slate and All games are buttons there; More opens Box Office, On TV, Teams, Standings and Settings.
+The page's floating bar steps aside on that screen. Unfolded and on a regular iPhone, nothing changes.
+- App tour: its three bar stops are skipped on the folded Duo in the app.
+
 ## 3.267.2 (Dec 17, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Standings: one row of league tiles, no separate Rankings or Tournaments rows. Tap College Football, Men's or Women's college hoops and it opens on the AP Top 25, with a switch to the conference tables (College Football also gets Playoff for the bracket in December and January). The Champions League is a tile next to the Premier League while it's on, and MLS keeps its Table / Bracket switch. A team page's Standings link still opens its conference table.

@@ -37,7 +37,7 @@
       }, function () {});
     }, 500);
   })();
-  function tourNav3() { return typeof n3On === "function" && n3On(); }
+  function tourNav3() { return typeof n3On === "function" && n3On() && !(NATIVE && NATIVE.sideBar); }   // 3.268.0: on the folded Duo the pages sit in Apple's side bar, not the page's bar
   function tourGo(v) {
     if (state.view === v) return;
     if (tourNav3() && (v === "lineup" || v === "news" || v === "games")) n3Go(v);

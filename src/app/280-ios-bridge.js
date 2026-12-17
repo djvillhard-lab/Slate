@@ -105,7 +105,7 @@
       r.setProperty("--ma-r", Math.max(0, Math.round(window.innerWidth - cx - 26)) + "px");
       r.setProperty("--ma-b", Math.max(0, Math.round(window.innerHeight - Number(y) + 12)) + "px");
     },
-    // App review (Dec 15, 2026, branch test): an app build that puts Apple's own side bar on the folded Duo (Explore, Slate, All games,
+    // 3.268.0 (DJ, Dec 17, 2026; app review Dec 15): an app build that puts Apple's own side bar on the folded Duo (Explore, Slate, All games,
     // More) says so here; the page then leaves out its own floating bar there. Older builds never call it, so nothing changes for them.
     setSideBar: function (on) { if (!NATIVE) return; NATIVE.sideBar = !!on; document.documentElement.classList.toggle("native-side", !!on); renderTop(); repinDock(); },
     setInset: function (px) { var w = Math.max(0, Math.round(Number(px) || 0)); document.documentElement.style.setProperty("--strip-w", w + "px"); document.documentElement.classList.toggle("side-col", w > 0); applyLook(); fitTitle($("title-t")); repinDock(); },
