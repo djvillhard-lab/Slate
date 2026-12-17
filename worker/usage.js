@@ -7,7 +7,9 @@
 // POST /api/usage/marks {pass | key, set?: {id: {v, note?} | null}}  → DJ's check-offs on the status page's "Your list"
 //   (an admin's passcode reads and writes; the feedback reader key only reads, so Claude can see what DJ has tried
 //   and liked or wants changed). Ids: "rel:<version>" (v: like | work), "todo:<id>" (v: done). Kept in stats/marks.
-// POST /api/usage/app-build {}  → {build}: the newest iPhone app build someone is actually running (no passcode needed).
+// POST /api/usage/app-build {}  → {build, ver}: build = the newest iPhone app build someone is actually running (no passcode
+//   needed); ver = the newest app version Xcode Cloud has finished for TestFlight (scripts/appbuild.py, 3.268.2), which the
+//   notice uses for DJ, an internal tester who gets each build as soon as Apple has processed it.
 //   The app's "New app version is ready" notice uses it (src/app/280-ios-bridge.js, 3.66.2): a build counts as ready only
 //   once a phone has really installed it from TestFlight, not when it's pushed (it can sit in Apple's processing or
 //   review for hours). Kept in stats/app-build, raised by the counts below.
@@ -79,7 +81,9 @@ export async function usageRoute(req, env, url, h) {
 
   if (url.pathname === "/api/usage/app-build") {
     const cur = (await getDoc(env, "stats/app-build")) || {};
-    return json({ ok: true, build: Number(cur.build) || 0 });
+    // ver: the newest app version Xcode Cloud finished for TestFlight, once Apple has had time to process it (scripts/appbuild.py, 3.268.2)
+    const ver = /^\d+\.\d+\.\d+$/.test(String(cur.ver || "")) ? cur.ver : "";
+    return json({ ok: true, build: Number(cur.build) || 0, ver });
   }
 
   const me = await whoIs(env, p && p.pass);
@@ -110,7 +114,7 @@ export async function usageRoute(req, env, url, h) {
     const bn = appV && /^[0-9]{1,5}$/.test(String(p.build || "")) ? Number(p.build) : 0;
     if (bn) {
       const top = (await getDoc(env, "stats/app-build")) || {};
-      if (bn > (Number(top.build) || 0)) await putDoc(env, "stats/app-build", { build: bn, at: new Date().toISOString() });
+      if (bn > (Number(top.build) || 0)) await putDoc(env, "stats/app-build", { ...top, build: bn, at: new Date().toISOString() });   // keeps tick's ver/sha
     }
     return json({ ok: !!r.ok });
   }

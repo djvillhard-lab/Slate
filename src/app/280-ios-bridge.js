@@ -5,7 +5,7 @@
   var PANE = window.SLATE_PANE || "";
   // a pane of the two-pane Duo screen (292-panes.js): it talks to the iPhone app through the page around it, and draws
   // its own menu and Back (the app's strip buttons reach whichever side was touched last)
-  var NATIVE = PANE ? (function () { try { var h = window.parent.slateHostNative && window.parent.slateHostNative(); return h ? { platform: h.platform, app: h.app, liveNow: h.liveNow } : null; } catch (e) { return null; } })()
+  var NATIVE = PANE ? (function () { try { var h = window.parent.slateHostNative && window.parent.slateHostNative(); return h ? { platform: h.platform, app: h.app, liveNow: h.liveNow, build: h.build } : null; } catch (e) { return null; } })()
     : window.SLATE_NATIVE || (/[?&]native=strip\b/.test(location.search) ? { platform: "preview", strip: true } : null);
   window.slateHostNative = function () { return NATIVE; };
   window.slateHostPost = function (m) { nativePost(m); };
@@ -115,28 +115,35 @@
     onPushError: function () { pushInfo.busy = false; pushInfo.checked = true; pushState(); if (pushInfo.asked) toast("Notifications weren't allowed."); }
   };
   nativeApply();
-  // A newer app build in TestFlight than the one running. Only a build someone's phone is already running counts
-  // (the worker's /api/usage/app-build, 3.66.2): a build pushed to Xcode Cloud can sit in Apple's processing or review
-  // for hours, so the release notes alone used to announce builds nobody could install yet.
+  // A newer app build in TestFlight than the one running. Two signals from the worker's /api/usage/app-build:
+  // build: the newest build someone's phone is already running (3.66.2), proof it's out for everyone, external testers too.
+  // ver: the newest version Xcode Cloud finished for TestFlight, 15 minutes after it's done so Apple has processed it
+  //   (scripts/appbuild.py, 3.268.2). Only DJ (the admin) is an internal tester who gets builds without Apple's beta review,
+  //   so only he gets this earlier notice; before it, he installed first and never saw the banner (DJ, Dec 17, 2026).
+  // Unfolded Duo panes now get the running build from the page around them, so the banner shows there too (3.268.2).
   (function () {
     var box = $("app-upd"); if (!box) return;
-    var want = 0;
+    var want = 0, wantVer = "";
+    function vnum(v) { var p = String(v || "").split("."); return (Number(p[0]) || 0) * 1e8 + (Number(p[1]) || 0) * 1e4 + (Number(p[2]) || 0); }
+    function admin() { return !!(window.slateIsAdmin && window.slateIsAdmin()); }
     function label(n) { var m = new RegExp("TestFlight:\\s*([\\d.]+)\\s*\\(" + n + "\\)").exec(window.SLATE_CHANGES || ""); return m ? m[1] + " (" + n + ")" : "build " + n; }
     function show() {
       var have = NATIVE && Number(NATIVE.build) || 0, hid = ""; try { hid = localStorage.getItem("slate-upd-hide") || ""; } catch (e) {}
-      var on = !!(have && want > have && hid !== String(want));
-      box.hidden = !on; if (on) $("au-t").textContent = "New app version " + label(want) + " is ready";
+      var byVer = !!(have && admin() && wantVer && vnum(wantVer) > vnum(NATIVE.app));
+      var key = byVer ? wantVer : String(want), on = !!(have && (byVer || want > have) && hid !== key);
+      box.hidden = !on; box.dataset.key = key;
+      if (on) $("au-t").textContent = "New app version " + (byVer ? wantVer : label(want)) + " is ready";
     }
     function check() {
       if (!(NATIVE && Number(NATIVE.build))) { box.hidden = true; return; }
       try {
         fetch("/api/usage/app-build", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })
           .then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (d) { if (d && d.build >= 0) want = Number(d.build) || 0; show(); }, function () {});
+          .then(function (d) { if (d && d.build >= 0) { want = Number(d.build) || 0; wantVer = /^\d+\.\d+\.\d+$/.test(String(d.ver || "")) ? d.ver : ""; } show(); }, function () {});
       } catch (e) {}
     }
     $("au-go").addEventListener("click", function () { location.href = "itms-beta://"; });
-    $("au-x").addEventListener("click", function () { try { localStorage.setItem("slate-upd-hide", String(want)); } catch (e) {} box.hidden = true; });
+    $("au-x").addEventListener("click", function () { try { localStorage.setItem("slate-upd-hide", box.dataset.key || String(want)); } catch (e) {} box.hidden = true; });
     box.hidden = true; check(); setInterval(check, 5 * 60000); document.addEventListener("visibilitychange", function () { if (!document.hidden) check(); });
   })();
   if (NATIVE) { nativePost({ t: "ready", version: SLATE_VERSION }); nativePost({ t: "pass", pass: slatePass() }); setTimeout(nativeSync, 0); }
