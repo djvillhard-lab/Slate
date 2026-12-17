@@ -91,29 +91,29 @@
     var nav3 = tourNav3();
     function sheet(id) { var x = $(id); return !!(x && x.classList.contains("open")); }
     return [
-      { title: "Your slate", ask: "Tonight's games, picked by your slate rules, so it's unique to you. Tap a game.",
-        text: "A quick look: the line, players to watch, then the live score. Full matchup has everything about the game.",
+      { title: "Your slate", ask: "Tonight's games, picked by your slate rules. Tap one.",
+        text: "The line, players to watch, then the live score. Full matchup has the rest.",
         tap: ["#lineup-body .g"], done: function () { return !!tourFind(["#lineup-body .tray"]); }, at: ["#lineup-body .g:has(.tray)", "#lineup-body .tray"],
         go: function () { tourRow(false); tourGo("lineup"); tourTop(); } },
-      { title: "View", ask: "Tap View.", text: "Change the look: four designs, light or dark, text size and more. Try one, then tap Next.",
+      { title: "View", ask: "Tap View.", text: "Four designs, light or dark, text size. Try one.",
         tap: ["#lineup-body .sl-sort"], done: function () { return !!$("sl-menu"); }, at: ["#sl-menu"], plus: ["#lineup-body .sl-sort"], see: tourTrim,
         go: function () { tourGo("lineup"); tourTop(); } },
-      { title: "Suggestions", ask: "Tap the ✦ button.", text: "Good games your rules didn't pick. Tap + to add one to your slate.",
+      { title: "Suggestions", ask: "Tap ✦.", text: "Good games your rules missed. + adds one.",
         tap: ["#lineup-body .ssg-btn:not(.frd-btn):not(.ds-quick)"], done: function () { return sheet("sheet-ssg"); }, at: ["#sheet-ssg.open .sheet"],
         go: function () { tourGo("lineup"); tourTop(); } },
-      { title: "Friends", ask: "Tap the two-people button.", text: "Add friends by username. Once they say yes, you see each other's slate.",
+      { title: "Friends", ask: "Tap here.", text: "Add friends by username to see each other's slate.",
         tap: ["#lineup-body .frd-btn"], done: function () { return sheet("sheet-frd"); }, at: ["#sheet-frd.open .sheet"],
         go: function () { tourGo("lineup"); tourTop(); } },
-      { title: "Explore", ask: "The bar gets you around. Tap Explore, on the left.", text: "The day in sports. Make Picks: call the best games and climb the leaderboard.",
+      { title: "Explore", ask: "Tap Explore.", text: "The day in sports, and Make Picks on the best games.",
         tap: ['#n3-bar [data-p="news"]'], done: function () { return state.view === "news"; }, at: [".dv-tabs"], when: function () { return nav3; },
         go: function () { tourRow(false); tourExplore("home"); tourGo("lineup"); tourTop(); } },
-      { title: "All games", ask: "Tap All games, on the right.", text: "Every game today, league by league. You can also swipe between pages, and the arrows change the day.",
+      { title: "All games", ask: "Tap All games.", text: "Every game today, league by league. Swiping works too.",
         tap: ['#n3-bar [data-p="games"]'], done: function () { return state.view === "games"; }, at: ["#games-body .ag-top", "#games-body .ag-sec"], when: function () { return nav3; },
         go: function () { tourRow(false); tourGo("news"); tourExplore("home"); tourTop(); } },
-      { title: "More pages", ask: "Tap the hammer to go back to your slate, then tap it again.", text: "Box Office, On TV, Teams and Standings live here.",
+      { title: "More pages", ask: "Tap the hammer twice.", text: "Box Office, On TV, Teams and Standings.",
         tap: ['#n3-bar [data-p="lineup"]'], done: function () { return state.view === "lineup" && typeof N3 === "object" && N3.row; }, at: ["#n3-row"], when: function () { return nav3; },
         go: function () { tourRow(false); tourGo("games"); tourTop(); } },
-      { title: "Settings", ask: "Tap Settings, the gear at the top.", text: "Your slate rules, alerts and account, and this tour. Enjoy the games.", end: true,
+      { title: "Settings", ask: "Tap the gear.", text: "Slate rules, alerts and this tour live here.", end: true,
         tap: ["#l-btn-settings", "#btn-settings"], done: function () { return state.view === "settings"; },
         go: function () { tourRow(false); tourGo("lineup"); tourTop(); } }
     ].filter(function (s) { return !s.when || s.when(); });
@@ -162,7 +162,7 @@
     return ok.some(function (e) { return e && (e === t || e.contains(t)); });
   }
   function tourGuard(e) {
-    if (!tour.open || tourOk(e.target)) { if (tour.open && !tour.see) setTimeout(tourTick, 450); return; }
+    if (!tour.open || tourOk(e.target)) { if (tour.open && !tour.see) [120, 320, 700].forEach(function (ms) { setTimeout(tourTick, ms); }); return; }
     e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();
     if (!tour.asking) tourAsk();   // on the first touch: a blocked touch makes no click on a phone
   }
@@ -170,10 +170,9 @@
   function tourAsk() {
     tour.asking = true; clearTimeout(tour.t);
     var box = tour.box; box.textContent = "";
-    box.appendChild(el("h3", null, "Leave the tour?"));
-    box.appendChild(el("p", null, "The tour is waiting for you to tap what's lit."));
+    var p = el("p"); p.appendChild(el("b", null, "Leave the tour? ")); p.appendChild(document.createTextNode("It's waiting for a tap on what's lit.")); box.appendChild(p);
     var foot = el("div", "tour-foot");
-    var end = el("button", "tour-back", "End tour"); end.type = "button"; end.addEventListener("click", function () { tourClose(false); });
+    var end = el("button", "tour-end", "End tour"); end.type = "button"; end.addEventListener("click", function () { tourClose(false); });
     var keep = el("button", "tour-next", "Keep going"); keep.type = "button"; keep.addEventListener("click", function () { tour.asking = false; tourPanel(); });
     foot.appendChild(end); foot.appendChild(keep); box.appendChild(foot);
     tourPlace();
@@ -197,15 +196,11 @@
   function tourPanel() {
     var s = tour.steps[tour.i]; if (!s) return;
     clearTimeout(tour.t);
-    var box = tour.box; box.textContent = "";
-    var top = el("div", "tour-top");
-    top.appendChild(el("span", "tour-n", (tour.i + 1) + " of " + tour.steps.length));
-    var x = el("button", "tour-end", "End tour"); x.type = "button"; x.addEventListener("click", function () { tourClose(false); }); top.appendChild(x);
-    box.appendChild(top);
-    box.appendChild(el("h3", null, s.title));
-    box.appendChild(el("p", null, tour.see ? s.text : s.ask));
+    var box = tour.box; box.textContent = ""; box.style.opacity = "0";
+    var p = el("p"); p.appendChild(el("b", null, s.title + " ")); p.appendChild(document.createTextNode(tour.see ? s.text : s.ask)); box.appendChild(p);
     var foot = el("div", "tour-foot");
-    if (tour.i > 0) { var b = el("button", "tour-back", "Back"); b.type = "button"; b.addEventListener("click", function () { tour.i--; tourShow(); }); foot.appendChild(b); }
+    foot.appendChild(el("span", "tour-n", (tour.i + 1) + "/" + tour.steps.length));
+    var x = el("button", "tour-end", "End"); x.type = "button"; x.setAttribute("aria-label", "End the tour"); x.addEventListener("click", function () { tourClose(false); }); foot.appendChild(x);
     // Next shows once the tap has happened (or when the button isn't on the page, so no one gets stuck)
     var nx = el("button", "tour-next", s.end ? "Finish" : "Next"); nx.type = "button";
     nx.addEventListener("click", function () { if (s.end) { tourClose(true); return; } tour.i++; tourShow(); });
@@ -228,7 +223,7 @@
       var t = tour.target, ring = tour.ring, box = tour.box, st = tour.steps[tour.i];
       // the page redrew under the tour (live scores, a sheet filling in): find the lit thing again
       if (tour.found && (!t || !t.isConnected) && st) { var sel = tour.see ? (st.at ? tourAt(st) : null) : st.tap; if (sel) t = tour.target = tourFind(sel); }
-      if (!t || !t.isConnected) { ring.hidden = true; tour.el.classList.remove("lit"); box.classList.add("mid"); box.style.top = ""; box.style.bottom = ""; box.style.left = box.style.right = box.style.margin = box.style.width = ""; return; }
+      if (!t || !t.isConnected) { ring.hidden = true; tour.el.classList.remove("lit"); box.classList.remove("ar-up", "ar-dn", "ar-rt"); box.classList.add("mid"); box.style.top = ""; box.style.bottom = ""; box.style.left = box.style.right = box.style.margin = box.style.width = ""; box.style.opacity = "1"; return; }
       var r = t.getBoundingClientRect(), pad = 6, vh = window.innerHeight;
       // plus: a second thing lit in the same ring (View's button with its menu, the bar with the day arrows)
       var p2 = tour.see && st && st.plus ? tourFind(st.plus) : null;
@@ -237,26 +232,31 @@
       ring.hidden = false; tour.el.classList.add("lit");
       ring.style.left = (r.left - pad) + "px"; ring.style.top = top + "px"; ring.style.width = (r.width + pad * 2) + "px"; ring.style.height = Math.max(0, bot - top) + "px";
       box.classList.remove("mid");
-      // the panel goes on the roomier side of what is lit
-      // it goes on a side where it fits whole (the roomier one first); where neither does, in the middle
-      box.style.left = ""; box.style.right = ""; box.style.margin = ""; box.style.width = "";
-      var h = box.offsetHeight, bw = box.offsetWidth, up = top - 12 - h >= 8, down = bot + 12 + h <= vh - 8, sw = Math.min(bw, r.left - pad - 20), side = sw >= 300;
-      if (up && (top > vh - bot || !down)) { box.style.top = ""; box.style.bottom = (vh - top + 12) + "px"; }
-      else if (down) { box.style.bottom = ""; box.style.top = (bot + 12) + "px"; }
-      else if (side) {
-        // a wide, short screen (the open Duo): the panel goes beside what is lit, to its left
-        box.style.width = sw + "px"; box.style.margin = "0"; box.style.right = "auto"; box.style.left = (r.left - pad - 12 - sw) + "px";
-        h = box.offsetHeight; box.style.bottom = ""; box.style.top = Math.max(8, Math.min(vh - 8 - h, (top + bot) / 2 - h / 2)) + "px";
-      }
-      else {
-        // a short screen (the open Duo sideways): the lit thing moves up to just under the header, the ring keeps only its
-        // top part, and the panel sits under that
+      // 3.266.1 (DJ: "use less space for the help text and focus on gently pointing out specific pieces"): a small
+      // bubble right next to what is lit, its arrow pointing at it: under it or over it (the side with room, below
+      // first in the top half), beside it on a wide short screen, else at the bottom of the screen with no arrow
+      box.classList.remove("ar-up", "ar-dn", "ar-rt"); box.style.left = box.style.top = box.style.bottom = "";
+      var vw = window.innerWidth, w = box.offsetWidth, h = box.offsetHeight, cx = (r.left + r.right) / 2, gap = 11;
+      var below = bot + gap + h <= vh - 8, above = top - gap - h >= 8, side = r.left - pad - gap - w >= 8;
+      if (below || above) {
+        var dn = below && (!above || (top + bot) / 2 < vh * 0.55), bl = Math.max(8, Math.min(vw - 8 - w, cx - w / 2));
+        box.style.left = bl + "px";
+        if (dn) box.style.top = (bot + gap) + "px"; else box.style.top = (top - gap - h) + "px";
+        box.classList.add(dn ? "ar-up" : "ar-dn"); box.style.setProperty("--ax", Math.max(16, Math.min(w - 16, cx - bl)) + "px");
+      } else if (side) {
+        var bt = Math.max(8, Math.min(vh - 8 - h, (top + bot) / 2 - h / 2));
+        box.style.left = (r.left - pad - gap - w) + "px"; box.style.top = bt + "px";
+        box.classList.add("ar-rt"); box.style.setProperty("--ay", Math.max(16, Math.min(h - 16, (top + bot) / 2 - bt)) + "px");
+      } else {
+        // too tall to point at from outside: the lit thing moves up to just under the header, the ring keeps its top
+        // part, and the bubble sits at the bottom
         var hb = tourHead();
         if (!tour.nudged && getComputedStyle(t).position !== "fixed" && !t.closest(".n3, .sheet-backdrop, #sl-menu") && Math.abs(r.top - hb - 8) > 4) { tour.nudged = true; var dy = r.top - hb - 8; if (isDuo && $("pane-r")) $("pane-r").scrollTop += dy; else window.scrollBy(0, dy); return; }
         var cut = Math.max(top + 40, vh - 8 - h - 12);
         if (cut < bot) ring.style.height = Math.max(0, cut - top) + "px";
-        box.style.top = ""; box.style.bottom = "8px";
+        box.style.left = Math.max(8, Math.min(vw - 8 - w, cx - w / 2)) + "px"; box.style.top = (vh - 8 - h) + "px";
       }
+      box.style.opacity = "1";
     });
   }
   // ---------- the card at the top of the slate ----------

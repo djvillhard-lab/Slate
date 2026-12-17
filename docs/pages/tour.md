@@ -1,5 +1,12 @@
 # App tour: back to a guided tour, 8 stops (3.265.0, DJ Dec 16, 2026)
 
+## 3.266.1 (DJ, Dec 17): "a little clunky" / "use less space for the help text and focus on gently pointing out specific pieces"
+- The panel is now a small bubble (max 290px, one line: bold title + a few words, then n/8, End, Next) with an arrow
+  at what is lit: under it or over it, beside it on a wide short screen (open Duo), at the bottom with no arrow when
+  the lit thing is too tall. Back is gone. Dim 0.3 with a soft accent glow. The bubble fades in where it belongs
+  (opacity 0 until tourPlace places it) instead of jumping from the middle; after an allowed tap the tour checks for
+  the result at 120, 320 and 700 ms.
+
 ## 3.266.0 (DJ, Dec 17): interactive
 DJ: "Make it interactive with the user, so they have to press the buttons that open different pages and popups to keep
 the tour going. Straying away from the instructions of the guided tour should ask to end the tour or continue it."
