@@ -61,7 +61,16 @@
         }
         // remove this game from the slate: the × asks once ("Remove from slate?" with Keep beside it), a second tap removes it
         var rmRow = null;
-        if (mode === "lineup") {
+        // 3.267.1 (DJ, Dec 17: on Explore "Can't select buttons within the short preview, or close it"): Explore's game cards
+        // (opts.peek, 204-discover.js) are the slate's card, but the game may not be on the slate, so their × only closes the
+        // quick look. Before, it asked "Remove from slate?" and a second tap ran the slate's on/off switch, adding the game.
+        if (opts.peek && fmr) {
+          var cx = el("button", "rm qa-x"); cx.type = "button"; cx.appendChild(icon("x"));
+          cx.setAttribute("aria-label", "Close the quick look"); cx.title = "Close";
+          cx.addEventListener("click", function (e) { e.stopPropagation(); shut(); });
+          fmr.appendChild(cx);
+        }
+        if (mode === "lineup" && !opts.peek) {
           rmRow = fmr || null;
           var rm = el("button"), keep = el("button", "qa-cap qa-keep", "Keep"), armed = false, disarmT = null; rm.type = "button"; keep.type = "button";
           var hold = function () { return rmRow || acts; };
@@ -97,15 +106,21 @@
           b.addEventListener("click", function (e) { e.stopPropagation(); toggleFav(g[s], g.league); });
           acts.appendChild(b);
         });
-        if (mode === "lineup") { disarm(); var rh = hold(); rh.appendChild(keep); rh.appendChild(rm); }
+        if (mode === "lineup" && !opts.peek) { disarm(); var rh = hold(); rh.appendChild(keep); rh.appendChild(rm); }
         if (acts.querySelector("button")) tray.appendChild(acts);
         return tray;
       }
+      // close this game's quick look (Explore's ×)
+      var shut = function () {
+        state.openId = null; main.setAttribute("aria-expanded", "false");
+        Array.prototype.forEach.call(row.querySelectorAll(":scope > .tray"), function (t) { slideClose(t, function () { t.remove(); }); });
+      };
       // open or close this game's options in place: nothing else on the page is rebuilt, so the page stays put
       var flip = function (e) {
         if (e.target.closest && e.target.closest(".net, .tray")) return;
         var opening = state.openId !== g.id;
-        Array.prototype.forEach.call(document.querySelectorAll("#lineup-body .tray, #games-body .tray"), function (t) {
+        // 3.267.1: Explore's game cards too (#view-news); before, tapping an open card there never closed it
+        Array.prototype.forEach.call(document.querySelectorAll("#lineup-body .tray, #games-body .tray, #view-news .g.panel > .tray"), function (t) {
           var m = t.parentNode && t.parentNode.querySelector(".g-main"); if (m) m.setAttribute("aria-expanded", "false");
           slideClose(t, function () { t.remove(); });
         });

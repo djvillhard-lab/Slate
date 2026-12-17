@@ -106,3 +106,6 @@ DJ (on the Jokic-Morant ejection story): "I'm sure there's a clip of it out ther
 - Cached per story (10 min retry while none) and per game (10 min). Thumbnails and mp4s are on espnmedia-cdn.akamaized.net, which cloud sessions can't reach (screenshots show no picture and "won't play here"); checked playing in a normal browser (1080p).
 - Ideas for other places (not built): see the decision card in the thread "Embed video clips in Explore stories".
 - 3.260.0: the same clips also show as Key plays on finished games' matchup page and quick look (docs/pages/game.md).
+
+## Game quick look on Explore (3.266.3, Dec 17)
+DJ: "Can't select buttons within the short preview, or close it." Explore's Live now / big-game cards are the slate's card (`dvSlateCard`, `gameRow(g, "lineup", { peek: true })`). Two bugs: tapping an open card never closed it (the close only looked in `#lineup-body`/`#games-body`), and the × was the slate's "Remove from slate?", whose second tap ran `toggle()` and ADDED an off-slate game. Now `opts.peek` gives a plain close ×, and `flip` also closes trays in `#view-news`. The buttons themselves (Full matchup, Alerts, Lock Screen, stars, Generate) all hit-tested and worked in shots.py in all four designs at xs/xl; if DJ still can't tap one on the phone, get which button and which game (live or not).

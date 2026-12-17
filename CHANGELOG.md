@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.266.3 (Dec 17, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Explore: a game's quick look closes again. Tapping the game card a second time closes it, and the × next to Full matchup now just closes it. Before, the × asked "Remove from slate?" even for games that aren't on your slate, and a second tap added the game to your slate instead.
+
 ## 3.266.2 (Dec 17, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Slate section headings look right again in every design: "Finished 3" and "Worth a look · 1 live" have their space back, sit on one line and aren't in capitals. A style for Explore's new Learn more sheet had spilled onto them.
