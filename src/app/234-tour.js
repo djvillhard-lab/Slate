@@ -69,37 +69,53 @@
     try { if ($("sheet-board") && $("sheet-board").classList.contains("open")) closeBoard(); } catch (e) {}
   }
   function tourAt(s) { return typeof s.at === "function" ? s.at() : s.at; }
+  // 3.266.0 (DJ: "Make it interactive with the user, so they have to press the buttons that open different pages and
+  // popups to keep the tour going. Straying away from the instructions of the guided tour should ask to end the tour or
+  // continue it"): every stop has two parts. First the panel says what to tap and lights it (tap); the person taps the
+  // real button and the app does what it always does. When that has happened (done), the panel says what they are
+  // looking at, lights it (at, plus) and offers Next. A tap anywhere else asks: Keep going or End tour (tourGuard).
+  function tourTrim() {
+    // a short screen can't fit the whole View menu with the panel: only its Design and Light or dark rows (put back
+    // when the stop closes, tourMenuOff), and the menu placed again for its new height the way slMenu places it
+    var m = $("sl-menu"), b = tourFind(["#lineup-body .sl-sort"]); if (!m || !b || m.offsetHeight + 320 <= window.innerHeight) return;
+    Array.prototype.forEach.call(m.querySelectorAll(".sl-menu-h"), function (h) {
+      if (h.textContent === "Design" || h.textContent === "Light or dark") return;
+      [h, h.nextElementSibling].forEach(function (e) { if (e && !e.hidden) { e.hidden = true; e.setAttribute("data-tourhid", ""); } });
+    });
+    var r = b.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight, vh = window.innerHeight;
+    var below = r.bottom + 8 + h < vh - 8, beside = !below && r.left - 8 - w >= 8;
+    m.style.left = (beside ? r.left - 8 - w : Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8))) + "px";
+    m.style.top = (below ? r.bottom + 8 : beside ? Math.max(8, Math.min(r.top, vh - h - 8)) : Math.max(8, Math.min(r.top - 8 - h, vh - h - 8))) + "px";
+  }
   function tourSteps() {
     var nav3 = tourNav3();
+    function sheet(id) { var x = $(id); return !!(x && x.classList.contains("open")); }
     return [
-      { title: "Your slate", text: "Tonight's games, picked by your slate rules, so it's unique to you. Tap a game for a quick look, then Full matchup for everything.",
-        at: ["#lineup-body .g"], go: function () { tourRow(false); tourGo("lineup"); tourTop(); } },
-      // DJ (3.258.x): the help text covered View and didn't show that you press it to open the menu. Now the button and
-      // its open menu are lit together and the panel sits clear of both.
-      { title: "View", text: "Tap View to change the look: four designs, light or dark, text size and more.",
-        // a short screen (folded Duo, open Duo) can't fit the whole menu with the panel: the tour shows only its Design
-        // and Light or dark rows there (put back when the stop closes, tourMenuOff)
-        at: ["#sl-menu"], plus: ["#lineup-body .sl-sort"],
-        go: function () { tourGo("lineup"); tourTop(); tourOpen(function () {
-          var b = tourFind(["#lineup-body .sl-sort"]); if (b && typeof slMenu === "function") slMenu(b, true);
-          var m = $("sl-menu"); if (!m || m.offsetHeight + 320 <= window.innerHeight) return;
-          Array.prototype.forEach.call(m.querySelectorAll(".sl-menu-h"), function (h) {
-            if (h.textContent === "Design" || h.textContent === "Light or dark") return;
-            [h, h.nextElementSibling].forEach(function (e) { if (e && !e.hidden) { e.hidden = true; e.setAttribute("data-tourhid", ""); } });
-          });
-          // placed again for its new height, the way slMenu places it (170-slate-page.js)
-          var r = b.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight, vh = window.innerHeight;
-          var below = r.bottom + 8 + h < vh - 8, beside = !below && r.left - 8 - w >= 8;
-          m.style.left = (beside ? r.left - 8 - w : Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8))) + "px";
-          m.style.top = (below ? r.bottom + 8 : beside ? Math.max(8, Math.min(r.top, vh - h - 8)) : Math.max(8, Math.min(r.top - 8 - h, vh - h - 8))) + "px";
-        }); } },
-      { title: "Suggestions", text: "The ✦ button: good games your rules didn't pick. Tap + to add one to your slate.", at: ["#sheet-ssg.open .sheet"], go: function () { tourGo("lineup"); tourTop(); tourOpen(function () { if (typeof ssgOpen === "function") ssgOpen(); }); } },
-      { title: "Friends", text: "Add friends by username. Once they say yes, you see each other's slate.", at: ["#sheet-frd.open .sheet"], go: function () { tourGo("lineup"); tourTop(); tourOpen(function () { if (typeof frdOpen === "function") frdOpen(); }); } },
-      { title: "Getting around", text: "Explore on the left, your slate in the middle, All games on the right. Tap one or swipe. The arrows change the day.", at: ["#n3-bar"], plus: ["#n3-dr"], when: function () { return nav3; }, go: function () { tourRow(false); tourGo("lineup"); tourTop(); } },
-      { title: "Explore and Make Picks", text: "The day in sports, then Make Picks: call the best games and climb the leaderboard.", at: [".dv-tabs"], go: function () { tourRow(false); tourGo("news"); tourExplore("home"); tourTop(); } },
-      { title: "More pages", text: "Tap the lit hammer for Box Office, On TV, Teams and Standings.", at: ["#n3-row"], when: function () { return nav3; }, go: function () { tourExplore("home"); tourGo("lineup"); tourTop(); tourRow(true); } },
-      { title: "Settings", text: "Your slate rules, alerts and account live here, and this tour too. Enjoy the games.", end: true,
-        at: ["#l-btn-settings", "#btn-settings"], go: function () { tourRow(false); tourGo("lineup"); tourTop(); } }
+      { title: "Your slate", ask: "Tonight's games, picked by your slate rules, so it's unique to you. Tap a game.",
+        text: "A quick look: the line, players to watch, then the live score. Full matchup has everything about the game.",
+        tap: ["#lineup-body .g"], done: function () { return !!tourFind(["#lineup-body .tray"]); }, at: ["#lineup-body .g:has(.tray)", "#lineup-body .tray"],
+        go: function () { tourRow(false); tourGo("lineup"); tourTop(); } },
+      { title: "View", ask: "Tap View.", text: "Change the look: four designs, light or dark, text size and more. Try one, then tap Next.",
+        tap: ["#lineup-body .sl-sort"], done: function () { return !!$("sl-menu"); }, at: ["#sl-menu"], plus: ["#lineup-body .sl-sort"], see: tourTrim,
+        go: function () { tourGo("lineup"); tourTop(); } },
+      { title: "Suggestions", ask: "Tap the ✦ button.", text: "Good games your rules didn't pick. Tap + to add one to your slate.",
+        tap: ["#lineup-body .ssg-btn:not(.frd-btn):not(.ds-quick)"], done: function () { return sheet("sheet-ssg"); }, at: ["#sheet-ssg.open .sheet"],
+        go: function () { tourGo("lineup"); tourTop(); } },
+      { title: "Friends", ask: "Tap the two-people button.", text: "Add friends by username. Once they say yes, you see each other's slate.",
+        tap: ["#lineup-body .frd-btn"], done: function () { return sheet("sheet-frd"); }, at: ["#sheet-frd.open .sheet"],
+        go: function () { tourGo("lineup"); tourTop(); } },
+      { title: "Explore", ask: "The bar gets you around. Tap Explore, on the left.", text: "The day in sports. Make Picks: call the best games and climb the leaderboard.",
+        tap: ['#n3-bar [data-p="news"]'], done: function () { return state.view === "news"; }, at: [".dv-tabs"], when: function () { return nav3; },
+        go: function () { tourRow(false); tourExplore("home"); tourGo("lineup"); tourTop(); } },
+      { title: "All games", ask: "Tap All games, on the right.", text: "Every game today, league by league. You can also swipe between pages, and the arrows change the day.",
+        tap: ['#n3-bar [data-p="games"]'], done: function () { return state.view === "games"; }, at: ["#games-body .ag-top", "#games-body .ag-sec"], when: function () { return nav3; },
+        go: function () { tourRow(false); tourGo("news"); tourExplore("home"); tourTop(); } },
+      { title: "More pages", ask: "Tap the hammer to go back to your slate, then tap it again.", text: "Box Office, On TV, Teams and Standings live here.",
+        tap: ['#n3-bar [data-p="lineup"]'], done: function () { return state.view === "lineup" && typeof N3 === "object" && N3.row; }, at: ["#n3-row"], when: function () { return nav3; },
+        go: function () { tourRow(false); tourGo("games"); tourTop(); } },
+      { title: "Settings", ask: "Tap Settings, the gear at the top.", text: "Your slate rules, alerts and account, and this tour. Enjoy the games.", end: true,
+        tap: ["#l-btn-settings", "#btn-settings"], done: function () { return state.view === "settings"; },
+        go: function () { tourRow(false); tourGo("lineup"); tourTop(); } }
     ].filter(function (s) { return !s.when || s.when(); });
   }
   function tourStart(preview) {
@@ -108,23 +124,24 @@
     if ($("app-wait")) return;  // Safari waiting for the app to open: the app runs the tour on its first open
     tour.open = true; tour.i = 0; tour.preview = !!preview; tour.steps = tourSteps(); tour.ask = false;
     if (state.menuOpen) { state.menuOpen = false; render(); }
-    var o = el("div", "tour"); o.id = "tour"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "App tour");
-    // taps on the page underneath do nothing while the tour is open
+    var o = el("div", "tour"); o.id = "tour"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "App tour");
+    // the page stays live under the tour: only the lit thing takes taps (tourGuard), so the shade lets them through
     var shade = el("div", "tour-shade"); o.appendChild(shade);
     var ring = el("div", "tour-ring"); ring.hidden = true; o.appendChild(ring);
     var box = el("div", "tour-box"); box.setAttribute("aria-live", "polite"); o.appendChild(box);
-    ["touchmove", "wheel"].forEach(function (k) { o.addEventListener(k, function (e) { e.preventDefault(); }, { passive: false }); });
     document.body.appendChild(o); document.documentElement.classList.add("tour-on");
     tour.el = o; tour.ring = ring; tour.box = box;
     window.addEventListener("resize", tourPlace); window.addEventListener("scroll", tourPlace, true);
-    // a sheet sliding up or a card redrawing moves things without a scroll: keep the ring on it while the tour is open
-    tour.iv = setInterval(tourPlace, 300);
+    ["touchstart", "pointerdown", "mousedown", "click"].forEach(function (k) { document.addEventListener(k, tourGuard, { capture: true, passive: false }); });
+    // a sheet sliding up or a card redrawing moves things without a scroll: keep the ring on it, and notice the tap
+    tour.iv = setInterval(function () { tourTick(); tourPlace(); }, 300);
     tourShow();
   }
   function tourClose(finished) {
     if (!tour.open) return;
     tour.open = false; clearTimeout(tour.t); clearInterval(tour.iv); cancelAnimationFrame(tour.raf);
     window.removeEventListener("resize", tourPlace); window.removeEventListener("scroll", tourPlace, true);
+    ["touchstart", "pointerdown", "mousedown", "click"].forEach(function (k) { document.removeEventListener(k, tourGuard, { capture: true, passive: false }); });
     if (tour.el) tour.el.remove(); tour.el = null; document.documentElement.classList.remove("tour-on");
     tourRow(false); tourExplore("home"); tourMenuOff();
     if (finished && !tour.preview) tourMark("done");
@@ -133,31 +150,74 @@
     if (finished) toast(tour.preview ? "That's the tour a new person gets. Nothing was saved." : "Tour done. Settings > Help and about has it any time.", null, 5000);
     else if (!tour.preview && tourFor() && !tourSeen()) toast("The tour card stays on your slate until you finish it.", null, 4000);
   }
+  // what may be tapped right now: the panel, and the lit button (or, once it has opened, what it opened)
+  function tourOk(t) {
+    if (!t || !t.closest) return false;
+    if (tour.box && tour.box.contains(t)) return true;
+    if (tour.asking) return false;
+    var s = tour.steps[tour.i]; if (!s) return false;
+    var ok = tour.see ? [tour.target, s.plus ? tourFind(s.plus) : null] : [tourFind(s.tap)];
+    // inside a lit game, only the card itself: its Feed button and links would leave the tour without asking
+    if (!tour.see && t.closest("#lineup-body .g") && t.closest("a, button")) return false;
+    return ok.some(function (e) { return e && (e === t || e.contains(t)); });
+  }
+  function tourGuard(e) {
+    if (!tour.open || tourOk(e.target)) { if (tour.open && !tour.see) setTimeout(tourTick, 450); return; }
+    e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+    if (!tour.asking) tourAsk();   // on the first touch: a blocked touch makes no click on a phone
+  }
+  // a tap off the tour: keep going or end it
+  function tourAsk() {
+    tour.asking = true; clearTimeout(tour.t);
+    var box = tour.box; box.textContent = "";
+    box.appendChild(el("h3", null, "Leave the tour?"));
+    box.appendChild(el("p", null, "The tour is waiting for you to tap what's lit."));
+    var foot = el("div", "tour-foot");
+    var end = el("button", "tour-back", "End tour"); end.type = "button"; end.addEventListener("click", function () { tourClose(false); });
+    var keep = el("button", "tour-next", "Keep going"); keep.type = "button"; keep.addEventListener("click", function () { tour.asking = false; tourPanel(); });
+    foot.appendChild(end); foot.appendChild(keep); box.appendChild(foot);
+    tourPlace();
+  }
+  // the tap happened (the menu is open, the page changed): show what it opened
+  function tourTick() {
+    if (!tour.open || tour.see || tour.asking) return;
+    var s = tour.steps[tour.i]; if (!s || !s.done) return;
+    var ok = false; try { ok = s.done(); } catch (e) {}
+    if (!ok) return;
+    tour.see = true; try { if (s.see) s.see(); } catch (e) {}
+    tourPanel();
+  }
   function tourShow() {
     var s = tour.steps[tour.i]; if (!s) return;
-    clearTimeout(tour.t);
+    clearTimeout(tour.t); tour.asking = false; tour.see = false;
     tourMenuOff();
     try { if (s.go) s.go(); } catch (e) {}
+    tourPanel();
+  }
+  function tourPanel() {
+    var s = tour.steps[tour.i]; if (!s) return;
+    clearTimeout(tour.t);
     var box = tour.box; box.textContent = "";
     var top = el("div", "tour-top");
     top.appendChild(el("span", "tour-n", (tour.i + 1) + " of " + tour.steps.length));
-    if (!s.end) { var x = el("button", "tour-end", "End tour"); x.type = "button"; x.addEventListener("click", function () { tourClose(false); }); top.appendChild(x); }
+    var x = el("button", "tour-end", "End tour"); x.type = "button"; x.addEventListener("click", function () { tourClose(false); }); top.appendChild(x);
     box.appendChild(top);
     box.appendChild(el("h3", null, s.title));
-    box.appendChild(el("p", null, s.text));
+    box.appendChild(el("p", null, tour.see ? s.text : s.ask));
     var foot = el("div", "tour-foot");
     if (tour.i > 0) { var b = el("button", "tour-back", "Back"); b.type = "button"; b.addEventListener("click", function () { tour.i--; tourShow(); }); foot.appendChild(b); }
+    // Next shows once the tap has happened (or when the button isn't on the page, so no one gets stuck)
     var nx = el("button", "tour-next", s.end ? "Finish" : "Next"); nx.type = "button";
     nx.addEventListener("click", function () { if (s.end) { tourClose(true); return; } tour.i++; tourShow(); });
-    foot.appendChild(nx); box.appendChild(foot);
+    nx.hidden = !tour.see; foot.appendChild(nx); box.appendChild(foot);
     tour.nudged = false; tour.found = false; tour.target = null; tour.ring.hidden = true; tour.el.classList.remove("lit"); tour.box.classList.add("mid"); tour.box.style.top = ""; tour.box.style.bottom = ""; tour.box.style.left = tour.box.style.right = tour.box.style.margin = tour.box.style.width = "";
     // the page draws what the step asked for, then the ring finds it (scrolled into view if it is off screen)
     tour.t = setTimeout(function () {
-      var t = s.at ? tourFind(tourAt(s)) : null; tour.target = t; tour.found = true;
+      var t = tourFind(tour.see ? (s.at ? tourAt(s) : []) : s.tap); tour.target = t; tour.found = true;
+      if (!tour.see && !t) nx.hidden = false;
       if (t && !t.closest("#sl-menu, .sheet-backdrop, .n3")) { var r = t.getBoundingClientRect(), vh = window.innerHeight; if (r.top < tourHead() + 4 || r.bottom > vh - 140) { t.scrollIntoView({ block: "center" }); } }
       tour.t = setTimeout(tourPlace, t ? 120 : 0);
     }, 260);
-
   }
   // where the page header ends (it stays put over the page, so nothing lit should sit under it)
   function tourHead() { var hd = tourFind(["header.top"]); return hd ? Math.max(0, hd.getBoundingClientRect().bottom) : 0; }
@@ -167,11 +227,11 @@
     tour.raf = requestAnimationFrame(function () {
       var t = tour.target, ring = tour.ring, box = tour.box, st = tour.steps[tour.i];
       // the page redrew under the tour (live scores, a sheet filling in): find the lit thing again
-      if (tour.found && (!t || !t.isConnected) && st && st.at) { t = tour.target = tourFind(tourAt(st)); }
+      if (tour.found && (!t || !t.isConnected) && st) { var sel = tour.see ? (st.at ? tourAt(st) : null) : st.tap; if (sel) t = tour.target = tourFind(sel); }
       if (!t || !t.isConnected) { ring.hidden = true; tour.el.classList.remove("lit"); box.classList.add("mid"); box.style.top = ""; box.style.bottom = ""; box.style.left = box.style.right = box.style.margin = box.style.width = ""; return; }
       var r = t.getBoundingClientRect(), pad = 6, vh = window.innerHeight;
       // plus: a second thing lit in the same ring (View's button with its menu, the bar with the day arrows)
-      var p2 = st && st.plus ? tourFind(st.plus) : null;
+      var p2 = tour.see && st && st.plus ? tourFind(st.plus) : null;
       if (p2) { var q = p2.getBoundingClientRect(); r = { left: Math.min(r.left, q.left), top: Math.min(r.top, q.top), right: Math.max(r.right, q.right), bottom: Math.max(r.bottom, q.bottom) }; r.width = r.right - r.left; r.height = r.bottom - r.top; }
       var top = Math.max(4, r.top - pad), bot = Math.min(vh - 4, r.bottom + pad);
       ring.hidden = false; tour.el.classList.add("lit");

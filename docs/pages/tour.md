@@ -1,5 +1,18 @@
 # App tour: back to a guided tour, 8 stops (3.265.0, DJ Dec 16, 2026)
 
+## 3.266.0 (DJ, Dec 17): interactive
+DJ: "Make it interactive with the user, so they have to press the buttons that open different pages and popups to keep
+the tour going. Straying away from the instructions of the guided tour should ask to end the tour or continue it."
+- Each stop has two parts: `ask` + `tap` (the panel says what to tap and lights it, no Next) and, once `done()` is
+  true (polled every 300 ms and 450 ms after an allowed tap), `text` + `at`/`plus` with Next (Finish on the last).
+- The overlay takes no taps (pointer-events none). `tourGuard` (capture on touchstart/pointerdown/mousedown/click) lets
+  through only the panel and the lit thing (the tap button, or what it opened); anything else is stopped and the panel
+  asks "Leave the tour?" (End tour / Keep going). Inside a lit game card, its Feed button and links count as straying.
+- If a stop's button isn't on the page, Next shows so no one gets stuck.
+- QA (Claire): every stop at iphone/folded/open by script, plus real finger taps (`shots.py --click "#tour-card .au-go"
+  --tap <selector>`): a game opens its quick look and moves on; View or Feed at stop 1 asks to leave.
+
+
 DJ: "I want to get away from the video idea and go to a guided tour again. Simple, no more than 8 total tour stops."
 The video (3.261.0 to 3.264.2) is gone: media/slate-video.mp4, its player and scripts/video/ were removed. Its notes stay
 below for history. `shots.py --video` still films a run of the app.
