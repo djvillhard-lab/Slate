@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.266.5 (Dec 17, 2026)
+TestFlight: 3.234.1 (69), no new build (web only)
+- Box Office in Marquee: the All / Power conferences filters are square chips in Marquee's scoreboard capitals, with the picked one filled yellow-green. Before, "All" was a bare yellow bar squeezed around the word and Power conferences had no box. The league row above is a flat black block instead of a gray fade.
+
 ## 3.266.4 (Dec 17, 2026)
 TestFlight: 3.234.1 (69), no new build (web only)
 - Explore: a newsletter edition now says so on its card. The Athletic FC (and The Pulse, The Bounce and The Athletic's other newsletters) shows "Newsletter" at the top of the card, the newsletter's name as its source instead of just "The Athletic", and its name where the photo would go.

@@ -1,5 +1,5 @@
 # Box Office (and Player rankings)
-Last updated: Dec 12, 2026, 3.243.8
+Last updated: Dec 17, 2026, 3.266.5
 
 Code: `src/app/120-box-office.js` (Box Office = the `moments` view, `renderMoments`; Player rankings = the `best` view, `renderBest`, not in the menu). Styles: `src/styles/095-box-office.css` (plus older `rk-`/`mm-` rules in 040-components.css).
 
@@ -19,6 +19,8 @@ Code: `src/app/120-box-office.js` (Box Office = the `moments` view, `renderMomen
 - "Slate" chip on a card whose game was on your slate that day (`onSlateRow`): the loaded day matches the slate's games by both teams; other days use the saved lineup ids (league-away-home, a "-2" suffix ignored). The 3.76.0 cards had dropped it; back in 3.100.4.
 
 - Headshot badge position (3.243.8, DJ's screenshot Dec 12): in two or more columns (#mm-body 660px+, Duo open sideways) the headshot is 32px and the old right -7px overhang pushed the logo into the stat line. Box Office cards now keep the badge on the photo's bottom corner (right -2px, bottom -3px; scale .4 in columns, .45 in one column), all in 095-box-office.css. The shared rk- rules in 040-components.css are untouched.
+
+- Marquee filters (3.266.5, DJ's screenshot Dec 17): the All / Power conferences row is square chips (scoreboard capitals, padded, pressed = accent fill) and the league row is a flat card block, in 132-design-marquee.css scoped to #view-moments / .mm-strip. Teams and Standings filter rows in Marquee weren't touched.
 
 ## Open
 - Wild finishes don't follow the Power filter yet.

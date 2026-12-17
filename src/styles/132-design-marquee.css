@@ -162,3 +162,13 @@ html[data-design="marquee"][data-look="light"] {
 html[data-design="marquee"][data-look="light"] :is(#lineup-body, #games-body) .sl-sort-row :is(.sl-sort, .ssg-btn):not(#_):not(#_):not(#_) { box-shadow: inset 0 0 0 1.5px var(--mq-edge) !important; }
 html[data-design="marquee"][data-look="light"] .sl-menu-o:not(.on):not(#_):not(#_) { border-color: var(--line) !important; }
 html[data-design="marquee"][data-look="light"] :is(#lineup-body, #games-body) .tm .badge-logo:not(#_):not(#_):not(#_) { filter: drop-shadow(0 0 1px rgba(255,255,255,.95)) drop-shadow(0 0 1px rgba(255,255,255,.95)) drop-shadow(0 1px 2px rgba(0,0,0,.3)) !important; }
+
+/* 3.266.5 FILTER ROWS (DJ, Dec 17: "The filters look bad here on marquee", Box Office). The second-row filters (.substrip:
+   Box Office's All / Power conferences) were Classic's thin underline tabs with no padding, so the pressed
+   one became a bare yellow bar squeezed around "All". Here they're square chips like All games' in Marquee: scoreboard
+   capitals, padded, the pressed one filled. The league row loses the glass capsule's gray fade: a flat black block. */
+html[data-design="marquee"] #view-moments .substrip:not(#_):not(#_):not(#_):not(#_) { gap: 6px !important; padding: 8px 16px !important; align-items: center !important; }
+html[data-design="marquee"] #view-moments .substrip .cf-tab:not(#_):not(#_):not(#_):not(#_) { padding: 0 12px !important; min-height: 36px; display: inline-flex; align-items: center; border-radius: 0 !important; background: var(--card) !important; color: var(--muted) !important; font-family: var(--mq-d) !important; font-weight: 700 !important; letter-spacing: .05em; text-transform: uppercase; box-shadow: none !important; }
+html[data-design="marquee"] #view-moments .substrip .cf-tab[aria-pressed="true"]:not(#_):not(#_):not(#_):not(#_) { background: var(--accent-fill) !important; color: #000 !important; }
+html[data-design="marquee"] #view-moments .substrip .cf-tab:not(#_):not(#_):not(#_):not(#_)::after { display: none !important; }
+html[data-design="marquee"] #app .strip.mm-strip:not(#_):not(#_):not(#_):not(#_) { background: var(--card) !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
