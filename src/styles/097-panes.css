@@ -177,6 +177,10 @@ html.in-pane.pn-full .nl.nf > .nf-recap:nth-child(odd of .nf-recap):not(:has(+ .
   html.open-duo:not(.in-pane) #lineup-body .tg-time { display: flex; align-items: baseline; gap: 4px; padding: 0 2px; min-height: 32px; }
   html.open-duo:not(.in-pane) #lineup-body .tg-time i { margin: 0; }
   html.open-duo:not(.in-pane) #lineup-body .tg-chev { margin: 0 0 0 6px; align-self: center; }
+  /* 3.270.5 (DJ: "The placement of the scores don't look right here"): with the card the full width, the shared score
+     column (just past the longest name, --tmw from fitScores in 240-chrome.js) left the scores floating mid-card. Upright,
+     the scores sit at the right of the teams, beside the time and TV column. */
+  html.open-duo:not(.in-pane) #lineup-body .g.panel .tm { max-width: none; }
 }
 
 /* DJ (Nov 28, 2026, unfolded sideways, one page full screen): "Buttons in top corner are covered in this view".
