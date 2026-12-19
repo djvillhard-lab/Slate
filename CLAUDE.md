@@ -40,6 +40,7 @@ Elsewhere: `worker/` (API, cron, alerts), `scripts/` (tick.py, score/odds jobs, 
 5. Remove your row in the push that ships the work. A row older than 24 hours is abandoned: remove it and say so in the commit.
 
 - Read `docs/pages/<page>.md` if it exists. Changing anything people see? Read `docs/DESIGN.md` first.
+- **Every page must follow the Slate Design System** (https://claude.ai/artifact/QCey7VsEnsRkKvZ1udkvzT: colors, type, spacing, corners, cards, the dark look, and controls in reach of the right thumb on the iPhone Duo).
 - One request = one release: bundle the fixes from one message into one version.
 - If a request could reasonably go two ways and a wrong guess means redoing it, ask DJ first. Otherwise build.
 - **Pace (DJ, Dec 15, 2026):** wrong data, crashes and things cut off or covered ship the same day. Anything that moves, restyles or renames a page waits for the weekly release, with a three-line "What's new" in its changelog entry. A page that just moved keeps its new home for at least 30 days (`docs/pages/app-review.md`).
