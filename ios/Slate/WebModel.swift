@@ -204,6 +204,11 @@ final class WebModel: ObservableObject {
             pushStatus()
         case "pass":
             if let p = m["pass"] as? String { LiveActivities.shared.pass = p }
+        case "nopass":
+            // 3.268.3: the page lost its saved passcode (iOS can wipe a web view's data). Hand back the Keychain copy, once
+            // per launch on the page's side; Log out and a wrong passcode clear that copy first (db-shim.js forgetInApp).
+            let p = LiveActivities.shared.pass
+            if p.count >= 8 { js("window.__slateRestorePass && __slateRestorePass(\(Self.quote(p)))") }
         case "live":
             // a live notification switched on or off on the slate: put it up or take it down right away (3.24.0)
             LiveActivities.shared.fromPage(m)
