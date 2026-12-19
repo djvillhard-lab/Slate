@@ -366,7 +366,6 @@ export function slateKit(opts) {
       else if (oH * cH > 0 && Math.abs(cH - oH) >= 2) { var fv = cH < 0 ? H : A, o1 = Math.abs(oH), c1 = Math.abs(cH), wy2 = why(c1 > o1 ? fv : oth(fv));
         if (wy2) add("move|" + fv, 46, T[fv].name + " are now " + c1 + "-point favorites, " + (c1 > o1 ? "up" : "down") + " from " + o1 + " when the line opened" + wy2); } }
     var tto = (pk && pk.total && pk.total.over) || {}, tO = parseFloat(String(((tto.open || {}).line) || "").replace(/^[ou]/, "")), tC = parseFloat(String(((tto.close || {}).line) || "").replace(/^[ou]/, ""));
-    /* 3.197.2: the betting numbers are one tap away (DJ), so a moved total is left out */ if (false && !isNaN(tO) && !isNaN(tC) && Math.abs(tC - tO) >= (sport === "football" ? 3 : sport === "bball" ? 4 : 99)) add("tot", 32, "The over/under has " + (tC > tO ? "climbed" : "dropped") + " from " + tO + " to " + tC);
     var pr = sum.predictor; if (pr && pr.homeTeam && pr.awayTeam) { var ph = parseFloat(pr.homeTeam.gameProjection), pa = parseFloat(pr.awayTeam.gameProjection);
       if (!isNaN(ph) && !isNaN(pa)) { if (Math.abs(ph - pa) <= 8) {} /* 3.195.5: a coin flip says no more than a close spread (DJ: low value) */ else { var pf = ph > pa ? H : A, pp = Math.min(99, Math.round(Math.max(ph, pa))); var pdx = "ESPN's predictor: " + T[pf].name + " " + pp + "%, " + T[oth(pf)].name + " " + (100 - pp) + "%";
         // 3.195.5: only when it says something; 3.197.2 (DJ: a 44.5-point favorite isn't news): only ESPN picking the books' underdog
@@ -396,24 +395,15 @@ export function slateKit(opts) {
         // 3.204.1 (DJ: "I don't like 'only a point between them in the table', I'd rather have something about a significant jump in
         // the table with a result"): what a win here would do. ESPN's table now, the winner +3; "as high as" because goal difference and
         // the other games decide ties
-        if (!lead2) { var jb = null; ids.forEach(function (i) { var me3 = ptsOf(i) + 3, best = 1 + PT.filter(function (x, n) { return n !== pos[i] - 1 && x > me3; }).length;
-            // only a climb that means something: to the top, into the top four, out of the drop zone, or five places or more
-            var why0 = best === 1 && pos[i] > 1 ? " to the top of the table" : best <= 4 && pos[i] > 4 ? " into the top four" : drop && pos[i] >= drop && best < drop ? " out of the drop zone" : pos[i] - best >= 5 ? " from " + ORD(pos[i]) + " to as high as " + ORD(best) : "";
-            // its value: the top of the table and escaping the drop matter most; a climb into the top four by how far it goes
-            var v0 = / top of/.test(why0) ? 56 : /drop zone/.test(why0) ? 48 : /top four/.test(why0) ? 34 + (pos[i] - best) : 22 + (pos[i] - best);
-            if (why0 && (!jb || v0 > jb.v)) jb = { i: i, tx: why0, up: pos[i] - best, v: v0 }; });
-          // 3.232.1 (DJ: "not really true because other teams will be moving too in the table. And it's repetitive on all the matchups"): off
-          if (false && jb) add("jump|" + (/drop zone/.test(jb.tx) ? "dz" + jb.i : ""), jb.v, "Beating " + T[oth(jb.i)].name + " would lift " + T[jb.i].name + jb.tx); }
         var dp = Math.abs(ptsOf(A) - ptsOf(H)); if (true) {} else if (Math.abs(pos[A] - pos[H]) <= 4 && dp <= 2) add("close", 40, dp ? "Only " + pw(dp) + " between them in the table" : "Level on points in the table");
         else if (Math.abs(pos[A] - pos[H]) <= 4 && dp <= 3) add("close", 34, "A win would lift " + T[ptsOf(A) < ptsOf(H) ? A : H].name + " level on points with " + T[ptsOf(A) < ptsOf(H) ? H : A].name); } }
     // 3.100.9: "still unbeaten" / "looking for a first win" are on the card's record already, so these two stay off
-    if (false) ids.forEach(function (i) { var r = String(T[i].rec.total || "").split("-"); if (r.length === 3 && +r[2] === 0 && (+r[0] + +r[1]) >= 6) add("unbs|" + i, 50, T[i].name + " are still unbeaten this season"); if (r.length === 3 && +r[0] === 0 && (+r[1] + +r[2]) >= 6) add("winless|" + i, 46, T[i].name + " are still looking for a first win"); });
     // records: perfect or awful at home and on the road, unbeaten seasons. 3.195.5 (DJ: "the team might've been considered the 'home'
     // team but it was really a neutral site, like these CBB tournaments"): never at a neutral site, where neither record is tonight's
     // (ESPN's own home and road records already leave neutral-site games out: Dayton 2-3 at home, 1-1 neutral, checked Nov 28)
     ids.forEach(function (i) { var w = String(T[i].rec[comp.neutralSite ? "-" : i === H ? "home" : "road"] || "").split("-"), W = +w[0], Lw = +w[1];
       if (sport !== "soccer" && w.length >= 2 && W + Lw >= 4 && !pvAllHome(T[i], W, Lw)) { if (!Lw) add("perf|" + i, 40, T[i].name + " are " + W + "-0 " + (i === H ? "at home" : "on the road")); else if (!W || W / (W + Lw) <= 0.2) add("bad|" + i, 32, T[i].name + " are " + W + "-" + Lw + " " + (i === H ? "at home" : "on the road")); }
-      var tot = String(T[i].rec.total || "").split("-"); if (false && tot.length >= 2 && +tot[0] >= 5 && +tot[1] === 0) add("unb0|" + i, 52, T[i].name + " are still unbeaten at " + tot[0] + "-0"); });
+      });
     // (no "ranked showdown" line: the ranks are already on the matchup)
     // head to head
     var ss = (sum.seasonseries || [])[0];
@@ -427,10 +417,8 @@ export function slateKit(opts) {
       else if (all0) add("ser", 40 + pm.length, T[w0].name + " beat " + (/^(nba|wnba|nhl|nfl|mlb)$/.test(lg) ? "the " : "") + T[oth(w0)].name + " in all " + NW[pm.length] + " meetings this season"); }
     // quieter form: four wins from the last five without a current streak. 3.113.2 (DJ: accuracy review): never "five of its last five"
     // (High Point at 6-0: the streak line is left out on an unbeaten record, and this one stepped in with it)
-    ids.forEach(function (i) { var f = form[i] || [], w = f.filter(function (x) { return x === "W"; }).length; /* 3.195.5 (DJ: "Won four of its last five, losing only to South Carolina" adds little): off */ if (false && f.length >= 5 && w >= 4 && w < f.length && !T[i].hot) add("form5|" + i, 28 + w, T[i].name + " have won " + NW[w] + " of their last five" + odd(i, "W")); });
     // 3.91.2 (DJ: "Pistons (8-4) at Pelicans (5-10)" is not informative): quieter facts that only win when nothing above stands out
     // a slump: one or no wins in the last five, without a current four-game skid
-    ids.forEach(function (i) { var f = form[i] || [], w = f.filter(function (x) { return x === "W"; }).length; if (false && f.length >= 5 && w <= 1 && w > 0 && f.indexOf("D") < 0 && !T[i].cold) add("slump|" + i, 31, T[i].name + " have lost " + NW[5 - w] + " of their last five" + odd(i, "L")); });
     // the division race (pro leagues; ESPN's summary carries each team's division): first place by how much, or last place
     if (/^(nba|wnba|nhl|nfl|mlb)$/.test(lg)) (((sum.standings || {}).groups) || []).forEach(function (gr) {
       var es = ((gr.standings || {}).entries || []), dv = String(gr.header || "").replace(/^\d{4}(-\d{2,4})?\s+/, "").replace(/\s+Standings$/i, "").trim();
