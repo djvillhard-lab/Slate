@@ -57,15 +57,19 @@ html.in-pane.pn-full #lineup-body .tg-time { padding-left: 2px; }
 html.in-pane.pn-full #lineup-body .tg-time b { font-size: 19px; }
 html.in-pane.pn-full #lineup-body .tg-time i { font-size: 12px; }
 html.in-pane.pn-full #lineup-body .tg-games { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 10px; }
-html.in-pane.pn-full #lineup-body .tg-games > :last-child:nth-child(odd), html.in-pane.pn-full #lineup-body .tg-games > :has(> .tray) { grid-column: 1 / -1; }
+html.in-pane.pn-full #lineup-body .tg-games > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+/* 3.270.0 (DJ, Dec 19: "a short game preview shouldn't move the matchup or extend the matchup card ... page should not auto
+   scroll ever"): an open quick look stays in its card's own column, under the card, so the card never jumps to a row of its
+   own and nothing around it moves; the card beside it keeps its own height instead of stretching to match */
+html.in-pane.pn-full #lineup-body .tg-games:has(> .g > .tray) { align-items: start; }
 /* the game left over (a 1st, 3rd, 5th at one time) is a feature card: the game on the left half as on every other card,
    its one-liners on the right half in bigger type behind a divider (DJ: "do something creative with the unused space") */
-html.in-pane.pn-full #lineup-body .tg-games > .g:last-child:nth-child(odd):has(> .hl):not(:has(> .tray)) { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); column-gap: 14px; }
-html.in-pane.pn-full #lineup-body .tg-games > .g:last-child:nth-child(odd):not(:has(> .tray)) > .hl { grid-column: 3; grid-row: 1 / span 2; align-self: center; margin: 0; padding: 6px 0 6px 14px; border-left: 1px solid var(--line); -webkit-line-clamp: 6; }
-html.in-pane.pn-full #lineup-body .tg-games > .g:last-child:nth-child(odd):not(:has(> .tray)) > .hl .hl-row + .hl-row { margin-top: 6px; }
+html.in-pane.pn-full #lineup-body .tg-games > .g:last-child:nth-child(odd):has(> .hl) { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); column-gap: 14px; }
+html.in-pane.pn-full #lineup-body .tg-games > .g:last-child:nth-child(odd) > .hl { grid-column: 3; grid-row: 1 / span 2; align-self: center; margin: 0; padding: 6px 0 6px 14px; border-left: 1px solid var(--line); -webkit-line-clamp: 6; }
+html.in-pane.pn-full #lineup-body .tg-games > .g:last-child:nth-child(odd) > .hl .hl-row + .hl-row { margin-top: 6px; }
 /* ...and everything on it is drawn bigger so the card is filled (DJ: "larger font text ... fill more"): logos, names,
    scores, the clock or countdown, the channel and the one-liners all scale together */
-html.in-pane.pn-full #lineup-body .tg-games > .g:last-child:nth-child(odd):has(> .hl):not(:has(> .tray)) > :is(.g-main, .g-side, .hl) { zoom: 1.2; }
+html.in-pane.pn-full #lineup-body .tg-games > .g:last-child:nth-child(odd):has(> .hl) > :is(.g-main, .g-side, .hl) { zoom: 1.2; }
 html.in-pane.pn-full #lineup-body .tg-games > .g.has-feed:last-child:nth-child(odd):not(:has(> .tray)) > .hl { padding-bottom: 26px; }
 /* All games in "2 columns": three across */
 html.in-pane.pn-full #games-body.ag2 .glist { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
