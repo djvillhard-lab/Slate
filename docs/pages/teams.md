@@ -95,3 +95,10 @@ Code: `src/app/130-teams.js` (Teams page, team pages), `src/app/132-standings.js
 - Stat keys: "category.name" where ESPN repeats a name across categories (football `sacks`, `interceptions`; baseball).
 - DJ raised the stored size cap to 2,400 KB for this (it was 0.2 KB from full); the gzip cap is unchanged.
 - Open: ESPN sends no league ranks for these, so no "5th in the NFL" lines.
+
+## 3.269.2 (Dec 19): college football results in the playoffs
+- DJ: "Team page for college football doesn't let me quickly see their season game results". In the postseason ESPN's
+  `teams/<id>/schedule` lists only postseason games (zero for a team not in a bowl or the CFP). `tmSched(lg, id)` asks
+  for `?seasontype=2` too whenever the default answer's `season.type` isn't 2, and joins the lists by event id. Used by
+  the team page (`tmLoad`) and the Teams list cards (`tmLite`). Soccer keeps its own fixture/result merge. NFL in January
+  and NBA/NHL in the playoffs get the same fix.

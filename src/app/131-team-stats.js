@@ -4,12 +4,12 @@
   // groups per sport. Every number is ESPN's own value as sent; nothing is added up or worked out here (DESIGN.md, Data).
   // Source: ESPN's team statistics (site API, one request, CORS open). Soccer's is empty there, so soccer reads ESPN's
   // core API for the season the site API names (a second request). Loaded with the rest of the team page (tmLoad), kept 5 minutes.
-  // each sport: [group title, [[ESPN stat ("category.name" or "name"; "|" = first one ESPN has), our label], ...]]
+  // each sport: [group title, [[ESPN stat ("category.name" or "name"; "|" = first one ESPN has), our label, 1 = leave out a 0], ...]]
   var TS_SPEC = {
     bball: [["Per game", [["avgPoints", "Points"], ["avgRebounds", "Rebounds"], ["avgAssists", "Assists"], ["avgSteals", "Steals"], ["avgBlocks", "Blocks"], ["avgTurnovers", "Turnovers"]]],
             ["Shooting", [["fieldGoalPct", "Field goal %"], ["threePointFieldGoalPct|threePointPct", "3-point %"], ["freeThrowPct", "Free throw %"]]]],
     football: [["Per game", [["scoring.totalPointsPerGame|totalPointsPerGame", "Points"], ["yardsPerGame", "Yards"], ["netPassingYardsPerGame", "Pass yards"], ["rushingYardsPerGame", "Rush yards"]]],
-               ["Season", [["thirdDownConvPct", "3rd down %"], ["redzoneTouchdownPct", "Red zone TD %"], ["turnOverDifferential", "Turnover +/-"], ["defensive.sacks", "Sacks"], ["defensiveInterceptions.interceptions", "Interceptions"], ["totalTakeaways", "Takeaways"]]]],
+               ["Season", [["thirdDownConvPct", "3rd down %"], ["redzoneTouchdownPct", "Red zone TD %", 1], ["turnOverDifferential", "Turnover +/-"], ["defensive.sacks", "Sacks"], ["defensiveInterceptions.interceptions", "Interceptions"], ["totalTakeaways", "Takeaways"]]]],
     hockey: [["Season", [["offensive.goals", "Goals"], ["defensive.goalsAgainst", "Goals against"], ["avgGoalsAgainst", "Against a game"], ["shotsTotal", "Shots"], ["shootingPct", "Shooting %"], ["savePct", "Save %"], ["powerPlayGoals", "Power play goals"], ["faceoffPercent", "Faceoff %"], ["penaltyMinutes", "Penalty minutes"]]]],
     baseball: [["Hitting", [["batting.avg", "Average"], ["batting.runs", "Runs"], ["batting.homeRuns", "Home runs"], ["batting.OPS", "OPS"], ["batting.stolenBases", "Stolen bases"], ["fielding.errors", "Errors"]]],
                ["Pitching", [["pitching.ERA", "ERA"], ["pitching.WHIP", "WHIP"], ["pitching.strikeouts", "Strikeouts"], ["pitching.saves", "Saves"], ["pitching.opponentAvg", "Opponents hit"], ["pitching.shutouts", "Shutouts"]]]],
@@ -57,7 +57,7 @@
       gr[1].forEach(function (s) {
         var ks = s[0].split("|"), v = null;
         for (var i = 0; i < ks.length && v == null; i++) if (m[ks[i]] != null) v = m[ks[i]];
-        if (v != null) tiles.push([v, s[1]]);
+        if (v != null && !(s[2] && parseFloat(v) === 0)) tiles.push([v, s[1]]);  // 3.269.2: [.., .., 1] = ESPN sends 0 when it has no data (college red zone)
       });
       if (!tiles.length) return;
       wrap.appendChild(el("b", "pv-h", gr[0]));

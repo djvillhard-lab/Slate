@@ -20,6 +20,20 @@
     var p = tmIds ? Promise.resolve(tmIds) : db ? db.doc("code/teamids").get().then(function (s2) { tmIds = s2.exists ? s2.data() : {}; return tmIds; }) : Promise.resolve({});
     return p.then(function (all) { return all[lg] || {}; });
   }
+  // 3.269.2 (DJ: "Team page for college football doesn't let me quickly see their season game results"): in the playoffs
+  // ESPN's team schedule only lists postseason games (none at all for a team that isn't in one), so outside the regular
+  // season the regular season's games are asked for too and the two lists are joined (one more request, only then).
+  function tmSched(lg, id) {
+    var u = bxApi(lg, "teams/" + id + "/schedule");
+    return rkFetch(u).then(function (d) {
+      if (BX_SPORT[lg] === "soccer" || !d || ((d.season || {}).type || 2) === 2) return d;
+      return rkFetch(u + "?seasontype=2").then(function (r) {
+        if (!r) return d; var seen = {}, evs = [];
+        [r, d].forEach(function (x) { (x.events || []).forEach(function (ev) { if (!seen[ev.id]) { seen[ev.id] = 1; evs.push(ev); } }); });
+        return Object.assign({}, d, { team: d.team || r.team, events: evs });
+      });
+    });
+  }
   function tmLoad(t, force) {
     if (!t || !BX_SPORT[t.lg]) return;
     var k = tmKey(t), cur = tm.data[k];
@@ -30,7 +44,7 @@
       var e = { id: hit[0], abbr: hit[1] };
       cur.espn = e; tmWatch(t.lg + "-" + String(e.abbr || "").toLowerCase());
       // soccer schedules list results and upcoming fixtures separately
-      var sch = rkFetch(bxApi(t.lg, "teams/" + e.id + "/schedule"));
+      var sch = tmSched(t.lg, e.id);
       if (BX_SPORT[t.lg] === "soccer") sch = Promise.all([sch, rkFetch(bxApi(t.lg, "teams/" + e.id + "/schedule?fixture=true"))]).then(function (two) {
         var a = two[0] || two[1]; if (!a) return null; var seen = {}, evs = [];
         [two[0], two[1]].forEach(function (x) { ((x || {}).events || []).forEach(function (ev) { if (!seen[ev.id]) { seen[ev.id] = 1; evs.push(ev); } }); });
@@ -91,7 +105,7 @@
     tmIndex(t.lg).then(function (m) {
       var hit = m[tmKeyName(t.name)]; if (!hit) throw new Error("not found");
       cur.espn = { id: hit[0], abbr: hit[1] }; tmWatch(t.lg + "-" + String(hit[1] || "").toLowerCase());
-      var u = bxApi(t.lg, "teams/" + hit[0] + "/schedule"), ps = [rkFetch(u)];
+      var u = bxApi(t.lg, "teams/" + hit[0] + "/schedule"), ps = [tmSched(t.lg, hit[0])];
       if (BX_SPORT[t.lg] === "soccer") { ps.push(rkFetch(u + "?fixture=true")); ps.push(leagueGames(t.lg, hit[0]).then(function (evs) { return { events: evs }; })); }
       return Promise.all(ps);
     }).then(function (rs) {

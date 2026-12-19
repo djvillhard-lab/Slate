@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.269.2 (Dec 19, 2026)
+TestFlight: 3.268.4, no new build (web only)
+- Team pages, college football (and any league in its playoffs): the Schedule shows the whole season's results again. During the playoffs ESPN only lists playoff and bowl games, so a team with none showed no games at all; the regular season's games are now added in. The team's card on the Teams page shows its last result again too.
+- Team stats on a college football team page no longer show "Red zone TD % 0.00": ESPN sends a zero there for college teams, so the tile is left out when it's zero.
+
 ## 3.269.1 (Dec 19, 2026)
 TestFlight: 3.268.4, no new build (web only)
 - Explore, Make Picks: in the Marquee and Press Box designs, tapping a team on a pick showed the team's short letters (like SEA) peeking out behind its logo. The letters stay hidden now. The same fix covers any other picked button with a team logo in those two designs.
