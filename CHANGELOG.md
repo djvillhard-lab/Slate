@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.270.4 (Dec 19, 2026)
+TestFlight: 3.268.4, no new build (web only)
+- Unfolded Duo held upright, Today's Slate: each start time now sits above its games instead of in a column on the left, so the game cards use the whole width of the screen, like the folded phone. The Friends, Suggestions and View buttons ride on the first time's line, closing the gap under the title. Sideways keeps the times down the left.
+
 ## 3.270.3 (Dec 19, 2026)
 TestFlight: 3.268.4, no new build (web only)
 - Unfolded Duo held upright: Today's Slate's Settings and Search buttons, and the Friends, Suggestions and View buttons under them, now line up with the right edge of the cards. They stopped short of the edge to keep clear of the clock, which only sits beside them when the Duo is sideways; upright, the clock is above the page. All games' top row reaches the edge too. Sideways is unchanged.
