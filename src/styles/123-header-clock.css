@@ -37,3 +37,14 @@ html.open-duo:not(.pn-left) .toprow:not(#_):not(#_):not(#_):not(#_) { padding-ri
    Completed and the tiles button) keeps clear of iOS's clock and Wi-Fi like the top bar does. */
 html.open-duo.pn-left #day-prev:not(#_), html.open-duo.pn-left #day-next:not(#_) { display: none !important; }
 html.open-duo:not(.pn-left) #games-body .ag-top:not(#_) { padding-right: calc(max(84px, var(--strip-w, 0px), var(--pn-isl, 0px)) / var(--z, 1)); }
+/* Open Duo held UPRIGHT (3.270.2, DJ, Dec 19: "The header and buttons in this view unfolded vertical are not right"):
+   upright, iOS puts its clock and Wi-Fi in the status bar ABOVE the page, not beside the top bar, so the 84-point
+   clearance above left Settings and Search (and the Friends, Suggestions and View row under them) stranded short of the
+   right edge. Upright, the top bar, the slate's button row and All games' first row reach the normal right edge, in line
+   with the cards. Sideways keeps the clearance (iOS's clock sits beside the top bar there). */
+@media (orientation: portrait) {
+  html.open-duo:not(.pn-left) .toprow:not(#_):not(#_):not(#_):not(#_):not(#_) { padding-right: calc(16px / var(--z, 1)) !important; }
+  html.open-duo:not(.pn-left) #games-body .ag-top:not(#_):not(#_) { padding-right: 0; }
+  html[data-design="glass"].open-duo:not(.pn-left) #lineup-body .sl-sort-row:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_),
+  html[data-design="pressbox"].open-duo:not(.pn-left) #lineup-body .sl-sort-row:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { padding-right: 0 !important; }  /* these two give the row its own line with no right padding (131/133) */
+}

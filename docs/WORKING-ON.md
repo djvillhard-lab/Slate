@@ -6,4 +6,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
-| DJ | shared: unfolded upright Duo header (Today's Slate, All games top row) | src/styles/123-header-clock.css, src/styles/131-design-glass.css, src/styles/133-design-pressbox.css, docs/pages/panes.md | 2026-12-19 23:10 |
