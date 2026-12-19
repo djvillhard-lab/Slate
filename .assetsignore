@@ -8,5 +8,3 @@ src
 build.py
 CLAUDE.md
 __pycache__
-docs/slate-hq
-.claude
