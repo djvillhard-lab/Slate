@@ -82,3 +82,16 @@ Code: `src/app/130-teams.js` (Teams page, team pages), `src/app/132-standings.js
   on each schedule event (the poll rank on that game; 99 = unranked, only 1-25 shown): the opponent's rank in small type before
   its name (`.tm-rk`, the `.tm .rk` style). 3.251.7: DJ had the team's own rank under the date removed. Styles are in
   137-past-game.js's `#rg-css`. Pro teams have no rank, so nothing shows. Upcoming games show the current rank.
+
+## 3.269.0 (Dec 19): Team stats card
+- DJ: "Show team stats on team pages as well". A Team stats card between Schedule and Player stats: the season's numbers
+  as tiles (the player page's `.plr-tiles` look, condensed numbers), grouped per sport (`TS_SPEC` in `src/app/131-team-stats.js`).
+- Data: ESPN site API `teams/<id>/statistics?seasontype=2` (regular season; out of season ESPN's default is playoffs or
+  nothing; college football ignores the type). Soccer's site answer is empty, so soccer reads the core API
+  `soccer/leagues/<slug>/seasons/<year>/types/1/teams/<id>/statistics`, the year from the site answer. Both CORS-open.
+  Fetched in `tmLoad` with the rest of the page (`cur.d.tstats`), one extra request (two for soccer).
+- Every tile is ESPN's own value. Nothing is divided or added here; a stat ESPN doesn't send is left out; 0 games = no card.
+  Soccer xG tiles are ESPN's `avgExpectedGoals` (real, not estimated).
+- Stat keys: "category.name" where ESPN repeats a name across categories (football `sacks`, `interceptions`; baseball).
+- DJ raised the stored size cap to 2,400 KB for this (it was 0.2 KB from full); the gzip cap is unchanged.
+- Open: ESPN sends no league ranks for these, so no "5th in the NFL" lines.

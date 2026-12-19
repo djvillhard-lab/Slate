@@ -92,7 +92,7 @@ browser, nothing cached). Re-measure with `node scripts/netcount.js`. The first 
 | What | Measured | Budget |
 |---|---|---|
 | index.html as sent (gzip) | 666 KB | 710 KB |
-| index.html as stored | 2,156 KB | 2,300 KB |
+| index.html as stored | 2,156 KB (2,304 KB at 3.269.0) | 2,400 KB (DJ raised it from 2,300, Dec 19, 2026, for team stats on team pages; the gzip size phones download stays at 710) |
 | Files needed to start the app | 3 | 3 |
 | Today's Slate, first load: requests in 8 seconds | 94 (about 78 since 3.243.7) | 85 |
 | ... of those, to Slate's server | 12 | 12 |

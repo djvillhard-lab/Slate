@@ -36,12 +36,12 @@
         [two[0], two[1]].forEach(function (x) { ((x || {}).events || []).forEach(function (ev) { if (!seen[ev.id]) { seen[ev.id] = 1; evs.push(ev); } }); });
         return leagueGames(t.lg, e.id).then(function (more) { more.forEach(function (ev) { if (!seen[ev.id]) { seen[ev.id] = 1; evs.push(ev); } }); return { team: (two[0] || {}).team || (two[1] || {}).team, events: evs }; });
       });
-      return Promise.all([Promise.resolve(null), sch, seasonFetch(t.lg, e.id), rkFetch(bxApi(t.lg, "news?team=" + e.id + "&limit=8"))]);
+      return Promise.all([Promise.resolve(null), sch, seasonFetch(t.lg, e.id), rkFetch(bxApi(t.lg, "news?team=" + e.id + "&limit=8")), tsFetch(t.lg, e.id)]);
     }).then(function (r) {
       if (!r[1]) throw new Error("no data");
       r[0] = { team: (r[1] || {}).team || {} };
       var sched = ((r[1] || {}).events || []).slice().sort(function (a, b) { return new Date(a.date) - new Date(b.date); });
-      cur.busy = false; cur.err = false; cur.at = Date.now(); cur.d = { info: (r[0] || {}).team || {}, sched: sched, stats: (r[2] || {}).results || [], news: (r[3] || {}).articles || [] };
+      cur.busy = false; cur.err = false; cur.at = Date.now(); cur.d = { info: (r[0] || {}).team || {}, sched: sched, stats: (r[2] || {}).results || [], news: (r[3] || {}).articles || [], tstats: r[4] || null };
       fillRecord(t.lg, cur.d.info).then(function () { if (state.view === "team") keepScroll(renderTeam); });
       if (state.view === "team") keepScroll(renderTeam);
     }, function () { cur.busy = false; cur.err = true; if (state.view === "team") keepScroll(renderTeam); });
@@ -415,6 +415,9 @@
     }
     if (!next.length && !done.length) sc.appendChild(el("p", "pv-none", "No games on the schedule right now."));
     body.appendChild(sc);
+    // team stats (3.269.0, 131-team-stats.js)
+    var tsb = tsBlock(t.lg, d.tstats);
+    if (tsb) { var tsc = gvCard("Team stats", "tm-tstats"); tsc.appendChild(tsb); body.appendChild(tsc); }
     // player stats
     var ps = tmStats(t.lg, d.stats, { abbr: (e && e.abbr) || "", name: (d.info && d.info.displayName) || t.name });
     if (ps) { var pc = gvCard("Player stats", "tm-stats"); pc.appendChild(ps); pc.appendChild(el("p", "pv-at", "This season, per game where it applies")); body.appendChild(pc); }

@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.269.0 (Dec 19, 2026)
+TestFlight: 3.268.4, no new build (web only)
+- Team pages: a new Team stats card under the Schedule shows the team's season numbers from ESPN. Basketball: points, rebounds, assists, steals, blocks and turnovers a game, plus field goal, 3-point and free throw %. Football: points and yards a game, 3rd down and red zone %, turnover +/-, sacks, interceptions and takeaways. Hockey: goals for and against, shots, shooting and save %, power play goals, faceoffs and penalty minutes. Baseball: hitting and pitching. Soccer: goals for and against, shots, clean sheets, and per game goals, xG (ESPN's own), possession and corners. A stat ESPN doesn't send is left out, and a team with no games yet shows no card.
+
 ## 3.268.6 (Dec 19, 2026)
 TestFlight: 3.268.4, no new build (web only)
 - Explore, Make Picks: from Sunday's list on, the day's games are the same big games Explore leads with first, then the next biggest. Lopsided games (a spread over 10.5 in football or 9.5 in basketball) are left off unless they're part of the day's main event. The Manchester United game still always makes the list. Today's picks don't change.

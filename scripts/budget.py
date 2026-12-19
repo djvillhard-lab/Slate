@@ -13,7 +13,7 @@ import gzip, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KB = 1024
 # file: (budget as sent (gzip) in KB, budget as stored in KB). Measured Dec 12, 2026: index.html 666 / 2,156, supabase.js 29 / 110, sw.js 2 / 5.
-BUDGET = {"index.html": (710, 2300), "supabase.js": (40, 130), "sw.js": (4, 10)}
+BUDGET = {"index.html": (710, 2400), "supabase.js": (40, 130), "sw.js": (4, 10)}
 # what a real secret looks like. Public values (the sb_publishable_ key, the web-push public key) don't match these.
 SECRET = [
     (r"sb_secret_[A-Za-z0-9_-]{8,}", "a Supabase secret key"),
