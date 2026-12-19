@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.270.0 (Dec 19, 2026)
+TestFlight: 3.268.4, no new build (web only)
+- Key plays (a finished game's quick look and matchup page): the game's full-game highlights video now comes first in the row, ahead of ESPN's clips, with its YouTube picture, a "Full game" tag and the channel's name. Tap it to watch right there, in the same player Explore uses. Key plays also shows up now for a game that has the full-game video but no ESPN clips.
+- Today's Slate on the unfolded Duo: opening a game's quick look no longer moves the card to a row of its own or stretches it across the page. The quick look opens under the card, in its own column, and the card beside it stays where it is, so the page doesn't jump when you open or close one.
+
 ## 3.269.2 (Dec 19, 2026)
 TestFlight: 3.268.4, no new build (web only)
 - Team pages, college football (and any league in its playoffs): the Schedule shows the whole season's results again. During the playoffs ESPN only lists playoff and bowl games, so a team with none showed no games at all; the regular season's games are now added in. The team's card on the Teams page shows its last result again too.

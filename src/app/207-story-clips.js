@@ -57,7 +57,7 @@
     var draw = function (v) {
       if (!v || s.firstChild) return;
       var b = el("button", "sc-clip"); b.type = "button"; b.setAttribute("aria-label", "Play the clip: " + v.h);
-      var ph = el("span", "lp-vth"); if (v.th) { var im = document.createElement("img"); im.alt = ""; im.loading = "lazy"; im.src = v.th; im.addEventListener("error", function () { im.remove(); }); ph.appendChild(im); } ph.appendChild(el("i", "lp-play")); if (v.d) ph.appendChild(el("em", null, scLen(v.d))); b.appendChild(ph);
+      var ph = el("span", "lp-vth"); if (v.th) { var im = document.createElement("img"); im.alt = ""; im.loading = "lazy"; im.src = v.th; im.addEventListener("error", function () { im.remove(); }); ph.appendChild(im); } ph.appendChild(el("i", "lp-play")); if (v.d) ph.appendChild(el("em", null, scLen(v.d))); else if (v.yt) ph.appendChild(el("em", null, "Full game")); b.appendChild(ph);
       var m = el("span", "sc-cm"); m.appendChild(el("b", null, "Watch the clip")); m.appendChild(el("span", null, v.h)); m.appendChild(el("em", null, "ESPN")); b.appendChild(m);
       b.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); scPlay(v); });
       s.appendChild(b);
@@ -97,9 +97,9 @@
     list.forEach(function (v, i) {
       if (i % 2 === 0) { pg = el("div", "lp-wpg"); wh.appendChild(pg); }
       var b = el("button", "lp-vr"); b.type = "button"; b.setAttribute("role", "listitem"); b.setAttribute("aria-label", "Play: " + v.h);
-      var ph = el("span", "lp-vth"); if (v.th) { var im = document.createElement("img"); im.alt = ""; im.loading = "lazy"; im.src = v.th; im.addEventListener("error", function () { im.remove(); }); ph.appendChild(im); } ph.appendChild(el("i", "lp-play")); if (v.d) ph.appendChild(el("em", null, scLen(v.d)));
+      var ph = el("span", "lp-vth"); if (v.th) { var im = document.createElement("img"); im.alt = ""; im.loading = "lazy"; im.src = v.th; im.addEventListener("error", function () { im.remove(); }); ph.appendChild(im); } ph.appendChild(el("i", "lp-play")); if (v.d) ph.appendChild(el("em", null, scLen(v.d))); else if (v.yt) ph.appendChild(el("em", null, "Full game"));
       b.appendChild(ph); b.appendChild(el("span", "sc-vt", v.h));
-      b.addEventListener("click", function (e) { e.stopPropagation(); scPlay(v); }); pg.appendChild(b);
+      b.addEventListener("click", function (e) { e.stopPropagation(); if (v.yt) lpPlay(v.yt); else scPlay(v); }); pg.appendChild(b);
     });
     // a finger in the row slides the row, never the page (the page swipe listens on document)
     ["touchstart", "touchmove", "touchend"].forEach(function (k) { wh.addEventListener(k, function (e) { e.stopPropagation(); }, { passive: true }); });
@@ -112,11 +112,20 @@
     }
     return f;
   }
+  // the full-game video as a Key plays tile: YouTube's own thumbnail, "Full-game highlights · NBC Sports" (channel, never the title)
+  function kpFull(g) {
+    var v = vidFor(g); if (!v || !/^[\w-]{6,20}$/.test(String(v.v || ""))) return null;
+    var t = function (n, r) { return { name: n, short: dvShort(n), rank: Number(r) || 99 }; };
+    var x = { v: v, lg: g.league, game: g, conf: !!(g.awayConf && g.awayConf === g.homeConf), a: t(g.away, g.awayRank), h: t(g.home, g.homeRank) };
+    var ch = lpChName(x);
+    return { yt: x, th: lpYtThumb(v.v), h: "Full-game highlights" + (ch ? " · " + ch : "") };
+  }
   // the Key plays card (matchup page) or block (quick look); null when it can't apply, empty and hidden until clips arrive
   function kpSlot(g, tray) {
     if (!window.SLATE_SELF || !g || g.custom || !bxBase(g.league) || status(g).kind !== "over" || !boxShown(g)) return null;
     var s = tray ? el("div", "sc-kp tray-kp") : gvCard("Key plays", "sc-kp gv-kp");
-    var draw = function (list) { if (!list || !list.length || s.classList.contains("on")) return; if (tray) s.appendChild(el("b", "sc-kph", "Key plays")); s.appendChild(kpWheel(list)); s.classList.add("on"); };
+    // 3.270.0 (DJ, Dec 19): the game's full-game highlights (YouTube) lead the row, played in the same sheet as Explore's videos
+    var fg = kpFull(g), draw = function (list) { list = fg ? [fg].concat(list || []) : list; if (!list || !list.length || s.classList.contains("on")) return; if (tray) s.appendChild(el("b", "sc-kph", "Key plays")); s.appendChild(kpWheel(list)); s.classList.add("on"); };
     var c = KP[g.id]; if (c && c.v) draw(c.v); else kpList(g).then(draw);
     return s;
   }
