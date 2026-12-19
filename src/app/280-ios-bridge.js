@@ -146,7 +146,7 @@
     $("au-x").addEventListener("click", function () { try { localStorage.setItem("slate-upd-hide", box.dataset.key || String(want)); } catch (e) {} box.hidden = true; });
     box.hidden = true; check(); setInterval(check, 5 * 60000); document.addEventListener("visibilitychange", function () { if (!document.hidden) check(); });
   })();
-  if (NATIVE) { nativePost({ t: "ready", version: SLATE_VERSION }); nativePost({ t: "pass", pass: slatePass() }); setTimeout(nativeSync, 0); }
+  if (NATIVE) { nativePost({ t: "ready", version: SLATE_VERSION }); var sp = slatePass(); nativePost(sp ? { t: "pass", pass: sp } : { t: "nopass" }); setTimeout(nativeSync, 0); }
 
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;

@@ -258,7 +258,13 @@
   window.slateAskPass = function () { asked = false; gate("login"); };
   // Settings > Log out: this phone forgets the passcode and its saved copies, then shows the log-in page
   window.slateLogOut = function () {
+    forgetInApp();
     try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf("slate-doc:") === 0) localStorage.removeItem(k); }); ["slate-pass", "slate-user", "slate-user-name", "slate-view-only", "slate-welcome", "slate-admin", "slate-handed"].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
+    location.reload();
+  };
+  function forgetInApp() { try { var h = nativeHost(); if (h) h.postMessage({ t: "pass", pass: "" }); } catch (e) {} }
+  window.__slateRestorePass = function (p) {
+    try { p = String(p || ""); if (p.length < 8 || pass() || sessionStorage.getItem("slate-rp")) return; sessionStorage.setItem("slate-rp", "1"); localStorage.setItem("slate-pass", p); localStorage.removeItem("slate-view-only"); } catch (e) { return; }
     location.reload();
   };
   // who this phone belongs to: "dj" (the main passcode) or another person's id from users/registry, found by the worker
@@ -477,7 +483,7 @@
       // no answer: offline, or the server couldn't check. The saved passcode stays.
       if (!w || !w.wrong) return;
       // the server is sure this passcode is nobody's: forget it and ask again
-      try { localStorage.removeItem("slate-pass"); localStorage.removeItem("slate-user"); } catch (e) {} try { sessionStorage.setItem("slate-gate-msg", "That passcode didn't work. Check it and try again."); } catch (e) {} location.reload();
+      forgetInApp(); try { localStorage.removeItem("slate-pass"); localStorage.removeItem("slate-user"); } catch (e) {} try { sessionStorage.setItem("slate-gate-msg", "That passcode didn't work. Check it and try again."); } catch (e) {} location.reload();
     });
     if (!known) ready = Promise.race([check, new Promise(function (res) { setTimeout(res, 6000); })]);
   } else { try { localStorage.removeItem("slate-user"); } catch (e) {} }
