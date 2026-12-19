@@ -105,6 +105,14 @@ async function unitedGame(day) {
   return read ? {} : null;
 }
 
+// 3.268.6: a pick 'em game should be one people can argue about. Outside the day's theme, a game whose spread is bigger than a
+// close game's is left off: more than 10.5 points in football, 9.5 in basketball (no spread in soccer or hockey, so never skipped there)
+const PICK_TIGHT = "2026-12-20";
+function mismatch(lg, line) {
+  const p = Number(line && line.pts) || 0, path = PATHS[lg] || "";
+  return /football/.test(path) ? p > 10.5 : /basketball/.test(path) ? p > 9.5 : false;
+}
+
 // the day's list: made the first time a phone asks after the morning write-up, then only ever added to
 export async function daySlate(env, day, now, { getDoc, putDoc }) {
   const path = "newsdeep/play-day-" + day, doc = (await getDoc(env, path)) || { v: 1, day, at: "", games: [] };
@@ -131,7 +139,11 @@ export async function daySlate(env, day, now, { getDoc, putDoc }) {
   if (full || (doc.at && now - Date.parse(doc.at) < 4 * 60000)) return doc;
   const wire = (await getDoc(env, "newsdeep/" + day + "-w-wire")) || {}, have = {}; doc.games.forEach((g) => { have[g.ev] = 1; });
   // 3.208.0: Claude's own five for the day come first (wire.picks, chosen for a mix of sports and leagues); the theme's games and the previews only fill what is left
-  let cands = [].concat(wire.picks || [], ((wire.page || {}).feature || {}).games || [], wire.previews || []).filter((g) => g && /^\d{5,12}$/.test(String(g.ev || "")) && PATHS[g.lg]);
+  // 3.268.6 (DJ, Dec 19: "How are the games for picks chosen? Seem different than explore pages big games of the day ... tighten up"):
+  // from Dec 20 on, the theme's games (the big games Explore leads with) come first, then Claude's picks, then the previews, and a game
+  // that is not one of the theme's is skipped when its spread says it is a mismatch (mismatch). Days before keep the old order.
+  const feat = ((wire.page || {}).feature || {}).games || [], tight = day >= PICK_TIGHT, themed = {}; feat.forEach((g) => { if (g && g.ev) themed[String(g.ev)] = 1; });
+  let cands = [].concat(tight ? feat : [], wire.picks || [], tight ? [] : feat, wire.previews || []).filter((g) => g && /^\d{5,12}$/.test(String(g.ev || "")) && PATHS[g.lg]);
   // 3.220.0 (DJ, Dec 9: "Where are the picks for today?"): the write-up failed all morning and the list stayed empty. From 9 AM
   // Central, a day whose write-up has named no picks fills from ESPN's own biggest games (bigGames), so the list never waits on Claude
   const ctHour = Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", hour: "2-digit", hourCycle: "h23" }).format(new Date(now)));
@@ -148,6 +160,7 @@ export async function daySlate(env, day, now, { getDoc, putDoc }) {
     if (doc.games.filter((g) => !g.tag).length >= DAY_MAX) break; if (have[c.ev]) continue; have[c.ev] = 1;
     const e = await espnGame(c.lg, c.ev); if (!e || e.state !== "pre") continue;
     const st = Date.parse(e.start) || 0; if (!st || st <= now || dayOf(st) !== day) continue;
+    if (tight && !themed[String(c.ev)] && mismatch(c.lg, e.line)) continue;
     const S = (v, n) => String(v == null ? "" : v).slice(0, n), g = { ev: String(c.ev), lg: c.lg, away: S(c.away, 60), home: S(c.home, 60), aa: S(c.aa || e.aa, 8), ha: S(c.ha || e.ha, 8), ac: S(c.ac, 7), hc: S(c.hc, 7),
       ak: Number(c.ak) || 0, hk: Number(c.hk) || 0, ar: S(c.ar, 12), hr: S(c.hr, 12), start: e.start, tv: (Array.isArray(c.tv) ? c.tv : []).slice(0, 2).map((x) => S(x, 24)) };
     if (SOCCER(c.lg)) g.soc = 1; if (e.line.pts) { g.fav = e.line.fav; g.pts = e.line.pts; } if (e.line.tot) g.tot = e.line.tot;
