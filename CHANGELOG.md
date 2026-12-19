@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.270.2 (Dec 19, 2026)
+TestFlight: 3.268.4, no new build (web only)
+- Live feed (football): a touchdown play now says what happened on the try after it. A failed or good two-point try ("Cutforth's two-point pass fails.") and a blocked extra point were left off before; only a made or missed kick showed. When ESPN's wording is new to Slate, the card still says how the try went, from ESPN's own result for the play. Also "An 18-yard touchdown" instead of "A 18-yard".
+
 ## 3.270.1 (Dec 19, 2026)
 TestFlight: 3.268.4, no new build (web only)
 - Slate one-liners: a headline that just names a player and says his team hosts or visits ("Sancomb and Liberty host Dayton") no longer shows.

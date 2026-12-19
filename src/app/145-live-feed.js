@@ -795,7 +795,8 @@
     var people = function (x) { var out = []; String(x || "").replace(new RegExp(N, "g"), function (_, n) { out.push(nm(n)); return _; }); return out; };
     var stop = function (tk) { if (!tk.length) return ""; return tk.length === 1 ? " " + tk[0] + pick([" makes the tackle.", " makes the stop.", " brings him down."]) : " " + tk[0] + " and " + tk[1] + pick([" make the stop.", " bring him down.", " combine on the tackle."]); };
     var tail = function (how, tk) { return (how && how !== "to" ? (/^pushed/.test(how) && tk.length ? " " + tk[0] + " pushes him out of bounds." : " Out of bounds.") : stop(tk)) + (first ? pick([" First down.", " Moves the chains.", " Fresh set of downs."]) : ""); };
-    var pat = function () { var k = new RegExp(N + " extra point is (GOOD|No Good)", "i").exec(t); if (!k) return ""; return /^good$/i.test(k[2]) ? " " + nm(k[1]) + " adds the extra point." : " " + nm(k[1]) + "'s extra point is no good."; };
+    var pat = function () { var k = new RegExp(N + " extra point is (GOOD|No Good|Blocked)", "i").exec(t); if (k) return /^good$/i.test(k[2]) ? " " + nm(k[1]) + " adds the extra point." : " " + nm(k[1]) + "'s extra point is " + (/block/i.test(k[2]) ? "blocked." : "no good.");
+      return fdPatEspn(pl); };
     var side = function (depth, dir) { return depth === "deep" ? (dir === "middle" ? "deep over the middle" : "deep down the " + dir + " side") : (dir === "middle" ? "over the short middle" : "short to the " + dir); };
     var m;
     // a completed pass, or a touchdown pass
@@ -856,6 +857,13 @@
     }
     return "";
   }
+  // what happened after a touchdown (DJ, Dec 19: a Boise State touchdown card never said the two-point try failed). The play text is read first;
+  // when its wording isn't one we know, ESPN's own pointAfterAttempt on the play says which try it was and whether it counted (value 0 = no points).
+  function fdPatTwo(who, pass, ok) { return who ? " " + who + (pass ? "'s two-point pass " : "'s two-point run ") + (ok ? "is good." : "fails.") : (ok ? " The two-point try is good." : " The two-point try fails."); }
+  function fdPatEspn(pl) { var a = (pl && pl.pointAfterAttempt) || {}, tx = String(a.text || ""), ok = Number(a.value) > 0; if (!tx) return "";
+    if (/two|2pt|2-pt/i.test(tx)) return fdPatTwo("", false, ok);
+    if (/extra|pat|kick/i.test(tx)) return ok ? " The extra point is good." : /block/i.test(tx) ? " The extra point is blocked." : " The extra point is no good.";
+    return ""; }
   function fdWords(pl, map) {
     var raw = String(pl.text || "").replace(/\s+/g, " ").trim(), pid = String(pl.id || pl.sequenceNumber || "");
     if (!/#\d+ [A-Z]/.test(raw)) { try { return fdWordsNfl(pl); } catch (e) { return ""; } }
@@ -872,14 +880,16 @@
     // who made the stop: the last "(#7 D.Brooks; #8 J.Shaw)" that isn't the holder and snapper of a kick
     var tk = [], tm0 = t.match(/\((#\d+ [^()]*)\)/g) || []; tm0.forEach(function (x) { if (/^\(H:/.test(x)) return; tk = []; x.replace(new RegExp(P + "(?=[;,)]|$)", "g"), function (_, n) { tk.push(nm(n)); return _; }); });
     var stop = function (him) { if (!tk.length) return ""; return tk.length === 1 ? " " + tk[0] + pick([" makes the tackle.", " makes the stop.", " brings " + him + " down."]) : " " + tk[0] + " and " + tk[1] + pick([" make the stop.", " bring " + him + " down.", " combine on the tackle."]); };
-    var pat = function () { var k = new RegExp(P + " kick attempt (good|failed|no good)", "i").exec(t); if (!k) return ""; return /good/i.test(k[2]) && !/no good/i.test(k[2]) ? " " + nm(k[1]) + " adds the extra point." : " " + nm(k[1]) + "'s extra point is no good."; };
+    var pat = function () { var k = new RegExp(P + " kick attempt (good|failed|no good|blocked)", "i").exec(t); if (k) return /good/i.test(k[2]) && !/no good/i.test(k[2]) ? " " + nm(k[1]) + " adds the extra point." : " " + nm(k[1]) + "'s extra point is " + (/block/i.test(k[2]) ? "blocked." : "no good.");
+      var two = new RegExp(P + " (pass|rush|run) attempt (good|succeeds|successful|failed|fails|no good)", "i").exec(t); if (two) return fdPatTwo(nm(two[1]), /pass/i.test(two[2]), /^(good|succeeds|successful)$/i.test(two[3]));
+      return fdPatEspn(pl); };
     var tail = function (him) { return (oob ? " Out of bounds." : stop(him)) + (first && !td ? pick([" First down.", " Moves the chains.", " Fresh set of downs."]) : ""); };
     var side = function (depth, dir) { dir = dir.toLowerCase(); return depth === "deep" ? (dir === "middle" ? "deep over the middle" : "deep down the " + dir + " side") : (dir === "middle" ? "over the short middle" : "short to the " + dir); };
     var m;
     if ((m = new RegExp("^" + P + " pass complete (short|deep) (left|right|middle) to " + P + " caught at " + SP + ", for (\\d+) yards?( loss)? to the " + SP).exec(t))) {
       var qb = nm(m[1]), wr = nm(m[4]), y = Number(m[7]), loss = !!m[8], where = side(m[2], m[3]);
       var head = qb + " " + pick(["finds", "hits", "connects with", "throws to"]) + " " + wr + " " + where;
-      if (td) return head + (Number(m[6]) === 0 ? " in the end zone." : atThe(m[5], m[6]) + ", and " + wr + pick([" takes it in.", " gets into the end zone.", " does the rest."])) + " A " + y + "-yard touchdown." + pat();
+      if (td) return head + (Number(m[6]) === 0 ? " in the end zone." : atThe(m[5], m[6]) + ", and " + wr + pick([" takes it in.", " gets into the end zone.", " does the rest."])) + " " + (/^(8|11|18|8\d)$/.test(String(y)) ? "An " : "A ") + y + "-yard touchdown." + pat();
       if (loss) return head + ", but it loses " + yd(y) + toThe(m[9], m[10]) + "." + tail("him");
       if (!y) return head + " for no gain." + tail("him");
       return head + " for " + yd(y) + toThe(m[9], m[10]) + "." + tail("him");
