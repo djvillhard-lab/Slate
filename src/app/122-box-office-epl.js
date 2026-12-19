@@ -55,7 +55,7 @@
     var comp = (e.competitions || [])[0] || {}, st = (comp.status || e.status || {}).type || {}, cs = comp.competitors || [];
     var side = function (ha) { var c = cs.filter(function (x) { return x.homeAway === ha; })[0] || {}, t = c.team || {}; return { id: String(t.id || ""), abbr: t.abbreviation || "", name: t.displayName || "", short: t.shortDisplayName || t.displayName || "", color: t.color ? "#" + t.color : "", score: rkNum(c.score) }; };
     var h = side("home"), a = side("away"), goals = [], hs = 0, as = 0, trailH = false, trailA = false;
-    ((sm && sm.keyEvents) || []).forEach(function (k) {
+    (sm ? socKeyEv(sm) : []).forEach(function (k) {
       if (!k.scoringPlay) return;
       var tx = String(k.text || ""), m = /Goal!\s.*?(\d+),\s.*?(\d+)\./.exec(tx), forH;
       var tt = String((k.type || {}).text || ""), og = /own goal/i.test(tt + " " + tx);

@@ -263,3 +263,8 @@ DJ: "Need to ensure college rankings are updated as AP poll comes out."
 - Source: `alertsets/<day>.people[].slate` (the alert job's list of everyone's slate games; only its `people` field is read). Family = DJ + registry people not `via: "app"`, never `tester`. Opt-out list `users/cowatch {off: {id: time}}`; off hides you both ways.
 - Asked when the slate draws for today, at most every 10 minutes, no timer. Settings row `#cw-row` (My slate > While you watch) uses the Show-scores switch look (`data-pref="cowatch"`, `#cw-seg` in 070-ux-review-3.css), hidden for people outside the family.
 - Check: `shots.py slate --readonly --cw-demo` answers with made-up names for every game. Not in the app tour (a self-explaining line).
+
+## Every goalscorer on soccer one-liners (3.268.5, DJ Dec 19, 2026)
+- DJ: "These games aren't showing all the goalscorers on the one liners" (Leeds 3-0 Fulham showed one scorer; Man City 2-1 Hull had no Hull scorer).
+- Cause: ESPN's summary `keyEvents` lags the match by several goals, and its `commentary` can carry a goal as text only (no `play`). `socKeyEv(sum)` in 090-box-data.js adds every commentary goal keyEvents lacks (matched by play id or the "Goal! A 2, B 1." score), with team and player ids filled in, in time order. Used by the one-liner (`hlCompute`), the quick look's goal list (`out.ev`) and Box Office's Premier League results (`plResult`).
+- A finished soccer game's line saved on the phone that names fewer goal minutes than the score is worked out again once (`hlShortGoals`, 100-highlights.js).

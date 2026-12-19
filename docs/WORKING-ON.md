@@ -6,4 +6,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
-| DJ | Slate one-liners: every goalscorer | 090-box-data.js, 100-highlights.js, 122-box-office-epl.js | 2026-12-19 17:10 |

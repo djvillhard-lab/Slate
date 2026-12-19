@@ -113,7 +113,7 @@
     if (sport === "soccer") {  // the match timeline: goals, cards and substitutions
       var KT = function (tx) { tx = String(tx || "").toLowerCase(); return /own goal/.test(tx) ? "og" : /penalty - scored/.test(tx) ? "pen" : /^goal/.test(tx) ? "goal" : /red card|second yellow/.test(tx) ? "rc" : /yellow card/.test(tx) ? "yc" : /substitution/.test(tx) ? "sub" : ""; };
       var lnm = function (p) { var a = (p && p.athlete) || {}; return a.lastName || String(a.shortName || a.displayName || "").replace(/^[A-Z]\.\s*/, ""); };
-      out.ev = (sum.keyEvents || []).map(function (k) {
+      out.ev = socKeyEv(sum).map(function (k) {
         var kk = KT((k.type || {}).text); if (!kk) return null;
         var ps = k.participants || [];
         var aid = function (p) { return String(((p && p.athlete) || {}).id || ""); };
@@ -123,6 +123,31 @@
       socPens(sum, tmap).forEach(function (p) { out.ev.push({ m: p.m, k: p.k, tid: p.tid, a: p.a, b: p.b || "", x: p.x || "", sv: p.sv - 0.5 }); });
       out.ev.sort(function (x, y) { return x.sv - y.sv; });
     }
+    return out;
+  }
+  // 3.268.5 (DJ, Dec 19: "These games aren't showing all the goalscorers on the one liners"): ESPN's keyEvents list can lag the match
+  // by several goals (Leeds 3-0 Fulham listed only the first goal; Man City 2-1 Hull had no Hull goal), while its commentary already has
+  // them. A goal in the commentary that keyEvents doesn't have is added, in time order, with its team id and the scorer's id filled in
+  function socKeyEv(sum) {
+    var ke = sum.keyEvents || [], have = {}, out = ke.slice(), tN = {}, aN = {}, cv = function (k) { return +((k && k.clock) || {}).value || 0; };
+    var nz = function (x) { return String(x || "").toLowerCase().replace(/[^a-z0-9]/g, ""); };
+    // the running score a goal's text gives ("Goal! Leeds United 2, Fulham 0." / "Own Goal by X, Fulham. Leeds United 2, Fulham 0.")
+    var sk = function (tx) { var m = /^(?:Goal!|Own Goal by [^.]*\.)\s*.*? (\d+), .*? (\d+)\./.exec(tx); return m ? m[1] + "-" + m[2] : ""; };
+    ke.forEach(function (k) { have["i" + k.id] = 1; if (k.scoringPlay) have["s" + sk(String(k.text || ""))] = 1; });
+    (((sum.header || {}).competitions || [])[0] || {}).competitors && sum.header.competitions[0].competitors.forEach(function (c) { var t = c.team || {}; tN[nz(t.displayName)] = tN[nz(t.shortDisplayName)] = String(t.id); });
+    (sum.rosters || []).forEach(function (r) { (r.roster || []).forEach(function (p) { var a = p.athlete || {}; aN[nz(a.displayName)] = a; }); });
+    var who = function (n) { return { athlete: aN[nz(n)] || { displayName: n } }; };
+    (sum.commentary || []).forEach(function (c) {
+      var p = c.play, tx = String((p && p.text) || c.text || ""), s = sk(tx), tt = String(((p || {}).type || {}).text || "");
+      if (p && have["i" + p.id] || s && have["s" + s] || (p ? !/^goal|own goal|penalty - scored/i.test(tt) : !s) || /shootout/i.test(tt + tx)) return;
+      if (p) have["i" + p.id] = 1; have["s" + s] = 1;
+      var og = /own goal/i.test(tt + tx.slice(0, 9)), m = og ? /^Own Goal by (.+?), (.+?)\./.exec(tx) : /\.\s+(.+?) \(([^)]+)\)/.exec(tx), as = /Assisted by (.+?)(?: with| following|\.)/.exec(tx);
+      var tm = (p && p.team) || { displayName: m ? m[2] : "" }, o = {}; if (p) for (var k in p) o[k] = p[k];
+      o.type = (p && p.type) || { text: og ? "Own Goal" : /penalty/i.test(tx) ? "Penalty - Scored" : "Goal" };
+      o.text = tx; o.scoringPlay = true; o.team = { id: String(tm.id || tN[nz(tm.displayName)] || "") }; o.clock = (p && p.clock) || c.time || {};
+      o.participants = m ? [who(m[1])].concat(as && !og ? [who(as[1])] : []) : (p && p.participants) || [];
+      for (var i = 0, v = cv(o); i < out.length && cv(out[i]) <= v; i++); out.splice(i, 0, o);
+    });
     return out;
   }
   // penalties from the commentary: awarded (who won it, who gave it away) and missed or saved
