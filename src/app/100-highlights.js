@@ -987,6 +987,8 @@
     names = (names || []).filter(function (x) { return x && String(x).length >= 2; }).sort(function (a, b) { return b.length - a.length; });
     if (!names.length) return false;
     var N = "(?:" + names.map(esc).join("|") + ")";
+    // 3.270.1 (DJ, Dec 19: "Sancomb and Liberty host Dayton" has "No value"): a player named ahead of his team says nothing more
+    t = t.replace(new RegExp("^(?:[A-Z][\\w'.-]*(?: [A-Z][\\w'.-]*){0,2}(?:, | and ))+(?=(?:the )?" + N + "\\b)"), "");
     if (!new RegExp("^(the )?" + N + "('s?)? (?:(?:to|will) )?(take on|takes on|face|faces|host|hosts|visit|visits|travels? to|heads? to|goes to|go to|meet|meets|battle|battles|play|plays|welcome|welcomes|square off|squares off|face off|faces off|tip off|tips off|clash|vs\\.?|at|and)\\b", "i").test(t)) return false;
     var rest = t.replace(new RegExp("(^|[^\\w])" + N + "('s?)?(?![\\w])", "g"), " ");
     // 3.144.1: where they play ("…meet in Cypress Lake, Florida") and a school's state tag ("Saint Mary's (CA)") aren't news either
@@ -1016,7 +1018,7 @@
     // 3.131.1 (DJ: "one liners on regular iPhone are shorter than duo. Make sure all are the same"): the full line on every phone,
     // wrapping to a second line when it has to. It used to be cut to the longest version that fit one line (pvFit), so narrower
     // screens got shorter lines
-    var ln = hlLine(g, p.text, p.tm, "hl hl-pre hl-one");
+    var ln = hlLine(g, pvShowText(g), p.tm, "hl hl-pre hl-one");
     return ln;
   }
   // 3.254.0 (app review, change 2): the one test for whether a pre-game line may show, used by every card (slate, All games). Before,
@@ -1027,7 +1029,7 @@
     var p = PV[g.id]; if (!p || !p.text || p.fb) return "";
     var nm = pvNames(g), bare = String(p.text).replace(/\s*\(\d+-\d+(?:-\d+)?\)/g, "");
     if (pvBlandHead(p.text, nm) || pvBlandHead(bare, nm) || pvRecOff(g, p.recs)) return "";
-    return p.text;
+    var cl = String(p.text).split("; "); return cl.length > 1 && pvBlandHead(cl[0], nm) ? cl.slice(1).join("; ") : p.text;   // a saved line's bland headline
   }
   function pvNeed(g) {
     if (!BX_SPORT[g.league] || !bxBase(g.league) || g.custom) return;

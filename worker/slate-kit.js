@@ -559,6 +559,8 @@ export function slateKit(opts) {
     names = (names || []).filter(function (x) { return x && String(x).length >= 2; }).sort(function (a, b) { return b.length - a.length; });
     if (!names.length) return false;
     var N = "(?:" + names.map(esc).join("|") + ")";
+    // 3.270.1 (DJ, Dec 19: "Sancomb and Liberty host Dayton" has "No value"): a player named ahead of his team says nothing more
+    t = t.replace(new RegExp("^(?:[A-Z][\\w'.-]*(?: [A-Z][\\w'.-]*){0,2}(?:, | and ))+(?=(?:the )?" + N + "\\b)"), "");
     if (!new RegExp("^(the )?" + N + "('s?)? (?:(?:to|will) )?(take on|takes on|face|faces|host|hosts|visit|visits|travels? to|heads? to|goes to|go to|meet|meets|battle|battles|play|plays|welcome|welcomes|square off|squares off|face off|faces off|tip off|tips off|clash|vs\\.?|at|and)\\b", "i").test(t)) return false;
     var rest = t.replace(new RegExp("(^|[^\\w])" + N + "('s?)?(?![\\w])", "g"), " ");
     // 3.144.1: where they play ("…meet in Cypress Lake, Florida") and a school's state tag ("Saint Mary's (CA)") aren't news either

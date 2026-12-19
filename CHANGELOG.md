@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.270.1 (Dec 19, 2026)
+TestFlight: 3.268.4, no new build (web only)
+- Slate one-liners: a headline that just names a player and says his team hosts or visits ("Sancomb and Liberty host Dayton") no longer shows.
+
 ## 3.270.0 (Dec 19, 2026)
 TestFlight: 3.268.4, no new build (web only)
 - Key plays (a finished game's quick look and matchup page): the game's full-game highlights video now comes first in the row, ahead of ESPN's clips, with its YouTube picture, a "Full game" tag and the channel's name. Tap it to watch right there, in the same player Explore uses. Key plays also shows up now for a game that has the full-game video but no ESPN clips.
