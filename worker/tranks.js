@@ -13,7 +13,8 @@ const LOW = new Set(["avgturnovers", "turnovers", "goalsagainst", "avggoalsagain
   "era", "whip", "opponentavg", "errors", "penaltyminutes", "fouls", "avgfouls", "foulscommitted", "totalgiveaways", "fumbleslost", "yellowcards", "redcards"]);
 const LOW_Q = new Set(["passing.interceptions", "passing.sacks", "batting.strikeouts", "pitching.hits", "pitching.homeruns", "pitching.walks", "pitching.runs", "pitching.earnedruns"]);
 const ord = (n) => { const s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
-const get = (u) => fetch(u, { cf: { cacheTtl: 3600 } }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+let why = "";   // the first thing that went wrong, sent back with the error
+const get = (u) => fetch(u, { cf: { cacheTtl: 3600 } }).then((r) => { if (!r.ok && !why) why = r.status + " " + u.replace(/^https:\/\/([^/]+).*$/, "$1"); return r.ok ? r.json() : null; }).catch((e) => { if (!why) why = String(e && e.message || e).slice(0, 80); return null; });
 
 // every team's numbers → { teamId: { "category.name": value, "name": value (first category), ... } }
 async function usLeague(path) {
@@ -41,7 +42,7 @@ async function soccerLeague(path) {
   const ids = [], walk = (n) => { (n.children || []).forEach(walk); ((n.standings || {}).entries || []).forEach((e) => { const id = String((e.team || {}).id || ""); if (id && ids.indexOf(id) === -1) ids.push(id); }); };
   walk(st);
   const s0 = ((st.children || [])[0] || {}).standings || {}, year = s0.season, type = s0.seasonType || 1;
-  if (!year || !ids.length || ids.length > 32) return null;
+  if (!year || !ids.length || ids.length > 32) { why = why || "standings: " + ids.length + " clubs, season " + year; return null; }
   const all = await Promise.all(ids.map((id) => get(`https://sports.core.api.espn.com/v2/sports/soccer/leagues/${slug}/seasons/${year}/types/${type}/teams/${id}/statistics`)));
   const out = {};
   all.forEach((d, i) => {
@@ -69,11 +70,11 @@ export async function tranksRoute(req, url, ctx, { json }) {
   const lg = url.searchParams.get("lg") || "", team = url.searchParams.get("team") || "", path = PATH[lg];
   if (!path || !/^\d{1,7}$/.test(team)) return json({ error: "lg and team needed" }, 400);
   const key = new Request("https://slate.cache/tranks/v1/" + lg);
-  let table = null;
+  let table = null; why = "";
   try { const hit = await caches.default.match(key); if (hit) table = await hit.json(); } catch (e) {}
   if (!table) {
     table = path.startsWith("soccer/") ? await soccerLeague(path) : await usLeague(path);
-    if (!table) return json({ error: "Couldn't reach ESPN" }, 502);
+    if (!table) return json({ error: "Couldn't reach ESPN", why }, 502);
     try { ctx.waitUntil(caches.default.put(key, new Response(JSON.stringify(table), { headers: { "content-type": "application/json", "cache-control": "public, max-age=21600" } }))); } catch (e) {}
   }
   return new Response(JSON.stringify({ r: ranksFor(table, team) || {} }), { headers: { "content-type": "application/json", "cache-control": "public, max-age=3600", "x-content-type-options": "nosniff" } });
