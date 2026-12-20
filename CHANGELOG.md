@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.284.2 (Dec 20, 2026)
+Live feed: a YouTube clip gets a Clip tag only when it can play inside Slate. Some leagues (the NFL on some clips) block their YouTube videos from playing in other apps, which showed "Video unavailable". Each YouTube clip is now checked once in a hidden, silent player first; a blocked one never gets a tag. If one still fails when tapped, the player closes and the tag goes away.
+TestFlight: 3.268.4, no new build (web only)
+
 ## 3.284.1 (Dec 20, 2026)
 TestFlight: 3.268.4, no new build (web only)
 Live feed (basketball): a made basket, turnover, rebound, steal, block or foul now shows the player's updated stats the moment the play appears. Plays come from ESPN's faster feed a few seconds before ESPN's box score has them, so the play's own facts are added to the player's line until the box score catches up.

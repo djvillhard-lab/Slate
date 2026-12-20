@@ -507,7 +507,9 @@
         put(p, { kind: "frame", src: "https://players.brightcove.net/6415718365001/D3UCGynRWU_default/index.html?videoId=" + x.clip + "&autoplay=true", h: x.first + " " + x.last + " goal", by: "NHL", web: /^https:\/\/(www\.)?nhl\.com\//.test(x.url || "") ? x.url : "" }); });
       (((C.yt || {}).clips) || []).forEach(function (v) { if (!/^[\w-]{11}$/.test(v.v || "")) return;
         var p = (v.team ? null : fxClipMatch(g, sum, { headline: v.h, originalPublishDate: v.at })) || fxYtRoster(g, sum, v);
-        put(p, { kind: "frame", src: "https://www.youtube-nocookie.com/embed/" + v.v + "?autoplay=1&playsinline=1&rel=0&modestbranding=1", h: v.h, by: v.ch || "YouTube", web: "https://www.youtube.com/watch?v=" + v.v }); });
+        if (!p || C.m[fxClipPid(g, p)]) return;
+        var ok = FX.ytOk[v.v]; if (ok !== 1) { if (ok == null) fxYtProbe(v.v, g); return; }  // only a clip YouTube lets play inside Slate gets a tag
+        put(p, { kind: "frame", yt: v.v, src: "https://www.youtube-nocookie.com/embed/" + v.v + "?autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=" + encodeURIComponent(location.origin), h: v.h, by: v.ch || "YouTube", web: "https://www.youtube.com/watch?v=" + v.v }); });
     }
     Object.keys(C.m).forEach(function (pid) {
       var card = body.querySelector('.fd-list .fd-play[data-id="' + String(pid).replace(/"/g, "") + '"]'); if (!card || card.querySelector(".fx-clip")) return;
@@ -518,6 +520,45 @@
     });
   }
   // NHL.com's and YouTube's own players, in the same sheet as ESPN's clips
+  // 3.284.2 (DJ: "I only want it to show if the clip can be watched within slate"): some leagues block their YouTube clips from playing
+  // in other apps ("Video unavailable"). Before a YouTube clip gets a tag, it is loaded once in a hidden, silent player (YouTube's
+  // own embed, nothing plays); the tag shows only when the player is ready without an error. The answer is kept on the phone per
+  // video, and one video is checked at a time. If one still fails when tapped, the sheet closes and the tag goes away for good.
+  FX.ytOk = (function () { try { return JSON.parse(localStorage.getItem("slate-yt-ok") || "{}") || {}; } catch (e) { return {}; } })();
+  FX.ytQ = []; FX.ytBusy = false;
+  function fxYtSave(v, ok) {
+    FX.ytOk[v] = ok; var k = Object.keys(FX.ytOk); if (k.length > 300) k.slice(0, k.length - 300).forEach(function (x) { delete FX.ytOk[x]; });
+    try { localStorage.setItem("slate-yt-ok", JSON.stringify(FX.ytOk)); } catch (e) {}
+    var g = FX.ytG, C = g && FX.clips[g.id]; if (!C) return; C.dirty = true;
+    if (!ok) Object.keys(C.m || {}).forEach(function (pid) { if (C.m[pid].yt === v) { delete C.m[pid]; var b = document.querySelector('.fd-play[data-id="' + String(pid).replace(/"/g, "") + '"] .fx-clip'); if (b) b.remove(); } });
+    var b2 = document.getElementById("feed-body"); if (ok && b2 && FD.id === g.id && FD.sum) fxClipTags(b2, g, FD.sum);
+  }
+  function fxYtListen(fr, cb) {  // YouTube's player API messages: ready, playing, error
+    var hear = function () { try { fr.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "https://www.youtube-nocookie.com"); } catch (e) {} };
+    fr.addEventListener("load", function () { hear(); setTimeout(hear, 600); });
+    var on = function (e) {
+      if (!fr.isConnected) { window.removeEventListener("message", on); return; }
+      if (e.origin !== "https://www.youtube-nocookie.com" || e.source !== fr.contentWindow) return;
+      var d = null; try { d = typeof e.data === "string" ? JSON.parse(e.data) : e.data; } catch (x) { return; }
+      if (d && typeof d.event === "string") cb(d, function () { window.removeEventListener("message", on); });
+    };
+    window.addEventListener("message", on);
+  }
+  function fxYtProbe(v, g) {
+    if (FX.ytQ.indexOf(v) < 0) FX.ytQ.push(v); if (g) FX.ytG = g;
+    if (FX.ytBusy || document.visibilityState === "hidden") return;
+    var id = FX.ytQ.shift(); if (!id) return; FX.ytBusy = true;
+    var fr = document.createElement("iframe"), done = false, readyT = 0;
+    fr.src = "https://www.youtube-nocookie.com/embed/" + id + "?enablejsapi=1&mute=1&playsinline=1&rel=0&origin=" + encodeURIComponent(location.origin);
+    fr.title = "Clip check"; fr.setAttribute("aria-hidden", "true"); fr.tabIndex = -1; fr.className = "fx-yt-probe";
+    var end = function (ok) { if (done) return; done = true; clearTimeout(t0); clearTimeout(readyT); fr.remove(); FX.ytBusy = false; if (ok != null) fxYtSave(id, ok); if (FX.ytQ.length) setTimeout(function () { fxYtProbe(FX.ytQ[0]); }, 300); };
+    var t0 = setTimeout(function () { end(null); }, 15000);  // no answer: no tag, asked again next time
+    fxYtListen(fr, function (d) {
+      if (d.event === "onError") end(0);
+      else if (d.event === "onReady" && !readyT) readyT = setTimeout(function () { end(1); }, 2500);  // an embed block reports its error right after ready
+    });
+    document.body.appendChild(fr);
+  }
   function fxFramePlay(c) {
     if (typeof scClose === "function") scClose();
     var bg = el("div", "lp-pl"); bg.id = "sc-pl"; bg.setAttribute("role", "dialog"); bg.setAttribute("aria-label", "Clip");
@@ -531,6 +572,7 @@
     var cl = el("button", "dv-btn main"); cl.type = "button"; cl.appendChild(el("span", null, "Close")); cl.addEventListener("click", function () { bg.remove(); }); row.appendChild(cl); box.appendChild(row);
     bg.addEventListener("click", function (e) { if (e.target === bg) bg.remove(); });
     bg.appendChild(box); document.body.appendChild(bg);
+    if (c.yt) fxYtListen(fr, function (d, stop) { if (d.event === "onError") { stop(); bg.remove(); fxYtSave(c.yt, 0); } });
   }
   function fxDecorate(body, g) {
     var sum = FD.id === g.id ? FD.sum : null; if (!sum || g.custom) return; if (FX.stepOn(g)) sum = fxCut(g, sum, FX.step.n);

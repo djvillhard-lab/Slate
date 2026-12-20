@@ -103,3 +103,5 @@
 .fx-clip { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; margin-right: 8px; padding: 1px 9px 1px 7px; min-height: 22px; line-height: 1.2; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--accent) 22%, var(--raise)); color: var(--ink); font: inherit; font-size: 12px; font-weight: 800; letter-spacing: .02em; cursor: pointer; flex: none; }
 .fx-clip > i { font-style: normal; font-size: 9px; color: var(--accent); }
 .fd-ph:has(> .fx-clip) > .fd-psc { margin-left: 0; }
+/* 3.284.2: the hidden, silent player that checks a YouTube clip can play inside Slate */
+.fx-yt-probe { position: fixed; left: -400px; top: 0; width: 320px; height: 180px; border: 0; opacity: 0; pointer-events: none; }
