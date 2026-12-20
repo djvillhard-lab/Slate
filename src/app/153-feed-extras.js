@@ -8,7 +8,6 @@
     (comp.competitors || []).forEach(function (k) { o[k.homeAway === "home" ? "h" : "a"] = Number(k.score) || 0; });
     return o.a == null || o.h == null ? null : o;
   }
-  function fxAgo(t) { var m = Math.round((Date.now() - t) / 60000); return m < 1 ? "just now" : m < 60 ? m + " min ago" : Math.floor(m / 60) + " hr " + (m % 60 ? (m % 60) + " min " : "") + "ago"; }
   function fxScroll(node, sc) {  // bring a node to just under the pinned score bar
     var bug = document.querySelector("#feed-body .fd-bug"), top = bug ? bug.getBoundingClientRect().bottom + 10 : 80;
     var d = node.getBoundingClientRect().top - top; (sc || window).scrollBy({ top: d, behavior: REDUCED ? "auto" : "smooth" });
@@ -21,7 +20,6 @@
   // football turnovers (ESPN's isTurnover), scoring plays, lead changes; hockey shots on goal, penalties, lead changes.
   function fxPlays(sum) { var dr = sum.drives || {}, out = []; if (dr.previous || dr.current) { (dr.previous || []).concat(dr.current ? [dr.current] : []).forEach(function (d) { (d.plays || []).forEach(function (p) { out.push(p); }); }); return out; } return (sum.plays || []).slice(); }
   function fxSides(sum) { var o = {}; ((((sum.header || {}).competitions || [])[0] || {}).competitors || []).forEach(function (k) { o[String((k.team || {}).id || "")] = k.homeAway === "home" ? "home" : "away"; }); return o; }
-  function fxNames(sum) { var o = {}; ((sum.boxscore || {}).players || []).forEach(function (t) { (t.statistics || []).forEach(function (s) { (s.athletes || []).forEach(function (a) { var A = a.athlete || {}; if (A.id) o[String(A.id)] = A.shortName || A.displayName || ""; }); }); }); return o; }
   function fxPer(p) { return Number((p.period || {}).number) || 0; }
   // 3.280.3 (DJ: "Instead of quarter summaries, just show total stats"): the newest end-of-period card holds the game's totals so far,
   // ESPN's own team box score (not counted from plays), the better side lit, then each team's leading scorer (basketball) and
@@ -434,21 +432,53 @@
       if (lr && !lr.test(String(p.text || "").replace(/,?\s*assists?:.*$/i, ""))) return; n++; hit = p; });
     return n === 1 ? hit : null;
   }
-  function fxYtLoose(g, sum, v) {  // scoring plays only: a surname in the title that belongs to exactly one recent scoring play of this game
-    var h = String(v.h || ""); if (/highlights|every (throw|catch|run|bucket)|recap|postgame|interview|press|mic'd|reacts?\b|preview|top \d+|best of/i.test(h)) return null;
-    var pub = Date.parse(v.at || "") || 0; if (!pub) return null;
-    // each capitalized word, with the capitalized word before it when there is one: "Josh Allen" must be "J.Allen" or "Josh Allen" in
-    // the play, so another game's Allen never fits; a lone "Monangai" must be the only scoring play in this game with that name
-    var tk = h.split(/\s+/), words = [], hits = {}, best = null;
-    tk.forEach(function (w, i) { var c = w.replace(/[^A-Za-z'\-]/g, "").replace(/'s$/, ""); if (!/^[A-Z][a-zA-Z'\-]{3,}$/.test(c)) return; var pv = i ? tk[i - 1].replace(/[^A-Za-z'\-]/g, "") : ""; words.push({ w: c, f: /^[A-Z][a-z]+$/.test(pv) ? pv : "" }); });
-    var esc = function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); };
-    fxPlays(sum).forEach(function (p) {
-      var wc = p.wallclock ? Date.parse(p.wallclock) : 0; if (!p.scoringPlay || !wc || wc > pub || pub - wc > 1500000) return;
-      var tx = String(p.text || "").replace(/,?\s*assists?:.*$/i, "").replace(/\([^)]*assists?\)/i, "");
-      if (!words.some(function (o) { var re = o.f ? new RegExp("(\\b" + esc(o.f) + "\\s+|\\b" + esc(o.f.charAt(0)) + "\\.\\s?)" + esc(o.w) + "\\b") : new RegExp("(\\.|\\b)" + esc(o.w) + "\\b"); return re.test(tx); })) return;
-      var key = tx + "|" + p.wallclock; if (!hits[key]) { hits[key] = 1; best = p; }
+  // 3.284.0 (DJ: "clips for every touchdown and field goal at least", "big plays should also get one"): the teams' own channels
+  // write titles like "Kyle gets the scoring started" or "Can't catch Khalil". A first or last name counts only when exactly one
+  // player in this game's box score has it (a team's own clip looks only at that team's players), and the clip goes on a play only
+  // when exactly one scoring or big play (20+ yards, a pick or a fumble) in the 25 minutes before it was posted involves that player.
+  var FX_NOT_NAME = /^(Love|Will|Hunt|King|Young|Hill|Green|White|Black|Brown|Gold|Rich|Wise|Strong|Swift|Gray|Grant|Price|Major|Gay|Long|Little|Bell|Lane|Moss|Rice|Field|Mark|Jordan|Chase|Hope|Joy|Sweet|Day|Night|Saturday|Sunday|Monday)$/;
+  function fxRoster(sum, team) {
+    var by = {}, out = [];
+    (((sum.boxscore || {}).players) || []).forEach(function (t) {
+      var tn = String((t.team || {}).displayName || ""); if (team && tn !== team) return;
+      (t.statistics || []).forEach(function (st) { (st.athletes || []).forEach(function (a) { var x = a.athlete || {}; if (!x.id || by[x.id] || !x.lastName || !x.firstName) return;
+        by[x.id] = 1; out.push({ f: String(x.firstName).replace(/\./g, ""), l: String(x.lastName).replace(/\s+(Jr\.?|Sr\.?|II|III|IV)$/, "") }); }); });
     });
-    return best && Object.keys(hits).length === 1 ? best : null;
+    return out;
+  }
+  function fxBigPlay(g, p) {
+    if (p.scoringPlay) return true;
+    if (BX_SPORT[g.league] !== "football") return false;
+    var tx = String(p.text || ""), ty = String((p.type || {}).text || "");
+    if (/no play|penalty|nullified|reversed/i.test(tx) || /penalty|timeout|end of|kickoff|punt/i.test(ty) || /\bkicks \d+ yards|\bpunts \d+ yards/i.test(tx)) return /fumble|intercept/i.test(ty) && !/no play/i.test(tx);  // a kick's length is not a big play
+    return Math.abs(+p.statYardage || 0) >= 20 || /intercept|fumble recover|fumble return|blocked/i.test(ty);
+  }
+  function fxYtRoster(g, sum, v) {
+    var h = String(v.h || "").replace(/#\S+/g, " "); if (/highlights|every (throw|catch|run|bucket)|recap|postgame|interview|press|mic'd|reacts?\b|preview|top \d+|best of|talks|podcast|trailer/i.test(h)) return null;
+    var pub = Date.parse(v.at || "") || 0; if (!pub) return null;
+    var ro = fxRoster(sum, v.team || ""); if (!ro.length) return null;
+    var tc = function (w) { return w === w.toUpperCase() ? w.charAt(0) + w.slice(1).toLowerCase() : w; };
+    var tk = h.split(/\s+/).map(function (w) { return tc(w.replace(/[^A-Za-z'\-]/g, "").replace(/'s$/i, "")); }), who = [], amb = false;
+    tk.forEach(function (w, i) {
+      if (!/^[A-Z][a-zA-Z'\-]{2,}$/.test(w) || (i === 0 && FX_NOT_NAME.test(w))) return;
+      var m = ro.filter(function (a) { return a.f === w || a.l === w; });
+      if (m.length > 1) {  // "Josh Allen" picks one of two Allens
+        var nx = tk[i + 1] || "", pv = tk[i - 1] || ""; m = m.filter(function (a) { return (a.f === w && a.l === nx) || (a.l === w && a.f === pv); });
+      }
+      if (m.length === 1) { if (who.indexOf(m[0]) < 0) who.push(m[0]); } else if (m.length > 1) amb = true;
+    });
+    if (amb || !who.length || who.length > 2) return null;
+    var esc = function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); };
+    var res = who.map(function (a) { return new RegExp("(\\b" + esc(a.f) + "\\s+|\\b" + esc(a.f.charAt(0)) + "\\.\\s?)" + esc(a.l) + "\\b"); });
+    var pick = function (only) { var hits = {}, best = null;
+      fxPlays(sum).forEach(function (p) {
+        var wc = p.wallclock ? Date.parse(p.wallclock) : 0; if (!wc || wc > pub || pub - wc > 1500000 || !(only ? p.scoringPlay : fxBigPlay(g, p))) return;
+        var tx = String(p.text || "").replace(/,?\s*assists?:.*$/i, "").replace(/\([^)]*assists?\)/i, "");
+        if (!res.every(function (re) { return re.test(tx); })) return;  // every player the title names is in the play
+        var key = tx + "|" + p.wallclock; if (!hits[key]) { hits[key] = 1; best = p; }
+      });
+      return Object.keys(hits).length === 1 ? best : Object.keys(hits).length && !only ? pick(1) : null; };  // two big plays fit: the one score among them, or nothing
+    return pick(0);
   }
   function fxGet(C, k, url, live, done) {
     var at = C[k + "At"] || 0; if (C[k + "Busy"] || Date.now() - at < (live ? 60000 : 900000) || document.visibilityState === "hidden") return;
@@ -463,7 +493,8 @@
     var redo = function () { C.dirty = true; var b2 = document.getElementById("feed-body"); if (b2 && FD.id === g.id && FD.sum) fxClipTags(b2, g, FD.sum); };
     fxGet(C, "espn", bxApi(g.league, "videos?event=" + ev), live, redo);
     if (g.league === "nhl") { var ab = fxAbbrs(sum), d = fxEtDay(g); if (ab.a && ab.h && d) fxGet(C, "nhl", "/api/clips?src=nhl&d=" + d + "&a=" + encodeURIComponent(ab.a) + "&h=" + encodeURIComponent(ab.h), live, redo); }
-    if (FX_YT_LG[g.league]) fxGet(C, "yt", "/api/clips?src=yt&lg=" + g.league, live, redo);
+    if (FX_YT_LG[g.league]) { var tn = ((((sum.header || {}).competitions || [])[0] || {}).competitors || []).map(function (c) { return String((c.team || {}).displayName || ""); }).filter(Boolean).join("|");
+      fxGet(C, "yt", "/api/clips?src=yt&lg=" + g.league + (tn ? "&t=" + encodeURIComponent(tn) : ""), live, redo); }
     fxClipTags(body, g, sum);
   }
   function fxClipTags(body, g, sum) {
@@ -475,7 +506,7 @@
       (((C.nhl || {}).goals) || []).forEach(function (x) { if (!/^\d{6,20}$/.test(x.clip || "")) return; var p = fxNhlMatch(sum, x);
         put(p, { kind: "frame", src: "https://players.brightcove.net/6415718365001/D3UCGynRWU_default/index.html?videoId=" + x.clip + "&autoplay=true", h: x.first + " " + x.last + " goal", by: "NHL", web: /^https:\/\/(www\.)?nhl\.com\//.test(x.url || "") ? x.url : "" }); });
       (((C.yt || {}).clips) || []).forEach(function (v) { if (!/^[\w-]{11}$/.test(v.v || "")) return;
-        var p = fxClipMatch(g, sum, { headline: v.h, originalPublishDate: v.at }) || fxYtLoose(g, sum, v);
+        var p = (v.team ? null : fxClipMatch(g, sum, { headline: v.h, originalPublishDate: v.at })) || fxYtRoster(g, sum, v);
         put(p, { kind: "frame", src: "https://www.youtube-nocookie.com/embed/" + v.v + "?autoplay=1&playsinline=1&rel=0&modestbranding=1", h: v.h, by: v.ch || "YouTube", web: "https://www.youtube.com/watch?v=" + v.v }); });
     }
     Object.keys(C.m).forEach(function (pid) {
