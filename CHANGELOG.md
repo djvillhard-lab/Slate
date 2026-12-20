@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.287.1 (Dec 20, 2026)
+TestFlight: 3.268.4, no new build (web only)
+- Team pages, soccer: league ranks now show on Goals, Goals against and Goal difference, taken from the league table. 3.287.0 showed no soccer ranks on the live site, because ESPN refuses Slate's server for each club's shots, xG and possession, so those tiles stay without a rank.
+
 ## 3.287.0 (Dec 20, 2026)
 TestFlight: 3.268.4, no new build (web only)
 - Team pages: each Team stats tile now shows where the team ranks in its league, like "5th of 20" or "T-3rd of 30" (tied). 1st is always the best: most points or goals, fewest turnovers, goals against, errors and the lowest ERA. Slate works the ranks out from every team's ESPN numbers, because ESPN's own team ranks are wrong (it listed most NBA teams 1st in 3-point %). Ranks are refreshed every few hours. College football ranks are among the 138 FBS teams. College basketball has no ranks: ESPN's list stops partway through its schools. A stat that only one team has, or that ESPN doesn't send for every team, shows no rank.

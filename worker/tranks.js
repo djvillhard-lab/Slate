@@ -1,7 +1,7 @@
 // League ranks for the Team stats card on team pages (Web 3.287.0, DJ Dec 20: "Include league ranking for these stats shown").
 // ESPN's own team-stat ranks are wrong (every NBA team came back "1st" in 3-point %), so this ranks ESPN's own values across
-// the league: one ESPN file with every team's season numbers (US leagues; ~15-50 KB) or, for soccer, each club's season
-// numbers from ESPN's core API (one request per club, 18-30, under the 35-request limit). The whole league's table is kept
+// the league: one ESPN file with every team's season numbers (US leagues; ~15-50 KB) or, for soccer, the league table's
+// goals for, against and difference (ESPN's core API, with shots and xG, refuses Cloudflare). The whole league's table is kept
 // 6 hours in this location's cache; a phone gets only its team's ranks ("3rd of 30"). Public sports data, no key.
 // College basketball is left out: ESPN's list stops at 400 of its 699 schools, so a rank would be wrong.
 const PATH = {
@@ -37,19 +37,15 @@ async function usLeague(path) {
   return out;
 }
 async function soccerLeague(path) {
-  const slug = path.split("/")[1], st = await get(`https://site.api.espn.com/apis/v2/sports/${path}/standings`);
+  const st = await get(`https://site.api.espn.com/apis/v2/sports/${path}/standings`);
   if (!st) return null;
-  const ids = [], walk = (n) => { (n.children || []).forEach(walk); ((n.standings || {}).entries || []).forEach((e) => { const id = String((e.team || {}).id || ""); if (id && ids.indexOf(id) === -1) ids.push(id); }); };
-  walk(st);
-  const s0 = ((st.children || [])[0] || {}).standings || {}, year = s0.season, type = s0.seasonType || 1;
-  if (!year || !ids.length || ids.length > 32) { why = why || "standings: " + ids.length + " clubs, season " + year; return null; }
-  const all = await Promise.all(ids.map((id) => get(`https://sports.core.api.espn.com/v2/sports/soccer/leagues/${slug}/seasons/${year}/types/${type}/teams/${id}/statistics`)));
-  const out = {};
-  all.forEach((d, i) => {
-    if (!d) return; const m = {};
-    (((d.splits || {}).categories) || []).forEach((c) => { const cat = String(c.name || "").toLowerCase(); (c.stats || []).forEach((x) => { if (typeof x.value !== "number") return; const n = String(x.name || "").toLowerCase(); if (!((cat + "." + n) in m)) m[cat + "." + n] = x.value; if (!(n in m)) m[n] = x.value; }); });
-    out[ids[i]] = m;
-  });
+  // ESPN's core API (each club's shots, xG, possession) refuses Cloudflare's servers (403), so soccer ranks only what the
+  // league table has: goals for, against and difference
+  const out = {}, walk2 = (n) => { (n.children || []).forEach(walk2); ((n.standings || {}).entries || []).forEach((e) => {
+    const id = String((e.team || {}).id || ""), v = {}; (e.stats || []).forEach((x) => { if (typeof x.value === "number") v[x.name] = x.value; });
+    if (id && v.pointsFor != null) out[id] = { "offensive.totalgoals": v.pointsFor, "goalkeeping.goalsconceded": v.pointsAgainst, "general.goaldifference": v.pointDifferential };
+  }); };
+  walk2(st);
   return Object.keys(out).length ? out : null;
 }
 // one team's ranks: { key: "3rd of 30" } (ties: "T-3rd of 30")

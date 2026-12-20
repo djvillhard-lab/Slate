@@ -109,8 +109,8 @@ Code: `src/app/130-teams.js` (Teams page, team pages), `src/app/132-standings.js
   page's rank line). 1st = best; fewer-is-better stats are listed in `LOW` / `LOW_Q` in `worker/tranks.js`.
 - ESPN's own team ranks (core API `rankDisplayValue`) are wrong: most NBA teams came back "1st" in 3-point %. So the worker
   ranks ESPN's values itself: `/api/tranks?lg=&team=`. US leagues: one `apis/common/v3/sports/<path>/statistics/byteam?limit=500`
-  (every team, own and opponent splits; NFL defensive sacks = the opponent split's passing sacks). Soccer: standings for the club
-  ids and season, then each club's core API stats (18-30 requests, under the 35 cap). The league table is kept 6 hours.
+  (every team, own and opponent splits; NFL defensive sacks = the opponent split's passing sacks). Soccer (3.287.1): the league
+  table only (goals for, against, difference): ESPN's core API answers Cloudflare with 403, so shots/xG/possession have no rank. The league table is kept 6 hours.
 - Not ranked: college basketball (byteam stops at 400 of 699 schools), UCL/UEL (36 clubs, over the request cap), and stats the
   byteam file lacks (NFL red zone TD %, NHL faceoff %). Tiles without a rank just show the number.
 - `scripts/shots.py` answers `/api/tranks` from this copy of the worker (`scripts/tranks_local.mjs`) before it's deployed.
