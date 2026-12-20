@@ -24,7 +24,8 @@
       FX.snap[g.id] = was && was.pid && first && was.pid !== first.getAttribute("data-id") && now - was.t > 60000 ? was : null;
     }
     FX.seen[g.id] = now;
-    if (first && sc0 && !FD.scOnly && !FX.stepOn(g)) {  // remember where this phone is (not while a filter or step-through hides plays)
+    if (FX.stepOn(g)) { FX.snap[g.id] = null; return; }
+    if (first && sc0 && !FD.scOnly) {  // remember where this phone is (not while a filter or step-through hides plays)
       var all = fxStore("slate-feed-left"); all[g.id] = { pid: first.getAttribute("data-id"), a: sc0.a, h: sc0.h, t: now };
       var ks = Object.keys(all).sort(function (x, y) { return all[y].t - all[x].t; }); ks.slice(12).forEach(function (k) { delete all[k]; }); fxStore("slate-feed-left", all);
     }
@@ -41,7 +42,6 @@
     pill.addEventListener("click", function (e) { e.stopPropagation(); S.done = true; pill.remove(); var sc = isDuo ? $("pane-r") : null, to = list.querySelector(".fx-left") || list.lastElementChild; if (to) fxScroll(to, sc); });
     list.insertBefore(pill, list.querySelector(".fd-play[data-id], .fd-drive") || null);
   }
-  FX.stepOn = function () { return false; };
 
 
   // 2. Quarter recap cards. The box at the end of a quarter or period (ESPN's "End Period" / "End of Half" play) also says who won
@@ -145,6 +145,7 @@
   // then gets out of the way. Nothing to tap, nothing added to the card. Off with Reduce Motion, and never for plays already there when you came in.
   FX.took = {};
   function fxTakeover(body, g, warm) {
+    if (FX.noTake) { FX.noTake = false; return; }
     if (REDUCED || !warm || status(g).kind !== "live" || document.visibilityState === "hidden") return;
     if (FX.pl) return; var c = body.querySelector(".fd-list .fd-play[data-id]"); c = c && c.classList.contains("fd-new") && c.classList.contains("fd-moment") ? c : null;  // only the newest play, never older ones a filter or "Show earlier plays" uncovers
     var ban = c && c.querySelector(".fd-ban"); if (!ban) return;
@@ -190,8 +191,62 @@
     if (!hits) list.insertBefore(el("p", "pv-none", "No plays with " + name + " in this stretch."), bar.nextSibling);
   }
 
+
+  // 4. Step-through for recorded games. Start a game's feed at the first play and move one play at a time with a big Next button under the
+  // right thumb. The feed is drawn from ESPN's summary cut off at that play: score, clock, win chance and plays all stop there, and what
+  // would give the game away (other games' chips, box score, stat lines, "Last play" timer) is hidden. Football, basketball, hockey, baseball.
+  // Where you are is kept on this phone per game (slate-feed-step), so a recording can be picked up later.
+  FX.step = null;
+  FX.stepOn = function (g) { return !!(FX.step && g && FX.step.gid === g.id); };
+  function fxStepOk(g) { var sp = BX_SPORT[g.league]; return sp === "football" || sp === "bball" || sp === "hockey" || sp === "baseball"; }
+  function fxCut(g, sum, n) {
+    var o = Object.assign({}, sum), sp = BX_SPORT[g.league], kept = [], last = null;
+    if (sp === "football") {
+      var dr = sum.drives || {}, ds = (dr.previous || []).concat(dr.current ? [dr.current] : []), out = [], left = n;
+      for (var i = 0; i < ds.length && left > 0; i++) { var ps = ds[i].plays || [], take = ps.slice(0, left); left -= take.length; take.forEach(function (p) { kept.push(p); });
+        var d = Object.assign({}, ds[i], { plays: take }); if (take.length < ps.length || left <= 0 && i === ds.length - 1) { delete d.displayResult; delete d.result; d.isScore = false; d.description = ""; } out.push(d); }
+      o.drives = { previous: out.slice(0, -1), current: out.length ? out[out.length - 1] : null };
+      o.scoringPlays = (sum.scoringPlays || []).filter(function (x) { return kept.some(function (p) { return String(p.id) === String(x.id); }); });
+    } else { kept = (sum.plays || []).slice(0, n); o.plays = kept; }
+    last = kept[kept.length - 1] || null;
+    var ok = {}; kept.forEach(function (p) { ok[String(p.id)] = 1; }); o.winprobability = (sum.winprobability || []).filter(function (w) { return ok[String(w.playId)]; });
+    var comp = ((sum.header || {}).competitions || [])[0] || {}, a = last ? Number(last.awayScore) || 0 : 0, h = last ? Number(last.homeScore) || 0 : 0;
+    var c2 = Object.assign({}, comp, { competitors: (comp.competitors || []).map(function (k) { return Object.assign({}, k, { score: String(k.homeAway === "home" ? h : a), linescores: [], hits: undefined, errors: undefined, winner: false }); }),
+      status: Object.assign({}, comp.status || {}, { period: last ? fxPer(last) : 1, displayClock: last ? ((last.clock || {}).displayValue || "") : "", type: { state: "in", completed: false, name: "STATUS_IN_PROGRESS", shortDetail: "", detail: "" } }), details: [] });
+    delete c2.status.featuredAthletes;
+    if (sp === "hockey" || sp === "baseball") o.boxscore = Object.assign({}, sum.boxscore, { teams: ((sum.boxscore || {}).teams || []).map(function (t) { return Object.assign({}, t, { statistics: [] }); }) });  // the shots bar and team totals would give the game away
+    o.header = Object.assign({}, sum.header, { competitions: [c2] }); o.leaders = []; o.videos = [];
+    return o;
+  }
+  function fxStepTotal(g, sum) { return fxPlays(sum).length; }
+  function fxStepSave() { if (!FX.step) return; var all = fxStore("slate-feed-step"); all[FX.step.gid] = FX.step.n; var ks = Object.keys(all); if (ks.length > 8) delete all[ks[0]]; fxStore("slate-feed-step", all); }
+  function fxStepStart(g) { var was = Number(fxStore("slate-feed-step")[g.id]) || 1; FX.step = { gid: g.id, n: Math.max(1, was) }; FX.pl = null; FD.scOnly = false; FD.dlOpen = null; FD.more = 0; window.scrollTo(0, 0); renderFeed(); }
+  function fxStepEnd() { if (!FX.step) return; fxStepSave(); FX.step = null; FX.noTake = true; fxLeave(); renderFeed(); }
+  function fxStepGo(g, d) { if (!FX.step) return; var t = fxStepTotal(g, FD.sum || {}); FX.step.n = Math.max(1, Math.min(t, FX.step.n + d)); fxStepSave(); var sc = isDuo ? $("pane-r") : null; fdKeepY(renderFeed); if (d > 0) { var l = document.querySelector("#feed-body .fd-list"); if (l && l.getBoundingClientRect().top < 0) fxScroll(l, sc); } }
+  function fxLeave() { var c = document.querySelector(".fx-stepc"); if (c) c.remove(); var v = $("view-feed"); if (v) v.classList.remove("fx-stepping"); }
+  function fxStepUi(body, g) {
+    var list = body.querySelector(".fd-list"), v = $("view-feed");
+    if (!FX.stepOn(g)) {  // the way in: a button in the Delay row while live, and in the button row once the game is over
+      if (FX.step && FX.step.gid !== g.id) FX.step = null; fxLeave(); if (!fxStepOk(g) || !list) return;
+      var mk = function () { var b = el("button", "fd-scf fx-stepb", "Step through"); b.type = "button"; b.setAttribute("aria-label", "Step through this game from the start, one play at a time, without spoilers"); b.addEventListener("click", function (e) { e.stopPropagation(); fxStepStart(g); }); return b; };
+      var row = body.querySelector(".fd-dlrow"); if (row) { var b1 = mk(); b1.textContent = "From the start"; b1.classList.add("fx-stepd"); row.appendChild(b1); }
+      else if (status(g).kind === "over") { var bar = list.querySelector(".fd-bar"); if (bar) bar.appendChild(mk()); }
+      return;
+    }
+    if (v) v.classList.add("fx-stepping");
+    var t = fxStepTotal(g, FD.sum || {}), top = el("div", "fx-steprow");
+    top.appendChild(el("span", null, "Step-through \u00b7 play " + FX.step.n + " of " + t));
+    var bk = el("button", "fd-scf", "Back to live"); bk.type = "button"; if (status(g).kind === "over") bk.textContent = "Show the whole game"; bk.addEventListener("click", function (e) { e.stopPropagation(); fxStepEnd(); }); top.appendChild(bk);
+    if (list) list.insertBefore(top, list.firstChild);
+    var c = document.querySelector(".fx-stepc"); if (c) c.remove(); c = el("div", "fx-stepc");
+    var pv = el("button", "fx-stepp", "\u2039"); pv.type = "button"; pv.setAttribute("aria-label", "Back one play"); pv.disabled = FX.step.n <= 1;
+    var nx = el("button", "fx-stepn", FX.step.n >= t ? "That's the last play" : "Next play \u203A"); nx.type = "button"; nx.disabled = FX.step.n >= t;
+    pv.addEventListener("click", function (e) { e.stopPropagation(); fxStepGo(g, -1); }); nx.addEventListener("click", function (e) { e.stopPropagation(); fxStepGo(g, 1); });
+    c.appendChild(pv); c.appendChild(nx); document.body.appendChild(c);
+  }
+
   function fxDecorate(body, g) {
-    var sum = FD.id === g.id ? FD.sum : null; if (!sum || g.custom) return;
+    var sum = FD.id === g.id ? FD.sum : null; if (!sum || g.custom) return; if (FX.stepOn(g)) sum = fxCut(g, sum, FX.step.n);
     var warm = Date.now() - (FX.seen[g.id] || 0) < 30000;
     if (!warm && FX.pl) { FD.more = FX.pl.more; FX.pl = null; }  // coming back later starts with every play again
     try { fxSince(body, g, sum); } catch (e) {}
@@ -199,4 +254,5 @@
     try { fxWinLine(body, g, sum); } catch (e) {}
     try { fxTakeover(body, g, warm); } catch (e) {}
     try { fxPlayer(body, g); } catch (e) {}
+    try { fxStepUi(body, g); } catch (e) {}
   }

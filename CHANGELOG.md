@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.276.0 (Dec 20, 2026)
+TestFlight: 3.268.4, no new build (web only)
+- Live feed, football, basketball, hockey and baseball: watching a recording? Tap Step through (in the button row once a game is over, or From the start in the Delay row while it's live) and the feed starts at the first play. A big Next play button under your thumb moves one play at a time, with ‹ to go back. The score, clock, win chance and plays stop at the play you're on. Other games' scores, the box score, player stat lines and the Last play timer are hidden so nothing gives the game away. Show the whole game (or Back to live) ends it, and the phone remembers your place in each game.
+
 ## 3.275.0 (Dec 20, 2026)
 TestFlight: 3.268.4, no new build (web only)
 - Live feed, every sport: tap any player on a play to see only that player's plays, going further back in the game. A bar on top shows the player, how many plays and his newest stat line; the × brings every play back.

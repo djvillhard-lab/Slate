@@ -41,3 +41,15 @@
 .fx-plt b { font-size: 16px; }
 .fx-plt span { font-size: 13px; color: var(--muted); }
 .fx-plx { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--raise); color: var(--ink); font: inherit; font-size: 22px; line-height: 1; }
+/* 4. Step-through: spoilers hidden, Next play under the right thumb */
+.fx-stepping .fd-strip, .fx-stepping .fd-bxb, .fx-stepping .fd-box, .fx-stepping .fd-ld, .fx-stepping .hp-two, .fx-stepping .sc-stats, .fx-stepping .fd-pn > i, .fx-stepping .fd-ago, .fx-stepping .fd-dlw, .fx-stepping .fd-mw, .fx-stepping .xc-row, .fx-stepping .fd-newpill { display: none !important; }
+.fx-steprow { display: flex; align-items: center; gap: 8px; margin: 2px 0 10px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.fx-steprow span { flex: 1; min-width: 0; }
+.fx-stepd { margin-left: auto; white-space: nowrap; }
+.fx-stepc { position: fixed; z-index: 60; right: calc(16px + var(--strip-w, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 92px); display: flex; align-items: center; gap: 8px; }
+.fx-stepc button { font: inherit; font-weight: 850; border: 1px solid var(--line); box-shadow: 0 8px 22px rgba(0,0,0,.4); -webkit-tap-highlight-color: transparent; }
+.fx-stepp { width: 52px; height: 52px; border-radius: 50%; background: var(--raise); color: var(--ink); font-size: 26px !important; line-height: 1; }
+.fx-stepn { height: 56px; padding: 0 22px; border-radius: 999px; background: var(--accent); border-color: var(--accent) !important; color: var(--on-accent, #0c0c0c); font-size: 17px !important; }
+.fx-stepc button:disabled { opacity: .45; }
+.fx-stepping .fd-bar { justify-content: flex-end; }
+.fx-stepping #feed-body { padding-bottom: 96px; }

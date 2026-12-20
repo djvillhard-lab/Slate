@@ -1071,7 +1071,7 @@ function renderFeed(fromPoll) {
     // an update never rebuilds the page under a moving finger or mid-scroll (it would stop the scroll and jolt the score bar): it waits for stillness
     if (FD.touch && Date.now() - (FD.touchAt || 0) > 10000) FD.touch = false;
     if (fromPoll && (FD.drag || FD.touch || Date.now() - (FD.scrollAt || 0) < 700)) { clearTimeout(FD.rt); FD.rt = setTimeout(function () { renderFeed(true); }, 300); return; }
-    if (state.view !== "feed") { FD.more = 0; FD.scOnly = false; if (body.firstChild) body.textContent = "";  // leaving the page: earlier plays fold back up (3.43.1)
+    if (state.view !== "feed") { try { fxLeave(); } catch (e) {} FD.more = 0; FD.scOnly = false; if (body.firstChild) body.textContent = "";  // leaving the page: earlier plays fold back up (3.43.1)
       clearTimeout(FD.t); FD.t = null; return; }
     var g = feedGame();
     if (!g) { body.textContent = ""; body.appendChild(el("div", "notice", "That game isn't on today's list anymore.")); return; }
@@ -1088,6 +1088,7 @@ function renderFeed(fromPoll) {
     body.appendChild(fdFilters(g));
     var strip = fdStrip(g); if (strip) body.appendChild(strip);
     var sum = FD.id === g.id ? FD.sum : null;
+    if (sum && FX.stepOn(g)) sum = fxCut(g, sum, FX.step.n);  // Dec 2026: step-through (153-feed-extras.js) draws the game only up to the play you're on
     if (!sum) { body.appendChild(el("p", "pv-none bx-wait fd-wait", "Loading the play-by-play…")); return; }
     if (BX_SPORT[g.league] === "soccer") return scFeed(body, g, sum, anchor, aTop, sc);  // 3.87.0: soccer, in 147-live-feed-soccer.js
     if (BX_SPORT[g.league] === "baseball") return bbFeed(body, g, sum, anchor, aTop, sc);  // baseball, in 149-live-feed-baseball.js
