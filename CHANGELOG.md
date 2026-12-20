@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.282.1 (Dec 20, 2026)
+TestFlight: 3.268.4, no new build (web only)
+- Live feed: your bet in Focus view is no longer covered by the down and distance; it sits under the field, and the field reaches the right edge again. College touchdown clips now find their play more often (ESPN lists some college plays twice).
+
 ## 3.282.0 (Dec 20, 2026)
 TestFlight: 3.268.4, no new build (web only)
 - Live feed: plays get a ▶ Clip button when ESPN posts the official clip of that play (usually 4 to 9 minutes later in the NBA and NHL, longer in the NFL). It only appears when the clip clearly matches the play: right player, right kind of play, right time. Tap it to watch in the app.

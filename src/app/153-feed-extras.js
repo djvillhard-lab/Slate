@@ -264,7 +264,9 @@
       row.appendChild(el("b", null, mybLabel(b, g))); row.appendChild(el("span", null, String(say.t || "").replace(/^Live[^·]*· /, "")));
       mybTone(row, b, g); wrap.appendChild(row);
     });
-    bug.parentNode.insertBefore(wrap, bug.nextSibling);
+    // Focus view (DJ: "My bet is covered here"): the down and distance hangs below the score bar onto the field there, so the bet goes under the field
+    var fld = document.documentElement.classList.contains("fd-cmp") ? body.querySelector("#feed-body > .fd-field:not(.hp-top)") || (bug.nextElementSibling && bug.nextElementSibling.classList.contains("fd-field") ? bug.nextElementSibling : null) : null;
+    var at = fld || bug; at.parentNode.insertBefore(wrap, at.nextSibling);
   }
 
 
@@ -389,9 +391,9 @@
     [/\b(3-point|three|from deep|triple|from downtown|range|trey)/i, /three point/i],
     [/\b(block|rejection|denies|swat|stuff)/i, /block/i],
     [/\b(save|robs|stops|denies)\b/i, /saved by/i],
-    [/\b(goal|scores|nets|tallies|lights the lamp|buries|one-timer|snipe|finds the back of the net)\b/i, /goal/i],
-    [/\b(TD|touchdown|scores|takes it to the house|end zone)\b/i, /touchdown/i],
-    [/\b(field goal|FG|kick)\b/i, /field goal/i],
+    [/\b(goal|scores|nets|tallies|lights the lamp|buries|one-timer|snipe|finds the back of the net)\b/i, /goal/i, 1],
+    [/\b(TD|touchdown|scores|takes it to the house|end zone)\b/i, /touchdown/i, 1],
+    [/\b(field goal|FG|kick)\b/i, /field goal/i, 1],
     [/\b(interception|picks off|pick-six|INT)\b/i, /intercept/i],
     [/\b(sack|strip)/i, /sack|fumble/i],
     [/\b(and-1|bucket|layup|jumper|floater|fadeaway|hook)/i, /makes/i]
@@ -401,17 +403,18 @@
     var h = String(v.headline || ""); if (/highlights|recap|postgame|press conference|interview|injur|carted|celebrat|reacts|mic'd|presser|breaks down/i.test(h)) return null;
     var nm = /^([A-Z][\w.'\-]+(?: [A-Z][\w.'\-]+){0,3})/.exec(h); if (!nm) return null;
     var parts = nm[1].split(" ").filter(function (w) { return !/^(Jr\.?|Sr\.?|II|III|IV)$/.test(w); }), last = (parts[parts.length - 1] || "").replace(/'s$/, ""); if (last.length < 3 || parts.length > 3) return null;
-    var kind = null; FX_CLIP_KIND.some(function (k) { if (k[0].test(h)) { kind = k[1]; return true; } return false; }); if (!kind) return null;
+    var kind = null, mustScore = false; FX_CLIP_KIND.some(function (k) { if (k[0].test(h)) { kind = k[1]; mustScore = !!k[2]; return true; } return false; }); if (!kind) return null;
     var pub = Date.parse(v.originalPublishDate || v.published || "") || 0; if (!pub) return null;
     // accuracy first (DJ: "focus on accuracy and speed"): the play must carry the player's full name ("Patrick Williams") or, in
     // football's style, initial and last name ("P.Williams"), be the right kind of play, and be the only such play in the 15 minutes
     // before the clip went up. Anything less clear gets no tag.
     var rx = function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }, first = parts.length > 1 ? parts[0] : "";
     if (!first) return null;
-    var lr = new RegExp("(\\b" + rx(first) + "\\s+" + rx(last) + "\\b)|(\\b" + rx(first.charAt(0)) + "\\.\\s?" + rx(last) + "\\b)"), best = null, bt = 0, n = 0;
+    var lr = new RegExp("(\\b" + rx(first) + "\\s+" + rx(last) + "\\b)|(\\b" + rx(first.charAt(0)) + "\\.\\s?" + rx(last) + "\\b)"), best = null, bt = 0, n = 0, seen = {};
     fxPlays(sum).forEach(function (p) {
       var wc = p.wallclock ? Date.parse(p.wallclock) : 0; if (!wc || wc > pub || pub - wc > 900000) return;
-      var tx = String(p.text || "").replace(/,?\s*assists?:.*$/i, "").replace(/\([^)]*assists?\)/i, "") + " " + String((p.type || {}).text || ""); if (!lr.test(tx) || !kind.test(tx)) return;  // a player named only for the assist is not the play's player
+      var tx = String(p.text || "").replace(/,?\s*assists?:.*$/i, "").replace(/\([^)]*assists?\)/i, "") + " " + String((p.type || {}).text || ""); if (!lr.test(tx) || !kind.test(tx) || (mustScore && !p.scoringPlay)) return;  // a goal, TD or field goal clip only goes on the scoring play itself  // a player named only for the assist is not the play's player
+      var key = String(p.text || "") + "|" + (p.wallclock || ""); if (seen[key]) return; seen[key] = 1;  // ESPN lists some college plays twice
       n++; if (wc > bt) { bt = wc; best = p; }
     });
     return best && n === 1 ? best : null;  // two or more plays fit: no tag
