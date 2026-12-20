@@ -825,6 +825,9 @@ function alertLevel(p, sent, kind, id) {
 
 // ---------- live scores from ESPN ----------
 const hex = (c) => /^[0-9a-f]{6}$/i.test(String(c || "")) ? "#" + c : "";
+// teams ESPN gives the wrong main color (Dayton came back blue, DJ Dec 19): their real colors, main then second
+const TEAM_HEX_FIX = { "dayton flyers": ["#ce1141", "#004b8d"] };
+const tcol = (t, alt) => { t = t || {}; const f = TEAM_HEX_FIX[String(t.displayName || "").toLowerCase()]; return f ? f[alt ? 1 : 0] : hex(alt ? t.alternateColor : t.color); };
 // early: the scoreboard's picks, looked up all day (3.33.1) so a later game shows its real abbreviations and colors from the start
 // 3.64.0, soccer: once there's a goal, the live notification's one-liner is just the scorers with their minutes, away
 // side first like the score ("NED Gakpo 23' · GER Wirtz 12', 40' pen, Ferguson 51' OG"), from ESPN's goal list.
@@ -873,7 +876,7 @@ async function liveScores(games, want, now, early) {
     for (const x of c.competitors || []) cs[x.homeAway] = x;
     // before the start too (3.33.1): ESPN's abbreviations and team colors, so a live notification or the scoreboard
     // shows DAL and BOS in their colors from the first minute instead of gray MAV and CEL
-    const look = (x) => x ? { abbr: (x.team || {}).abbreviation || "", c: hex((x.team || {}).color), alt: hex((x.team || {}).alternateColor), lg: logoSeg((x.team || {}).logo) } : { abbr: "", c: "", alt: "", lg: "" };
+    const look = (x) => x ? { abbr: (x.team || {}).abbreviation || "", c: tcol(x.team), alt: tcol(x.team, 1), lg: logoSeg((x.team || {}).logo) } : { abbr: "", c: "", alt: "", lg: "" };
     const la0 = look(cs.away), lh0 = look(cs.home);
     if (st.state === "pre") { sc[id] = { state: "pre", start: e.date, aa: la0.abbr, ha: lh0.abbr, ac: la0.c, hc: lh0.c, ax: la0.alt, hx: lh0.alt, al: la0.lg, hl: lh0.lg }; continue; }
     if (!cs.away || !cs.home) continue;
@@ -882,8 +885,8 @@ async function liveScores(games, want, now, early) {
     const take = (L) => { const x = (L.leaders || [])[0]; if (x && x.athlete) ld.push({ c: L.name, n: x.athlete.displayName || x.athlete.shortName || "", d: String(x.displayValue || ""), v: Number(x.value) || 0, t: tAb[String((x.team || (x.athlete || {}).team || {}).id || "")] || "" }); };
     (c.leaders || []).forEach(take); for (const x of c.competitors || []) (x.leaders || []).forEach((L) => { if (/^(points|goals)$/.test(L.name)) take(L); });
     sc[id] = { state: st.state, a: Number(cs.away.score), h: Number(cs.home.score), detail: st.shortDetail || "", p: Number((c.status || {}).period) || 0, ck: Number((c.status || {}).clock) || 0, ld,
-      aa: (cs.away.team || {}).abbreviation || "", ha: (cs.home.team || {}).abbreviation || "", ac: hex((cs.away.team || {}).color), hc: hex((cs.home.team || {}).color),
-      ax: hex((cs.away.team || {}).alternateColor), hx: hex((cs.home.team || {}).alternateColor), al: la0.lg, hl: lh0.lg };
+      aa: (cs.away.team || {}).abbreviation || "", ha: (cs.home.team || {}).abbreviation || "", ac: tcol(cs.away.team), hc: tcol(cs.home.team),
+      ax: tcol(cs.away.team, 1), hx: tcol(cs.home.team, 1), al: la0.lg, hl: lh0.lg };
     // football: ESPN's down and distance, and which side has the ball (its team id matched to away or home)
     const sit = c.situation || {}, pid = String(sit.possession || "");
     let dd = sit.downDistanceText || (sit.shortDownDistanceText && sit.possessionText ? `${sit.shortDownDistanceText} at ${sit.possessionText}` : "");

@@ -47,6 +47,7 @@
       var lo = ((tm.logos || [])[0] || {}).href || tm.logo; if (lo) g[sd + "Logo"] = lo;
       if (/^[0-9a-f]{6}$/i.test(tm.color || "")) g[sd + "Color"] = "#" + tm.color;
       if (/^[0-9a-f]{6}$/i.test(tm.alternateColor || "")) g[sd + "Alt"] = "#" + tm.alternateColor;
+      fixGameColors(g);
       if (k.curatedRank && k.curatedRank.current && k.curatedRank.current <= 25) g[sd + "Rank"] = k.curatedRank.current;
       g[sd + "Sc"] = sv(k);
     });

@@ -1,4 +1,4 @@
-import { bigGames } from "./newswire.js";
+import { bigGames, teamHex } from "./newswire.js";
 // Discover's pick 'em (Web 3.202.0; reworked in 3.204.0, DJ Dec 2, 2026: "Three selections for each game (if it makes sense for
 // the sport) - and every user should have the same games and picks to choose from - only the best of the day. Rework the
 // scoring as needed, and keep record of user stats and leaderboard").
@@ -63,7 +63,7 @@ async function espnGame(lg, ev) {
   if (!A || !H || !A.team || !H.team) return null;
   return { start: c.date, state: st.state || "", done: st.completed === true, detail: st.shortDetail || st.detail || "", a: String(A.score ?? ""), h: String(H.score ?? ""),
     aa: String(A.team.abbreviation || "").slice(0, 6), ha: String(H.team.abbreviation || "").slice(0, 6),
-    an: String(A.team.displayName || "").slice(0, 60), hn: String(H.team.displayName || "").slice(0, 60), ac: /^[0-9a-f]{6}$/i.test(A.team.color || "") ? "#" + A.team.color : "", hc: /^[0-9a-f]{6}$/i.test(H.team.color || "") ? "#" + H.team.color : "", line: lineOf(lg, (d.pickcenter || [])[0]) };
+    an: String(A.team.displayName || "").slice(0, 60), hn: String(H.team.displayName || "").slice(0, 60), ac: teamHex(A.team), hc: teamHex(H.team), line: lineOf(lg, (d.pickcenter || [])[0]) };
 }
 
 // one pick against its final: true right, false wrong, null not decided (no final yet, a push, a tie where a tie can't be picked)

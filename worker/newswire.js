@@ -33,6 +33,9 @@ const ctParts = (t) => { const p = {}; new Intl.DateTimeFormat("en-CA", { timeZo
 const et = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 const hex = (c) => (/^[0-9a-f]{6}$/i.test(String(c || "")) ? "#" + c : "");
+// teams ESPN gives the wrong main color (Dayton came back blue, DJ Dec 19): their real colors (same list in alerts.js)
+const TEAM_HEX_FIX = { "dayton flyers": ["#ce1141", "#004b8d"] };
+export const teamHex = (t) => { t = t || {}; const f = TEAM_HEX_FIX[String(t.displayName || "").toLowerCase()]; return f ? f[0] : hex(t.color); };
 
 async function feed(lg, path, slug, now) {
   const espn = fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/news?limit=40`, { cf: { cacheTtl: 120 } }).then((r) => (r.ok ? r.json() : {})).then((d) =>
@@ -67,7 +70,7 @@ async function board(lg, path, weight, ymd) {
     const rec = (x) => ((x.records || [])[0] || {}).summary || "";
     const lead = (x) => { const l = ((x.leaders || [])[0] || {}), p = (l.leaders || [])[0]; return p && p.athlete ? `${x.team.abbreviation}: ${p.athlete.displayName} ${p.displayValue}` : ""; };
     const tv = [].concat(...(c.broadcasts || []).map((b) => b.names || [])).slice(0, 3);
-    const g = { ev: String(ev.id), lg, status: state, away: A.team.displayName, home: H.team.displayName, aa: A.team.abbreviation, ha: H.team.abbreviation, ac: hex(A.team.color), hc: hex(H.team.color),
+    const g = { ev: String(ev.id), lg, status: state, away: A.team.displayName, home: H.team.displayName, aa: A.team.abbreviation, ha: H.team.abbreviation, ac: teamHex(A.team), hc: teamHex(H.team),
       ar: rec(A), hr: rec(H), ak: rank(A), hk: rank(H), start: ev.date, tv, loc: [A.team.location, A.team.shortDisplayName, H.team.location, H.team.shortDisplayName] };
     if (state !== "not started") { g.as = String(A.score ?? ""); g.hs = String(H.score ?? ""); g.detail = st.shortDetail || ""; g.leaders = [lead(A), lead(H)].filter(Boolean); }
     // 3.166.0: the headshots ESPN lists for a finished game's leaders, so a recap can show its player of the game

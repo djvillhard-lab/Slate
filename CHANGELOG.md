@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.270.7 (Dec 20, 2026)
+TestFlight: 3.268.4, no new build (web only)
+- Team colors: Dayton is red again everywhere (game cards, badges, Lock Screen scoreboard, team page, Make Picks). ESPN lists Dayton's main color as blue, so Slate now uses Dayton's real red with blue as the second color.
+
 ## 3.270.6 (Dec 20, 2026)
 TestFlight: 3.268.4, no new build (web only)
 - Soccer goalscorers: when a team's name has a period in it (St. Louis City SC, FC St. Pauli), a goal filled in from ESPN's commentary now names the scorer ("João Klauss") instead of a jumble of the score line.

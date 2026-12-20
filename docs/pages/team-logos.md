@@ -34,3 +34,8 @@ Files: `src/app/045-team-logos.js`, `src/styles/080-team-logos.css`, `badgeFor` 
 
 ## Retry (3.91.2)
 A failed logo download is retried once after 4 s (cache-busted), and LOGO_BAD entries expire after 2 minutes, so one dropped download on the phone (DJ's Thunder "OKC" chip) no longer leaves letters for the whole visit. The Thunder logo itself loads fine from ESPN in both versions.
+
+## Team color fixes (3.270.7, Dec 19, 2026)
+- ESPN gives a few teams the wrong main color. DJ: "Dayton's main color should be red no?" ESPN had Dayton as blue (004B8D) and white.
+- The fix list is `TEAM_HEX_FIX` (main, second): app `045-team-logos.js` (applied in `games()`, `pairColors`, `badgeFor`, past games), `scripts/slates.py`, `worker/alerts.js` (Lock Screen/Board), `worker/newswire.js` (Explore, Make Picks), plus the Dayton row in `src/data/teams.js`. Add a team to every list.
+- Dayton = red #CE1141, blue #004B8D second.

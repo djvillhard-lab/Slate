@@ -205,10 +205,19 @@
     return o;
   })();
   function nationColors(name) { var k = logoNorm(name); if (!k || !NATION_COLORS[k]) return null; var kt = typeof teamByName === "function" ? teamByName(name) : null; return kt ? null : NATION_COLORS[k]; }
+  // 3.270.7 (DJ, Dec 19: "Dayton's main color should be red no?"): ESPN gives a few teams the wrong main color (Dayton
+  // comes back blue and white). These teams' real colors, main then second, win over ESPN's everywhere a team is drawn.
+  var TEAM_HEX_FIX = { "dayton flyers": ["#ce1141", "#004b8d"] };
+  function teamHexFix(name) { return TEAM_HEX_FIX[String(name || "").toLowerCase().trim()] || null; }
+  function fixGameColors(g) {
+    if (!g) return g;
+    ["away", "home"].forEach(function (sd) { var f = teamHexFix(g[sd]); if (f && g[sd + "Color"] !== f[0]) { g[sd + "Color"] = f[0]; g[sd + "Alt"] = f[1]; } });
+    return g;
+  }
   function pairColors(g) {
     var raw = ["away", "home"].map(function (sd) {
       var nc = nationColors(g[sd]); if (nc) return { m: nc[0], a: nc[1] };
-      var m = g[sd + "Color"], a = g[sd + "Alt"];
+      var m = g[sd + "Color"], a = g[sd + "Alt"], fx = teamHexFix(g[sd]); if (fx) { m = fx[0]; a = fx[1]; }
       if (!hexOk(m)) { var tl = teamLook(g[sd]); if (tl) { m = tl[1]; a = a || tl[2]; } }
       if (!hexOk(m)) { var kt = typeof teamByName === "function" ? teamByName(g[sd]) : null; if (kt && kt.c1) { m = kt.c1; a = a || kt.c2; } }
       return { m: m, a: a };

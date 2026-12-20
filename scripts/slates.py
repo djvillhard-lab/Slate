@@ -55,6 +55,9 @@ CONF = {"America East Conference": "America East", "American Conference": "AAC",
         "Summit League": "Summit", "Sun Belt Conference": "Sun Belt", "United Athletic Conference": "UAC", "West Coast Conference": "WCC",
         "Western Athletic Conference": "WAC"}
 
+# teams ESPN gives the wrong main color: their real colors, main then second (src/app/045-team-logos.js has the same list)
+TEAM_HEX_FIX = {"dayton flyers": ("#ce1141", "#004b8d")}
+
 def get(url, tries=2):
     for _ in range(tries):
         try: return json.load(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "slate"}), timeout=30))
@@ -311,6 +314,8 @@ def build(lg, day, teams, old_ids):
             if tm.get("logo"): g[s + "Logo"] = tm["logo"]
             if tm.get("color"): g[s + "Color"] = "#" + tm["color"].lower()
             if tm.get("alternateColor"): g[s + "Alt"] = "#" + tm["alternateColor"].lower()
+            fx = TEAM_HEX_FIX.get(g[s].lower())   # ESPN's wrong main colors (Dayton came back blue, DJ Dec 19)
+            if fx: g[s + "Color"], g[s + "Alt"] = fx
             rec = ((t.get("records") or [{}])[0] or {}).get("summary")
             if rec: g[s + "Record"] = rec
             if lg in COLLEGE:

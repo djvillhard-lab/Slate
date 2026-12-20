@@ -669,7 +669,7 @@
     SLATE_PARTS.forEach(function (k) { var p = (state.slateParts || {})[k]; if (p) take(p.games); });
     // start times move (a delay, an earlier game running long): ESPN's current time wins over the loaded one
     return out.map(function (g) {
-      recApply(g);
+      recApply(g); fixGameColors(g);
       if (flipKnown(g.id)) g = flipGame(g);
       var fix = (LIVE_DATE === state.date && LIVE_START[g.id]) || (state.scores && state.scores[g.id] && state.scores[g.id].start);
       if (!fix || fix === g.start || isNaN(new Date(fix))) return g;
@@ -689,7 +689,7 @@
   function hexOk(h) { return typeof h === "string" && /^#[0-9a-f]{6}$/i.test(h); }
   function lum(h) { var n = parseInt(h.slice(1), 16), r = (n >> 16) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255; return 0.2126 * r + 0.7152 * g + 0.0722 * b; }
   function badgeFor(text, name, fill, ring) {
-    var c = colors(name);
+    var c = colors(name), fx = teamHexFix(name); if (fx) { fill = fx[0]; ring = fx[1]; }
     if (!hexOk(fill)) { var kt = typeof teamByName === "function" ? teamByName(name) : null; if (kt && kt.c1) { fill = kt.c1; ring = kt.c2 || ring; } }
     if (!hexOk(fill)) { var tl = teamLook(name); if (tl && hexOk(tl[1])) { fill = tl[1]; ring = tl[2] || ring; } }   // ESPN's colors (college teams had none before)
     if (hexOk(fill)) {
