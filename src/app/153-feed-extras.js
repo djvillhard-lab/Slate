@@ -193,7 +193,7 @@
     if (w) o.appendChild(el("b", "fx-take-w", w.textContent)); if (sb) o.appendChild(el("span", "fx-take-s", sb.textContent)); if (n) o.appendChild(el("strong", "fx-take-n", n.textContent));
     // 3.279.6 (DJ: "include the players involved ... plus other info related to the play ... show the full screen for slightly longer"):
     // the card's own facts, nothing new: when it happened (clock, down and distance), what happened (the play sentence), the players with
-    // their lines as the card has them. Each extra keeps the screen up a little longer, 1.7 s alone up to 3.2 s with everything.
+    // their lines as the card has them. Each extra keeps the screen up a little longer, 2.4 s alone up to 4.2 s with everything (3.280.1, DJ: "slightly longer").
     var info = el("div", "fx-take-i"), more = 0;
     var ph = c.querySelector(".fd-ph > span"), when = ""; if (ph) Array.prototype.forEach.call(ph.childNodes, function (t) { if (t.nodeType === 3) when += t.textContent; }); when = when.trim();
     if (when) info.appendChild(el("p", "fx-take-when", when));
@@ -206,7 +206,7 @@
       var sub2 = [ps && ps.textContent.trim(), ln && ln.textContent.trim()].filter(Boolean).join(" · "); if (sub2) tx.appendChild(el("i", null, sub2)); r.appendChild(tx); pls.appendChild(r); });
     if (pls.firstChild) { info.appendChild(pls); more += pls.childNodes.length > 1 ? 2 : 1; }
     if (info.firstChild) { o.appendChild(info); o.classList.add("fx-take-rich"); }
-    var ms = Math.min(3200, 1700 + more * 500); o.style.animationDuration = ms + "ms";
+    var ms = Math.min(4200, 2400 + more * 600); o.style.animationDuration = ms + "ms";
     document.body.appendChild(o); setTimeout(function () { o.remove(); }, ms + 100);
   }
 
