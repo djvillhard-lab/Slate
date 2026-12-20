@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.271.0 (Dec 20, 2026)
+TestFlight: 3.268.4, no new build (web only)
+- Live feed, every sport: come back to a game you were following and a green pill says what you missed since your last look ("Since you left: 5 plays · POR 5–3 CHA"). Tap it to jump to a "You left here" line at the last play you saw. It counts the feed's own plays and ESPN's score; nothing is estimated.
+
 ## 3.270.7 (Dec 20, 2026)
 TestFlight: 3.268.4, no new build (web only)
 - Team colors: Dayton is red again everywhere (game cards, badges, Lock Screen scoreboard, team page, Make Picks). ESPN lists Dayton's main color as blue, so Slate now uses Dayton's real red with blue as the second color.

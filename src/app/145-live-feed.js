@@ -996,6 +996,7 @@
   // 3.81.3 (DJ: "when a new play comes in... it gets added to the top, meaning I have to scroll back up to see it"): after a redraw, put the page back where the reader was.
   // On the newest play: the list's top stays put, so the new play shows where the last one was. Deeper in older plays: nothing moves, and a "↑ 1 new play" pill under the score bar takes you up.
   function fdSettle(body, g, anchor, aTop, sc) {
+    try { fxDecorate(body, g); } catch (e) {}  // Dec 2026: Live feed extras (153-feed-extras.js): Since you left and the rest
     try { xcDecorate(body, g); } catch (e) {}  // 3.240.0: Explain this call (151-explain-call.js), before the page puts the reader's place back
     fdSplit(body);
     var y = sc ? sc.scrollTop : (window.scrollY || 0), nw = body.querySelectorAll(".fd-list .fd-new").length;
