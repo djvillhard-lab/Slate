@@ -574,6 +574,74 @@
     bg.appendChild(box); document.body.appendChild(bg);
     if (c.yt) fxYtListen(fr, function (d, stop) { if (d.event === "onError") { stop(); bg.remove(); fxYtSave(c.yt, 0); } });
   }
+  // 3.285.0 (DJ: "Would be cool if in the live feed it gave an option to see the college overtime rules", then "Yes, every sport"):
+  // once a game goes past regulation, an "Overtime rules" button sits above the plays and opens a short sheet with that league's
+  // rules. Built-in text, no Claude. Football tells the regular season and the playoffs apart (ESPN's season type 3 = postseason).
+  var FX_OT = {
+    ncaaf: ["College football overtime", [
+      "No game clock. Each team gets one possession per overtime, starting at the other team's 25-yard line.",
+      "1st overtime: after a touchdown, a team can kick the extra point or go for two. Field goals count.",
+      "2nd overtime: a touchdown must be followed by a two-point try.",
+      "3rd overtime and on: no more drives. Teams trade single two-point plays from the 3-yard line until one scores and the other doesn't.",
+      "Each team gets one timeout per overtime."]],
+    nfl: ["NFL overtime", [
+      "One 10-minute period, starting with a coin toss and a kickoff.",
+      "Both teams get the ball at least once, even if the first team scores a touchdown.",
+      "Once both have had it, the next score wins. If the second team scores a touchdown to tie, it's sudden death after that.",
+      "Each team gets two timeouts. Still tied after 10 minutes, the game ends in a tie."]],
+    nflPost: ["NFL playoff overtime", [
+      "15-minute periods, starting with a coin toss and a kickoff, played until someone wins. No ties.",
+      "Both teams get the ball at least once, even if the first team scores a touchdown.",
+      "Once both have had it, the next score wins.",
+      "Each team gets three timeouts across the first two overtime periods, like a half."]],
+    nba: ["NBA overtime", [
+      "5-minute periods, as many as it takes. No ties.",
+      "Player fouls carry over: a sixth foul still means he's out.",
+      "Each team gets two timeouts per overtime.",
+      "Free throws on every foul start with a team's fourth foul of the overtime."]],
+    ncaam: ["College basketball overtime", [
+      "5-minute periods, as many as it takes. No ties.",
+      "Fouls carry over from the second half: a player with five fouls is out, and a team in the bonus stays in it."]],
+    ncaaw: ["College basketball overtime", [
+      "5-minute periods, as many as it takes. No ties.",
+      "Fouls carry over from regulation: a player with five fouls is out, and a team in the bonus stays in it."]],
+    nhl: ["NHL overtime", [
+      "Regular season: one 5-minute period, 3 on 3, sudden death. A penalty gives the other team an extra skater (4 on 3).",
+      "Still tied: a shootout. Three shooters a side, then one each until one scores and the other doesn't.",
+      "The winner gets 2 points in the standings; losing in overtime or the shootout still earns 1.",
+      "Playoffs: full 20-minute periods, 5 on 5, sudden death, until someone scores. No shootout."]],
+    soccer: ["Extra time and penalties", [
+      "League games can end in a draw. Extra time is only for knockout games that need a winner.",
+      "Extra time: two 15-minute halves. Every goal counts, no golden goal.",
+      "Still level: a penalty shootout. Five kicks each, taken in turns. If it's still level, one kick each until one scores and the other misses.",
+      "Shootout goals decide who goes through but don't count in the score."]]
+  };
+  function fxOtKey(g, sum) {
+    var lg = g.league, sp = BX_SPORT[lg], comp = ((sum.header || {}).competitions || [])[0] || {}, st = comp.status || {}, t = st.type || {};
+    var per = Number(st.period) || 0, txt = String(t.name || "") + " " + String(t.shortDetail || "") + " " + String(t.detail || "");
+    var reg = sp === "soccer" ? 2 : sp === "hockey" ? 3 : lg === "ncaam" ? 2 : 4, past = per > reg || /\bOT\b|overtime|shootout|\bSO\b|extra ?time|\bAET\b|\bpen/i.test(txt);
+    if (!past || t.state === "pre") return null;
+    if (sp === "soccer") return "soccer";
+    if (lg === "nfl") return Number(((sum.header || {}).season || {}).type) === 3 ? "nflPost" : "nfl";
+    return FX_OT[lg] ? lg : null;
+  }
+  function fxOtBtn(body, g, sum) {
+    var k = fxOtKey(g, sum), old = body.querySelector(".fx-otrow"); if (!k) { if (old) old.remove(); return; }
+    var list = body.querySelector(".fd-list"); if (!list || old) return;
+    var row = el("div", "fx-otrow"), b = el("button", "fx-otb"); b.type = "button"; b.appendChild(el("i", null, "\u2139")); b.appendChild(document.createTextNode("Overtime rules"));
+    b.setAttribute("aria-haspopup", "dialog"); b.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); fxOtOpen(k); });
+    row.appendChild(b); list.parentNode.insertBefore(row, list);
+  }
+  function fxOtOpen(k) {
+    var R = FX_OT[k]; if (!R) return;
+    var bd = document.getElementById("sheet-fxot"); if (bd) bd.remove();
+    bd = el("div", "sheet-backdrop open"); bd.id = "sheet-fxot"; bd.setAttribute("role", "dialog"); bd.setAttribute("aria-modal", "true"); bd.setAttribute("aria-labelledby", "fxot-title");
+    var sh = el("div", "sheet fx-otsheet"), h = el("h3", null, R[0]); h.id = "fxot-title"; sh.appendChild(h);
+    var ul = el("ul", "fx-otlist"); R[1].forEach(function (x) { ul.appendChild(el("li", null, x)); }); sh.appendChild(ul);
+    var cl = el("button", "dv-btn main"); cl.type = "button"; cl.appendChild(el("span", null, "Close")); sh.appendChild(cl);
+    var close = function () { bd.remove(); }; cl.addEventListener("click", close); bd.addEventListener("click", function (e) { if (e.target === bd) close(); });
+    bd.appendChild(sh); document.body.appendChild(bd); cl.focus();
+  }
   function fxDecorate(body, g) {
     var sum = FD.id === g.id ? FD.sum : null; if (!sum || g.custom) return; if (FX.stepOn(g)) sum = fxCut(g, sum, FX.step.n);
     var warm = Date.now() - (FX.seen[g.id] || 0) < 30000;
@@ -582,6 +650,7 @@
     if (!FX.lc) { FX.lc = 1; try { localStorage.removeItem("slate-feed-left"); } catch (e) {} }
     try { fxRecaps(body, g, sum); } catch (e) {}
     try { fxWinLine(body, g, sum); } catch (e) {}
+    try { fxOtBtn(body, g, sum); } catch (e) {}
     try { fxTakeover(body, g, warm, sum); } catch (e) {}
     try { fxPlayer(body, g); } catch (e) {}
     try { fxStepUi(body, g); } catch (e) {}

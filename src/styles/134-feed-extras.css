@@ -105,3 +105,9 @@
 .fd-ph:has(> .fx-clip) > .fd-psc { margin-left: 0; }
 /* 3.284.2: the hidden, silent player that checks a YouTube clip can play inside Slate */
 .fx-yt-probe { position: fixed; left: -400px; top: 0; width: 320px; height: 180px; border: 0; opacity: 0; pointer-events: none; }
+/* 3.285.0: Overtime rules button above the plays, and its sheet */
+.fx-otrow { display: flex; justify-content: flex-end; padding: 6px 12px 2px; }
+.fx-otb { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 14px 4px 11px; border: 0; border-radius: 999px; background: var(--raise); color: var(--ink); font: inherit; font-size: 13px; font-weight: 800; letter-spacing: .02em; cursor: pointer; }
+.fx-otb > i { font-style: normal; color: var(--accent); }
+.fx-otlist { margin: 0; padding: 0 0 0 18px; display: grid; gap: 10px; font-size: 15px; line-height: 1.4; color: var(--ink); }
+.fx-otlist li::marker { color: var(--accent); }

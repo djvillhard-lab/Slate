@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.285.0 (Dec 20, 2026)
+TestFlight: 3.268.4, no new build (web only)
+Live feed: when a game goes to overtime, an "Overtime rules" button shows above the plays. It opens a short sheet with that league's rules: college football (the 25-yard line, going for two, the two-point shootout), the NFL (regular season and playoffs), the NBA, college hoops, the NHL (3 on 3, the shootout, playoffs) and soccer extra time and penalties.
+
 ## 3.284.2 (Dec 20, 2026)
 Live feed: a YouTube clip gets a Clip tag only when it can play inside Slate. Some leagues (the NFL on some clips) block their YouTube videos from playing in other apps, which showed "Video unavailable". Each YouTube clip is now checked once in a hidden, silent player first; a blocked one never gets a tag. If one still fails when tapped, the player closes and the tag goes away.
 TestFlight: 3.268.4, no new build (web only)
