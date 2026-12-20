@@ -7,6 +7,10 @@ From 3.0.0 on, each release also says which iPhone app build in TestFlight goes 
 
 ## 3.279.4 (Dec 20, 2026)
 TestFlight: 3.268.4, no new build (web only)
+- Live feed: scrolling the row of live games (or the league row above it) no longer switches games. Swipe anywhere else on the feed to change games.
+
+## 3.279.4 (Dec 20, 2026)
+TestFlight: 3.268.4, no new build (web only)
 - Today's Slate, Press Box design: Worth a look is now a boxed section with a cream heading bar that says "Not on your slate", so its games no longer look like games on your slate. The reason tag and its ✕ share one line.
 
 ## 3.279.3 (Dec 20, 2026)
