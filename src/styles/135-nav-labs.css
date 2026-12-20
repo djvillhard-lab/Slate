@@ -1,0 +1,126 @@
+/* Slate Labs: one bar (DJ, Dec 20, 2026; admin only). Code: src/app/289-nav-labs.js. Notes: docs/pages/navigation.md.
+   Everything here hangs off html[data-l5] (the new bar) or html[data-l5day] (the day picker up top), which only the
+   admin account with the Labs switch on ever gets. */
+
+/* the Three pages pieces it replaces */
+html[data-l5] #n3-bar, html[data-l5] #n3-row, html[data-l5] #n3-lay, html[data-l5] #n3-lay2, html[data-l5] #n3-bd, html[data-l5] #n3-dr, html[data-l5] #n3-dt { display: none !important; }
+html[data-l5day] #day-prev, html[data-l5day] #day-next, html[data-l5day] #title-d .today-btn { display: none !important; }
+
+/* the bar: one glass capsule, five buttons, each an icon over a small word; the page you are on in the cream disc */
+.l5-bar { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 2; box-sizing: border-box; width: min(372px, calc(100vw - 24px)); height: 64px; padding: 0 5px; border-radius: 32px;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; gap: 2px;
+  background: var(--n3-glass); border: 1px solid var(--n3-line); -webkit-backdrop-filter: blur(6px) saturate(1.8); backdrop-filter: blur(6px) saturate(1.8); box-shadow: var(--n3-hi); }
+.l5-bar[hidden] { display: none !important; }
+/* the open Duo, one page across the whole screen: the bar stays on the right half, under the thumb, never on the fold */
+html.pn-full .l5-bar { left: 75%; width: min(372px, calc(50vw - 20px)); }
+.l5-b { position: relative; min-width: 0; height: 54px; border-radius: 27px; display: grid; justify-items: center; align-content: center; gap: 1px; color: var(--ink); background: none; border: 0; padding: 0 2px;
+  transition: transform .12s ease-out, background-color .2s; -webkit-tap-highlight-color: transparent; }
+.l5-b:active { transform: scale(.92); }
+.l5-b .l5-ic svg { width: 25px; height: 25px; }
+.l5-b[data-p="lineup"] .l5-ic svg { width: 28px; height: 28px; margin: -2px 0 -1px; }
+.l5-b i { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: normal; font-size: clamp(10px, 1.05rem, 12px); font-weight: 800; font-stretch: 88%; letter-spacing: .01em; line-height: 1.15; color: var(--muted); }
+.l5-b[aria-current="page"] { color: var(--accent); background: var(--n3-lit); box-shadow: var(--n3-lit-hi); animation: n3Lit .22s cubic-bezier(.2,.8,.2,1); }
+.l5-b[aria-current="page"] i { color: var(--ink); }
+
+/* More: a sheet from the bottom of the screen */
+.l5-scrim { position: fixed; inset: 0; z-index: 2000; background: rgba(0,0,0,.38); animation: n3Fade .15s ease-out; }
+.l5-scrim[hidden], .l5-sheet[hidden] { display: none !important; }
+.l5-sheet { position: fixed; left: 50%; bottom: max(10px, env(safe-area-inset-bottom, 0px)); z-index: 2001; box-sizing: border-box; width: min(420px, calc(100vw - 16px)); max-height: calc(100vh - 96px); max-height: calc(100dvh - 96px); overflow-y: auto; overscroll-behavior: contain;
+  transform: translateX(-50%); padding: 8px 16px 16px; border-radius: 28px; font-family: var(--font); color: var(--ink);
+  background: var(--n3-panel); border: 1px solid var(--n3-line); -webkit-backdrop-filter: blur(18px) saturate(1.8); backdrop-filter: blur(18px) saturate(1.8); box-shadow: var(--n3-hi), 0 18px 48px rgba(0,0,0,.4);
+  animation: l5Up .24s cubic-bezier(.2,.8,.2,1); }
+html.pn-full .l5-sheet { left: 75%; width: min(420px, calc(50vw - 16px)); }
+@keyframes l5Up { from { opacity: 0; transform: translate(-50%, 40px); } to { opacity: 1; transform: translateX(-50%); } }
+.l5-grab { display: block; width: 36px; height: 5px; margin: 0 auto 6px; border-radius: 3px; background: var(--line); }
+.l5-sh-h { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-bottom: 6px; }
+.l5-sh-h h3 { margin: 0; font-size: 20px; font-weight: 800; }
+.l5-x { min-width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; padding: 0 12px; color: var(--ink); background: var(--n3-glass); border: 1px solid var(--n3-line); -webkit-tap-highlight-color: transparent; }
+.l5-x svg { width: 18px; height: 18px; }
+.l5-x b { font-size: 15px; font-weight: 800; color: var(--accent); }
+.l5-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.l5-tile { min-width: 0; height: 88px; border-radius: 20px; display: grid; justify-items: center; align-content: center; gap: 6px; padding: 0 6px; color: var(--ink); background: var(--card); border: 1px solid var(--line); -webkit-tap-highlight-color: transparent; transition: transform .12s ease-out; }
+.l5-tile:active { transform: scale(.95); }
+.l5-tile .l5-ti svg { width: 28px; height: 28px; }
+.l5-tile b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 800; }
+.l5-tile[aria-current="page"] { border-color: var(--accent); color: var(--accent); }
+.l5-tile[aria-current="page"] b { color: var(--ink); }
+.l5-edit { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 48px; margin-top: 12px; border-radius: 24px; color: var(--ink); background: var(--n3-glass); border: 1px solid var(--n3-line); font: inherit; font-size: 15px; font-weight: 800; -webkit-tap-highlight-color: transparent; }
+.l5-edit svg { width: 18px; height: 18px; }
+/* Edit bar: one list, the bar's three on top, a line between them and More */
+.l5-hint { margin: 0 2px 8px; font-size: 14px; color: var(--muted); }
+.l5-sec { margin: 12px 2px 6px; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
+.l5-row { display: grid; grid-template-columns: 32px 1fr 44px 44px; align-items: center; gap: 6px; min-height: 52px; padding: 0 4px 0 12px; margin-bottom: 6px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); }
+.l5-row.on { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.l5-row .l5-ri svg { width: 24px; height: 24px; }
+.l5-row.on .l5-ri { color: var(--accent); }
+.l5-row b { font-size: 16px; font-weight: 800; }
+.l5-mv { width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; padding: 0; color: var(--ink); background: none; border: 0; -webkit-tap-highlight-color: transparent; }
+.l5-mv:active:not(:disabled) { background: var(--n3-lit); }
+.l5-mv:disabled { opacity: .25; }
+.l5-mv svg { width: 20px; height: 20px; }
+.l5-reset { display: block; margin: 10px auto 0; }
+
+/* the day picker: a capsule like the row's other buttons, yesterday | the day (opens the date picker) | tomorrow */
+.l5-day { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.l5-dr { position: relative; display: grid; grid-template-columns: 34px 46px 34px; align-items: center; height: 36px; border-radius: 999px; overflow: visible;
+  background: var(--lg-fill, var(--n3-glass)); border: 1px solid var(--lg-edge, var(--n3-line)); box-shadow: var(--lg-hi, none); color: var(--ink); }
+.l5-dra { position: relative; height: 36px; display: grid; place-items: center; padding: 0; color: var(--ink); background: none; border: 0; border-radius: 999px; -webkit-tap-highlight-color: transparent; }
+.l5-dra::after { content: ""; position: absolute; inset: -4px 0; }  /* 44-point tap height */
+.l5-dra:active { background: var(--n3-lit); }
+.l5-dra svg { width: 16px; height: 16px; }
+.l5-dpick { position: relative; height: 36px; display: grid; place-items: center; cursor: pointer; }
+.l5-dpick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; margin: 0; cursor: pointer; }
+.l5-dn { display: grid; justify-items: center; gap: 1px; line-height: 1; pointer-events: none; }
+.l5-dn i { font-style: normal; font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+.l5-dn b { font-size: 15px; font-weight: 800; font-stretch: 75%; font-variant-numeric: tabular-nums; }
+.l5-today { height: 36px; padding: 0 12px; border-radius: 999px; color: var(--accent); background: var(--lg-fill, var(--n3-glass)); border: 1px solid var(--lg-edge, var(--n3-line)); box-shadow: var(--lg-hi, none); font: inherit; font-size: 13px; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; -webkit-tap-highlight-color: transparent; }
+.l5-today[hidden] { display: none !important; }
+
+/* where it sits: the right end of the first row under the title */
+html[data-l5day] #lineup-body > .lo-row.l5-has:not(#_):not(#_):not(#_):not(#_) { display: flex !important; align-items: center; justify-content: flex-end !important; flex-wrap: nowrap; gap: 8px; height: auto !important; min-height: 44px; margin: 6px 0 12px !important; overflow: visible; container-type: inline-size; }
+html[data-l5day] #lineup-body > .lo-row.l5-has > *:not(#_):not(#_) { margin-left: 0 !important; margin-right: 0 !important; transform: none !important; }
+html[data-l5day] #lineup-body > .lo-row.l5-has .lo-end { display: inline-flex; gap: 8px; margin: 0 !important; }
+html[data-l5day] #lineup-body > .lo-row.l5-has .lo-board:not(#_) { margin: 0 !important; height: 36px !important; min-height: 36px !important; }
+/* Board, Friends, Suggestions and View all to the left of the day; on a narrow row Board and View keep only their pictures */
+@container (max-width: 400px) {
+  html[data-l5day] #lineup-body > .lo-row.l5-has .lo-board:not(#_) { width: 36px; min-width: 36px; padding: 0 !important; justify-content: center; position: relative; }
+  html[data-l5day] #lineup-body > .lo-row.l5-has .lo-board > span { display: none; }
+  html[data-l5day] #lineup-body > .lo-row.l5-has .lo-board > b { position: absolute; top: -5px; right: -5px; min-width: 16px; height: 16px; padding: 0 3px; border-radius: 8px; font-size: 10px; line-height: 16px; }
+}
+@container (max-width: 340px) {
+  html[data-l5day] #lineup-body > .lo-row.l5-has .sl-sort:not(#_) { width: 36px; min-width: 36px; padding: 0 !important; }
+  html[data-l5day] #lineup-body > .lo-row.l5-has .sl-sort > span { display: none; }
+}
+html[data-l5day] #games-body > .ag-top.l5-has { gap: 8px; }
+html[data-l5day] #games-body > .ag-top.l5-has > .ag2-btn { margin-left: auto; }
+html[data-l5day] #games-body > .ag-top.l5-has > .substrip + .l5-day, html[data-l5day] #games-body > .ag-top.l5-has > .l5-day:first-child { margin-left: auto; }
+html[data-l5day] #games-body > .ag-top.l5-has > .ag2-btn + .l5-day { margin-left: 0; }
+html[data-l5day] .l5-row0 { display: flex; justify-content: flex-end; align-items: center; min-height: 44px; margin: 4px 0 10px; }
+
+/* scrolled away: the same picker, top right, whenever the bar is showing (any scroll up brings both back) */
+.l5-pin { position: fixed; z-index: 13; top: calc(env(safe-area-inset-top, 0px) + 10px); right: 16px; padding: 4px; border-radius: 999px;
+  background: var(--n3-glass); border: 1px solid var(--n3-line); -webkit-backdrop-filter: blur(10px) saturate(1.8); backdrop-filter: blur(10px) saturate(1.8); box-shadow: var(--n3-hi);
+  opacity: 0; translate: 0 -90px; pointer-events: none; transition: translate .22s cubic-bezier(.2,.8,.2,1), opacity .18s ease-out; }
+.l5-pin.show { opacity: 1; translate: 0 0; pointer-events: auto; }
+.l5-pin .l5-dr, .l5-pin .l5-today { background: var(--n3-panel); }
+/* folded Duo in the app: below the camera at the top right */
+html[data-native].side-col:not(.duo):not(.open-duo) .l5-pin { top: calc(env(safe-area-inset-top, 0px) + 54px); }
+/* open Duo: clear of iOS's clock and Wi-Fi at the top right, as the top bar is */
+html.open-duo:not(.pn-left) .l5-pin { right: calc(16px + max(84px, var(--strip-w, 0px), var(--pn-isl, 0px)) / var(--z, 1)); }
+@media (orientation: portrait) { html.open-duo:not(.pn-left) .l5-pin { right: 16px; } }
+html.wl-on .l5-pin, html.panes:not(.in-pane) .l5-pin { display: none !important; }
+
+@media (min-width: 500px) and (orientation: portrait) { html[data-l5] .l5-sheet { zoom: 1.1; } }
+@media (prefers-reduced-motion: reduce) { .l5-sheet, .l5-scrim, .l5-b[aria-current="page"] { animation: none; } .l5-pin, .l5-b { transition: none; } }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .l5-bar, .l5-sheet, .l5-pin { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--card); border-color: var(--line); } }
+/* On TV: the right end of My TVs | Channels; Box Office: the right end of the day's line */
+html[data-l5day] #substrip.l5-has { display: flex !important; align-items: center; }
+html[data-l5day] #substrip.l5-has > .l5-day { margin-left: auto; }
+html[data-l5day] #mm-body > .mm-when.l5-has { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+html[data-l5day] #games-body > .l5-row0 { gap: 8px; justify-content: flex-end !important; margin-top: 4px; }
+html[data-l5day] #games-body > .l5-row0 > .ag2-btn:not(#_) { margin: 0 !important; }
+html[data-design="marquee"] :is(.l5-dr, .l5-today, .l5-pin) { border-radius: 0; }
+/* Settings > Look and text size > Slate Labs */
+.l5-set-r { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.l5-set-t b { font-size: 16px; font-weight: 800; }
+.l5-set-t .hint { margin: 4px 0 0; }

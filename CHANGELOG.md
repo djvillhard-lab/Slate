@@ -5,6 +5,13 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.286.0 (Dec 20, 2026)
+TestFlight: 3.268.4, no new build (web only)
+What's new (Slate Labs, DJ's account only; everyone else keeps Three pages):
+- One bar at the bottom: Slate, Explore, All games, Standings and More, each with a picture and a small word. More opens a sheet with Teams, Box Office, On TV and Settings, and Edit bar lets you pick and order the three pages in the middle.
+- The day picker moved from the bottom right to the top right, at the end of the row under the page title (on the slate: Friends, Suggestions, View and Board sit to its left). Scroll down and it comes back under the top bar whenever you scroll up. Same on All games, On TV and Box Office.
+- Turn it on or off in Settings > Look and text size > Slate Labs. Swipes follow the bar's order.
+
 ## 3.285.0 (Dec 20, 2026)
 TestFlight: 3.268.4, no new build (web only)
 Live feed: when a game goes to overtime, an "Overtime rules" button shows above the plays. It opens a short sheet with that league's rules: college football (the 25-yard line, going for two, the two-point shootout), the NFL (regular season and playoffs), the NBA, college hoops, the NHL (3 on 3, the shootout, playoffs) and soccer extra time and penalties.
