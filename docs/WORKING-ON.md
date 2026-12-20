@@ -6,3 +6,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
+| DJ | Slate Labs: new navigation (bar, More sheet, day picker up top) | new 289-nav-labs.js, new styles/135-nav-labs.css, docs/pages/navigation.md | 2026-12-20 04:58 |
