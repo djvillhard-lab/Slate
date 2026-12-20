@@ -20,6 +20,7 @@ import { clipsRoute } from "./clips.js";  // official play clips beyond ESPN: NH
 import { reactRoute } from "./reacts.js";  // family reactions on Live feed plays (3.279.0)  // "watching too" on slate cards (3.255.0)
 import { friendsRoute } from "./friends.js";  // Friends: see a friend's slate (3.257.0)
 import { leadersRoute } from "./leaders.js";  // season stat leaders for Explore league pages (3.254.0)
+import { tranksRoute } from "./tranks.js";  // league ranks on team pages' Team stats (3.287.0)
 import OFFICIAL_VIDEOS from "./official-videos.json";  // game highlights from official channels only (DJ, Dec 13)  // weather on football, soccer and baseball cards (3.241.0)
 import { googleRoutes } from "./google.js";
 import { wireRoute } from "./wire.js";
@@ -328,6 +329,8 @@ export default {
     if (url.pathname === "/api/wx") return weatherRoute(req, url, ctx, { json });
     // Season stat leaders for Explore's league pages, trimmed from ESPN's 1 MB file (worker/leaders.js, 3.254.0)
     if (url.pathname === "/api/leaders") return leadersRoute(req, url, ctx, { json });
+    // League ranks for a team page's Team stats card, from every team's ESPN numbers (worker/tranks.js, 3.287.0)
+    if (url.pathname === "/api/tranks") return tranksRoute(req, url, ctx, { json });
     // 3.249.2 (DJ: the slate card showed "PIT: Jaylen Warren…" with no QB): ESPN's depth charts send no CORS header, so a phone can't
     // read them. This passes on just each offensive spot's first two names (ESPN's file is ~230 KB), kept 10 minutes. Public sports data.
     if (url.pathname === "/api/depth") {

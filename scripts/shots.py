@@ -276,6 +276,14 @@ def main():
             try: lead_cache[lg] = subprocess.run(["node", os.path.join(ROOT, "scripts", "leaders_local.mjs"), lg], capture_output=True, text=True, timeout=60).stdout or '{"error":"none"}'
             except Exception as e: lead_cache[lg] = json.dumps({"error": str(e)})
         route.fulfill(body=lead_cache[lg], content_type="application/json")
+    trk_cache = {}
+    def tranks_local(route):  # /api/tranks (worker/tranks.js, 3.287.0) from this copy of the worker, before it's deployed
+        q = dict(x.split("=", 1) for x in route.request.url.split("?", 1)[1].split("&") if "=" in x); k = q.get("lg", "") + " " + q.get("team", "")
+        if k not in trk_cache:
+            import subprocess
+            try: trk_cache[k] = subprocess.run(["node", os.path.join(ROOT, "scripts", "tranks_local.mjs"), q.get("lg", ""), q.get("team", "")], capture_output=True, text=True, timeout=90).stdout or '{"error":"none"}'
+            except Exception as e: trk_cache[k] = json.dumps({"error": str(e)})
+        route.fulfill(body=trk_cache[k], content_type="application/json")
     with sync_playwright() as p:
         _px = os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy")  # a cloud session reaches the web only through its proxy
         browser = p.chromium.launch(executable_path=os.environ.get("SLATE_CHROMIUM") or None, proxy={"server": _px, "bypass": "localhost,127.0.0.1"} if _px else None)  # SLATE_CHROMIUM: a Chromium already on the machine
@@ -306,6 +314,7 @@ def main():
             if frddemo: page.route(re.compile(r".*/api/friends$"), frd_demo)
             page.route(re.compile(r".*/api/depth\?.*"), depth_local)
             page.route(re.compile(r".*/api/leaders\?lg=\w+$"), leaders_local)
+            page.route(re.compile(r".*/api/tranks\?.*"), tranks_local)
             page.route(re.compile(r".*/api/wire\?lg=\w+$"), wire_local)  # News injuries and moves from this copy of worker/wire.js (3.115.0)
             page.route(re.compile(r".*supabase\.co/rest/v1/docs.*user-settings.*"), settings_for(S["device"]))
             page.route(re.compile(r".*/api/docs$"), settings_for(S["device"]))  # 3.83.1: a person's own documents come from the server

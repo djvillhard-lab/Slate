@@ -32,8 +32,16 @@
     var d = String((s || {}).displayName || ""), m = /^\d{4}(-\d{2})?/.exec(d);
     return m ? m[0] + " season" : "This season";
   }
-  // → Promise of { season: "2026-27 season", m: {...} } or null
+  // 3.287.0 (DJ: "Include league ranking for these stats shown"): Slate's server ranks ESPN's numbers across the league
+  // (worker/tranks.js; ESPN's own ranks are wrong). { r: { "category.name" (lower case): "3rd of 30" } }. 1st = best:
+  // most points, fewest turnovers, goals against, ERA. College basketball has none (ESPN's list is cut off).
+  var TS_RANK = { nba: 1, wnba: 1, nfl: 1, ncaaf: 1, nhl: 1, mlb: 1, epl: 1, mls: 1, laliga: 1, seriea: 1, bundesliga: 1, ligue1: 1 };
+  function tsRanks(lg, id) { return TS_RANK[lg] && location.protocol === "https:" ? rkFetch("/api/tranks?lg=" + lg + "&team=" + encodeURIComponent(id)).then(function (d) { return (d && d.r) || null; }) : Promise.resolve(null); }
+  // → Promise of { season: "2026-27 season", m: {...}, rk: {...} } or null
   function tsFetch(lg, id) {
+    return Promise.all([tsFetch1(lg, id), tsRanks(lg, id).catch(function () { return null; })]).then(function (two) { if (two[0]) two[0].rk = two[1] || {}; return two[0]; });
+  }
+  function tsFetch1(lg, id) {
     var sport = BX_SPORT[lg]; if (!TS_SPEC[sport] || !bxBase(lg)) return Promise.resolve(null);
     // seasontype=2: the regular season (out of season, ESPN's default is the playoffs or nothing)
     return rkFetch(bxApi(lg, "teams/" + id + "/statistics?seasontype=2")).then(function (d) {
@@ -55,14 +63,15 @@
     spec.forEach(function (gr) {
       var tiles = [];
       gr[1].forEach(function (s) {
-        var ks = s[0].split("|"), v = null;
+        var ks = s[0].split("|"), v = null, rk = null;
         for (var i = 0; i < ks.length && v == null; i++) if (m[ks[i]] != null) v = m[ks[i]];
-        if (v != null && !(s[2] && parseFloat(v) === 0)) tiles.push([v, s[1]]);  // 3.269.2: [.., .., 1] = ESPN sends 0 when it has no data (college red zone)
+        for (var j = 0; j < ks.length && !rk; j++) rk = (ts.rk || {})[ks[j].toLowerCase()] || null;
+        if (v != null && !(s[2] && parseFloat(v) === 0)) tiles.push([v, s[1], rk]);  // 3.269.2: [.., .., 1] = ESPN sends 0 when it has no data (college red zone)
       });
       if (!tiles.length) return;
       wrap.appendChild(el("b", "pv-h", gr[0]));
       var tw = el("div", "plr-tiles ts-tiles"); tw.style.setProperty("--n", tiles.length <= 4 ? tiles.length : 3);
-      tiles.forEach(function (t) { var d = el("div", "plr-tile"); d.appendChild(el("b", null, t[0])); d.appendChild(el("span", null, t[1])); tw.appendChild(d); });
+      tiles.forEach(function (t) { var d = el("div", "plr-tile"); d.appendChild(el("b", null, t[0])); d.appendChild(el("span", null, t[1])); if (t[2]) d.appendChild(el("i", null, String(t[2]))); tw.appendChild(d); });
       wrap.appendChild(tw);
     });
     if (!wrap.childNodes.length) return null;
