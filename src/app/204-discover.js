@@ -121,7 +121,10 @@
   function dvSents(t) { var out = [], re = /[.!?]["'”’)]?\s+(?=["'“‘(]?[A-Z0-9$])/g, from = 0, m; t = String(t || "").trim(); while ((m = re.exec(t))) { var end = m.index + m[0].length, piece = t.slice(from, end).trim(); if (DV_ABBR.test(piece)) continue; out.push(piece); from = end; } if (from < t.length) out.push(t.slice(from).trim()); return out; }
   // whole sentences only; "" when nothing usable is left. With clock (words on a game card or the day's theme), a sentence
   // that states a clock time is left out too; a deadline in a news story ("expires at 11:59 ET") stays.
-  function dvClean(t, clock) { var out = dvSents(t).filter(function (s) { return s && DV_END.test(s) && !(clock && DV_CLOCK.test(s)); }).join(" "); return DV_START.test(out) ? out : ""; }
+  // a game's live status ("Iowa and Tennessee are in the second quarter") is stale once the game ends: such a sentence is left
+  // out, also from write-ups saved before the worker checked for it (DJ, Dec 19, 2026; worker/cards.js LIVE)
+  var DV_LIVE = /\b(is|are)\s+(still\s+)?(live|under ?way|in progress|going on)\b|\b(is|are)\s+(tied\s+)?(in|into|at)\s+(the\s+)?(halftime|half|(first|second|third|fourth|1st|2nd|3rd|4th|final|opening)\s+(quarter|half|period|inning))\b|\b(lead|leads|trail|trails)\b[^.]{0,60}\b(in|into|at)\s+(the\s+)?(halftime|(first|second|third|fourth|1st|2nd|3rd|4th|final)\s+(quarter|half|period|inning))\b/i;
+  function dvClean(t, clock) { var out = dvSents(t).filter(function (s) { return s && DV_END.test(s) && !(clock && DV_CLOCK.test(s)) && !DV_LIVE.test(s); }).join(" "); return DV_START.test(out) ? out : ""; }
   // a number card needs a real figure (never a bare place such as "3rd"), a label and a sentence
   function dvOkNum(x) { var v = String(x.value || "").trim(); return /\d/.test(v) && !/^\d+(st|nd|rd|th)$/i.test(v) && String(x.title || "").length >= 8 && !!dvClean(x.text); }
 

@@ -14,10 +14,13 @@ export function sentences(t) {
   while ((m = re.exec(t))) { const end = m.index + m[0].length, piece = t.slice(from, end).trim(); if (ABBR.test(piece)) continue; out.push(piece); from = end; }
   if (from < t.length) out.push(t.slice(from).trim()); return out;
 }
+// a game's live status ("Iowa and Tennessee are in the second quarter"): the write-up is read hours later, after the game
+// ends, so a sentence saying a game is going on, where it stands or who leads it is left out (DJ, Dec 19, 2026)
+const LIVE = /\b(is|are)\s+(still\s+)?(live|under ?way|in progress|going on)\b|\b(is|are)\s+(tied\s+)?(in|into|at)\s+(the\s+)?(halftime|half|(first|second|third|fourth|1st|2nd|3rd|4th|final|opening)\s+(quarter|half|period|inning))\b|\b(lead|leads|trail|trails)\b[^.]{0,60}\b(in|into|at)\s+(the\s+)?(halftime|(first|second|third|fourth|1st|2nd|3rd|4th|final)\s+(quarter|half|period|inning))\b/i;
 // whole sentences only; "" when nothing usable is left. With clock (the words that sit on a game card or the day's theme),
 // a sentence that states a clock time is left out too; a deadline in a news story ("expires at 11:59 ET") stays.
 export function cleanText(t, clock) {
-  const out = sentences(t).map((s) => s.trim()).filter((s) => s && END.test(s) && !(clock && CLOCK.test(s))).join(" ");
+  const out = sentences(t).map((s) => s.trim()).filter((s) => s && END.test(s) && !(clock && CLOCK.test(s)) && !LIVE.test(s)).join(" ");
   return START.test(out) ? out : "";
 }
 const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9 ]/g, " ");

@@ -116,3 +116,6 @@ DJ: "Can't select buttons within the short preview, or close it." Explore's Live
 
 
 - 3.269.1 (DJ, Dec 19: "Selecting a pickem choice makes the team name appear behind the logo"): Marquee and Press Box color every child of a pressed button (`button[aria-pressed="true"] *` in 132-design-marquee.css / 133-design-pressbox.css, 6 ids of specificity), which beat `.badge.lg { color: transparent }` and showed the team letters behind the logo on a picked `.dv-opt`. A `.badge.lg` rule right under each (8 `:not(#_)`) keeps the letters hidden. Classic and Glass were never affected.
+
+## No live status in Claude's write-up (3.276.1, Dec 20, 2026)
+DJ: the headline paragraph said "Iowa and Tennessee are in the second quarter" after the game was final. The wire prompt (worker/index.js, Tense rule and feature games) now tells Claude never to say a game is live, in a quarter/half/period, at halftime, who leads or its score; write it as what's at stake. Safety net: `LIVE` in worker/cards.js `cleanText` and `DV_LIVE` in 204-discover.js `dvClean` drop any such sentence (so already-saved write-ups are fixed on the phone too). Recap wording like "pulls away in the fourth quarter" is kept.
