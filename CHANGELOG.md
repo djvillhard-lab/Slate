@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.290.1 (Dec 20, 2026)
+TestFlight: 3.268.4, no new build (web only)
+- All games, Glass design: a card's tag (Rivalry, Big night, Close finish…) sat under the + button. It now sits just left of the +, on the same line.
+- All games, Glass, Marquee and Press Box: the + was drawn off-center inside its button (low and to the right), so it looked like it was floating. It's centered now.
+- Team-colored stat lines under live games (slate and All games, every design): dark team colors like the Ravens' purple were lightened by mixing in white, which made them a dull gray-lilac that was hard to read. They're now brightened in their own color and made a bit stronger against the card.
+
 ## 3.290.0 (Dec 20, 2026)
 TestFlight: 3.268.4, no new build (web only)
 - Live feed, Premier League: goal clips now come from NBC Sports' own website, which posts each goal about 10 minutes after it goes in (YouTube takes 25 to 85 minutes). The clip plays in Slate's clip sheet. Slate's server first checks that NBC's video file opens before a goal gets the ▶ Clip button. NBC's YouTube video is still used when the website has none. The website also has some goals YouTube skips (like Osorio's opener today).

@@ -240,18 +240,27 @@
     return 0.2126 * f(n >> 16) + 0.7152 * f(n >> 8 & 255) + 0.0722 * f(n & 255);
   }
   function hlContrast(a, b) { var x = hlRelLum(a), y = hlRelLum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
-  function hlMix(a, b, t) {
-    var x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16), m = function (s) { return Math.round((x >> s & 255) * (1 - t) + (y >> s & 255) * t); };
-    return "#" + ((1 << 24) + (m(16) << 16) + (m(8) << 8) + m(0)).toString(16).slice(1);
-  }
   var hlInkCache = {};
   function hlInk(c) {
     var card = String(getComputedStyle(document.documentElement).getPropertyValue("--card") || "").trim();
     if (!hexOk(card)) card = themeIsDark() ? "#1A2330" : "#FFFFFF";
     var k = c + card; if (hlInkCache[k]) return hlInkCache[k];
-    var to = hlRelLum(card) < 0.5 ? "#ffffff" : "#000000", out = c;
-    for (var t = 0.1; hlContrast(out, card) < 4.5 && t <= 1; t += 0.1) out = hlMix(c, to, t);
+    // 3.290.1 (DJ, Dec 20: the Ravens' purple line was hard to read): lighten (or darken) in lightness only, keeping the
+    // team's hue and strength, to 6:1 on a dark card. Mixing in white turned dark colors gray (purple read as dull lilac)
+    var dark = hlRelLum(card) < 0.5, need = dark ? 6 : 4.5, hsl = hlHsl(c), out = c;
+    for (var i = 1; hlContrast(out, card) < need && i <= 20; i++) out = hlFromHsl(hsl[0], hsl[1], dark ? hsl[2] + (0.96 - hsl[2]) * i / 20 : hsl[2] * (1 - i / 20));
     return (hlInkCache[k] = out);
+  }
+  function hlHsl(h) {
+    var n = parseInt(h.slice(1), 16), r = (n >> 16) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn, hu = 0, sa = 0;
+    if (d) { sa = d / (1 - Math.abs(2 * l - 1)); hu = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; }
+    return [hu * 60, sa, l];
+  }
+  function hlFromHsl(hu, sa, l) {
+    var c = (1 - Math.abs(2 * l - 1)) * sa, x = c * (1 - Math.abs((hu / 60) % 2 - 1)), m = l - c / 2, k = Math.floor(hu / 60) % 6;
+    var rgb = [[c, x, 0], [x, c, 0], [0, c, x], [0, x, c], [x, 0, c], [c, 0, x]][k];
+    return "#" + rgb.map(function (v) { return ("0" + Math.round((v + m) * 255).toString(16)).slice(-2); }).join("");
   }
   function hlTeamInk(g, p) {
     if (p && p.classList && p.classList.contains("hl-rows")) { hlTeamInkRows(g, p); return; }
