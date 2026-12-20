@@ -61,3 +61,14 @@
 .fx-bet b { color: var(--ink); font-size: 14px; }
 .fx-bet.up span, .fx-bet.won span { color: var(--accent); }
 .fx-bet.lost span { color: var(--live); }
+/* 8. Close-game nudge: one pill above the thumb, gone in 8 seconds */
+.fx-nudge { position: fixed; z-index: 61; right: calc(16px + var(--strip-w, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 92px); max-width: min(360px, calc(100vw - 32px - var(--strip-w, 0px))); display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 14px; border-radius: 18px; background: var(--card); border: 1px solid var(--live); box-shadow: 0 10px 28px rgba(0,0,0,.45); }
+.fx-ntx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.fx-ntx b { font-size: 15px; }
+.fx-nsub { display: flex; align-items: center; gap: 4px; }
+.fx-nsub > span { font-size: 13px; color: var(--live); font-weight: 700; white-space: nowrap; }
+.fx-ngo, .fx-noff { min-height: 44px; padding: 0 14px; border-radius: 999px; font: inherit; font-weight: 800; font-size: 14px; -webkit-tap-highlight-color: transparent; }
+.fx-ngo { background: var(--accent); color: var(--on-accent, #0c0c0c); border: 0; }
+.fx-ngo { flex: none; }
+.fx-noff { min-height: 32px; background: none; border: 0; color: var(--muted); padding: 0 6px; font-size: 13px; text-decoration: underline; }
+@media (prefers-reduced-motion: no-preference) { .fx-nudge { animation: fx-pop .35s ease-out; } }

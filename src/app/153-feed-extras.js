@@ -223,11 +223,12 @@
   function fxStepStart(g) { var was = Number(fxStore("slate-feed-step")[g.id]) || 1; FX.step = { gid: g.id, n: Math.max(1, was) }; FX.pl = null; FD.scOnly = false; FD.dlOpen = null; FD.more = 0; window.scrollTo(0, 0); renderFeed(); }
   function fxStepEnd() { if (!FX.step) return; fxStepSave(); FX.step = null; FX.noTake = true; fxLeave(); renderFeed(); }
   function fxStepGo(g, d) { if (!FX.step) return; var t = fxStepTotal(g, FD.sum || {}); FX.step.n = Math.max(1, Math.min(t, FX.step.n + d)); fxStepSave(); var sc = isDuo ? $("pane-r") : null; fdKeepY(renderFeed); if (d > 0) { var l = document.querySelector("#feed-body .fd-list"); if (l && l.getBoundingClientRect().top < 0) fxScroll(l, sc); } }
-  function fxLeave() { var c = document.querySelector(".fx-stepc"); if (c) c.remove(); var v = $("view-feed"); if (v) v.classList.remove("fx-stepping"); }
+  function fxStepOff() { var c = document.querySelector(".fx-stepc"); if (c) c.remove(); var v = $("view-feed"); if (v) v.classList.remove("fx-stepping"); }
+  function fxLeave() { var n = document.querySelector(".fx-nudge"); if (n) n.remove(); fxStepOff(); }
   function fxStepUi(body, g) {
     var list = body.querySelector(".fd-list"), v = $("view-feed");
     if (!FX.stepOn(g)) {  // the way in: a button in the Delay row while live, and in the button row once the game is over
-      if (FX.step && FX.step.gid !== g.id) FX.step = null; fxLeave(); if (!fxStepOk(g) || !list) return;
+      if (FX.step && FX.step.gid !== g.id) FX.step = null; fxStepOff(); if (!fxStepOk(g) || !list) return;
       var mk = function () { var b = el("button", "fd-scf fx-stepb", "Step through"); b.type = "button"; b.setAttribute("aria-label", "Step through this game from the start, one play at a time, without spoilers"); b.addEventListener("click", function (e) { e.stopPropagation(); fxStepStart(g); }); return b; };
       var row = body.querySelector(".fd-dlrow"); if (row) { var b1 = mk(); b1.textContent = "From the start"; b1.classList.add("fx-stepd"); row.appendChild(b1); }
       else if (status(g).kind === "over") { var bar = list.querySelector(".fd-bar"); if (bar) bar.appendChild(mk()); }
@@ -270,6 +271,40 @@
     bug.parentNode.insertBefore(wrap, bug.nextSibling);
   }
 
+
+  // 8. Close-game nudge. While you watch one game, another live game on your slate that turns tight late gets one pill near your thumb
+  // for 8 seconds: "SEA-PHI: 3-point game · 2:00 - 4th · Switch". Late and close, by sport: basketball last 2 minutes within 3, football
+  // last 2 minutes within 8, hockey last 5 minutes within 1, soccer 80th minute on within 1, baseball 9th inning on within 1.
+  // One game at a time, each game at most once every 10 minutes, never in Focus view or step-through. "Stop these" turns them off on this phone.
+  FX.nudged = {};
+  function fxTight(o, x) {
+    var sp = BX_SPORT[o.league], p = Number(x.p) || 0, ck = Number(x.ck) || 0, d = Math.abs((Number(x.a) || 0) - (Number(x.h) || 0));
+    if (sp === "bball") return p >= (hpHalves(o.league) ? 2 : 4) && ck <= 120 && d <= 3;
+    if (sp === "football") return p >= 4 && ck <= 120 && d <= 8;
+    if (sp === "hockey") return p >= 3 && ck <= 300 && d <= 1;
+    if (sp === "soccer") return p >= 2 && ck >= 4800 && d <= 1;
+    if (sp === "baseball") return p >= 9 && d <= 1;
+    return false;
+  }
+  function fxNudge(g) {
+    try { if (localStorage.getItem("slate-feed-nudge") === "off") return; } catch (e) {}
+    if (FX.stepOn(g) || document.documentElement.classList.contains("fd-cmp") || document.querySelector(".fx-nudge")) return;
+    var now = Date.now(), pick = null;
+    games().forEach(function (o) {
+      if (pick || o.id === g.id || !inLineup(o.id) || !feedHas(o) || status(o).kind !== "live") return;
+      var x = scoreRaw(o.id); if (!x || x.state !== "in" || !fxTight(o, x)) return;
+      if (now - (FX.nudged[o.id] || 0) < 600000) return; pick = { o: o, x: x };
+    });
+    if (!pick) return; var o = pick.o, x = pick.x, d = Math.abs(x.a - x.h); FX.nudged[o.id] = now;
+    var pl = el("div", "fx-nudge"); pl.setAttribute("role", "status");
+    var tx = el("span", "fx-ntx"); tx.appendChild(el("b", null, abbr(o, "away") + "\u2013" + abbr(o, "home") + ": " + (d === 0 ? "tied" : d + (BX_SPORT[o.league] === "football" || BX_SPORT[o.league] === "bball" ? "-point" : BX_SPORT[o.league] === "baseball" ? "-run" : "-goal") + " game")));
+    pl.appendChild(tx);
+    var go = el("button", "fx-ngo", "Switch"); go.type = "button"; go.addEventListener("click", function (e) { e.stopPropagation(); pl.remove(); FD.scope = "slate"; openFeed(o); });
+    var off = el("button", "fx-noff", "Stop these"); off.type = "button"; off.addEventListener("click", function (e) { e.stopPropagation(); try { localStorage.setItem("slate-feed-nudge", "off"); } catch (x2) {} pl.remove(); });
+    var sub = el("span", "fx-nsub"); sub.appendChild(el("span", null, x.detail || "")); sub.appendChild(off); tx.appendChild(sub); pl.appendChild(go); document.body.appendChild(pl);
+    setTimeout(function () { if (pl.isConnected) pl.remove(); }, 8000);
+  }
+
   function fxDecorate(body, g) {
     var sum = FD.id === g.id ? FD.sum : null; if (!sum || g.custom) return; if (FX.stepOn(g)) sum = fxCut(g, sum, FX.step.n);
     var warm = Date.now() - (FX.seen[g.id] || 0) < 30000;
@@ -281,4 +316,5 @@
     try { fxPlayer(body, g); } catch (e) {}
     try { fxStepUi(body, g); } catch (e) {}
     try { fxBet(body, g, sum); } catch (e) {}
+    try { fxNudge(g); } catch (e) {}
   }
