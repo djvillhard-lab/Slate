@@ -2,6 +2,7 @@
 // "Both: YouTube and NHL" on a card). Public sports data only, no key, no cost. Each answer is kept a minute at the edge so phones
 // with the same game open share one look.
 //   GET /api/clips?src=nhl&d=YYYY-MM-DD&a=TB&h=TOR   NHL.com's own video of every goal in that game (api-web.nhle.com)
+//   GET /api/clips?src=nbc                            NBC Sports' own Premier League videos (nbcsports.com feed), ~10 min after a goal
 //   GET /api/clips?src=yt&lg=nfl                      the newest uploads (Shorts and long) of that league's official YouTube channels
 // The phone matches a clip to its play (153-feed-extras.js): an NHL goal by scorer, period and time, exactly; a YouTube title by
 // the player's full name, the kind of play and the time, the same strict rule as ESPN's clips.
@@ -68,6 +69,41 @@ async function teamChannel(ctx, name) {
   });
 }
 
+// 3.290.0 (DJ: "I want goal clips quicker than 25 to 85 mins after they're scored"): NBC Sports puts each Premier League goal on its own
+// website about 10 minutes after it goes in, 15 to 60 minutes before the same video reaches YouTube. Its video feed
+// (nbcsports.com/watch/premier-league.rss, one read) gives each video's title, time and NBC's own MP4 (link.theplatform.com, the
+// same file NBC's player plays). Each new MP4 is checked once from Slate's server (a redirect to a video file, not a "blocked" file)
+// before the phone is told it can play; the answer is kept a day. Videos from the last 36 hours are kept, like YouTube's.
+const NBC_MP4 = /^https:\/\/link\.theplatform\.com\/s\/BxmELC\/media\/([\w-]{6,40})\?formats=MPEG4$/;
+async function nbcOk(ctx, id) {
+  return edge(ctx, "nbcok/" + id, 86400, async () => {
+    const r = await fetch("https://link.theplatform.com/s/BxmELC/media/" + id + "?formats=MPEG4", { redirect: "manual", headers: { "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" } });
+    const loc = r.headers.get("location") || "";
+    return { ok: r.status >= 300 && r.status < 400 && /^https:\/\//.test(loc) && /\.mp4(\?|$)/i.test(loc) && !/geo|block|unavail|error/i.test(loc), st: r.status, host: (loc.split("/")[2] || "").slice(0, 60) };
+  });
+}
+async function nbcClips(ctx) {
+  const r = await fetch("https://www.nbcsports.com/watch/premier-league.rss", { headers: { "user-agent": "Mozilla/5.0 Slate", "accept-language": "en-US,en;q=0.9" } });
+  let clips = [];
+  if (r.ok) {
+    const x = await r.text();
+    for (const m of x.matchAll(/<item>([\s\S]*?)<\/item>/g)) {
+      const e = m[1], t = /<title>([^<]*)<\/title>/.exec(e), l = /<link>(https:\/\/www\.nbcsports\.com\/watch\/[^<]{5,250})<\/link>/.exec(e), d = /<pubDate>([^<]+)<\/pubDate>/.exec(e);
+      const mp4 = /data-mp4="([^"]+)"/.exec(e), dur = /"duration":"(\d{1,8})"/.exec(e), th = /data-poster="(https:\/\/nbcsports\.brightspotcdn\.com\/[^"]{10,600})"/.exec(e);
+      const at = d ? new Date(d[1]) : null;
+      if (!t || !l || !mp4 || !NBC_MP4.test(unesc(mp4[1])) || !at || isNaN(at)) continue;
+      clips.push({ v: "nbc-" + NBC_MP4.exec(unesc(mp4[1]))[1], h: unesc(t[1]).slice(0, 200), at: at.toISOString(), ch: "NBC Sports", mp4: unesc(mp4[1]), web: l[1], d: dur ? Math.round(+dur[1] / 1000) : 0, th: th ? unesc(th[1]) : "" });
+    }
+  }
+  const kk = new Request("https://slate.cache/clips/keep/nbc-epl"), old = await caches.default.match(kk).then((x) => (x ? x.json() : []), () => []);
+  const seen = new Set(clips.map((c) => c.v)), since = new Date(Date.now() - 36 * 3600e3).toISOString();
+  clips = clips.concat((Array.isArray(old) ? old : []).filter((c) => c && c.v && !seen.has(c.v))).filter((c) => c.at >= since).sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, 150);
+  let n = 0;  // at most 12 new checks a run (Cloudflare's 50 outside requests a run)
+  for (const c of clips) { if (c.ok != null || n >= 12) continue; n++; const k = await nbcOk(ctx, c.v.slice(4)).catch(() => null); if (k) { c.ok = k.ok; c.okHost = k.host; c.okSt = k.st; } }
+  try { ctx.waitUntil(caches.default.put(kk, new Response(JSON.stringify(clips), { headers: { "cache-control": "public, max-age=172800" } }))); } catch (e) {}
+  return { clips };
+}
+
 export async function clipsRoute(env, url, ctx, { json }) {
   const src = url.searchParams.get("src");
   if (src === "nhl") {
@@ -103,13 +139,8 @@ export async function clipsRoute(env, url, ctx, { json }) {
       return json(v);
     } catch (e) { return json({ clips: [], err: "yt" }); }
   }
-  if (src === "nbcprobe") {  // TEMPORARY (Dec 20, DJ OK'd on a card): what NBC's goal-video pages are made of, to see if their player can play in Slate. Remove after.
-    const path = url.searchParams.get("p") || "";
-    if (!/^\/[a-z0-9\/.-]{1,200}$/.test(path)) return json({ error: "bad path" }, 400);
-    const r = await fetch("https://www.nbcsports.com" + path, { headers: { "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1", "accept-language": "en-US,en;q=0.9" } });
-    const t = await r.text(), hits = new Set();
-    for (const m of t.matchAll(/.{0,160}(theplatform|mpx|vplayer|\.m3u8|\.mp4|videoId|mediaId|"pid"|iframe|embed|<link[^>]+(rss|sitemap)|datePublished|uploadDate|contentUrl|embedUrl|\/watch\/[a-z-]+\/[a-z-]+\/[a-z0-9-]{12,}).{0,160}/gi)) { hits.add(m[0]); if (hits.size > 150) break; }
-    return json({ status: r.status, len: t.length, hits: [...hits], head: path.endsWith(".rss") ? t.slice(0, 9000) : "" });
+  if (src === "nbc") {
+    try { return json(await edge(ctx, "nbc/epl", 60, () => nbcClips(ctx))); } catch (e) { return json({ clips: [], err: "nbc" }); }
   }
   return json({ error: "bad source" }, 400);
 }

@@ -71,8 +71,8 @@
     var box = el("div", "lp-plb"), fw = el("div", "lp-plf"), vd = document.createElement("video");
     vd.src = v.mp4; if (v.th) vd.poster = v.th; vd.controls = true; vd.autoplay = true; vd.playsInline = true; vd.setAttribute("playsinline", ""); vd.preload = "auto";
     fw.appendChild(vd); box.appendChild(fw);
-    var meta = el("div", "lp-plm"), t = el("div"); t.appendChild(el("b", null, v.h)); var sub = el("span", null, "ESPN" + (v.d ? " · " + scLen(v.d) : "")); t.appendChild(sub); meta.appendChild(t); box.appendChild(meta);
-    vd.addEventListener("error", function () { sub.textContent = "This clip won't play here. Open it on ESPN."; });
+    var meta = el("div", "lp-plm"), t = el("div"); t.appendChild(el("b", null, v.h)); var by = v.by || "ESPN", sub = el("span", null, by + (v.d ? " · " + scLen(v.d) : ""));  /* 3.290.0: NBC Sports' Premier League goals play here too */ t.appendChild(sub); meta.appendChild(t); box.appendChild(meta);
+    vd.addEventListener("error", function () { sub.textContent = v.web ? "This clip won't play here. Open it on " + by + "." : "This clip won't play right now."; });
     var row = el("div", "lp-plr");
     if (v.web) { var a = el("a", "dv-btn"); a.href = v.web; a.target = "_blank"; a.rel = "noopener"; a.appendChild(el("span", null, "Open on ESPN")); a.addEventListener("click", function (e) { if (inApp()) { e.preventDefault(); nativePost({ t: "open", url: v.web }); } }); row.appendChild(a); }
     var cl = el("button", "dv-btn main"); cl.type = "button"; cl.appendChild(el("span", null, "Close")); cl.addEventListener("click", scClose); row.appendChild(cl); box.appendChild(row);

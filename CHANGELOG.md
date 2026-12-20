@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.290.0 (Dec 20, 2026)
+TestFlight: 3.268.4, no new build (web only)
+- Live feed, Premier League: goal clips now come from NBC Sports' own website, which posts each goal about 10 minutes after it goes in (YouTube takes 25 to 85 minutes). The clip plays in Slate's clip sheet. Slate's server first checks that NBC's video file opens before a goal gets the ▶ Clip button. NBC's YouTube video is still used when the website has none. The website also has some goals YouTube skips (like Osorio's opener today).
+
 ## 3.289.0 (Dec 20, 2026)
 TestFlight: 3.268.4, no new build (web only)
 - Live feed, Premier League: goal cards now get a ▶ Clip button with NBC Sports' own video of that goal, played inside Slate. NBC posts each goal 25 to 85 minutes after it goes in, so clips show up later than in the NBA or NHL. A clip goes on a goal only when its title names that scorer and one of the two teams; when a player scores twice, the title has to say which goal ("2-0", "doubles", "level"). Checked on today's 13 goals: 12 matched, none wrong (the other had no video of its own). As with every YouTube clip, the button shows only when the video can play inside Slate.

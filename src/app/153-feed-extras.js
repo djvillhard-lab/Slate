@@ -498,7 +498,8 @@
       goals.push({ pid: "c" + (c.sequence != null ? c.sequence : i), nm: k, last: fxN(scLast(nm)), wc: Date.parse(p.wallclock || "") || 0, to: to, us: run[to], them: run[to === "away" ? "home" : "away"], nth: by[k], own: own }); });
     if (!goals.length) return [];
     var word = function (h, w) { return new RegExp("(^| )" + w.replace(/ /g, " +") + "s?( |$)").test(h); }, out = [], took = {};
-    clips.filter(function (v) { return /^[\w-]{11}$/.test(v.v || "") && v.ch === "NBC Sports" && /\|\s*Premier League\s*$/i.test(v.h || "") && !/highlights|recap|reacts?|press|interview|every goal|top \d+|best/i.test(v.h || ""); })
+    var site = function (v) { return v.ok === true && /^nbc-[\w-]{6,40}$/.test(v.v || "") && /^https:\/\/link\.theplatform\.com\//.test(v.mp4 || ""); };  // 3.290.0: NBC's site, checked playable by Slate's server
+    clips.filter(function (v) { return v.ch === "NBC Sports" && (site(v) || (/^[\w-]{11}$/.test(v.v || "") && /\|\s*Premier League\s*$/i.test(v.h || ""))) && !/highlights|\bhls\b|recap|reacts?|press|interview|every goal|top \d+|best|update|preview|mic.?d/i.test(v.h || ""); })
       .sort(function (x, y) { return x.at < y.at ? -1 : 1; }).forEach(function (v) {
         var h = fxN(String(v.h).replace(/\|.*$/, "")), pub = Date.parse(v.at || "") || 0; if (!pub || !tn.some(function (t) { return word(h, t); })) return;
         var c = goals.filter(function (x) { return !took[x.pid] && x.wc && x.wc < pub && pub - x.wc < 3 * 3600e3 && word(h, x.nm); });
@@ -517,9 +518,9 @@
             return false; });
           c = fit; }
         if (c.length !== 1) return;
-        took[c[0].pid] = 1; out.push({ pid: c[0].pid, c: fxYtClip(v), v: v.v });
+        took[c[0].pid] = 1; out.push({ pid: c[0].pid, c: site(v) ? { mp4: v.mp4, h: v.h, d: +v.d || 0, th: /^https:\/\/nbcsports\.brightspotcdn\.com\//.test(v.th || "") ? v.th : "", by: "NBC Sports", web: "" } : fxYtClip(v), v: v.v, site: site(v) });
       });
-    return out.filter(function (x) { var ok = FX.ytOk[x.v]; if (ok !== 1) { if (ok == null) fxYtProbe(x.v, g); return false; } return true; });  // only a clip YouTube lets play inside Slate
+    return out.filter(function (x) { if (x.site) return true; var ok = FX.ytOk[x.v]; if (ok !== 1) { if (ok == null) fxYtProbe(x.v, g); return false; } return true; });  // only a clip YouTube lets play inside Slate
   }
   function fxGet(C, k, url, live, done) {
     var at = C[k + "At"] || 0; if (C[k + "Busy"] || Date.now() - at < (live ? 60000 : 900000) || document.visibilityState === "hidden") return;
@@ -534,7 +535,8 @@
     var redo = function () { C.dirty = true; var b2 = document.getElementById("feed-body"); if (b2 && FD.id === g.id && FD.sum) fxClipTags(b2, g, FD.sum); };
     fxGet(C, "espn", bxApi(g.league, "videos?event=" + ev), live, redo);
     if (g.league === "nhl") { var ab = fxAbbrs(sum), d = fxEtDay(g); if (ab.a && ab.h && d) fxGet(C, "nhl", "/api/clips?src=nhl&d=" + d + "&a=" + encodeURIComponent(ab.a) + "&h=" + encodeURIComponent(ab.h), live, redo); }
-    if (FX_YT_LG[g.league] && BX_SPORT[g.league] === "soccer") fxGet(C, "yt", "/api/clips?src=yt&lg=" + g.league, live, redo);  // NBC Sports only, no club channels
+    if (FX_YT_LG[g.league] && BX_SPORT[g.league] === "soccer") { fxGet(C, "yt", "/api/clips?src=yt&lg=" + g.league, live, redo);  // NBC Sports only, no club channels
+      if (g.league === "epl") fxGet(C, "nbc", "/api/clips?src=nbc", live, redo); }  // 3.290.0: NBC's own site, ~10 min after the goal
     else if (FX_YT_LG[g.league]) { var tn = ((((sum.header || {}).competitions || [])[0] || {}).competitors || []).map(function (c) { return String((c.team || {}).displayName || ""); }).filter(Boolean).join("|");
       fxGet(C, "yt", "/api/clips?src=yt&lg=" + g.league + (tn ? "&t=" + encodeURIComponent(tn) : ""), live, redo); }
     fxClipTags(body, g, sum);
@@ -547,7 +549,7 @@
       (((C.espn || {}).videos) || []).slice(0, 40).forEach(function (v) { var p = fxClipMatch(g, sum, v); put(p, p && scClip(v)); });
       (((C.nhl || {}).goals) || []).forEach(function (x) { if (!/^\d{6,20}$/.test(x.clip || "")) return; var p = fxNhlMatch(sum, x);
         put(p, { kind: "frame", src: "https://players.brightcove.net/6415718365001/D3UCGynRWU_default/index.html?videoId=" + x.clip + "&autoplay=true", h: x.first + " " + x.last + " goal", by: "NHL", web: /^https:\/\/(www\.)?nhl\.com\//.test(x.url || "") ? x.url : "" }); });
-      if (BX_SPORT[g.league] === "soccer") fxSocClips(g, sum, ((C.yt || {}).clips) || []).forEach(function (x) { put({ id: x.pid }, x.c); });
+      if (BX_SPORT[g.league] === "soccer") fxSocClips(g, sum, (((C.nbc || {}).clips) || []).concat(((C.yt || {}).clips) || [])).forEach(function (x) { put({ id: x.pid }, x.c); });
       else (((C.yt || {}).clips) || []).forEach(function (v) { if (!/^[\w-]{11}$/.test(v.v || "")) return;
         var p = (v.team ? null : fxClipMatch(g, sum, { headline: v.h, originalPublishDate: v.at })) || fxYtRoster(g, sum, v);
         if (!p || C.m[fxClipPid(g, p)]) return;
