@@ -53,3 +53,11 @@
 .fx-stepc button:disabled { opacity: .45; }
 .fx-stepping .fd-bar { justify-content: flex-end; }
 .fx-stepping #feed-body { padding-bottom: 96px; }
+/* 6. Your bet, live: one slim row per bet under the score bar */
+.fx-bets { display: grid; gap: 4px; margin: 6px 0 2px; }
+.fx-bet { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 6px 12px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 10%, var(--card)); box-shadow: inset 3px 0 0 var(--accent); font-size: 13px; font-weight: 700; color: var(--muted); }
+.fx-bet.one { background: color-mix(in srgb, var(--myb-c) 12%, var(--card)); box-shadow: inset 3px 0 0 var(--myb-c); }
+.fx-bet.two { background: linear-gradient(90deg, color-mix(in srgb, var(--myb-a) 12%, var(--card)), color-mix(in srgb, var(--myb-h) 12%, var(--card))); box-shadow: inset 3px 0 0 var(--myb-a); }
+.fx-bet b { color: var(--ink); font-size: 14px; }
+.fx-bet.up span, .fx-bet.won span { color: var(--accent); }
+.fx-bet.lost span { color: var(--live); }

@@ -245,6 +245,31 @@
     c.appendChild(pv); c.appendChild(nx); document.body.appendChild(c);
   }
 
+
+  // 6. Your bet, live. A game you added to My bets gets one slim row under the score bar per bet: the bet and how it stands right now
+  // ("CHA -4.5 · covering by 0.5", "Over 220.5 · 161 so far, needs 60 more"). Spreads, moneylines and totals use the score the feed is
+  // showing (so a delay doesn't give anything away early); player lines use My bets' own box score reading. No bet, no row.
+  function fxBet(body, g, sum) {
+    if (typeof mybFor !== "function" || FX.stepOn(g)) return; var bets = mybFor(g); if (!bets.length) return;
+    var bug = body.querySelector(".fd-bug"); if (!bug) return; var sc0 = fxScore(sum), st = ((((sum.header || {}).competitions || [])[0] || {}).status || {}).type || {};
+    var wrap = el("div", "fx-bets");
+    bets.slice(0, 3).forEach(function (b) {
+      var r = null;
+      if (b.kind !== "prop" && sc0 && st.state === "in") {
+        var a = sc0.a, h = sc0.h, mine = b.sd === "home" ? h - a : a - h;
+        if (b.kind === "spread") r = { s: "live", m: mine + Number(b.line) };
+        else if (b.kind === "ml") r = b.sd === "draw" ? { s: "live", m: -Math.abs(a - h) } : { s: "live", m: mine };
+        else if (b.kind === "total") { var t = a + h, L = Number(b.line), ov = b.ou === "over"; r = { now: t, m: ov ? t - L : L - t, s: t > L ? (ov ? "won" : "lost") : "live", early: t > L }; }
+        if (r) { r.a = a; r.h = h; }
+      }
+      if (!r) r = mybResult(b);
+      var say = mybSay(b, r, g, true), row = el("div", "fx-bet" + (say.c ? " " + say.c : ""));
+      row.appendChild(el("b", null, mybLabel(b, g))); row.appendChild(el("span", null, String(say.t || "").replace(/^Live[^·]*· /, "")));
+      mybTone(row, b, g); wrap.appendChild(row);
+    });
+    bug.parentNode.insertBefore(wrap, bug.nextSibling);
+  }
+
   function fxDecorate(body, g) {
     var sum = FD.id === g.id ? FD.sum : null; if (!sum || g.custom) return; if (FX.stepOn(g)) sum = fxCut(g, sum, FX.step.n);
     var warm = Date.now() - (FX.seen[g.id] || 0) < 30000;
@@ -255,4 +280,5 @@
     try { fxTakeover(body, g, warm); } catch (e) {}
     try { fxPlayer(body, g); } catch (e) {}
     try { fxStepUi(body, g); } catch (e) {}
+    try { fxBet(body, g, sum); } catch (e) {}
   }
