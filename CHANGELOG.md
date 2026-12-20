@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.279.0 (Dec 20, 2026)
+TestFlight: 3.268.4, no new build (web only)
+- Live feed, family only: hold a play for half a second to react with 🔥 😱 😂 or 👏. Everyone in the family (you and the people you added) sees the reactions on that play's top line, and tapping them shows who. One reaction per person per play; picking the same one again takes it back. People who signed up on their own don't see or send any.
+
 ## 3.278.0 (Dec 20, 2026)
 TestFlight: 3.268.4, no new build (web only)
 - Live feed: while you watch one game, another live game on your slate that gets tight late pops up one pill above your thumb for 8 seconds ("SF–GW: 2-point game · 2:28 - OT") with a Switch button that takes you there. Late and close means: basketball's last 2 minutes within 3, football's last 2 minutes within 8, hockey's last 5 minutes within 1, soccer from the 80th minute within 1, baseball from the 9th inning within 1. One at a time, each game at most once every 10 minutes, never in Focus view or step-through. "Stop these" on the pill turns them off on this phone.

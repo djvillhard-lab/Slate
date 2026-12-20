@@ -224,7 +224,7 @@
   function fxStepEnd() { if (!FX.step) return; fxStepSave(); FX.step = null; FX.noTake = true; fxLeave(); renderFeed(); }
   function fxStepGo(g, d) { if (!FX.step) return; var t = fxStepTotal(g, FD.sum || {}); FX.step.n = Math.max(1, Math.min(t, FX.step.n + d)); fxStepSave(); var sc = isDuo ? $("pane-r") : null; fdKeepY(renderFeed); if (d > 0) { var l = document.querySelector("#feed-body .fd-list"); if (l && l.getBoundingClientRect().top < 0) fxScroll(l, sc); } }
   function fxStepOff() { var c = document.querySelector(".fx-stepc"); if (c) c.remove(); var v = $("view-feed"); if (v) v.classList.remove("fx-stepping"); }
-  function fxLeave() { var n = document.querySelector(".fx-nudge"); if (n) n.remove(); fxStepOff(); }
+  function fxLeave() { var n = document.querySelector(".fx-nudge"); if (n) n.remove(); var rp = document.querySelector(".fx-rxpick"); if (rp) rp.remove(); fxStepOff(); }
   function fxStepUi(body, g) {
     var list = body.querySelector(".fd-list"), v = $("view-feed");
     if (!FX.stepOn(g)) {  // the way in: a button in the Delay row while live, and in the button row once the game is over
@@ -305,6 +305,58 @@
     setTimeout(function () { if (pl.isConnected) pl.remove(); }, 8000);
   }
 
+
+  // 9. Family reactions. Hold a play for half a second to send 🔥 😱 😂 👏; the family (the "Watching too" circle: DJ and the people he
+  // added) sees them on that play's top line, with names on a tap. Saved by the server (worker/reacts.js, POST /api/react); read when a
+  // game's feed opens and again at most every 30 seconds while it redraws (no timer of its own). Not for people outside the family.
+  var FX_RX = ["\uD83D\uDD25", "\uD83D\uDE31", "\uD83D\uDE02", "\uD83D\uDC4F"];
+  FX.rx = {}; FX.rxAt = {}; FX.rxOpen = {}; FX.rxFam = (function () { try { return localStorage.getItem("slate-cw-fam") !== "0"; } catch (e) { return true; } })();
+  function fxRxAsk(g, pid, emoji) {
+    var pass = slatePass(); if (!pass || !FX.rxFam) return; FX.rxAt[g.id] = Date.now();
+    var body = { pass: pass, date: state.date, game: g.id }; if (pid != null) { body.pid = pid; body.emoji = emoji || ""; }
+    fetch("/api/react", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); }).then(function (j) {
+        if (!j || !j.ok) return; if (!j.family) { FX.rxFam = false; return; }
+        var before = JSON.stringify(FX.rx[g.id] || {}); FX.rx[g.id] = { plays: j.plays || {}, mine: j.mine || {} };
+        if (JSON.stringify(FX.rx[g.id]) !== before && state.view === "feed" && state.feedId === g.id) renderFeed(true);
+      }, function () {});
+  }
+  function fxRxPick(g, card) {
+    var old = document.querySelector(".fx-rxpick"); if (old) old.remove();
+    var pid = card.getAttribute("data-id"), R = FX.rx[g.id] || { plays: {}, mine: {} }, mine = (R.mine || {})[pid] || "";
+    var w = el("div", "fx-rxpick"); w.setAttribute("role", "group"); w.setAttribute("aria-label", "React to this play");
+    FX_RX.forEach(function (e) { var b = el("button", "fx-rxb" + (mine === e ? " on" : ""), e); b.type = "button"; b.setAttribute("aria-pressed", mine === e ? "true" : "false");
+      b.addEventListener("click", function (ev) { ev.stopPropagation(); w.remove();
+        var plays = R.plays || {}, p = plays[pid] = plays[pid] || {}; Object.keys(p).forEach(function (k) { p[k] = p[k].filter(function (n) { return n !== "You"; }); if (!p[k].length) delete p[k]; });
+        var next = mine === e ? "" : e; if (next) (p[next] = p[next] || []).unshift("You"); R.mine = R.mine || {}; if (next) R.mine[pid] = next; else delete R.mine[pid]; R.plays = plays; FX.rx[g.id] = R;
+        fdKeepY(renderFeed); fxRxAsk(g, pid, next); });
+      w.appendChild(b); });
+    var r = card.getBoundingClientRect(); w.style.top = Math.max(8, r.top - 58) + "px"; document.body.appendChild(w);
+    var bye = function (ev) { if (w.contains(ev.target)) return; w.remove(); document.removeEventListener("pointerdown", bye, true); window.removeEventListener("scroll", bye2, true); };
+    var bye2 = function () { w.remove(); document.removeEventListener("pointerdown", bye, true); window.removeEventListener("scroll", bye2, true); };
+    setTimeout(function () { document.addEventListener("pointerdown", bye, true); window.addEventListener("scroll", bye2, true); }, 0);
+  }
+  function fxReacts(body, g) {
+    if (!FX.rxFam || g.custom || FX.stepOn(g) || !slatePass() || state.date !== todayInHome()) return;
+    if (Date.now() - (FX.rxAt[g.id] || 0) > 30000 && document.visibilityState !== "hidden") fxRxAsk(g);
+    var list = body.querySelector(".fd-list"); if (!list) return; var R = FX.rx[g.id] || { plays: {} };
+    Array.prototype.forEach.call(list.querySelectorAll(".fd-play[data-id]"), function (card) {
+      var pid = card.getAttribute("data-id"), p = (R.plays || {})[pid];
+      if (p && Object.keys(p).length) { var ph = card.querySelector(".fd-ph > span"), host = ph || card.querySelector(".fd-pt, .fd-px");
+        if (host) { var sp = el("span", "fx-rx"), names = []; FX_RX.forEach(function (e) { if (!p[e]) return; sp.appendChild(el("i", null, e + (p[e].length > 1 ? p[e].length : ""))); names.push(e + " " + p[e].join(", ")); });
+          if (FX.rxOpen[g.id + "|" + pid]) { sp.textContent = names.join(" \u00b7 "); sp.classList.add("open"); }
+          sp.setAttribute("role", "button"); sp.setAttribute("aria-label", "Reactions: " + names.join("; ") + ". Tap to " + (sp.classList.contains("open") ? "hide" : "see") + " who.");
+          sp.addEventListener("click", function (e) { e.stopPropagation(); var k = g.id + "|" + pid; FX.rxOpen[k] = !FX.rxOpen[k]; fdKeepY(renderFeed); });
+          if (ph) ph.appendChild(sp); else host.parentNode.insertBefore(sp, host); } }
+      var t = null, x0 = 0, y0 = 0, fired = false;
+      card.addEventListener("pointerdown", function (e) { if (e.button > 0 || e.target.closest("button, a, .fd-pl")) return; fired = false; x0 = e.clientX; y0 = e.clientY; clearTimeout(t); t = setTimeout(function () { fired = true; if (navigator.vibrate) try { navigator.vibrate(10); } catch (x) {} fxRxPick(g, card); }, 500); });
+      card.addEventListener("pointermove", function (e) { if (t && (Math.abs(e.clientX - x0) > 10 || Math.abs(e.clientY - y0) > 10)) { clearTimeout(t); t = null; } });
+      ["pointerup", "pointercancel", "pointerleave"].forEach(function (n) { card.addEventListener(n, function () { clearTimeout(t); t = null; }); });
+      card.addEventListener("click", function (e) { if (fired) { e.stopPropagation(); e.preventDefault(); fired = false; } }, true);
+      card.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    });
+  }
+
   function fxDecorate(body, g) {
     var sum = FD.id === g.id ? FD.sum : null; if (!sum || g.custom) return; if (FX.stepOn(g)) sum = fxCut(g, sum, FX.step.n);
     var warm = Date.now() - (FX.seen[g.id] || 0) < 30000;
@@ -317,4 +369,5 @@
     try { fxStepUi(body, g); } catch (e) {}
     try { fxBet(body, g, sum); } catch (e) {}
     try { fxNudge(g); } catch (e) {}
+    try { fxReacts(body, g); } catch (e) {}
   }

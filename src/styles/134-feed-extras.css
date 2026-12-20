@@ -72,3 +72,12 @@
 .fx-ngo { flex: none; }
 .fx-noff { min-height: 32px; background: none; border: 0; color: var(--muted); padding: 0 6px; font-size: 13px; text-decoration: underline; }
 @media (prefers-reduced-motion: no-preference) { .fx-nudge { animation: fx-pop .35s ease-out; } }
+/* 9. Family reactions: the picker over a held play, and the counts on its top line */
+.fd-list .fd-play[data-id] { -webkit-touch-callout: none; }
+.fx-rxpick { position: fixed; z-index: 62; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; padding: 6px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 10px 28px rgba(0,0,0,.45); }
+.fx-rxb { width: 46px; height: 46px; border-radius: 50%; border: 0; background: none; font-size: 26px; line-height: 1; -webkit-tap-highlight-color: transparent; }
+.fx-rxb.on { background: color-mix(in srgb, var(--accent) 28%, transparent); }
+.fx-rx { margin-left: 6px; white-space: nowrap; cursor: pointer; padding: 6px 0; }
+.fx-rx.open { white-space: normal; color: var(--ink); font-weight: 700; }
+.fx-rx i { font-style: normal; font-weight: 800; color: var(--ink); margin-right: 4px; }
+@media (prefers-reduced-motion: no-preference) { .fx-rxpick { animation: fx-pop .2s ease-out; } }

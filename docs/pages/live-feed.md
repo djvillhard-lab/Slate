@@ -380,3 +380,32 @@ Also 3.81.3: `fdList` no longer pins the on-screen game first once a filter was 
   No "Team high" chip, row tint or follow star in the table; lit numbers stay. Mockups A/B/C in project files `box-layout/`.
 
 3.270.2 (DJ, Dec 19: "This Boise State touchdown play doesn't say what happened with the extra point"): the try after a touchdown. College text writes a two-point try as "#14 M.Cutforth pass attempt failed", which the play sentence (`fdWords` `pat()`) didn't read, so the card stopped at the touchdown. `pat()` now reads kicks (good, missed, blocked) and college two-point passes and runs; when the wording is new it falls back to ESPN's `pointAfterAttempt` on the play (`fdPatEspn`: text "Extra Point Good" / "Two Point Pass", value = points scored, 0 = failed). NFL two-point plays still show ESPN's lines ("2-pt good: Herbert to Njoku" from `fdLines`), since `fdWordsNfl` skips TWO-POINT plays. Also "An 18-yard touchdown" (was "A 18").
+
+## 3.271.0 to 3.279.0 (Dec 19–20, 2026): nine extras (DJ: "implement everything, including the extras")
+DJ picked all nine ideas from the Live feed ideas page (https://claude.ai/artifact/C3Z1K78uo9wp7qc9FXWNYM, source in project files
+`live-feed-ideas/`). All live in `src/app/153-feed-extras.js` (`fxDecorate(body, g)`, called first in `fdSettle`, like Explain this call) and
+`src/styles/134-feed-extras.css`. They decorate the DOM each sport already draws, so the sport files are untouched except two hooks in 145.
+- 3.271.0 Since you left (`fxSince`): `slate-feed-left` = {gameId: {pid of the newest card, score, time}}, saved on every redraw (not while a
+  filter, player mode or step-through hides plays). A redraw more than 30 s after the last one for that game is a new visit: the saved mark
+  becomes `FX.snap`, a pill counts the cards above it and the points since, and a "You left here" line goes before that card.
+- 3.272.0 Quarter recaps (`fxRecaps`): any card whose ESPN play is End Period / End of Half / End of Regulation gets who won that period and
+  three counts from that period's plays (basketball top scorer by scoreValue, FG from shootingPlay minus free throws, lead changes; football
+  isTurnover, scoring plays; hockey Shot+Goal types, Penalty types). Soccer and baseball have none. `fdNoteRead` now reads the NFL's "END QUARTER 3".
+- 3.273.0 Win chance line (`fxWinLine`): the `.fd-wp` bar is a toggle (`slate-feed-wpline`); the line is the away team's chance from
+  `sum.winprobability` (live games only, since the bar only shows live). Football scores are dots (`sum.scoringPlays`); biggest swing named.
+- 3.274.0 Big-moment takeover (`fxTakeover`): only the list's first card, only when it is `.fd-new.fd-moment`, only on a warm visit while live,
+  once per play, not after leaving step-through (`FX.noTake`), never with Reduce Motion. Pointer-events none.
+- 3.275.0 Player mode (`fxPlayer`): every `.fd-pl` row is a button; `FX.pl` hides other cards (`.fx-hide`) and raises `FD.more` to 30
+  batches (put back on close or a new visit). Bar shows the newest row's face and frozen line.
+- 3.276.0 Step-through (`fxCut`, `fxStepUi`): renderFeed draws from ESPN's summary cut to the first n plays (drives or plays, win probability,
+  header score and status; hockey/baseball team stats emptied). `.fx-stepping` hides chips, box score, stat lines, timer, watch link,
+  Explain. `slate-feed-step` keeps n per game. Entry: "From the start" in the Delay row (live) or "Step through" in the bar (finished).
+  Not soccer (commentary isn't a clean play list). Controls are fixed on document.body; `fxLeave` (called when leaving the page) removes them.
+- 3.277.0 Your bet, live (`fxBet`): `mybFor(g)` rows under the score bar; spread/ml/total from the feed's own (possibly delayed) score.
+- 3.278.0 Close-game nudge (`fxNudge`): slate games' `LIVE` period/clock/score on each redraw; thresholds in `fxTight`; one pill, 8 s, 10 min
+  per game; `slate-feed-nudge=off` ("Stop these"). Not in Focus view (`html.fd-cmp`) or step-through.
+- 3.279.0 Family reactions (`fxReacts`; tap the emojis on a top line to see names, `FX.rxOpen`, `worker/reacts.js`, POST /api/react): hold a play 0.5 s for 🔥 😱 😂 👏. Stored in
+  `reacts/<date>/<game>` {r: {"pid|uid": emoji}} (worker-only, not public). Family = cowatch's `circle` (tester and self-signups get
+  `family:false` and nothing shows). Read on open, then at most every 30 s on redraws. Checked with a faked /api/react answer, since
+  the test account isn't family: look at it with DJ's or Drew's account at the next live game.
+- Open: none of the nine were seen on a phone yet; the nudge and takeover were checked by forcing them on in a local build.
