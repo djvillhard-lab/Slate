@@ -378,6 +378,67 @@
     var sd = A > H ? "away" : "home", hx = fxMoodHex(bug, g, sd), c = fxRgb(hx, Math.min(0.32, al)); if (!c) { bug.style.backgroundImage = ""; return; }
     bug.style.backgroundImage = "linear-gradient(" + (sd === "away" ? "90deg" : "270deg") + ", " + c + " 0%, " + fxRgb(hx, Math.min(0.32, al) * 0.35) + " 55%, rgba(0,0,0,0) 100%)";
   }
+  // 3.281.0 Play clips (DJ picked "Clip button on the matching play", Dec 19): ESPN's official clips for the game (videos?event=, the
+  // same list Key plays and story clips use) are matched to their play by the player's name, the kind of play and the time, and that
+  // card gets a small "Clip" tag in its top line (no new line). Tapping it plays the clip in the app's player. A clip that doesn't match
+  // one play clearly gets no tag. Asked at most once a minute per game, only while the feed is open on screen; ESPN posts clips about
+  // 1 to 8 minutes after the play (NBA and NHL most, some NFL, rarely college).
+  FX.clips = {};
+  var FX_CLIP_KIND = [
+    [/\b(dunk|slam|flush|jam|throws? down|rocks the rim|posterize|alley[- ]oop)/i, /dunk|alley oop/i],
+    [/\b(3-point|three|from deep|triple|from downtown|range|trey)/i, /three point/i],
+    [/\b(block|rejection|denies|swat|stuff)/i, /block/i],
+    [/\b(save|robs|stops|denies)\b/i, /saved by/i],
+    [/\b(goal|scores|nets|tallies|lights the lamp|buries|one-timer|snipe|finds the back of the net)\b/i, /goal/i],
+    [/\b(TD|touchdown|scores|takes it to the house|end zone)\b/i, /touchdown/i],
+    [/\b(field goal|FG|kick)\b/i, /field goal/i],
+    [/\b(interception|picks off|pick-six|INT)\b/i, /intercept/i],
+    [/\b(sack|strip)/i, /sack|fumble/i],
+    [/\b(and-1|bucket|layup|jumper|floater|fadeaway|hook)/i, /makes/i]
+  ];
+  function fxClipPid(g, p) { return BX_SPORT[g.league] === "bball" && typeof hpPid === "function" ? hpPid(p) : String(p.id || p.sequenceNumber || ""); }
+  function fxClipMatch(g, sum, v) {
+    var h = String(v.headline || ""); if (/highlights|recap|postgame|press conference|interview|injur|carted|celebrat|reacts|mic'd|presser|breaks down/i.test(h)) return null;
+    var nm = /^([A-Z][\w.'\-]+(?: [A-Z][\w.'\-]+){0,3})/.exec(h); if (!nm) return null;
+    var parts = nm[1].split(" ").filter(function (w) { return !/^(Jr\.?|Sr\.?|II|III|IV)$/.test(w); }), last = (parts[parts.length - 1] || "").replace(/'s$/, ""); if (last.length < 3 || parts.length > 3) return null;
+    var kind = null; FX_CLIP_KIND.some(function (k) { if (k[0].test(h)) { kind = k[1]; return true; } return false; }); if (!kind) return null;
+    var pub = Date.parse(v.originalPublishDate || v.published || "") || 0; if (!pub) return null;
+    // accuracy first (DJ: "focus on accuracy and speed"): the play must carry the player's full name ("Patrick Williams") or, in
+    // football's style, initial and last name ("P.Williams"), be the right kind of play, and be the only such play in the 15 minutes
+    // before the clip went up. Anything less clear gets no tag.
+    var rx = function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }, first = parts.length > 1 ? parts[0] : "";
+    if (!first) return null;
+    var lr = new RegExp("(\\b" + rx(first) + "\\s+" + rx(last) + "\\b)|(\\b" + rx(first.charAt(0)) + "\\.\\s?" + rx(last) + "\\b)"), best = null, bt = 0, n = 0;
+    fxPlays(sum).forEach(function (p) {
+      var wc = p.wallclock ? Date.parse(p.wallclock) : 0; if (!wc || wc > pub || pub - wc > 900000) return;
+      var tx = String(p.text || "").replace(/,?\s*assists?:.*$/i, "").replace(/\([^)]*assists?\)/i, "") + " " + String((p.type || {}).text || ""); if (!lr.test(tx) || !kind.test(tx)) return;  // a player named only for the assist is not the play's player
+      n++; if (wc > bt) { bt = wc; best = p; }
+    });
+    return best && n === 1 ? best : null;  // two or more plays fit: no tag
+  }
+  function fxClips(body, g, sum) {
+    if (!window.SLATE_SELF || !bxBase(g.league) || typeof scClip !== "function" || g.custom) return;
+    var k = status(g).kind; if (k === "upcoming") return;
+    var ev = String((sum.header || {}).id || ""); if (!/^\d+$/.test(ev)) return;  // ESPN's event id from the feed's own summary
+    var C = FX.clips[g.id] || (FX.clips[g.id] = { at: 0, v: [], busy: false });
+    var stale = Date.now() - C.at > (k === "live" ? 60000 : 900000);
+    if (stale && !C.busy && document.visibilityState !== "hidden") { C.busy = true;
+      rkFetch(bxApi(g.league, "videos?event=" + ev)).then(function (j) { C.busy = false; C.at = Date.now(); C.v = ((j && j.videos) || []).slice(0, 40);
+        var b2 = document.getElementById("feed-body"); if (b2 && FD.id === g.id && FD.sum) fxClipTags(b2, g, FD.sum); }, function () { C.busy = false; C.at = Date.now(); }); }
+    fxClipTags(body, g, sum);
+  }
+  function fxClipTags(body, g, sum) {
+    var C = FX.clips[g.id]; if (!C || !C.v.length) return;
+    if (!C.m || C.mAt !== C.at || C.mN !== fxPlays(sum).length) { C.m = {}; C.mAt = C.at; C.mN = fxPlays(sum).length;
+      C.v.forEach(function (v) { var p = fxClipMatch(g, sum, v), c = p && scClip(v); if (c) { var pid = fxClipPid(g, p); if (!C.m[pid]) C.m[pid] = c; } }); }
+    Object.keys(C.m).forEach(function (pid) {
+      var card = body.querySelector('.fd-list .fd-play[data-id="' + String(pid).replace(/"/g, "") + '"]'); if (!card || card.querySelector(".fx-clip")) return;
+      var ph = card.querySelector(".fd-ph"); if (!ph) return;
+      var b = el("button", "fx-clip"); b.type = "button"; b.appendChild(el("i", null, "\u25b6")); b.appendChild(document.createTextNode("Clip")); b.setAttribute("aria-label", "Watch the clip: " + C.m[pid].h);
+      b.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); scPlay(C.m[pid]); });
+      var sc = ph.querySelector(".fd-psc"); ph.insertBefore(b, sc || null);
+    });
+  }
   function fxDecorate(body, g) {
     var sum = FD.id === g.id ? FD.sum : null; if (!sum || g.custom) return; if (FX.stepOn(g)) sum = fxCut(g, sum, FX.step.n);
     var warm = Date.now() - (FX.seen[g.id] || 0) < 30000;
@@ -393,4 +454,5 @@
     try { fxNudge(g); } catch (e) {}
     try { fxReacts(body, g); } catch (e) {}
     try { fxMood(body, g); } catch (e) {}
+    try { fxClips(body, g, sum); } catch (e) {}
   }
