@@ -119,12 +119,17 @@
   // story pass marks) arrives while you're watching, the banner fills the screen in the team's color for about a second and a half,
   // then gets out of the way. Nothing to tap, nothing added to the card. Off with Reduce Motion, and never for plays already there when you came in.
   FX.took = {};
-  function fxTakeover(body, g, warm) {
+  function fxTakeover(body, g, warm, sum) {
     if (FX.noTake) { FX.noTake = false; return; }
     if (REDUCED || !warm || status(g).kind !== "live" || document.visibilityState === "hidden") return;
     if (FX.pl) return; var c = body.querySelector(".fd-list .fd-play[data-id]"); c = c && c.classList.contains("fd-new") && c.classList.contains("fd-moment") ? c : null;  // only the newest play, never older ones a filter or "Show earlier plays" uncovers
     var ban = c && c.querySelector(".fd-ban"); if (!ban) return;
-    var pid = c.getAttribute("data-id"); if (!pid || FX.took[g.id + "|" + pid]) return; FX.took[g.id + "|" + pid] = 1;
+    var pid = c.getAttribute("data-id"); if (!pid || FX.took[g.id + "|" + pid]) return;
+    // 3.280.4 (DJ: "When I go to scoring plays ... it pops up full screen like it just happened"): a filter (Scoring, Big plays) puts an old
+    // play first and marks it new in that list. Only one of the game's last few plays that ESPN timed in the last three minutes (room for Delay) counts.
+    var all = sum ? fxPlays(sum) : [], ix = -1; for (var i = all.length - 1; i >= 0 && i >= all.length - 4; i--) if (String(all[i].id || all[i].sequenceNumber || "") === pid) { ix = i; break; }
+    if (ix < 0) return; var wc = all[ix].wallclock ? Date.parse(all[ix].wallclock) : 0; if (wc && Date.now() - wc > 180000) return;
+    FX.took[g.id + "|" + pid] = 1;
     var old = document.querySelector(".fx-take"); if (old) old.remove();
     var o = el("div", "fx-take"); o.setAttribute("aria-hidden", "true"); o.style.setProperty("--ban", ban.style.getPropertyValue("--ban")); o.style.setProperty("--ban-ink", ban.style.getPropertyValue("--ban-ink"));
     var b0 = ban.querySelector(".badge"); if (b0) o.appendChild(b0.cloneNode(true));
@@ -381,7 +386,7 @@
     if (!FX.lc) { FX.lc = 1; try { localStorage.removeItem("slate-feed-left"); } catch (e) {} }
     try { fxRecaps(body, g, sum); } catch (e) {}
     try { fxWinLine(body, g, sum); } catch (e) {}
-    try { fxTakeover(body, g, warm); } catch (e) {}
+    try { fxTakeover(body, g, warm, sum); } catch (e) {}
     try { fxPlayer(body, g); } catch (e) {}
     try { fxStepUi(body, g); } catch (e) {}
     try { fxBet(body, g, sum); } catch (e) {}
