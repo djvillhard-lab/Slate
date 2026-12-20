@@ -139,9 +139,28 @@
     var host = wr.parentNode; host.insertBefore(card, wr.nextSibling);
   }
 
+
+  // 7. Big-moment takeover. When a play with a banner (a score, a late go-ahead, a buzzer-beater, a milestone: whatever each sport's
+  // story pass marks) arrives while you're watching, the banner fills the screen in the team's color for about a second and a half,
+  // then gets out of the way. Nothing to tap, nothing added to the card. Off with Reduce Motion, and never for plays already there when you came in.
+  FX.took = {};
+  function fxTakeover(body, g, warm) {
+    if (REDUCED || !warm || status(g).kind !== "live" || document.visibilityState === "hidden") return;
+    var c = body.querySelector(".fd-list .fd-play.fd-new.fd-moment"), ban = c && c.querySelector(".fd-ban"); if (!ban) return;
+    var pid = c.getAttribute("data-id"); if (!pid || FX.took[g.id + "|" + pid]) return; FX.took[g.id + "|" + pid] = 1;
+    var old = document.querySelector(".fx-take"); if (old) old.remove();
+    var o = el("div", "fx-take"); o.setAttribute("aria-hidden", "true"); o.style.setProperty("--ban", ban.style.getPropertyValue("--ban")); o.style.setProperty("--ban-ink", ban.style.getPropertyValue("--ban-ink"));
+    var b0 = ban.querySelector(".badge"); if (b0) o.appendChild(b0.cloneNode(true));
+    var w = ban.querySelector(".fd-ban-t b"), sb = ban.querySelector(".fd-ban-t span"), n = ban.querySelector(".fd-ban-n");
+    if (w) o.appendChild(el("b", "fx-take-w", w.textContent)); if (sb) o.appendChild(el("span", "fx-take-s", sb.textContent)); if (n) o.appendChild(el("strong", "fx-take-n", n.textContent));
+    document.body.appendChild(o); setTimeout(function () { o.remove(); }, 1700);
+  }
+
   function fxDecorate(body, g) {
     var sum = FD.id === g.id ? FD.sum : null; if (!sum || g.custom) return;
+    var warm = Date.now() - (FX.seen[g.id] || 0) < 30000;
     try { fxSince(body, g, sum); } catch (e) {}
     try { fxRecaps(body, g, sum); } catch (e) {}
     try { fxWinLine(body, g, sum); } catch (e) {}
+    try { fxTakeover(body, g, warm); } catch (e) {}
   }
