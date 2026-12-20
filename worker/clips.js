@@ -57,6 +57,10 @@ export async function clipsRoute(env, url, ctx, { json }) {
     if (!/^\d{4}-\d\d-\d\d$/.test(d) || !/^[A-Z]{2,5}$/.test(a) || !/^[A-Z]{2,5}$/.test(h)) return json({ error: "bad game" }, 400);
     try { return json(await edge(ctx, `nhl/${d}/${a}/${h}`, 60, () => nhlGoals(d, a, h))); } catch (e) { return json({ goals: [], err: "nhl" }); }
   }
+  if (src === "nhlprobe") {  // TEMP: which player the NHL's video pages use
+    const r = await fetch("https://www.nhl.com/video/connor-mcmichael-with-a-goal-vs-washington-capitals-6409944089112", { headers: { "user-agent": "Mozilla/5.0" } });
+    const t = await r.text(); return json({ s: r.status, m: [...new Set((t.match(/players\.brightcove\.net\/[^"'\s<>]{0,80}|data-account="\d+"|data-player="[^"]+"|accountId["']?:\s*["']?\d+|playerId["']?:\s*["'][^"']+|\.mp4[^"'\s]{0,40}|og:video[^>]{0,200}/g) || []))].slice(0, 30) });
+  }
   if (src === "yt") {
     const lg = url.searchParams.get("lg") || "", chs = YT_LG[lg];
     if (!chs) return json({ error: "bad league" }, 400);
