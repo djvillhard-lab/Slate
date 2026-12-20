@@ -161,7 +161,23 @@
     var b0 = ban.querySelector(".badge"); if (b0) o.appendChild(b0.cloneNode(true));
     var w = ban.querySelector(".fd-ban-t b"), sb = ban.querySelector(".fd-ban-t span"), n = ban.querySelector(".fd-ban-n");
     if (w) o.appendChild(el("b", "fx-take-w", w.textContent)); if (sb) o.appendChild(el("span", "fx-take-s", sb.textContent)); if (n) o.appendChild(el("strong", "fx-take-n", n.textContent));
-    document.body.appendChild(o); setTimeout(function () { o.remove(); }, 1700);
+    // 3.279.6 (DJ: "include the players involved ... plus other info related to the play ... show the full screen for slightly longer"):
+    // the card's own facts, nothing new: when it happened (clock, down and distance), what happened (the play sentence), the players with
+    // their lines as the card has them. Each extra keeps the screen up a little longer, 1.7 s alone up to 3.2 s with everything.
+    var info = el("div", "fx-take-i"), more = 0;
+    var ph = c.querySelector(".fd-ph > span"), when = ""; if (ph) Array.prototype.forEach.call(ph.childNodes, function (t) { if (t.nodeType === 3) when += t.textContent; }); when = when.trim();
+    if (when) info.appendChild(el("p", "fx-take-when", when));
+    var px = c.querySelector(".fd-px p") || c.querySelector(".fd-px"), pt = (px && px.textContent.trim()) || "";
+    if (pt && (!sb || pt !== sb.textContent.trim())) { info.appendChild(el("p", "fx-take-px", pt)); more++; }
+    var pls = el("div", "fx-take-pl"); Array.prototype.slice.call(c.querySelectorAll(".fd-pls .fd-pl, .fd-pl"), 0, 3).forEach(function (row) {
+      var nm = fxPlName(row); if (!nm || pls.querySelector('[data-n="' + nm.replace(/"/g, "") + '"]')) return;
+      var r = el("div", "fx-take-p"); r.setAttribute("data-n", nm.replace(/"/g, "")); var j = row.querySelector(".fd-jer, .fd-face"); if (j) r.appendChild(j.cloneNode(true));
+      var tx = el("span"); tx.appendChild(el("b", null, nm)); var ln = row.querySelector(".fd-pn > i"), ps = row.querySelector(".fd-pn > em");
+      var sub2 = [ps && ps.textContent.trim(), ln && ln.textContent.trim()].filter(Boolean).join(" · "); if (sub2) tx.appendChild(el("i", null, sub2)); r.appendChild(tx); pls.appendChild(r); });
+    if (pls.firstChild) { info.appendChild(pls); more += pls.childNodes.length > 1 ? 2 : 1; }
+    if (info.firstChild) { o.appendChild(info); o.classList.add("fx-take-rich"); }
+    var ms = Math.min(3200, 1700 + more * 500); o.style.animationDuration = ms + "ms";
+    document.body.appendChild(o); setTimeout(function () { o.remove(); }, ms + 100);
   }
 
 

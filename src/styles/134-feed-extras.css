@@ -30,6 +30,18 @@
 .fx-take-w { font-size: 52px; line-height: 1.02; font-weight: 900; font-stretch: 85%; max-width: 12ch; }
 .fx-take-s { font-size: 18px; font-weight: 700; opacity: .85; }
 .fx-take-n { font-size: 64px; font-weight: 900; line-height: 1; }
+.fx-take-rich { gap: 6px; overflow: hidden; }
+.fx-take-rich .badge { transform: scale(2); margin-bottom: 22px; }
+.fx-take-rich .fx-take-w { font-size: 42px; }
+.fx-take-rich .fx-take-n { font-size: 52px; }
+.fx-take-i { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 14px; max-width: 30rem; width: 100%; }
+.fx-take-when { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: .02em; opacity: .8; font-variant-numeric: tabular-nums; }
+.fx-take-px { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.fx-take-pl { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 22rem; }
+.fx-take-p { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 8px; background: rgba(0,0,0,.22); text-align: left; }
+.fx-take-p > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.fx-take-p b { font-size: 17px; font-weight: 800; }
+.fx-take-p i { font-style: normal; font-size: 14px; line-height: 1.3; opacity: .85; }
 @keyframes fx-take { 0% { opacity: 0; transform: scale(1.08); } 15% { opacity: 1; transform: scale(1); } 75% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(.92); } }
 @media (prefers-reduced-motion: reduce) { .fx-take { display: none; } }
 /* 5. Player mode */
