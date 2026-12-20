@@ -1095,6 +1095,7 @@ html.duo #teams-body .tcards { grid-template-columns: repeat(2, minmax(0, 1fr));
 /* full box score: the whole group scrolls sideways as one table; faces and names stay put */
 .bxp-sc { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scrollbar-width: none; }
 .bxp-sc::-webkit-scrollbar { display: none; }
+.bxp-sc.bxp-more { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); }
 .bxp-sc .bxp { width: max-content; min-width: 100%; max-width: none; grid-template-columns: auto auto; justify-content: start; }  /* spare width goes after the stats, not between the face and the name */
 .bxp-sc .bxp-r { max-width: none; }
 .bxp-sc .bxp-cells { overflow: visible; }

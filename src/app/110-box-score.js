@@ -241,7 +241,7 @@
   var BX_GROUP = { "": "Players", game: "Per game", team: "Skaters", goalkeeping: "Goalies", forwards: "Forwards", defenses: "Defense", goalies: "Goalies", passing: "Passing", rushing: "Rushing", receiving: "Receiving", fumbles: "Fumbles", defensive: "Defense", interceptions: "Interceptions", kickReturns: "Kick returns", puntReturns: "Punt returns", kicking: "Kicking", punting: "Punting", batting: "Batting", pitching: "Pitching", lineup: "Lineup", outfield: "Season stats", keepers: "Goalkeepers" };
   // the slate's quick look: a few columns and the top few players in each group
   var BX_COMPACT = {
-    bball: { "": { cols: ["MIN", "PTS", "REB", "AST", "FG", "3PT", "FT", "STL", "BLK", "+/-"], sort: ["PTS", "REB", "AST"], n: 6 } },
+    bball: { "": { cols: ["MIN", "PTS", "REB", "AST", "FG", "3PT", "FT", "STL", "BLK", "TO", "+/-"], sort: ["PTS", "REB", "AST"], n: 6 } },
     hockey: { forwards: { cols: ["G", "A", "+/-", "S", "TOI"], sort: ["G", "A", "S"], n: 4 }, defenses: { cols: ["G", "A", "S", "TOI"], sort: ["G", "A", "S"], n: 2 }, goalies: { cols: ["SA", "SV", "SV%"], sort: ["SA"], n: 2 } },
     football: { passing: { cols: ["C/ATT", "YDS", "TD", "INT"], sort: ["YDS"], n: 1 }, rushing: { cols: ["CAR", "YDS", "TD"], sort: ["YDS"], n: 2 }, receiving: { cols: ["REC", "YDS", "TD"], sort: ["YDS"], n: 3 } },
     baseball: { batting: { cols: ["AB", "R", "H", "RBI"], sort: ["H", "RBI", "R"], n: 4 }, pitching: { cols: ["IP", "H", "ER", "K"], sort: ["IP", "K"], n: 2 } },
@@ -289,7 +289,7 @@
 
   // ---- the full box score, drawn like the Real app: a team summary, then one row per player with big numbers ----
   var BX_HEAD = { nba: "nba", wnba: "wnba", nhl: "nhl", nfl: "nfl", mlb: "mlb", ncaam: "mens-college-basketball", ncaaw: "womens-college-basketball", ncaaf: "college-football", mls: "soccer", epl: "soccer", ucl: "soccer", uel: "soccer", laliga: "soccer", seriea: "soccer", bundesliga: "soccer", ligue1: "soccer", facup: "soccer" , intl: "soccer"};
-  var BX_LEAD = { bball: ["MIN", "PTS", "REB", "AST", "STL", "BLK", "+/-", "FG", "3PT", "FT", "TO", "PF", "OREB", "DREB"], game: ["GP", "MIN", "PTS", "REB", "AST", "FG%", "3P%", "FT%", "STL", "BLK", "TO"] };
+  var BX_LEAD = { bball: ["MIN", "PTS", "REB", "AST", "STL", "BLK", "TO", "+/-", "FG", "3PT", "FT", "PF", "OREB", "DREB"], game: ["GP", "MIN", "PTS", "REB", "AST", "FG%", "3P%", "FT%", "STL", "BLK", "TO"] };
   function bxFace(g, r, team) {
     var f = el("span", "bxp-face"), tc = (teamByName && teamByName(team.name)) || null, c1 = (tc && tc.c1) || "#2a3442";
     f.style.background = c1;
@@ -414,7 +414,10 @@
         row.appendChild(right); sc.appendChild(row);
       });
     });
-    if (played.length) wrap.appendChild(sc);
+    if (played.length) { wrap.appendChild(sc);
+      // Dec 2026 (DJ: FG cut off at the right edge): a fade at the right edge says the table scrolls on; it goes once the last column is in view
+      var edge = function () { sc.classList.toggle("bxp-more", sc.scrollWidth - sc.clientWidth - sc.scrollLeft > 4); };
+      sc.addEventListener("scroll", edge, { passive: true }); requestAnimationFrame(edge); setTimeout(edge, 250); }
     if (!played.length) wrap.appendChild(el("p", "bx-dnp", live ? "Nobody has played yet." : "No stats."));
     if (cut && (folded || state.bxAll[allKey])) {
       var mb = el("button", "bx-more", folded ? "Show all " + nAll + " players" : "Show fewer"); mb.type = "button";
