@@ -89,5 +89,15 @@ export async function clipsRoute(env, url, ctx, { json }) {
       return json(v);
     } catch (e) { return json({ clips: [], err: "yt" }); }
   }
+  if (src === "embprobe") {  // TEMPORARY: what YouTube says about embedding one video
+    const v = url.searchParams.get("v") || ""; if (!/^[\w-]{11}$/.test(v)) return json({ error: "bad" }, 400);
+    const out = {};
+    for (const [k, u] of [["watch", "https://www.youtube.com/watch?v=" + v], ["embed", "https://www.youtube.com/embed/" + v], ["oembed", "https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=" + v]]) {
+      try { const r = await fetch(u, { headers: { "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1", "accept-language": "en-US", referer: "https://slate.djvillhard.workers.dev/" } });
+        const t = await r.text(); out[k] = { st: r.status, len: t.length, pie: (/"playableInEmbed":(true|false)/.exec(t) || [])[1] || null,
+          ps: (/"playabilityStatus":(\{.{0,400})/.exec(t) || [])[1] || null, err: (/"errorScreen".{0,300}/.exec(t) || [])[0] || null, head: k === "oembed" ? t.slice(0, 200) : null }; } catch (e) { out[k] = { e: String(e) }; }
+    }
+    return json(out);
+  }
   return json({ error: "bad source" }, 400);
 }
