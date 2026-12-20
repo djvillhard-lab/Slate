@@ -28,5 +28,5 @@ html[data-native].side-col.own-clk:not(.duo).fd-cmp[data-view="feed"] #feed-body
 /* Focus view (3.232.6, DJ: "This view is too pushed to the left"): the Last play row was packed to the left with "Last play"
    on two lines (108-feed-compact.css, for the old clock and Wi-Fi). Now "Last play" is one line and the buttons sit at the
    right, stopping just short of Slate's small clock (x 400 and right of it), which is level with this row. */
-html[data-native].side-col.own-clk:not(.duo).fd-cmp[data-view="feed"] #feed-body .fd-list > .fd-bar { justify-content: space-between; padding-right: 56px; }
+html[data-native].side-col.own-clk:not(.duo).fd-cmp[data-view="feed"] #feed-body .fd-list > .fd-bar { justify-content: space-between; padding-right: 0; }  /* Dec 2026 (DJ: "Buttons in this view are not aligned with the right side"): no clock beside this row any more, so the buttons reach the cards' right edge */
 html[data-native].side-col.own-clk:not(.duo).fd-cmp[data-view="feed"] #feed-body .fd-list > .fd-bar > .fd-ago { flex: 1 1 auto; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }

@@ -81,3 +81,5 @@
 .fx-rx.open { white-space: normal; color: var(--ink); font-weight: 700; }
 .fx-rx i { font-style: normal; font-weight: 800; color: var(--ink); margin-right: 4px; }
 @media (prefers-reduced-motion: no-preference) { .fx-rxpick { animation: fx-pop .2s ease-out; } }
+.fx-since { transition: opacity .3s ease; }
+.fx-since.fx-gone { opacity: 0; }

@@ -318,7 +318,7 @@
     else if (/Punt/i.test(ty)) { out.title = "Punt" + ((m = /punts (\d+) yards?/i.exec(tx)) ? ", " + m[1] + " yards" : "") + (/touchback/i.test(tx) ? ", touchback" : /fair catch/i.test(tx) ? ", fair catch" : /MUFFS/.test(tx) ? ", muffed" : ""); }
     else if (/Kickoff/i.test(ty) && /kicks onside/i.test(tx)) { out.title = "Onside kick"; out.noTeam = true; }
     else if (/Kickoff/i.test(ty)) { out.title = "Kickoff" + (/touchback/i.test(tx) ? ", touchback" : y > 0 && b ? ", " + ln(b) + " returns it " + ya(y) : ""); out.noTeam = true; }
-    else if (/Penalty/i.test(ty) || /PENALTY on/.test(tx)) { out.title = (m = /PENALTY on ([A-Z]{2,4})-[^,]*, ([^,]+), (\d+) yards?/.exec(tx)) ? "Penalty on " + m[1] + ": " + m[2] + ", " + m[3] + " yards" : "Penalty"; if (/NULLIFIED/.test(tx)) out.title += " (play wiped out)"; out.noTeam = true; }
+    else if (/Penalty/i.test(ty) || /PENALTY on/.test(tx)) { out.title = (m = /PENALTY on ([A-Z]{2,4})-[^,]*, ([^,]+), (\d+) yards?/.exec(tx)) ? "Penalty on " + fdAb(m[1]) + ": " + fdPenShort(m[2]) + ", " + m[3] + " yards" : "Penalty"; if (/NULLIFIED/.test(tx)) out.title += " (play wiped out)"; out.noTeam = true; }
     else if (/Extra Point|Two-Point|2pt/i.test(ty)) { out.title = ty; }
     return out;
   }
@@ -961,7 +961,7 @@
       } else if (firstDown) add(7, "1st down");
       var w = wpBy[pid]; if (w != null) { if (prevWp != null && Math.abs(w - prevWp) >= 0.10) { var up = w > prevWp ? "home" : "away"; add(4, "+" + Math.round(Math.abs(w - prevWp) * 100) + "% " + abbr(g, up), "swing"); } prevWp = w; }
       if (isPen && !/^penalty$/i.test(ty)) { var m = /PENALTY on [^,]+,\s*([^,]+?),\s*(\d+)\s*yards?/i.exec(tx), dec = /declined/i.test(tx), offs = /offsetting/i.test(tx);
-        add(5, "Flag" + (m ? ": " + m[1].replace(/\s+/g, " ") + (dec ? ", declined" : offs ? ", offsetting" : ", " + m[2] + " yds") : offs ? ": offsetting" : ""), "flag"); }
+        add(5, "Flag" + (m ? ": " + fdPenShort(m[1]) + (dec ? ", declined" : offs ? ", offsetting" : ", " + m[2] + " yds") : offs ? ": offsetting" : ""), "flag"); }
       var yte = Number(S.yardsToEndzone); if (sd && yte > 0 && yte <= 20) add(6, "Red zone", "rz");
       var per = Number((pl.period || {}).number) || 0, ck = String((pl.clock || {}).displayValue || ""), cm = /^(\d+):(\d+)/.exec(ck);
       if ((per === 2 || per === 4) && cm && +cm[1] * 60 + +cm[2] <= 120 && !/timeout|end |two-minute/i.test(ty)) add(8, "Two-minute drill");
@@ -973,6 +973,20 @@
   // picked B on Dec 9): the score bar and the game chips share one row that stays on screen, the plays fill the left and the box score is always
   // open on the right (the Box score button goes away there). Drives (football) and match stats (soccer, baseball) open above the box score.
   // The split is made here, after each sport has drawn its page and before the reader's place is put back. Its look: styles/097-panes.css.
+  // Dec 2026 (DJ: "This unnecessary roughness tag is too long"): the flag tag uses a short, plain name for the penalty
+  var FD_PEN_SHORT = [[/unnecessary roughness/i, "Roughness"], [/unsportsmanlike conduct/i, "Unsportsmanlike"], [/roughing the passer/i, "Roughing passer"],
+    [/roughing the kicker/i, "Roughing kicker"], [/running into the kicker/i, "Ran into kicker"], [/defensive pass interference/i, "Def. PI"],
+    [/offensive pass interference/i, "Off. PI"], [/defensive holding/i, "Def. holding"], [/offensive holding/i, "Holding"],
+    [/illegal block above the waist/i, "Illegal block"], [/illegal use of hands/i, "Illegal hands"], [/intentional grounding/i, "Grounding"],
+    [/neutral zone infraction/i, "Neutral zone"], [/horse collar/i, "Horse collar"], [/ineligible (receiver|player) downfield/i, "Ineligible downfield"],
+    [/illegal forward pass/i, "Illegal pass"], [/face ?mask/i, "Face mask"], [/defensive offside/i, "Offside"], [/illegal formation/i, "Formation"],
+    [/delay of game/i, "Delay of game"], [/disqualification/i, "Ejection"], [/targeting/i, "Targeting"]];
+  function fdPenShort(n) {
+    n = String(n || "").replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim();
+    for (var i = 0; i < FD_PEN_SHORT.length; i++) if (FD_PEN_SHORT[i][0].test(n)) return FD_PEN_SHORT[i][1];
+    n = n.charAt(0).toUpperCase() + n.slice(1).toLowerCase();  // "False Start" reads "False start"
+    var w = n.split(" "); return w.length > 2 ? w.slice(0, 2).join(" ") : n;
+  }
   function fdWide() { var r = document.documentElement; return !!PANE && r.classList.contains("in-pane") && r.classList.contains("pn-full") && !r.classList.contains("fd-cmp") && window.innerWidth >= 640 && window.innerWidth > window.innerHeight * 1.15; }
   function fdSplit(body) {
     if (!fdWide() || body.querySelector(":scope > .fd-split")) return null;

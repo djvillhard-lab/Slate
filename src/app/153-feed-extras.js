@@ -34,6 +34,7 @@
     for (var i = 0; i < cards.length; i++) { if (cards[i].getAttribute("data-id") === S.pid) { mark = cards[i]; break; } n++; }
     var line = el("div", "fx-left", "You left here \u00b7 " + fxAgo(S.t));
     if (mark) mark.parentNode.insertBefore(line, mark.previousElementSibling && mark.previousElementSibling.classList.contains("fd-drive") && mark.previousElementSibling.nextElementSibling === mark ? mark.previousElementSibling : mark);
+    if (!S.shown) S.shown = Date.now(); if (Date.now() - S.shown > 7000) S.done = true;  // DJ (Dec 19): the pill goes away after about 7 seconds
     if (S.done || !n) return;
     var soc = BX_SPORT[g.league] === "soccer", da = sc0 ? sc0.a - S.a : 0, dh = sc0 ? sc0.h - S.h : 0;
     var what = !sc0 || (da <= 0 && dh <= 0) ? "no scoring" : soc ? abbr(g, "home") + " " + Math.max(0, dh) + "\u2013" + Math.max(0, da) + " " + abbr(g, "away") : abbr(g, "away") + " " + Math.max(0, da) + "\u2013" + Math.max(0, dh) + " " + abbr(g, "home");
@@ -41,6 +42,7 @@
     pill.setAttribute("aria-label", "Since you left: " + n + (mark ? "" : " or more") + " plays, " + what + ". Jump to where you left off.");
     pill.addEventListener("click", function (e) { e.stopPropagation(); S.done = true; pill.remove(); var sc = isDuo ? $("pane-r") : null, to = list.querySelector(".fx-left") || list.lastElementChild; if (to) fxScroll(to, sc); });
     list.insertBefore(pill, list.querySelector(".fd-play[data-id], .fd-drive") || null);
+    setTimeout(function () { if (pill.isConnected) { S.done = true; pill.classList.add("fx-gone"); setTimeout(function () { pill.remove(); }, 300); } }, Math.max(0, 7000 - (Date.now() - S.shown)));
   }
 
 

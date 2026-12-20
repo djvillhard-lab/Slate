@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.279.1 (Dec 20, 2026)
+TestFlight: 3.268.4, no new build (web only)
+- Live feed, football: penalty tags are short now ("🚩 Roughness, 15 yds" instead of "🚩 Flag: Unnecessary Roughness, 15 yds"), and penalty headlines use the same short names ("Penalty on CHI: Illegal block, 10 yards").
+- Live feed: the Since you left pill goes away by itself after about 7 seconds. The "You left here" line stays.
+- Live feed, Focus view on the folded Duo: the Scoring, Drives, Box score and Delay buttons line up with the right edge of the cards again. They stopped short to make room for a clock that no longer sits there.
+
 ## 3.279.0 (Dec 20, 2026)
 TestFlight: 3.268.4, no new build (web only)
 - Live feed, family only: hold a play for half a second to react with 🔥 😱 😂 or 👏. Everyone in the family (you and the people you added) sees the reactions on that play's top line, and tapping them shows who. One reaction per person per play; picking the same one again takes it back. People who signed up on their own don't see or send any.
