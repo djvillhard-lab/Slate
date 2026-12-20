@@ -4,3 +4,9 @@
 .fx-left { display: flex; align-items: center; gap: 8px; margin: 4px 0 10px; color: var(--accent); font-size: 13px; font-weight: 800; white-space: nowrap; }
 .fx-left::before, .fx-left::after { content: ""; flex: 1; height: 1px; background: var(--accent); opacity: .6; }
 @media (prefers-reduced-motion: no-preference) { .fx-since { animation: fx-pop .35s ease-out; } @keyframes fx-pop { from { transform: translateY(8px); opacity: 0; } } }
+/* 2. Quarter recap: who won the period, then three counts in one row */
+.fx-recap { margin-top: 8px; }
+.fx-rh { margin: 0; font-size: 16px; font-weight: 800; color: var(--ink); }
+.fx-cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.fx-cells > div { background: var(--raise); border-radius: 8px; padding: 6px 4px; font-size: 12px; line-height: 1.25; color: var(--muted); overflow-wrap: anywhere; }
+.fx-cells b { display: block; color: var(--ink); font-size: 14px; }

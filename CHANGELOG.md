@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.272.0 (Dec 20, 2026)
+TestFlight: 3.268.4, no new build (web only)
+- Live feed, basketball, football and hockey: the box at the end of each quarter or period now recaps it: who won the quarter and by how much, then three numbers from that quarter's plays. Basketball: its top scorer, both teams' shooting, lead changes. Football: turnovers, scoring plays, lead changes. Hockey: shots on goal, penalties, lead changes.
+- Live feed, NFL: the end of a quarter reads "End of the 3rd quarter" with a bell, like college, instead of ESPN's "END QUARTER 3".
+
 ## 3.271.0 (Dec 20, 2026)
 TestFlight: 3.268.4, no new build (web only)
 - Live feed, every sport: come back to a game you were following and a green pill says what you missed since your last look ("Since you left: 5 plays · POR 5–3 CHA"). Tap it to jump to a "You left here" line at the last play you saw. It counts the feed's own plays and ESPN's score; nothing is estimated.

@@ -1040,6 +1040,7 @@
     else if (/^end of regulation/i.test(t)) { o.emoji = "⏩"; o.title = "End of regulation"; o.sub = "Overtime is next"; o.tone = "end"; }
     else if (/^end of (the )?(1st |first )?half/i.test(t)) { o.emoji = "☕"; o.title = "Halftime"; o.tone = "end"; }
     else if ((m = /^end of (?:the )?(\w+) (quarter|period)/i.exec(t))) { o.emoji = "🔔"; o.title = "End of the " + ord(m[1]) + " " + m[2].toLowerCase(); o.tone = "end"; }
+    else if ((m = /^end (?:of )?(quarter|period) (\d)\b/i.exec(t))) { o.emoji = "🔔"; o.title = "End of the " + ord(m[2]) + " " + m[1].toLowerCase(); o.tone = "end"; }  /* NFL: "END QUARTER 3" (Dec 2026) */
     else if ((m = /^start of (?:the )?(\w+) (quarter|period)/i.exec(t)) || (m = /^(\w+) (period) start/i.exec(t))) { o.emoji = "▶️"; o.title = ord(m[1]) + " " + m[2].toLowerCase() + " under way"; o.tone = "go"; }
     else if ((m = /^(top|bottom) of the (\w+) inning/i.exec(t))) { var tp = /top/i.test(m[1]); o.emoji = tp ? "\uD83D\uDD3C" : "\uD83D\uDD3D"; o.title = (tp ? "Top of the " : "Bottom of the ") + m[2]; o.tone = "go"; }
     else if ((m = /^middle of the (\w+) inning/i.exec(t))) { o.emoji = "\uD83D\uDD04"; o.title = "Middle of the " + m[1]; o.tone = "end"; }
