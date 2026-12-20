@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.273.0 (Dec 20, 2026)
+TestFlight: 3.268.4, no new build (web only)
+- Live feed, football and basketball: tap the win probability bar to open ESPN's win chance line for the whole game (tap again to close; the phone remembers). It names the play with the biggest swing (tap it to go to that play), and on football each score is a dot you can tap to jump to that play.
+
 ## 3.272.0 (Dec 20, 2026)
 TestFlight: 3.268.4, no new build (web only)
 - Live feed, basketball, football and hockey: the box at the end of each quarter or period now recaps it: who won the quarter and by how much, then three numbers from that quarter's plays. Basketball: its top scorer, both teams' shooting, lead changes. Football: turnovers, scoring plays, lead changes. Hockey: shots on goal, penalties, lead changes.

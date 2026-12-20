@@ -10,3 +10,16 @@
 .fx-cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
 .fx-cells > div { background: var(--raise); border-radius: 8px; padding: 6px 4px; font-size: 12px; line-height: 1.25; color: var(--muted); overflow-wrap: anywhere; }
 .fx-cells b { display: block; color: var(--ink); font-size: 14px; }
+/* 3. Win chance line: the bar opens it */
+.fx-wptap { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.fx-wptap::after { content: "\203A"; margin-left: 2px; color: var(--muted); font-weight: 800; transform: rotate(90deg); display: inline-block; }
+.fx-wptap[aria-expanded="true"]::after { transform: rotate(-90deg); }
+.fx-wpc { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.fx-wph { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; }
+.fx-wph span { color: var(--muted); font-size: 12px; font-weight: 700; }
+.fx-wpbox { position: relative; margin: 6px 0 4px; }
+.fx-wpsvg { display: block; width: 100%; height: 90px; overflow: visible; }
+.fx-wpl { position: absolute; inset: 0 auto 0 0; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; font-size: 11px; font-weight: 700; color: var(--dim); }
+.fx-swing { display: flex; flex-wrap: wrap; gap: 2px 8px; width: 100%; min-height: 44px; padding: 7px 10px; margin-top: 4px; border: 0; border-radius: 8px; background: var(--raise); color: var(--muted); font: inherit; font-size: 13px; text-align: left; -webkit-tap-highlight-color: transparent; }
+.fx-swing b { color: var(--ink); }
+.fx-wpk { margin: 6px 0 0; font-size: 12px; color: var(--dim); }

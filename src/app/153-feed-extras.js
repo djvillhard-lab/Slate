@@ -90,8 +90,58 @@
     });
   }
 
+
+  // 3. Win chance line. Tapping the win probability bar opens ESPN's win chance after every play as a line (the away team's chance:
+  // up = away, down = home), football's scores as dots you can tap to reach the play, and the play with the biggest swing named.
+  function fxWpOpen() { try { return localStorage.getItem("slate-feed-wpline") === "1"; } catch (e) { return false; } }
+  function fxGoPlay(body, pid) {
+    var sc = isDuo ? $("pane-r") : null, c = body.querySelector('.fd-list [data-id="' + pid + '"]');
+    if (c) return fxScroll(c, sc);
+    FD.more = (+FD.more || 0) + 6; FD.scOnly = false; renderFeed(); setTimeout(function () { var c2 = document.querySelector('#feed-body .fd-list [data-id="' + pid + '"]'); if (c2) fxScroll(c2, sc); }, 60);
+  }
+  function fxWinLine(body, g, sum) {
+    var wr = body.querySelector(".fd-wp"), W = sum.winprobability || []; if (!wr || W.length < 3) return;
+    var open = fxWpOpen(); wr.classList.add("fx-wptap"); wr.setAttribute("role", "button"); wr.setAttribute("tabindex", "0"); wr.setAttribute("aria-expanded", open ? "true" : "false");
+    wr.title = open ? "Hide the win chance line" : "Show the win chance line";
+    var flip = function (e) { if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return; e.preventDefault(); e.stopPropagation(); try { localStorage.setItem("slate-feed-wpline", open ? "0" : "1"); } catch (x) {} fdKeepY(renderFeed); };
+    wr.addEventListener("click", flip); wr.addEventListener("keydown", flip);
+    if (!open) return;
+    var pts = [], ids = []; W.forEach(function (w) { var h = Number(w.homeWinPercentage); if (!isNaN(h) && w.playId != null) { pts.push(1 - h); ids.push(String(w.playId)); } });
+    if (pts.length < 3) return;
+    var plays = fxPlays(sum), byId = {}; plays.forEach(function (p) { byId[String(p.id || "")] = p; });
+    var card = el("div", "fx-wpc"), hd = el("div", "fx-wph"); hd.appendChild(el("b", null, "Win chance")); hd.appendChild(el("span", null, "ESPN, after every play")); card.appendChild(hd);
+    var NS = "http://www.w3.org/2000/svg", VW = 300, VH = 90, n = pts.length, X = function (i) { return (i * VW / (n - 1)).toFixed(1); }, Y = function (v) { return (4 + (1 - v) * (VH - 8)).toFixed(1); };
+    var svg = document.createElementNS(NS, "svg"), mk = function (tag, at) { var e = document.createElementNS(NS, tag); Object.keys(at).forEach(function (k) { e.setAttribute(k, at[k]); }); svg.appendChild(e); return e; };
+    svg.setAttribute("viewBox", "0 0 " + VW + " " + VH); svg.setAttribute("class", "fx-wpsvg"); svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "Win chance through the game, from ESPN. " + abbr(g, "away") + " now " + Math.round(pts[n - 1] * 100) + " percent.");
+    mk("line", { x1: 0, x2: VW, y1: Y(0.5), y2: Y(0.5), stroke: "var(--line)", "stroke-dasharray": "3 4" });
+    mk("polyline", { points: pts.map(function (v, i) { return X(i) + "," + Y(v); }).join(" "), fill: "none", stroke: fdTint(g, pts[n - 1] >= 0.5 ? "away" : "home"), "stroke-width": "2.2", "stroke-linejoin": "round", "vector-effect": "non-scaling-stroke" });
+    var sw = 0, swI = -1; for (var i = 1; i < n; i++) { var d = Math.abs(pts[i] - pts[i - 1]); if (d > sw) { sw = d; swI = i; } }
+    var sideOf = fxSides(sum);
+    if (BX_SPORT[g.league] === "football") (sum.scoringPlays || []).forEach(function (s) {
+      var k = ids.indexOf(String(s.id)); if (k < 0) return; var sd = sideOf[String((s.team || {}).id || "")] || "";
+      var c = mk("circle", { cx: X(k), cy: Y(pts[k]), r: 4, fill: sd ? fdTint(g, sd) : "var(--ink)", stroke: "var(--card)", "stroke-width": 1.5 });
+      var hit = mk("circle", { cx: X(k), cy: Y(pts[k]), r: 12, fill: "transparent" }); hit.style.cursor = "pointer";
+      hit.addEventListener("click", function (e) { e.stopPropagation(); fxGoPlay(body, String(s.id)); });
+    });
+    if (swI > 0) mk("circle", { cx: X(swI), cy: Y(pts[swI]), r: 7, fill: "none", stroke: "var(--ink)", "stroke-width": 1.5 });
+    var lab = el("div", "fx-wpl"); lab.appendChild(el("span", null, abbr(g, "away") + " up")); lab.appendChild(el("span", null, abbr(g, "home") + " down"));
+    var box = el("div", "fx-wpbox"); box.appendChild(svg); box.appendChild(lab); card.appendChild(box);
+    var P = swI > 0 ? byId[ids[swI]] : null;
+    if (P && sw >= 0.05) {
+      var gain = pts[swI] > pts[swI - 1] ? "away" : "home", from = Math.round((gain === "away" ? pts[swI - 1] : 1 - pts[swI - 1]) * 100), to = Math.round((gain === "away" ? pts[swI] : 1 - pts[swI]) * 100);
+      var q = fxPer(P), tx = String(BX_SPORT[g.league] === "football" ? fdClean(P.text) : P.text || "").replace(/\s+/g, " "); if (tx.length > 90) tx = tx.slice(0, 88).replace(/\s\S*$/, "") + "\u2026";
+      var b = el("button", "fx-swing"); b.type = "button"; b.appendChild(el("b", null, "Biggest swing"));
+      b.appendChild(el("span", null, (q ? (q > 4 ? "OT" : "Q" + q) + " " + ((P.clock || {}).displayValue || "") + " \u00b7 " : "") + tx + " \u00b7 " + abbr(g, gain) + " " + from + "% \u2192 " + to + "%"));
+      b.addEventListener("click", function (e) { e.stopPropagation(); fxGoPlay(body, ids[swI]); }); card.appendChild(b);
+    }
+    if (BX_SPORT[g.league] === "football") card.appendChild(el("p", "fx-wpk", "Dots are scores. Tap one to go to that play."));
+    var host = wr.parentNode; host.insertBefore(card, wr.nextSibling);
+  }
+
   function fxDecorate(body, g) {
     var sum = FD.id === g.id ? FD.sum : null; if (!sum || g.custom) return;
     try { fxSince(body, g, sum); } catch (e) {}
     try { fxRecaps(body, g, sum); } catch (e) {}
+    try { fxWinLine(body, g, sum); } catch (e) {}
   }
