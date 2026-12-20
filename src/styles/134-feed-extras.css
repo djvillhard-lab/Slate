@@ -1,9 +1,10 @@
 /* Live feed extras (153-feed-extras.js), Dec 2026 */
 /* 1. Since you left: the pill above the newest play and the line where you left off */
-.fx-since { display: block; margin: 2px auto 10px; min-height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--accent); color: var(--on-accent, #0c0c0c); font: inherit; font-size: 14px; font-weight: 800; box-shadow: 0 4px 14px rgba(0,0,0,.3); -webkit-tap-highlight-color: transparent; max-width: 100%; }
+.fx-since { position: absolute; z-index: 3; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 10px; white-space: nowrap; max-width: 94%; overflow: hidden; text-overflow: ellipsis; min-height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--accent); color: var(--on-accent, #0c0c0c); font: inherit; font-size: 14px; font-weight: 800; box-shadow: 0 4px 14px rgba(0,0,0,.3); -webkit-tap-highlight-color: transparent; max-width: 100%; }
 .fx-left { display: flex; align-items: center; gap: 8px; margin: 4px 0 10px; color: var(--accent); font-size: 13px; font-weight: 800; white-space: nowrap; }
 .fx-left::before, .fx-left::after { content: ""; flex: 1; height: 1px; background: var(--accent); opacity: .6; }
-@media (prefers-reduced-motion: no-preference) { .fx-since { animation: fx-pop .35s ease-out; } @keyframes fx-pop { from { transform: translateY(8px); opacity: 0; } } }
+@media (prefers-reduced-motion: no-preference) { .fx-since:not(.fx-still) { animation: fx-since .35s ease-out; } @keyframes fx-since { from { transform: translate(-50%, 8px); opacity: 0; } } }
+@keyframes fx-pop { from { transform: translateY(8px); opacity: 0; } }
 /* 2. Quarter recap: who won the period, then three counts in one row */
 .fx-recap { margin-top: 8px; }
 .fx-rh { margin: 0; font-size: 16px; font-weight: 800; color: var(--ink); }

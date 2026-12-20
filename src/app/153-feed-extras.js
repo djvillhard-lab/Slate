@@ -41,8 +41,12 @@
     var pill = el("button", "fx-since", "\u2193 Since you left: " + n + (mark ? "" : "+") + (n === 1 && mark ? " play" : " plays") + " \u00b7 " + what); pill.type = "button";
     pill.setAttribute("aria-label", "Since you left: " + n + (mark ? "" : " or more") + " plays, " + what + ". Jump to where you left off.");
     pill.addEventListener("click", function (e) { e.stopPropagation(); S.done = true; pill.remove(); var sc = isDuo ? $("pane-r") : null, to = list.querySelector(".fx-left") || list.lastElementChild; if (to) fxScroll(to, sc); });
-    list.insertBefore(pill, list.querySelector(".fd-play[data-id], .fd-drive") || null);
-    setTimeout(function () { if (pill.isConnected) { S.done = true; pill.classList.add("fx-gone"); setTimeout(function () { pill.remove(); }, 300); } }, Math.max(0, 7000 - (Date.now() - S.shown)));
+    // 3.279.2 (DJ: "sort of glitching"): the pill was rebuilt in the list on every redraw (every few seconds), so it popped in again each
+    // time and the plays jumped when it left. It now floats under the pinned score bar (like the "new plays" pill), pops in only once, and
+    // one timer fades it out after 7 seconds.
+    if (S.popped) pill.classList.add("fx-still"); S.popped = true;
+    var bug = body.querySelector(".fd-bug"); if (bug) bug.appendChild(pill); else list.insertBefore(pill, list.firstChild);
+    if (!S.timer) S.timer = setTimeout(function () { S.done = true; var p2 = document.querySelector("#feed-body .fx-since"); if (!p2) return; p2.classList.add("fx-gone"); setTimeout(function () { if (p2.isConnected) p2.remove(); }, 300); }, Math.max(0, 7000 - (Date.now() - S.shown)));
   }
 
 

@@ -409,4 +409,5 @@ DJ picked all nine ideas from the Live feed ideas page (https://claude.ai/artifa
   `family:false` and nothing shows). Read on open, then at most every 30 s on redraws. Checked with a faked /api/react answer, since
   the test account isn't family: look at it with DJ's or Drew's account at the next live game.
 - 3.279.1 (DJ): Since you left pill fades after 7 s (`S.shown`); flag tags and penalty headlines use `fdPenShort` (short plain penalty names, "Flag: " dropped in `fdTagText`); Focus view bar on the folded Duo no longer stops 56px short (118-duo-clock.css).
+- 3.279.2 (DJ: "sort of glitching"): the Since you left pill was rebuilt inside the list on every redraw, so its pop re-ran and the plays jumped when it left. It now lives in the sticky `.fd-bug` (absolute, under the score bar), pops once (`S.popped` / `fx-still`), and one `S.timer` fades it at 7 s.
 - Open: none of the nine were seen on a phone yet; the nudge and takeover were checked by forcing them on in a local build.
