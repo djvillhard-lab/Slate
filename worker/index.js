@@ -16,6 +16,7 @@ import { usageRoute } from "./usage.js";
 import { photosRoute } from "./photos.js";
 import { weatherRoute } from "./weather.js";
 import { cowatchRoute } from "./cowatch.js";
+import { clipsRoute } from "./clips.js";  // official play clips beyond ESPN: NHL.com goals, league YouTube channels (3.283.0)
 import { reactRoute } from "./reacts.js";  // family reactions on Live feed plays (3.279.0)  // "watching too" on slate cards (3.255.0)
 import { friendsRoute } from "./friends.js";  // Friends: see a friend's slate (3.257.0)
 import { leadersRoute } from "./leaders.js";  // season stat leaders for Explore league pages (3.254.0)
@@ -598,6 +599,7 @@ Answer with only <json>{"bg": "...", "why": "...", "next": "..."}</json>`;
       return json(out, out.error ? 400 : 200);
     }
     // family reactions on Live feed plays: hold a play to send 🔥 😱 😂 👏 (worker/reacts.js, 3.279.0)
+    if (url.pathname === "/api/clips") return clipsRoute(env, url, ctx, { json });
     if (url.pathname === "/api/react" && req.method === "POST") {
       let p; try { p = await req.json(); } catch { return json({ error: "bad request" }, 400); }
       const me = await whoIs(env, p && p.pass); if (!me) return json({ error: "Wrong passcode" }, 403);
