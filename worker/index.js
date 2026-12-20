@@ -974,14 +974,19 @@ async function askClaude(env, text, big, searches, lean, trail) {
     const r = await claudeStream(env, Object.assign({ model: (lean && lean.model) || MODEL, max_tokens: big === true ? 10000 : big || 4000, tools: [{ type: lean && !lean.model ? "web_search_20260209" : "web_search_20250305", name: "web_search", max_uses: searches || 2 }], messages: msgs }, lean && lean.effort ? { output_config: { effort: lean.effort } } : {}));
     const body = r.body;
     if (trail) await wireTrail(env, "claude: turn " + (turn + 1) + " answered", { status: r.status, stop: body.stop_reason || "", secs: Math.round((Date.now() - t0) / 1000), err: ((body.error || {}).message || "").slice(0, 160) });
-    // a request the API won't take with the 3.85.0 settings (newer search, effort) goes again the old way
-    if (!r.ok && r.status === 400 && lean && !lean.only) { console.log("lean settings refused, old way", ((body.error || {}).message || "").slice(0, 160)); return askClaude(env, text, big, searches, null); }
+    // 3.270.6 (DJ, Dec 19 bug check): a 400 used to go again "the old way" (from 3.85.0, when effort and the newer search were new),
+    // which dropped the low-effort setting and ran at full effort, the most expensive way. Sonnet 5.5 takes both settings, so a 400
+    // now means a real mistake in the request: it fails below with the API's reason instead of paying for a second, pricier try.
     if (!r.ok) throw new Error("Claude API " + r.status + ": " + ((body.error || {}).message || "").slice(0, 160));
     const u = body.usage || {}; usage.input_tokens += (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0); usage.output_tokens += u.output_tokens || 0;
     usage.server_tool_use.web_search_requests += ((u.server_tool_use || {}).web_search_requests) || 0;
     out += (body.content || []).filter((b) => b.type === "text").map((b) => b.text).join("\n");
     // a long search turn can pause; hand the partial answer back so Claude finishes it
     if (body.stop_reason === "pause_turn") { msgs.push({ role: "assistant", content: body.content }); continue; }
+    // 3.270.6 (DJ, Dec 19 bug check): Claude can decline a request (stop_reason "refusal", no text). That used to surface as "No
+    // summary in Claude's answer", so the step tried again and paid twice, and neither try was logged. Asking again gets the same
+    // answer: hand it back like an answer that ran too long, so its cost is logged and nothing is retried.
+    if (body.stop_reason === "refusal") return { ans: null, tooLong: true, refused: true, usage, why: "Claude declined to write this" + (((body.stop_details || {}).category) ? " (" + body.stop_details.category + ")" : "") };
     // an answer cut off at the limit would be cut off again: hand that back instead of throwing, so the step isn't retried (and paid for) a second time
     if (body.stop_reason === "max_tokens") return { ans: null, tooLong: true, usage, why: "turn " + (turn + 1) + ", " + (u.output_tokens || 0) + " out of " + (big === true ? 10000 : big || 4000) + ", " + usage.input_tokens + " in, " + usage.server_tool_use.web_search_requests + " searches" };
     break;
@@ -1031,6 +1036,7 @@ export class SummaryWorkflow extends WorkflowEntrypoint {
     try {
       const res = await step.do("ask Claude", { retries: { limit: 1, delay: "10 seconds" }, timeout: "9 minutes" }, async () => askClaude(this.env, prompt(p), p.kind === "moments" ? true : p.kind === "news" && p.key === "page" ? 32000 : p.kind === "deep" ? (p.key[0] === "w" ? 32000 : 6000) : false, p.kind === "deep" && p.key[0] === "l" ? 3 : p.kind === "deep" && p.key[0] === "w" ? WIRE_AUTO.SEARCHES : SEARCHES[p.kind], LEAN[p.kind], p.user === "wire"));
       // 3.113.3 (DJ: "I do want the server check"): sentences that contradict ESPN's records and dated results are left out (factcheck.js)
+      if (res.refused) { await step.do("log cost", async () => { try { await logUsage(this.env, p.user || "dj", res.usage || {}, res.model || null, true); } catch (e) {} return true; }); console.log("declined", p.kind, p.key, res.why); throw new Error(res.why); }
       const fcKind = p.kind === "recap" ? "recap" : p.kind === "preview" || !p.kind || p.kind === "deep" && p.key[0] === "g" || p.kind === "news" && p.key === "page" || p.kind === "team" ? "preview" : "";
       const chk = fcKind ? factCheck(fcKind, tidy(stripCites(res.ans || res)), p.kind === "team" ? teamFacts(p.facts, p.key) : p.facts, p.kind === "team" ? "{}" : p.game) : { ans: tidy(stripCites(res.ans || res)), dropped: [] }, ans = chk.ans, fc = chk.dropped.slice(0, 20);
       if (fc.length) console.log("fact check left out", fc.length, JSON.stringify(fc).slice(0, 1500));

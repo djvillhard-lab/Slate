@@ -5,6 +5,13 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.270.6 (Dec 20, 2026)
+TestFlight: 3.268.4, no new build (web only)
+- Soccer goalscorers: when a team's name has a period in it (St. Louis City SC, FC St. Pauli), a goal filled in from ESPN's commentary now names the scorer ("João Klauss") instead of a jumble of the score line.
+- Soccer goals ruled out by VAR no longer come back in the one-liner, the timeline or Box Office: a commentary goal with more goals than the match has is left out.
+- Claude write-ups: when Claude declines to write one, it's no longer asked (and paid) a second time, and its cost now counts toward the day's total. It doesn't use up one of your 10.
+- Claude write-ups: a request the API rejects now stops with its reason instead of trying again at full effort, the most expensive setting.
+
 ## 3.270.5 (Dec 19, 2026)
 TestFlight: 3.268.4, no new build (web only)
 - Unfolded Duo held upright, Today's Slate: the scores now sit at the right of each card, next to the clock and TV column, instead of floating in the middle of the full-width cards.

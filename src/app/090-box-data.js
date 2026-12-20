@@ -137,11 +137,15 @@
     (((sum.header || {}).competitions || [])[0] || {}).competitors && sum.header.competitions[0].competitors.forEach(function (c) { var t = c.team || {}; tN[nz(t.displayName)] = tN[nz(t.shortDisplayName)] = String(t.id); });
     (sum.rosters || []).forEach(function (r) { (r.roster || []).forEach(function (p) { var a = p.athlete || {}; aN[nz(a.displayName)] = a; }); });
     var who = function (n) { return { athlete: aN[nz(n)] || { displayName: n } }; };
+    // 3.270.6 (DJ, Dec 19 bug check): a goal VAR ruled out stays in the commentary. A running score with more goals than the
+    // match has now can't be a goal that counted, so it is left out (ESPN's keyEvents already dropped it).
+    var tot = 0, scored = false; ((((sum.header || {}).competitions || [])[0] || {}).competitors || []).forEach(function (c) { if (c.score !== undefined && c.score !== "") { scored = true; tot += +c.score || 0; } });
+    var past = function (s) { if (!s || !scored) return false; var a = s.split("-"); return (+a[0] || 0) + (+a[1] || 0) > tot; };
     (sum.commentary || []).forEach(function (c) {
       var p = c.play, tx = String((p && p.text) || c.text || ""), s = sk(tx), tt = String(((p || {}).type || {}).text || "");
-      if (p && have["i" + p.id] || s && have["s" + s] || (p ? !/^goal|own goal|penalty - scored/i.test(tt) : !s) || /shootout/i.test(tt + tx)) return;
+      if (p && have["i" + p.id] || s && have["s" + s] || (p ? !/^goal|own goal|penalty - scored/i.test(tt) : !s) || /shootout/i.test(tt + tx) || past(s)) return;
       if (p) have["i" + p.id] = 1; have["s" + s] = 1;
-      var og = /own goal/i.test(tt + tx.slice(0, 9)), m = og ? /^Own Goal by (.+?), (.+?)\./.exec(tx) : /\.\s+(.+?) \(([^)]+)\)/.exec(tx), as = /Assisted by (.+?)(?: with| following|\.)/.exec(tx);
+      var og = /own goal/i.test(tt + tx.slice(0, 9)), m = og ? /^Own Goal by (.+?), (.+?)\./.exec(tx) : / \d+\.\s+(.+?) \(([^)]+)\)/.exec(tx), as = /Assisted by (.+?)(?: with| following|\.)/.exec(tx);
       var tm = (p && p.team) || { displayName: m ? m[2] : "" }, o = {}; if (p) for (var k in p) o[k] = p[k];
       o.type = (p && p.type) || { text: og ? "Own Goal" : /penalty/i.test(tx) ? "Penalty - Scored" : "Goal" };
       o.text = tx; o.scoringPlay = true; o.team = { id: String(tm.id || tN[nz(tm.displayName)] || "") }; o.clock = (p && p.clock) || c.time || {};

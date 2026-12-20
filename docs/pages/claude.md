@@ -33,3 +33,8 @@ Ideas list DJ reviewed: https://claude.ai/artifact/RuJav7mSyEvgWHJfhPjNUh. DJ pi
 - Key = `slKey`/`learnKey` (two FNV-1a hashes of the story's ESPN/Athletic link, else its headline). The server recomputes it, so a key can't point at another story. **Change both together.**
 - Wait: `SL_WAIT` (client) = `LEARN_MIN` (worker), 720 min. Before that the server returns the saved one free; the sheet shows "Rewrite in X h" dimmed and a tap toasts the time. Counts toward the 10 a day and the daily budget.
 - Fix (DJ, Dec 16 evening: "Doesn't fill the popup and text can scroll right and left"): the sheet fits its content (max full height) and `.sl-body` has `overflow-x: hidden` (the `.cl-re` button's 44-point `::after` stuck out 4 px).
+
+## 3.270.6 (Dec 20, 2026): cost fixes from the Dec 19 audit
+- A refusal (`stop_reason: "refusal"`) comes back from askClaude like a too-long answer (`tooLong` + `refused`): its cost is logged as failed (doesn't use one of the 10) and the step isn't retried.
+- The 3.85.0 "old way" retry on a 400 is gone: it dropped `effort: low` and ran at full effort. A 400 now fails with the API's reason.
+- Still open (suggested, not done): the Haiku and no-effort routes use `web_search_20250305`; both models take the newer search tool. Measure cost per write-up before switching.

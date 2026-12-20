@@ -189,3 +189,5 @@ Checking: `shots.py games --yesterday --eval` that opens a league header and a g
 
 ## Full-game highlights in Key plays (Web 3.270.0, Dec 19)
 DJ: show the full-game highlight preview in Key plays, first. `kpFull` (207-story-clips.js) puts the YouTube video at the front of the Key plays row (YouTube's mqdefault picture, a "Full game" tag, "Full-game highlights · channel", never the title) and plays it in Explore's sheet (`lpPlay`, 206-league-page.js). Key plays now shows with the full-game video alone too. Still gated on the score being shown. The "Full-game highlights · channel" capsule above it is kept for now (it shows even when scores are hidden); remove it if DJ finds it doubled.
+
+- 3.270.6 (Dec 20, 2026): socKeyEv (090-box-data.js) reads the scorer after the running score (team names with "St." broke it) and skips a commentary goal whose running score has more goals than the match (VAR ruled it out).
