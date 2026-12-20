@@ -51,6 +51,18 @@ async function nhlGoals(d, a, h) {
   return { goals, game: g.id };
 }
 
+// a team's own YouTube channel (DJ, Dec 19: "every touchdown and field goal at least"): the handle is the team's full name with no
+// spaces (@ChicagoBears); it counts only when the channel's own name is exactly the team's name. Looked up once a day.
+async function teamChannel(ctx, name) {
+  return edge(ctx, "ytteam/" + name.replace(/\W/g, ""), 86400, async () => {
+    const r = await fetch("https://www.youtube.com/@" + name.replace(/[^A-Za-z0-9]/g, ""), { headers: { "user-agent": "Mozilla/5.0", "accept-language": "en-US,en;q=0.9" } });
+    if (!r.ok) return { id: "" };
+    const t = await r.text(), id = (/"externalId":"(UC[\w-]{22})"/.exec(t) || /<meta itemprop="identifier" content="(UC[\w-]{22})"/.exec(t) || [])[1] || "";
+    const title = unesc((/<meta property="og:title" content="([^"]*)"/.exec(t) || [])[1] || "");
+    return { id: id && title.trim().toLowerCase() === name.trim().toLowerCase() ? id : "", title: title.slice(0, 80) };
+  });
+}
+
 export async function clipsRoute(env, url, ctx, { json }) {
   const src = url.searchParams.get("src");
   if (src === "nhl") {
@@ -61,11 +73,19 @@ export async function clipsRoute(env, url, ctx, { json }) {
   if (src === "yt") {
     const lg = url.searchParams.get("lg") || "", chs = YT_LG[lg];
     if (!chs) return json({ error: "bad league" }, 400);
+    const teams = (url.searchParams.get("t") || "").split("|").map((x) => x.trim()).filter((x) => /^[A-Za-z0-9 .'&-]{3,40}$/.test(x)).slice(0, 2);
     try {
       const v = await edge(ctx, `yt/${lg}`, 60, async () => {
         const all = await Promise.all(chs.flatMap((c) => [ytFeed(YT[c], "UUSH").catch(() => []), ytFeed(YT[c], "UULF").catch(() => [])]));
         return { clips: all.flat().sort((x, y) => (x.at < y.at ? 1 : -1)).slice(0, 80) };
       });
+      for (const t of teams) {  // the two teams' own channels, when they have one under their exact name
+        const tc = await teamChannel(ctx, t).catch(() => ({ id: "" }));
+        if (!tc.id) continue;
+        const tv = await edge(ctx, "ytch/" + tc.id, 60, async () => ({ clips: (await Promise.all([ytFeed(tc.id, "UUSH").catch(() => []), ytFeed(tc.id, "UULF").catch(() => [])])).flat() }));
+        v.clips = v.clips.concat(tv.clips.map((c) => ({ ...c, team: t })));
+      }
+      v.clips.sort((x, y) => (x.at < y.at ? 1 : -1));
       return json(v);
     } catch (e) { return json({ clips: [], err: "yt" }); }
   }
