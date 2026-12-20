@@ -422,7 +422,7 @@
   // period, time and scorer; and the newest uploads of the league's official YouTube channels, matched by ESPN's strict rule, or
   // for a scoring play by the scorer's last name when exactly one of this game's scoring plays in the 25 minutes before has it.
   // A play takes the first clip that arrives (ESPN, then NHL.com, then YouTube when two arrive together).
-  var FX_YT_LG = { nba: 1, nfl: 1, ncaaf: 1, ncaam: 1, ncaaw: 1, mlb: 1 };
+  var FX_YT_LG = { nba: 1, nfl: 1, ncaaf: 1, ncaam: 1, ncaaw: 1, mlb: 1, epl: 1 };
   function fxSecs(t) { var m = /^(\d+):(\d{2})/.exec(String(t || "")); return m ? +m[1] * 60 + +m[2] : -1; }
   function fxEtDay(g) { try { return new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(g.start)); } catch (e) { return ""; } }
   function fxAbbrs(sum) { var o = {}; ((((sum.header || {}).competitions || [])[0] || {}).competitors || []).forEach(function (k) { o[k.homeAway === "home" ? "h" : "a"] = String((k.team || {}).abbreviation || ""); }); return o; }
@@ -480,6 +480,47 @@
       return Object.keys(hits).length === 1 ? best : Object.keys(hits).length && !only ? pick(1) : null; };  // two big plays fit: the one score among them, or nothing
     return pick(0);
   }
+  // 3.289.0 (DJ: "What about clips for premier league goals?"): NBC Sports posts each Premier League goal as its own video, titled
+  // "<scorer> <does something> <team> ... | Premier League", 25 to 85 minutes after the goal. A title goes on a goal card only when:
+  // it is NBC's, it says Premier League and names one of this match's two teams, it names the scorer in full (accents ignored) or by
+  // a last name only one of this match's scorers has, and the goal went in before the video went up (within 3 hours). When a player
+  // scored twice before either video was up, the title's own words have to pick one goal ("2-0", "level", "doubles", "pulls one
+  // back", "brace") or neither gets it. Each goal takes one video and each video one goal, oldest video first.
+  function fxYtClip(v) { return { kind: "frame", yt: v.v, src: "https://www.youtube-nocookie.com/embed/" + v.v + "?autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=" + encodeURIComponent(location.origin), h: v.h, by: v.ch || "YouTube", web: "https://www.youtube.com/watch?v=" + v.v }; }
+  function fxN(s) { s = String(s || "").toLowerCase(); try { s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch (e) {} return s.replace(/[\u2019']/g, "").replace(/[^a-z0-9-]+/g, " ").trim(); }
+  function fxSocClips(g, sum, clips) {
+    var comp = ((sum.header || {}).competitions || [])[0] || {}, side = {}, tn = [];
+    (comp.competitors || []).forEach(function (k) { var t = k.team || {}; side[String(t.displayName || "")] = k.homeAway; [t.displayName, t.shortDisplayName, t.name, t.location].forEach(function (x) { x = fxN(x); if (x.length >= 4 && tn.indexOf(x) < 0) tn.push(x); }); });
+    var evs = (sum.commentary || []).filter(function (c) { return c && (c.text || c.play); }), run = { away: 0, home: 0 }, goals = [], by = {};
+    evs.forEach(function (c, i) { var p = c.play; if (!p) return; var rd = scRead(c); if (!rd.goal) return;
+      var sd = side[String((p.team || {}).displayName || "")], own = /own goal/i.test(rd.ty), to = own ? (sd === "away" ? "home" : "away") : sd; if (!to) return;
+      run[to]++; var nm = rd.names[0] || ""; if (!nm) return; var k = fxN(nm); by[k] = (by[k] || 0) + 1;
+      goals.push({ pid: "c" + (c.sequence != null ? c.sequence : i), nm: k, last: fxN(scLast(nm)), wc: Date.parse(p.wallclock || "") || 0, to: to, us: run[to], them: run[to === "away" ? "home" : "away"], nth: by[k], own: own }); });
+    if (!goals.length) return [];
+    var word = function (h, w) { return new RegExp("(^| )" + w.replace(/ /g, " +") + "s?( |$)").test(h); }, out = [], took = {};
+    clips.filter(function (v) { return /^[\w-]{11}$/.test(v.v || "") && v.ch === "NBC Sports" && /\|\s*Premier League\s*$/i.test(v.h || "") && !/highlights|recap|reacts?|press|interview|every goal|top \d+|best/i.test(v.h || ""); })
+      .sort(function (x, y) { return x.at < y.at ? -1 : 1; }).forEach(function (v) {
+        var h = fxN(String(v.h).replace(/\|.*$/, "")), pub = Date.parse(v.at || "") || 0; if (!pub || !tn.some(function (t) { return word(h, t); })) return;
+        var c = goals.filter(function (x) { return !took[x.pid] && x.wc && x.wc < pub && pub - x.wc < 3 * 3600e3 && word(h, x.nm); });
+        if (!c.length) { var lasts = goals.filter(function (x) { return x.last.length >= 4 && word(h, x.last); }), who = {}; lasts.forEach(function (x) { who[x.nm] = 1; });
+          if (Object.keys(who).length === 1) c = lasts.filter(function (x) { return !took[x.pid] && x.wc && x.wc < pub && pub - x.wc < 3 * 3600e3; }); }
+        if (c.length > 1) {  // a brace: the title's words pick the goal
+          var sc = /(\d+) ?- ?(\d+)/.exec(h), fit = c.filter(function (x) {
+            if (sc) return (+sc[1] === x.us && +sc[2] === x.them) || (+sc[2] === x.us && +sc[1] === x.them);
+            if (/hat ?trick/.test(h)) return x.nth === 3;
+            if (/brace|second goal|another|again/.test(h)) return x.nth === 2;
+            if (/\blevel\b|equali[sz]/.test(h)) return x.us === x.them;
+            if (/pulls? (one|it) back|within one|cuts? the (lead|deficit)/.test(h)) return x.us < x.them;
+            if (/doubles/.test(h)) return x.us === 2 && x.them === 0;
+            if (/triples|3 ?0 up/.test(h)) return x.us === 3 && x.them === 0;
+            if (/\b(ahead|in front|opener|opens the scoring|first)\b/.test(h)) return x.us === x.them + 1 && x.us === 1;
+            return false; });
+          c = fit; }
+        if (c.length !== 1) return;
+        took[c[0].pid] = 1; out.push({ pid: c[0].pid, c: fxYtClip(v), v: v.v });
+      });
+    return out.filter(function (x) { var ok = FX.ytOk[x.v]; if (ok !== 1) { if (ok == null) fxYtProbe(x.v, g); return false; } return true; });  // only a clip YouTube lets play inside Slate
+  }
   function fxGet(C, k, url, live, done) {
     var at = C[k + "At"] || 0; if (C[k + "Busy"] || Date.now() - at < (live ? 60000 : 900000) || document.visibilityState === "hidden") return;
     C[k + "Busy"] = true;
@@ -493,7 +534,8 @@
     var redo = function () { C.dirty = true; var b2 = document.getElementById("feed-body"); if (b2 && FD.id === g.id && FD.sum) fxClipTags(b2, g, FD.sum); };
     fxGet(C, "espn", bxApi(g.league, "videos?event=" + ev), live, redo);
     if (g.league === "nhl") { var ab = fxAbbrs(sum), d = fxEtDay(g); if (ab.a && ab.h && d) fxGet(C, "nhl", "/api/clips?src=nhl&d=" + d + "&a=" + encodeURIComponent(ab.a) + "&h=" + encodeURIComponent(ab.h), live, redo); }
-    if (FX_YT_LG[g.league]) { var tn = ((((sum.header || {}).competitions || [])[0] || {}).competitors || []).map(function (c) { return String((c.team || {}).displayName || ""); }).filter(Boolean).join("|");
+    if (FX_YT_LG[g.league] && BX_SPORT[g.league] === "soccer") fxGet(C, "yt", "/api/clips?src=yt&lg=" + g.league, live, redo);  // NBC Sports only, no club channels
+    else if (FX_YT_LG[g.league]) { var tn = ((((sum.header || {}).competitions || [])[0] || {}).competitors || []).map(function (c) { return String((c.team || {}).displayName || ""); }).filter(Boolean).join("|");
       fxGet(C, "yt", "/api/clips?src=yt&lg=" + g.league + (tn ? "&t=" + encodeURIComponent(tn) : ""), live, redo); }
     fxClipTags(body, g, sum);
   }
@@ -505,7 +547,8 @@
       (((C.espn || {}).videos) || []).slice(0, 40).forEach(function (v) { var p = fxClipMatch(g, sum, v); put(p, p && scClip(v)); });
       (((C.nhl || {}).goals) || []).forEach(function (x) { if (!/^\d{6,20}$/.test(x.clip || "")) return; var p = fxNhlMatch(sum, x);
         put(p, { kind: "frame", src: "https://players.brightcove.net/6415718365001/D3UCGynRWU_default/index.html?videoId=" + x.clip + "&autoplay=true", h: x.first + " " + x.last + " goal", by: "NHL", web: /^https:\/\/(www\.)?nhl\.com\//.test(x.url || "") ? x.url : "" }); });
-      (((C.yt || {}).clips) || []).forEach(function (v) { if (!/^[\w-]{11}$/.test(v.v || "")) return;
+      if (BX_SPORT[g.league] === "soccer") fxSocClips(g, sum, ((C.yt || {}).clips) || []).forEach(function (x) { put({ id: x.pid }, x.c); });
+      else (((C.yt || {}).clips) || []).forEach(function (v) { if (!/^[\w-]{11}$/.test(v.v || "")) return;
         var p = (v.team ? null : fxClipMatch(g, sum, { headline: v.h, originalPublishDate: v.at })) || fxYtRoster(g, sum, v);
         if (!p || C.m[fxClipPid(g, p)]) return;
         var ok = FX.ytOk[v.v]; if (ok !== 1) { if (ok == null) fxYtProbe(v.v, g); return; }  // only a clip YouTube lets play inside Slate gets a tag

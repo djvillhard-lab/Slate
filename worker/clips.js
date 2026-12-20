@@ -8,9 +8,14 @@
 
 const YT = {  // the same official channels scripts/videos.py trusts for full-game highlights
   nba: "UCWJ2lWNubArHWmf3FIHbfcQ", nhl: "UCqFMzb-4AUf6WAIbl132QKA", nfl: "UCDVYQ4Zhbm3S2dlz7P1GBDg", mlb: "UCoLrcjPV5PbUrUyXq5mjc_A",
-  espn: "UCiWLfSweyRNmLpgEHekhoAg", acc: "UC0hy7TcR1gGD8nQBqrF2FaA", btn: "UC4LeRw7pIZ_kseS4Krn_DQA", big12: "UCLnfOCTbfqMy_3ah8OmTHEQ", bigeast: "UCAcXdiimhsuivSn2PxtsRFw",
+  espn: "UCiWLfSweyRNmLpgEHekhoAg", nbc: "UCqZQlzSHbVJrwrn5XvzrzcA", acc: "UC0hy7TcR1gGD8nQBqrF2FaA", btn: "UC4LeRw7pIZ_kseS4Krn_DQA", big12: "UCLnfOCTbfqMy_3ah8OmTHEQ", bigeast: "UCAcXdiimhsuivSn2PxtsRFw",
 };
-const YT_LG = { nba: ["nba"], nhl: ["nhl"], nfl: ["nfl"], mlb: ["mlb"], ncaaf: ["espn", "acc", "btn", "big12"], ncaam: ["espn", "acc", "btn", "big12", "bigeast"], ncaaw: ["espn", "acc", "btn", "big12", "bigeast"] };
+const YT_LG = { nba: ["nba"], nhl: ["nhl"], nfl: ["nfl"], mlb: ["mlb"], ncaaf: ["espn", "acc", "btn", "big12"], ncaam: ["espn", "acc", "btn", "big12", "bigeast"], ncaaw: ["espn", "acc", "btn", "big12", "bigeast"],
+  epl: ["nbc"] };  // 3.289.0 (DJ: "What about clips for premier league goals?"): NBC Sports, the US rights holder, posts every goal on its own
+// ("Christos Tzolis rockets Arsenal 1-0 ahead of Manchester United | Premier League"), 25 to 85 minutes after it goes in. The
+// Premier League's own channel posts no goals in the US. A Saturday's goals push each other out of NBC's 15-video feed, so the
+// worker keeps the league's clips from the last 36 hours (KEEP), merged on every look.
+const KEEP = { epl: 1 };
 const NHL_AB = { TB: "TBL", LA: "LAK", NJ: "NJD", SJ: "SJS", WAS: "WSH", MON: "MTL", UTAH: "UTA" };  // ESPN's short names where the NHL's differ
 
 const unesc = (s) => String(s || "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
@@ -77,7 +82,16 @@ export async function clipsRoute(env, url, ctx, { json }) {
     try {
       const v = await edge(ctx, `yt/${lg}`, 60, async () => {
         const all = await Promise.all(chs.flatMap((c) => [ytFeed(YT[c], "UUSH").catch(() => []), ytFeed(YT[c], "UULF").catch(() => [])]));
-        return { clips: all.flat().sort((x, y) => (x.at < y.at ? 1 : -1)).slice(0, 80) };
+        let clips = all.flat();
+        if (KEEP[lg]) {  // what earlier looks saw, so a goal from two hours ago is still there after newer uploads push it out of the feed
+          const kk = new Request("https://slate.cache/clips/keep/" + lg), old = await caches.default.match(kk).then((r) => (r ? r.json() : []), () => []);
+          const seen = new Set(clips.map((c) => c.v)), since = new Date(Date.now() - 36 * 3600e3).toISOString();
+          clips = clips.concat((Array.isArray(old) ? old : []).filter((c) => c && c.v && !seen.has(c.v))).filter((c) => c.at >= since);
+          clips = clips.sort((x, y) => (x.at < y.at ? 1 : -1)).slice(0, 200);
+          try { ctx.waitUntil(caches.default.put(kk, new Response(JSON.stringify(clips), { headers: { "cache-control": "public, max-age=172800" } }))); } catch (e) {}
+          return { clips };
+        }
+        return { clips: clips.sort((x, y) => (x.at < y.at ? 1 : -1)).slice(0, 80) };
       });
       for (const t of teams) {  // the two teams' own channels, when they have one under their exact name
         const tc = await teamChannel(ctx, t).catch(() => ({ id: "" }));

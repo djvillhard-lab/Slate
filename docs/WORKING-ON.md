@@ -6,4 +6,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
-| DJ | Live feed: Premier League goal clips | src/app/153-feed-extras.js, worker/clips.js, docs/pages/live-feed.md | 2026-12-20 17:30 |

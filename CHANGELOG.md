@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.289.0 (Dec 20, 2026)
+TestFlight: 3.268.4, no new build (web only)
+- Live feed, Premier League: goal cards now get a ▶ Clip button with NBC Sports' own video of that goal, played inside Slate. NBC posts each goal 25 to 85 minutes after it goes in, so clips show up later than in the NBA or NHL. A clip goes on a goal only when its title names that scorer and one of the two teams; when a player scores twice, the title has to say which goal ("2-0", "doubles", "level"). Checked on today's 13 goals: 12 matched, none wrong (the other had no video of its own). As with every YouTube clip, the button shows only when the video can play inside Slate.
+
 ## 3.288.0 (Dec 20, 2026)
 TestFlight: 3.268.4, no new build (web only)
 - Team pages, soccer: every Team stats tile now has its league rank: shots, shots on target, clean sheets, goals and xG a game, goals and xG against a game, possession and corners, as well as goals, goals against and goal difference. Slate's hourly job on GitHub reads each club's numbers from ESPN (ESPN refuses Slate's own server), so these ranks are at most about an hour old. Premier League, MLS, La Liga, Serie A, Bundesliga and Ligue 1.
