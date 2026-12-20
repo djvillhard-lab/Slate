@@ -98,6 +98,8 @@ async function nbcClips(ctx) {
   const kk = new Request("https://slate.cache/clips/keep/nbc-epl"), old = await caches.default.match(kk).then((x) => (x ? x.json() : []), () => []);
   const seen = new Set(clips.map((c) => c.v)), since = new Date(Date.now() - 36 * 3600e3).toISOString();
   clips = clips.concat((Array.isArray(old) ? old : []).filter((c) => c && c.v && !seen.has(c.v))).filter((c) => c.at >= since).sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, 150);
+  const now = new Date().toISOString(), was = {}; (Array.isArray(old) ? old : []).forEach((c) => { if (c && c.v && c.seen) was[c.v] = c.seen; });
+  clips.forEach((c) => { c.seen = was[c.v] || now; });  // when Slate first saw it: the feed's own dates are the page's, not the video's
   let n = 0;  // at most 12 new checks a run (Cloudflare's 50 outside requests a run)
   for (const c of clips) { if (c.ok != null || n >= 12) continue; n++; const k = await nbcOk(ctx, c.v.slice(4)).catch(() => null); if (k) { c.ok = k.ok; c.okHost = k.host; c.okSt = k.st; } }
   try { ctx.waitUntil(caches.default.put(kk, new Response(JSON.stringify(clips), { headers: { "cache-control": "public, max-age=172800" } }))); } catch (e) {}

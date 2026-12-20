@@ -495,7 +495,7 @@
     evs.forEach(function (c, i) { var p = c.play; if (!p) return; var rd = scRead(c); if (!rd.goal) return;
       var sd = side[String((p.team || {}).displayName || "")], own = /own goal/i.test(rd.ty), to = own ? (sd === "away" ? "home" : "away") : sd; if (!to) return;
       run[to]++; var nm = rd.names[0] || ""; if (!nm) return; var k = fxN(nm); by[k] = (by[k] || 0) + 1;
-      goals.push({ pid: "c" + (c.sequence != null ? c.sequence : i), nm: k, last: fxN(scLast(nm)), wc: Date.parse(p.wallclock || "") || 0, to: to, us: run[to], them: run[to === "away" ? "home" : "away"], nth: by[k], own: own }); });
+      goals.push({ pid: "c" + (c.sequence != null ? c.sequence : i), nm: k, last: fxN(scLast(nm)), wc: Date.parse(p.wallclock || "") || 0, to: to, us: run[to], them: run[to === "away" ? "home" : "away"], nth: by[k], own: own, pen: /penalty/i.test(rd.ty) }); });
     if (!goals.length) return [];
     var word = function (h, w) { return new RegExp("(^| )" + w.replace(/ /g, " +") + "s?( |$)").test(h); }, out = [], took = {};
     var site = function (v) { return v.ok === true && /^nbc-[\w-]{6,40}$/.test(v.v || "") && /^https:\/\/link\.theplatform\.com\//.test(v.mp4 || ""); };  // 3.290.0: NBC's site, checked playable by Slate's server
@@ -510,6 +510,7 @@
           var sc = /(\d+) ?- ?(\d+)/.exec(h), fit = c.filter(function (x) {
             if (sc) return (+sc[1] === x.us && +sc[2] === x.them) || (+sc[2] === x.us && +sc[1] === x.them);
             if (/hat ?trick/.test(h)) return x.nth === 3;
+            if (/penalty|spot.?kick/.test(h)) return x.pen;
             if (/brace|second goal|another|again/.test(h)) return x.nth === 2;
             if (/\blevel\b|equali[sz]/.test(h)) return x.us === x.them;
             if (/pulls? (one|it) back|within one|cuts? the (lead|deficit)/.test(h)) return x.us < x.them;

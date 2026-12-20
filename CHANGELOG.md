@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.290.3 (Dec 20, 2026)
+TestFlight: 3.268.4, no new build (web only)
+- Live feed, Premier League: when a player scores twice, a clip whose title says "penalty" now goes on the penalty. Before, Bruno Fernandes' penalty against Arsenal got no clip. All five Arsenal–Man United goals now have NBC's clip.
+
 ## 3.290.2 (Dec 20, 2026)
 TestFlight: 3.268.4, no new build (web only)
 - Live feed, Premier League: NBC website goal clips now reach the right goal. NBC's feed gives some videos an earlier date than the goal itself, so 3.290.0 skipped them. Slate now reads each video's own time and allows for NBC's dates being off.
