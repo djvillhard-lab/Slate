@@ -90,7 +90,7 @@ async function nbcClips(ctx) {
     for (const m of x.matchAll(/<item>([\s\S]*?)<\/item>/g)) {
       const e = m[1], t = /<title>([^<]*)<\/title>/.exec(e), l = /<link>(https:\/\/www\.nbcsports\.com\/watch\/[^<]{5,250})<\/link>/.exec(e), d = /<pubDate>([^<]+)<\/pubDate>/.exec(e);
       const mp4 = /data-mp4="([^"]+)"/.exec(e), dur = /"duration":"(\d{1,8})"/.exec(e), th = /data-poster="(https:\/\/nbcsports\.brightspotcdn\.com\/[^"]{10,600})"/.exec(e);
-      const at = d ? new Date(d[1]) : null;
+      const av = /"availableDate":"(\d{4}-\d\d-\d\dT[\d:.]+Z)"/.exec(e), pd = d ? new Date(d[1]) : null, at = av ? new Date(av[1]) : pd;  // the feed's pubDate can be the page's first date, not the video's
       if (!t || !l || !mp4 || !NBC_MP4.test(unesc(mp4[1])) || !at || isNaN(at)) continue;
       clips.push({ v: "nbc-" + NBC_MP4.exec(unesc(mp4[1]))[1], h: unesc(t[1]).slice(0, 200), at: at.toISOString(), ch: "NBC Sports", mp4: unesc(mp4[1]), web: l[1], d: dur ? Math.round(+dur[1] / 1000) : 0, th: th ? unesc(th[1]) : "" });
     }

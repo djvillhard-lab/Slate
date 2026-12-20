@@ -502,9 +502,10 @@
     clips.filter(function (v) { return v.ch === "NBC Sports" && (site(v) || (/^[\w-]{11}$/.test(v.v || "") && /\|\s*Premier League\s*$/i.test(v.h || ""))) && !/highlights|\bhls\b|recap|reacts?|press|interview|every goal|top \d+|best|update|preview|mic.?d/i.test(v.h || ""); })
       .sort(function (x, y) { return x.at < y.at ? -1 : 1; }).forEach(function (v) {
         var h = fxN(String(v.h).replace(/\|.*$/, "")), pub = Date.parse(v.at || "") || 0; if (!pub || !tn.some(function (t) { return word(h, t); })) return;
-        var c = goals.filter(function (x) { return !took[x.pid] && x.wc && x.wc < pub && pub - x.wc < 3 * 3600e3 && word(h, x.nm); });
+        var when = function (x) { return x.wc && (site(v) ? Math.abs(pub - x.wc) < 6 * 3600e3 : x.wc < pub && pub - x.wc < 3 * 3600e3); };  // NBC's site times aren't always the video's own
+        var c = goals.filter(function (x) { return !took[x.pid] && when(x) && word(h, x.nm); });
         if (!c.length) { var lasts = goals.filter(function (x) { return x.last.length >= 4 && word(h, x.last); }), who = {}; lasts.forEach(function (x) { who[x.nm] = 1; });
-          if (Object.keys(who).length === 1) c = lasts.filter(function (x) { return !took[x.pid] && x.wc && x.wc < pub && pub - x.wc < 3 * 3600e3; }); }
+          if (Object.keys(who).length === 1) c = lasts.filter(function (x) { return !took[x.pid] && when(x); }); }
         if (c.length > 1) {  // a brace: the title's words pick the goal
           var sc = /(\d+) ?- ?(\d+)/.exec(h), fit = c.filter(function (x) {
             if (sc) return (+sc[1] === x.us && +sc[2] === x.them) || (+sc[2] === x.us && +sc[1] === x.them);
