@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.286.1 (Dec 20, 2026)
+TestFlight: 3.268.4, no new build (web only)
+- Team pages: a new Standings card under the schedule shows the team's own table, with the team lit: its division in the NFL, NHL and MLB, its conference in the NBA and college, the full league table in soccer (with the live dots and the qualifying colors). "Full standings ›" opens the Standings page at that league. It replaces the small Standings link under the team's name.
+
 ## 3.286.0 (Dec 20, 2026)
 TestFlight: 3.268.4, no new build (web only)
 What's new (Slate Labs, DJ's account only; everyone else keeps Three pages):

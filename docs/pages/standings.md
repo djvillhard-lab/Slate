@@ -41,3 +41,6 @@ DJ: "Shouldn't be its own rankings filter. Should show when cbb cfb or wcbb is s
 - No Tournaments or Rankings rows. CFB, CBB and WCBB open on the AP Top 25 with a `.seg` switch AP Top 25 / Conferences; CFB adds Playoff (the CFP bracket) in Dec and Jan. `SDG.tour` now means the view inside a college league ("ap" default, "conf", "cfp"); `stdView()` reads it.
 - Champions League is a league tile (after Premier) in its months (`stdLgOk`); MLS Cup is reached by MLS's own Table / Bracket switch.
 - A team page's Standings link sets "conf" so a college team lands on its conference table. Old saved `slate-std` tours are moved to the matching league.
+
+## 3.286.1 (Dec 20): Standings card on team pages
+DJ: "From a team page, should see their standings in their league". `sdgTeamCard` (132-standings.js) draws the team's own table under Schedule on the team page, the team lit (matched by ESPN id, then name): division for NFL/NHL/MLB, conference for NBA and college, whole league for soccer (live dots, zone colors). "Full standings ›" opens the Standings page (college at Conferences). Replaced the small Standings link under the team name. Table drawing is shared through `sdgBox`.

@@ -102,3 +102,4 @@ Code: `src/app/130-teams.js` (Teams page, team pages), `src/app/132-standings.js
   for `?seasontype=2` too whenever the default answer's `season.type` isn't 2, and joins the lists by event id. Used by
   the team page (`tmLoad`) and the Teams list cards (`tmLite`). Soccer keeps its own fixture/result merge. NFL in January
   and NBA/NHL in the playoffs get the same fix.
+- 3.286.1: Standings card under Schedule (the team's own table), see standings.md.

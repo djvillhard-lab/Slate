@@ -44,7 +44,7 @@
     c = SDG.cache[key] = { at: Date.now(), busy: true, data: c ? c.data : null };
     fetch(sdgUrl(lg, div)).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (d) {
       c.busy = false; c.at = Date.now(); if (d) c.data = sdgParse(d); else c.failed = !c.data;
-      if (sdgShowing()) sdgRedraw();
+      if (sdgShowing()) sdgRedraw(); else if (state.view === "team" && typeof renderTeam === "function") keepScroll(renderTeam);
     });
     return c;
   }
@@ -91,8 +91,51 @@
     if (state.view === "standings") sdgRedraw(); else { openSub("standings"); renderTop(); }  // renderTop: the bar gives way to Back now that there is a page to go back to
     if (isDuo) { var pr = $("pane-r"); if (pr) pr.scrollTop = 0; } else window.scrollTo(0, 0);
   }
+  // 3.285.1 (DJ, Dec 20: "From a team page, should see their standings in their league"): a Standings card on the team
+  // page with the team's own table (its division where the league has them, its conference in college), the team lit,
+  // and "Full standings" to the Standings page
+  function sdgTeamCard(t, espnId) {
+    if (!SDG_HOME || SDG_LGS.indexOf(t.lg) === -1) return null;
+    var lg = t.lg, c = sdgLoad(lg, !!SDG_DIV[lg] && lg !== "nba"), groups = c.data;  // NBA: the conference race; NFL, NHL, MLB: the division
+    var card = gvCard("Standings", "tm-std");
+    if (!groups) { card.appendChild(el("p", "pv-none", c.failed ? "Standings didn't load." : "Loading standings…")); return card; }
+    if (typeof sdgLive === "function" && BX_SPORT[lg] === "soccer") groups = sdgLive(lg, groups, card);
+    var me = function (r) { return espnId && r.id === String(espnId) || teamMatch(r.name, t.name, lg) || teamMatch(r.short, t.name, lg); };
+    var gr = groups.filter(function (g) { return g.rows.some(me); })[0];
+    if (!gr) return null;  // ESPN doesn't list this team (e.g. a lower-division side): no card
+    var zones = [];
+    card.appendChild(sdgBox(gr, lg, me, [], zones));
+    if (zones.length) { var k = el("div", "sdg-key"); zones.forEach(function (z) { var s2 = el("span"), b2 = el("i"); b2.style.background = "#" + z[1]; s2.appendChild(b2); s2.appendChild(document.createTextNode(sdgZone(z[0]))); k.appendChild(s2); }); card.appendChild(k); }
+    var go = el("button", "rlink tm-stl", "Full standings ›"); go.type = "button"; go.addEventListener("click", function () { openStandings(lg); });
+    card.appendChild(go);
+    return card;
+  }
   function sdgShowing() { return state.view === "standings"; }
   function sdgRedraw() { if (sdgShowing() && typeof renderStandings === "function") keepScroll(renderStandings); }
+  // one table (a division, conference or league), shared by the Standings page and a team page's Standings card
+  function sdgBox(gr, lg, isMine, lines, zones) {
+    var soc = BX_SPORT[lg] === "soccer", cols = sdgCols(lg, true);
+    var box = el("div", "sdg-grp" + (soc ? " sdg-soc" : "")); box.style.setProperty("--sdg-n", String(cols.length));
+    box.appendChild(el("h3", null, gr.name));
+    var hd = el("div", "sdg-row sdg-hd"); hd.appendChild(el("span")); hd.appendChild(el("span"));
+    cols.forEach(function (cdef) { hd.appendChild(el("span", "sdg-c", cdef[0])); });
+    box.appendChild(hd);
+    var zone = "";
+    gr.rows.forEach(function (r, i) {
+      // soccer: a colored bar down the left of each place that qualifies or goes down (ESPN's colors), named once under the table
+      if (soc) { if (r.note && r.zc && !zones.some(function (z) { return z[0] === r.note; })) zones.push([r.note, r.zc]); }
+      else if (r.note !== zone) { zone = r.note; if (zone) box.appendChild(el("div", "sdg-zone", sdgZone(zone))); }
+      var row = el("button", "sdg-row" + (isMine(r) ? " on" : ""));
+      if (soc && r.zc) { row.classList.add("zb"); row.style.setProperty("--zc", "#" + r.zc); } row.type = "button"; row.setAttribute("aria-label", r.name + ", " + (i + 1));
+      row.appendChild(el("span", "sdg-rk", String(i + 1)));
+      var tm = el("span", "sdg-tm"); tm.appendChild(badgeFor(r.abbr, r.name)); tm.appendChild(el("span", "n", r.short)); if (r.lv) { var dt = el("i", "sdg-lv " + r.lv); dt.setAttribute("aria-label", r.lv === "w" ? "winning now" : r.lv === "l" ? "losing now" : "level now"); tm.appendChild(dt); } row.appendChild(tm);
+      cols.forEach(function (cdef) { row.appendChild(el("span", "sdg-c" + (cdef[2] ? " b" : ""), cdef[1](r) || "–")); });
+      row.addEventListener("click", function () { openTeam(r.name, lg); });
+      box.appendChild(row);
+      if (gr.seeded) lines.forEach(function (ln) { if (i + 1 === ln[0] && gr.rows.length > ln[0]) box.appendChild(el("div", "sdg-line", ln[1])); });
+    });
+    return box;
+  }
   function sdgRender(body) {
     var lg = SDG.lg && (SDG_LGS.indexOf(SDG.lg) !== -1 || SDG.lg === "ucl") ? SDG.lg : (SDG.lg = sdgDefaultLg());
     if (brkSeg(body, lg)) return;  // a league with playoffs going gets Table / Bracket (133-brackets.js)
@@ -125,29 +168,8 @@
       body.appendChild(cs);
       groups = [pick];
     }
-    var soc = BX_SPORT[lg] === "soccer", cols = sdgCols(lg, true), lines = !div && SDG_LINES[lg] || [], zones = [];
-    groups.forEach(function (gr) {
-      var box = el("div", "sdg-grp" + (soc ? " sdg-soc" : "")); box.style.setProperty("--sdg-n", String(cols.length));
-      box.appendChild(el("h3", null, gr.name));
-      var hd = el("div", "sdg-row sdg-hd"); hd.appendChild(el("span")); hd.appendChild(el("span"));
-      cols.forEach(function (cdef) { hd.appendChild(el("span", "sdg-c", cdef[0])); });
-      box.appendChild(hd);
-      var zone = "";
-      gr.rows.forEach(function (r, i) {
-        // soccer: a colored bar down the left of each place that qualifies or goes down (ESPN's colors), named once under the table
-        if (soc) { if (r.note && r.zc && !zones.some(function (z) { return z[0] === r.note; })) zones.push([r.note, r.zc]); }
-        else if (r.note !== zone) { zone = r.note; if (zone) box.appendChild(el("div", "sdg-zone", sdgZone(zone))); }
-        var row = el("button", "sdg-row" + (isMine(r) ? " on" : ""));
-        if (soc && r.zc) { row.classList.add("zb"); row.style.setProperty("--zc", "#" + r.zc); } row.type = "button"; row.setAttribute("aria-label", r.name + ", " + (i + 1));
-        row.appendChild(el("span", "sdg-rk", String(i + 1)));
-        var tm = el("span", "sdg-tm"); tm.appendChild(badgeFor(r.abbr, r.name)); tm.appendChild(el("span", "n", r.short)); if (r.lv) { var dt = el("i", "sdg-lv " + r.lv); dt.setAttribute("aria-label", r.lv === "w" ? "winning now" : r.lv === "l" ? "losing now" : "level now"); tm.appendChild(dt); } row.appendChild(tm);
-        cols.forEach(function (cdef) { row.appendChild(el("span", "sdg-c" + (cdef[2] ? " b" : ""), cdef[1](r) || "–")); });
-        row.addEventListener("click", function () { openTeam(r.name, lg); });
-        box.appendChild(row);
-        if (gr.seeded) lines.forEach(function (ln) { if (i + 1 === ln[0] && gr.rows.length > ln[0]) box.appendChild(el("div", "sdg-line", ln[1])); });
-      });
-      body.appendChild(box);
-    });
+    var soc = BX_SPORT[lg] === "soccer", lines = !div && SDG_LINES[lg] || [], zones = [];
+    groups.forEach(function (gr) { body.appendChild(sdgBox(gr, lg, isMine, lines, zones)); });
     if (zones.length) { var lg2 = el("div", "sdg-key"); zones.forEach(function (z) { var k = el("span"); var b = el("i"); b.style.background = "#" + z[1]; k.appendChild(b); k.appendChild(document.createTextNode(sdgZone(z[0]))); lg2.appendChild(k); }); body.appendChild(lg2); }
     body.appendChild(el("p", "sdg-src", "Standings from ESPN. Tap a team for its page."));
   }
