@@ -57,41 +57,71 @@
   function fxSides(sum) { var o = {}; ((((sum.header || {}).competitions || [])[0] || {}).competitors || []).forEach(function (k) { o[String((k.team || {}).id || "")] = k.homeAway === "home" ? "home" : "away"; }); return o; }
   function fxNames(sum) { var o = {}; ((sum.boxscore || {}).players || []).forEach(function (t) { (t.statistics || []).forEach(function (s) { (s.athletes || []).forEach(function (a) { var A = a.athlete || {}; if (A.id) o[String(A.id)] = A.shortName || A.displayName || ""; }); }); }); return o; }
   function fxPer(p) { return Number((p.period || {}).number) || 0; }
+  // 3.279.7 (DJ: "Rework the quarter recap. Doesn't include valuable information or formatting"): a small two-team table for the
+  // period that just ended, every number counted from ESPN's plays for that period (the better side lit), then a line or two on
+  // what decided it: scoring drives (football), goals (hockey), top scorers and the best run (basketball).
   function fxRecap(g, sum, plays, per) {
-    var sp = BX_SPORT[g.league], sideOf = fxSides(sum), a0 = 0, h0 = 0, a1 = null, h1 = null, lead = 0, lc = 0, n = { away: {}, home: {} }, pts = {};
+    var sp = BX_SPORT[g.league], sideOf = fxSides(sum), a0 = 0, h0 = 0, a1 = null, h1 = null, lead = 0, lc = 0, n = { away: {}, home: {} }, pts = {}, ptSide = {}, run = { sd: "", n: 0 }, best = { sd: "", n: 0 }, goals = [];
+    var add = function (sd, k, v) { if (sd) n[sd][k] = (n[sd][k] || 0) + (v == null ? 1 : v); };
     plays.forEach(function (p) {
-      var q = fxPer(p), A = Number(p.awayScore), H = Number(p.homeScore); if (p.awayScore == null || isNaN(A) || isNaN(H)) return;
-      if (q < per) { a0 = A; h0 = H; } if (q <= per) { a1 = A; h1 = H; }
-      if (q !== per) { if (q < per) lead = A > H ? 1 : A < H ? -1 : lead; return; }
-      var l = A > H ? 1 : A < H ? -1 : 0; if (l && lead && l !== lead) lc++; if (l) lead = l;
-      var sd = sideOf[String((p.team || {}).id || "")] || sideOf[String((((p.start || {}).team) || {}).id || "")] || "", ty = String((p.type || {}).text || ""), c = sd ? n[sd] : null;
-      if (sp === "bball") { if (p.shootingPlay && !hpFT(p) && c) { c.fga = (c.fga || 0) + 1; if (p.scoringPlay) c.fgm = (c.fgm || 0) + 1; }
-        if (p.scoringPlay) { var id = String((((p.participants || [])[0] || {}).athlete || {}).id || ""); if (id) pts[id] = (pts[id] || 0) + (Number(p.scoreValue) || 0); } }
-      else if (sp === "football") { if (p.isTurnover) { var off = sideOf[String((((p.start || {}).team) || {}).id || "")] || sd; if (off) n[off].to = (n[off].to || 0) + 1; } if (p.scoringPlay && c) c.sc = (c.sc || 0) + 1; }
-      else if (sp === "hockey") { if (c && /^(shot|goal)$/i.test(ty)) c.sog = (c.sog || 0) + 1; if (c && /penalty/i.test(ty)) c.pen = (c.pen || 0) + 1; }
+      var q = fxPer(p), A = Number(p.awayScore), H = Number(p.homeScore), hasSc = p.awayScore != null && !isNaN(A) && !isNaN(H);
+      if (hasSc) { if (q < per) { a0 = A; h0 = H; } if (q <= per) { a1 = A; h1 = H; } }
+      if (q !== per) { if (q < per && hasSc) lead = A > H ? 1 : A < H ? -1 : lead; return; }
+      if (hasSc) { var l = A > H ? 1 : A < H ? -1 : 0; if (l && lead && l !== lead) lc++; if (l) lead = l; }
+      var tid = String((p.team || {}).id || ""), sd = sideOf[tid] || "", ty = String((p.type || {}).text || ""), tx = String(p.text || "");
+      if (sp === "bball") {
+        if (p.shootingPlay && sd) { var ft = hpFT(p), three = !ft && (/three point/i.test(tx) || Number(p.scoreValue) === 3), made = !!p.scoringPlay;
+          add(sd, ft ? "fta" : "fga"); if (made) add(sd, ft ? "ftm" : "fgm"); if (three) { add(sd, "tpa"); if (made) add(sd, "tpm"); } }
+        if (/rebound/i.test(ty)) add(sd, "reb"); if (/turnover/i.test(ty)) add(sd, "to");
+        if (p.scoringPlay && sd) { var v = Number(p.scoreValue) || 0, id = String((((p.participants || [])[0] || {}).athlete || {}).id || "");
+          if (id) { pts[id] = (pts[id] || 0) + v; ptSide[id] = sd; }
+          if (run.sd === sd) run.n += v; else run = { sd: sd, n: v }; if (run.n > best.n) best = { sd: run.sd, n: run.n, o: 0 }; }
+      } else if (sp === "football") {
+        var off = sideOf[String((((p.start || {}).team) || {}).id || "")] || "", np = p.isPenalty && /no play/i.test(tx), y = Number(p.statYardage) || 0;
+        if (p.isTurnover) add(off || sd, "to");
+        if (!np && off) { if (/^(rush|rushing touchdown)$/i.test(ty)) { add(off, "rush", y); add(off, "yds", y); }
+          else if (/^(pass reception|passing touchdown|sack|pass incompletion)$/i.test(ty)) { add(off, "pass", y); add(off, "yds", y); }
+          var st = p.start || {}, en = p.end || {};
+          if (st.down === 3 && /rush|pass|sack|interception|fumble/i.test(ty)) { add(off, "d3a"); if (/touchdown/i.test(ty) && !p.isTurnover || (!p.isTurnover && en.down === 1 && String(((en.team) || {}).id || "") === String(((st.team) || {}).id || ""))) add(off, "d3m"); } }
+      } else if (sp === "hockey") {
+        if (/^(shot|goal)$/i.test(ty)) add(sd, "sog"); if (/^hit$/i.test(ty)) add(sd, "hit"); if (/^face ?off$/i.test(ty)) add(sd, "fo");
+        var pm = Number((p.type || {}).penaltyMinutes) || 0; if (pm) add(sd, "pim", pm);
+        if (/^goal$/i.test(ty) && sd) goals.push({ sd: sd, t: tx.replace(/ Goal \((\d+)\).*$/, " ($1)").replace(/^(\S)\S* /, "$1. "), c: hkLeft((p.clock || {}).displayValue, q, Number((((sum.header || {}).season) || {}).type) === 3) + " left" });
+      }
     });
     if (a1 == null) return null;
     var da = a1 - a0, dh = h1 - h0, word = sp === "hockey" ? "period" : sp === "bball" && hpHalves(g.league) ? "half" : "quarter", nm = ordN(per) + " " + word;
     if (per > (sp === "hockey" ? 3 : sp === "bball" && hpHalves(g.league) ? 2 : 4)) nm = "overtime";
     var head = da === dh ? "The " + nm + " was even, " + da + "\u2013" + dh : short(g, da > dh ? "away" : "home") + " won the " + nm + " " + Math.max(da, dh) + "\u2013" + Math.min(da, dh);
-    var cells = [], two = function (k) { return (n.away[k] || 0) + " \u00b7 " + (n.home[k] || 0); }, ab = abbr(g, "away") + " \u00b7 " + abbr(g, "home");
-    if (sp === "bball") {
-      var best = null; Object.keys(pts).forEach(function (id) { if (!best || pts[id] > pts[best]) best = id; }); var nms = fxNames(sum);
-      if (best && nms[best]) cells.push([nms[best], pts[best] + " pts in the " + word]);
-      cells.push([(n.away.fgm || 0) + "-" + (n.away.fga || 0) + " \u00b7 " + (n.home.fgm || 0) + "-" + (n.home.fga || 0), "FG, " + ab]);
-    } else if (sp === "football") { cells.push([two("to"), "Turnovers, " + ab]); cells.push([String((n.away.sc || 0) + (n.home.sc || 0)), (n.away.sc || 0) + (n.home.sc || 0) === 1 ? "scoring play" : "scoring plays"]); }
-    else if (sp === "hockey") { cells.push([two("sog"), "Shots on goal, " + ab]); cells.push([two("pen"), "Penalties, " + ab]); }
-    cells.push([String(lc), lc === 1 ? "lead change" : "lead changes"]);
-    return { head: head, cells: cells };
+    var rows = [], A0 = n.away, H0 = n.home, num = function (o, k) { return o[k] || 0; };
+    // row: label, away text, home text, away value, home value, lower is better
+    var R = function (lab, k, low) { rows.push([lab, String(num(A0, k)), String(num(H0, k)), num(A0, k), num(H0, k), low]); };
+    var M = function (lab, m, a) { var pa = num(A0, a) ? num(A0, m) / num(A0, a) : -1, ph = num(H0, a) ? num(H0, m) / num(H0, a) : -1; if (!num(A0, a) && !num(H0, a)) return; rows.push([lab, num(A0, m) + "-" + num(A0, a), num(H0, m) + "-" + num(H0, a), pa, ph, false]); };
+    var notes = [];
+    if (sp === "bball") { M("FG", "fgm", "fga"); M("3PT", "tpm", "tpa"); M("FT", "ftm", "fta"); R("Rebounds", "reb"); R("Turnovers", "to", true);
+      var nms = fxNames(sum); ["away", "home"].forEach(function (sd) { var b = null; Object.keys(pts).forEach(function (id) { if (ptSide[id] === sd && (!b || pts[id] > pts[b])) b = id; }); if (b && nms[b] && pts[b] >= 4) notes.push({ sd: sd, t: abbr(g, sd) + " top scorer: " + nms[b] + ", " + pts[b] + " pts" }); });
+      if (best.n >= 8) notes.push({ sd: best.sd, t: "Best run: " + abbr(g, best.sd) + " " + best.n + "\u20130" }); }
+    else if (sp === "football") { R("Total yards", "yds"); R("Rushing", "rush"); R("Passing", "pass"); M("3rd down", "d3m", "d3a"); R("Turnovers", "to", true);
+      var drs = ((sum.drives || {}).previous || []).concat((sum.drives || {}).current ? [sum.drives.current] : []);
+      drs.forEach(function (d) { var ep = Number((((d.end || {}).period) || {}).number) || 0, sd = sideOf[String((d.team || {}).id || "")] || ""; if (!d.isScore || ep !== per || !sd) return;
+        notes.push({ sd: sd, t: abbr(g, sd) + " " + (d.displayResult || d.result || "score") + (d.description ? " \u00b7 " + String(d.description).replace(/ yards/, " yds").replace(/ yard\b/, " yd") : "") }); }); }
+    else if (sp === "hockey") { R("Shots on goal", "sog"); R("Hits", "hit"); R("Faceoffs won", "fo"); R("Penalty minutes", "pim", true);
+      goals.forEach(function (x) { notes.push({ sd: x.sd, t: abbr(g, x.sd) + " goal: " + x.t + (x.c ? " \u00b7 " + x.c : "") }); }); }
+    if (lc) notes.push({ sd: "", t: lc + (lc === 1 ? " lead change" : " lead changes") });
+    return { head: head, rows: rows, notes: notes.slice(0, 4) };
   }
   function fxRecaps(body, g, sum) {
     var sp = BX_SPORT[g.league]; if (sp !== "bball" && sp !== "football" && sp !== "hockey") return;
     var plays = fxPlays(sum), byId = {}; plays.forEach(function (p) { byId[String(p.id || p.sequenceNumber || "")] = p; });
     Array.prototype.forEach.call(body.querySelectorAll(".fd-list .fd-play[data-id]"), function (card) {
-      var p = byId[card.getAttribute("data-id")]; if (!p || !/^(End Period|End of Half|End of Regulation|End of (the )?\w+ (Quarter|Period|Half))/i.test(String((p.type || {}).text || "") + "|" + String(p.text || "").replace(/^.*\|/, "")) || /game/i.test(String((p.type || {}).text || ""))) return;
+      var p = byId[card.getAttribute("data-id")]; if (!p || !/^(End Period|Period End|End of Half|End of Regulation|End of (the )?\w+ (Quarter|Period|Half))/i.test(String((p.type || {}).text || "") + "|" + String(p.text || "").replace(/^.*\|/, "")) || /game/i.test(String((p.type || {}).text || ""))) return;
       var R = fxRecap(g, sum, plays, fxPer(p)); if (!R) return;
-      var w = el("div", "fx-recap"); w.appendChild(el("p", "fx-rh", R.head)); var row = el("div", "fx-cells");
-      R.cells.forEach(function (c) { var d = el("div"); d.appendChild(el("b", null, c[0])); d.appendChild(el("span", null, c[1])); row.appendChild(d); }); w.appendChild(row);
+      var w = el("div", "fx-recap"); w.appendChild(el("p", "fx-rh", R.head));
+      if (R.rows.length) { var t = el("div", "fx-rt"); t.appendChild(el("span"));
+        ["away", "home"].forEach(function (sd) { var hd = el("span", "fx-rt-tm"); hd.appendChild(badgeFor(abbr(g, sd), g[sd], g[sd + "Color"], g[sd + "Alt"])); hd.appendChild(el("b", null, abbr(g, sd))); t.appendChild(hd); });
+        R.rows.forEach(function (r) { t.appendChild(el("span", "fx-rt-l", r[0])); var aw = r[5] ? r[3] < r[4] : r[3] > r[4], hw = r[5] ? r[4] < r[3] : r[4] > r[3];
+          t.appendChild(el("b", aw ? "fx-win" : null, r[1])); t.appendChild(el("b", hw ? "fx-win" : null, r[2])); }); w.appendChild(t); }
+      if (R.notes.length) { var nt = el("div", "fx-rn"); R.notes.forEach(function (x) { var ln = el("p"); if (x.sd) { var dt = el("i"); dt.style.background = badgeColor(g, x.sd) || "var(--muted)"; ln.appendChild(dt); } ln.appendChild(document.createTextNode(x.t)); nt.appendChild(ln); }); w.appendChild(nt); }
       card.classList.add("fx-hasrecap"); card.appendChild(w);
     });
   }
