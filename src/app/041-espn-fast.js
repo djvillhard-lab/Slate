@@ -81,7 +81,7 @@
       if (fastSeq(p) <= last) return false;
       if (cur) { var d = /\/drives\/(\d+)/.exec(String(((p.drive || {}).$ref) || "")) || [], did = (p.drive || {}).id || d[1]; if (String(did || "") !== String(cur.id)) return false; }
       return true;
-    }).map(function (p) { var c = Object.assign({}, p); delete c.drive; delete c.probability; return c; });
+    }).map(function (p) { var c = Object.assign({}, p); delete c.drive; delete c.probability; c.fast = 1; return c; });  // fast = newer than the summary's box score (hpBump)
     if (!add.length) return changed;
     add.forEach(function (p) { list.push(p); });
     var nw = add[add.length - 1], A = Number(nw.awayScore), H = Number(nw.homeScore);

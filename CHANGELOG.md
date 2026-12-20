@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.284.1 (Dec 20, 2026)
+TestFlight: 3.268.4, no new build (web only)
+Live feed (basketball): a made basket, turnover, rebound, steal, block or foul now shows the player's updated stats the moment the play appears. Plays come from ESPN's faster feed a few seconds before ESPN's box score has them, so the play's own facts are added to the player's line until the box score catches up.
+
 ## 3.284.0 (Dec 20, 2026)
 TestFlight: 3.268.4, no new build (web only)
 Live feed: more plays get a Clip tag. The two teams' own YouTube channels are now read too, and a clip whose title names a player only by first or last name ("Kyle gets the scoring started", "Can't catch Khalil") is matched when exactly one player in the game has that name and exactly one scoring or big play (20+ yards, a pick or a fumble) by them fits the 25 minutes before it was posted. Big plays can get clips now, not just scores. Also fixes NHL.com goal videos, which the page was blocking.

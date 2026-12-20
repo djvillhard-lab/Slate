@@ -19,7 +19,32 @@
         (gr.athletes || []).forEach(function (r) { var a = r.athlete || {}, id = String(a.id || ""); if (!id) return;
           var v = {}; lab.forEach(function (l, i) { v[l] = (r.stats || [])[i]; });
           ix[id] = { id: id, name: a.displayName || "", first: a.firstName || "", jer: a.jersey || "", tid: tid, pos: (a.position || {}).abbreviation || "", st: v }; }); }); });
+    hpBump(ix, sum.plays);
     return ix;
+  }
+  // 3.284.1 (DJ: "made baskets and turnovers are showing the related player but not their updated stats until like 5 seconds after"):
+  // plays from ESPN's fast feed arrive before ESPN's box score has them. For those plays only, the play's own facts are added to the
+  // player's box line (a made three: +3 pts, +1 FG and 3PT; a turnover: +1 TO; the steal, assist, block, rebound, foul), so the line
+  // is current the moment the play shows. The next box score from ESPN already counts them and replaces these numbers.
+  function hpBump(ix, plays) {
+    var fp = (plays || []).filter(function (p) { return p && p.fast; }); if (!fp.length) return;
+    var own = {}, st = function (id) { var P = ix[String(id || "")]; if (!P || P.st.PTS == null) return null; if (!own[P.id]) { own[P.id] = 1; P.st = Object.assign({}, P.st); } return P.st; };
+    var add = function (s, k, d) { if (s && s[k] != null && !isNaN(parseFloat(s[k]))) s[k] = String((parseFloat(s[k]) || 0) + d); };
+    var ma = function (s, k, m) { if (!s || s[k] == null) return; var x = /^(\d+)-(\d+)$/.exec(String(s[k])); if (x) s[k] = (+x[1] + m) + "-" + (+x[2] + 1); };
+    fp.forEach(function (p) {
+      var ty = String((p.type || {}).text || ""), tx = String(p.text || ""), pa = p.participants || [];
+      var who = function (t) { for (var i = 0; i < pa.length; i++) if (pa[i] && pa[i].type === t) return (pa[i].athlete || {}).id; return null; };
+      if (p.shootingPlay) {
+        var s = st(who("shooter")), made = p.scoringPlay ? 1 : 0; if (!s) return;
+        if (/free throw/i.test(ty)) ma(s, "FT", made); else { ma(s, "FG", made); if (Number(p.pointsAttempted) === 3) ma(s, "3PT", made); }
+        if (made) { add(s, "PTS", Number(p.scoreValue) || 0); add(st(who("assister")), "AST", 1); }
+        else add(st(who("blocker")), "BLK", 1);
+      } else if (/turnover/i.test(ty)) {
+        add(st(who("offense") || (pa.length === 1 ? (pa[0].athlete || {}).id : null)), "TO", 1);
+        if (/steals?\)/i.test(tx)) add(st(who("defender")), "STL", 1);
+      } else if (/rebound/i.test(ty)) { var r = st(who("rebounder")); add(r, "REB", 1); add(r, /offensive/i.test(ty) ? "OREB" : "DREB", 1); }
+      else if (/foul/i.test(ty) && !/technical/i.test(ty)) add(st(who("fouler")), "PF", 1);
+    });
   }
   function hpLine(P, k) {
     var s = P.st || {}, n = function (v) { return parseFloat(v) || 0; }, out = [];
