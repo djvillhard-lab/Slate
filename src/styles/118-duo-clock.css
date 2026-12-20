@@ -23,6 +23,9 @@ html[data-native].side-col.own-clk:not(.duo):not(.fd-pin) #feed-body .fd-bug { p
 html[data-native].side-col.own-clk:not(.duo) #feed-body > .fd-field { padding-right: 12px; }
 html[data-native].side-col.own-clk:not(.duo):not(.fd-pin).fd-cmp[data-view="feed"] #feed-body > .fd-bug { padding: 0 12px !important; }
 html[data-native].side-col.own-clk:not(.duo).fd-cmp[data-view="feed"] #feed-body > .fd-field:not(.hp-top) { margin-right: 0; }
+/* Dec 2026 (DJ: "The time of the goal in the top right is just barely covered by the camera punch out"): in Focus view the row under the
+   score (goal scorers, the field) is level with the camera (about 400-437 points across), so its contents stop short of it. */
+html[data-native].side-col.own-clk:not(.duo):not(.open-duo).fd-cmp[data-view="feed"] #feed-body > .fd-field:not(.hp-top) { padding-right: calc(68px / var(--z, 1)) !important; }
 html[data-native].side-col.own-clk:not(.duo).fd-cmp[data-view="feed"] #feed-body .fd-list > .fd-bar { padding-right: 0; }
 
 /* Focus view (3.232.6, DJ: "This view is too pushed to the left"): the Last play row was packed to the left with "Last play"
