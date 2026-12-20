@@ -146,7 +146,8 @@
   FX.took = {};
   function fxTakeover(body, g, warm) {
     if (REDUCED || !warm || status(g).kind !== "live" || document.visibilityState === "hidden") return;
-    var c = body.querySelector(".fd-list .fd-play.fd-new.fd-moment"), ban = c && c.querySelector(".fd-ban"); if (!ban) return;
+    if (FX.pl) return; var c = body.querySelector(".fd-list .fd-play[data-id]"); c = c && c.classList.contains("fd-new") && c.classList.contains("fd-moment") ? c : null;  // only the newest play, never older ones a filter or "Show earlier plays" uncovers
+    var ban = c && c.querySelector(".fd-ban"); if (!ban) return;
     var pid = c.getAttribute("data-id"); if (!pid || FX.took[g.id + "|" + pid]) return; FX.took[g.id + "|" + pid] = 1;
     var old = document.querySelector(".fx-take"); if (old) old.remove();
     var o = el("div", "fx-take"); o.setAttribute("aria-hidden", "true"); o.style.setProperty("--ban", ban.style.getPropertyValue("--ban")); o.style.setProperty("--ban-ink", ban.style.getPropertyValue("--ban-ink"));
@@ -156,11 +157,46 @@
     document.body.appendChild(o); setTimeout(function () { o.remove(); }, 1700);
   }
 
+
+  // 5. Player mode. Tap a player on any play: the feed shows only the plays with that player in them (going further back, so there's
+  // something to see), with a bar on top holding the player, his newest line and an x to bring the whole feed back.
+  FX.pl = null;
+  function fxPlName(row) { var b = row.querySelector(".fd-pn > b") || row.querySelector("span > b"); return b ? b.textContent.trim() : ""; }
+  function fxPlOff() { if (!FX.pl) return; FD.more = FX.pl.more; FX.pl = null; fdKeepY(renderFeed); }
+  function fxPlayer(body, g) {
+    var list = body.querySelector(".fd-list"); if (!list) return;
+    Array.prototype.forEach.call(list.querySelectorAll(".fd-play .fd-pl"), function (row) {
+      var nm = fxPlName(row); if (!nm) return; row.classList.add("fx-pltap"); row.setAttribute("role", "button"); row.setAttribute("tabindex", "0"); row.setAttribute("aria-label", "Show only " + nm + "'s plays");
+      var go = function (e) { if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return; e.preventDefault(); e.stopPropagation();
+        if (FX.pl && FX.pl.gid === g.id && FX.pl.name === nm) return;
+        FX.pl = { gid: g.id, name: nm, more: FX.pl ? FX.pl.more : (+FD.more || 0) }; FD.more = Math.max(+FD.more || 0, 30); FD.scOnly = false;
+        renderFeed(); var sc = isDuo ? $("pane-r") : null, bar = document.querySelector("#feed-body .fx-plbar"); if (bar) fxScroll(bar, sc); };
+      row.addEventListener("click", go); row.addEventListener("keydown", go);
+    });
+    if (!FX.pl) return; if (FX.pl.gid !== g.id) { FD.more = FX.pl.more; FX.pl = null; return; }
+    var name = FX.pl.name, hits = 0, latest = null;
+    Array.prototype.forEach.call(list.children, function (c) {
+      if (!c.classList.contains("fd-play")) { if (c.classList.contains("fx-since") || c.classList.contains("fx-left")) c.remove(); return; }
+      var rows = Array.prototype.filter.call(c.querySelectorAll(".fd-pl"), function (r) { return fxPlName(r) === name; });
+      if (!rows.length) { c.classList.add("fx-hide"); return; } hits++; if (!latest) latest = rows[0];
+    });
+    Array.prototype.forEach.call(list.querySelectorAll(".fd-drive"), function (d) { var n = d.nextElementSibling; while (n && n.classList.contains("fx-hide")) n = n.nextElementSibling; if (!n || !n.classList.contains("fd-play")) d.classList.add("fx-hide"); });
+    var bar = el("div", "fx-plbar");
+    if (latest) { var f = latest.firstElementChild; if (f) bar.appendChild(f.cloneNode(true)); }
+    var t = el("div", "fx-plt"); t.appendChild(el("b", null, name)); var ln = latest && latest.querySelector("i");
+    t.appendChild(el("span", null, (hits === 1 ? "1 play" : hits + " plays") + (ln && ln.textContent ? " \u00b7 " + ln.textContent : ""))); bar.appendChild(t);
+    var x = el("button", "fx-plx", "\u00d7"); x.type = "button"; x.setAttribute("aria-label", "Show every play again"); x.addEventListener("click", function (e) { e.stopPropagation(); fxPlOff(); }); bar.appendChild(x);
+    list.insertBefore(bar, list.querySelector(".fd-play, .fd-drive") || null);
+    if (!hits) list.insertBefore(el("p", "pv-none", "No plays with " + name + " in this stretch."), bar.nextSibling);
+  }
+
   function fxDecorate(body, g) {
     var sum = FD.id === g.id ? FD.sum : null; if (!sum || g.custom) return;
     var warm = Date.now() - (FX.seen[g.id] || 0) < 30000;
+    if (!warm && FX.pl) { FD.more = FX.pl.more; FX.pl = null; }  // coming back later starts with every play again
     try { fxSince(body, g, sum); } catch (e) {}
     try { fxRecaps(body, g, sum); } catch (e) {}
     try { fxWinLine(body, g, sum); } catch (e) {}
     try { fxTakeover(body, g, warm); } catch (e) {}
+    try { fxPlayer(body, g); } catch (e) {}
   }

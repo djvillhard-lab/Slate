@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.275.0 (Dec 20, 2026)
+TestFlight: 3.268.4, no new build (web only)
+- Live feed, every sport: tap any player on a play to see only that player's plays, going further back in the game. A bar on top shows the player, how many plays and his newest stat line; the × brings every play back.
+- Live feed: the full-screen big moment now only fires for the newest play, not for older plays that Show earlier plays uncovers.
+
 ## 3.274.0 (Dec 20, 2026)
 TestFlight: 3.268.4, no new build (web only)
 - Live feed, every sport: when a big moment comes in while you're watching (a touchdown, a goal, a late go-ahead basket, a buzzer-beater, a player reaching 30 points: anything that gets a team-color banner), the banner fills the screen in the team's color for about a second and a half, then the feed comes back. It doesn't fire for plays that were already there when you opened the game, and it's off when the phone's Reduce Motion is on.
