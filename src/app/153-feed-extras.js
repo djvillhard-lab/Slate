@@ -409,6 +409,31 @@
     });
   }
 
+  // 3.280.0 Team-color mood (DJ picked it from round 2, Dec 19): while a game is live the score bar takes on the leading team's color
+  // from that team's side, stronger as the lead grows and as the game gets late. Tied = no color. Nothing to read; the score bar's own
+  // background stays underneath. Off when the game isn't live.
+  function fxRgb(hx, a) { var m = /^#?([0-9a-f]{6})$/i.exec(String(hx || "")); if (!m) return ""; var v = parseInt(m[1], 16); return "rgba(" + (v >> 16) + "," + ((v >> 8) & 255) + "," + (v & 255) + "," + a.toFixed(3) + ")"; }
+  // the team color that shows up on this card: the main color, or the alternate when the main one nearly matches the card (navy on Midnight)
+  function fxLum(hx) { var m = /^#?([0-9a-f]{6})$/i.exec(String(hx || "")); if (!m) return -1; var v = parseInt(m[1], 16); return (0.2126 * (v >> 16) + 0.7152 * ((v >> 8) & 255) + 0.0722 * (v & 255)) / 255; }
+  function fxMoodHex(bug, g, sd) {
+    var c1 = badgeColor(g, sd), c2 = g[sd + "Alt"], bg = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(getComputedStyle(bug).backgroundColor || ""), bl = bg ? (0.2126 * bg[1] + 0.7152 * bg[2] + 0.0722 * bg[3]) / 255 : 0.1;
+    if (typeof c2 === "string" && !/^#/.test(c2)) c2 = "#" + c2;
+    var d1 = Math.abs(fxLum(c1) - bl), d2 = fxLum(c2) < 0 ? -1 : Math.abs(fxLum(c2) - bl);
+    return d1 < 0.12 && d2 > d1 ? c2 : c1;
+  }
+  function fxMood(body, g) {
+    var bug = body.querySelector(".fd-bug"); if (!bug) return;
+    var x = typeof scoreRaw === "function" ? scoreRaw(g.id) : null, sp = BX_SPORT[g.league];
+    if (status(g).kind !== "live" || !x || x.a == null || x.h == null) { bug.style.backgroundImage = ""; return; }
+    var A = Number(x.a) || 0, H = Number(x.h) || 0, d = Math.abs(A - H), p = Number(x.p) || 0;
+    if (!d) { bug.style.backgroundImage = ""; return; }
+    var scale = { bball: 20, football: 21, hockey: 3, soccer: 3, baseball: 6 }[sp] || 10;
+    var len = sp === "hockey" ? 3 : sp === "soccer" ? 2 : sp === "baseball" ? 9 : sp === "bball" && hpHalves(g.league) ? 2 : 4;
+    var f = Math.min(1, d / scale), late = Math.min(1, Math.max(0, p) / len), al = 0.08 + 0.22 * f * (0.55 + 0.45 * late);
+    try { if (fxTight(g, x)) al = Math.max(al, 0.2); } catch (e) {}
+    var sd = A > H ? "away" : "home", hx = fxMoodHex(bug, g, sd), c = fxRgb(hx, Math.min(0.32, al)); if (!c) { bug.style.backgroundImage = ""; return; }
+    bug.style.backgroundImage = "linear-gradient(" + (sd === "away" ? "90deg" : "270deg") + ", " + c + " 0%, " + fxRgb(hx, Math.min(0.32, al) * 0.35) + " 55%, rgba(0,0,0,0) 100%)";
+  }
   function fxDecorate(body, g) {
     var sum = FD.id === g.id ? FD.sum : null; if (!sum || g.custom) return; if (FX.stepOn(g)) sum = fxCut(g, sum, FX.step.n);
     var warm = Date.now() - (FX.seen[g.id] || 0) < 30000;
@@ -422,4 +447,5 @@
     try { fxBet(body, g, sum); } catch (e) {}
     try { fxNudge(g); } catch (e) {}
     try { fxReacts(body, g); } catch (e) {}
+    try { fxMood(body, g); } catch (e) {}
   }
