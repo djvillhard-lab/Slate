@@ -419,28 +419,87 @@
     });
     return best && n === 1 ? best : null;  // two or more plays fit: no tag
   }
+  // 3.283.0 (DJ: "Scoring plays should have clips at least", picked "Both: YouTube and NHL"): two more official sources through
+  // Slate's server (worker/clips.js), checked once a minute with ESPN's. NHL.com's own video of every goal, matched exactly by
+  // period, time and scorer; and the newest uploads of the league's official YouTube channels, matched by ESPN's strict rule, or
+  // for a scoring play by the scorer's last name when exactly one of this game's scoring plays in the 25 minutes before has it.
+  // A play takes the first clip that arrives (ESPN, then NHL.com, then YouTube when two arrive together).
+  var FX_YT_LG = { nba: 1, nfl: 1, ncaaf: 1, ncaam: 1, ncaaw: 1, mlb: 1 };
+  function fxSecs(t) { var m = /^(\d+):(\d{2})/.exec(String(t || "")); return m ? +m[1] * 60 + +m[2] : -1; }
+  function fxEtDay(g) { try { return new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(g.start)); } catch (e) { return ""; } }
+  function fxAbbrs(sum) { var o = {}; ((((sum.header || {}).competitions || [])[0] || {}).competitors || []).forEach(function (k) { o[k.homeAway === "home" ? "h" : "a"] = String((k.team || {}).abbreviation || ""); }); return o; }
+  function fxNhlMatch(sum, x) {
+    var ps = fxPlays(sum), want = fxSecs(x.t), lr = x.last ? new RegExp("\\b" + x.last.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i") : null, hit = null, n = 0;
+    ps.forEach(function (p) { if (!/^goal$/i.test(String((p.type || {}).text || "")) || fxPer(p) !== x.per || fxSecs((p.clock || {}).displayValue) !== want) return;
+      if (lr && !lr.test(String(p.text || "").replace(/,?\s*assists?:.*$/i, ""))) return; n++; hit = p; });
+    return n === 1 ? hit : null;
+  }
+  function fxYtLoose(g, sum, v) {  // scoring plays only: a surname in the title that belongs to exactly one recent scoring play of this game
+    var h = String(v.h || ""); if (/highlights|every (throw|catch|run|bucket)|recap|postgame|interview|press|mic'd|reacts?\b|preview|top \d+|best of/i.test(h)) return null;
+    var pub = Date.parse(v.at || "") || 0; if (!pub) return null;
+    // each capitalized word, with the capitalized word before it when there is one: "Josh Allen" must be "J.Allen" or "Josh Allen" in
+    // the play, so another game's Allen never fits; a lone "Monangai" must be the only scoring play in this game with that name
+    var tk = h.split(/\s+/), words = [], hits = {}, best = null;
+    tk.forEach(function (w, i) { var c = w.replace(/[^A-Za-z'\-]/g, "").replace(/'s$/, ""); if (!/^[A-Z][a-zA-Z'\-]{3,}$/.test(c)) return; var pv = i ? tk[i - 1].replace(/[^A-Za-z'\-]/g, "") : ""; words.push({ w: c, f: /^[A-Z][a-z]+$/.test(pv) ? pv : "" }); });
+    var esc = function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); };
+    fxPlays(sum).forEach(function (p) {
+      var wc = p.wallclock ? Date.parse(p.wallclock) : 0; if (!p.scoringPlay || !wc || wc > pub || pub - wc > 1500000) return;
+      var tx = String(p.text || "").replace(/,?\s*assists?:.*$/i, "").replace(/\([^)]*assists?\)/i, "");
+      if (!words.some(function (o) { var re = o.f ? new RegExp("(\\b" + esc(o.f) + "\\s+|\\b" + esc(o.f.charAt(0)) + "\\.\\s?)" + esc(o.w) + "\\b") : new RegExp("(\\.|\\b)" + esc(o.w) + "\\b"); return re.test(tx); })) return;
+      var key = tx + "|" + p.wallclock; if (!hits[key]) { hits[key] = 1; best = p; }
+    });
+    return best && Object.keys(hits).length === 1 ? best : null;
+  }
+  function fxGet(C, k, url, live, done) {
+    var at = C[k + "At"] || 0; if (C[k + "Busy"] || Date.now() - at < (live ? 60000 : 900000) || document.visibilityState === "hidden") return;
+    C[k + "Busy"] = true;
+    rkFetch(url).then(function (j) { C[k + "Busy"] = false; C[k + "At"] = Date.now(); C[k] = j || null; done(); }, function () { C[k + "Busy"] = false; C[k + "At"] = Date.now(); });
+  }
   function fxClips(body, g, sum) {
     if (!window.SLATE_SELF || !bxBase(g.league) || typeof scClip !== "function" || g.custom) return;
     var k = status(g).kind; if (k === "upcoming") return;
     var ev = String((sum.header || {}).id || ""); if (!/^\d+$/.test(ev)) return;  // ESPN's event id from the feed's own summary
-    var C = FX.clips[g.id] || (FX.clips[g.id] = { at: 0, v: [], busy: false });
-    var stale = Date.now() - C.at > (k === "live" ? 60000 : 900000);
-    if (stale && !C.busy && document.visibilityState !== "hidden") { C.busy = true;
-      rkFetch(bxApi(g.league, "videos?event=" + ev)).then(function (j) { C.busy = false; C.at = Date.now(); C.v = ((j && j.videos) || []).slice(0, 40);
-        var b2 = document.getElementById("feed-body"); if (b2 && FD.id === g.id && FD.sum) fxClipTags(b2, g, FD.sum); }, function () { C.busy = false; C.at = Date.now(); }); }
+    var C = FX.clips[g.id] || (FX.clips[g.id] = {}), live = k === "live";
+    var redo = function () { C.dirty = true; var b2 = document.getElementById("feed-body"); if (b2 && FD.id === g.id && FD.sum) fxClipTags(b2, g, FD.sum); };
+    fxGet(C, "espn", bxApi(g.league, "videos?event=" + ev), live, redo);
+    if (g.league === "nhl") { var ab = fxAbbrs(sum), d = fxEtDay(g); if (ab.a && ab.h && d) fxGet(C, "nhl", "/api/clips?src=nhl&d=" + d + "&a=" + encodeURIComponent(ab.a) + "&h=" + encodeURIComponent(ab.h), live, redo); }
+    if (FX_YT_LG[g.league]) fxGet(C, "yt", "/api/clips?src=yt&lg=" + g.league, live, redo);
     fxClipTags(body, g, sum);
   }
   function fxClipTags(body, g, sum) {
-    var C = FX.clips[g.id]; if (!C || !C.v.length) return;
-    if (!C.m || C.mAt !== C.at || C.mN !== fxPlays(sum).length) { C.m = {}; C.mAt = C.at; C.mN = fxPlays(sum).length;
-      C.v.forEach(function (v) { var p = fxClipMatch(g, sum, v), c = p && scClip(v); if (c) { var pid = fxClipPid(g, p); if (!C.m[pid]) C.m[pid] = c; } }); }
+    var C = FX.clips[g.id]; if (!C) return;
+    var nPl = fxPlays(sum).length;
+    if (!C.m || C.dirty || C.mN !== nPl) { C.m = C.m || {}; C.dirty = false; C.mN = nPl;
+      var put = function (p, c) { if (!p || !c) return; var pid = fxClipPid(g, p); if (!C.m[pid]) C.m[pid] = c; };
+      (((C.espn || {}).videos) || []).slice(0, 40).forEach(function (v) { var p = fxClipMatch(g, sum, v); put(p, p && scClip(v)); });
+      (((C.nhl || {}).goals) || []).forEach(function (x) { if (!/^\d{6,20}$/.test(x.clip || "")) return; var p = fxNhlMatch(sum, x);
+        put(p, { kind: "frame", src: "https://players.brightcove.net/6415718365001/D3UCGynRWU_default/index.html?videoId=" + x.clip + "&autoplay=true", h: x.first + " " + x.last + " goal", by: "NHL", web: /^https:\/\/(www\.)?nhl\.com\//.test(x.url || "") ? x.url : "" }); });
+      (((C.yt || {}).clips) || []).forEach(function (v) { if (!/^[\w-]{11}$/.test(v.v || "")) return;
+        var p = fxClipMatch(g, sum, { headline: v.h, originalPublishDate: v.at }) || fxYtLoose(g, sum, v);
+        put(p, { kind: "frame", src: "https://www.youtube-nocookie.com/embed/" + v.v + "?autoplay=1&playsinline=1&rel=0&modestbranding=1", h: v.h, by: v.ch || "YouTube", web: "https://www.youtube.com/watch?v=" + v.v }); });
+    }
     Object.keys(C.m).forEach(function (pid) {
       var card = body.querySelector('.fd-list .fd-play[data-id="' + String(pid).replace(/"/g, "") + '"]'); if (!card || card.querySelector(".fx-clip")) return;
       var ph = card.querySelector(".fd-ph"); if (!ph) return;
       var b = el("button", "fx-clip"); b.type = "button"; b.appendChild(el("i", null, "\u25b6")); b.appendChild(document.createTextNode("Clip")); b.setAttribute("aria-label", "Watch the clip: " + C.m[pid].h);
-      b.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); scPlay(C.m[pid]); });
+      b.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); var c = C.m[pid]; if (c.kind === "frame") fxFramePlay(c); else scPlay(c); });
       var sc = ph.querySelector(".fd-psc"); ph.insertBefore(b, sc || null);
     });
+  }
+  // NHL.com's and YouTube's own players, in the same sheet as ESPN's clips
+  function fxFramePlay(c) {
+    if (typeof scClose === "function") scClose();
+    var bg = el("div", "lp-pl"); bg.id = "sc-pl"; bg.setAttribute("role", "dialog"); bg.setAttribute("aria-label", "Clip");
+    var box = el("div", "lp-plb"), fw = el("div", "lp-plf"), fr = document.createElement("iframe");
+    fr.src = c.src; fr.title = c.h; fr.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen"); fr.setAttribute("allowfullscreen", ""); fr.referrerPolicy = "strict-origin-when-cross-origin";
+    fw.appendChild(fr); box.appendChild(fw);
+    var meta = el("div", "lp-plm"), t = el("div"); t.appendChild(el("b", null, c.h)); t.appendChild(el("span", null, c.by)); meta.appendChild(t); box.appendChild(meta);
+    var row = el("div", "lp-plr");
+    if (c.web) { var a = el("a", "dv-btn"); a.href = c.web; a.target = "_blank"; a.rel = "noopener"; a.appendChild(el("span", null, /youtube/.test(c.web) ? "Open on YouTube" : "Open on NHL.com"));
+      a.addEventListener("click", function (e) { if (inApp()) { e.preventDefault(); nativePost({ t: "open", url: c.web }); } }); row.appendChild(a); }
+    var cl = el("button", "dv-btn main"); cl.type = "button"; cl.appendChild(el("span", null, "Close")); cl.addEventListener("click", function () { bg.remove(); }); row.appendChild(cl); box.appendChild(row);
+    bg.addEventListener("click", function (e) { if (e.target === bg) bg.remove(); });
+    bg.appendChild(box); document.body.appendChild(bg);
   }
   function fxDecorate(body, g) {
     var sum = FD.id === g.id ? FD.sum : null; if (!sum || g.custom) return; if (FX.stepOn(g)) sum = fxCut(g, sum, FX.step.n);
