@@ -420,3 +420,7 @@ DJ picked all nine ideas from the Live feed ideas page (https://claude.ai/artifa
 - 3.280.3 (DJ, Dec 19: "Remove since you left entirely" and "Instead of quarter summaries, just show total stats"): Since you left is deleted (pill, "You left here" line, its CSS; the stored slate-feed-left is cleared once; FX.seen is still set for the takeover's warm check). The recap is now `fxTotals`: only the newest end-of-period card, "Game totals" from ESPN's team box score (football yards, rushing, passing, 1st downs, 3rd down, turnovers, possession; basketball FG, 3PT, FT, rebounds, assists, turnovers + leading scorers from the player box + ESPN lead changes; hockey shots, hits, faceoffs won, blocked shots, power play, penalty minutes).
 - 3.280.4 (DJ: "When I go to scoring plays in live feed, it pops up full screen like it just happened"): a filter put an old moment first with fd-new. The takeover now needs the card to be one of the game's last 4 plays and, when ESPN gives a wallclock, under 3 minutes old.
 - Open: none of the nine were seen on a phone yet; the nudge and takeover were checked by forcing them on in a local build.
+
+
+## Fast feed (3.281.0, Dec 19, 2026)
+The feed's clock, score and newest plays (football, basketball, hockey) also come from ESPN's faster core feed, 8 to 18 seconds before the summary. How it works and what was measured: docs/pages/data-use.md "Fast feed" (041-espn-fast.js).

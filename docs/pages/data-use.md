@@ -32,6 +32,14 @@ DJ asked for the fastest possible live updates. The path, measured Dec 12:
 - Cost of a CBB Saturday poll on the phone: 1.8 MB JSON (140 KB gzipped); ~7 ms parse + 4 ms matching on the test machine. Fine; revisit if taps lag.
 - Open: iPhone side (would need DJ's OK): updating a running Live Activity from the page while the app is open; widget refresh is iOS-budgeted.
 
+## Fast feed (Web 3.281.0, Dec 19, 2026)
+DJ asked whether anything is faster than ESPN. Measured on live games Dec 19 (thread "Find live data faster than ESPN"): ESPN's core API (`sports.core.api.espn.com/v2/sports/<sport>/leagues/<league>/events/<id>/competitions/<id>/status` and `/plays`) showed the same clock and plays sooner than site.api's summary: NFL 18s, college football 8s, NBA 11s (clock) and 18s (plays), college basketball 9s (medians). `site.web.api.espn.com` is the same as site.api. CORS *, already inside connect-src (`*.espn.com`).
+- `src/app/041-espn-fast.js`: `fastPull` (status + newest plays), `fastMerge` (puts a newer clock, score and plays into a site summary; plays only when they follow on from the summary's last play without a gap; football only into the drive in progress; soccer and baseball get the clock only), `fastAhead` (never steps the clock back).
+- Live feed (145-live-feed.js `feedPoll`): asks the fast feed alongside every summary while the game is live; reads the 25-play page holding the summary's last play (about 29 KB).
+- Cards (040-live.js `fastCards`): after each scoreboard check, up to 6 live slate/favorite/open games ask status + the newest play only (`limit=1`, play N = page N; about 3 KB a game). `fastLiveAhead` keeps a fast clock/score from being overwritten by the slower scoreboard. LIVE keeps ESPN's away/home order.
+- Not switched: the worker (Lock Screen live notifications, Board, alerts; 50-request limit per run), box scores, odds (already core), news, clips, standings, depth charts, weather, photos (speed doesn't matter).
+- Other feeds checked: NHL api-web.nhle.com 0-9s ahead of ESPN's site feed (one OT goal 26s), no CORS (would need the worker); cdn.nba.com refuses cloud requests (not timed); NCAA's live data is sdataprod.ncaa.com GraphQL with persisted-query hashes (fragile); MLB statsapi (CORS *) to time in March. Paid: SportsDataIO says 20-30s behind TV; Sportradar about $5-10k+/month, yearly contracts. Not worth it.
+
 ## Weather (Web 3.241.0)
 No Supabase reads. The phone learns stadiums from ESPN scoreboards it already fetches and asks Slate's `/api/wx` (Open-Meteo) about once an hour per game; answers are cached 30 minutes at the edge and kept on the phone. docs/pages/weather.md.
 

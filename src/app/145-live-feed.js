@@ -102,7 +102,9 @@
     if (document.hidden) return;  // the visibilitychange listener picks it up the moment the page is back
     if (FD.busy) return; FD.busy = true;
     var cur = bx.live[g.id] || (bx.live[g.id] = {});
-    (cur.ev ? Promise.resolve(cur.ev) : bxFindEvent(g)).then(function (ev) { if (!ev) return null; cur.ev = ev; return fdGet(bxSummaryUrl(g.league, ev)); }).then(function (sum) {
+    // Dec 19, 2026 (DJ): ESPN's fast feed (041-espn-fast.js) is asked at the same time; its newer clock, score and plays go into the summary
+    (cur.ev ? Promise.resolve(cur.ev) : bxFindEvent(g)).then(function (ev) { if (!ev) return null; cur.ev = ev; var sp = BX_SPORT[g.league];
+      return Promise.all([fdGet(bxSummaryUrl(g.league, ev)), status(g).kind === "live" ? fastPull(g.league, ev, cur.rawN && FAST_N[ev] ? Math.min(cur.rawN, FAST_N[ev]) : cur.rawN || FAST_N[ev] || 0, !(sp === "bball" || sp === "hockey" || sp === "football")) : null]).then(function (r) { if (r[0]) cur.rawN = fdPlayCount(r[0]); if (r[0] && r[1]) { try { fastMerge(sp, r[0], r[1]); } catch (e) {} } return r[0]; }); }).then(function (sum) {
       FD.busy = false; if (state.feedId !== g.id) return feedPoll();
       var changed = true;
       if (sum) { FD.err = 0; FD.at = Date.now(); cur.sum = sum; cur.sumAt = Date.now(); changed = fdTake(g, sum); }
@@ -114,6 +116,12 @@
       if (state.view === "feed") FD.t = setTimeout(feedPoll, wait);
       if (sum) fdPrefetch(g);
     }, function () { FD.busy = false; FD.err = (FD.err || 0) + 1; if (state.view === "feed") FD.t = setTimeout(feedPoll, Math.min(60000, 6000 * Math.pow(2, Math.min(FD.err, 4)))); });
+  }
+  // where to start reading ESPN's fast feed: the last play the page already has (a summary from the last look), so the newest plays join on without a gap
+  function fdPlayCount(sum) {
+    var c = 0; if (sum && sum.plays && sum.plays.length) c = sum.plays.length;
+    else if (sum && sum.drives) { ((sum.drives.previous || []).concat(sum.drives.current ? [sum.drives.current] : [])).forEach(function (d) { c += (d.plays || []).length; }); }
+    return c;
   }
   document.addEventListener("visibilitychange", function () { if (!document.hidden && state.view === "feed") feedPoll(); });
   (function () {

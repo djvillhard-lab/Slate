@@ -233,7 +233,8 @@
             if (LIVE_PRE[g.id]) { delete LIVE_PRE[g.id]; changed = true; }
             if (st.state !== "in" && st.state !== "post") break;
             var v = { a: Number(A.score), h: Number(H.score), state: st.state, detail: st.shortDetail || st.detail || "", live: true, p: Number((c.status || e.status || {}).period) || 0, ck: Number((c.status || e.status || {}).clock) || 0, ld: liveLeaders(c), sit: liveSit(c), pos: livePos(c, A, H, st) };
-            var old = LIVE[g.id];
+            var old = LIVE[g.id]; v.ev = e.id;
+            if (old && old.fx && v.state === "in" && fastLiveAhead(g, old, v)) { v.a = old.a; v.h = old.h; v.detail = old.detail; v.p = old.p; v.ck = old.ck; v.fx = 1; }  // ESPN's fast feed already showed more (041-espn-fast.js)
             if (v.state === "post" && (!old || old.state !== "post")) REC_AT[g.league + "|" + etDate(new Date(e.date).getTime())] = Date.now() - 25 * 60000;   // records once ESPN has counted it
             if (!old || old.a !== v.a || old.h !== v.h || old.state !== v.state || old.detail !== v.detail || old.sit !== v.sit || old.pos !== v.pos) { LIVE[g.id] = v; changed = true; }
             break;
@@ -242,7 +243,35 @@
       });
       state.liveAt = new Date().toISOString();
       if (changed) liveRender(); else freshness();
+      fastCards(forDate);
     }, function () { livePolling = false; });
+  }
+  // Dec 19, 2026 (DJ): live slate and favorite games (and the one open in a quick look or matchup) also ask ESPN's fast feed
+  // (041-espn-fast.js) for the clock and the newest play's score, 8 to 18 seconds before the scoreboard has them. At most 6
+  // games, only right after a scoreboard check (every 10 seconds), and not the Live feed's game, which asks it itself.
+  function fastLiveAhead(g, a, b) { if ((a.p || 0) !== (b.p || 0)) return (a.p || 0) > (b.p || 0); var sp = BX_SPORT[g.league]; if (sp === "baseball") return (a.a || 0) + (a.h || 0) >= (b.a || 0) + (b.h || 0); return sp === "soccer" ? a.ck >= b.ck : a.ck <= b.ck; }
+  var fastBusy = false;
+  function fastCards(forDate) {
+    if (fastBusy || document.hidden) return;
+    var slate = state.slateSet || {}, pick = games().filter(function (g) {
+      var v = LIVE[g.id]; if (!v || v.state !== "in" || !v.ev || state.feedId === g.id && state.view === "feed") return false;
+      return slate[g.id] || hasFav(g) || state.gameId === g.id || state.openId === g.id;
+    }).slice(0, 6);
+    if (!pick.length) return;
+    fastBusy = true;
+    Promise.all(pick.map(function (g) { var sp = BX_SPORT[g.league]; return fastPull(g.league, LIVE[g.id].ev, -1, !(sp === "bball" || sp === "hockey" || sp === "football")).then(function (f) { return { g: g, f: f }; }, function () { return { g: g, f: null }; }); })).then(function (res) {
+      fastBusy = false; if (forDate !== state.date || LIVE_DATE !== forDate) return;
+      var changed = false;
+      res.forEach(function (r) {
+        var g = r.g, v = LIVE[g.id], f = r.f; if (!v || !f || !f.st || !f.st.type || f.st.type.state !== "in") return;
+        var n = Object.assign({}, v, { p: Number(f.st.period) || v.p, ck: Number(f.st.clock) || 0, detail: f.st.type.shortDetail || f.st.type.detail || v.detail, fx: 1 });
+        var pl = (f.plays || []).slice(-1)[0], A = pl ? Number(pl.awayScore) : NaN, H = pl ? Number(pl.homeScore) : NaN;
+        if (!isNaN(A) && !isNaN(H) && A + H >= (v.a || 0) + (v.h || 0)) { n.a = A; n.h = H; }  /* LIVE keeps ESPN's own away/home order, like the scoreboard */
+        if (!fastLiveAhead(g, n, v)) return;
+        if (n.a !== v.a || n.h !== v.h || n.detail !== v.detail) { LIVE[g.id] = n; changed = true; }
+      });
+      if (changed) liveRender();
+    }, function () { fastBusy = false; });
   }
   // 3.95.1 (speed): a score update waits while a finger is on the screen or the page is still moving, so a redraw
   // never lands in the middle of a tap or a swipe; it goes through within 1.5s of letting go (at most 20s late)
