@@ -8,6 +8,7 @@ From 3.0.0 on, each release also says which iPhone app build in TestFlight goes 
 ## 3.281.0 (Dec 20, 2026)
 TestFlight: 3.268.4, no new build (web only)
 - Live scores are faster. Slate now also reads ESPN's quicker feed, which had the clock, score and plays 8 to 18 seconds sooner on tonight's NFL, college football, NBA and college basketball games. The Live feed's clock, score and newest plays (football, basketball and hockey) come from it, and so do the clock and score on cards for live slate and favorite games. Box scores and everything else still come from ESPN's regular feed.
+
 ## 3.280.4 (Dec 20, 2026)
 TestFlight: 3.268.4, no new build (web only)
 - Live feed: opening Scoring (or another filter) no longer pops an old play up full screen. Only a play that really just happened gets the full screen.
