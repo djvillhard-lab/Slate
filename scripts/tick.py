@@ -1194,6 +1194,9 @@ def main():
     try:  # the newest iPhone app version ready in TestFlight, for the update banner (scripts/appbuild.py, Web 3.268.2)
         import appbuild; appbuild.run(now, sb_fields, sb_put)
     except Exception as e: print("app build error", e)
+    try:  # every club's soccer numbers for league ranks on team pages, once an hour (scripts/soctranks.py, Web 3.288.0)
+        import soctranks; soctranks.run(now, sb_fields, sb_put, iso)
+    except Exception as e: print("soccer ranks error", e)
     # heartbeat (Dec 16, 2026): the Project status page turns red when this run is more than 30 minutes late
     sb_put("stats/tick", {"at": iso(now), "games": len(games)})
     print("writes:", WRITES or "none")

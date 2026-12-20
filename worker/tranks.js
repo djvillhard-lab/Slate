@@ -1,8 +1,8 @@
 // League ranks for the Team stats card on team pages (Web 3.287.0, DJ Dec 20: "Include league ranking for these stats shown").
 // ESPN's own team-stat ranks are wrong (every NBA team came back "1st" in 3-point %), so this ranks ESPN's own values across
 // the league: one ESPN file with every team's season numbers (US leagues; ~15-50 KB) or, for soccer, the league table's
-// goals for, against and difference (ESPN's core API, with shots and xG, refuses Cloudflare). The whole league's table is kept
-// 6 hours in this location's cache; a phone gets only its team's ranks ("3rd of 30"). Public sports data, no key.
+// goals for, against and difference, plus shots, xG and the rest that GitHub saves hourly (ESPN's core API refuses
+// Cloudflare; scripts/soctranks.py). The league's table is kept 6 hours (soccer 1 hour) in this location's cache; a phone gets only its team's ranks ("3rd of 30"). Public sports data, no key.
 // College basketball is left out: ESPN's list stops at 400 of its 699 schools, so a rank would be wrong.
 const PATH = {
   nba: "basketball/nba", wnba: "basketball/wnba", nfl: "football/nfl", ncaaf: "football/college-football", nhl: "hockey/nhl", mlb: "baseball/mlb",
@@ -36,7 +36,7 @@ async function usLeague(path) {
   });
   return out;
 }
-async function soccerLeague(path) {
+async function soccerLeague(path, lg, sb) {
   const st = await get(`https://site.api.espn.com/apis/v2/sports/${path}/standings`);
   if (!st) return null;
   // ESPN's core API (each club's shots, xG, possession) refuses Cloudflare's servers (403), so soccer ranks only what the
@@ -46,6 +46,13 @@ async function soccerLeague(path) {
     if (id && v.pointsFor != null) out[id] = { "offensive.totalgoals": v.pointsFor, "goalkeeping.goalsconceded": v.pointsAgainst, "general.goaldifference": v.pointDifferential };
   }); };
   walk2(st);
+  // 3.288.0: shots, xG, possession and the rest, written hourly by GitHub (scripts/soctranks.py) into tranks/soccer.
+  // The table's own goals for, against and difference win where both have them.
+  if (sb && sb.key) {
+    const r = await fetch(`${sb.url}/rest/v1/docs?select=x:data->leagues->${lg}&path=eq.tranks/soccer`, { headers: { apikey: sb.key, Authorization: "Bearer " + sb.key } }).then((x) => (x.ok ? x.json() : null)).catch(() => null);
+    const more = r && r[0] && r[0].x;
+    if (more && typeof more === "object") Object.keys(more).forEach((id) => { if (out[id]) out[id] = Object.assign({}, more[id], out[id]); });
+  }
   return Object.keys(out).length ? out : null;
 }
 // one team's ranks: { key: "3rd of 30" } (ties: "T-3rd of 30")
@@ -62,16 +69,16 @@ function ranksFor(table, id) {
   });
   return r;
 }
-export async function tranksRoute(req, url, ctx, { json }) {
+export async function tranksRoute(req, url, ctx, { json, sb }) {
   const lg = url.searchParams.get("lg") || "", team = url.searchParams.get("team") || "", path = PATH[lg];
   if (!path || !/^\d{1,7}$/.test(team)) return json({ error: "lg and team needed" }, 400);
-  const key = new Request("https://slate.cache/tranks/v1/" + lg);
+  const key = new Request("https://slate.cache/tranks/v2/" + lg);
   let table = null; why = "";
   try { const hit = await caches.default.match(key); if (hit) table = await hit.json(); } catch (e) {}
   if (!table) {
-    table = path.startsWith("soccer/") ? await soccerLeague(path) : await usLeague(path);
+    table = path.startsWith("soccer/") ? await soccerLeague(path, lg, sb) : await usLeague(path);
     if (!table) return json({ error: "Couldn't reach ESPN", why }, 502);
-    try { ctx.waitUntil(caches.default.put(key, new Response(JSON.stringify(table), { headers: { "content-type": "application/json", "cache-control": "public, max-age=21600" } }))); } catch (e) {}
+    try { ctx.waitUntil(caches.default.put(key, new Response(JSON.stringify(table), { headers: { "content-type": "application/json", "cache-control": "public, max-age=" + (path.startsWith("soccer/") ? 3600 : 21600) } }))); } catch (e) {}
   }
   return new Response(JSON.stringify({ r: ranksFor(table, team) || {} }), { headers: { "content-type": "application/json", "cache-control": "public, max-age=3600", "x-content-type-options": "nosniff" } });
 }

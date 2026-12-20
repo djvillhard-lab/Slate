@@ -6,4 +6,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
-| DJ | Teams (team pages: soccer ranks for every stat) | worker/tranks.js, scripts/soctranks.py (new), scripts/tick.py (one step), docs/pages/teams.md | 2026-12-20 17:22 |

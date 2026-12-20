@@ -114,3 +114,10 @@ Code: `src/app/130-teams.js` (Teams page, team pages), `src/app/132-standings.js
 - Not ranked: college basketball (byteam stops at 400 of 699 schools), UCL/UEL (36 clubs, over the request cap), and stats the
   byteam file lacks (NFL red zone TD %, NHL faceoff %). Tiles without a rank just show the number.
 - `scripts/shots.py` answers `/api/tranks` from this copy of the worker (`scripts/tranks_local.mjs`) before it's deployed.
+
+## 3.288.0 (Dec 20): every soccer tile ranked
+- DJ said yes to ranks for shots, xG, possession and the rest. `scripts/soctranks.py` (run by tick.py every 10 minutes, works
+  hourly) reads each club's core API stats from GitHub (Cloudflare gets 403) for the six leagues with team pages and keeps only the
+  tile stats in `tranks/soccer` (~53 KB). `/api/tranks` reads just its league (`data->leagues-><lg>`) with the server key and
+  merges it under the league table's own goals for, against and difference. Worker cache 1 hour for soccer.
+- `python3 scripts/soctranks.py` prints what it would save.

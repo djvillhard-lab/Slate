@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.288.0 (Dec 20, 2026)
+TestFlight: 3.268.4, no new build (web only)
+- Team pages, soccer: every Team stats tile now has its league rank: shots, shots on target, clean sheets, goals and xG a game, goals and xG against a game, possession and corners, as well as goals, goals against and goal difference. Slate's hourly job on GitHub reads each club's numbers from ESPN (ESPN refuses Slate's own server), so these ranks are at most about an hour old. Premier League, MLS, La Liga, Serie A, Bundesliga and Ligue 1.
+
 ## 3.287.1 (Dec 20, 2026)
 TestFlight: 3.268.4, no new build (web only)
 - Team pages, soccer: league ranks now show on Goals, Goals against and Goal difference, taken from the league table. 3.287.0 showed no soccer ranks on the live site, because ESPN refuses Slate's server for each club's shots, xG and possession, so those tiles stay without a rank.
