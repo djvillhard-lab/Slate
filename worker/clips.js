@@ -109,7 +109,7 @@ export async function clipsRoute(env, url, ctx, { json }) {
     const r = await fetch("https://www.nbcsports.com" + path, { headers: { "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1", "accept-language": "en-US,en;q=0.9" } });
     const t = await r.text(), hits = new Set();
     for (const m of t.matchAll(/.{0,160}(theplatform|mpx|vplayer|\.m3u8|\.mp4|videoId|mediaId|"pid"|iframe|embed|<link[^>]+(rss|sitemap)|datePublished|uploadDate|contentUrl|embedUrl|\/watch\/[a-z-]+\/[a-z-]+\/[a-z0-9-]{12,}).{0,160}/gi)) { hits.add(m[0]); if (hits.size > 150) break; }
-    return json({ status: r.status, len: t.length, hits: [...hits] });
+    return json({ status: r.status, len: t.length, hits: [...hits], head: path.endsWith(".rss") ? t.slice(0, 9000) : "" });
   }
   return json({ error: "bad source" }, 400);
 }
