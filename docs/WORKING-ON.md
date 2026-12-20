@@ -6,3 +6,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
+| DJ | All games: card + button, tags, team stat line colors | 150-game-row.js, 131/132/133 design css | 2026-12-20T19:25Z |
