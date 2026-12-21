@@ -29,9 +29,12 @@ async function edge(ctx, key, ttl, make) {
   return v;
 }
 
-async function ytFeed(ch, kind) {  // kind: "UUSH" Shorts, "UULF" long uploads
-  const r = await fetch("https://www.youtube.com/feeds/videos.xml?playlist_id=" + kind + ch.slice(2), { headers: { "user-agent": "Mozilla/5.0 Slate" } });
-  if (!r.ok) return [];
+const YT_ST = {};  // the last answer from each feed, shown as ?src=yt&...&st=1 (Dec 20: the NFL's feeds came back empty during DET-MIN)
+async function ytFeed(ch, kind) {  // kind: "UUSH" Shorts, "UULF" long uploads, "" the channel's own feed (newest 15 of anything)
+  const u = kind ? "https://www.youtube.com/feeds/videos.xml?playlist_id=" + kind + ch.slice(2) : "https://www.youtube.com/feeds/videos.xml?channel_id=" + ch;
+  const r = await fetch(u, { headers: { "user-agent": "Mozilla/5.0 Slate" } });
+  YT_ST[ch + (kind || "CH")] = r.status;
+  if (!r.ok) return kind === "UULF" ? ytFeed(ch, "") : [];  // the uploads list failing: the channel feed holds the same newest videos
   const x = await r.text(), out = [];
   for (const m of x.matchAll(/<entry>([\s\S]*?)<\/entry>/g)) {
     const e = m[1], v = /<yt:videoId>([\w-]{11})</.exec(e), t = /<title>([^<]*)</.exec(e), p = /<published>([^<]+)</.exec(e), a = /<name>([^<]*)</.exec(e);
@@ -60,12 +63,16 @@ async function nhlGoals(d, a, h) {
 // a team's own YouTube channel (DJ, Dec 19: "every touchdown and field goal at least"): the handle is the team's full name with no
 // spaces (@ChicagoBears); it counts only when the channel's own name is exactly the team's name. Looked up once a day.
 async function teamChannel(ctx, name) {
-  return edge(ctx, "ytteam/" + name.replace(/\W/g, ""), 86400, async () => {
+  const key = "ytteam/" + name.replace(/\W/g, ""), k = new Request("https://slate.cache/clips/" + key);
+  try { const hit = await caches.default.match(k); if (hit) { const j = await hit.json(); if (j && j.id) return j; } } catch (e) {}  // a failed lookup is asked again, never kept a day
+  return edge(ctx, key + "/" + Math.floor(Date.now() / 600000), 600, async () => {
     const r = await fetch("https://www.youtube.com/@" + name.replace(/[^A-Za-z0-9]/g, ""), { headers: { "user-agent": "Mozilla/5.0", "accept-language": "en-US,en;q=0.9" } });
-    if (!r.ok) return { id: "" };
+    if (!r.ok) return { id: "", st: r.status };
     const t = await r.text(), id = (/"externalId":"(UC[\w-]{22})"/.exec(t) || /<meta itemprop="identifier" content="(UC[\w-]{22})"/.exec(t) || [])[1] || "";
     const title = unesc((/<meta property="og:title" content="([^"]*)"/.exec(t) || [])[1] || "");
-    return { id: id && title.trim().toLowerCase() === name.trim().toLowerCase() ? id : "", title: title.slice(0, 80) };
+    const v = { id: id && title.trim().toLowerCase() === name.trim().toLowerCase() ? id : "", title: title.slice(0, 80), st: r.status };
+    if (v.id) try { ctx.waitUntil(caches.default.put(k, new Response(JSON.stringify(v), { headers: { "cache-control": "public, max-age=86400" } }))); } catch (e) {}
+    return v;
   });
 }
 
@@ -138,6 +145,7 @@ export async function clipsRoute(env, url, ctx, { json }) {
         v.clips = v.clips.concat(tv.clips.map((c) => ({ ...c, team: t })));
       }
       v.clips.sort((x, y) => (x.at < y.at ? 1 : -1));
+      if (url.searchParams.get("st")) return json({ ...v, st: YT_ST, n: v.clips.length });
       return json(v);
     } catch (e) { return json({ clips: [], err: "yt" }); }
   }
