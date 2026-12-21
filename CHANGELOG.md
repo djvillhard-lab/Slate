@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.293.0 (Dec 21, 2026)
+TestFlight: 3.268.4, no new build (web only)
+Soccer cards: a team with a player sent off gets a small red card beside its name, one for each player, live and after the final whistle. It's on Today's Slate, All games and the top of the matchup page, in all four designs.
+
 ## 3.292.1 (Dec 21, 2026)
 TestFlight: 3.268.4, no new build (web only)
 Slate: NFL games in December and January show the real playoff picture instead of a vague headline. "Playoff race: the Patriots are 8th in the AFC, half a game out of the last playoff spot, and the Chiefs are the AFC's No. 5 seed, 1.5 games behind Denver in the AFC West." It also says when a team has clinched a bye, its division or a spot, or is out. From ESPN's standings, read at most every 30 minutes.

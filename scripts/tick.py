@@ -345,6 +345,15 @@ def ev_scores(ev):
         except Exception: return 0
     return n(cs["away"].get("score")), n(cs["home"].get("score"))
 
+def reds_of(ev):
+    """Soccer: players sent off, as {"ra": away, "rh": home}, only the sides that have one. The app draws a red card for each."""
+    comp = ev["competitions"][0]; out = {}
+    for c in comp["competitors"]:
+        tid = str((c.get("team") or {}).get("id"))
+        n = sum(1 for d in comp.get("details") or [] if d.get("redCard") and str((d.get("team") or {}).get("id")) == tid)
+        if n: out["ra" if c.get("homeAway") == "away" else "rh"] = n
+    return out
+
 def short_leaders(team_block):
     out = []
     for cat in (team_block or {}).get("leaders", [])[:3]:
@@ -990,7 +999,7 @@ def main():
         evs[g["id"]] = ev
         st, det = ev_state(ev); state[g["id"]] = st
         if st in ("in", "post"):
-            a, h = ev_scores(ev); sc[g["id"]] = {"a": a, "h": h, "state": st, "detail": det}
+            a, h = ev_scores(ev); sc[g["id"]] = {"a": a, "h": h, "state": st, "detail": det, **reds_of(ev)}
             if g.get("flip"): sc[g["id"]]["flip"] = True
         elif st == "pre":
             et, gt = parse(ev.get("date")), parse(g.get("start")); e = {"state": "pre"}
@@ -1020,7 +1029,7 @@ def main():
                 if not ev: continue
                 st, det = ev_state(ev)
                 if st in ("in", "post"):
-                    a, h = ev_scores(ev); new[i] = dict(new[i], a=a, h=h, state=st, detail=det)
+                    a, h = ev_scores(ev); new[i] = dict(new[i], a=a, h=h, state=st, detail=det, **reds_of(ev))
             if new != prev_sc:
                 sb_put(f"scores/{PREV}", {"date": PREV, "updatedAt": iso(now), "games": new})
                 docs[f"scores/{PREV}"] = {"games": new}

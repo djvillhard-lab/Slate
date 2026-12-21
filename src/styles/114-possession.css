@@ -1,2 +1,6 @@
 /* 3.194.0: the football in front of the score of the team with the ball, on live football game cards (slate, All games) */
 .tm .sc .g-ball { width: 15px; height: 10px; vertical-align: middle; margin-right: 5px; position: relative; top: -2px; }
+/* Soccer: a red card beside the name of a team with a player sent off, one per player (teamLine in 060-cards.js). The red is the
+   card's own color, the same in every theme; the light edge keeps it visible on a red team bar (Marquee). Sized with the name. */
+.tm .redc { flex: none; display: inline-flex; gap: 3px; align-self: center; margin: 0 2px; }
+.tm .redc i { display: block; box-sizing: border-box; width: calc(9px * var(--f, 1)); height: calc(13px * var(--f, 1)); border-radius: 2px; background: #E0202B; box-shadow: 0 0 0 1px rgba(255, 255, 255, .55); }

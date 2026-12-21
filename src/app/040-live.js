@@ -50,6 +50,11 @@
     var p = String(x.possession);
     return String((A.team || {}).id) === p ? "away" : String((H.team || {}).id) === p ? "home" : "";
   }
+  // soccer: how many players a side has had sent off, from the scoreboard's match events (ESPN marks a second yellow as a red too)
+  function liveReds(c, k) {
+    var id = String((k.team || {}).id);
+    return (c.details || []).filter(function (d) { return d && d.redCard && String((d.team || {}).id) === id; }).length;
+  }
   // the game's stat leaders from the scoreboard (points, goals, yards), for "someone's having a night" suggestions
   // football: who has the ball and where ("UCLA ball, 3rd & 4 at ILL 35"), from ESPN's scoreboard
   function liveSit(c) {
@@ -232,11 +237,11 @@
             if (st.state === "pre") { if (!LIVE_PRE[g.id]) changed = true; LIVE_PRE[g.id] = Date.now(); if (Math.abs(new Date(e.date) - new Date(g.moved || g.start)) >= 60000) { if (LIVE_START[g.id] !== es) { LIVE_START[g.id] = es; changed = true; } } else if (LIVE_START[g.id]) { delete LIVE_START[g.id]; changed = true; } break; }
             if (LIVE_PRE[g.id]) { delete LIVE_PRE[g.id]; changed = true; }
             if (st.state !== "in" && st.state !== "post") break;
-            var v = { a: Number(A.score), h: Number(H.score), state: st.state, detail: st.shortDetail || st.detail || "", live: true, p: Number((c.status || e.status || {}).period) || 0, ck: Number((c.status || e.status || {}).clock) || 0, ld: liveLeaders(c), sit: liveSit(c), pos: livePos(c, A, H, st) };
+            var v = { a: Number(A.score), h: Number(H.score), state: st.state, detail: st.shortDetail || st.detail || "", live: true, p: Number((c.status || e.status || {}).period) || 0, ck: Number((c.status || e.status || {}).clock) || 0, ld: liveLeaders(c), sit: liveSit(c), pos: livePos(c, A, H, st), ra: liveReds(c, A), rh: liveReds(c, H) };
             var old = LIVE[g.id]; v.ev = e.id;
             if (old && old.fx && v.state === "in" && fastLiveAhead(g, old, v)) { v.a = old.a; v.h = old.h; v.detail = old.detail; v.p = old.p; v.ck = old.ck; v.fx = 1; }  // ESPN's fast feed already showed more (041-espn-fast.js)
             if (v.state === "post" && (!old || old.state !== "post")) REC_AT[g.league + "|" + etDate(new Date(e.date).getTime())] = Date.now() - 25 * 60000;   // records once ESPN has counted it
-            if (!old || old.a !== v.a || old.h !== v.h || old.state !== v.state || old.detail !== v.detail || old.sit !== v.sit || old.pos !== v.pos) { LIVE[g.id] = v; changed = true; }
+            if (!old || old.a !== v.a || old.h !== v.h || old.state !== v.state || old.detail !== v.detail || old.sit !== v.sit || old.pos !== v.pos || old.ra !== v.ra || old.rh !== v.rh) { LIVE[g.id] = v; changed = true; }
             break;
           }
         });

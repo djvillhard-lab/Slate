@@ -1,30 +1,3 @@
-  // ---------- team block: record big, name (rank) · conference/standing small ----------
-  function who(g, side, tag) {
-    var w = el(tag, "who" + (isFav(g[side], g.league) ? " fav" : ""));
-    var big = el("span", "big");
-    var rk = g[side + "Rank"];
-    if (rk) big.appendChild(el("span", "rk", String(rk)));
-    big.appendChild(el("span", "nm", short(g, side)));
-    w.appendChild(big);
-    var parts = [];
-    if (g[side + "Record"]) parts.push(g[side + "Record"]);
-    var ex = g[side + "Conf"] || g[side + "Standing"];
-    if (ex) parts.push(ex);
-    if (parts.length) w.appendChild(el("span", "small", parts.join(" · ")));
-    return w;
-  }
-  function side(g, s, tag) {
-    var sc = state.showScores ? scoreOf(g) : null;
-    var r = el(tag, "side" + (sc ? " has-score" : ""));
-    r.appendChild(badgeFor(abbr(g, s), g[s], g[s + "Color"], g[s + "Alt"]));
-    r.appendChild(who(g, s, tag));
-    if (sc) {
-      var mine = Number(s === "away" ? sc.a : sc.h), other = Number(s === "away" ? sc.h : sc.a);
-      var sp = el("span", "score" + (sc.state === "post" && mine < other ? " lose" : ""), String(s === "away" ? sc.a : sc.h));
-      sp.style.display = "block"; r.appendChild(sp);
-    }
-    return r;
-  }
   function visibleGames() {
     var hid = state.hiddenLeagues || [];
     return games().filter(function (g) { return hid.indexOf(g.league) === -1 || hasFav(g); });
@@ -63,6 +36,13 @@
     if (g[s + "Rank"]) w.appendChild(el("span", "rk", String(g[s + "Rank"])));
     w.appendChild(el("span", "nm", short(g, s)));
     if (isFav(g[s], g.league)) { var f = starIcon(true); f.setAttribute("class", "fv"); f.setAttribute("aria-label", "One of your teams"); w.appendChild(f); }
+    // DJ (Dec 21): a soccer team with a player sent off gets a red card beside its name, one for each (ra/rh: liveReds in 040-live.js, reds_of in tick.py)
+    var reds = sc && BX_SPORT[g.league] === "soccer" ? Number(s === "away" ? sc.ra : sc.rh) || 0 : 0;
+    if (reds) {
+      var rcs = el("span", "redc"); rcs.setAttribute("role", "img"); rcs.setAttribute("aria-label", reds === 1 ? "1 red card" : reds + " red cards");
+      for (var ri = 0; ri < reds; ri++) rcs.appendChild(el("i"));
+      w.appendChild(rcs);
+    }
     // 3.121.11 (DJ): soccer shows the team's place in the table with its record (wins-draws-losses, ESPN's order): "7-0-3 · 3rd"
     var tp = BX_SPORT[g.league] === "soccer" && !g.post && /^\d+(st|nd|rd|th)\b/.test(String(g[s + "Standing"] || "")) ? String(g[s + "Standing"]) : "";
     if (g[s + "Record"] || tp) { var rcx = el("span", "rec", g[s + "Record"] || ""); if (tp) rcx.appendChild(el("span", "tp", (g[s + "Record"] ? " · " : "") + tp)); w.appendChild(rcx); }

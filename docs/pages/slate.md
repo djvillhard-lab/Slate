@@ -2,6 +2,10 @@
 Last updated: Nov 17, 2026, 3.77.0
 
 ## Done
+- 3.293.0 (DJ, Dec 21: "Villa had a red card, would like that shown directly on matchup cards"): soccer's `teamLine` (060-cards.js)
+  draws one `.redc i` per player sent off, after the name. Counts are `ra`/`rh` on a score: `liveReds` (040-live.js) while the app
+  polls, `reds_of` (scripts/tick.py) in `scores/<day>` for finished games. No extra request: ESPN's scoreboard `details` has them
+  (`redCard` true). Days saved before this have none. Not on the Lock Screen or Board (their own drawing, needs an iPhone build).
 - Small cards (two columns) never show the Feed button (3.208.5, DJ Dec 2: "Feed button covering text here", it sat on the
   second team's score). The button kit's `display ... !important` on `.g-feed` (112-button-kit.css, two `:not(#_)`) beat the
   small card's hide-everything-else rule. `109-slate-two.css` and `103-all-games-compact.css` each end with a stronger hide

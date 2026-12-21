@@ -30,7 +30,8 @@ hard-coded color breaks in the other looks.
 | `--glass` / `--glass-line` | floating controls only |
 
 Allowed fixed colors: team colors (always through `badgeFor()` / `badgeColor()`, which keep text readable), and
-broadcast conventions inside a graphic (the blue line of scrimmage and yellow line to gain on the Live feed's field).
+broadcast conventions inside a graphic (the blue line of scrimmage and yellow line to gain on the Live feed's field;
+a soccer red card is always the same red, `.redc`).
 Blend with `color-mix(in srgb, var(--accent) 10%, var(--card))` for tinted cards rather than new colors.
 
 ## Glass (the controls layer, 3.125.0)
