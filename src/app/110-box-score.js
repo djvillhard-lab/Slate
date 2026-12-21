@@ -243,7 +243,7 @@
   var BX_COMPACT = {
     bball: { "": { cols: ["MIN", "PTS", "REB", "AST", "FG", "3PT", "FT", "STL", "BLK", "TO", "+/-"], sort: ["PTS", "REB", "AST"], n: 6 } },
     hockey: { forwards: { cols: ["G", "A", "+/-", "S", "TOI"], sort: ["G", "A", "S"], n: 4 }, defenses: { cols: ["G", "A", "S", "TOI"], sort: ["G", "A", "S"], n: 2 }, goalies: { cols: ["SA", "SV", "SV%"], sort: ["SA"], n: 2 } },
-    football: { passing: { cols: ["C/ATT", "YDS", "TD", "INT"], sort: ["YDS"], n: 1 }, rushing: { cols: ["CAR", "YDS", "TD"], sort: ["YDS"], n: 2 }, receiving: { cols: ["REC", "YDS", "TD"], sort: ["YDS"], n: 3 } },
+    football: { passing: { cols: ["C/ATT", "YDS", "TD", "INT"], sort: ["YDS"], n: 1 }, rushing: { cols: ["CAR", "YDS", "TD"], sort: ["YDS"], n: 2 }, receiving: { cols: ["REC", "YDS", "TD"], sort: ["YDS"], n: 3 }, kicking: { cols: ["FG", "LONG", "XP", "PTS"], sort: ["PTS"], n: 2 } },  /* kicking: 3.291.3, DJ: "Kicker not included in football box score" */
     baseball: { batting: { cols: ["AB", "R", "H", "RBI"], sort: ["H", "RBI", "R"], n: 4 }, pitching: { cols: ["IP", "H", "ER", "K"], sort: ["IP", "K"], n: 2 } },
     soccer: { lineup: { cols: ["G", "A", "SH"], sort: ["G", "A", "SH"], n: 5 } }
   };
@@ -453,7 +453,7 @@
     if (!season) { var tcard = bxTeamCard(g, t, sport); if (tcard) wrap.appendChild(tcard); }
     if (socLu) wrap.appendChild(socLu);
     // football's full box score leads with passing, rushing and receiving; defense, turnovers and special teams wait behind a button
-    var moreKey = g.id + "|" + (t.id || side) + "|more", FB_MAIN = ["passing", "rushing", "receiving"], hidN = 0;
+    var moreKey = g.id + "|" + (t.id || side) + "|more", FB_MAIN = ["passing", "rushing", "receiving", "kicking"], hidN = 0;
     state.bxAll = state.bxAll || {};
     if (sport === "football" && !compact && !season) {
       var mainG = groups.filter(function (gr) { return FB_MAIN.indexOf(gr.k) !== -1; });
