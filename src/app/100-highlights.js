@@ -741,8 +741,7 @@
         // 3.204.1 (DJ: "I don't like 'only a point between them in the table', I'd rather have something about a significant jump in
         // the table with a result"): what a win here would do. ESPN's table now, the winner +3; "as high as" because goal difference and
         // the other games decide ties
-        var dp = Math.abs(ptsOf(A) - ptsOf(H)); if (true) {} else if (Math.abs(pos[A] - pos[H]) <= 4 && dp <= 2) add("close", 40, dp ? "Only " + pw(dp) + " between them in the table" : "Level on points in the table");
-        else if (Math.abs(pos[A] - pos[H]) <= 4 && dp <= 3) add("close", 34, "A win would lift " + T[ptsOf(A) < ptsOf(H) ? A : H].name + " level on points with " + T[ptsOf(A) < ptsOf(H) ? H : A].name); } }
+      } }
     // 3.100.9: "still unbeaten" / "looking for a first win" are on the card's record already, so these two stay off
     // records: perfect or awful at home and on the road, unbeaten seasons. 3.195.5 (DJ: "the team might've been considered the 'home'
     // team but it was really a neutral site, like these CBB tournaments"): never at a neutral site, where neither record is tonight's
@@ -794,10 +793,6 @@
     // a strong home or road record that the perfect-record line above doesn't cover
     ids.forEach(function (i) { var w = String(T[i].rec[comp.neutralSite ? "-" : i === H ? "home" : "road"] || "").split("-"), W = +w[0], Lw = +w[1];
       if (sport !== "soccer" && w.length >= 2 && Lw > 0 && W + Lw >= 6 && !pvAllHome(T[i], W, Lw) && spNew(i, W, Lw) && W / (W + Lw) >= 0.7) add("good|" + i, 30, T[i].name + " are " + W + "-" + Lw + " " + (i === H ? "at home" : "on the road")); });
-    // the better team's top scorer (basketball)
-    if (sport === "bball") { var bt = (parseFloat(String(T[A].rec.total).split("-")[0]) || 0) - (parseFloat(String(T[A].rec.total).split("-")[1]) || 0) >= (parseFloat(String(T[H].rec.total).split("-")[0]) || 0) - (parseFloat(String(T[H].rec.total).split("-")[1]) || 0) ? A : H;
-      (sum.leaders || []).forEach(function (L) { if (String((L.team || {}).id || "") !== bt) return; (L.leaders || []).forEach(function (cat) { if (!/^points$/i.test(cat.name || cat.displayName || "")) return;
-        var x = (cat.leaders || [])[0], a = x && x.athlete || {}, v = parseFloat(x && x.displayValue); if (a.displayName && v >= 15) add("scorer|" + bt, 20, (a.lastName || a.displayName) + " averages " + v + " points for " + T[bt].name); }); }); }
     // 3.144.1: each team's season leader, so every team can carry a real fact of its own (the card has one row per team)
     var fbCats = {};
     (sum.leaders || []).forEach(function (L) { var i = String((L.team || {}).id || ""); if (!T[i]) return; var cats = {};
@@ -859,12 +854,28 @@
         else if (ga / gp >= 2) add("leak|" + i, 34, T[i].name + " have conceded " + ga + " in " + gp + " league games");
         if (gf / gp >= 2.2) add("att|" + i, 36, T[i].name + " have scored " + gf + " in " + gp + " league games");
         if (pos[i] !== 1 && GD[i] > 0 && GD[i] === gdv[0] && gdv[1] < gdv[0]) add("gd|" + i, 40, T[i].name + " have the league's best goal difference (+" + GD[i] + ")"); }); }
+    // Dec 21, 2026 (DJ, on "Patriots and Chiefs understand the playoff stakes…": "doesn't help me understand what the playoff stakes actually
+    // are. Find a way to show that"): the NFL playoff picture from ESPN's conference standings (pvRace): each team's seed, what it has
+    // clinched or how far it is from the last spot, and how far behind its division leader. It replaces a headline that only says "playoff"
+    if (lg === "nfl" && sum.pvRace && ids.every(function (i) { return sum.pvRace[i] && sum.pvRace[i].seed > 0; })) { var RC = sum.pvRace;
+      var gbOf = function (a, b) { return ((b.w - a.w) + (a.l - b.l)) / 2; }, gw = function (n) { return n === 0.5 ? "half a game" : n === 1 ? "a game" : n + " games"; };
+      var divL = {}; (((sum.standings || {}).groups) || []).forEach(function (gr) { var es = ((gr.standings || {}).entries) || [], dn = String(gr.header || "").replace(/^\d{4}\s+/, "").replace(/\s+Standings$/, "");
+        var sv = function (e, k) { var x = (e.stats || []).filter(function (y) { return y.name === k || y.abbreviation === k; })[0]; return x ? +x.displayValue || 0 : 0; };
+        es.forEach(function (e) { var id = String(e.id || ""); if (!T[id]) return; var top = es.filter(function (o) { return String(o.id) !== id; }).sort(function (x, y) { return sv(y, "W") - sv(x, "W") || sv(x, "L") - sv(y, "L"); })[0];
+          if (top) divL[id] = { n: String(top.team || ""), dn: dn, gb: gbOf({ w: sv(e, "W"), l: sv(e, "L") }, { w: sv(top, "W"), l: sv(top, "L") }) }; }); });
+      var one = function (i) { var x = RC[i], nm = "the " + T[i].name, cut = Object.keys(RC).map(function (k) { return RC[k]; }).filter(function (y) { return y.conf === x.conf && y.seed === 7; })[0];
+        if (/e/.test(x.cl)) return nm + " are out of the playoff race";
+        var tx = nm + " are the " + x.conf + "'s No. " + x.seed + " seed";
+        if (/\*/.test(x.cl)) return tx + " and have clinched a first-round bye";
+        if (/z/.test(x.cl)) return tx + " and have clinched the division";
+        if (/[xy]/.test(x.cl)) return tx + " and have clinched a playoff spot";
+        if (x.seed > 7 && cut) { var g0 = gbOf(x, cut); return nm + " are " + ORD(x.seed) + " in the " + x.conf + ", " + (g0 > 0 ? gw(g0) + " out of the last playoff spot" : "tied for the last playoff spot"); }
+        var d0 = divL[i]; if (d0 && d0.gb > 0 && d0.gb <= 3) tx += ", " + gw(d0.gb) + " behind " + d0.n + " in the " + d0.dn;
+        return tx; };
+      if (ids.every(function (i) { return /e/.test(RC[i].cl); })) add("race", 30, "Both teams are out of the playoff race");
+      else add("race", 62, "Playoff race: " + one(A) + ", and " + one(H));
+      c = c.filter(function (x) { return !(x.k === "art" && /playoff|postseason|wild.?card|seed/i.test(x.tx)); }); }
     // Nov 20, 2026 (DJ: "We need some one-liner text to show for every slate game"): last real facts before the plain records line
-    // the top scorer in goals (hockey, soccer), from ESPN's team leaders
-    if (sport === "hockey" || sport === "soccer") { var gl0 = null; (sum.leaders || []).forEach(function (L) { var i = String((L.team || {}).id || ""); if (!T[i]) return; (L.leaders || []).forEach(function (cat) { if (!/^goals(Leaders)?$/i.test(cat.name || "")) return;
-        // soccer's value reads "Matches: 10, Goals: 9" (3.121.11: the line never showed for soccer before)
-        var x = (cat.leaders || [])[0], a = x && x.athlete || {}, dv = String(x && x.displayValue || ""), v = /Goals:\s*(\d+)/i.test(dv) ? +/Goals:\s*(\d+)/i.exec(dv)[1] : parseInt(dv, 10); if (a.displayName && v >= 3 && (!gl0 || v > gl0.v)) gl0 = { i: i, n: a.displayName, v: v }; }); });
-      if (gl0 && !c.some(function (x) { return x.k === "goals|" + gl0.i; })) add("goals|" + gl0.i, sport === "soccer" && gl0.v >= 5 ? 36 + Math.min(gl0.v, 12) / 2 : 19, gl0.n + " leads " + (sing ? "" : "the ") + T[gl0.i].name + " with " + gl0.v + " goals"); }
     // the soccer table, both places
     // (no "Bournemouth (7th) host Forest (16th)": the card shows each team's place, 3.121.11)
     // a home or road record the lines above didn't use, whatever it is (the card shows only the overall record)
@@ -904,8 +915,6 @@
     }
     // "Both on a roll" (or a hot team against a cold one) already says each team's streak: drop the single-team streak lines
     if (c.some(function (x) { return x.k === "bothhot" || x.k === "form"; })) c = c.filter(function (x) { return !/^(won|lost|unb)\|/.test(x.k); });
-    // "Both on a roll" and hot-vs-cold already say each team's streak: the single-team streak lines go, whichever ranked higher
-    if (c.some(function (x) { return x.k === "bothhot" || x.k === "form"; })) c = c.filter(function (x) { return !/^(won|lost)\|/.test(x.k); });
     // 3.206.1 (DJ: "I don't want rules like one one-liner a day… multiple one-liners written for each game and the one that provides the
     // most value is selected"): no caps across games; each candidate's score is its value, and the best one leads
     c.sort(function (x, y) { return y.sc - x.sc; });
@@ -930,7 +939,7 @@
         return !(ln0.length >= 3 && new RegExp("\\b" + esc(ln0) + "\\b").test(mu.tx)); }); }
     // "…would lift Sunderland out of the drop zone" already says where they are: that team's drop-zone line goes
     var dz = mu && /^jump\|dz/.test(mu.k) ? mu.k.split("|dz")[1] : ""; if (dz) c = c.filter(function (x) { return x.k !== "drop|" + dz; });
-    var used = mu ? [mu] : [], order = sport === "soccer" ? [H, A] : [A, H], parts = mu ? [mu.k === "close" ? mu.tx : mu.tx] : [];
+    var used = mu ? [mu] : [], order = sport === "soccer" ? [H, A] : [A, H], parts = mu ? [mu.tx] : [];
     // 3.220.0 (DJ: "Football games should show team one-liners for each team always stating the team's starting qb, and then the
     // team's best player's stats… which can be the qb if they are considered the team's best"): one row per team, "QB <name> · <best>".
     // The starter is the depth chart's (pvQB), else the season passing leader if he isn't hurt. The best player: the most productive
@@ -981,6 +990,18 @@
         var sc = function (k) { return Number(((k.score || {}).value != null ? k.score.value : (k.score || {}).displayValue)) || 0; }, w = cs.filter(function (k) { return k.winner; })[0], l = cs.filter(function (k) { return k !== w; })[0];
         if (w && l) out.push({ w: String((w.team || {}).id), l: String((l.team || {}).id), ws: sc(w), ls: sc(l) }); });
       sum.pvMeet = out; });
+  }
+  // the NFL playoff picture for pvCompute's "Playoff race" line: ESPN's conference standings, once per 30 minutes, regular-season
+  // games in December and January only. sum.pvRace = { teamId: { conf, seed, w, l, cl (ESPN's clincher: x y z * e) } }
+  var pvRaceC = {};
+  function pvRace(lg, sum) {
+    var comp = ((sum && sum.header || {}).competitions || [])[0] || {}, mo = new Date(comp.date || Date.now()).getMonth();
+    if (lg !== "nfl" || ((sum.header || {}).season || {}).type !== 2 || !(mo === 11 || mo === 0) || ((comp.status || {}).type || {}).state !== "pre") return Promise.resolve();
+    var c0 = pvRaceC[lg]; if (!c0 || Date.now() - c0.at > 30 * 60000) c0 = pvRaceC[lg] = { at: Date.now(), p: rkFetch("https://site.api.espn.com/apis/v2/sports/football/nfl/standings") };
+    return c0.p.then(function (d) { var out = {};
+      ((d && d.children) || []).forEach(function (cf) { (((cf.standings || {}).entries) || []).forEach(function (e) { var sv = {}; (e.stats || []).forEach(function (x) { sv[x.name] = x; });
+        out[String((e.team || {}).id || "")] = { conf: cf.abbreviation || "", seed: +((sv.playoffSeed || {}).value) || 0, w: +((sv.wins || {}).value) || 0, l: +((sv.losses || {}).value) || 0, cl: String((sv.clincher || {}).displayValue || "") }; }); });
+      sum.pvRace = out; });
   }
   function pvQB(lg, sum) {
     var comp = ((sum && sum.header || {}).competitions || [])[0] || {}, yr = String(((sum.header || {}).season || {}).year || "");
@@ -1133,6 +1154,7 @@
       (cur.ev ? Promise.resolve(cur.ev) : bxFindEvent(g)).then(function (ev) { if (!ev) return null; cur.ev = ev; return rkFetch(bxSummaryUrl(g.league, ev)); }).then(function (sum) {
         return sum ? pvQB(g.league, sum).then(function (q) { qbx = q || []; return sum; }, function () { return sum; }) : sum; }).then(function (sum) {
         return sum ? pvMeet(g.league, sum).then(function () { return sum; }, function () { return sum; }) : sum; }).then(function (sum) {
+        return sum ? pvRace(g.league, sum).then(function () { return sum; }, function () { return sum; }) : sum; }).then(function (sum) {
         if (sum) { cur.sum = sum; cur.sumAt = Date.now(); }
         var tx = null; try { tx = sum ? pvCompute(g.league, sum, qbx, g) : null; } catch (e) {}
         // a line built from records that don't match the card's own can't be checked: no line (the card's data is stale, or ESPN's is)

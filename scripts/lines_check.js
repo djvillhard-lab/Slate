@@ -18,9 +18,9 @@ function grab(file, name) {
 const vline = (file, name, opt) => { const m = new RegExp("var " + name + " = (.*);\\n").exec(read(file)); if (!m) { if (opt) return "var " + name + " = /$^/;"; throw new Error(name); } return "var " + name + " = " + m[1] + ";"; };
 globalThis.window = globalThis; new Function(fs.readFileSync(path.join(__dirname, "../src/data/teams.js"), "utf8"))();
 const LGP = { nba: "basketball/nba", nhl: "hockey/nhl", nfl: "football/nfl", wnba: "basketball/wnba", mlb: "baseball/mlb" }; globalThis.LGP = LGP;
-const app = new Function([vline("090-box-data.js", "BX_SPORT"), "var LEAGUES = {};", grab("080-claude.js", "l5Season"), grab("100-highlights.js", "pvCompute"), grab("100-highlights.js", "pvBlandHead"), grab("100-highlights.js", "pvMatchOpen"), grab("100-highlights.js", "pvHeadNews"), grab("100-highlights.js", "pvMeet"), "var rkFetch = function (u) { return fetch(u).then(function (r) { return r.ok ? r.json() : null; }); }, bxApi = function (lg, p) { return \"https://site.api.espn.com/apis/site/v2/sports/\" + LGP[lg] + \"/\" + p; };", grab("100-highlights.js", "hlStage"), grab("100-highlights.js", "hlStageOff"), grab("100-highlights.js", "pvAllHome"), "var REC_NOW = {};", grab("040-live.js", "recKey"), grab("040-live.js", "recApply"), grab("100-highlights.js", "pvRecOff"), grab("100-highlights.js", "pvRecNewer"),
+const app = new Function([vline("090-box-data.js", "BX_SPORT"), "var LEAGUES = {};", grab("080-claude.js", "l5Season"), grab("100-highlights.js", "pvCompute"), grab("100-highlights.js", "pvBlandHead"), grab("100-highlights.js", "pvMatchOpen"), grab("100-highlights.js", "pvHeadNews"), grab("100-highlights.js", "pvMeet"), "var pvRaceC = {};", grab("100-highlights.js", "pvRace"), "var rkFetch = function (u) { return fetch(u).then(function (r) { return r.ok ? r.json() : null; }); }, bxApi = function (lg, p) { return \"https://site.api.espn.com/apis/site/v2/sports/\" + LGP[lg] + \"/\" + p; };", grab("100-highlights.js", "hlStage"), grab("100-highlights.js", "hlStageOff"), grab("100-highlights.js", "pvAllHome"), "var REC_NOW = {};", grab("040-live.js", "recKey"), grab("040-live.js", "recApply"), grab("100-highlights.js", "pvRecOff"), grab("100-highlights.js", "pvRecNewer"),
   vline("105-pv-notes.js", "PVN_BRK"), vline("105-pv-notes.js", "PVN_DANGLE", true), grab("105-pv-notes.js", "pvCuts"), grab("105-pv-notes.js", "pvStatAlts"),
-  "return { pvRecOff: pvRecOff, pvRecNewer: pvRecNewer, pvMeet: pvMeet, hlStageOff: hlStageOff, pvCompute: pvCompute, pvStatAlts: pvStatAlts, l5Season: l5Season, pvBlandHead: pvBlandHead };"].join("\n"))();
+  "return { pvRace: pvRace, pvRecOff: pvRecOff, pvRecNewer: pvRecNewer, pvMeet: pvMeet, hlStageOff: hlStageOff, pvCompute: pvCompute, pvStatAlts: pvStatAlts, l5Season: l5Season, pvBlandHead: pvBlandHead };"].join("\n"))();
 
 const LG = { nba: "basketball/nba", nhl: "hockey/nhl", nfl: "football/nfl", ncaaf: "football/college-football", ncaam: "basketball/mens-college-basketball",
   ncaaw: "basketball/womens-college-basketball", epl: "soccer/eng.1", mls: "soccer/usa.1", ucl: "soccer/uefa.champions" };
@@ -71,7 +71,7 @@ async function slateRun() {
       const e = (sbs[k].events || []).find((e) => { const cs = e.competitions[0].competitors.map((c) => (c.team || {}).abbreviation); return [g.awayAbbr, g.homeAbbr].every((a) => cs.includes(a)); });
       if (!e || e.status.type.state !== "pre") continue;
       const sum = await J(`https://site.api.espn.com/apis/site/v2/sports/${LG2[g.league]}/summary?event=${e.id}`).catch(() => null); if (!sum) continue;
-      try { await app.pvMeet(g.league, sum); } catch (x) {}
+      try { await app.pvMeet(g.league, sum); await app.pvRace(g.league, sum); } catch (x) {}
       let line = null; try { line = app.pvCompute(g.league, sum, [], g); } catch (x) { line = "ERROR " + x.message; }
       const off = line && app.pvRecOff(g, app.pvCompute.recs) && !(app.pvRecNewer(g, sum) && !app.pvRecOff(g, app.pvCompute.recs)), ok = line && !app.pvCompute.fb && !off && !/^ERROR/.test(line);
       n++; if (!ok) blank++;
@@ -88,7 +88,7 @@ async function slateRun() {
     for (const e of (sb.events || []).filter((e) => e.status.type.state === "pre")) {
       let sum; try { sum = await J(`https://site.api.espn.com/apis/site/v2/sports/${LG[lg]}/summary?event=${e.id}`); } catch (x) { continue; }
       let line = null, alts = [];
-      try { try { await app.pvMeet(lg, sum); } catch (x) {} const note = ((((e.competitions || [])[0] || {}).notes || [])[0] || {}).headline || ""; line = app.pvCompute(lg, sum, [], note ? { note: note } : null); if (line) alts = app.pvStatAlts({ text: line, f: app.pvCompute.f }); } catch (x) { line = "ERROR " + x.message; }
+      try { try { await app.pvMeet(lg, sum); await app.pvRace(lg, sum); } catch (x) {} const note = ((((e.competitions || [])[0] || {}).notes || [])[0] || {}).headline || ""; line = app.pvCompute(lg, sum, [], note ? { note: note } : null); if (line) alts = app.pvStatAlts({ text: line, f: app.pvCompute.f }); } catch (x) { line = "ERROR " + x.message; }
       if (!line || app.pvCompute.fb || (app.pvBlandHead && app.pvBlandHead(line, []))) { nl++; if (missing) console.log("○ " + lg + " " + e.shortName + ": no line" + (line ? " (" + line + ")" : "")); continue; }
       n++; const probs = /^ERROR/.test(line) ? ["crashed"] : check(lg, sum, line, alts);
       { const nt = ((((e.competitions || [])[0] || {}).notes || [])[0] || {}).headline || ""; line.split("; ").forEach((x) => { if (app.hlStageOff({ note: nt }, x)) probs.push("names a round the card's header (" + nt + ") doesn't: " + x); }); }
