@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.290.4 (Dec 20, 2026)
+TestFlight: 3.268.4, no new build (web only)
+Live feed (basketball): Big plays now works like a highlight reel, about 20 to 35 a game instead of a handful. Added: every lead change and tie (not just the last 5 minutes), every made dunk and alley-oop, every block, and-ones, a player reaching 20, 30, 40 or 50 points, and steals in the last 5 minutes. Buzzer-beaters, 10-0 runs and big win-chance swings stay.
+
 ## 3.290.3 (Dec 20, 2026)
 TestFlight: 3.268.4, no new build (web only)
 - Live feed, Premier League: when a player scores twice, a clip whose title says "penalty" now goes on the penalty. Before, Bruno Fernandes' penalty against Arsenal got no clip. All five Arsenal–Man United goals now have NBC's clip.
