@@ -274,3 +274,15 @@ DJ: "Need to ensure college rankings are updated as AP poll comes out."
 - DJ: "There are a few games with no one liners on my slate tomorrow… any game should never have no one liner. There can always show team leaders." Cause: 16 of Dec 21's 134 games had a good line refused by `pvRecOff`, because the slate doc's records were a game behind ESPN (teams that played Dec 20). `pvRecNewer` (100-highlights.js) now puts ESPN's record into REC_NOW when it has more games played than the card's, so the card updates and the line stays; an older ESPN record still loses its line.
 - Last fallback in pvCompute: when no candidate scores 18+, each team's ESPN season leader (`ldr|`, score 18): points per game (basketball), points/goals/assists, never records, spread or rank.
 - `node scripts/lines_check.js --slate [day]` runs the saved slate's games (all leagues, the card's own records and pvRecOff) and lists every game the card would leave blank. Dec 21: 134 games, 0 blank (was 16).
+
+## 3.292.0 (Dec 21, 2026): one-liner review, all 8 changes
+DJ picked "All of 1-8 now" from the review doc (https://claude.ai/artifact/L7wrcq4zEZNzfR4HhyM2gt). All in pvCompute (100-highlights.js), no new requests: everything comes from the game summary already fetched.
+1. Streaks: `TS[i].streak` (boxscore.teams statistics, "L7") extends a streak that fills the last five. NW goes to twelve, digits after.
+2. Repeats: when ESPN's headline (`art`) is the matchup row and names a team, that team's won/lost (headline says streak) and perf/good/bad/split (headline says home/road) lines go, and a player line whose player the headline names goes. `pvBlandHead` also refuses, without needing team names, "Names (and Names) host/visit/face/meet/lead X against Y" with no number (ESPN headlines spell teams differently from its data: UMKC, SIU-Edwardsville).
+3. Injury lines use the full name.
+4. Basketball `dd|` (double-double, 30), `reb|`/`ast|` (23; NBA 10/8, college 9/6); scorer lines 25 when pts >= 25 NBA / 19 college. A dd line replaces that team's scorer line.
+5. Basketball matchup lines from avgPoints/avgPointsAgainst: `ovd` 40, `def2`/`off2` 36, `mgap` 30 (thresholds per league in LV).
+6. `spNew`: home/road lines (perf, bad, good, split) only when the split's win% differs from the whole record's by 0.2+.
+7. `last|`: basketball overtime (24), blowouts (25 NBA, 35 college, 5 hockey goals; 22) in the last 8 days; college blowouts only against a team in TEAM_LIST. Hockey OT/shootouts skipped (too common).
+8. Soccer (league comps only): `def|` (<=0.8 conceded a game, 38), `leak|` (>=2, 34), `att|` (>=2.2 scored, 36), `gd|` league-best goal difference (40, not for the leader). Uses boxscore totals only when their difference equals the table's GD; skipped for a team the g5 lines already cover.
+Dec 21 slate (138 games): points + home/road were 70% of facts, now 51%; 0 blank; lines_check 0 flagged.

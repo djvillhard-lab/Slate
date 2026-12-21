@@ -24,7 +24,7 @@ const app = new Function([vline("090-box-data.js", "BX_SPORT"), "var LEAGUES = {
 
 const LG = { nba: "basketball/nba", nhl: "hockey/nhl", nfl: "football/nfl", ncaaf: "football/college-football", ncaam: "basketball/mens-college-basketball",
   ncaaw: "basketball/womens-college-basketball", epl: "soccer/eng.1", mls: "soccer/usa.1", ucl: "soccer/uefa.champions" };
-const NW = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
+const NW = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
 const etDay = (d) => new Date(d).toLocaleDateString("en-CA", { timeZone: "America/New_York" }).replace(/-/g, "");
 const args = process.argv.slice(2), all = args.includes("--all"), missing = args.includes("--missing"), slate = args.includes("--slate");
 let days = args.filter((a) => /^\d{8}$/.test(a)); if (!days.length) days = [etDay(Date.now()), etDay(Date.now() + 864e5)];
@@ -45,8 +45,8 @@ function check(lg, sum, line, alts) {
   if (/\b(\w+) of (its|their) last \1\b/.test(line)) out.push("\"N of its last N\"");
   // each clause: a streak can't be longer than the record allows
   line.split(/; /).forEach((cl) => {
-    const m = /(won|lost) (one|two|three|four|five|six)( straight| in a row)/.exec(cl), t = who(cl);
-    if (m && t.length === 1) { const n = NW[m[2]], t0 = t[0]; if (m[1] === "won" ? t0.w < n : t0.l < n) out.push("streak longer than the record (" + t0.abbr + ")");
+    const m = /(won|lost) (one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d+)( straight| in a row)/.exec(cl), t = who(cl);
+    if (m && t.length === 1) { const n = NW[m[2]] || +m[2], t0 = t[0]; if (m[1] === "won" ? t0.w < n : t0.l < n) out.push("streak longer than the record (" + t0.abbr + ")");
       if (m[1] === "won" ? t0.l === 0 && t0.w === n : t0.w === 0 && t0.l === n) out.push("streak only restates the record (" + t0.abbr + ")"); }
     // "X has lost four and is 5-0 at home": the joined record must fit the team the clause is about
     const j = / and (?:is |are )?(\d+)-(\d+) (at home|on the road)/.exec(cl); if (j && t.length === 1) { const t0 = t[0]; if (+j[1] > t0.w || +j[2] > t0.l) out.push("joined record doesn't fit " + t0.abbr); }

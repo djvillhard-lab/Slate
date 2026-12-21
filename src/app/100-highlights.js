@@ -526,8 +526,9 @@
       if (tm.length && pl.length) { tm[0] = tm[0].charAt(0).toUpperCase() + tm[0].slice(1); r.text = tm.concat(pl).join("; "); } });
     // 3.191.4 (DJ: "make the player stat one liners shorter without filler words"): "Umari Hatcher has 1,257 receiving yds and 9 TD"
     // reads "Umari Hatcher 1,257 rec yds, 9 TD"; "had 24 pts and 5 reb (8-15 FG)" reads "24 pts, 5 reb (8-15 FG)"; "averages 14.1 points" "14.1 ppg"
-    var pcomp = function (x) { var m = /^([A-Z][^;]*?) (?:had|has) (\d[^;]*)$/.exec(x) || /^([A-Z][^;]*?) averages ([\d.]+ points)$/.exec(x); if (!m) return x;
-      var st = m[2].replace(/ points$/, " ppg").replace(/\bpassing yds\b/g, "pass yds").replace(/\brushing yds\b/g, "rush yds").replace(/\breceiving yds\b/g, "rec yds")
+    var pcomp = function (x) { var m = /^([A-Z][^;]*?) (?:had|has) (\d[^;]*)$/.exec(x) || /^([A-Z][^;]*?) averages ([\d.]+ (?:points|rebounds|assists)(?: and [\d.]+ (?:rebounds|assists))?)$/.exec(x); if (!m) return x;
+      // 3.292.0: "averages 17.8 points and 8.7 rebounds" reads "17.8 ppg, 8.7 rpg"
+      var st = m[2].replace(/ points\b/, " ppg").replace(/ rebounds$/, " rpg").replace(/ assists$/, " apg").replace(/\bpassing yds\b/g, "pass yds").replace(/\brushing yds\b/g, "rush yds").replace(/\breceiving yds\b/g, "rec yds")
         .replace(/\b(\d+) TD passes\b/g, "$1 pass TD").replace(/\ba TD\b/g, "1 TD").replace(/,? and /g, ", ");
       return m[1] + " " + st; };
     rows.forEach(function (r) { r.text = r.text.split("; ").map(pcomp).join("; "); });
@@ -600,7 +601,7 @@
     ids.forEach(function (i) { var tt = String(T[i].rec.total || "").split("-").map(Number); ["home", "road"].forEach(function (k) { var x = String(T[i].rec[k] || "").split("-").map(Number);
       if (x.length >= 2 && tt.length >= 2 && (x[0] > tt[0] || x[x.length - 1] > tt[tt.length - 1])) delete T[i].rec[k]; }); });
     var nm = function (i) { return (T[i].rank ? "No. " + T[i].rank + " " : "") + T[i].name; };
-    var NW = ["", "one", "two", "three", "four", "five", "six"], ORD = function (n) { var v = n % 100; return n + (v >= 11 && v <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"); };
+    var NW = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"], ORD = function (n) { var v = n % 100; return n + (v >= 11 && v <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"); };
     // 3.88.3: American grammar. A college team or a soccer side is one place ("Florida is", "USA has"); pro nicknames stay plural ("Spurs have")
     var sing = sport === "soccer" || /^ncaa/.test(lg), esc = function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); };
     var conj = function (tx) { if (!sing) return tx; ids.forEach(function (i) { if (!T[i].name) return; tx = tx.replace(new RegExp("(^|[:;,] |and )" + esc(T[i].name) + " (have|are|lead)\\b", "g"), function (m0, pre, v) { return pre + T[i].name + " " + { have: "has", are: "is", lead: "leads" }[v]; }); });
@@ -635,15 +636,22 @@
     // are the whole season, or a win streak covers every game (no losses yet), the streak lines say nothing new and are left out
     var wl = function (i) { var r = String(T[i].rec.total || "").split("-").map(Number); return r.length === 3 ? { w: r[0], l: r[2], gp: r[0] + r[1] + r[2] } : r.length === 2 ? { w: r[0], l: r[1], gp: r[0] + r[1] } : null; };
     ids.forEach(function (i) { var R = wl(i); if (R && R.gp && R.gp <= (form[i] || []).length) form[i] = []; T[i].wl = R; });
+    // Dec 21, 2026 (DJ picked all 8 changes from the one-liner review): each team's season numbers from ESPN's own game summary
+    // (boxscore.teams: streak, points for and against, goals for and against), the same download, no new request
+    var TS = {}; (((sum.boxscore || {}).teams) || []).forEach(function (bt0) { var i = String((bt0.team || {}).id || ""); if (!T[i]) return; var o = TS[i] = {};
+      (bt0.statistics || []).forEach(function (x) { if (x.name && o[x.name] == null) o[x.name] = String(x.displayValue == null ? "" : x.displayValue); }); });
     ids.forEach(function (i) { var f = form[i] || []; if (f.length < 4) return; var last = f[f.length - 1], n = 0; for (var j = f.length - 1; j >= 0 && f[j] === last; j--) n++;
+      // change 1 (the review: "Bucks have lost five in a row" while ESPN said L7): the last five can't count past five, so a streak that
+      // fills them takes its true length from ESPN's streak stat ("L7"), when that agrees on the result
+      var sk = /^([WL])(\d+)$/.exec(String((TS[i] || {}).streak || "")); if (sport !== "soccer" && sk && n === f.length && sk[1] === last && +sk[2] > n) n = +sk[2];
       if (T[i].wl && (last === "W" && T[i].wl.l === 0 || last === "L" && T[i].wl.w === 0)) return;   // 7-0 already says "won seven straight"
-      var all = n === f.length && f.length >= 5 ? " in a row" : " straight";
-      if (last === "W" && n >= 4) T[i].hot = n, add("won|" + i, 36 + n * 5, T[i].name + " have won " + NW[n] + all);
-      if (last === "L" && n >= 4) T[i].cold = n, add("lost|" + i, 34 + n * 5, T[i].name + " have lost " + NW[n] + all);
+      var all = n === f.length && f.length >= 5 ? " in a row" : " straight", nwd = NW[n] || String(n);
+      if (last === "W" && n >= 4) T[i].hot = n, add("won|" + i, 36 + Math.min(n, 8) * 5, T[i].name + " have won " + nwd + all);
+      if (last === "L" && n >= 4) T[i].cold = n, add("lost|" + i, 34 + Math.min(n, 8) * 5, T[i].name + " have lost " + nwd + all);
       if (sport === "soccer" && f.indexOf("L") < 0 && f.length >= 5) add("unb|" + i, 40, T[i].name + " are unbeaten in their last five");
       if (sport === "soccer" && f.indexOf("W") < 0 && f.length >= 5 && last !== "L") add("winl|" + i, 40, T[i].name + " are winless in their last five"); });
-    if (T[A].hot && T[H].cold || T[H].hot && T[A].cold) { var ho = T[A].hot ? A : H; add("form", 64, T[ho].name + " have won " + NW[T[ho].hot] + " straight; " + T[oth(ho)].name + " have lost " + NW[T[oth(ho)].cold]); }
-    if (T[A].hot && T[H].hot) add("bothhot", 60, T[A].hot === T[H].hot ? "Both teams have won " + NW[T[A].hot] + " in a row" : "Both on a roll: " + T[A].name + " have won " + NW[T[A].hot] + " straight, " + T[H].name + " " + NW[T[H].hot]);
+    if (T[A].hot && T[H].cold || T[H].hot && T[A].cold) { var ho = T[A].hot ? A : H; add("form", 64, T[ho].name + " have won " + (NW[T[ho].hot] || T[ho].hot) + " straight; " + T[oth(ho)].name + " have lost " + (NW[T[oth(ho)].cold] || T[oth(ho)].cold)); }
+    if (T[A].hot && T[H].hot) add("bothhot", 60, T[A].hot === T[H].hot ? "Both teams have won " + (NW[T[A].hot] || T[A].hot) + " in a row" : "Both on a roll: " + T[A].name + " have won " + (NW[T[A].hot] || T[A].hot) + " straight, " + T[H].name + " " + (NW[T[H].hot] || T[H].hot));
     // a two-legged tie's second leg (3.88.3): the aggregate score is the story ("USA leads 6-0 on aggregate going into the second leg")
     var ser = (comp.series || [])[0] || comp.series; if (sport === "soccer" && ser && +ser.leg === 2 && ser.competitors && ser.competitors.length === 2) {
       var ag = {}; ser.competitors.forEach(function (x) { var i = String(x.id || ""); if (T[i] && x.aggregateScore != null) ag[i] = +x.aggregateScore; });
@@ -659,14 +667,14 @@
     var lead = {}; (sum.leaders || []).forEach(function (L) { var i = String((L.team || {}).id || ""); (L.leaders || []).forEach(function (cat) { (cat.leaders || []).slice(0, 1).forEach(function (x) { var a = x.athlete || {}; if (a.displayName) (lead[i] = lead[i] || {})[a.displayName] = { pos: (a.position || {}).abbreviation || "", cat: cat.displayName || cat.name, v: x.displayValue }; }); }); });
     var keyOut = {};
     (sum.injuries || []).forEach(function (t) { var i = String((t.team || {}).id || ""); if (!T[i]) return; var outs = [], q = [];
-      (t.injuries || []).forEach(function (x) { var n = ((x.athlete || {}).displayName) || "", stt = String(x.status || ""); if (!(lead[i] || {})[n]) return; var ln = (x.athlete || {}).lastName || n.split(" ").slice(1).join(" ") || n;
+      (t.injuries || []).forEach(function (x) { var n = ((x.athlete || {}).displayName) || "", stt = String(x.status || ""); if (!(lead[i] || {})[n]) return; var ln = n;   // change 3 (the review: "Bulls are without Smith"): the full name
         // with the position in front ("QB Wilson"), from the injury report or the team's leaders (3.29.2)
         var pos = ((x.athlete || {}).position || {}).abbreviation || ((lead[i] || {})[n] || {}).pos || ""; if (pos && sport === "football") ln = pvPosWord(pos, n);  // football only (3.46.1): "QB Wilson" reads; "G Curry" in the NBA doesn't
         if (/out|reserve|suspen/i.test(stt)) outs.push(ln); else if (/question|doubt|day-to-day/i.test(stt)) q.push(ln); });
       // 3.153.2: who might explain a big line move: a quarterback or one of the team's leaders who is out
       (t.injuries || []).forEach(function (x) { var a0 = x.athlete || {}, n = a0.displayName || "", ps0 = (a0.position || {}).abbreviation || "";
         if (!/out|reserve|suspen/i.test(String(x.status || "")) || !(ps0 === "QB" && sport === "football" || (lead[i] || {})[n])) return;
-        (keyOut[i] = keyOut[i] || []).push(sport === "football" && ps0 ? pvPosWord(ps0, n) : (a0.lastName || n.split(" ").slice(1).join(" ") || n)); });
+        (keyOut[i] = keyOut[i] || []).push(sport === "football" && ps0 ? pvPosWord(ps0, n) : n); });
       if (outs.length) add("out|" + i, 58 + outs.length * 4, T[i].name + " are without " + outs.slice(0, 2).join(" and "));
       else if (q.length) add("q|" + i, 40, q[0] + " is " + (/doubt/i.test(JSON.stringify(t.injuries)) ? "doubtful" : "a question mark") + " for " + T[i].name); });
     // a quarterback's first start of the season (3.31.0): the depth chart's QB1 isn't the team's passing leader and hasn't had a starter's game yet (see pvQB)
@@ -739,8 +747,11 @@
     // records: perfect or awful at home and on the road, unbeaten seasons. 3.195.5 (DJ: "the team might've been considered the 'home'
     // team but it was really a neutral site, like these CBB tournaments"): never at a neutral site, where neither record is tonight's
     // (ESPN's own home and road records already leave neutral-site games out: Dayton 2-3 at home, 1-1 neutral, checked Nov 28)
+    // change 6 (the review: 108 of 284 facts on Dec 21 were home or road records): a split shows only when it is far from the team's
+    // whole record (20 points of winning percentage or more); "San Diego is 5-2 at home" for a 9-3 team says nothing new
+    var spNew = function (i, W, Lw) { var R = T[i].wl; if (!R || !R.gp || !(W + Lw)) return true; return Math.abs(W / (W + Lw) - R.w / R.gp) >= 0.2; };
     ids.forEach(function (i) { var w = String(T[i].rec[comp.neutralSite ? "-" : i === H ? "home" : "road"] || "").split("-"), W = +w[0], Lw = +w[1];
-      if (sport !== "soccer" && w.length >= 2 && W + Lw >= 4 && !pvAllHome(T[i], W, Lw)) { if (!Lw) add("perf|" + i, 40, T[i].name + " are " + W + "-0 " + (i === H ? "at home" : "on the road")); else if (!W || W / (W + Lw) <= 0.2) add("bad|" + i, 32, T[i].name + " are " + W + "-" + Lw + " " + (i === H ? "at home" : "on the road")); }
+      if (sport !== "soccer" && w.length >= 2 && W + Lw >= 4 && !pvAllHome(T[i], W, Lw) && spNew(i, W, Lw)) { if (!Lw) add("perf|" + i, 40, T[i].name + " are " + W + "-0 " + (i === H ? "at home" : "on the road")); else if (!W || W / (W + Lw) <= 0.2) add("bad|" + i, 32, T[i].name + " are " + W + "-" + Lw + " " + (i === H ? "at home" : "on the road")); }
       });
     // (no "ranked showdown" line: the ranks are already on the matchup)
     // head to head
@@ -782,7 +793,7 @@
           : "A win over the " + T[dn].name + wd + "pull the " + T[up].name + " level with them for " + plc + " in the " + dv); } });
     // a strong home or road record that the perfect-record line above doesn't cover
     ids.forEach(function (i) { var w = String(T[i].rec[comp.neutralSite ? "-" : i === H ? "home" : "road"] || "").split("-"), W = +w[0], Lw = +w[1];
-      if (sport !== "soccer" && w.length >= 2 && Lw > 0 && W + Lw >= 6 && !pvAllHome(T[i], W, Lw) && W / (W + Lw) >= 0.7) add("good|" + i, 30, T[i].name + " are " + W + "-" + Lw + " " + (i === H ? "at home" : "on the road")); });
+      if (sport !== "soccer" && w.length >= 2 && Lw > 0 && W + Lw >= 6 && !pvAllHome(T[i], W, Lw) && spNew(i, W, Lw) && W / (W + Lw) >= 0.7) add("good|" + i, 30, T[i].name + " are " + W + "-" + Lw + " " + (i === H ? "at home" : "on the road")); });
     // the better team's top scorer (basketball)
     if (sport === "bball") { var bt = (parseFloat(String(T[A].rec.total).split("-")[0]) || 0) - (parseFloat(String(T[A].rec.total).split("-")[1]) || 0) >= (parseFloat(String(T[H].rec.total).split("-")[0]) || 0) - (parseFloat(String(T[H].rec.total).split("-")[1]) || 0) ? A : H;
       (sum.leaders || []).forEach(function (L) { if (String((L.team || {}).id || "") !== bt) return; (L.leaders || []).forEach(function (cat) { if (!/^points$/i.test(cat.name || cat.displayName || "")) return;
@@ -803,6 +814,51 @@
       if ((sport === "hockey" || sport === "soccer") && !c.some(function (x) { return x.k === "goals|" + i; })) { var gq = cats.goals || cats.goalsLeaders; var gv = gq ? (/Goals:\s*(\d+)/i.test(gq.v) ? +/Goals:\s*(\d+)/i.exec(gq.v)[1] : parseInt(gq.v, 10)) : NaN;
         if (gq && gv >= 3) add("goals|" + i, 18, gq.n + " has " + gv + " goals for " + T[i].abbr); }
     });
+    var nf1 = function (v) { var x = parseFloat(String(v == null ? "" : v).replace(/,/g, "")); return isNaN(x) ? NaN : x; }, d1 = function (x) { return String(Math.round(x * 10) / 10); };
+    var vb = function (pl, sg) { return sing ? sg : pl; }, thN = function (i) { return (sing ? "" : "the ") + T[i].name; };
+    // change 4 (the review: always points, even when a player's rebounds or assists stand out more): basketball's standout player stat.
+    // A double-double, a big rebounder or passer, or a big scorer, each from ESPN's season leaders
+    if (sport === "bball") { var BIG = /^(nba|wnba)$/.test(lg) ? { pts: 25, reb: 10, ast: 8 } : { pts: 19, reb: 9, ast: 6 };
+      ids.forEach(function (i) { var cs = fbCats[i] || {}, P = cs.pointsPerGame || cs.points, Rb = cs.reboundsPerGame || cs.rebounds, As = cs.assistsPerGame || cs.assists;
+        var pv = P ? nf1(P.v) : NaN, rv = Rb ? nf1(Rb.v) : NaN, av = As ? nf1(As.v) : NaN;
+        if (P && Rb && P.n === Rb.n && pv >= 10 && rv >= 8) add("dd|" + i, 30, P.n + " averages " + d1(pv) + " points and " + d1(rv) + " rebounds for " + T[i].abbr);
+        else if (P && As && P.n === As.n && pv >= 10 && av >= 7) add("dd|" + i, 30, P.n + " averages " + d1(pv) + " points and " + d1(av) + " assists for " + T[i].abbr);
+        else { if (Rb && rv >= BIG.reb) add("reb|" + i, 23, Rb.n + " averages " + d1(rv) + " rebounds for " + T[i].abbr);
+          if (As && av >= BIG.ast) add("ast|" + i, 23, As.n + " averages " + d1(av) + " assists for " + T[i].abbr);
+          if (P && pv >= BIG.pts) c.forEach(function (x) { if (/^scorer\|/.test(x.k) && x.k.split("|")[1] === i) x.sc = 25; }); } });
+      c = c.filter(function (x) { return !(/^scorer\|/.test(x.k) && c.some(function (y) { return y.k === "dd|" + x.k.split("|")[1]; })); });
+      // change 5: what the two teams' season scoring says about the game, from ESPN's points for and against (one decimal, as ESPN gives them)
+      var LV = { nba: [120, 108, 8], wnba: [88, 76, 8], ncaam: [85, 63, 15], ncaaw: [80, 56, 18] }[lg];
+      if (LV && TS[A] && TS[H]) { var pf = function (i) { return nf1(TS[i].avgPoints); }, pa = function (i) { return nf1(TS[i].avgPointsAgainst); };
+        if (ids.every(function (i) { return !isNaN(pf(i)) && !isNaN(pa(i)); })) { var mx = null;
+          ids.forEach(function (i) { var o = oth(i); if (!mx && pf(i) >= LV[0] && pa(o) <= LV[1]) mx = ["ovd", 40, "Strength on strength: " + T[i].name + " " + vb("score ", "scores ") + d1(pf(i)) + " points a game, " + thN(o) + " " + vb("allow ", "allows ") + d1(pa(o))]; });
+          if (!mx && pa(A) <= LV[1] && pa(H) <= LV[1]) mx = ["def2", 36, "Two stingy defenses: " + T[A].name + " " + vb("allow ", "allows ") + d1(pa(A)) + " points a game, " + T[H].name + " " + d1(pa(H))];
+          if (!mx && pf(A) >= LV[0] && pf(H) >= LV[0]) mx = ["off2", 36, "Points likely: " + T[A].name + " " + vb("score ", "scores ") + d1(pf(A)) + " a game, " + T[H].name + " " + d1(pf(H))];
+          if (!mx) ids.forEach(function (i) { var o = oth(i), mi = pf(i) - pa(i), mo = pf(o) - pa(o); if (!mx && mi >= LV[2] && mo <= -LV[2] / 2)
+            mx = ["mgap", 30, T[i].name + " " + vb("win ", "wins ") + "by " + d1(mi) + " points a game on average, " + thN(o) + " " + vb("lose ", "loses ") + "by " + d1(-mo)]; });
+          if (mx) add(mx[0], mx[1], mx[2]); } } }
+    // change 7: the last game, only when it stood out (overtime, or a blowout either way), and only when it was in the last eight days
+    if (sport === "bball" || sport === "hockey") ids.forEach(function (i) { var ev = formEv[i] || [], e = ev[ev.length - 1]; if (!e || !(e.opponent || {}).displayName) return;
+      var ago = (new Date(comp.date).getTime() - new Date(e.gameDate).getTime()) / 864e5; if (!(ago > 0 && ago <= 8)) return;
+      var hs = +e.homeTeamScore || 0, as0 = +e.awayTeamScore || 0, mg = Math.abs(hs - as0), won = e.gameResult === "W", o = (/^(nba|wnba|nhl)$/.test(lg) ? "the " : "") + oppNm(e.opponent), sx = String(e.score || "");
+      var ot = /\b(\d)OT\b/.exec(sx), so = /\bSO\b/.test(sx);
+      // hockey: a quarter of games go past regulation, so only its blowouts count
+      if (sport === "hockey" && (so || ot || /\bOT\b/.test(sx))) {}
+      else if (so) add("last|" + i, 24, T[i].name + " " + (won ? vb("won a shootout against ", "won a shootout against ") : vb("lost a shootout to ", "lost a shootout to ")) + o + " last time out");
+      else if (ot || /\bOT\b/.test(sx)) add("last|" + i, 24, T[i].name + " " + (won ? "won in " : "lost in ") + (ot && +ot[1] === 2 ? "double " : ot && +ot[1] === 3 ? "triple " : "") + "overtime " + (won ? "against " : "to ") + o + " last time out");
+      // a blowout only against a team Slate knows (college: never "beat Lyon Scots by 90", a small-college exhibition)
+      else if (mg >= (sport === "hockey" ? 5 : /^ncaa/.test(lg) ? 35 : 25) && (!/^ncaa/.test(lg) || ((typeof window !== "undefined" && window.TEAM_LIST) || []).some(function (r) { return r[0] === e.opponent.displayName; }))) add("last|" + i, 22, T[i].name + " " + (won ? "beat " + o + " by " + mg : "lost by " + mg + " to " + o) + " last time out"); });
+    // change 8 (soccer): the season's goals for and against, from ESPN's summary (checked against the table's goal difference so a cup
+    // total never passes as a league one), and the league's best goal difference
+    if (sport === "soccer" && /^(epl|laliga|seriea|bundesliga|ligue1|mls)$/.test(lg) && ent.length >= 10) { var GD = {}, GPt = {};
+      ent.forEach(function (e) { var sv = {}; (e.stats || []).forEach(function (x) { sv[x.abbreviation] = x.displayValue; }); GD[String(e.id || "")] = parseInt(String(sv.GD || "").replace("+", ""), 10); GPt[String(e.id || "")] = parseInt(sv.GP, 10); });
+      var gdv = Object.keys(GD).map(function (k) { return GD[k]; }).filter(function (x) { return !isNaN(x); }).sort(function (a, b) { return b - a; });
+      ids.forEach(function (i) { var t0 = TS[i] || {}, gf = nf1(t0.totalGoals), ga = nf1(t0.goalsConceded), gp = GPt[i];
+        if (isNaN(gf) || isNaN(ga) || !(gp >= 8) || gf - ga !== GD[i] || c.some(function (x) { return x.k === "g5a|" + i || x.k === "g5f|" + i || x.k === "g5" && x.tx.indexOf(T[i].name) >= 0; })) return;
+        if (ga / gp <= 0.8) add("def|" + i, 38, T[i].name + " have conceded only " + ga + " in " + gp + " league games");
+        else if (ga / gp >= 2) add("leak|" + i, 34, T[i].name + " have conceded " + ga + " in " + gp + " league games");
+        if (gf / gp >= 2.2) add("att|" + i, 36, T[i].name + " have scored " + gf + " in " + gp + " league games");
+        if (pos[i] !== 1 && GD[i] > 0 && GD[i] === gdv[0] && gdv[1] < gdv[0]) add("gd|" + i, 40, T[i].name + " have the league's best goal difference (+" + GD[i] + ")"); }); }
     // Nov 20, 2026 (DJ: "We need some one-liner text to show for every slate game"): last real facts before the plain records line
     // the top scorer in goals (hockey, soccer), from ESPN's team leaders
     if (sport === "hockey" || sport === "soccer") { var gl0 = null; (sum.leaders || []).forEach(function (L) { var i = String((L.team || {}).id || ""); if (!T[i]) return; (L.leaders || []).forEach(function (cat) { if (!/^goals(Leaders)?$/i.test(cat.name || "")) return;
@@ -813,7 +869,7 @@
     // (no "Bournemouth (7th) host Forest (16th)": the card shows each team's place, 3.121.11)
     // a home or road record the lines above didn't use, whatever it is (the card shows only the overall record)
     ids.forEach(function (i) { var r0 = String(T[i].rec[comp.neutralSite ? "-" : i === H ? "home" : "road"] || ""), w = r0.split("-").map(Number);
-      if (sport !== "soccer" && w.length >= 2 && !w.some(isNaN) && w[0] + w[1] >= 3 && !pvAllHome(T[i], w[0], w[1]) && !c.some(function (x) { return x.k === "perf|" + i || x.k === "bad|" + i || x.k === "good|" + i; }))
+      if (sport !== "soccer" && w.length >= 2 && !w.some(isNaN) && w[0] + w[1] >= 3 && !pvAllHome(T[i], w[0], w[1]) && spNew(i, w[0], w[1]) && !c.some(function (x) { return x.k === "perf|" + i || x.k === "bad|" + i || x.k === "good|" + i; }))
         add("split|" + i, 12 + Math.abs(w[0] / (w[0] + w[1]) - 0.5) * 6, T[i].name + " are " + r0 + " " + (i === H ? "at home" : "on the road")); });
     // ESPN's preview headline: a solid fallback
     var hd = String(((sum.article || {}).headline) || "").trim();
@@ -862,6 +918,16 @@
     var STREAK = /^(form|bothhot|won|lost|unb|form5|slump)$/, k0 = function (x) { return x.k.split("|")[0]; };
     var mu = c.filter(function (x) { return !idIn(x.k) && x.sc >= 28; })[0], streaky = mu && /^(form|bothhot)$/.test(mu.k);
     pvCompute.mu = mu ? mu.tx : "";
+    // change 2 (the review: "Maple Leafs bring 4-game losing streak into matchup…; Maple Leafs have lost four straight"): a team's own fact
+    // goes when ESPN's headline already says it: its streak, its home or road run, or the player the headline names
+    if (mu && mu.k === "art") { var hdL = mu.tx.toLowerCase();
+      ids.forEach(function (i) { var w0 = String(T[i].full || "").split(" "); if (![T[i].name, T[i].full, w0[w0.length - 1], w0.slice(0, -1).join(" ")].some(function (n) { return n && n.length >= 3 && mu.tx.indexOf(n) >= 0; })) return;
+        c = c.filter(function (x) { if (idIn(x.k) !== i) return true; var kk = k0(x);
+          if (/streak|straight|in a row/.test(hdL) && /^(won|lost)$/.test(kk)) return false;
+          if ((/\bhome\b/.test(hdL) && i === H || /\broad\b/.test(hdL) && i === A) && /^(perf|good|bad|split)$/.test(kk)) return false;
+          return true; }); });
+      c = c.filter(function (x) { if (!/^(scorer|dd|reb|ast|lead|goals|ldr)$/.test(k0(x))) return true; var pn = /^(.+?) (averages|has|leads)\b/.exec(x.tx), ln0 = pn ? pn[1].split(" ").pop() : "";
+        return !(ln0.length >= 3 && new RegExp("\\b" + esc(ln0) + "\\b").test(mu.tx)); }); }
     // "…would lift Sunderland out of the drop zone" already says where they are: that team's drop-zone line goes
     var dz = mu && /^jump\|dz/.test(mu.k) ? mu.k.split("|dz")[1] : ""; if (dz) c = c.filter(function (x) { return x.k !== "drop|" + dz; });
     var used = mu ? [mu] : [], order = sport === "soccer" ? [H, A] : [A, H], parts = mu ? [mu.k === "close" ? mu.tx : mu.tx] : [];
@@ -990,6 +1056,10 @@
     // ranks are on the card already (DJ, Nov 19: "No. 8 Houston faces No. 11 Kansas" is repetitive): "No. 8", "#8", "8th-ranked" don't count as a number
     t = String(t || "").trim().replace(/\b(?:No\.|#)\s*\d+\s+/gi, "").replace(/\b\d+(?:st|nd|rd|th)[- ]ranked\s+/gi, "").replace(/^(?:top-\d+|ranked)\s+/i, ""); if (!t || /\d/.test(t)) return false;
     var esc = function (x) { return String(x).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); };
+    // change 2 (the review: "Diop and UMKC host SIU-Edwardsville", "Sanders leads Air Force against Eastern Kentucky"): names, a host/visit/
+    // face/lead verb and more names, with no number or reason, are bland even when ESPN's headline spells the teams differently from its data
+    var CAP = "[A-Z][\\w'.&-]*(?: (?:of |de |la )?[A-Z(][\\w'.&()-]*)*";
+    if (new RegExp("^" + CAP + "(?:(?:, | and )" + CAP + ")* (?:hosts?|visits?|faces?|takes? on|meets?|welcomes?|plays?|leads? (?:the )?" + CAP + " (?:against|vs\\.?|into|past)) (?:the )?" + CAP + "(?: (?:in|at) [^;]+)?$").test(t)) return true;
     names = (names || []).filter(function (x) { return x && String(x).length >= 2; }).sort(function (a, b) { return b.length - a.length; });
     if (!names.length) return false;
     var N = "(?:" + names.map(esc).join("|") + ")";

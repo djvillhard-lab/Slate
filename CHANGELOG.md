@@ -5,6 +5,13 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.292.0 (Dec 21, 2026)
+TestFlight: 3.268.4, no new build (web only)
+What's new: one-liners say more, and say it less often the same way.
+- Streaks count past five ("Bucks have lost seven straight", not "five in a row"). Players who are out get their full name.
+- New lines: a double-double or a big rebounder or passer instead of always points; what both teams' scoring says about the game ("Strength on strength", "Two stingy defenses", how much each wins or loses by); a last game that stood out (overtime, or a blowout against a real team); soccer goals for and against all season, and the league's best goal difference.
+- Fewer repeats: a home or road record shows only when it's far from the team's whole record, a team's streak or home run isn't said twice when ESPN's headline already says it, and bland "X and Y host Z" headlines are gone. On Dec 21, points-and-home/road lines went from 70% of all facts to 51%.
+
 ## 3.291.3 (Dec 20, 2026)
 TestFlight: 3.268.4, no new build (web only)
 Box score (football): the kicker now shows. A Kicking section (field goals made/tried, longest, extra points, points) sits under Receiving in the Live feed, quick look and matchup box scores.
