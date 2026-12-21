@@ -775,7 +775,8 @@
     try { fxRecaps(body, g, sum); } catch (e) {}
     try { fxWinLine(body, g, sum); } catch (e) {}
     try { fxOtBtn(body, g, sum); } catch (e) {}
-    try { fxTakeover(body, g, warm, sum); } catch (e) {}
+    // 3.291.1 (DJ: "I no longer want the full screen popup with the tv graphics live"): the full-screen takeover is off in every sport; the
+    // TV-graphics stinger on the card replaces it. fxTakeover stays in the file, unused.
     try { fxTv(body, g, sum); } catch (e) {}
     try { fxTvBan(body, g, sum, warm); } catch (e) {}
     try { fxPlayer(body, g); } catch (e) {}

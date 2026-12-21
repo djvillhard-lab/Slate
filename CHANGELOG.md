@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.291.1 (Dec 20, 2026)
+TestFlight: 3.268.4, no new build (web only)
+Live feed: the full-screen big-moment popup is gone in every sport. The TV-style graphic on the play's card takes its place.
+
 ## 3.291.0 (Dec 20, 2026)
 TestFlight: 3.268.4, no new build (web only)
 Live feed: big plays get a TV-style graphic. In football, a new touchdown, field goal (good, missed or blocked), safety or turnover plays a broadcast-style stinger over its card, about 2 seconds: the team's colors sweep across, TOUCHDOWN, FIELD GOAL, NO GOOD or TURNOVER slams in with a line under it, a glint runs over it, then it wipes away. Basketball, hockey, soccer and baseball play the same stinger on the plays that already get a team-color banner (a late go-ahead basket, a buzzer-beater, a goal...). Only new plays, once each, never old ones a filter shows; off under Reduce Motion. Also: on the unfolded upright Duo, the Live feed's football box score shows one player per line again, with full names.
