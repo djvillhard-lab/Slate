@@ -427,6 +427,7 @@ DJ picked all nine ideas from the Live feed ideas page (https://claude.ai/artifa
 - 3.284.2 Some YouTube clips are embed-blocked (NFL claim, "Video unavailable", DJ: show the tag only if it plays inside Slate). fxYtProbe loads each matched YouTube clip once in a hidden silent embed (enablejsapi); onReady with no onError for 2.5 s = ok, onError = never tagged; saved per video in localStorage slate-yt-ok. A tap that still errors closes the sheet and drops the tag. Not testable from the cloud (YouTube blocked here).
 - 3.285.0 Overtime rules (DJ, "Yes, every sport"): fxOtKey (period past regulation or OT/SO/AET/pens in the status) picks FX_OT text; .fx-otrow button above .fd-list opens #sheet-fxot. NFL postseason = header.season.type 3. Built-in text checked Dec 20, 2026 (NFL 2025 rule: both teams possess in the regular season too).
 - 3.290.4 Basketball Big plays = highlight reel (DJ picked on a card, ~25-35/game): hpTags bigM adds any lead change/tie, made dunks/alley-oops, blocks, and-ones, 20/30/40/50-point marks (PP running points), steals only in the last 5 min/OT. Counted 34 (CHI-DAL) and 21 (ORL-ATL).
+- 3.290.5 DJ: "Too many big plays": dropped blocks, and-ones, 20-pt marks; steals only late and within 5. Counted 18 (CHI-DAL) and 12 (ORL-ATL).
 - Open: none of the nine were seen on a phone yet; the nudge and takeover were checked by forcing them on in a local build.
 
 

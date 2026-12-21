@@ -136,18 +136,18 @@
         var per0 = Number((pl.period || {}).number) || 0, late = per0 > reg || (per0 === reg && hpSecs((pl.clock || {}).displayValue) <= 300);
         // 3.285.1 (DJ: "not enough of them being created", picked "Highlight reel, about 25-35 a game"): a lead change or tie at any point,
         // every made dunk or alley-oop, and a player reaching 20, 30 or 40 points; blocks, steals and and-ones are added below
-        if (lead1 !== lead0 && (lead1 || lead0)) bigM[pid] = 1;
+        if (lead1 !== lead0 && (lead1 || lead0)) bigM[pid] = 1;  // 3.290.5 (DJ: "Too many big plays"): back to lead changes, ties, dunks, 30/40/50-point marks and late steals in a close game; blocks, and-ones and 20 points no longer count
         var ptx = String((pl.type || {}).text || "") + " " + String(pl.text || "");
         if (pl.shootingPlay && !hpFT(pl) && /dunk|alley[- ]?oop/i.test(ptx)) bigM[pid] = 1;
-        var sid = String((((pl.participants || [])[0] || {}).athlete || {}).id || ""); if (sid && pl.scoringPlay) { var q0 = PP[sid] || 0, q1 = q0 + (Number(pl.scoreValue) || pts); PP[sid] = q1; if ([20, 30, 40, 50].some(function (n) { return q0 < n && q1 >= n; })) bigM[pid] = 1; }
+        var sid = String((((pl.participants || [])[0] || {}).athlete || {}).id || ""); if (sid && pl.scoringPlay) { var q0 = PP[sid] || 0, q1 = q0 + (Number(pl.scoreValue) || pts); PP[sid] = q1; if ([30, 40, 50].some(function (n) { return q0 < n && q1 >= n; })) bigM[pid] = 1; }
         if (run.n >= 10 && run0 < 10) bigM[pid] = 1;
         var a1 = ((pl.participants || [])[0] || {}).athlete || {};
-        if (pl.shootingPlay && !hpFT(pl) && ft1[((pl.period || {}).number) + "|" + ((pl.clock || {}).displayValue) + "|" + a1.id]) { add(3, "And-one", "hot"); bigM[pid] = 1; }
+        if (pl.shootingPlay && !hpFT(pl) && ft1[((pl.period || {}).number) + "|" + ((pl.clock || {}).displayValue) + "|" + a1.id]) add(3, "And-one", "hot");
         if (pl.shootingPlay && !hpFT(pl) && hpSecs((pl.clock || {}).displayValue) <= 1 && /\./.test(String((pl.clock || {}).displayValue || "")) ) { add(2, "Buzzer-beater", "hot"); bigM[pid] = 1; }
       }
       pa = aS; ph = hS;
       var lateX = (Number((pl.period || {}).number) || 0) > reg || ((Number((pl.period || {}).number) || 0) === reg && hpSecs((pl.clock || {}).displayValue) <= 300);
-      if (/\bblocks\b/i.test(String(pl.text || "")) || (lateX && /\bsteals?\)/i.test(String(pl.text || "")))) bigM[pid] = 1;  // every block; a steal in the last 5 minutes
+      if (lateX && /\bsteals?\)/i.test(String(pl.text || "")) && Math.abs(aS - hS) <= 5) bigM[pid] = 1;  // a steal in the last 5 minutes of a close game
       var per = Number((pl.period || {}).number) || 0, big = pts > 0 || /turnover|blocks|steals/i.test(String(pl.text || "") + String((pl.type || {}).text || ""));
       if (big && per >= reg && hpSecs((pl.clock || {}).displayValue) <= 300 && Math.abs(aS - hS) <= 5) add(4, "Clutch", "rz");
       var w = wpBy[pid]; if (w != null) { if (prevWp != null && Math.abs(w - prevWp) >= 0.08) { var up = w > prevWp ? "home" : "away"; add(5, "+" + Math.round(Math.abs(w - prevWp) * 100) + "% " + abbr(g, up), "swing"); if (Math.abs(w - prevWp) >= 0.15) bigM[pid] = 1; } prevWp = w; }

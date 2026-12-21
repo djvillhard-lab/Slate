@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.290.5 (Dec 20, 2026)
+TestFlight: 3.268.4, no new build (web only)
+Live feed (basketball): fewer Big plays, about 12 to 18 a game. Kept: lead changes and ties, dunks and alley-oops, a player reaching 30, 40 or 50, late steals in a close game, buzzer-beaters, 10-0 runs and big win-chance swings. Dropped: every block, and-ones and 20-point marks.
+
 ## 3.290.4 (Dec 20, 2026)
 TestFlight: 3.268.4, no new build (web only)
 Live feed (basketball): Big plays now works like a highlight reel, about 20 to 35 a game instead of a handful. Added: every lead change and tie (not just the last 5 minutes), every made dunk and alley-oop, every block, and-ones, a player reaching 20, 30, 40 or 50 points, and steals in the last 5 minutes. Buzzer-beaters, 10-0 runs and big win-chance swings stay.
