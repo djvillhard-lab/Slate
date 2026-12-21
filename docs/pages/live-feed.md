@@ -428,6 +428,7 @@ DJ picked all nine ideas from the Live feed ideas page (https://claude.ai/artifa
 - 3.285.0 Overtime rules (DJ, "Yes, every sport"): fxOtKey (period past regulation or OT/SO/AET/pens in the status) picks FX_OT text; .fx-otrow button above .fd-list opens #sheet-fxot. NFL postseason = header.season.type 3. Built-in text checked Dec 20, 2026 (NFL 2025 rule: both teams possess in the regular season too).
 - 3.290.4 Basketball Big plays = highlight reel (DJ picked on a card, ~25-35/game): hpTags bigM adds any lead change/tie, made dunks/alley-oops, blocks, and-ones, 20/30/40/50-point marks (PP running points), steals only in the last 5 min/OT. Counted 34 (CHI-DAL) and 21 (ORL-ATL).
 - 3.290.5 DJ: "Too many big plays": dropped blocks, and-ones, 20-pt marks; steals only late and within 5. Counted 18 (CHI-DAL) and 12 (ORL-ATL).
+- 3.291.0 TV-graphics stinger (DJ picked it from the animation concepts page, round 2; then "do something similar for basketball and other sports too"): fxTv (football, fxTvKind from ESPN's play type, side from the score change or the defense for turnovers) and fxTvBan (other sports, the newest .fd-ban card) call fxTvPlay over the card; waits for the takeover. Football box score in the feed: no two-column flow (bxp-few) at 440px+, name column 210px (121-feed-box-compact.css), DJ's unfolded-upright screenshot.
 - Open: none of the nine were seen on a phone yet; the nudge and takeover were checked by forcing them on in a local build.
 
 

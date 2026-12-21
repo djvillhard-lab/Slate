@@ -19,3 +19,11 @@
 #view-feed.fd-bxon #feed-body .fd-box .bxp-c b { font-size: 15px; }
 #view-feed.fd-bxon #feed-body .fd-box .bxp-c i { font-size: 10px; }
 #view-feed.fd-bxon #feed-body .fd-box .bx-chip { font-size: 11px; padding-top: 1px; padding-bottom: 1px; }
+/* 3.291.0 (DJ, unfolded upright Duo: "Formatting looks bad here"): the Live feed's box score keeps one player per line at every
+   width. The two-players-per-row flow split one team's list into two half columns with their own headers, cut names short and
+   left a lone quarterback's other half empty. */
+#feed-body .fd-box .bxp-few .bxp-sc { display: block !important; }
+#feed-body .fd-box .bxp-few .bxp-hd2 { display: none !important; }
+#feed-body .fd-box .bxp-few .bxp-r { display: flex !important; }
+/* names get more room where the box is wide (football's few columns leave plenty) */
+@container bxpl (min-width: 440px) { #feed-body .fd-box .bxp-few .bxp-sc .bxp-nm { width: 210px !important; } }

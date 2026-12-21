@@ -111,3 +111,11 @@
 .fx-otb > i { font-style: normal; color: var(--accent); }
 .fx-otlist { margin: 0; padding: 0 0 0 18px; display: grid; gap: 10px; font-size: 15px; line-height: 1.4; color: var(--ink); }
 .fx-otlist li::marker { color: var(--accent); }
+/* 3.291.0: football TV-graphics stinger over a new scoring or turnover play */
+.fd-play.fx-tv-on { position: relative; overflow: hidden; }
+.fx-tv { position: absolute; inset: 0; pointer-events: none; z-index: 6; overflow: hidden; border-radius: inherit; container-type: inline-size; }
+.fx-tvw { position: absolute; top: -20%; bottom: -20%; left: -30%; width: 160%; transform: skewX(-18deg) translateX(-110%); }
+.fx-tvt { position: absolute; left: 16px; right: 16px; top: 50%; transform: translateY(-50%); opacity: 0; color: #fff; font-style: italic; line-height: .9; }
+.fx-tvt b { display: block; font-size: min(44px, 10.5cqw); font-weight: 900; font-stretch: 125%; text-shadow: 0 3px 0 rgba(0,0,0,.25); }
+.fx-tvt small { display: block; margin-top: 6px; font-size: 15px; font-style: normal; font-weight: 800; letter-spacing: .02em; opacity: .9; }
+.fx-tvg { position: absolute; top: 0; bottom: 0; width: 60px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.5), transparent); transform: skewX(-20deg) translateX(-200px); mix-blend-mode: overlay; }

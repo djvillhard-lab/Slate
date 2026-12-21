@@ -689,6 +689,83 @@
     var close = function () { bd.remove(); }; cl.addEventListener("click", close); bd.addEventListener("click", function (e) { if (e.target === bd) close(); });
     bd.appendChild(sh); document.body.appendChild(bd); cl.focus();
   }
+  // 3.291.0 (DJ picked the "TV graphics" style from the animation concepts, Dec 20): on football, a new touchdown, field goal (good,
+  // missed or blocked), safety or turnover plays a broadcast-style stinger over its own card, once, about 2 seconds: the team's two
+  // colors wipe across, the call ("TOUCHDOWN", "TURNOVER", "NO GOOD") slams in with a line under it, a glint runs over it, then it all
+  // wipes away. Only plays ESPN timed in the last three minutes, never old ones a filter shows. If the big-moment takeover is up, it
+  // waits for it to close. Off under Reduce Motion.
+  FX.tv = {};
+  function fxTvKind(p) {
+    var ty = String((p.type || {}).text || ""), tx = String(p.text || "");
+    if (/no play/i.test(tx)) return null;
+    if (p.scoringPlay && /touchdown/i.test(ty)) return /interception|fumble|punt|kick|return|blocked/i.test(ty) ? (/interception/i.test(ty) ? "six" : "ret") : /pass/i.test(ty) ? "ptd" : "rtd";
+    if (/field goal good/i.test(ty)) return "fg";
+    if (/blocked field goal|blocked punt/i.test(ty)) return "blk";
+    if (/field goal missed/i.test(ty)) return "fgx";
+    if (p.scoringPlay && /safety/i.test(ty)) return "saf";
+    if (p.isTurnover || /interception|fumble recovery \(opponent\)/i.test(ty)) return /interception/i.test(ty) ? "int" : /downs/i.test(ty + tx) ? "downs" : "fum";
+    return null;
+  }
+  function fxTv(body, g, sum) {
+    if (REDUCED || BX_SPORT[g.league] !== "football" || status(g).kind !== "live" || document.visibilityState === "hidden") return;
+    var all = fxPlays(sum), comp = ((sum.header || {}).competitions || [])[0] || {}, sdOf = {}, nm = {};
+    (comp.competitors || []).forEach(function (k) { var id = String((k.team || {}).id || ""); sdOf[id] = k.homeAway === "home" ? "home" : "away"; nm[sdOf[id]] = String((k.team || {}).shortDisplayName || (k.team || {}).name || "").toUpperCase(); });
+    for (var i = all.length - 1; i >= 0 && i >= all.length - 4; i--) {
+      var p = all[i], pid = String(p.id || p.sequenceNumber || ""), key = g.id + "|" + pid; if (!pid || FX.tv[key]) continue;
+      var k = fxTvKind(p); if (!k) continue;
+      var wc = p.wallclock ? Date.parse(p.wallclock) : 0; if (!wc || Date.now() - wc > 180000) { FX.tv[key] = 1; continue; }
+      var card = body.querySelector('.fd-list .fd-play[data-id="' + pid.replace(/"/g, "") + '"]'); if (!card) return;
+      FX.tv[key] = 1;
+      var off = sdOf[String(((p.start || {}).team || {}).id || "")] || "", def = off === "home" ? "away" : off === "away" ? "home" : "", pv = all[i - 1] || {};
+      var sd = off; if (p.scoringPlay) { var dA = (+p.awayScore || 0) - (+pv.awayScore || 0), dH = (+p.homeScore || 0) - (+pv.homeScore || 0); sd = dA > dH ? "away" : dH > dA ? "home" : off; } else if (/int|fum|downs|blk/.test(k)) sd = def;
+      if (!sd) return;
+      var y = Math.abs(Math.round(+p.statYardage || 0));
+      var big = { ptd: "TOUCHDOWN", rtd: "TOUCHDOWN", six: "PICK-SIX", ret: "TOUCHDOWN", fg: "FIELD GOAL", fgx: "NO GOOD", blk: "BLOCKED", saf: "SAFETY", int: "TURNOVER", fum: "TURNOVER", downs: "TURNOVER" }[k];
+      var sm = { ptd: y ? y + "-yard touchdown pass" : "Touchdown pass", rtd: y ? y + "-yard touchdown run" : "Touchdown run", six: "Interception returned for a touchdown", ret: "Return for a touchdown",
+        fg: y ? y + "-yard field goal" : "Field goal", fgx: (y ? y + "-yard try" : "The kick") + " is no good", blk: "Kick blocked", saf: "Two points", int: "Interception", fum: "Fumble recovery", downs: "Turnover on downs" }[k];
+      var go = function (card, k, sd, big, sm, n) {
+        if (document.querySelector(".fx-take") && n < 20) { setTimeout(function () { go(card, k, sd, big, sm, n + 1); }, 300); return; }
+        if (!card.isConnected) return;
+        fxTvPlay(card, k === "fgx" ? "#3a3f47" : fxMoodHex(card, g, sd), k === "fgx" ? "#1a1d22" : (function () { var c2 = g[sd + "Alt"]; return typeof c2 === "string" && c2 ? (/^#/.test(c2) ? c2 : "#" + c2) : "#000"; })(), big, (k === "fgx" ? "" : nm[sd] + " \u00b7 ") + sm, sd === "home" ? -1 : 1, k === "fgx", k === "fum");
+      };
+      go(card, k, sd, big, sm, 0);
+      return;  // one stinger at a time: the newest such play
+    }
+  }
+  // 3.291.0 (DJ: "do something similar for basketball and other sports too"): every other sport plays the same stinger on its big
+  // moments, the plays that already carry a team-color banner (a go-ahead basket late, a buzzer-beater, a 10-0 run, a goal, a red card...),
+  // in the banner's color with the banner's words. Only on the newest play, while it's new, on a warm visit, like the takeover.
+  function fxTvBan(body, g, sum, warm) {
+    if (REDUCED || BX_SPORT[g.league] === "football" || !warm || status(g).kind !== "live" || document.visibilityState === "hidden" || FX.pl) return;
+    var c = body.querySelector(".fd-list .fd-play[data-id]"); if (!c || !c.classList.contains("fd-new")) return;
+    var ban = c.querySelector(".fd-ban"); if (!ban) return;
+    var pid = c.getAttribute("data-id"), key = g.id + "|" + pid; if (!pid || FX.tv[key]) return;
+    var all = fxPlays(sum), ix = -1; for (var i = all.length - 1; i >= 0 && i >= all.length - 4; i--) if (String(all[i].id || all[i].sequenceNumber || "") === pid) { ix = i; break; }
+    if (ix >= 0) { var wc = all[ix].wallclock ? Date.parse(all[ix].wallclock) : 0; if (wc && Date.now() - wc > 180000) { FX.tv[key] = 1; return; } }
+    else if (BX_SPORT[g.league] !== "soccer") return;  // soccer cards are keyed by their own ids; the warm visit and "new" mark stand in
+    FX.tv[key] = 1;
+    var w = ban.querySelector(".fd-ban-t b"), sb = ban.querySelector(".fd-ban-t span"), n = ban.querySelector(".fd-ban-n");
+    var a = ban.style.getPropertyValue("--ban") || "#2a3442", big = String(w ? w.textContent : "").trim().toUpperCase(); if (!big) return;
+    var sm = [sb && sb.textContent.trim(), n && n.textContent.trim()].filter(Boolean).join(" \u00b7 ");
+    var go = function (k) { if (document.querySelector(".fx-take") && k < 20) { setTimeout(function () { go(k + 1); }, 300); return; } if (c.isConnected) fxTvPlay(c, a, "#0b0f14", big, sm, 1, false, false); };
+    go(0);
+  }
+  function fxTvPlay(card, a, b, big, sm, dir, miss, glitch) {
+    var old = card.querySelector(".fx-tv"); if (old) old.remove();
+    var fx = el("div", "fx-tv"); fx.setAttribute("aria-hidden", "true");
+    var w2 = el("i", "fx-tvw"), w1 = el("i", "fx-tvw"); w2.style.background = b; w2.style.width = "40%"; w1.style.background = a;
+    var bt = el("div", "fx-tvt"), bs = el("b", null, big); bt.appendChild(bs); bt.appendChild(el("small", null, sm));
+    var gl = el("i", "fx-tvg"); fx.appendChild(w2); fx.appendChild(w1); fx.appendChild(bt); fx.appendChild(gl);
+    card.classList.add("fx-tv-on"); card.appendChild(fx);
+    var X = function (v) { return "skewX(-18deg) translateX(" + (v * dir) + "%)"; }, E = "cubic-bezier(.7,0,.2,1)";
+    w2.animate([{ transform: X(-260) }, { transform: X(60), offset: .35 }, { transform: X(60), offset: .8 }, { transform: X(300) }], { duration: 1900, easing: E, fill: "forwards" });
+    w1.animate([{ transform: X(-110) }, { transform: X(0), offset: .3 }, { transform: X(0), offset: .82 }, { transform: X(110) }], { duration: 1900, delay: 60, easing: E, fill: "forwards" });
+    bt.animate([{ opacity: 0, transform: "translate(" + (-60 * dir) + "px,-50%) skewX(-8deg)" }, { opacity: 1, transform: "translate(0,-50%) skewX(-8deg)", offset: .28 }, { opacity: 1, transform: "translate(6px,-50%) skewX(-8deg)", offset: .8 }, { opacity: 0, transform: "translate(" + (80 * dir) + "px,-50%) skewX(-8deg)" }], { duration: 1900, delay: 150, easing: "cubic-bezier(.2,.9,.2,1)", fill: "both" });
+    if (miss) bs.animate([{ transform: "none" }, { transform: "translateY(3px) rotate(1deg)", offset: .5 }, { transform: "translateY(24px) rotate(4deg)", opacity: .6 }], { duration: 900, delay: 800, fill: "forwards" });
+    if (glitch) bt.animate([0, 1, 2, 3, 4, 5].map(function (i) { return { clipPath: i === 5 ? "inset(0)" : "inset(" + Math.round(Math.random() * 40) + "% 0 " + Math.round(Math.random() * 40) + "% 0)", transform: "translate(" + Math.round((Math.random() - .5) * 14) + "px,-50%) skewX(-8deg)" }; }), { duration: 300, delay: 450 });
+    gl.animate([{ transform: "skewX(-20deg) translateX(-200px)" }, { transform: "skewX(-20deg) translateX(" + (card.clientWidth + 200) + "px)" }], { duration: 700, delay: 700, easing: "ease-in-out" });
+    setTimeout(function () { fx.remove(); card.classList.remove("fx-tv-on"); }, 2200);
+  }
   function fxDecorate(body, g) {
     var sum = FD.id === g.id ? FD.sum : null; if (!sum || g.custom) return; if (FX.stepOn(g)) sum = fxCut(g, sum, FX.step.n);
     var warm = Date.now() - (FX.seen[g.id] || 0) < 30000;
@@ -699,6 +776,8 @@
     try { fxWinLine(body, g, sum); } catch (e) {}
     try { fxOtBtn(body, g, sum); } catch (e) {}
     try { fxTakeover(body, g, warm, sum); } catch (e) {}
+    try { fxTv(body, g, sum); } catch (e) {}
+    try { fxTvBan(body, g, sum, warm); } catch (e) {}
     try { fxPlayer(body, g); } catch (e) {}
     try { fxStepUi(body, g); } catch (e) {}
     try { fxBet(body, g, sum); } catch (e) {}
