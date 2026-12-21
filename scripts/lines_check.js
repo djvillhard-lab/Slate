@@ -3,6 +3,8 @@
 // src/app, on every upcoming game ESPN lists for the days given, and flags lines that are wrong or say nothing:
 //   node scripts/lines_check.js                  today and tomorrow (US Eastern)
 //   node scripts/lines_check.js 20261118 --all   one day, and print every line, not just the flagged ones
+//   node scripts/lines_check.js --slate          the saved slates' games instead (every league, the card's records), and each one
+//                                                the card would leave blank (Dec 21: lines refused when the slate's records were a game behind)
 // Run it before shipping any change to 100-highlights.js or 105-pv-notes.js; it exits 1 when a line is flagged.
 // Checks: a streak longer than the team's wins (or losses), "five of its last five", "100% chance", a second fact joined onto
 // the wrong team ("X has lost four and is 5-0 at home" when the 5-0 belongs to the other side), a spread on the wrong team,
@@ -16,15 +18,15 @@ function grab(file, name) {
 const vline = (file, name, opt) => { const m = new RegExp("var " + name + " = (.*);\\n").exec(read(file)); if (!m) { if (opt) return "var " + name + " = /$^/;"; throw new Error(name); } return "var " + name + " = " + m[1] + ";"; };
 globalThis.window = globalThis; new Function(fs.readFileSync(path.join(__dirname, "../src/data/teams.js"), "utf8"))();
 const LGP = { nba: "basketball/nba", nhl: "hockey/nhl", nfl: "football/nfl", wnba: "basketball/wnba", mlb: "baseball/mlb" }; globalThis.LGP = LGP;
-const app = new Function([vline("090-box-data.js", "BX_SPORT"), "var LEAGUES = {};", grab("080-claude.js", "l5Season"), grab("100-highlights.js", "pvCompute"), grab("100-highlights.js", "pvBlandHead"), grab("100-highlights.js", "pvMatchOpen"), grab("100-highlights.js", "pvHeadNews"), grab("100-highlights.js", "pvMeet"), "var rkFetch = function (u) { return fetch(u).then(function (r) { return r.ok ? r.json() : null; }); }, bxApi = function (lg, p) { return \"https://site.api.espn.com/apis/site/v2/sports/\" + LGP[lg] + \"/\" + p; };", grab("100-highlights.js", "hlStage"), grab("100-highlights.js", "hlStageOff"), grab("100-highlights.js", "pvAllHome"),
+const app = new Function([vline("090-box-data.js", "BX_SPORT"), "var LEAGUES = {};", grab("080-claude.js", "l5Season"), grab("100-highlights.js", "pvCompute"), grab("100-highlights.js", "pvBlandHead"), grab("100-highlights.js", "pvMatchOpen"), grab("100-highlights.js", "pvHeadNews"), grab("100-highlights.js", "pvMeet"), "var rkFetch = function (u) { return fetch(u).then(function (r) { return r.ok ? r.json() : null; }); }, bxApi = function (lg, p) { return \"https://site.api.espn.com/apis/site/v2/sports/\" + LGP[lg] + \"/\" + p; };", grab("100-highlights.js", "hlStage"), grab("100-highlights.js", "hlStageOff"), grab("100-highlights.js", "pvAllHome"), "var REC_NOW = {};", grab("040-live.js", "recKey"), grab("040-live.js", "recApply"), grab("100-highlights.js", "pvRecOff"), grab("100-highlights.js", "pvRecNewer"),
   vline("105-pv-notes.js", "PVN_BRK"), vline("105-pv-notes.js", "PVN_DANGLE", true), grab("105-pv-notes.js", "pvCuts"), grab("105-pv-notes.js", "pvStatAlts"),
-  "return { pvMeet: pvMeet, hlStageOff: hlStageOff, pvCompute: pvCompute, pvStatAlts: pvStatAlts, l5Season: l5Season, pvBlandHead: pvBlandHead };"].join("\n"))();
+  "return { pvRecOff: pvRecOff, pvRecNewer: pvRecNewer, pvMeet: pvMeet, hlStageOff: hlStageOff, pvCompute: pvCompute, pvStatAlts: pvStatAlts, l5Season: l5Season, pvBlandHead: pvBlandHead };"].join("\n"))();
 
 const LG = { nba: "basketball/nba", nhl: "hockey/nhl", nfl: "football/nfl", ncaaf: "football/college-football", ncaam: "basketball/mens-college-basketball",
   ncaaw: "basketball/womens-college-basketball", epl: "soccer/eng.1", mls: "soccer/usa.1", ucl: "soccer/uefa.champions" };
 const NW = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
 const etDay = (d) => new Date(d).toLocaleDateString("en-CA", { timeZone: "America/New_York" }).replace(/-/g, "");
-const args = process.argv.slice(2), all = args.includes("--all"), missing = args.includes("--missing");
+const args = process.argv.slice(2), all = args.includes("--all"), missing = args.includes("--missing"), slate = args.includes("--slate");
 let days = args.filter((a) => /^\d{8}$/.test(a)); if (!days.length) days = [etDay(Date.now()), etDay(Date.now() + 864e5)];
 const J = (u) => fetch(u).then((r) => r.json());
 
@@ -57,7 +59,29 @@ function check(lg, sum, line, alts) {
   return out;
 }
 
+async function slateRun() {
+  const LG2 = Object.assign({ uel: "soccer/uefa.europa", laliga: "soccer/esp.1", seriea: "soccer/ita.1", bundesliga: "soccer/ger.1", ligue1: "soccer/fra.1", facup: "soccer/eng.fa", mlb: "baseball/mlb", wnba: "basketball/wnba" }, LG);
+  const key = /sb_publishable_[A-Za-z0-9_-]+/.exec(fs.readFileSync(path.join(__dirname, "../src/shell.html"), "utf8"))[0], sbs = {};
+  let n = 0, blank = 0;
+  for (const d of days) { const dd = d.slice(0, 4) + "-" + d.slice(4, 6) + "-" + d.slice(6);
+    const docs = await fetch(`https://xpkzcdaawaqiqgwkkwst.supabase.co/rest/v1/docs?select=path,data&path=like.slates/${dd}*`, { headers: { apikey: key } }).then((x) => x.json()).catch(() => []);
+    for (const r of docs || []) for (const g of (r.data || {}).games || []) {
+      if (!LG2[g.league] || /^TBD/.test(g.awayAbbr || "")) continue; const ed = etDay(g.moved || g.start), k = g.league + ed;
+      if (!sbs[k]) sbs[k] = await J(`https://site.api.espn.com/apis/site/v2/sports/${LG2[g.league]}/scoreboard?dates=${ed}&limit=400${/ncaa[mw]/.test(g.league) ? "&groups=50" : ""}`).catch(() => ({}));
+      const e = (sbs[k].events || []).find((e) => { const cs = e.competitions[0].competitors.map((c) => (c.team || {}).abbreviation); return [g.awayAbbr, g.homeAbbr].every((a) => cs.includes(a)); });
+      if (!e || e.status.type.state !== "pre") continue;
+      const sum = await J(`https://site.api.espn.com/apis/site/v2/sports/${LG2[g.league]}/summary?event=${e.id}`).catch(() => null); if (!sum) continue;
+      try { await app.pvMeet(g.league, sum); } catch (x) {}
+      let line = null; try { line = app.pvCompute(g.league, sum, [], g); } catch (x) { line = "ERROR " + x.message; }
+      const off = line && app.pvRecOff(g, app.pvCompute.recs) && !(app.pvRecNewer(g, sum) && !app.pvRecOff(g, app.pvCompute.recs)), ok = line && !app.pvCompute.fb && !off && !/^ERROR/.test(line);
+      n++; if (!ok) blank++;
+      if (!ok || all) console.log((ok ? "  " : "○ ") + g.league + " " + g.id + ": " + (line || "(no line)") + (app.pvCompute.fb ? " [records only]" : "") + (off ? " [records differ from the card]" : ""));
+    } }
+  console.log(`\n${n} slate games, ${blank} blank`);
+  process.exit(blank ? 1 : 0);
+}
 (async () => {
+  if (slate) return slateRun();
   let n = 0, bad = 0, nl = 0;
   for (const lg of Object.keys(LG)) for (const d of days) {
     let sb; try { sb = await J(`https://site.api.espn.com/apis/site/v2/sports/${LG[lg]}/scoreboard?dates=${d}&limit=400${/ncaa[mw]/.test(lg) ? "&groups=50" : ""}`); } catch (e) { continue; }

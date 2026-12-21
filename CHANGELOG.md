@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.291.2 (Dec 20, 2026)
+TestFlight: 3.268.4, no new build (web only)
+Slate: every game has a one-liner again. Tomorrow's games lost theirs when a team had played since the slate was saved: the card's record was a game behind ESPN's, so the line was refused. Now the card takes ESPN's newer record and keeps the line. And when no fact is strong enough, each team's season leader shows (points, goals or assists), so no game is ever blank.
+
 ## 3.291.1 (Dec 20, 2026)
 TestFlight: 3.268.4, no new build (web only)
 Live feed: the full-screen big-moment popup is gone in every sport. The TV-style graphic on the play's card takes its place.

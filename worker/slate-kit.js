@@ -497,6 +497,12 @@ export function slateKit(opts) {
     if (hd && hd.length <= 120 && !pvBlandHead(hd, ids.reduce(function (a, i) { var w = String(T[i].full || "").split(" "); return a.concat([T[i].name, T[i].full, T[i].abbr, w.length > 1 ? w[w.length - 1] : "", w.length > 2 ? w.slice(-2).join(" ") : "", w.length > 1 ? w.slice(0, -1).join(" ") : ""]); }, []))) add("art", 44, hd);   // 3.144.1: ESPN's preview headline is the storyline (rivalry, holiday, what's at stake)
     // a playoff game (3.92.0): the regular-season table, division race and season series no longer decide anything
     if (post) c = c.filter(function (x) { return !/^(div|divlast|topclash|relclash|leader|gap|unbs|winless|unb0|ser|top|chase|drop|close)(\||$)/.test(x.k); });
+    // Dec 21, 2026 (DJ: "I don't think any game should never have any one liner. There can always show team leaders"): when nothing
+    // else reaches the bar, each team's season leader from ESPN, whatever the number (football's rows come from the same leaders below)
+    if (!c.some(function (x) { return x.sc >= 18; })) ids.forEach(function (i) { var cs = fbCats[i] || {}, n0 = function (v) { var m0 = /(?:Goals|Assists):\s*(\d+)/i.exec(v); return m0 ? +m0[1] : parseFloat(String(v).replace(/,/g, "")); };
+      var pick = [["pointsPerGame", " averages ", " points"], ["points", sport === "bball" ? " averages " : " has ", " points"], ["goalsLeaders", " has ", " goals"], ["goals", " has ", " goals"], ["assistsLeaders", " has ", " assists"], ["passingYards", "", ""]].filter(function (k) { return cs[k[0]] && n0(cs[k[0]].v) > 0; })[0];
+      if (!pick) return; var x = cs[pick[0]], v = n0(x.v);
+      add("ldr|" + i, 18, pick[0] === "passingYards" ? x.n + " leads " + T[i].abbr + " with " + x.v : x.n + pick[1] + v + (v === 1 ? pick[2].replace(/s$/, "") : pick[2]) + " for " + T[i].abbr); });
     if (!c.length) {  // nothing stands out (or the game has started and ESPN dropped the pre-game notes): records, plainly
       var rc = function (x) { return T[x].rec.total ? " (" + T[x].rec.total + ")" : ""; };
       pvCompute.fb = true;

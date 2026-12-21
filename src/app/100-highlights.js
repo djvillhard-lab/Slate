@@ -835,6 +835,12 @@
     if (hd && hd.length <= 120 && !pvBlandHead(hd, ids.reduce(function (a, i) { var w = String(T[i].full || "").split(" "); return a.concat([T[i].name, T[i].full, T[i].abbr, w.length > 1 ? w[w.length - 1] : "", w.length > 2 ? w.slice(-2).join(" ") : "", w.length > 1 ? w.slice(0, -1).join(" ") : ""]); }, []))) add("art", 44, hd);   // 3.144.1: ESPN's preview headline is the storyline (rivalry, holiday, what's at stake)
     // a playoff game (3.92.0): the regular-season table, division race and season series no longer decide anything
     if (post) c = c.filter(function (x) { return !/^(div|divlast|topclash|relclash|leader|gap|unbs|winless|unb0|ser|top|chase|drop|close)(\||$)/.test(x.k); });
+    // Dec 21, 2026 (DJ: "I don't think any game should never have any one liner. There can always show team leaders"): when nothing
+    // else reaches the bar, each team's season leader from ESPN, whatever the number (football's rows come from the same leaders below)
+    if (!c.some(function (x) { return x.sc >= 18; })) ids.forEach(function (i) { var cs = fbCats[i] || {}, n0 = function (v) { var m0 = /(?:Goals|Assists):\s*(\d+)/i.exec(v); return m0 ? +m0[1] : parseFloat(String(v).replace(/,/g, "")); };
+      var pick = [["pointsPerGame", " averages ", " points"], ["points", sport === "bball" ? " averages " : " has ", " points"], ["goalsLeaders", " has ", " goals"], ["goals", " has ", " goals"], ["assistsLeaders", " has ", " assists"], ["passingYards", "", ""]].filter(function (k) { return cs[k[0]] && n0(cs[k[0]].v) > 0; })[0];
+      if (!pick) return; var x = cs[pick[0]], v = n0(x.v);
+      add("ldr|" + i, 18, pick[0] === "passingYards" ? x.n + " leads " + T[i].abbr + " with " + x.v : x.n + pick[1] + v + (v === 1 ? pick[2].replace(/s$/, "") : pick[2]) + " for " + T[i].abbr); });
     if (!c.length) {  // nothing stands out (or the game has started and ESPN dropped the pre-game notes): records, plainly
       var rc = function (x) { return T[x].rec.total ? " (" + T[x].rec.total + ")" : ""; };
       pvCompute.fb = true;
@@ -1008,6 +1014,19 @@
     // and lost its line. Records that match with the sides swapped are fine
     return off(false) && off(true);
   }
+  // Dec 21, 2026 (DJ: "a few games with no one liners on my slate tomorrow"): a later day's slate is saved with the records it had then,
+  // so a team that played since is a game behind ESPN and its line was refused. ESPN's record with more games in it is the newer one:
+  // the card takes it (the store the record sweep fills, 040-live.js) and the line stays. An older ESPN record still loses its line
+  function pvRecNewer(g, sum) {
+    var gp = function (r) { return String(r || "").split("-").reduce(function (a, b) { return a + (+b || 0); }, 0); }, got = 0;
+    ((((sum && sum.header || {}).competitions || [])[0] || {}).competitors || []).forEach(function (k) {
+      var tm = k.team || {}, r = String(((k.record || []).filter(function (x) { return x.type === "total"; })[0] || {}).summary || ""), key = recKey(g.league, tm.displayName);
+      var sd = key === recKey(g.league, g.away) ? "away" : key === recKey(g.league, g.home) ? "home" : "";
+      if (!tm.displayName || !sd || !/^\d+(-\d+)+$/.test(r) || gp(r) < gp(g[sd + "Record"])) return;
+      REC_NOW[key] = r; got++; });
+    if (got) recApply(g);
+    return got;
+  }
   function pvNode(g) {
     var p = PV[g.id]; if (p && p.text) pvShare();
     if (!p || (!p.busy && Date.now() - p.at > 30 * 60000)) pvNeed(g);
@@ -1047,7 +1066,7 @@
         if (sum) { cur.sum = sum; cur.sumAt = Date.now(); }
         var tx = null; try { tx = sum ? pvCompute(g.league, sum, qbx, g) : null; } catch (e) {}
         // a line built from records that don't match the card's own can't be checked: no line (the card's data is stale, or ESPN's is)
-        if (tx && pvRecOff(g, pvCompute.recs)) { tx = null; p.text = ""; p.recs = null; }
+        if (tx && pvRecOff(g, pvCompute.recs) && !(pvRecNewer(g, sum) && !pvRecOff(g, pvCompute.recs))) { tx = null; p.text = ""; p.recs = null; }
         if (pvCompute.fb && p.text) tx = p.text;  // never swap a real pre-game line for the plain records one
         // keep the odds chips in step with the line: same fetch, same numbers
         try { var tgt = cur.data || (state.box || {})[g.id]; if (sum && tgt && tgt.state === "pre") { var fresh = bxNorm(g.league, sum, null); if (fresh.odds) { tgt.odds = fresh.odds; bxRedraw(g); } } } catch (e) {}
