@@ -6,6 +6,10 @@
     var a = Math.max(screen.width || 0, screen.height || 0), b = Math.min(screen.width || 0, screen.height || 0) || 1;
     return state.textSizeWide || Number(state.foldNudge) || a / b < 1.9 ? "duo" : "iphone";
   }
+  // 3.297.0 (DJ): beside iOS's own sidebar the folded Duo leaves the page the width of a regular iPhone, so the page is
+  // drawn as one there (291-duo-sidebar.js). The phone itself is still a Duo (deviceMode).
+  function sideFolded() { return document.documentElement.hasAttribute("data-side") && duoFolded(); }
+  function phoneLook() { return deviceMode() !== "duo" || sideFolded(); }
   // ---- team colors accent: the color of the first team (Teams page order) that plays today ----
   var TEAM_ACC = (function () { try { return JSON.parse(localStorage.getItem("slate-team-acc") || "null"); } catch (e) { return null; } })();
   function hexRgb(h) { h = String(h || "").replace("#", ""); if (!/^[0-9a-f]{6}$/i.test(h)) return null; return [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }
@@ -63,7 +67,7 @@
     if (!SIZES[state.textSize] && state.textSize !== "auto") state.textSize = "m";
     if (state.textSizeWide && !SIZES[state.textSizeWide] && state.textSizeWide !== "auto") state.textSizeWide = "";
     var duoMode = deviceMode() === "duo";
-    root.classList.toggle("iphone", !duoMode);
+    root.classList.toggle("iphone", phoneLook());
     var szk = isBig && duoMode ? (state.textSizeWide || state.textSize) : state.textSize;
     var z = szk === "auto" ? systemTextZoom() : SIZES[szk];
     // the page's usable width: the screen less iOS's Duo column (app), halved when the open Duo shows two panes

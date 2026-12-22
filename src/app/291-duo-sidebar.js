@@ -34,9 +34,11 @@
     if (PANE && h.classList.contains("pn-right")) { var full = h.classList.contains("pn-full"); tools.push({ id: "layout", title: full ? "Two pages" : "Full screen", icon: full ? "rectangle.split.2x1" : "rectangle" }); }
     if (v === "lineup" && bar) {
       if (typeof boardCtl === "function" && boardCtl() && state.date === todayInHome()) menu.push({ id: "board", title: boardIsOn() ? "Board: on" : "Board", icon: "rectangle.grid.2x2" });
+      if (!sideFolded()) {   // folded, the page is a regular iPhone's and has these three itself
       if (sdRowBtn("suggest")) menu.push({ id: "suggest", title: "Suggestions", icon: "sparkles" });
       if (sdRowBtn("friends")) menu.push({ id: "friends", title: "Friends", icon: "person.2" });
       if (sdRowBtn("view")) menu.push({ id: "view", title: "View", icon: "slider.horizontal.3" });
+      }
     }
     menu.push({ id: "settings", title: "Settings", icon: "gearshape" });
     menu.push({ id: "off", title: "Back to the current buttons", icon: "arrow.uturn.backward" });
@@ -120,10 +122,10 @@
   var sdL50 = l5On;
   l5On = function () { return !SD.on && sdL50(); };
   var sdHint0 = vhSeen;
-  vhSeen = function () { return SD.on || sdHint0(); };   // the "New designs" bubble points at the View button, which is in the sidebar's menu now
+  vhSeen = function () { return (SD.on && !sideFolded()) || sdHint0(); };   // the "New designs" bubble points at the View button, which is in the sidebar's menu now
   var sdPlace0 = slSortPlace;
   slSortPlace = function () {
-    if (!SD.on || sdLeft()) return sdPlace0();
+    if (!SD.on || sdLeft() || sideFolded()) return sdPlace0();
     var body = $("lineup-body"), row = body && body.querySelector(".sl-sort-row"); if (row) { row.classList.remove("ride"); row.style.removeProperty("--sl-ride"); }
     if (body) body.style.setProperty("--sl-pr", "0px");
   };

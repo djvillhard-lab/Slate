@@ -2,10 +2,11 @@
    docs/pages/navigation.md. Everything hangs off html[data-side], which only an app build that has its sidebar up sets.
    The left page of the open Duo (.pn-left) keeps its own header buttons and button row: the sidebar works the right page. */
 html[data-side] .n3, html[data-side]:not(.pn-left) nav.dock, html[data-side] #fdc-btn { display: none !important; }
-html[data-side]:not(.pn-left) :is(#btn-find, #btn-settings, #l-btn-find, #l-btn-settings):not(#_):not(#_):not(#_) { display: none !important; }
-/* the slate's Friends, Suggestions and View buttons are in the sidebar's ... menu. The row stays in the page, unseen and
+html[data-side]:not(.pn-left):not(.iphone) :is(#btn-find, #btn-settings, #l-btn-find, #l-btn-settings):not(#_):not(#_):not(#_) { display: none !important; }
+/* Folded (html.iphone, 3.297.0, DJ: "exactly what a regular iphone user would be seeing"): only the bottom bar goes. */
+/* Open: the slate's Friends, Suggestions and View buttons are in the sidebar's ... menu. The row stays in the page, unseen and
    out of the way at the top right, because its buttons still open their own sheets and the View menu opens beside it. */
-html[data-side]:not(.pn-left) #lineup-body > .lo-row:has(.ssg-btn, .sl-sort):not(#_):not(#_):not(#_) { position: fixed !important; top: 12px; right: 0; width: auto !important; height: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible; visibility: hidden; z-index: -1; pointer-events: none; }
+html[data-side]:not(.pn-left):not(.iphone) #lineup-body > .lo-row:has(.ssg-btn, .sl-sort):not(#_):not(#_):not(#_) { position: fixed !important; top: 12px; right: 0; width: auto !important; height: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible; visibility: hidden; z-index: -1; pointer-events: none; }
 /* no bar at the bottom any more: messages and the page's end sit lower */
 html[data-side]:not(.pn-left) .toast { bottom: 24px !important; }
 /* the switch's row, under New navigation on the Slate Labs card */

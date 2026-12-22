@@ -28,7 +28,7 @@
     root.style.setProperty("--fold-shift", (split ? foldShift() : 0) + "px");
     if (host) { split = false; big = false; enterPanes(); } else if (panesOn()) exitPanes();
     var corner = !split;
-    if (!force && split === isDuo && corner === isCorner && big === isBig && root.classList.contains("iphone") === (deviceMode() !== "duo") && root.classList.contains("duo") === split && root.classList.contains("corner") === corner) return;
+    if (!force && split === isDuo && corner === isCorner && big === isBig && root.classList.contains("iphone") === phoneLook() && root.classList.contains("duo") === split && root.classList.contains("corner") === corner) return;
     var folded = split !== isDuo;
     isDuo = split; isCorner = corner; isBig = big;
     // folding or unfolding: iPhone can keep the old zoom, which un-pins the menu (it then scrolls with the page)

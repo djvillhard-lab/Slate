@@ -67,6 +67,7 @@ SIZES = {
     # the iPhone Duo's own sidebar (Slate Labs, 291-duo-sidebar.js): the page's width beside iOS's 84-point column
     "sbfold": {"w": 382, "h": 678, "device": "duo", "strip": False, "inset": 0, "side": True},
     "sbopen": {"w": 867, "h": 669, "device": "duo", "strip": False, "inset": 0, "side": True},
+    "iph382": {"w": 382, "h": 678, "device": "iphone", "strip": False, "inset": 0},  # a regular iPhone cut to sbfold's size, to compare the two
     "iphone": {"w": 390, "h": 844, "device": "iphone", "strip": False, "inset": 0},
 }
 OUT = "/tmp/slate-shots"

@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.296.1 (Dec 22, 2026)
+TestFlight: 3.296.0, no new build (web only)
+- Duo sidebar (Slate Labs, DJ's account only): folded, the page beside the sidebar is now exactly a regular iPhone's page, with the same sizes, the same short league names, and Settings, Search, Friends, Suggestions and View back in their usual spots. Only the bottom bar is gone, because its buttons are in the sidebar. Open, nothing changed.
+
 ## 3.296.0 (Dec 22, 2026)
 TestFlight: 3.296.0, new build (DJ said yes, Dec 22: "Build it for me. I understand it's a TestFlight update")
 What's new, for DJ's account only: a Duo sidebar switch in Settings > Look and text > Slate Labs. It starts off, and with it off the app is exactly as it was.
