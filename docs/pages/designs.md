@@ -86,3 +86,6 @@ DJ, Dec 12, 2026: asked for a full visual redesign, saw three directions, then c
 - Marquee: the white logo outline is one rule for light and dark (132-design-marquee.css). The View menu is `max(264px, 24rem)` wide, so it grows with the text size.
 - `agLogo` (160-all-games.js) picks ESPN's light Premier League and Champions League logos on every dark look; Standings uses the same function.
 - Shooting figures in a one-liner sit in `.hl-nb` (hlText, 100-highlights.js).
+
+## 3.294.3 (Dec 22, 2026)
+- Log-in, welcome and invite pages sit outside `#app`, so the designs' own `.field` rules miss them and they get the glass look, whose edge is white in light looks. `085-welcome.css` gives them a gray outline in every light look (at least 3 to 1 against the card), and the accent color on focus.

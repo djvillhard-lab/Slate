@@ -16,6 +16,9 @@ html.wl-on .toast { z-index: 45; }
 .gate-f > span { font-size: 13px; font-weight: 700; color: var(--muted); }
 .gate .field { width: 100%; box-sizing: border-box; height: 48px; font-size: 16px; color: var(--ink); }
 .gate .field:focus, .wl .field:focus, .inv .field:focus { outline: none; border-color: var(--accent-fill); }
+/* light looks (3.294.3): the glass edge is white, so on a white card the boxes and the sign-in buttons need a gray one */
+:root[data-look="light"] :is(.gate, .wl, .inv) :is(.field, .gate-google, .gate-apple) { border: 1.5px solid color-mix(in srgb, var(--ink) 50%, var(--card)) !important; }
+:root[data-look="light"] :is(.gate, .wl, .inv) .field:focus { border-color: var(--accent) !important; }
 .gate-show { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 15px; font-weight: 700; color: var(--muted); }
 .gate-show input { width: 20px; height: 20px; accent-color: var(--accent-fill); }
 .gate-err { margin: 0; padding: 12px; border-radius: 8px; font-size: 15px; font-weight: 700; color: var(--ink); background: color-mix(in srgb, var(--live) 16%, var(--card)); }
