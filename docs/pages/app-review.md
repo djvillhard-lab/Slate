@@ -1,5 +1,5 @@
 # App review (Dec 15, 2026)
-Last updated: Dec 15, 2026
+Last updated: Dec 22, 2026
 
 DJ asked for an overall review of Slate (research only), then to build only what he approves, one release at a time.
 Review doc: https://claude.ai/artifact/4u9aVTFVJ1SyhjTKWZE3LB. Screenshots in DJ's project files, `app-review-dec15/`.
@@ -27,3 +27,9 @@ Review doc: https://claude.ai/artifact/4u9aVTFVJ1SyhjTKWZE3LB. Screenshots in DJ
 
 ## Open
 - Change 1 is a working rule, written in CLAUDE.md under "Shipping a change".
+
+## DJ's answers to the Dec 21 review (Dec 22, 2026)
+Review: https://claude.ai/artifact/HXxiHc2mgSSPtcPnuZoPyP. The fixes shipped in 3.294.1 and 3.294.2 (`slate.md`, `discover.md`, `designs.md`).
+- Explore, Top headlines repeating stories that have their own card below: leave it as it is (5 of 8 repeated each day, Dec 17 to 22).
+- Retiring Glass and Press Box: decide in early January. All four designs stay until then.
+- The main font in its own file: leave it in the page. It saved about 0.1 s on good 4G and 0.5 s on slow 4G on the first open after an update, but added a fourth startup file and a short text flash on slow first visits.
