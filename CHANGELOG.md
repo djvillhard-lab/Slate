@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.297.0 (Dec 22, 2026)
+TestFlight: 3.296.0, no new build (web only)
+- App tour: reworked for someone who just finished the new user setup. Seven stops, each one asking you to tap the real button: a game on your slate, Full matchup, View, ✦ Suggestions, Explore, All games, and the gear, where My slate holds your slate rules. Friends and the hammer's pages left out, since a new person has no friends yet. The setup's last page and the card on the slate say "Seven quick stops". Still DJ only until he approves it.
+
 ## 3.296.1 (Dec 22, 2026)
 TestFlight: 3.296.0, no new build (web only)
 - Duo sidebar (Slate Labs, DJ's account only): folded, the page beside the sidebar is now exactly a regular iPhone's page, with the same sizes, the same short league names, and Settings, Search, Friends, Suggestions and View back in their usual spots. Only the bottom bar is gone, because its buttons are in the sidebar. Open, nothing changed.

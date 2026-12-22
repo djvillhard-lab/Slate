@@ -1,5 +1,17 @@
 # App tour: back to a guided tour, 8 stops (3.265.0, DJ Dec 16, 2026)
 
+## 3.297.0 (DJ, Dec 22): "Rework the new user guided tour"
+- Written for someone who just finished the setup. 7 stops (5 without the three-page bar or with the Duo sidebar test
+  on): Your slate (tap a game) > Full matchup (tap it in the quick look) > View > ✦ Suggestions > Explore > All games >
+  the gear, which lights My slate (slate rules). Friends and the hammer's pages dropped (a new person has no friends).
+- Open Duo: Full matchup opens beside the slate, so the tap itself counts (`paneDone`), and the View stop gives the
+  slate the whole screen back (`tourSolo`, parent `slatePaneClose`). Stop 1 only: a lit card's Feed and links count as
+  straying (`cardOnly`).
+- TOUR_REV 7 brings the card back once. Still DJ only (TOUR_ALL). DJ tests: the card on the slate, Settings > Help and
+  about > Take the app tour, or Settings > Account > Try the new user setup (ends in the tour).
+- QA: all 7 stops at iphone/folded/open by script, plus a real finger tap on Full matchup. Filming with
+  `shots.py --video` slows the page enough that scripted Full matchup clicks can miss; not seen with real taps.
+
 ## 3.267.1 (DJ, Dec 17): "show an icon of sorts of where the user should tap"
 - `.tour-tap`: a white finger with a pulsing ripple at the middle of the button to tap, only while a stop waits for its
   tap (hidden once it opens, and while "Leave the tour?" shows). A stop whose button isn't there (✦ on a past day, no

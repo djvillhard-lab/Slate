@@ -14,7 +14,7 @@
   // 3.261.0 to 3.264.2 a one-minute video stood in for the tour. 3.265.0 (DJ: "I want to get away from the video idea and
   // go to a guided tour again. Simple, no more than 8 total tour stops"): the guided tour is back with 8 stops at most,
   // each opening what it talks about. TOUR_REV 6 brings the card back once, whatever was saved for the video.
-  var TOUR_REV = 6;
+  var TOUR_REV = 7;   // 3.297.0: reworked for new people
   var tour = { open: false, i: 0, steps: [], ask: false, preview: false, t: 0, el: null, ring: null, box: null, raf: 0 };
   function tourFor() { return TOUR_ALL || isAdmin(); }
   function tourSeen() { try { var v = localStorage.getItem("slate-tour") || ""; return v && v.split(":")[1] == TOUR_REV ? v : ""; } catch (e) { return ""; } }
@@ -86,34 +86,36 @@
     m.style.left = (beside ? r.left - 8 - w : Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8))) + "px";
     m.style.top = (below ? r.bottom + 8 : beside ? Math.max(8, Math.min(r.top, vh - h - 8)) : Math.max(8, Math.min(r.top - 8 - h, vh - h - 8))) + "px";
   }
+  // 3.297.0 (DJ, Dec 22: "Rework the new user guided tour"): written for someone who just finished the setup. Their
+  // slate first (a game, then its full matchup), then making it theirs (View, ✦), getting around (Explore, All games)
+  // and where their slate rules live. Friends and the hammer's pages are left for later: a new person has no friends
+  // yet, and the bar shows the hammer's pages on its own. Every stop's go() puts the app where the stop needs it.
+  // the open Duo: a matchup opened from the slate sits beside it; the next stop gives the slate the whole screen back
+  function tourSolo() { if (typeof PANE !== "undefined" && PANE && document.documentElement.classList.contains("pn-left")) ["a", "b"].forEach(function (id) { try { window.parent.slatePaneClose(id); } catch (e) {} }); }
   function tourSteps() {
-    var nav3 = tourNav3();
+    var nav3 = tourNav3() && !(typeof SD === "object" && SD && SD.on);   // the Duo sidebar test draws the bar in the app instead
     function sheet(id) { var x = $(id); return !!(x && x.classList.contains("open")); }
     return [
-      { title: "Your slate", ask: "Tonight's games, picked by your slate rules. Tap one.",
-        text: "The line, players to watch, then the live score. Full matchup has the rest.",
-        tap: ["#lineup-body .g"], done: function () { return !!tourFind(["#lineup-body .tray"]); }, at: ["#lineup-body .g:has(.tray)", "#lineup-body .tray"],
+      { title: "Your slate", ask: "Tonight's games, picked from your answers. Tap one.", text: "The quick look: the line, players to watch, then the live score.",
+        tap: ["#lineup-body .g"], cardOnly: true, done: function () { return !!tourFind(["#lineup-body .tray"]); }, at: ["#lineup-body .g:has(.tray)", "#lineup-body .tray"],
         go: function () { tourRow(false); tourGo("lineup"); tourTop(); } },
-      { title: "View", ask: "Tap View.", text: "Four designs, light or dark, text size. Try one.",
+      { title: "Full matchup", ask: "Tap Full matchup.", text: "Everything on this game: the preview, a live play by play, then the box score.",
+        tap: ["#lineup-body .tray-fm > *"], paneDone: true, done: function () { return state.view === "game"; }, at: ["#game-body > *:first-child"],
+        go: function () { tourGo("lineup"); if (!tourFind(["#lineup-body .tray"])) { var g = tourFind(["#lineup-body .g .g-main", "#lineup-body .g"]); if (g) g.click(); } } },
+      { title: "View", ask: "Back on your slate. Tap View.", solo: true, text: "Four designs, light or dark, text size. Try one.",
         tap: ["#lineup-body .sl-sort"], done: function () { return !!$("sl-menu"); }, at: ["#sl-menu"], plus: ["#lineup-body .sl-sort"], see: tourTrim,
         go: function () { tourGo("lineup"); tourTop(); } },
-      { title: "Suggestions", ask: "Tap ✦.", text: "Good games your rules missed. + adds one.",
+      { title: "Suggestions", ask: "Tap ✦.", text: "Good games your rules didn't pick. + adds one.",
         tap: ["#lineup-body .ssg-btn:not(.frd-btn):not(.ds-quick)"], done: function () { return sheet("sheet-ssg"); }, at: ["#sheet-ssg.open .sheet"],
-        go: function () { tourGo("lineup"); tourTop(); } },
-      { title: "Friends", ask: "Tap here.", text: "Add friends by username to see each other's slate.",
-        tap: ["#lineup-body .frd-btn"], done: function () { return sheet("sheet-frd"); }, at: ["#sheet-frd.open .sheet"],
         go: function () { tourGo("lineup"); tourTop(); } },
       { title: "Explore", ask: "Tap Explore.", text: "The day in sports, and Make Picks on the best games.",
         tap: ['#n3-bar [data-p="news"]'], done: function () { return state.view === "news"; }, at: [".dv-tabs"], when: function () { return nav3; },
         go: function () { tourRow(false); tourExplore("home"); tourGo("lineup"); tourTop(); } },
-      { title: "All games", ask: "Tap All games.", text: "Every game today, league by league. Swiping works too.",
+      { title: "All games", ask: "Tap All games.", text: "Every game today, league by league. You can swipe between pages too.",
         tap: ['#n3-bar [data-p="games"]'], done: function () { return state.view === "games"; }, at: ["#games-body .ag-top", "#games-body .ag-sec"], when: function () { return nav3; },
         go: function () { tourRow(false); tourGo("news"); tourExplore("home"); tourTop(); } },
-      { title: "More pages", ask: "Tap the hammer twice.", text: "Box Office, On TV, Teams and Standings.",
-        tap: ['#n3-bar [data-p="lineup"]'], done: function () { return state.view === "lineup" && typeof N3 === "object" && N3.row; }, at: ["#n3-row"], when: function () { return nav3; },
-        go: function () { tourRow(false); tourGo("games"); tourTop(); } },
-      { title: "Settings", ask: "Tap the gear.", text: "Slate rules, alerts and this tour live here.", end: true,
-        tap: ["#l-btn-settings", "#btn-settings"], done: function () { return state.view === "settings"; },
+      { title: "Settings", ask: "Tap the gear.", text: "My slate has your slate rules: teams, players and leagues. Change them any time.", end: true,
+        tap: ["#l-btn-settings", "#btn-settings"], done: function () { return state.view === "settings"; }, at: ["button:has(#sp-slate)"],
         go: function () { tourRow(false); tourGo("lineup"); tourTop(); } }
     ].filter(function (s) { return !s.when || s.when(); });
   }
@@ -161,11 +163,11 @@
     var s = tour.steps[tour.i]; if (!s) return false;
     var ok = tour.see ? [tour.target, s.plus ? tourFind(s.plus) : null] : [tourFind(s.tap)];
     // inside a lit game, only the card itself: its Feed button and links would leave the tour without asking
-    if (!tour.see && t.closest("#lineup-body .g") && t.closest("a, button")) return false;
+    if (!tour.see && s.cardOnly && t.closest("#lineup-body .g") && t.closest("a, button")) return false;
     return ok.some(function (e) { return e && (e === t || e.contains(t)); });
   }
   function tourGuard(e) {
-    if (!tour.open || tourOk(e.target)) { if (tour.open && !tour.see) [120, 320, 700].forEach(function (ms) { setTimeout(tourTick, ms); }); return; }
+    if (!tour.open || tourOk(e.target)) { if (tour.open && !tour.see && e.type === "click") tour.tapped = true; if (tour.open && !tour.see) [120, 320, 700].forEach(function (ms) { setTimeout(tourTick, ms); }); return; }
     e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();
     if (!tour.asking) tourAsk();   // on the first touch: a blocked touch makes no click on a phone
   }
@@ -185,14 +187,17 @@
     if (!tour.open || tour.see || tour.asking) return;
     var s = tour.steps[tour.i]; if (!s || !s.done) return;
     var ok = false; try { ok = s.done(); } catch (e) {}
+    // the open Duo: the matchup opens in the other page, so the tap itself counts
+    if (!ok && s.paneDone && typeof PANE !== "undefined" && PANE && tour.tapped) ok = true;
     if (!ok) return;
     tour.see = true; try { if (s.see) s.see(); } catch (e) {}
     tourPanel();
   }
   function tourShow() {
     var s = tour.steps[tour.i]; if (!s) return;
-    clearTimeout(tour.t); tour.asking = false; tour.see = false;
+    clearTimeout(tour.t); tour.asking = false; tour.see = false; tour.tapped = false;
     tourMenuOff();
+    if (s.solo) tourSolo();
     try { if (s.go) s.go(); } catch (e) {}
     tourPanel();
   }
@@ -282,7 +287,7 @@
     }
     var go = el("button", "au-go"); go.type = "button";
     go.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>';
-    var sp = el("span"); sp.appendChild(el("b", null, "A quick tour of Slate")); sp.appendChild(el("em", null, "Eight quick stops, about a minute.")); go.appendChild(sp);
+    var sp = el("span"); sp.appendChild(el("b", null, "A quick tour of Slate")); sp.appendChild(el("em", null, "Seven quick stops, about a minute.")); go.appendChild(sp);
     go.addEventListener("click", function () { tourStart(false); });
     var x = el("button", "au-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Close the tour card");
     x.addEventListener("click", function () { tour.ask = true; keepScroll(renderLineup); });
@@ -299,8 +304,8 @@
   // the new user setup's last page (232-welcome.js): the tour once DJ turns it on for everyone, else they go to their slate
   function tourWords() {
     if (!tourFor() && !(typeof wl === "object" && wl.preview)) return { step: "Your slate", h: "You're all set", p: "Your slate is set. Change any of it later in Settings.", stops: [], go: "Go to my slate", skip: "", app: "Your slate is waiting the first time you open the app." };
-    return { step: "Tour the app", h: "Tour the app", p: "Your slate is set. Eight quick stops show you around on the real screens. End it any time, and take it again from Settings > Help and about.",
-      stops: [["Your slate", "Tonight's games, a quick look and the full matchup."], ["View, Suggestions and Friends", "The look, games you missed, and your friends' slates."], ["Getting around", "The bar, Explore, Make Picks and the pages behind the hammer."], ["Settings", "Your slate rules, alerts and this tour."]],
+    return { step: "Tour the app", h: "Tour the app", p: "Your slate is set. Seven quick stops show you around on the real screens. End it any time, and take it again from Settings > Help and about.",
+      stops: [["Your slate", "Tonight's games, a quick look and the full matchup."], ["Make it yours", "Designs, and good games your rules missed."], ["Getting around", "Explore, Make Picks and All games."], ["Your slate rules", "Where to change them any time."]],
       go: "Start the tour", skip: "Skip the tour", app: "The tour starts the first time you open the app." };
   }
   // ---------- Settings > Help and about: Take the app tour ----------
@@ -310,7 +315,7 @@
     if (!b) {
       b = el("button", "navrow sa"); b.type = "button"; b.id = "set-tour";
       b.innerHTML = '<i class="sa-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></i>' +
-        '<span><b>Take the app tour</b><span>Eight quick stops, about a minute</span></span><span class="chev">›</span>';
+        '<span><b>Take the app tour</b><span>Seven quick stops, about a minute</span></span><span class="chev">›</span>';
       b.addEventListener("click", function () { state.setPage = ""; tourStart(false); });
       acts.appendChild(b);
     }
