@@ -7,6 +7,26 @@ struct RootView: View {
     @ObservedObject private var model = WebModel.shared
 
     var body: some View {
+        shell
+            .preferredColorScheme(model.look == "light" ? .light : .dark)
+            .onGeometryChange(for: CGSize.self) { $0.size } action: { _ in
+                model.refreshStrip()
+                // after a turn or an unfold, once the page has its new size
+                Task { @MainActor in try? await Task.sleep(for: .milliseconds(400)); model.sendFold() }
+            }
+            .onAppear { model.refreshStrip() }
+    }
+
+    // Slate Labs: the Duo's own sidebar while the page asks for it and iOS has a side column; otherwise the plain screen
+    @ViewBuilder private var shell: some View {
+        if #available(iOS 27.1, *), model.sideOn, let spec = model.sideSpec {
+            SideShell(model: model, spec: spec)
+        } else {
+            plain
+        }
+    }
+
+    private var plain: some View {
         NavigationStack {
             ZStack {
                 Color.slateBackground(model.look).ignoresSafeArea()
@@ -42,13 +62,6 @@ struct RootView: View {
                 }
             }
         }
-        .preferredColorScheme(model.look == "light" ? .light : .dark)
-        .onGeometryChange(for: CGSize.self) { $0.size } action: { _ in
-            model.refreshStrip()
-            // after a turn or an unfold, once the page has its new size
-            Task { @MainActor in try? await Task.sleep(for: .milliseconds(400)); model.sendFold() }
-        }
-        .onAppear { model.refreshStrip() }
     }
 }
 
@@ -136,7 +149,7 @@ private struct FloatButton: View {
 // Slate's own menu icon (build 40): the Slate logo, a hammer with an axe blade on one side, tilted mid-swing, with a
 // glint off the blade. The head is always solid, on every page. Drawn on a 24-point grid,
 // the same shape as the web page's logo (src/body.html) and the Home Screen icon (icon.svg).
-private struct SlateAxeIcon: View {
+struct SlateAxeIcon: View {
     let filled: Bool
 
     var body: some View {
@@ -231,7 +244,7 @@ private struct GlassCapsule: ViewModifier {
     }
 }
 
-private struct OfflineView: View {
+struct OfflineView: View {
     let message: String
     let retry: () -> Void
 

@@ -25,6 +25,11 @@ final class WebModel: ObservableObject {
     // the side column instead (iOS can't hide the Wi-Fi alone). Battery and signal go with them.
     @Published private(set) var ownClock = false
     @Published var loadError: String?
+    // Slate Labs, the Duo's own sidebar (SideShell.swift): what the page asked for, the lit tab, and whether it's up now
+    @Published private(set) var sideSpec: SideSpec? = WebModel.savedSide()
+    @Published var sideTab = "lineup"
+    @Published private(set) var sideOn = false
+    private var sideHeard = false   // the page has said yes or no since it loaded
 
     weak var webView: WKWebView?
     private var pushAsked = false
@@ -38,6 +43,7 @@ final class WebModel: ObservableObject {
     // The first page load. A "-pass <code>" launch argument signs in (used by the CI screenshots).
     var startURL: URL {
         let args = ProcessInfo.processInfo.arguments
+        if Self.sideTest { return Self.home }
         if let i = args.firstIndex(of: "-pass"), i + 1 < args.count {
             return URL(string: Self.home.absoluteString + "#pass=" + args[i + 1]) ?? Self.home
         }
@@ -126,9 +132,10 @@ final class WebModel: ObservableObject {
     // iOS shows its side column (folded, or open and sideways). Open and upright there's no column: iOS would put the
     // menu in a bar across the bottom, so the page's own menu button (bottom right) is used there instead.
     func refreshStrip() {
-        let own = DeviceShape.isFoldedUpright && device != "iphone"
+        refreshSide()
+        let own = DeviceShape.isFoldedUpright && device != "iphone" && !sideOn
         if own != ownClock { ownClock = own; setStripInset(trailingInset) }
-        setStrip(DeviceShape.isWideScreen && device != "iphone" && column > 0)
+        setStrip(DeviceShape.isWideScreen && device != "iphone" && column > 0 && !sideOn)
         setFloat(!strip)
     }
 
@@ -152,7 +159,8 @@ final class WebModel: ObservableObject {
     // column; the app then keeps the width it last saw (84 points before it ever saw one), so nothing on the page moves.
     @Published private(set) var column: CGFloat = 0
     // the width of iOS's column on the right edge (Duo): the page keeps its buttons clear of it, strip or not
-    func setStripInset(_ raw: CGFloat) {
+    func setStripInset(_ measured: CGFloat) {
+        let raw = sideOn ? 0 : measured   // with the sidebar up the page is beside the column, so nothing covers it
         trailingInset = raw
         if raw >= 1 && DeviceShape.isFoldedUpright { lastColumn = raw }
         let w = raw < 1 && ownClock ? (lastColumn > 0 ? lastColumn : 84) : raw
@@ -163,6 +171,57 @@ final class WebModel: ObservableObject {
         guard abs(v - stripInset) >= 1 else { return }
         stripInset = v
         js("window.SlateApp && SlateApp.setInset && SlateApp.setInset(\(Int(v.rounded())))")
+    }
+
+    // ---- the Duo's own sidebar (Slate Labs) ----
+    static var sideTest: Bool {
+        #if DEBUG
+        return ProcessInfo.processInfo.arguments.contains("-sidebar")
+        #else
+        return false
+        #endif
+    }
+    // told to the page at the start: this build can draw the sidebar (its bars need iOS 27.1)
+    static var sidebarFlag: String {
+        guard #available(iOS 27.1, *) else { return "false" }
+        return sideTest ? "'test'" : "true"
+    }
+    private static let sideKey = "slate-side"
+    // the last menu, kept so a launch starts in the right shape instead of switching once the page is up
+    private static func savedSide() -> SideSpec? {
+        guard let d = UserDefaults.standard.data(forKey: sideKey),
+              let m = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any] else { return nil }
+        return SideSpec(m)
+    }
+    private func setSide(_ s: SideSpec?, raw: [String: Any]) {
+        if s != sideSpec {
+            sideSpec = s
+            if s != nil, let d = try? JSONSerialization.data(withJSONObject: raw) { UserDefaults.standard.set(d, forKey: Self.sideKey) }
+            else { UserDefaults.standard.removeObject(forKey: Self.sideKey) }
+        }
+        if let s, !s.sel.isEmpty, s.sel != sideTab { sideTab = s.sel }
+        refreshStrip()
+    }
+    private func refreshSide() {
+        var on = false
+        if #available(iOS 27.1, *) { on = sideSpec != nil && DeviceShape.hasSideColumn && device != "iphone" }
+        guard on != sideOn else { return }
+        sideOn = on
+        stripOpen = false
+        js("window.SlateApp && SlateApp.setSidebar && SlateApp.setSidebar(\(on))")
+        setStripInset(on ? 0 : trailingInset)
+        Task { @MainActor in try? await Task.sleep(for: .milliseconds(400)); self.sendFold() }
+    }
+    // a page that never mentions the sidebar (an older web version) can't work it: go back to the plain screen
+    private func awaitSide() {
+        sideHeard = false
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(10))
+            if !self.sideHeard && self.sideSpec != nil { self.setSide(nil, raw: [:]) }
+        }
+    }
+    func side(_ action: String) {
+        js("window.SlateApp && SlateApp.side && SlateApp.side(\(Self.quote(action)))")
     }
 
     func reload() {
@@ -185,7 +244,8 @@ final class WebModel: ObservableObject {
             loadError = nil
             pageReady = true
             webNav = false  // a fresh page says again whether it draws the bar
-            js("window.SlateApp && SlateApp.setStrip(\(strip)); window.SlateApp && SlateApp.setInset && SlateApp.setInset(\(Int(stripInset.rounded()))); window.SlateApp && SlateApp.setFloat && SlateApp.setFloat(\(float))")
+            js("window.SlateApp && SlateApp.setStrip(\(strip)); window.SlateApp && SlateApp.setInset && SlateApp.setInset(\(Int(stripInset.rounded()))); window.SlateApp && SlateApp.setFloat && SlateApp.setFloat(\(float)); window.SlateApp && SlateApp.setSidebar && SlateApp.setSidebar(\(sideOn))")
+            awaitSide()
             sendMenuAnchor()
             sendFold()
             LiveActivities.shared.reportShowing()
@@ -193,6 +253,9 @@ final class WebModel: ObservableObject {
         case "nav":
             let on = m["web"] as? Bool ?? false
             if on != webNav { webNav = on; if on { stripOpen = false } }
+        case "side":
+            sideHeard = true
+            setSide(SideSpec(m), raw: m)
         case "state":
             if let v = m["view"] as? String { view = v }
             if let l = m["look"] as? String { look = l }

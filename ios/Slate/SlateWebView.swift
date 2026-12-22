@@ -6,18 +6,37 @@ import WebKit
 struct SlateWebView: UIViewRepresentable {
     @ObservedObject var model: WebModel
 
-    func makeCoordinator() -> Coordinator { Coordinator(model: model) }
+    func makeUIView(context: Context) -> WebHolder { WebHolder() }
+    func updateUIView(_ holder: WebHolder, context: Context) { holder.hold(Self.shared(model)) }
 
-    func makeUIView(context: Context) -> WKWebView {
+    // One web page for the whole app: the plain screen (RootView) and the Duo's sidebar (SideShell) hand the same one back
+    // and forth, so switching between them, folding or turning the phone never reloads Slate.
+    private static var web: WKWebView?
+    private static var coordinator: Coordinator?
+    static func shared(_ model: WebModel) -> WKWebView {
+        if let web { return web }
+        let c = Coordinator(model: model), w = make(model, c)
+        coordinator = c
+        web = w
+        return w
+    }
+
+    private static func make(_ model: WebModel, _ coordinator: Coordinator) -> WKWebView {
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true
         config.websiteDataStore = .default()  // keeps the sign-in, settings and cached data between launches
         config.applicationNameForUserAgent = "Mobile/15E148 Safari/604.1 SlateApp/\(model.appVersion)"
 
         let content = WKUserContentController()
-        content.add(WeakMessageHandler(context.coordinator), name: "slate")
+        content.add(WeakMessageHandler(coordinator), name: "slate")
         // set before the page's own script runs, so the page knows it's inside the app from the first frame
-        let boot = "window.SLATE_NATIVE = { platform: 'ios', app: \(WebModel.quote(model.appVersion)), strip: \(model.strip), backBtn: true, liveNow: true, auth: true, webNav: true, pageClock: true, build: \(WebModel.quote(model.appBuild)) };"
+        let boot = "window.SLATE_NATIVE = { platform: 'ios', app: \(WebModel.quote(model.appVersion)), strip: \(model.strip), backBtn: true, liveNow: true, auth: true, webNav: true, pageClock: true, sidebar: \(WebModel.sidebarFlag), build: \(WebModel.quote(model.appBuild)) };"
+        #if DEBUG
+        // the simulator check (-sidebar): look around without signing in, on an iPhone Duo
+        if WebModel.sideTest {
+            content.addUserScript(WKUserScript(source: "try{localStorage.setItem('slate-view-only','1');localStorage.setItem('slate-view-hint','done-2');var k='lineup.look',v=JSON.parse(localStorage.getItem(k)||'{}');v.device='duo';localStorage.setItem(k,JSON.stringify(v))}catch(e){}", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
+        #endif
         content.addUserScript(WKUserScript(source: boot, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         config.userContentController = content
 
@@ -33,14 +52,12 @@ struct SlateWebView: UIViewRepresentable {
         #if DEBUG
         if #available(iOS 16.4, *) { web.isInspectable = true }
         #endif
-        web.navigationDelegate = context.coordinator
-        web.uiDelegate = context.coordinator
+        web.navigationDelegate = coordinator
+        web.uiDelegate = coordinator
         model.webView = web
         web.load(URLRequest(url: model.startURL))
         return web
     }
-
-    func updateUIView(_ uiView: WKWebView, context: Context) {}
 
     @MainActor
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {

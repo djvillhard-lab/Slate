@@ -43,9 +43,6 @@ jobs:
           xcrun devicectl help 2>&1 | head -30
           exit 0
 
-      - name: stop here
-        run: exit 1
-
       - name: Build for the simulator
         # 3.120.0: a destination, not -sdk, so the embedded Apple Watch app builds for the Watch simulator
         run: |
@@ -65,7 +62,7 @@ jobs:
           # signed in for the screenshots when the SLATE_PASS secret exists; otherwise a placeholder skips the passcode prompt (view only)
           ARGS="-pass ${SLATE_PASS:-ci-preview}"
           xcrun simctl list devicetypes -j > types.json
-          for WANT in "iPhone 17 Pro" "iPhone Duo"; do
+          for WANT in "iPhone Duo"; do
             TYPE=$(python3 -c "import json,sys; t=[x for x in json.load(open('types.json'))['devicetypes'] if x['name']==sys.argv[1]] or [x for x in json.load(open('types.json'))['devicetypes'] if x['name'].startswith(sys.argv[1])]; print(t[0]['identifier'] if t else '')" "$WANT")
             if [ -z "$TYPE" ]; then echo "no simulator named $WANT"; continue; fi
             # the newest iOS that runs this device type (iPhone Duo has its own runtime)
@@ -79,7 +76,7 @@ jobs:
             xcrun simctl ui "$UDID" appearance dark || true
             xcrun simctl status_bar "$UDID" override --time "7:30" || true
             xcrun simctl install "$UDID" "$APP"
-            xcrun simctl launch "$UDID" com.djvillhard.slate $ARGS
+            xcrun simctl launch "$UDID" com.djvillhard.slate -sidebar
             for T in 20 50; do
               sleep $([ "$T" = 20 ] && echo 20 || echo 30)
               # iPhone Duo has two screens (outer and inner): capture every display the simulator has
