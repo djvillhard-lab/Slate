@@ -152,7 +152,7 @@
     var wide = isBig && deviceMode() === "duo", cur = wide ? (state.textSizeWide || state.textSize) : state.textSize;
     group("Text size", "g5", [["XS", "Extra small"], ["S", "Small"], ["M", "Default"], ["L", "Large"], ["XL", "Extra large"]].map(function (z) {
       var k = z[0].toLowerCase();
-      return [z[0], cur === k, function () { if (wide) state.textSizeWide = k; else state.textSize = k; applyLook(); saveSettings(); render(); slMenuAgain(); }, z[1] + " text"];
+      return [z[0], cur === k, function () { if (wide) state.textSizeWide = k; else state.textSize = k; applyLook(); saveLook(); render(); slMenuAgain(); }, z[1] + " text"];
     }));
     if (typeof vhMenu === "function") vhMenu(m);  // the first time: a note over the design choices (238-designs.js)
     document.body.appendChild(m);

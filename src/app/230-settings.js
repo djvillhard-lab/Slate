@@ -90,7 +90,7 @@
       var ln2 = el("span", "th-line s"); ln2.style.background = v[6]; c1.appendChild(ln2);
       var dot = el("span", "th-dot"); dot.style.background = acc.fill; c1.appendChild(dot);
       mini.appendChild(c1); b.appendChild(mini); b.appendChild(el("span", "th-name", t[0]));
-      b.addEventListener("click", function () { state.look = k; state.accent = t[2]; applyLook(); saveSettings(); render(); });
+      b.addEventListener("click", function () { state.look = k; state.accent = t[2]; applyLook(); saveLook(); render(); });
       tg.appendChild(b);
     });
     drawFonts();
@@ -183,7 +183,7 @@
       b.style.background = a.fill; b.style.color = a.on;
       b.setAttribute("aria-label", a.name + " accent"); b.setAttribute("aria-pressed", state.accent === k ? "true" : "false");
       if (state.accent === k) b.appendChild(icon("check"));
-      b.addEventListener("click", function () { state.accent = k; applyLook(); saveSettings(); render(); });
+      b.addEventListener("click", function () { state.accent = k; applyLook(); saveLook(); render(); });
       sw.appendChild(b);
     });
     var tb = el("button", "sw sw-team"); tb.type = "button";
@@ -192,7 +192,7 @@
     tb.setAttribute("aria-label", "Team colors accent"); tb.setAttribute("aria-pressed", state.accent === "team" ? "true" : "false");
     if (state.accent === "team") tb.appendChild(icon("check"));
     tb.addEventListener("click", function () {
-      state.accent = "team"; TEAM_ACC = null; updateTeamAccent(); applyLook(); saveSettings(); render();
+      state.accent = "team"; TEAM_ACC = null; updateTeamAccent(); applyLook(); saveLook(); render();
       var t = TEAM_ACC && (TEAM_ACC.c1 || TEAM_ACC.c2) ? TEAM_ACC.name : "";
       toast(t ? "Team colors: changes daily to your first team playing. Today: " + t : "Team colors: changes daily to your first team playing. None play today");
     });

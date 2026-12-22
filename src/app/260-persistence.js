@@ -42,6 +42,9 @@
     function fail(e) { writer.busy = false; toast(e && e.code === "quota_exceeded" ? "Storage is full; couldn't save" : "Couldn't save. Try again."); flushLineup(); }
   }
   function pendingFor(date) { return (writer.busy && writer.curDate === date) || (writer.next && writer.next.date === date); }
+  // how Slate looks (design, light or dark, color, font, text size): a phone that's just looking around keeps it to itself, with
+  // no save and no log-in page (Dec 21 review). applyLook, applyFont and designSet have already stored it on the phone
+  function saveLook() { if (slatePass()) saveSettings(); }
   function saveSettings() {
     if (!uid) { var lo = localGet(); lo.teams = state.teams.slice(); lo.rules = clone(state.rules || RULE_DEFAULTS); lo.tickerLeague = state.tickerLeague || ""; localPut(lo); return; }
     if (!db || !state.settingsLoaded) return;

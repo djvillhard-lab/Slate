@@ -130,9 +130,9 @@
     b.addEventListener("click", function () { state.showScores = b.getAttribute("data-v") === "on"; saveSettings(); render(); });
   });
   Array.prototype.forEach.call($("size-seg").children, function (b) {
-    b.addEventListener("click", function () { state.textSize = b.getAttribute("data-size"); applyLook(); saveSettings(); render(); });
+    b.addEventListener("click", function () { state.textSize = b.getAttribute("data-size"); applyLook(); saveLook(); render(); });
   Array.prototype.forEach.call($("size-seg-wide").children, function (b) {
-    b.addEventListener("click", function () { state.textSizeWide = b.getAttribute("data-size"); applyLook(); saveSettings(); render(); });
+    b.addEventListener("click", function () { state.textSizeWide = b.getAttribute("data-size"); applyLook(); saveLook(); render(); });
   });
   });
   $("nav-rules").addEventListener("click", function () { menuGo("rules"); });

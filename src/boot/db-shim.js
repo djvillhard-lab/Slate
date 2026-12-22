@@ -449,7 +449,8 @@
         });
       },
       set: function (data) {
-        if (!pass()) { askPassNow(); var e0 = new Error("No passcode on this device"); e0.code = "permission-denied"; return Promise.reject(e0); }
+        // the app's own background notes (bet lines, one-liners, what was opened) never bring up the log-in page: nobody asked to save anything (Dec 21 review)
+        if (!pass()) { if (!/[\/-](betlines|activity|livebets|pvlines|dockdiag)$/.test(path)) askPassNow(); var e0 = new Error("No passcode on this device"); e0.code = "permission-denied"; return Promise.reject(e0); }
         // 3.253.8: everyone's saves go through Slate's server, DJ's too (his used to go straight to the database)
         return fetch("/api/save", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pass: pass(), path: path, data: data }) }).then(function (r) {
           if (!r.ok) {

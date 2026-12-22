@@ -30,7 +30,7 @@ html[data-design="marquee"] :is(#lineup-body, #games-body) .g-lg .lgt + .nt:not(
 html[data-design="marquee"] :is(#lineup-body, #games-body) .tm:not(#_):not(#_):not(#_) { width: auto !important; max-width: none !important; height: 56px !important; padding: 0 12px 0 8px !important; grid-template-columns: 40px minmax(0, 1fr) auto !important; column-gap: 10px !important; align-items: center !important; background: var(--ts-ab, var(--raise)) !important; color: var(--ts-at, var(--ink)) !important; transition: transform .12s; margin: 0 !important; border-radius: 0 !important; }
 html[data-design="marquee"] :is(#lineup-body, #games-body) .tm ~ .tm:not(#_):not(#_):not(#_) { background: var(--ts-hb, var(--raise)) !important; color: var(--ts-ht, var(--ink)) !important; }
 html[data-design="marquee"] :is(#lineup-body, #games-body) .tm .badge:not(#_):not(#_):not(#_) { width: 38px !important; height: 38px !important; background: none !important; }
-html[data-design="marquee"] :is(#lineup-body, #games-body) .tm .badge-logo:not(#_):not(#_):not(#_) { filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
+html[data-design="marquee"] :is(#lineup-body, #games-body) .tm .badge-logo:not(#_):not(#_):not(#_) { filter: drop-shadow(0 0 1px rgba(255,255,255,.95)) drop-shadow(0 0 1px rgba(255,255,255,.95)) drop-shadow(0 1px 2px rgba(0,0,0,.3)) !important; }
 html[data-design="marquee"] :is(#lineup-body, #games-body) .tm .nmw:not(#_):not(#_):not(#_) { align-items: baseline !important; }
 html[data-design="marquee"] :is(#lineup-body, #games-body) .tm .nm:not(#_):not(#_):not(#_) { font-family: var(--mq-d) !important; font-weight: 900 !important; line-height: 1 !important; text-transform: uppercase; letter-spacing: .015em; color: inherit !important; }
 html[data-design="marquee"] :is(#lineup-body, #games-body) .tm .rk:not(#_):not(#_):not(#_) { font-family: var(--mq-d) !important; font-weight: 700 !important; color: inherit !important; opacity: .85; }
@@ -163,7 +163,6 @@ html[data-design="marquee"][data-look="light"] {
 /* light: keys and menu choices need an edge on white; logos get a white keyline so a dark mark still shows on a dark team bar */
 html[data-design="marquee"][data-look="light"] :is(#lineup-body, #games-body) .sl-sort-row :is(.sl-sort, .ssg-btn):not(#_):not(#_):not(#_) { box-shadow: inset 0 0 0 1.5px var(--mq-edge) !important; }
 html[data-design="marquee"][data-look="light"] .sl-menu-o:not(.on):not(#_):not(#_) { border-color: var(--line) !important; }
-html[data-design="marquee"][data-look="light"] :is(#lineup-body, #games-body) .tm .badge-logo:not(#_):not(#_):not(#_) { filter: drop-shadow(0 0 1px rgba(255,255,255,.95)) drop-shadow(0 0 1px rgba(255,255,255,.95)) drop-shadow(0 1px 2px rgba(0,0,0,.3)) !important; }
 
 /* 3.266.5 FILTER ROWS (DJ, Dec 17: "The filters look bad here on marquee", Box Office). The second-row filters (.substrip:
    Box Office's All / Power conferences) were Classic's thin underline tabs with no padding, so the pressed

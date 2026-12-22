@@ -35,7 +35,7 @@ html[data-native].side-col.own-clk:not(.duo) #lineup-body .lo-row.sl-sort-row:no
 .sl-menu-sep { height: 1px; background: var(--lg-edge); margin: 6px 8px; }
 /* 3.248.0 (DJ): the View menu. Each setting is a heading and a row (or two) of choices, the picked one filled, so Sort,
    Layout, Design and Text size all fit on the open Duo's short screen without scrolling. Every choice is 44 points tall. */
-.sl-menu { width: 264px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow-y: auto; padding: 8px 10px 12px; }
+.sl-menu { width: max(264px, 24rem); max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow-y: auto; padding: 8px 10px 12px; }
 .sl-menu-h { padding: 8px 2px 6px; }
 .sl-menu-g { display: grid; gap: 6px; }
 .sl-menu-g.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }

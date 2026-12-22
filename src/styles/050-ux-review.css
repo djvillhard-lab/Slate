@@ -217,6 +217,7 @@ html .dock-day, html nav.dock .fab, html nav.dock .dock-back, #menu-pop { box-sh
 .top-undo.on { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
 .top-undo button { border: 0; background: none; color: var(--accent); font: inherit; font-weight: 800; padding: 4px 8px; cursor: pointer; }
 .hl-tm { font-weight: 800; }
+.hl-nb { white-space: nowrap; }
 .sl-fin-h { display: flex; align-items: center; gap: 8px; width: 100%; background: none; border: 0; color: var(--muted); font: inherit; padding: 8px 4px; cursor: pointer; text-align: left; }
 .sl-fin-h b { font-size: 15px; font-weight: 700; color: var(--ink); }
 .sl-fin-h .count { font-size: 13px; color: var(--muted); }

@@ -674,6 +674,8 @@ export function slateKit(opts) {
     return /group (stage|play|phase)|league phase|pool play/.test(t) ? "group" : /quarter-?final/.test(t) ? "qf" : /semi-?final/.test(t) ? "sf" : /round of (\d+)/.test(t) ? "r" + /round of (\d+)/.exec(t)[1]
       : /championship game|\bfinals?\b|title game/.test(t) && !/final four|final (score|minutes|seconds|stretch|quarter|period|round|day)|finals? mvp/.test(t) ? "f" : ""; }
   function hlStageOff(g, text) { var cs = hlStage(g && g.note), ts = hlStage(text); return !!(cs && ts && cs !== ts); }
+  // the words of a line, with shooting figures such as "(9-19 FG)" kept on one row of text
+  function hlText(box, t) { t.split(/(\(\d+-\d+ [A-Z0-9]+\))/).forEach(function (x, i) { if (x) box.appendChild(i % 2 ? el("span", "hl-nb", x) : document.createTextNode(x)); }); }
   function hlLine(g, text, tm, cls) {
     var p = el("p", cls || "hl");
     // 3.197.2 (DJ): the card already shows each team's ranking, so a line never repeats it ("No. 10 UConn" -> "UConn")
@@ -695,7 +697,7 @@ export function slateKit(opts) {
       if (rows.length > 1 && r.side) box.dataset.side = r.side;
       if (r.side) box.appendChild(el("b", "hl-tm", String(abbr(g, r.side) || short(g, r.side)).toUpperCase() + ": "));   // 3.139.1 (DJ: "One liners should show team names as abbreviations")
       // 3.221.7 (DJ: "SA: Wembanyama is a question mark; Lead the Southwest…"): two facts on one team's row are set apart with a dot
-      box.appendChild(document.createTextNode(r.side ? r.text.split("; ").join(" · ") : r.text));
+      hlText(box, r.side ? r.text.split("; ").join(" · ") : r.text);
       if (box !== p) p.appendChild(box);
     });
     if (rows.length > 1) p.classList.add("hl-rows");

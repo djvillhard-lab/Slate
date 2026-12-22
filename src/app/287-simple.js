@@ -320,7 +320,7 @@
     var sg = el("div", "sm-seg"); Object.keys(SM_SIZES).forEach(function (k) { sg.appendChild(smBtn(SM_SIZES[k][0], function () { SM.size = k; smSave(); smDraw(true); }, SM.size === k ? "on" : "")); }); body.appendChild(sg);
     body.appendChild(el("div", "sm-h", "Screen"));
     var lk = el("div", "sm-seg"), dark = themeIsDark();
-    var look = function (k) { return function () { if (!THEMES[k]) return; state.look = k; state.accent = THEMES[k][2]; applyLook(); saveSettings(); render(); smDraw(true); }; };
+    var look = function (k) { return function () { if (!THEMES[k]) return; state.look = k; state.accent = THEMES[k][2]; applyLook(); saveLook(); render(); smDraw(true); }; };
     lk.appendChild(smBtn("Dark", look("dark"), dark ? "on" : "")); lk.appendChild(smBtn("Light", look("paper"), dark ? "" : "on")); body.appendChild(lk);
     body.appendChild(el("div", "sm-h", "Your games"));
     body.appendChild(smBtn("Choose what's on my slate", function () { smGo("rules"); }, "wide"));

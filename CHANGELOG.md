@@ -5,6 +5,16 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.294.2 (Dec 22, 2026)
+TestFlight: 3.268.4, no new build (web only)
+Fixes from the Dec 21 review.
+- Just looking around, not logged in: the design, light or dark, color, font and text size you pick stay on that phone. Nothing jumps to the log-in page until you do something that needs an account. (The page was popping up a few seconds after opening, with nothing tapped.)
+- The "New designs" bubble no longer shows for someone who isn't logged in, or over the log-in page.
+- All games: the Premier League and Champions League logos are readable on dark looks.
+- Marquee, dark: team logos have the thin white outline Marquee light already had, so an orange logo shows on an orange bar.
+- One-liners: shooting numbers like "(9-19 FG)" stay together on one row.
+- View menu: "Two columns" fits at the largest text size.
+
 ## 3.294.1 (Dec 22, 2026)
 TestFlight: 3.268.4, no new build (web only)
 Accuracy fixes from the Dec 21 review.

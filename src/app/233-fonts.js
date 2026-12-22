@@ -35,7 +35,7 @@
         b.appendChild(el("b", null, f[0] + (k === "archivo" ? " · default" : "")));
         var sc = el("span", "fo-score"); sc.appendChild(document.createTextNode("112")); sc.appendChild(el("em", null, "–108")); b.appendChild(sc);
         b.appendChild(el("i", null, f[2]));
-        b.addEventListener("click", function () { if (state.font === k) return; state.font = k; applyFont(); saveSettings(); render(); });
+        b.addEventListener("click", function () { if (state.font === k) return; state.font = k; applyFont(); saveLook(); render(); });
         box.appendChild(b);
       });
     }

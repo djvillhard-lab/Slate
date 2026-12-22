@@ -94,8 +94,6 @@
   function stdBtn(logoLg, label, aria, on, go) {
     var b = el("button", "std-b"); b.type = "button"; if (on) b.setAttribute("aria-current", "true"); b.setAttribute("aria-label", aria);
     var i = el("span", "std-i"), lo = agLogo(logoLg).querySelector("img");
-    var DARK = { epl: 23, ucl: 2 };  // their usual logos are dark on dark; ESPN has a light version
-    if (lo && DARK[logoLg] && document.documentElement.getAttribute("data-look") !== "light") lo.src = "https://a.espncdn.com/combiner/i?img=/i/leaguelogos/soccer/500-dark/" + DARK[logoLg] + ".png&w=64&h=64";
     if (lo) { lo.addEventListener("error", function () { i.appendChild(el("b", null, label.slice(0, 3))); }); i.appendChild(lo); } else i.appendChild(el("b", null, label.slice(0, 3)));
     b.appendChild(i); b.appendChild(el("span", null, label));
     b.addEventListener("click", function () { go(); stdSave(); sdgRedraw(); });

@@ -55,7 +55,7 @@
   var themeIsDarkDs = themeIsDark; themeIsDark = function () { return !designHasLight() || themeIsDarkDs(); };
   // the View menu's row: [key, label, is it the current one]; none for a design with no light version
   function lookList() { if (!designHasLight()) return []; var lt = THEMES[state.look] && THEMES[state.look][1] === "light"; return [["dark", "Dark", !lt], ["paper", "Light", lt]]; }
-  function lookSet(k) { if (!THEMES[k] || state.look === k) return; state.look = k; state.accent = THEMES[k][2]; applyLook(); saveSettings(); render(); }
+  function lookSet(k) { if (!THEMES[k] || state.look === k) return; state.look = k; state.accent = THEMES[k][2]; applyLook(); saveLook(); render(); }
   // 3.248.0 (DJ, Dec 13): the design is also picked from the slate's View menu (170-slate-page.js), for everyone. That
   // replaced the admin-only test switch that sat beside Suggestions (3.244.3). designList gives the menu its four rows.
   function designList() { return DESIGN_ORDER.map(function (k) { return [k, DESIGNS[k][0], k === DESIGN]; }); }
@@ -68,6 +68,12 @@
   window.addEventListener("storage", function (e) {
     if (e.key !== "slate-design" || !e.newValue || !DESIGNS[e.newValue] || e.newValue === DESIGN) return;
     DESIGN = e.newValue; applyDesign(); applyLook(); render();
+  });
+  // the same for light or dark and text size on a phone that isn't logged in (logged in, they come with the settings)
+  window.addEventListener("storage", function (e) {
+    if (e.key !== "lineup.look" || !e.newValue || slatePass()) return; var n = null, ch = false; try { n = JSON.parse(e.newValue); } catch (x) {}
+    ["look", "accent", "textSize", "textSizeWide"].forEach(function (k) { if (n && typeof n[k] === "string" && n[k] !== (state[k] || "")) { state[k] = n[k]; ch = true; } });
+    if (ch) { applyLook(); render(); }
   });
   // 3.251.0 (DJ, Dec 15): "When current users open slate, I want a quick hint pointing to the view button saying there
   // are new designs to choose from. only show this popup once". One small bubble under the slate's View button, shown
@@ -128,7 +134,7 @@
   // closed". That first tap on View sets vhTip; slMenu calls vhMenu each time it draws the menu (a design or text size
   // pick draws it again), and the note sits over the Design buttons until the menu is really closed.
   var vhTip = false;
-  document.addEventListener("click", function (e) { var t = e.target; if (t && t.closest && t.closest("#lineup-body .sl-sort")) { if (!vhSeen()) vhTip = true; vhDone(); } }, true);
+  document.addEventListener("click", function (e) { var t = e.target; if (t && t.closest && slatePass() && t.closest("#lineup-body .sl-sort")) { if (!vhSeen()) vhTip = true; vhDone(); } }, true);
   // DJ, later the same day: "make that appear to the left of the dropdown menu and point at the 4 new designs". The
   // note is its own bubble (.vh-side) left of the menu, level with the Design buttons, its arrow pointing right at
   // them. Only when there is under 72 points beside the menu does it go inside, in the Design heading's place.
@@ -155,6 +161,8 @@
   }
 
   function vhMaybe() {
+    // never for someone just looking around, and never over the log-in page (Dec 21 review)
+    if (!slatePass() || $("gate")) { vhClose(); return; }
     if (vhEl) { vhPlace(); return; }
     var root = document.documentElement.classList;
     if (vhSeen() || document.visibilityState !== "visible" || state.view !== "lineup" || root.contains("wl-on") || root.contains("tour-on") || root.contains("sm-on") || !vhBtn()) return;

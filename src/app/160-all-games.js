@@ -333,11 +333,13 @@
     wnba: "teamlogos/leagues/500/wnba", mls: "teamlogos/leagues/500/mls", ncaaf: "espn/misc_logos/500/ncaa", ncaam: "espn/misc_logos/500/ncaa", ncaaw: "espn/misc_logos/500/ncaa",
     epl: "leaguelogos/soccer/500/23", ucl: "leaguelogos/soccer/500/2", uel: "leaguelogos/soccer/500/2310", facup: "leaguelogos/soccer/500/40",
     laliga: "leaguelogos/soccer/500/15", seriea: "leaguelogos/soccer/500/12", bundesliga: "leaguelogos/soccer/500/10", ligue1: "leaguelogos/soccer/500/9" };
+  // these two are dark on dark; ESPN has a light version of each
+  var AG_LOGO_DARK = { epl: "leaguelogos/soccer/500-dark/23", ucl: "leaguelogos/soccer/500-dark/2" };
   function agLogo(lg) {
     var w = el("span", "sec-logo"); if (!AG_LOGO[lg]) return w;
     var im = document.createElement("img"); im.alt = ""; im.decoding = "async"; im.loading = "lazy";
     im.addEventListener("error", function () { im.remove(); });
-    im.src = "https://a.espncdn.com/combiner/i?img=/i/" + AG_LOGO[lg] + ".png&w=64&h=64"; w.appendChild(im); return w;
+    im.src = "https://a.espncdn.com/combiner/i?img=/i/" + (themeIsDark() && AG_LOGO_DARK[lg] || AG_LOGO[lg]) + ".png&w=64&h=64"; w.appendChild(im); return w;
   }
   function section(body, title, list) {
     var many = state.league === "all" || state.league === "live" || (state.league !== "fav" && title === "My teams");
