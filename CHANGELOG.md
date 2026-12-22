@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.298.0 (Dec 22, 2026)
+TestFlight: 3.296.0, no new build (web only)
+- App tour, from DJ's notes: nothing on the page is dimmed or outlined any more. A finger shows where to tap, and the words sit in a banner at the bottom, above the bar.
+- It now covers the whole app in 13 one-tap stops: a game, Full matchup, View, ✦ Suggestions, Friends, Board, the day arrows, Explore, Make Picks, All games, the hammer's pages, Search and Settings.
+- Changing the design or light and dark in View during the tour works every time now (a pick used to count as leaving the tour). Still DJ only.
+
 ## 3.297.0 (Dec 22, 2026)
 TestFlight: 3.296.0, no new build (web only)
 - App tour: reworked for someone who just finished the new user setup. Seven stops, each one asking you to tap the real button: a game on your slate, Full matchup, View, ✦ Suggestions, Explore, All games, and the gear, where My slate holds your slate rules. Friends and the hammer's pages left out, since a new person has no friends yet. The setup's last page and the card on the slate say "Seven quick stops". Still DJ only until he approves it.

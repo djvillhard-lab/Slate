@@ -1,20 +1,14 @@
 /* The app tour (3.205.0): docs/pages/tour.md. A dimmed page with a ring around one thing and a glass panel that says
    what it is. The card at the top of the slate reuses the app-update card (.app-upd in 050-ux-review.css). */
 .tour { position: fixed; inset: 0; z-index: 55; pointer-events: none; }  /* 3.266.0: taps reach the page; tourGuard lets only the lit thing take them */
-.tour-shade { position: absolute; inset: 0; background: rgba(0, 0, 0, .3); transition: background .2s; }
-.tour.lit .tour-shade { background: transparent; }
-/* 3.266.1 (DJ: "gently pointing out specific pieces"): a light dim and a soft glow round what is lit */
-.tour-ring { position: fixed; border-radius: 10px; border: 2px solid var(--accent-fill); box-shadow: 0 0 0 9999px rgba(0, 0, 0, .3), 0 0 14px 2px color-mix(in srgb, var(--accent-fill) 45%, transparent); pointer-events: none; transition: left .25s, top .25s, width .25s, height .25s; }
-/* the help: a small bubble beside what is lit, its arrow pointing at it (placed by tourPlace) */
-.tour-box { pointer-events: auto; position: fixed; left: 8px; top: auto; width: max-content; max-width: min(290px, calc(100vw - 16px)); box-sizing: border-box; padding: 9px 8px 2px 12px; border-radius: 12px;
-  background: var(--lg-fill-solid, var(--card)); border: 1px solid var(--lg-edge, var(--line)); box-shadow: 0 8px 24px rgba(0, 0, 0, .4); color: var(--ink); font-family: var(--font); transition: opacity .18s, top .22s, left .22s; }
-.tour-box::before { content: ""; position: absolute; display: none; width: 12px; height: 12px; background: inherit; border: inherit; transform: rotate(45deg); }
-.tour-box.ar-up::before { display: block; top: -7px; left: calc(var(--ax, 50%) - 7px); border-right: 0; border-bottom: 0; }
-.tour-box.ar-dn::before { display: block; bottom: -7px; left: calc(var(--ax, 50%) - 7px); border-left: 0; border-top: 0; }
-.tour-box.ar-rt::before { display: block; right: -7px; top: calc(var(--ay, 50%) - 7px); border-left: 0; border-bottom: 0; }
-.tour-box.mid { left: 50%; bottom: calc(100px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); }
-html.duo .tour-box.mid { left: calc(75% + var(--hinge) / 4 + var(--fold-shift) / 2); }
-.tour-box p { margin: 0 4px 0 0; font-size: 14px; line-height: 1.35; color: var(--muted); }
+/* 3.298.0 (DJ: "less highlighting ... more so showing where to tap with, like, a banner at the bottom"): nothing is
+   dimmed or outlined; a finger shows where to tap and the words sit in a banner at the bottom (tourPlace) */
+.tour-shade, .tour-ring { display: none; }
+.tour-box { pointer-events: auto; position: fixed; left: 10px; right: calc(10px + var(--strip-w, 0px)); bottom: 12px; margin: 0 auto; max-width: 460px; box-sizing: border-box;
+  padding: 10px 8px 2px 14px; border-radius: 14px; background: var(--lg-fill-solid, var(--card)); border: 1px solid var(--accent-fill);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .5); color: var(--ink); font-family: var(--font); opacity: 0; transition: opacity .18s, top .22s, bottom .22s; }
+html.duo .tour-box { left: calc(50% + var(--hinge) / 2 + var(--fold-shift) + 10px); }
+.tour-box p { margin: 0 4px 0 0; font-size: 15px; line-height: 1.35; color: var(--muted); }
 .tour-box p b { font-weight: 800; color: var(--ink); }
 .tour-foot { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
 .tour-n { margin-right: auto; font-size: 12px; font-weight: 700; color: var(--dim); }

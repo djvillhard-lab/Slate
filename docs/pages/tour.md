@@ -1,5 +1,14 @@
 # App tour: back to a guided tour, 8 stops (3.265.0, DJ Dec 16, 2026)
 
+## 3.298.0 (DJ, Dec 22): "Not enough steps", "finicky" View, "less highlighting ... a banner at the bottom"
+- No dimming or outlines any more. One small banner at the bottom (just above the bar) says the stop's name and one line; the pulsing finger sits on what to tap.
+- If what to tap is in the bar, the banner moves to the top of the screen so it never covers it.
+- 13 stops: game, Full matchup, View, Suggestions, Friends, Board, change the day, Explore, Make Picks, All games, more pages (hammer), Search, Settings. Bar stops skip on the classic menu.
+- View fix: picking a design, light/dark or text size redraws the menu; taps are now checked against the menu as it is now, so a pick no longer asks "Leave the tour?".
+- View on the open Duo closes a beside page first so the menu has room. Ending the tour closes Search too.
+- QA: /tmp scripts walked all 13 stops at iPhone, folded and open Duo: finger on target, banner never covers it, View picks Glass/Light/Classic/Dark without a Leave prompt, nothing left open.
+- Still DJ only (TOUR_ALL false), TOUR_REV 8.
+
 ## 3.297.0 (DJ, Dec 22): "Rework the new user guided tour"
 - Written for someone who just finished the setup. 7 stops (5 without the three-page bar or with the Duo sidebar test
   on): Your slate (tap a game) > Full matchup (tap it in the quick look) > View > ✦ Suggestions > Explore > All games >
