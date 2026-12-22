@@ -13,7 +13,7 @@ permissions:
 jobs:
   build:
     runs-on: xcode-27
-    timeout-minutes: 40
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
 
@@ -67,6 +67,19 @@ jobs:
               if [ -z "$DISPLAYS" ]; then cp /tmp/probe.png "shots/$NAME-${T}s.png" 2>/dev/null || true; else
                 for D in $DISPLAYS; do xcrun simctl io "$UDID" screenshot --display=$D "shots/$NAME-display$D-${T}s.png" || true; done; fi
             done
+            # Slate Labs' Duo sidebar (3.295.0): taps every button in Apple's bars (ios/tools/sidecheck), folded, then open.
+            # Only the Simulator app can open the phone; if its menu has no such item the open check runs folded.
+            if [ "$WANT" = "iPhone Duo" ]; then
+              xcrun simctl terminate "$UDID" com.djvillhard.slate || true
+              mkdir -p /tmp/sidecheck; brew install xcodegen > /dev/null 2>&1; (cd ios/tools/sidecheck && xcodegen generate -q)
+              check() { xcodebuild test -project ios/tools/sidecheck/SideCheck.xcodeproj -scheme Checks -destination "id=$UDID" -derivedDataPath build2 -only-testing:Checks/Checks/$1 > check.log 2>&1 || true; grep -E "SHOT|TAP|HINGE|error:|Test Case" check.log | cut -c1-230 | head -80; }
+              check testFolded
+              open -a "$(xcode-select -p)/Applications/Simulator.app" --args -CurrentDeviceUDID "$UDID" || true; sleep 25
+              osascript -e 'tell application "System Events" to tell process "Simulator" to get name of every menu item of menu 1 of menu bar item "Device" of menu bar 1' || true
+              for M in Unfold Open "Open Device" "Unfold Device" "Toggle Fold"; do osascript -e "tell application \"System Events\" to tell process \"Simulator\" to click menu item \"$M\" of menu 1 of menu bar item \"Device\" of menu bar 1" 2>/dev/null && echo "opened with $M" && break; done || true
+              sleep 6; check testOpen
+              cp /tmp/sidecheck/*.png shots/ || true
+            fi
             echo "---- $WANT app log"
             xcrun simctl spawn "$UDID" log show --last 3m --style compact --predicate 'process == "Slate" OR (process == "com.apple.WebKit.WebContent" AND eventMessage CONTAINS "error")' 2>/dev/null | grep -v "^Timestamp" | tail -60 || true
             xcrun simctl shutdown "$UDID" || true

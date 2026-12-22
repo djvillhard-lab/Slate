@@ -1,0 +1,10 @@
+# The simulator check of the Duo's sidebar (.github/workflows/ios.yml): a UI test that taps Slate's own bars in the
+# installed app. Its own little project (made with XcodeGen on GitHub's Mac), so the real app's project is untouched.
+name: SideCheck
+options: { bundleIdPrefix: com.djvillhard.sidecheck, deploymentTarget: { iOS: "27.1" } }
+settings: { GENERATE_INFOPLIST_FILE: YES, CODE_SIGNING_ALLOWED: NO }
+targets:
+  Host: { type: application, platform: iOS, sources: [Host.swift] }
+  Checks: { type: bundle.ui-testing, platform: iOS, sources: [Checks.swift], dependencies: [{ target: Host }] }
+schemes:
+  Checks: { build: { targets: { Host: all, Checks: [test] } }, test: { targets: [Checks] } }

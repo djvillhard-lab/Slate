@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.296.0 (Dec 22, 2026)
+TestFlight: 3.296.0, new build (DJ said yes, Dec 22: "Build it for me. I understand it's a TestFlight update")
+What's new, for DJ's account only: a Duo sidebar switch in Settings > Look and text > Slate Labs. It starts off, and with it off the app is exactly as it was.
+- On: folded, or open sideways, Slate's buttons sit in iOS's own sidebar and pages sit beside it instead of under it. Explore, Slate, All games and More pages at the bottom; Back, the day arrows, Search and a ••• menu (Board, Suggestions, Friends, View, Settings) above them. Open upright, and on a regular iPhone, the bottom bar stays.
+- Going back: the same switch, or "Back to the current buttons" in the ••• menu. No new build either way.
+
 ## 3.295.0 (Dec 22, 2026)
 TestFlight: 3.268.4, no new build (web only)
 - New slate rule: My players. When a player you follow has a team playing, that game goes on your slate, at any hour and even past your game limit, the same as your teams. It has a "Your player" tag in the corner.
