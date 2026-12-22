@@ -43,6 +43,7 @@
     var items = [], seen = {}, add = function (x) { var key = x.url || x.title; if (seen[key] || seen[String(x.title).toLowerCase()]) return; seen[key] = 1; seen[String(x.title).toLowerCase()] = 1; items.push(x); };
     var lead = null, stories = [], wrote = function (x) { return !x.free; }, isNum = function (x) { return (x.kind === "number" || x.kind === "fun") && !!x.value; };
     if (has) {
+      dvNoApp(doc);   // sentences about the app itself are left out (204-discover.js)
       if (doc.lead) { lead = fill(Object.assign({}, doc.lead)); seen[lead.url || lead.title] = 1; }
       stories = (doc.stories || []).map(function (x) { var y = fill(Object.assign({}, x)); seen[y.url || y.title] = 1; seen[String(y.title).toLowerCase()] = 1; return y; });
       (doc.items || []).forEach(function (x) { add(fill(Object.assign({}, x))); });
@@ -170,7 +171,7 @@
       ESPN_URLS[lg].forEach(function (u) {
         var q = u.split("&"), url = "https://site.api.espn.com/apis/site/v2/sports/" + q[0] + "/scoreboard?dates=" + days + (q.length > 1 ? "&" + q.slice(1).join("&") : "");
         rkFetch(url).then(function (d) {
-          var ch = false; ((d || {}).events || []).forEach(function (e) {
+          var ch = recLearn(lg, (d || {}).events); ((d || {}).events || []).forEach(function (e) {
             var c = (e.competitions || [])[0] || {}, cs = c.competitors || [], A = cs.filter(function (x) { return x.homeAway === "away"; })[0], H = cs.filter(function (x) { return x.homeAway === "home"; })[0], st = ((c.status || e.status || {}).type) || {};
             if (!A || !H) return; var v = { a: String(A.score == null ? "" : A.score), h: String(H.score == null ? "" : H.score), state: st.state || "", detail: st.shortDetail || st.detail || "" }, old = nl.sb[e.id];
             // 3.202.0, for Discover: the spread, and who is playing (so a live game from the app's own list can be matched to ESPN's

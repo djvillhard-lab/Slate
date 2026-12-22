@@ -125,6 +125,14 @@
   // out, also from write-ups saved before the worker checked for it (DJ, Dec 19, 2026; worker/cards.js LIVE)
   var DV_LIVE = /\b(is|are)\s+(still\s+)?(live|under ?way|in progress|going on)\b|\b(is|are)\s+(tied\s+)?(in|into|at)\s+(the\s+)?(halftime|half|(first|second|third|fourth|1st|2nd|3rd|4th|final|opening)\s+(quarter|half|period|inning))\b|\b(lead|leads|trail|trails)\b[^.]{0,60}\b(in|into|at)\s+(the\s+)?(halftime|(first|second|third|fourth|1st|2nd|3rd|4th|final)\s+(quarter|half|period|inning))\b/i;
   function dvClean(t, clock) { var out = dvSents(t).filter(function (s) { return s && DV_END.test(s) && !(clock && DV_CLOCK.test(s)) && !DV_LIVE.test(s); }).join(" "); return DV_START.test(out) ? out : ""; }
+  // Claude writing about Slate itself ("The app shows live status, so tap through..."): left out of write-ups saved before the
+  // worker checked for it (Dec 21 review; the same two rules as APP and APPN in worker/cards.js, keep them in step). News that
+  // names an app ("NBA app", "a new streaming app") stays. Run once on each write-up as it is read (nlModel, 203-news-front.js).
+  var DV_APP = /\btap (through|here|any|each|(on )?(a|the) (game|card))\b|(^|[,;] |\b(so|and|then|just) )(keep|check|open|leave) (the|this|your) app\b|\b(the|this) app (shows|lists|tracks|has|marks|updates)\b[^.]{0,30}\b(live|status|scores?|start times?|box scores?)\b|\bthe Slate app\b/i,
+    DV_APPN = /\b(an?|new|its|their|streaming|mobile|betting|team|league)( [\w-]+)? apps?\b|\b(?!(The|This|Your|Slate|Keep|Check|Open|Leave)\b)[A-Z][\w+&]*(['\u2019]s)? [Aa]pps?\b/;
+  function dvNoApp(v, about) {
+    if (v && typeof v === "object") { Object.keys(v).forEach(function (k) { var x = v[k]; if (typeof x === "string") { if (DV_APP.test(x) && !DV_APPN.test((v.title || v.head || about || "") + " " + x)) v[k] = dvSents(x).filter(function (s) { return !DV_APP.test(s); }).join(" "); } else dvNoApp(x, v.title || v.head || about); }); }
+  }
   // a number card needs a real figure (never a bare place such as "3rd"), a label and a sentence
   function dvOkNum(x) { var v = String(x.value || "").trim(); return /\d/.test(v) && !/^\d+(st|nd|rd|th)$/i.test(v) && String(x.title || "").length >= 8 && !!dvClean(x.text); }
 
@@ -283,7 +291,7 @@
       var a = sd === "away", r = el("div", "dv-tr"), rk = Number(a ? o.ak : o.hk) || 0, nm = el("span", "dv-tn"), full = a ? o.away : o.home;
       r.appendChild(badgeFor(a ? o.aa : o.ha, full, nlHex(a ? o.ac : o.hc)));
       var b = el("b"); if (rk) b.appendChild(el("i", "dv-rk", String(rk))); b.appendChild(document.createTextNode(dvShort(full))); if (dvFav(full, o.lg)) b.appendChild(dvStar()); nm.appendChild(b);
-      var rec = a ? o.ar : o.hr; if (rec) nm.appendChild(el("em", null, rec)); r.appendChild(nm);
+      var rec = dvRecNow(o, a); if (rec) nm.appendChild(el("em", null, rec)); r.appendChild(nm);
       if (sc && (live || fin)) r.appendChild(el("strong", null, String(a ? sc.a : sc.h)));
       left.appendChild(r);
     });
@@ -294,6 +302,27 @@
       if (!same) rt.appendChild(el("em", null, st.toLocaleDateString("en-US", { weekday: "short" }))); var tv = (o.tv || [])[0]; if (tv) rt.appendChild(el("span", "dv-tv", tv)); var sg = dvListed(o.ev), ln = sg ? [sg.pts ? (sg.fav === "a" ? o.aa : o.ha) + " -" + sg.pts : "", sg.tot ? "O/U " + sg.tot : ""].filter(Boolean).join(" · ") : sb && sb.line; if (ln) rt.appendChild(el("em", null, ln)); m.appendChild(rt);
     }
     return m;
+  }
+  // the team's record as of now (Dec 21 review: 7-6 and 9-4 stood beside a final score): of the write-up's, the app's own and the
+  // scoreboard's, the one with the most games played. An older day's write-up keeps the records it was written with.
+  function dvRecNow(o, a) {
+    var best = String((a ? o.ar : o.hr) || ""), n = function (r) { return String(r).split("-").reduce(function (t, x) { return t + (Number(x) || 0); }, 0); };
+    if (o.ms > Date.now() - 36 * 3600000) [o.game && o.game[a ? "awayRecord" : "homeRecord"], REC_NOW[recKey(o.lg, a ? o.away : o.home)]].forEach(function (r) { if (r && n(r) > n(best)) best = String(r); });
+    return best;
+  }
+  // words written before a game ended are a preview of it: once it's final they're out of date
+  function dvStale(o) { return dvState(o) === "fin" && !(o.as != null && o.as !== ""); }
+  // a finished game in the slate's own free words (100-highlights.js), or null when the app doesn't carry the game. Its box score
+  // is asked for once; the page is drawn again when the line comes in (bxRedraw, 110-box-score.js).
+  function dvEndLine(o) {
+    var g = o.game || games().filter(function (y) { return y.league === o.lg && teamMatch(o.away, y.away, o.lg) && teamMatch(o.home, y.home, o.lg); })[0]; if (!g || status(g).kind !== "over") return null;
+    var l = hlNode(g); if (!l) { dv.end = dv.end || {}; dv.end[g.id] = 1; bxNeed(g); } return l;
+  }
+  // "Final: Patriots 23, Chiefs 20", the winner first
+  function dvEndScore(o) {
+    var sb = nl.sb[o.ev], s = sb && sb.a !== "" ? sb : o.game ? scoreOf(o.game) : null; if (!s || s.a == null || s.a === "") return "";
+    var t = [[dvShort(o.away), Number(s.a)], [dvShort(o.home), Number(s.h)]]; if (t[1][1] > t[0][1] || t[0][1] === t[1][1] && dvSoc(o.lg)) t.reverse();
+    return "Final: " + t[0][0] + " " + t[0][1] + ", " + t[1][0] + " " + t[1][1];
   }
   function dvState(o) { var sb = nl.sb[o.ev], g = o.game; if (sb ? sb.state === "post" : (o.as != null && o.as !== "")) return "fin"; if (sb ? sb.state === "in" : g ? status(g).kind === "live" : false) return "live"; return o.ms && Date.now() >= o.ms ? "late" : "pre"; }
   // one game with everything about it under one header: the matchup, Claude's read, and its games to play
@@ -319,6 +348,7 @@
     // 3.217.1: a note about the write-up itself ("no head-to-head result in the facts") or filler ("on paper") is hidden
     var pnBad = /\b(the facts|in the facts|searches|on paper)\b/i; if (pnBad.test(pr)) pr = ""; if (pnBad.test(pa)) pa = ""; if (pnBad.test(ph)) ph = "";
     if (pr) { text = pr; label = "The matchup"; }
+    if (text && dvStale(o)) { text = ""; var el0 = dvEndLine(o); if (el0) p.appendChild(el0); }   // Dec 21 review: a preview never sits under a final score
     if (text) p.appendChild(dvClaude(label || "Why watch", text, true));
     if (pa || ph) {
       var tp = el("div", "dv-tp"); tp.appendChild(el("b", null, "How they come in"));
@@ -408,7 +438,11 @@
     var F = M.page && M.page.feature; if (!F) return {};
     var c = dvCard("grp theme"), hero = el("div", "dv-th"), fp = nlFeaturePic(F, M), fi = fp && fp.img ? nwImg(nwPic(fp.img, 800), "dv-thp") : fp && fp.wait ? el("div", "dv-thp") : null; if (fi) { hero.classList.add("ph"); hero.appendChild(fi); }
     var tx = el("div", "dv-tht"); tx.appendChild(el("span", null, fmtDate((typeof nwx !== "undefined" && nwx.past) || todayInHome(), { weekday: "long", month: "long", day: "numeric" }))); tx.appendChild(el("h2", null, (F.emoji ? F.emoji + " " : "") + F.title)); hero.appendChild(tx); c.appendChild(hero);
-    var ftx = dvClean(F.text, true); if (ftx) { var p = dvPart(c); p.appendChild(el("p", "dv-tx", ftx)); if (M.doc && M.doc.at) p.appendChild(el("p", "dv-gen", "Generated by Claude " + nlTime(Date.parse(M.doc.at)))); }
+    // the lead game is over and the paragraph was written before that: the final score and the slate's own line take its place
+    // (Dec 21 review: it still said "The Chiefs host the Patriots" after New England won 23-20)
+    var fl = F.games.filter(function (o) { return F.main ? o.ev === F.main : F.games.length === 1; })[0], fe = fl && dvStale(fl) ? dvEndScore(fl) : "";
+    if (fe) { var fp1 = dvPart(c), fn = dvEndLine(fl); fp1.classList.add("dv-end"); fp1.appendChild(el("h3", "dv-hl", fe)); if (fn) fp1.appendChild(fn); }
+    var ftx = fe ? "" : dvClean(F.text, true); if (ftx) { var p = dvPart(c); p.appendChild(el("p", "dv-tx", ftx)); if (M.doc && M.doc.at) p.appendChild(el("p", "dv-gen", "Generated by Claude " + nlTime(Date.parse(M.doc.at)))); }
     var shown = {};
     if (F.games.length) {
       var gp = dvPart(c), gh = el("div", "dv-h"); var lgs = {}; F.games.forEach(function (o) { lgs[o.lg] = 1; }); var mixed = Object.keys(lgs).length > 1, both = lgs.ncaam && lgs.ncaaw;

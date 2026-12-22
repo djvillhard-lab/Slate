@@ -6,6 +6,8 @@
 // - a record that isn't the team's ("Boston is 11-2" on an 11-3 team)
 // - a loss or win against a team that isn't on this season's schedule ("first loss, 67-61 to Iowa" was last March)
 // - a streak the results don't show ("won five in a row" when it was six), or "unbeaten"/"winless" against the record
+// - a record a team "entered at" (or came in, arrived at) that isn't the one it had before the game (Dec 21, 2026: "Both teams
+//   entered at 8-5" for Western Michigan, 8-4 before, and Texas State, 7-5 before)
 // It never adds or rewrites anything; it only leaves sentences out. Anything it can't check stays.
 
 const MON = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, sept: 8, oct: 9, nov: 10, dec: 11 };
@@ -82,11 +84,58 @@ function playersOf(facts, T) {
   return map;
 }
 
+// The record(s) a team can have had before a finished game: the record after it, less that game. More than one only where the
+// score alone can't say (hockey: a loss in overtime or in regulation). Pro playoff games aren't in the record at all.
+export function preRecs(rec, mine, theirs, lg, post) {
+  const r = recOf(rec); if (!r) return []; const p = r.parts, a = Number(mine), b = Number(theirs);
+  if (mine === "" || theirs === "" || mine == null || theirs == null || isNaN(a) || isNaN(b)) return [];
+  if (post && !/^ncaa/.test(lg)) return [r.raw];
+  const less = (i) => (p[i] > 0 ? p.map((x, k) => (k === i ? x - 1 : x)).join("-") : ""), soc = /^(epl|mls|ucl|uel|laliga|seriea|bundesliga|ligue1|facup|intl)$/.test(lg);   // soccer is won-drawn-lost
+  const out = a > b ? [less(0)] : a === b ? [less(soc ? 1 : 2)] : soc ? [less(2)] : lg === "nhl" ? [less(1), less(2)] : [less(1)];
+  return out.filter((x) => x && x.indexOf("NaN") < 0).flatMap((x) => (/^\d+-\d+-0$/.test(x) && !soc && lg !== "nhl" ? [x, x.slice(0, -2)] : [x]));   // 6-7 may be written for 6-7-0
+}
+// "entered at 8-5", "came in 9-2", "arrive with a 7-3 record": the record is the one before the game, for every team it's said of.
+// T: [{ full, names, rx, pre: [records] }]. A home, road or league record, a score, and "entered December at 8-5" are left alone.
+const ENTER = /\b(?:enter(?:s|ed|ing)?|(?:came|comes?|coming|went|goes|go|going) in(?:to)?|arriv(?:e|es|ed|ing))\b/gi;
+const NOT_REC = /\b(half|halftime|quarter|period|third|fourth|fifth|sixth|seventh|eighth|ninth|inning|up|down|leading|trailing|ahead|behind|after|off|following|won|win|wins|lost|loss|losses|beat|beating|streak|skid|since|season|week|weeks|month|year|break|Jan\w*|Feb\w*|Mar|March|Apr\w*|May|June?|July?|Aug\w*|Sep\w*|Oct\w*|Nov\w*|Dec\w*)\b/;
+export function enteredWrong(s, T) {
+  s = String(s || ""); ENTER.lastIndex = 0; let m;
+  const all = [...s.matchAll(/(?<![\d-])\d{1,2}-\d{1,2}(?:-\d{1,2})?(?![\d-])/g)];
+  while ((m = ENTER.exec(s))) {
+    let from = m.index + m[0].length, first = true;
+    for (const r of all.filter((x) => x.index >= from)) {
+      const gap = s.slice(from, r.index), next = s.slice(r.index + r[0].length), named = T.filter((t) => t.rx.test(gap));
+      if (gap.length > 45 || /[.;!?]/.test(gap) || NOT_REC.test(gap)) break;
+      if (!first && !named.length) break;   // "entered 8-4 and Texas State 7-5": a second record needs its own team
+      if (/^\s*(?:mark |record )?(?:at home|on the road|away|against|vs\b|versus|in (?:the |its |their )?(?:[A-Z]|conference|league|division)|in conference|win\b|loss\b|victory|defeat|rout|run\b|lead\b|start in)/.test(next)) break;
+      // who it's said of: the team named since the last record, "both teams", or the last team named before the verb
+      let who = [];
+      if (!first) who = named;
+      else if (/\b(both|each)\b/i.test(s.slice(Math.max(0, m.index - 60), r.index))) who = T;
+      else { let at = -1; T.forEach((t) => t.names.forEach((n) => { const i = s.lastIndexOf(n, m.index); if (i > at && i < m.index) { at = i; who = [t]; } })); if (!who.length) who = null; }
+      const fits = (t) => !t.pre.length || t.pre.indexOf(r[0]) >= 0;
+      if (who ? who.some((t) => !fits(t)) : T.length > 0 && T.every((t) => !fits(t))) return "record: " + (who || T).filter((t) => !fits(t)).map((t) => t.full + " came in at " + t.pre.join(" or ")).join(", ") + ", not " + r[0];
+      from = r.index + r[0].length; first = false;
+    }
+  }
+  return "";
+}
+// the scheduled write-up's words about one of its games (recaps, previews, the day's theme), checked the same way. g is the game as
+// the write-up was given it (worker/newswire.js). Returns the words without the sentences that are wrong.
+// With named (the theme, which can be about several games), only sentences naming one of this game's teams are checked.
+export function enteredClean(text, g, dropped, named) {
+  if (!text || !g) return text || "";
+  const T = teamsOf({}, { away: g.away, awayAbbr: g.aa, awayShort: (g.loc || [])[0], awayRecord: g.ar, home: g.home, homeAbbr: g.ha, homeShort: (g.loc || [])[2], homeRecord: g.hr });
+  T.forEach((t) => { const a = t.full === String(g.away); t.pre = g.status === "final" ? preRecs(a ? g.ar : g.hr, a ? g.as : g.hs, a ? g.hs : g.as, g.lg, g.post) : t.rec ? [t.rec.raw] : []; });
+  return splitUp(text).filter((x) => { const why = named && !T.some((t) => t.rx.test(x)) ? "" : enteredWrong(x, T); if (why && dropped) dropped.push({ where: g.aa + "@" + g.ha, said: x.trim().slice(0, 300), why }); return !why; }).join("").trim();
+}
+
 // one sentence: the reason to leave it out, or ""
 function judge(s, T, kind) {
   const named = T.filter((t) => t.rx.test(s)), one = named.length === 1 ? named[0] : null;
   // 0. a player put on the other team ("the Heat's depth beyond Giannis")
   if (T.players && Object.keys(T.players).length) { const w = wrongTeamLine(s, T.filter((t) => t.abbr).map((t) => ({ key: t.abbr, names: t.names })), T.players); if (w) return "player: " + w; }
+  const ent = enteredWrong(s, T.filter((t) => t.pre)); if (ent) return ent;
   // 1. a dated result: the score must be on that date (any team's list), and a team's game on that date must have that score
   const MS = "Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec", dm = [...s.matchAll(new RegExp("\\b(" + MS + ")\\.? (\\d{1,2})\\b", "g"))], sm = [...s.matchAll(/\b(\d{1,3})-(\d{1,3})\b/g)];
   // each score with its date: "98-93 on Nov 12", "Nov 10: … 123-101", or the sentence's only date
@@ -151,6 +200,8 @@ function streakCheck(s, one, kind) {
   return "";
 }
 
+// a sentence ending in "No." or a decimal is split back together
+function splitUp(str) { const parts = []; sentences(str).forEach((x) => { if (parts.length && (/\b(No|vs|St|Jr|Mt|Ft)\.\s*$/.test(parts[parts.length - 1]) || /\d\.$/.test(parts[parts.length - 1]) && /^\d/.test(x))) parts[parts.length - 1] += x; else parts.push(x); }); return parts; }
 const sentences = (t) => String(t).match(/[^.!?]+(?:[.!?]+(?=\s|$)|$)(?:\s+|$)|[^.!?]*[.!?]+(?=\S)/g) || [String(t)];
 
 // 3.113.15: a team page's facts (130-teams.js: name, record, recent results oldest first) in the shape factCheck reads,
@@ -167,11 +218,13 @@ export function factCheck(kind, ans, factsJson, gameJson) {
   const dropped = [];
   const facts = parse(factsJson), game = parse(gameJson), T = teamsOf(facts, game);
   T.players = playersOf(facts, T);
+  // the record each team brought into this game ("entered at"): only when the write-up is about one game
+  const pair = [game.away, game.home].map((n) => T.find((t) => n && t.full === String(n)));
+  if (pair[0] && pair[1]) { const sc = pair.map((t) => (Array.isArray(facts.teams) ? facts.teams : []).find((x) => x && x.name === t.full) || {});
+    pair.forEach((t, i) => { t.pre = kind === "recap" ? preRecs(t.rec && t.rec.raw, sc[i].score, sc[1 - i].score, game.league || "", game.post) : t.rec ? [t.rec.raw] : []; }); }
   if (!T.length || !ans || typeof ans !== "object") return { ans, dropped };
   const clean = (str, where) => {
-    // a sentence ending in "No." or a decimal is split back together
-    const parts = []; sentences(str).forEach((x) => { if (parts.length && (/\b(No|vs|St|Jr|Mt|Ft)\.\s*$/.test(parts[parts.length - 1]) || /\d\.$/.test(parts[parts.length - 1]) && /^\d/.test(x))) parts[parts.length - 1] += x; else parts.push(x); });
-    const keep = parts.filter((x) => { const why = judge(x.trim(), T, kind); if (why) dropped.push({ where, said: x.trim().slice(0, 300), why }); return !why; });
+    const keep = splitUp(str).filter((x) => { const why = judge(x.trim(), T, kind); if (why) dropped.push({ where, said: x.trim().slice(0, 300), why }); return !why; });
     return keep.join("").trim();
   };
   const walk = (v, key, where) => {

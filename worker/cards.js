@@ -17,10 +17,17 @@ export function sentences(t) {
 // a game's live status ("Iowa and Tennessee are in the second quarter"): the write-up is read hours later, after the game
 // ends, so a sentence saying a game is going on, where it stands or who leads it is left out (DJ, Dec 19, 2026)
 const LIVE = /\b(is|are)\s+(still\s+)?(live|under ?way|in progress|going on)\b|\b(is|are)\s+(tied\s+)?(in|into|at)\s+(the\s+)?(halftime|half|(first|second|third|fourth|1st|2nd|3rd|4th|final|opening)\s+(quarter|half|period|inning))\b|\b(lead|leads|trail|trails)\b[^.]{0,60}\b(in|into|at)\s+(the\s+)?(halftime|(first|second|third|fourth|1st|2nd|3rd|4th|final)\s+(quarter|half|period|inning))\b/i;
+// Claude writing about Slate itself ("The app shows live status, so tap through to see how each one stands"): left out (Dec 21
+// review). Real news about an app stays: when the words or the headline name one ("NBA app", "a new streaming app"), nothing here
+// applies. The same rules as DV_APP / DV_APPN in 204-discover.js: keep the two in step.
+const APP = /\btap (through|here|any|each|(on )?(a|the) (game|card))\b|(^|[,;] |\b(so|and|then|just) )(keep|check|open|leave) (the|this|your) app\b|\b(the|this) app (shows|lists|tracks|has|marks|updates)\b[^.]{0,30}\b(live|status|scores?|start times?|box scores?)\b|\bthe Slate app\b/i;
+const APPN = /\b(an?|new|its|their|streaming|mobile|betting|team|league)( [\w-]+)? apps?\b|\b(?!(The|This|Your|Slate|Keep|Check|Open|Leave)\b)[A-Z][\w+&]*(['\u2019]s)? [Aa]pps?\b/;
+export function selfTalk(s, about) { return APP.test(s) && !APPN.test(about || s); }
 // whole sentences only; "" when nothing usable is left. With clock (the words that sit on a game card or the day's theme),
 // a sentence that states a clock time is left out too; a deadline in a news story ("expires at 11:59 ET") stays.
-export function cleanText(t, clock) {
-  const out = sentences(t).map((s) => s.trim()).filter((s) => s && END.test(s) && !(clock && CLOCK.test(s)) && !LIVE.test(s)).join(" ");
+export function cleanText(t, clock, title) {
+  const about = (title || "") + " " + (t || "");
+  const out = sentences(t).map((s) => s.trim()).filter((s) => s && END.test(s) && !(clock && CLOCK.test(s)) && !LIVE.test(s) && !selfTalk(s, about)).join(" ");
   return START.test(out) ? out : "";
 }
 const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9 ]/g, " ");
@@ -41,24 +48,24 @@ export function checkItem(x, seen) {
     const v = String(x.value || "").trim();
     if (!/\d/.test(v) || /^\d+(st|nd|rd|th)$/i.test(v) || v.length > 12) return null;   // a figure, and never a bare place such as "3rd"
     if (HALF.test(String(x.text || "").trim())) return null;                              // the text must stand by itself
-    x.text = cleanText(x.text); if (!x.text) return null;
+    x.text = cleanText(x.text, false, x.title || x.head); if (!x.text) return null;
     x.value = v; return ok();
   }
-  x.text = cleanText(x.text); return ok();   // a news item with no usable text is still a headline
+  x.text = cleanText(x.text, false, x.title || x.head); return ok();   // a news item with no usable text is still a headline
 }
 
 // the whole write-up, just before it is saved; returns how many pieces were left out, for the log
 export function checkPage(d) {
   let cut = 0; const seen = {}, keep = (a, f) => { const out = (a || []).map(f).filter(Boolean); cut += (a || []).length - out.length; return out; };
-  const story = (x) => { if (!x || !x.title) return null; if (x.team && !teamNamed(x.team, x.title + " " + x.text)) x.team = ""; x.text = cleanText(x.text); x.why = cleanText(x.why); x.next = cleanText(x.next); const k = norm(x.title).trim(); if (seen[k] || !x.text) return null; seen[k] = 1; return x; };
+  const story = (x) => { if (!x || !x.title) return null; if (x.team && !teamNamed(x.team, x.title + " " + x.text)) x.team = ""; x.text = cleanText(x.text, false, x.title || x.head); x.why = cleanText(x.why, false, x.title); x.next = cleanText(x.next, false, x.title); const k = norm(x.title).trim(); if (seen[k] || !x.text) return null; seen[k] = 1; return x; };
   if (d.lead) { const t = d.lead.title; d.lead = story(d.lead) || null; if (!d.lead && t) cut++; }
   d.stories = keep(d.stories, story);
   d.items = keep(d.items, (x) => checkItem(x, seen));
   const game = (g) => { g.text = cleanText(g.text, true); if (g.watch) g.watch = cleanText(g.watch, true); return g; };
   (d.previews || []).forEach(game); (d.recaps || []).forEach(game);
-  if (d.feature) { d.feature.text = cleanText(d.feature.text, true); (d.feature.games || []).forEach(game); d.feature.stories = keep(d.feature.stories, (x) => { x.text = cleanText(x.text); return x.title ? x : null; }); }
+  if (d.feature) { d.feature.text = cleanText(d.feature.text, true); (d.feature.games || []).forEach(game); d.feature.stories = keep(d.feature.stories, (x) => { x.text = cleanText(x.text, false, x.title || x.head); return x.title ? x : null; }); }
   if (d.rundown) {
-    const li = (a) => keep(a, (x) => { x.text = cleanText(x.text); if (x.team && !teamNamed(x.team, x.head + " " + x.text)) x.team = ""; return x.text && x.head ? x : null; });
+    const li = (a) => keep(a, (x) => { x.text = cleanText(x.text, false, x.title || x.head); if (x.team && !teamNamed(x.team, x.head + " " + x.text)) x.team = ""; return x.text && x.head ? x : null; });
     d.rundown.line = cleanText(d.rundown.line); d.rundown.now = li(d.rundown.now); d.rundown.today = li(d.rundown.today);
     if (!d.rundown.line) d.rundown = null;
   }

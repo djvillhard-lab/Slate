@@ -11,7 +11,7 @@ import { runAlerts, followNow, sendPush, sendApns, bcRequest, bcChannel, bcLoad,
 import { runNewsletters, rss } from "./newsletters.js";
 import { runMorningEmail, morningApi, confirmEmail, morningStatus, linesApi } from "./morning-email.js";
 import { feedbackRoute } from "./feedback.js";
-import { factCheck, teamFacts } from "./factcheck.js";
+import { factCheck, teamFacts, enteredClean } from "./factcheck.js";
 import { usageRoute } from "./usage.js";
 import { photosRoute } from "./photos.js";
 import { weatherRoute } from "./weather.js";
@@ -1153,6 +1153,11 @@ export class SummaryWorkflow extends WorkflowEntrypoint {
           const rdl = (a) => (Array.isArray(a) ? a : []).filter((x) => x && x.head && x.text).slice(0, 5).map((x) => ({ lg: /^[a-z0-9]{2,12}$/.test(String(x.lg || "")) ? String(x.lg) : "", team: H(x.team, 60), head: S(x.head, 60), text: S(x.text, 320) }));
           const rdn = ans.rundown && typeof ans.rundown === "object" && ans.rundown.line ? { line: S(ans.rundown.line, 420), now: rdl(ans.rundown.now), today: rdl(ans.rundown.today) } : null;
           // 3.203.3 (DJ: "ensure they will be accurate and read correctly"): every card is checked before it is saved (worker/cards.js)
+          // Dec 21, 2026 ("Both teams entered at 8-5"): the record a team came in with has to be its record before that game
+          const byEv = {}, ent = []; Object.values(gm).forEach((g) => { byEv[g.ev] = g; });
+          previews.concat(recNew, feature ? feature.games : []).forEach((x) => { x.text = enteredClean(x.text, byEv[x.ev], ent); if (x.watch) x.watch = enteredClean(x.watch, byEv[x.ev], ent); });
+          if (feature && feature.main) feature.text = enteredClean(feature.text, byEv[feature.main], ent, true);
+          if (ent.length) console.log("fact check left out", ent.length, JSON.stringify(ent).slice(0, 1500));
           const chk = { lead, stories, items: all, previews, recaps, feature, rundown: rdn }, cut = checkPage(chk);
           await putDoc(this.env, t.path, { key: p.key, date: p.date, type: "w", v: 2, page, rundown: chk.rundown, lead: chk.lead, stories: chk.stories, items: chk.items, cut, previews: previews.filter((x) => !fev[x.ev]), picks, pnotes, recaps, leagues, n: ((prev && prev.n) || 0) + 1, took: Math.max(0, Math.round((Date.parse(now) - Date.parse(p.at)) / 1000)) || 0, at: now, by: p.user || "dj", writing: null });
         } else if (p.kind === "deep") {

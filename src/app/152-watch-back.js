@@ -44,20 +44,32 @@
     if (sp === "hockey" && margin === 1 && !ots) out.push("One-goal game");
     var big = sp === "bball" ? 15 : sp === "football" ? 14 : 2;
     if (down >= big) out.push("Comeback from " + down + " down");
-    return out.slice(0, 3);
+    return out;
   }
   function wwbPut(g, lg, sum) {
     var t; try { t = wwbCompute(lg, sum); } catch (e) { t = null; }
     if (!t) return; var cur = WWB[g.id]; if (cur && cur.t.join("|") === t.join("|")) return;
     WWB[g.id] = { t: t, at: Date.now() }; try { localStorage.setItem("slate-wwb", JSON.stringify(WWB)); } catch (e) {}
   }
+  // Dec 22, 2026 (Dec 21 review: "Came back from 22 down to win" over "Comeback from 22 down"): one fact at most, the most telling
+  // one, and never one the team lines above it already tell
+  var WWB_ORD = [/^Comeback/, /shootout/, /^Won in overtime/, /^Decided/, /^Go-ahead/, /lead changes/, /overtime/i, /./];
+  function wwbPick(facts, said) {
+    var won = /\bwon it\b|walked it off/i.test(said), ot = /overtime|shootout/i.test(said);
+    var left = facts.filter(function (t) {
+      if (/^Comeback/.test(t)) return !/came back|comeback|rallied|erased|\d+ down/i.test(said);
+      if (/^\d+ lead changes/.test(t)) return !/lead changes/i.test(said);
+      if (/overtimes?$|shootout/i.test(t)) return !ot;
+      return !won;   // how late or how close it was: "won it on ... with 0:05 left" says both
+    });
+    for (var i = 0; i < WWB_ORD.length; i++) { var hit = left.filter(function (t) { return WWB_ORD[i].test(t); })[0]; if (hit) return hit; }
+    return "";
+  }
   // the line on a finished card; asks for the game's summary once when nothing is saved yet
   function wwbNode(g, row, lazy) {
     if (!g || g.custom || !WWB_REG[g.league] || status(g).kind !== "over") return null;
     var c = WWB[g.id];
-    if (!c) { var need = function () { if (!WWB[g.id] && !((bx.live[g.id] || {}).busy)) bxFetch(g); }; if (lazy && row) agSeen(row, need); else need(); return null; }
-    if (!c.t.length) return null;
-    var p = el("p", "wwb");
-    p.appendChild(document.createTextNode(c.t.join(" · ")));
-    return p;
+    if (!c) { var need = function () { if (!WWB[g.id] && !((bx.live[g.id] || {}).busy)) bxNeed(g); }; if (lazy && row) agSeen(row, need); else need(); return null; }
+    var tx = wwbPick(c.t, row ? [].map.call(row.querySelectorAll("p.hl"), function (p) { return p.textContent; }).join(" ") : "");
+    return tx ? el("p", "wwb", tx) : null;
   }

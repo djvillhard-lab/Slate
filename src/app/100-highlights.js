@@ -150,6 +150,17 @@
       });
     });
     curTm = "";
+    // Dec 22, 2026 (Omaha-Howard, Dec 21, had no line): a final can reach the phone before ESPN's player box does. The same
+    // answer already names each team's leader with his numbers from this game, so the line is built from those until it comes
+    if (done && /^(bball|football)$/.test(sport)) (sum.leaders || []).forEach(function (tl) {
+      var i = String((tl.team || {}).id), T = teams[i]; if (!T || bestP[i]) return;
+      (tl.leaders || []).forEach(function (l) {
+        var x = (l.leaders || [])[0] || {}, n = (x.athlete || {}).displayName, d = String(x.displayValue || ""), v = hlNum(d), m = /^(passing|rushing|receiving)Yards$/.exec(l.name || ""); if (!n) return;
+        if (sport === "bball" && l.name === "points" && v > 0 && v <= T.score) { var f = /(\d+)\/(\d+) FG/.exec(x.summary || ""); best(i, v, n + " had " + v + " pts" + (f ? " (" + f[1] + "-" + f[2] + " FG)" : "") + " for " + T.abbr); }
+        if (sport === "football" && m) { var y = hlNum((/(\d+) YDS/.exec(d) || [])[1]), td = hlNum((/(\d+) TD/.exec(d) || [])[1]);
+          if (y > 0) best(i, (m[1] === "passing" ? y * 0.5 : y) + td * 20, n + " had " + y + " " + m[1] + " yds" + (td ? " and " + (td === 1 ? "a TD" : td + " TD") : "") + " for " + T.abbr); }
+      });
+    });
     // hockey: who scored, multi-point nights, the shots and the power play (no score or clock in the line)
     if (sport === "hockey" && tid.length === 2) {
       var hT = function (i) { return "the " + teams[i].name; }, abbrId = {}; tid.forEach(function (i) { abbrId[teams[i].abbr] = i; });
@@ -424,8 +435,9 @@
   // 3.134.6 (DJ: "Please reset all the one liners so I can test the new ones"): once per phone, the one-liners saved on it (finals'
   // lines and preview lines) are dropped, so every line is worked out again with the current rules. Change the stamp to reset again
   (function () { try { if (localStorage.getItem("slate-lines-reset") !== "3.232.1") { localStorage.removeItem("slate-hlc"); localStorage.removeItem("slate-pv"); localStorage.setItem("slate-lines-reset", "3.232.1"); } } catch (e) {} })();
-  var HLC = (function () { try { var m = JSON.parse(localStorage.getItem("slate-hlc") || "{}") || {}, cut = Date.now() - 3 * 864e5; Object.keys(m).forEach(function (k) { if (!(m[k].at > cut) || !("tm" in m[k]) || /^[^:]{3,40}: \d+ (passing|rushing|receiving) yds/.test(m[k].t || "")) delete m[k]; }); return m; } catch (e) { return {}; } })();
-  function hlcPut(id, text, tm) { if (HLC[id] && HLC[id].t === text && HLC[id].tm === tm) return; HLC[id] = { t: text, tm: tm || "", at: Date.now() }; try { localStorage.setItem("slate-hlc", JSON.stringify(HLC)); } catch (e) {} }
+  var HLC = (function () { try { var m = JSON.parse(localStorage.getItem("slate-hlc") || "{}") || {}, cut = Date.now() - 3 * 864e5; Object.keys(m).forEach(function (k) { if (!(m[k].at > cut) || !m[k].t || !("tm" in m[k]) || /^[^:]{3,40}: \d+ (passing|rushing|receiving) yds/.test(m[k].t || "")) delete m[k]; }); return m; } catch (e) { return {}; } })();
+  // Dec 22, 2026: only a real line is kept. A blank one used to be saved too, and it told the card never to ask again
+  function hlcPut(id, text, tm) { if (!text) return; if (HLC[id] && HLC[id].t === text && HLC[id].tm === tm) return; HLC[id] = { t: text, tm: tm || "", at: Date.now() }; try { localStorage.setItem("slate-hlc", JSON.stringify(HLC)); } catch (e) {} }
   // a line about one team gets that team's abbreviation in front ("TEX: Manning threw 3 interceptions"),
   // unless the line already names the team
   // 3.217.4 (DJ: "This is not a group stage game for the Celtics. Not accurate"): ESPN's preview headline was written days ahead

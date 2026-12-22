@@ -138,7 +138,15 @@
       wwbPut(g, lg, r[0]);  // "Worth watching back" facts for a finished game (152-watch-back.js)
       cur.sum = r[0]; cur.sumAt = Date.now();  // the raw summary too: Best bets reads tonight's numbers from it
       cur.data = bxNorm(lg, r[0], r[1]); cur.data.at = new Date().toISOString(); cur.at = Date.now(); cur.busy = false; cur.err = false; bxRedraw(g);
-    }, function () { cur.busy = false; cur.at = Date.now(); cur.err = true; bxRedraw(g); });
+      if (cur.data.state !== "post" || (((r[0].header.competitions[0] || {}).status || {}).type || {}).completed !== false) bxAgain(g);   // not a canceled game
+    }, function () { cur.busy = false; cur.at = Date.now(); cur.err = true; bxRedraw(g); bxAgain(g); });
+  }
+  // Dec 22, 2026: once a day's games are over nothing redraws the slate, so a finished game whose one request failed, or came
+  // without its players, stayed without a one-liner. It's asked for again at most three times: 20 seconds, 90 seconds, 10 minutes
+  function bxAgain(g) {
+    var cur = bx.live[g.id], day = state.date; if (status(g).kind !== "over" || (cur.hl && cur.hl.text) || HLC[g.id] || (cur.again || 0) >= 3) return;
+    setTimeout(function () { if (!document.hidden && state.date === day && !(cur.hl && cur.hl.text)) bxFetch(g); }, [20, 90, 600][cur.again || 0] * 1000);
+    cur.again = (cur.again || 0) + 1;
   }
   // football scoring summary from ESPN's game data: quarter and clock, team, TD / FG / safety, who, and the score after it
   function footScoring(sum) {
@@ -213,6 +221,7 @@
     if (lu && !cur.luSeen) { cur.luSeen = true; bt = bt || inLineup(g.id); }
     if ((hl || bt) && inLineup(g.id) && (state.view === "lineup" || isDuo)) keepScroll(renderLineup);
     if (hl) agRedraw();
+    if (hl && dv.end && dv.end[g.id]) nwRedraw();   // Explore's finished lead game was waiting for this line (dvEndLine)
     if (state.view === "game" && state.gameId === g.id) keepScroll(renderGame);
     if (state.openId === g.id && document.querySelector("#lineup-body .tray") && $("lineup-body").offsetParent) keepScroll(renderLineup);
     if (state.openId === g.id && document.querySelector("#games-body .tray") && $("games-body").offsetParent) keepScroll(renderGames);  // 3.95.1: not while All games is hidden

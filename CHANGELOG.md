@@ -5,6 +5,16 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.294.1 (Dec 22, 2026)
+TestFlight: 3.268.4, no new build (web only)
+Accuracy fixes from the Dec 21 review.
+- Explore: once the day's main game is over, its preview paragraph gives way to the final score and Slate's own line about how it ended ("Final: Patriots 23, Chiefs 20"). A "Why watch" never sits under a final score.
+- Explore: team records are the current ones, not the ones from when the page was written.
+- Explore: sentences about the app itself ("tap through to see how each one stands") are left out, in new and older write-ups. News about real apps stays.
+- Recaps: when one says a team "entered at" a record, it has to be the record it had before that game, for both teams. A sentence that gets it wrong is left out.
+- Today's Slate, finished games: the bottom line shows one fact at most, and only if the lines above don't already say it.
+- Today's Slate: a finished game no longer stays without a one-liner when ESPN's box score comes late or one request fails.
+
 ## 3.294.0 (Dec 22, 2026)
 TestFlight: 3.268.4, no new build (web only)
 Slate Labs (DJ's account only): the page half of the iPhone Duo sidebar test. When the next iPhone app build arrives, a Duo sidebar switch in Settings > Look and text > Slate Labs moves Slate's buttons into iOS's own sidebar, folded or open sideways, and pages sit beside it. The same switch goes back to the current buttons. Nothing changes for anyone until that build is installed and the switch is on.
