@@ -99,6 +99,7 @@
     if (inLineup(g.id)) return state.why[g.id] || [];
     var hits = [];
     if (hasFav(g)) hits.push(["Your team", 100]);
+    if (followedIn(g).length) hits.push(["Your player", 90]);
     (LG_OPTS[g.league] || []).forEach(function (key) {
       if (key === "all" || !MATCH[key]) return;
       var m = null; try { m = MATCH[key](g, "both") || MATCH[key](g, "top10") || MATCH[key](g, "any"); } catch (e) {}

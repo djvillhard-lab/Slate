@@ -14,13 +14,14 @@
   }
   function rlIcon(id) {
     var ic;
-    if (id === "favorites" || id === "events") ic = svgIcon(RULE_ICONS[id][0], RULE_ICONS[id][1]);
+    if (RULE_ICONS[id]) ic = svgIcon(RULE_ICONS[id][0], RULE_ICONS[id][1]);
     else if (id.indexOf("ev:") === 0) { var k = id.slice(3); ic = svgIcon(EV_SPORTS[k] && EV_SPORTS[k].golf ? RL_GOLF : RL_F1, false); }
     else ic = sportIcon(id.slice(3));
     var w = el("span", "rl-ic"); if (ic) w.appendChild(ic); return w;
   }
   function rlName(id) {
     if (id === "favorites") return "My teams";
+    if (id === "players") return "My players";
     if (id === "events") return "Big events";
     if (id.indexOf("ev:") === 0) return (EV_SPORTS[id.slice(3)] || {}).name || id;
     return (LEAGUES[id.slice(3)] || {}).name || id;
@@ -33,6 +34,10 @@
   function rlInfo(id) {
     var r = state.rules;
     if (id === "favorites") return { on: !!r.favorites, sum: "Every game your starred teams play", n: countMatching(hasFav) };
+    if (id === "players") {
+      var pls = (state.players || []).map(function (p) { return p.name; }).filter(Boolean);
+      return { on: r.players !== false, sum: !pls.length ? "Follow a player to see their team's games" : pls.length < 4 ? joinList(pls) : pls.slice(0, 2).join(", ") + " and " + (pls.length - 2) + " more", n: countMatching(function (g) { return followedIn(g).length > 0; }) };
+    }
     if (id === "events") return { on: !!r.events, sum: evPicksAll() ? "Every classic, tournament, rivalry and final" : "Only the events you picked", n: countMatching(eventOn) };
     if (id.indexOf("ev:") === 0) {
       var k = id.slice(3), b = (r.sports || {})[k] || {}, on = (EV_RULES[k] || []).filter(function (x) { return b[x[0]]; });
@@ -49,7 +54,7 @@
   function rlGroups() {
     var col = [], pro = [], soc = [];
     ORDER.forEach(function (k) { if (!LG_OPTS[k]) return; (LEAGUES[k] && LEAGUES[k].college ? col : SOCCER[k] ? soc : pro).push("lg:" + k); });
-    return [["Your teams and events", ["favorites", "events"]], ["College", col], ["Pro", pro], ["Soccer", soc], ["Golf and racing", EV_ORDER.map(function (k) { return "ev:" + k; })]];
+    return [["Your teams and events", ["favorites", "players", "events"]], ["College", col], ["Pro", pro], ["Soccer", soc], ["Golf and racing", EV_ORDER.map(function (k) { return "ev:" + k; })]];
   }
   function rlCount(n, zero, ev) { return n ? n + " " + whenWord() : zero ? "None " + whenWord() : ""; }
 
@@ -91,14 +96,14 @@
     add.addEventListener("click", rlSheetOpen); body.appendChild(add);
 
     // limits
-    var h3 = el("div", "sec"); h3.appendChild(el("h2", null, "Limits")); h3.appendChild(el("span", "count", "Your teams always count")); body.appendChild(h3);
+    var h3 = el("div", "sec"); h3.appendChild(el("h2", null, "Limits")); h3.appendChild(el("span", "count", "Your teams and players always count")); body.appendChild(h3);
     var lim = el("div", "rl-lims");
     var a = el("div", "rl-lim"); a.appendChild(el("span", null, "Starts after"));
     a.appendChild(pillSelect("Starts after", r.after, [[0, "Any time"], [17, "5 PM"], [18, "6 PM"], [19, "7 PM"], [20, "8 PM"]], function (v) { r.after = Number(v); rulesChanged(); })); lim.appendChild(a);
     var m = el("div", "rl-lim"); m.appendChild(el("span", null, "Most games"));
     m.appendChild(pillSelect("Most games", r.max, [[0, "No limit"], [4, "4"], [6, "6"], [8, "8"], [10, "10"]], function (v) { r.max = Number(v); rulesChanged(); })); lim.appendChild(m);
     body.appendChild(lim);
-    body.appendChild(el("p", "rsum-note rl-foot", "Your slate updates on its own when you change a rule. With a game limit, your teams come first, then the best of the rest."));
+    body.appendChild(el("p", "rsum-note rl-foot", "Your slate updates on its own when you change a rule. With a game limit, your teams and players come first, then the best of the rest."));
   }
 
   // one rule's own page
@@ -112,6 +117,10 @@
     if (id === "favorites") {
       panel.appendChild(el("p", "rl-say", "Every game your starred teams play goes on your slate, at any hour, even past your limits. Star teams on the Teams page or from any game."));
       if (!inf.on) panel.appendChild(rlTurnOn(function () { r.favorites = true; rulesChanged(); }));
+    } else if (id === "players") {
+      panel.appendChild(el("p", "rl-say", "When a player you follow has a team playing, that game goes on your slate, at any hour, even past your limits."));
+      if (!inf.on) panel.appendChild(rlTurnOn(function () { r.players = true; rulesChanged(); }));
+      panel.appendChild(rlPlayers());
     } else if (id === "events") {
       panel.appendChild(el("p", "rl-say", "Classics, tournaments, rivalries and finals."));
       if (inf.on) panel.appendChild(eventPicker()); else panel.appendChild(rlTurnOn(function () { r.events = true; rulesChanged(); }));
@@ -138,6 +147,7 @@
       rm.addEventListener("click", function () {
         var before = clone(state.rules);
         if (id === "favorites") r.favorites = false;
+        else if (id === "players") r.players = false;
         else if (id === "events") r.events = false;
         else if (id.indexOf("ev:") === 0) { r.sports = Object.assign({}, r.sports || {}); delete r.sports[id.slice(3)]; r.golfers = (r.golfers || []).filter(function (g) { return g.sp !== id.slice(3); }); }
         else { r.by = r.by || {}; delete r.by[id.slice(3)]; }
@@ -149,6 +159,26 @@
     var dn = el("button", "solid rl-done", "Done"); dn.type = "button";
     dn.addEventListener("click", function () { state.rulesEdit = null; renderRules(); rlScrollTop(); });
     body.appendChild(dn);
+  }
+  // the players you follow, each a chip that lets them go (like Your golfers)
+  function rlPlayers() {
+    var mine = (state.players || []).filter(function (p) { return p && p.id; }), gr = el("div", "lopt rl-opt"), gt = el("div", "rtext"), tl = el("div", "rtitle");
+    tl.appendChild(el("b", null, "Players you follow")); gt.appendChild(tl);
+    gt.appendChild(el("p", null, (mine.length ? "Tap one to stop following. " : "") + "To follow a player, tap their picture in a box score or on Box Office, then Follow."));
+    if (mine.length) {
+      var chips = el("div", "ev-gchips");
+      mine.forEach(function (p) {
+        var c = el("button", "csp-c on"), nm = p.name || "Player"; c.type = "button"; c.appendChild(document.createTextNode(nm)); c.appendChild(icon("x"));
+        c.setAttribute("aria-label", "Stop following " + nm);
+        c.addEventListener("click", function () {
+          var before = state.players.slice(); state.players = before.filter(function (x) { return x !== p; }); rulesChanged();
+          topUndo("Stopped following " + nm, function () { state.players = before; rulesChanged(); });
+        });
+        chips.appendChild(c);
+      });
+      gt.appendChild(chips);
+    }
+    gr.appendChild(gt); return gr;
   }
   function rlTurnOn(fn) {
     var row = el("div", "lopt rl-opt"), t = el("div", "rtext"), tl = el("div", "rtitle"); tl.appendChild(el("b", null, "Add to my rules")); t.appendChild(tl); row.appendChild(t);
@@ -179,11 +209,12 @@
         var inf = rlInfo(id), row = el("button", "rl-row"); row.type = "button";
         row.appendChild(rlIcon(id));
         var tx = el("span", "rl-tx"); tx.appendChild(el("b", null, rlName(id)));
-        var cnt = id === "favorites" ? inf.n : id === "events" ? inf.n : inf.all;
+        var cnt = RULE_ICONS[id] ? inf.n : inf.all;
         tx.appendChild(el("span", null, cnt ? cnt + (inf.ev ? (cnt === 1 ? " event " : " events ") : (cnt === 1 ? " game " : " games ")) + whenWord() : "Nothing " + whenWord()));
         row.appendChild(tx); row.appendChild(icon("plus"));
         row.addEventListener("click", function () {
           if (id === "favorites") { state.rules.favorites = true; rlSheetClose(); rulesChanged(); toast("Rule on: My teams"); return; }
+          if (id === "players") { state.rules.players = true; rlSheetClose(); rulesChanged(); toast("Rule on: My players"); return; }
           if (id === "events") { state.rules.events = true; rlSheetClose(); rulesChanged(); toast("Rule on: Big events"); return; }
           rlOpen(id);
         });

@@ -45,7 +45,7 @@
               if (Array.isArray(d.newsletters)) state.newsletters = d.newsletters.filter(function (k) { return NL_LIST.some(function (x) { return x[0] === k; }); });
               applyLook(); applyLayout();
             }
-            state.settingsLoaded = true; maybeAutoAdd(); render();
+            state.settingsLoaded = true; maybeAutoAdd(); render(); setTimeout(plrTeamsFresh, 4000);
             if (!state.isOwner) { state.notifyLoaded = true; render(); return; }
             db.doc("prefs/notify").get().then(function (ps) {
               state.notify = mergeDefaults(NOTIFY_DEFAULTS, ps.exists ? ps.data() : null);

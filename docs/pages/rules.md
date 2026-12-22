@@ -37,3 +37,16 @@ League, FA Cup, MLS and the other European leagues (not WNBA, Champions/Europa L
 `rivalOf` moved from 180-worth-a-look.js into 050-slate-engine.js; `MATCH.rival` tags games "Rivalry" (64).
 `scripts/email_kit.py` copies them into worker/slate-kit.js, and scripts/tick.py has a Python copy (`RIVALS`, `rival_of`;
 it also learned `cup`). Change the list in the engine, then run email_kit.py and copy it into tick.py.
+
+## My players (3.295.0, DJ Dec 22, 2026)
+DJ: "if a user has a player favorited, then that player's team when playing should appear on slate. add that to rules and
+turn on for current users."
+- `rules.players` (true/false). Missing = on, in both `normRules` (050-slate-engine.js) and `norm_rules` (tick.py), so
+  everyone's saved rules got it with no data change; an explicit false sticks.
+- `followedIn(g)` (050-slate-engine.js): which followed players (`state.players`) have a team in the game. ESPN's full team
+  name; the short name only in pro leagues (college short names repeat). Soccer: any competition the club plays in.
+- `ruleHits` tags it "Your player" (90, right under "Your team" 100) and sets `keep`: like your teams, it skips "Starts after"
+  and comes before "Most games".
+- Copies to keep in step: `followed_in` in scripts/tick.py, and worker/slate-kit.js (run scripts/email_kit.py).
+- Simple mode leaves the rule out of its list until the person follows someone.
+- Golfers are separate: they're part of the golf rules (`rules.golfers`).

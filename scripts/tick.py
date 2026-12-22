@@ -159,8 +159,9 @@ COL_SPORT = {"Men's basketball": "ncaam", "Women's basketball": "ncaaw", "Footba
 
 def norm_rules(r):
     r = r or {}
-    o = {"favorites": True, "events": True, "after": 0, "max": 0, "by": {}}
+    o = {"favorites": True, "players": True, "events": True, "after": 0, "max": 0, "by": {}}
     if isinstance(r.get("favorites"), bool): o["favorites"] = r["favorites"]
+    if isinstance(r.get("players"), bool): o["players"] = r["players"]
     if isinstance(r.get("events"), bool): o["events"] = r["events"]
     o["eventMode"] = "pick" if r.get("eventMode") == "pick" else "all"
     o["eventsOn"] = [str(x).lower() for x in (r.get("eventsOn") or []) if isinstance(x, str)]
@@ -257,7 +258,19 @@ def match(key, g, v):
     if key == "all": return 40
     return None
 
-def compute_slate(games, rules, teams, lineup):
+# a player you follow has a team in this game (3.295.0): the same test as followedIn in src/app/050-slate-engine.js
+SOCCER_LGS = ("mls", "epl", "ucl", "uel", "facup", "laliga", "seriea", "bundesliga", "ligue1", "intl")
+def followed_in(g, players):
+    lg = g.get("league"); soc = lg in SOCCER_LGS; pro = not soc and lg not in ("ncaaf", "ncaam", "ncaaw")
+    names = {str(g.get(s) or "").lower() for s in ("away", "home")}; abbrs = {abbr(g, "away"), abbr(g, "home")}
+    for p in players or []:
+        if not isinstance(p, dict) or not (p.get("lg") == lg or (soc and p.get("lg") in SOCCER_LGS)): continue
+        n, t = str(p.get("teamName") or "").lower(), str(p.get("team") or "").upper()
+        if n and n in names: return True
+        if t and p.get("lg") == lg and (pro or not n) and t in abbrs: return True
+    return False
+
+def compute_slate(games, rules, teams, lineup, players=None):
     r = norm_rules(rules); L = lineup or {}
     v2 = L.get("v") == 2
     added = (L.get("added") or []) if v2 else (L.get("ids") or [])
@@ -266,6 +279,7 @@ def compute_slate(games, rules, teams, lineup):
     for g in games:
         fav = r["favorites"] and (is_fav_name(g.get("away"), g.get("league"), teams) or is_fav_name(g.get("home"), g.get("league"), teams))
         hits = [100] if fav else []
+        if r["players"] and followed_in(g, players): hits.append(90); fav = True  # like your teams: any hour, before the limit
         b = r["by"].get(g.get("league"), {})
         for key in LG_OPTS.get(g.get("league"), []):
             if b.get(key):
@@ -970,7 +984,7 @@ def main():
     sett = docs.get("mine/user-settings") or docs.get("prefs/notify") or {}
     teams = sett.get("teams") or []
     lineup = docs.get(f"mine/user-lineup-{D}") or docs.get(f"mine/lineup-{D}")
-    slate = compute_slate(games, sett.get("rules"), teams, lineup)
+    slate = compute_slate(games, sett.get("rules"), teams, lineup, sett.get("players"))
     # other people's slates (users/registry → u/<id>/mine/...) also get odds and facts
     reg = (sb_get(["users/registry"]).get("users/registry") or {}).get("users") or {}
     uids = sorted({u.get("id") for u in reg.values() if u.get("id") and u.get("id") != "dj"})
@@ -979,7 +993,7 @@ def main():
         ud = sb_get([f"u/{i}/mine/user-settings" for i in uids] + [f"u/{i}/mine/user-lineup-{D}" for i in uids])
         for i in uids:
             us = ud.get(f"u/{i}/mine/user-settings") or {}
-            extra = compute_slate(games, us.get("rules"), us.get("teams") or [], ud.get(f"u/{i}/mine/user-lineup-{D}"))
+            extra = compute_slate(games, us.get("rules"), us.get("teams") or [], ud.get(f"u/{i}/mine/user-lineup-{D}"), us.get("players"))
             others += [x for x in extra[:12] if x not in slate and x not in others]
             people.append({"prefix": f"u/{i}/", "slate": extra, "mine": my_team_ids(games, us.get("teams") or []),
                            "customs": (ud.get(f"u/{i}/mine/user-lineup-{D}") or {}).get("custom") or []})

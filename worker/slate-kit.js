@@ -4,7 +4,7 @@
 /* eslint-disable */
 export function slateKit(opts) {
   // what the copied code expects from the app around it
-  var state = { rules: opts.rules || null };
+  var state = { rules: opts.rules || null, players: opts.players || [] };
   var HOME_TZ = "America/Chicago";
   var mine = opts.mine || {};
   function hasFav(g) { return !!mine[g.id]; }
@@ -26,7 +26,7 @@ export function slateKit(opts) {
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   var NATIONAL_TV = ["ABC", "CBS", "NBC", "FOX", "ESPN", "ESPN2", "ESPNU", "ESPNEWS", "TNT", "TBS", "truTV", "NBCSN", "FS1", "FS2", "CBSSN", "USA", "NBA TV", "NHL Network", "MLB Network", "NFL Network", "BTN", "SEC Network", "ACC Network", "CW", "Golf Channel", "Tennis Channel", "beIN SPORTS", "Telemundo", "Universo", "Univision", "TUDN", "UniMás", "ESPN Deportes", "Fox Deportes"];
   // ---- from src/app/050-slate-engine.js
-  var RULE_DEFAULTS = { v: 2, tvg: 1, favorites: true, events: true, after: 0, max: 0, by: { ncaaf: { ranked: "both" }, ncaam: { ranked: "both" } } };
+  var RULE_DEFAULTS = { v: 2, tvg: 1, favorites: true, players: true, events: true, after: 0, max: 0, by: { ncaaf: { ranked: "both" }, ncaam: { ranked: "both" } } };
   var EVENT_RX = /(classic|tournament|invitational|showcase|challenge|rivalry|cup|bowl|final|playoff|championship|derby|world series|battle|clash|tip-off|tipoff|opener)/i;
   function isEvent(g) { return !!(g.note && EVENT_RX.test(g.note) && !/group (play|stage)/i.test(g.note)); }
   function eventKey(g) { return String(g.note || "").split(" - ")[0].trim(); }
@@ -88,8 +88,11 @@ export function slateKit(opts) {
   }
   function normRules(r) {
     r = r || {};
-    var o = { v: 2, favorites: true, events: true, after: 0, max: 0, by: {} };
+    var o = { v: 2, favorites: true, players: true, events: true, after: 0, max: 0, by: {} };
     if (typeof r.favorites === "boolean") o.favorites = r.favorites;
+    // 3.295.0 (DJ: "if a user has a player favorited, then that player's team when playing should appear on slate"): on for
+    // everyone, also rules saved before it existed; switching it off sticks
+    if (typeof r.players === "boolean") o.players = r.players;
     if (typeof r.events === "boolean") o.events = r.events;
     o.eventMode = r.eventMode === "pick" ? "pick" : "all";
     o.eventGroups = {}; if (r.eventGroups && typeof r.eventGroups === "object") Object.keys(r.eventGroups).forEach(function (k) { o.eventGroups[k] = !!r.eventGroups[k]; });
@@ -175,16 +178,27 @@ export function slateKit(opts) {
     all: function (g) { return ["All " + info(g).tag, 40]; }
   };
   function lgRules(k) { var r = state.rules || RULE_DEFAULTS; return (r.by || {})[k] || {}; }
+  function followedIn(g) {
+    if (g.custom) return [];
+    var a = String(g.away || "").toLowerCase(), h = String(g.home || "").toLowerCase(), pro = !SOCCER[g.league] && !(LEAGUES[g.league] || {}).college;
+    return (state.players || []).filter(function (p) {
+      if (!p || !(p.lg === g.league || (SOCCER[p.lg] && SOCCER[g.league]))) return false;
+      var n = String(p.teamName || "").toLowerCase(), t = String(p.team || "").toUpperCase();
+      if (n && (a === n || h === n)) return true;
+      return !!t && p.lg === g.league && (pro || !n) && (abbr(g, "away") === t || abbr(g, "home") === t);
+    });
+  }
   function ruleHits(g) {
-    var r = state.rules || RULE_DEFAULTS, hits = [], fav = !!(r.favorites && hasFav(g));
+    var r = state.rules || RULE_DEFAULTS, hits = [], fav = !!(r.favorites && hasFav(g)), pl = r.players !== false && followedIn(g).length > 0;
     if (fav) hits.push(["Your team", 100]);
+    if (pl) hits.push(["Your player", 90]);
     var b = lgRules(g.league);
     (LG_OPTS[g.league] || []).forEach(function (key) { if (!b[key]) return; var m = MATCH[key](g, b[key]); if (m) hits.push(m); });
     if (r.events && eventOn(g)) hits.push(["Event", 60]);
     hits.sort(function (a, c) { return c[1] - a[1]; });
     var seen = {}, why = [];
     hits.forEach(function (h) { if (!seen[h[0]]) { seen[h[0]] = 1; why.push(h[0]); } });
-    return { why: why, score: hits.length ? hits[0][1] : 0, fav: fav };
+    return { why: why, score: hits.length ? hits[0][1] : 0, fav: fav, keep: fav || pl };  // keep: goes on at any hour, before the game limit
   }
   // ---- from src/app/040-live.js
   function homeFirst(g) { return !!(g && SOCCER[g.league]); }

@@ -5,6 +5,15 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.295.0 (Dec 22, 2026)
+TestFlight: 3.268.4, no new build (web only)
+- New slate rule: My players. When a player you follow has a team playing, that game goes on your slate, at any hour and even past your game limit, the same as your teams. It has a "Your player" tag in the corner.
+- It's on for everyone, including people already using Slate. To turn it off: Slate rules > My players > Remove this rule.
+- The rule's page lists the players you follow. Tap one to stop following.
+- Follow or unfollow a player and your slate changes right away.
+- A followed player who gets traded: Slate checks each player's team once a day, so the new team's games show up, not the old one's. A player without a team adds nothing.
+- Soccer players count in every competition their club plays in, like the Champions League and the FA Cup.
+
 ## 3.294.3 (Dec 22, 2026)
 TestFlight: 3.268.4, no new build (web only)
 - Log-in page, light looks: the username and passcode boxes and the Google and Apple buttons have a gray outline. In light Marquee the boxes were white on white and hard to see. Same fix on the sign-up and invite pages.

@@ -1,5 +1,5 @@
 # Player pages
-Last updated: Nov 19, 2026, 3.117.0
+Last updated: Dec 22, 2026, 3.295.0
 
 Code: `src/app/134-player.js` (its styles are in the same file, `PLR_CSS`, so no shared stylesheet is touched).
 
@@ -54,3 +54,11 @@ Code: `src/app/134-player.js` (its styles are in the same file, `PLR_CSS`, so no
 - No in-game alerts for a followed player (a big night while it happens); only start and final. Ask DJ before adding.
 - No list of followed players outside Box Office ★ and the Notifications line; unfollow is on the player page.
 - Following needs the player page, which opens from a picture only (DJ, 3.112.2). Search (another thread) may add a way in.
+
+## 3.295.0 (DJ, Dec 22): followed players put games on the slate
+- The My players rule (docs/pages/rules.md) uses `state.players`; its page lists them, so there is now a place to unfollow.
+- `plrTeamsFresh` (134-player.js): once a day per player (`slate-plteam` on the phone), 4 seconds after the settings load, reads
+  ESPN's player page and saves the current team, so a trade moves to the new team. `plrTeam` treats ESPN's free agents and
+  inactive players as having no team (ESPN keeps their last team on the page). National-team follows (`intl`) aren't touched.
+- Server alerts (`followedIn` in worker/alerts.js) still match one league only: a club's cup game is on the slate but its
+  "You follow X" alert is for the league he was followed in.

@@ -1,6 +1,6 @@
   // ---------- the slate engine: rules pick the games; manual adds and removals stick ----------
   // Rules v2: two global rules (your teams, big events), then per-league rules that fit each sport.
-  var RULE_DEFAULTS = { v: 2, tvg: 1, favorites: true, events: true, after: 0, max: 0, by: { ncaaf: { ranked: "both" }, ncaam: { ranked: "both" } } };
+  var RULE_DEFAULTS = { v: 2, tvg: 1, favorites: true, players: true, events: true, after: 0, max: 0, by: { ncaaf: { ranked: "both" }, ncaam: { ranked: "both" } } };
   var EVENT_RX = /(classic|tournament|invitational|showcase|challenge|rivalry|cup|bowl|final|playoff|championship|derby|world series|battle|clash|tip-off|tipoff|opener)/i;
   function isEvent(g) { return !!(g.note && EVENT_RX.test(g.note) && !/group (play|stage)/i.test(g.note)); }
   // which events count: every one (minus any switched off), or only the ones DJ picked
@@ -74,8 +74,11 @@
   }
   function normRules(r) {
     r = r || {};
-    var o = { v: 2, favorites: true, events: true, after: 0, max: 0, by: {} };
+    var o = { v: 2, favorites: true, players: true, events: true, after: 0, max: 0, by: {} };
     if (typeof r.favorites === "boolean") o.favorites = r.favorites;
+    // 3.295.0 (DJ: "if a user has a player favorited, then that player's team when playing should appear on slate"): on for
+    // everyone, also rules saved before it existed; switching it off sticks
+    if (typeof r.players === "boolean") o.players = r.players;
     if (typeof r.events === "boolean") o.events = r.events;
     o.eventMode = r.eventMode === "pick" ? "pick" : "all";
     o.eventGroups = {}; if (r.eventGroups && typeof r.eventGroups === "object") Object.keys(r.eventGroups).forEach(function (k) { o.eventGroups[k] = !!r.eventGroups[k]; });
@@ -173,16 +176,30 @@
     (LG_OPTS[g.league] || []).forEach(function (key) { if (!b[key]) return; var m = MATCH[key](g, b[key]); if (m && (!best || m[1] > best[1])) best = m; });
     return best;
   }
+  // the players you follow (state.players, 134-player.js) whose team is in this game. ESPN's full team name first, so
+  // "Miami" can't be the other Miami; the short name only in pro leagues, where it's unique. A soccer club counts in every
+  // competition it plays in (Haaland's Manchester City in the Champions League and the FA Cup too)
+  function followedIn(g) {
+    if (g.custom) return [];
+    var a = String(g.away || "").toLowerCase(), h = String(g.home || "").toLowerCase(), pro = !SOCCER[g.league] && !(LEAGUES[g.league] || {}).college;
+    return (state.players || []).filter(function (p) {
+      if (!p || !(p.lg === g.league || (SOCCER[p.lg] && SOCCER[g.league]))) return false;
+      var n = String(p.teamName || "").toLowerCase(), t = String(p.team || "").toUpperCase();
+      if (n && (a === n || h === n)) return true;
+      return !!t && p.lg === g.league && (pro || !n) && (abbr(g, "away") === t || abbr(g, "home") === t);
+    });
+  }
   function ruleHits(g) {
-    var r = state.rules || RULE_DEFAULTS, hits = [], fav = !!(r.favorites && hasFav(g));
+    var r = state.rules || RULE_DEFAULTS, hits = [], fav = !!(r.favorites && hasFav(g)), pl = r.players !== false && followedIn(g).length > 0;
     if (fav) hits.push(["Your team", 100]);
+    if (pl) hits.push(["Your player", 90]);
     var b = lgRules(g.league);
     (LG_OPTS[g.league] || []).forEach(function (key) { if (!b[key]) return; var m = MATCH[key](g, b[key]); if (m) hits.push(m); });
     if (r.events && eventOn(g)) hits.push(["Event", 60]);
     hits.sort(function (a, c) { return c[1] - a[1]; });
     var seen = {}, why = [];
     hits.forEach(function (h) { if (!seen[h[0]]) { seen[h[0]] = 1; why.push(h[0]); } });
-    return { why: why, score: hits.length ? hits[0][1] : 0, fav: fav };
+    return { why: why, score: hits.length ? hits[0][1] : 0, fav: fav, keep: fav || pl };  // keep: goes on at any hour, before the game limit
   }
   function computeSlate() {
     var r = state.rules || RULE_DEFAULTS, L = state.lineup, removed = {}, cands = [], match = {};
@@ -191,11 +208,11 @@
       var h = ruleHits(g); if (!h.why.length) return;
       match[g.id] = true;
       if (removed[g.id]) return;
-      if (!h.fav && r.after && hourCT(g.start) < r.after) return;
-      cands.push({ g: g, why: h.why, score: h.score, fav: h.fav });
+      if (!h.keep && r.after && hourCT(g.start) < r.after) return;
+      cands.push({ g: g, why: h.why, score: h.score, keep: h.keep });
     });
     cands.sort(function (a, b) { return b.score - a.score || byStart(a.g, b.g); });
-    if (r.max) { var favs = cands.filter(function (c) { return c.fav; }), rest = cands.filter(function (c) { return !c.fav; }); cands = favs.concat(rest.slice(0, Math.max(0, r.max - favs.length))); }
+    if (r.max) { var favs = cands.filter(function (c) { return c.keep; }), rest = cands.filter(function (c) { return !c.keep; }); cands = favs.concat(rest.slice(0, Math.max(0, r.max - favs.length))); }
     var ids = [], set = {}, why = {};
     cands.forEach(function (c) { ids.push(c.g.id); set[c.g.id] = true; why[c.g.id] = c.why; });
     state.autoCount = ids.length;

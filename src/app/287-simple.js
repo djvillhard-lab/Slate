@@ -250,10 +250,10 @@
     }
     smBackBar(col, two); return col;
   }
-  function smRuleIds(on) { var out = []; rlGroups().forEach(function (grp) { grp[1].forEach(function (id) { if (!!rlInfo(id).on === on) out.push(id); }); }); return out; }
+  function smRuleIds(on) { var out = []; rlGroups().forEach(function (grp) { grp[1].forEach(function (id) { if (id === "players" && on && !(state.players || []).length) return; if (!!rlInfo(id).on === on) out.push(id); }); }); return out; }
   function smRuleOff(id) {
     var r = state.rules, before = clone(r);
-    if (id === "favorites") r.favorites = false; else if (id === "events") r.events = false;
+    if (id === "favorites") r.favorites = false; else if (id === "players") r.players = false; else if (id === "events") r.events = false;
     else if (id.indexOf("ev:") === 0) { r.sports = Object.assign({}, r.sports || {}); delete r.sports[id.slice(3)]; }
     else { r.by = r.by || {}; delete r.by[id.slice(3)]; }
     SM.undo = { name: rlName(id), rules: before }; rulesChanged(); smDraw(true);
@@ -287,6 +287,7 @@
       ids.forEach(function (id) {
         body.appendChild(smBtn(rlName(id), function () {
           if (id === "favorites") { state.rules.favorites = true; rulesChanged(); smGo("rules"); }
+          else if (id === "players") { state.rules.players = true; rulesChanged(); smGo("rules"); }
           else if (id === "events") { state.rules.events = true; rulesChanged(); smGo("rules"); }
           else { SM.addId = id; smGo("add2"); }
         }, "wide"));

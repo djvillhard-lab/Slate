@@ -356,7 +356,7 @@ export async function buildEmail(env, who, nowT) {
   if (d.skip) return { skip: true, why: d.skip };
   const T = paperLook(solidLook(Object.assign({}, MIDNIGHT, cleanLook(who.look) || {})));
   const mineT = Object.fromEntries((d.me.mine || []).map((i) => [i, 1])), mineY = Object.fromEntries((d.pme.mine || []).map((i) => [i, 1]));
-  const kit = slateKit({ rules: d.sett.rules, mine: mineT }), kitY = slateKit({ rules: d.sett.rules, mine: mineY }), P = painter(T, kit, tz);
+  const kit = slateKit({ rules: d.sett.rules, mine: mineT, players: d.sett.players }), kitY = slateKit({ rules: d.sett.rules, mine: mineY, players: d.sett.players }), P = painter(T, kit, tz);
   // the star next to a name: that team is one of yours (from the day's team list; the side is the one whose name matches)
   const teams = (d.sett.teams || []).map((t) => String(t).toLowerCase());
   const favSide = (m) => (g, sd) => !!m[g.id] && teams.some((t) => { const n = String(g[sd] || "").toLowerCase(); return n === t || n.indexOf(t) === 0 || t.indexOf(n) === 0; });

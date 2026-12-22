@@ -10,7 +10,7 @@
     python3 scripts/shots.py lineup --gate                                  (the log-in page; --gate invite = the sign-up page)
     SLATE_PASS=... python3 scripts/shots.py settings --readonly --name welcome-2 --eval "document.querySelector('#acct button').click(); document.querySelector('.wl-next').click()"
 
-Options: --text xs|s|m|l|xl|auto (the Text size setting, for this run only), --look dark|paper (the theme, with its own accent, for this run only), --font archivo|mona|flex|saira|noto|serif (the Font setting, for this run only), --teams "A,B" (favorite teams for this run; add --readonly so they are never saved), --newsletters "pulse,bounce" (The Athletic newsletters under the slate, for this run), --tap "sel" (a real finger tap on the first visible match, after --click), --drag "sel@dx,dy[,ms]" (a real finger drag of the first visible match, after --tap, taking ms (default 400); prints where it ended up), --yesterday (the day before: finished games), --tomorrow (the slate's next day:
+Options: --text xs|s|m|l|xl|auto (the Text size setting, for this run only), --look dark|paper (the theme, with its own accent, for this run only), --font archivo|mona|flex|saira|noto|serif (the Font setting, for this run only), --teams "A,B" (favorite teams for this run; add --readonly so they are never saved), --players "nba:3945274:Luka Doncic:LAL:Los Angeles Lakers,..." (players you follow, for this run; add --readonly), --newsletters "pulse,bounce" (The Athletic newsletters under the slate, for this run), --tap "sel" (a real finger tap on the first visible match, after --click), --drag "sel@dx,dy[,ms]" (a real finger drag of the first visible match, after --tap, taking ms (default 400); prints where it ended up), --yesterday (the day before: finished games), --tomorrow (the slate's next day:
 upcoming games), --full (the whole page, not just the first screen), --wait seconds,
 --espn-swap "a=>b,c=>d" (change ESPN request URLs, e.g. "dates=202611=>dates=202511" to show last season's games),
 --init "js" (run before the page loads, e.g. "localStorage.setItem('slate-welcome','1')" opens the welcome a new person gets), --eval "js" (run in the page just before each screenshot, e.g. to tap something; what it returns is printed), --name label (added to the file names),
@@ -104,6 +104,7 @@ def main():
     tap = None  # --tap "sel": a real touch tap, after --click
     drag = None  # --drag "sel@dx,dy": a real finger drag (touch down, move in steps, lift) from the middle of the first visible match, after --tap
     nls = None  # --newsletters "pulse,bounce": The Athletic newsletters shown under the slate, for this run only
+    players = None  # --players: the players followed, for this run only
     teams = None  # --teams "Notre Dame,Duke": favorite teams for this run only (read-only, never saved)
     sizes, wait, scroll, pages, text, tomorrow, full, look, league, filt, click = list(SIZES), 6.0, None, [], None, False, False, None, None, None, None
     oldapp = False
@@ -137,6 +138,7 @@ def main():
         if a == "--tap": tap = args[i + 1]; i += 2; continue
         if a == "--drag": drag = args[i + 1]; i += 2; continue
         if a == "--newsletters": nls = [t.strip() for t in args[i + 1].split(",") if t.strip()]; i += 2; continue
+        if a == "--players": players = [dict(zip(("lg", "id", "name", "team", "teamName"), x.strip().split(":"))) for x in args[i + 1].split(",") if x.strip()]; i += 2; continue
         if a == "--teams": teams = [t.strip() for t in args[i + 1].split(",") if t.strip()]; i += 2; continue
         if a == "--league": league = args[i + 1]; i += 2; continue
         if a == "--filter": filt = args[i + 1]; i += 2; continue
@@ -244,6 +246,7 @@ def main():
                         row["data"]["device"] = device
                         if text: row["data"]["textSize"] = text; row["data"]["textSizeWide"] = text
                         if teams: row["data"]["teams"] = teams
+                        if players: row["data"]["players"] = players
                         if nls: row["data"]["newsletters"] = nls
                         if font: row["data"]["font"] = font
                         if look: row["data"]["look"] = look; row["data"]["accent"] = {"paper": "navy"}.get(look, "green")

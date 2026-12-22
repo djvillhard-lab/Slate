@@ -103,10 +103,36 @@
   function plrFollow(P, a) {
     var list = (state.players || []).filter(function (x) { return x && !(String(x.id) === String(P.id) && x.lg === P.lg); }), on = list.length === (state.players || []).length;
     var nm = a.displayName || P.name || "Player";
-    if (on) list.push({ id: String(P.id), name: nm, lg: P.lg, team: (a.team || {}).abbreviation || "", teamName: (a.team || {}).displayName || "" });
+    if (on) list.push({ id: String(P.id), name: nm, lg: P.lg, team: plrTeam(a).abbreviation || "", teamName: plrTeam(a).displayName || "" });
     state.players = list.slice(-40);
-    saveSettings(); plrDraw(); render();
-    toast(on ? "Following " + nm + ". Their games now come with alerts." : "Stopped following " + nm + ".");
+    rulesChanged(); plrDraw();  // his team's games go on (or off) the slate right away (3.295.0)
+    toast(on ? "Following " + nm + ". Their games now come with alerts" + (state.rules && state.rules.players === false ? "." : " and go on your slate.") : "Stopped following " + nm + ".");
+  }
+  // ESPN keeps a released or retired player's last team on his page: he has no team then
+  function plrTeam(a) { return /^(free-agent|inactive|retired)$/.test(((a || {}).status || {}).type || "") ? {} : (a || {}).team || {}; }
+  // 3.295.0: a followed player's team is saved when you follow him, and a trade would leave the wrong team's games on your
+  // slate. So each player's team is checked again once a day, when the app opens (national teams stay as picked)
+  function plrTeamsFresh() {
+    if (!slatePass() || !state.settingsLoaded) return;
+    var KEY = "slate-plteam", at = {}, now = Date.now(); try { at = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) {}
+    var due = (state.players || []).filter(function (p) { return p && p.id && p.lg !== "intl" && bxBase(p.lg) && !(now - (at[p.lg + "|" + p.id] || 0) < 86400000); });
+    if (!due.length) return;
+    Promise.all(due.map(function (p) {
+      return plrGet("https://site.api.espn.com/apis/common/v3/sports/" + bxBase(p.lg) + "/athletes/" + encodeURIComponent(p.id)).then(function (j) { return j && j.athlete ? { p: p, t: plrTeam(j.athlete) } : null; });
+    })).then(function (got) {
+      var ch = false, keep = {};
+      got.forEach(function (x) {
+        if (!x) return; at[x.p.lg + "|" + x.p.id] = now;
+        var ab = x.t.abbreviation || "", nm = x.t.displayName || "";
+        state.players = (state.players || []).map(function (p) {
+          if (String(p.id) !== String(x.p.id) || p.lg !== x.p.lg || ((p.team || "") === ab && (p.teamName || "") === nm)) return p;
+          ch = true; return Object.assign({}, p, { team: ab, teamName: nm });
+        });
+      });
+      (state.players || []).forEach(function (p) { var k = p.lg + "|" + p.id; if (at[k]) keep[k] = at[k]; });
+      try { localStorage.setItem(KEY, JSON.stringify(keep)); } catch (e) {}
+      if (ch) rulesChanged();
+    });
   }
   // the whole season's games, from ESPN's game log (the overview only has the last five)
   function plrLoadLog(P) {

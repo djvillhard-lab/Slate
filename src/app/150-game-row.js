@@ -207,7 +207,7 @@
       ws = ws.filter(function (x) { return x !== "Event" || !eventKey(g); });
       if (ws.length) {
         row.classList.add("tagged");
-        var tg = el("span", "ctag" + (ws[0] === "Your team" ? " fav" : ws[0] === "Added" ? " manual" : /^(Upset watch|Close finish|Big night)$/.test(ws[0]) ? " upset" : ""), ws[0]);
+        var tg = el("span", "ctag" + (ws[0] === "Your team" || ws[0] === "Your player" ? " fav" : ws[0] === "Added" ? " manual" : /^(Upset watch|Close finish|Big night)$/.test(ws[0]) ? " upset" : ""), ws[0]);
         tg.title = "On your slate: " + ws.join(", ");
         row.appendChild(tg);
       }
