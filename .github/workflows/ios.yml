@@ -66,8 +66,14 @@ jobs:
             xcrun simctl status_bar "$UDID" override --time "7:30" || true
             xcrun simctl install "$UDID" "$APP"
             mkdir -p /tmp/sidecheck; brew install xcodegen > /dev/null 2>&1; (cd ios/tools/sidecheck && xcodegen generate -q)
-            xcodebuild test -project ios/tools/sidecheck/SideCheck.xcodeproj -scheme Checks -destination "id=$UDID" -derivedDataPath build2 > check.log 2>&1 || true
-            grep -vE "^\s+(cd|export|/Applications|builtin)|^(CompileSwift|SwiftCompile|Ld|CodeSign|Copy)" check.log | tail -330 | cut -c1-260
+            check() { xcodebuild test -project ios/tools/sidecheck/SideCheck.xcodeproj -scheme Checks -destination "id=$UDID" -derivedDataPath build2 -only-testing:Checks/Checks/$1 > check.log 2>&1 || true; grep -E "SHOT|TAP|HINGE|error:|Test Case|elementType|Window|Button|Tab" check.log | cut -c1-230 | head -${2:-120}; }
+            menu() { osascript -e 'tell application "System Events" to tell process "Simulator" to '"$1" 2>&1 || true; }
+            DEVDIR=$(xcode-select -p); open -a "$DEVDIR/Applications/Simulator.app" --args -CurrentDeviceUDID "$UDID" || true; sleep 25
+            menu 'get name of every menu item of menu 1 of menu bar item "Device" of menu bar 1'
+            defaults read com.apple.iphonesimulator 2>/dev/null | head -60 || true
+            for M in Unfold Open "Open Device" "Unfold Device" "Toggle Fold" Fold; do echo "try $M"; menu "click menu item \"$M\" of menu 1 of menu bar item \"Device\" of menu bar 1" ; done
+            sleep 6; xcrun simctl io "$UDID" enumerate | grep -iE "power|name|class|size" | head -40 || true
+            check testOpen 160
             cp /tmp/sidecheck/*.png shots/ || true
             echo "---- $WANT app log"
             xcrun simctl spawn "$UDID" log show --last 3m --style compact --predicate 'process == "Slate" OR (process == "com.apple.WebKit.WebContent" AND eventMessage CONTAINS "error")' 2>/dev/null | grep -v "^Timestamp" | tail -60 || true

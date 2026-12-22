@@ -20,7 +20,7 @@ final class Checks: XCTestCase {
     // the page really changed: its title text is on screen
     func page(_ text: String) { XCTAssertTrue(app.webViews.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] %@", text)).firstMatch.waitForExistence(timeout: 8), "page doesn't show \(text)") }
 
-    func testSidebar() {
+    func testFolded() {
         continueAfterFailure = true
         XCUIDevice.shared.orientation = .portrait
         app.launchArguments = ["-sidebar"]
@@ -41,9 +41,14 @@ final class Checks: XCTestCase {
         app.terminate(); app.launch(); sleep(12); shot("12-second-launch")   // the remembered menu: right shape from the start
         let feed = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Open the live feed'")).firstMatch
         if feed.waitForExistence(timeout: 5) { feed.tap(); sleep(4); shot("13-live-feed"); tap("Back") }
-        // open the phone
-        XCTAssertTrue(hinge(.pi), "couldn't open the phone")
-        sleep(6); shot("20-open")
+    }
+
+    // The workflow opens the phone first (Simulator's own Device menu; a test can't move the simulator's hinge)
+    func testOpen() {
+        continueAfterFailure = true
+        print("HINGE angle=\(String(describing: XCUIDevice.shared.hinge?.angle))")
+        app.launchArguments = ["-sidebar"]
+        app.launch(); sleep(18); shot("20-open")
         XCUIDevice.shared.orientation = .landscapeLeft; sleep(6); shot("21-open-sideways")
         print(app.debugDescription.prefix(3500))
         tap("All games"); shot("22-open-all-games")
@@ -51,17 +56,13 @@ final class Checks: XCTestCase {
         tap("Next day"); shot("24-two-pages-next-day")
         tap("Full screen"); shot("25-full")
         XCUIDevice.shared.orientation = .portrait; sleep(6); shot("26-open-upright")   // no side column: the page's own bar
-        XCTAssertTrue(hinge(0), "couldn't fold the phone"); sleep(6); shot("27-folded-again")
-        tap("Explore"); page("Explore"); shot("28-folded-explore")
+        XCUIDevice.shared.orientation = .landscapeLeft; sleep(6); shot("27-sideways-again")
+        tap("Explore"); page("Explore"); shot("28-open-explore")
     }
 
-    // folds or opens the simulated iPhone Duo
-    func hinge(_ angle: Double) -> Bool {
-        guard let h = XCUIDevice.shared.hinge else { return false }
-        var n: UInt32 = 0
-        if let ps = class_copyPropertyList(type(of: h), &n) { print("HINGE", (0..<Int(n)).map { String(cString: property_getName(ps[$0])) }); free(ps) }
-        guard h.responds(to: NSSelectorFromString("setAngle:")) else { return false }
-        h.setValue(angle, forKey: "angle")
-        return true
+    // The phone was folded again with the app still open
+    func testFoldedAgain() {
+        app.activate(); sleep(5); shot("30-folded-again")
+        tap("All games"); shot("31-folded-all-games")
     }
 }
