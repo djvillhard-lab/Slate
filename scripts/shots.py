@@ -17,6 +17,7 @@ upcoming games), --full (the whole page, not just the first screen), --wait seco
 --simple [l|xl|xxl] (Simple mode on for this run, at that text size; tap its buttons with --eval),
 --old-app (an iPhone app build from before Three pages: shows the Classic menu; without it the app hands the bottom of the screen to the page), --app 3.226.0 (the iPhone app version the page is told; 3.226.0+ draws its own small clock on the folded Duo),
 --pane left|right (open Duo: which side the page, game, filters and --click go to; default right; --eval runs on the whole screen),
+--sizes sbfold,sbopen (the Duo with Apple's sidebar, Slate Labs: the page beside it; --eval "JSON.stringify(SIDE.slice(-1)[0])" prints what the sidebar shows),
 --two (open Duo, 3.141.0: show two pages side by side; without it the page is full screen),
 --doc "path=file.json" (show a shared document, e.g. newsdeep/play-day-2026-12-02, with that file's contents for this run),
 --readonly (with a passcode: log in but block every save), --wx-demo (made-up weather on football, soccer and baseball games, every icon in turn), --cw-demo (made-up "watching too" names on every slate game), --frd-demo (made-up friends, an ask and a friend's slate in the Friends sheet), --gate [invite] (no passcode: show the log-in page, or the sign-up page with a pretend invite),
@@ -63,6 +64,9 @@ SIZES = {
     # unfolded and UPRIGHT with Picture in Picture on the top half: the app gets the bottom half (measured from DJ's screenshot)
     "upright": {"w": 538, "h": 454, "device": "duo", "strip": False, "inset": 0},
     "tall": {"w": 538, "h": 765, "device": "duo", "strip": False, "inset": 0},   # unfolded and upright, the whole screen (DJ, Nov 26)
+    # the iPhone Duo's own sidebar (Slate Labs, 291-duo-sidebar.js): the page's width beside iOS's 84-point column
+    "sbfold": {"w": 382, "h": 678, "device": "duo", "strip": False, "inset": 0, "side": True},
+    "sbopen": {"w": 867, "h": 669, "device": "duo", "strip": False, "inset": 0, "side": True},
     "iphone": {"w": 390, "h": 844, "device": "iphone", "strip": False, "inset": 0},
 }
 OUT = "/tmp/slate-shots"
@@ -299,6 +303,7 @@ def main():
             page.add_init_script("document.addEventListener('securitypolicyviolation',function(e){console.log('SLATECSP '+e.effectiveDirective+' '+(e.blockedURI||'inline')+(e.sample?' ['+e.sample+']':''))});")
             if safari: page.add_init_script("try{localStorage.setItem('slate-app-link','https://testflight.apple.com/join/SHOTS123')}catch(e){}")
             else: page.add_init_script("window.SLATE_NATIVE={platform:'ios',app:'" + appver + "',pageClock:" + ("true" if pageclk else "false") + ",strip:%s,webNav:%s};try{var k='lineup.look',v=JSON.parse(localStorage.getItem(k)||'{}');v.device='%s';localStorage.setItem(k,JSON.stringify(v));}catch(e){}" % ("true" if S["strip"] else "false", "false" if oldapp else "true", S["device"]))
+            if S.get("side"): page.add_init_script("if(window.top===window){window.SLATE_NATIVE.sidebar='test';window.SIDE=[];window.webkit={messageHandlers:{slate:{postMessage:function(m){if(m.t==='side')window.SIDE.push(m);}}}};}")  # SIDE: what the page told the app's sidebar to show
             # the once-only "Pick a username" page (3.213.0) would cover every shot of the test account; skip it like "Not now"
             page.add_init_script("try{sessionStorage.setItem('slate-uname-later','1')}catch(e){}")
             for js in inits: page.add_init_script("try{%s}catch(e){}" % js)
@@ -348,6 +353,7 @@ def main():
             if pw and "welcome" not in (name or ""):
                 try: page.wait_for_selector(".wl-skip", timeout=5000); page.click(".wl-skip"); page.wait_for_timeout(800)
                 except Exception: pass
+            if S.get("side"): page.evaluate("SlateApp.setSidebar(true)"); page.wait_for_timeout(600)
             if S["inset"]: page.evaluate("SlateApp.setInset(%d)" % S["inset"]); page.wait_for_timeout(400)
             if tomorrow: page.evaluate("document.getElementById('l-day-%s').click()" % ("prev" if tomorrow == "prev" else "next")); page.wait_for_timeout(int(wait * 1000))
             if rsz: page.set_viewport_size({"width": rsz[0], "height": rsz[1]}); page.wait_for_timeout(1500)

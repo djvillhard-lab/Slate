@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.294.0 (Dec 22, 2026)
+TestFlight: 3.268.4, no new build (web only)
+Slate Labs (DJ's account only): the page half of the iPhone Duo sidebar test. When the next iPhone app build arrives, a Duo sidebar switch in Settings > Look and text > Slate Labs moves Slate's buttons into iOS's own sidebar, folded or open sideways, and pages sit beside it. The same switch goes back to the current buttons. Nothing changes for anyone until that build is installed and the switch is on.
+
 ## 3.293.1 (Dec 21, 2026)
 TestFlight: 3.268.4, no new build (web only)
 Behind the scenes: old code nothing uses anymore is gone (the retired News front page's styles, the old full-screen big-moment popup, the old football leaders card, old Settings team rows). The app downloads a little less. Nothing looks or works differently.
