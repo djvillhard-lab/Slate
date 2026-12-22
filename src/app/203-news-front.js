@@ -82,7 +82,6 @@
   }
   // ----- shared pieces -----
   // 3.143.0 (DJ: "I don't like the section titles"): every section title in one place
-  var NL_T = { brk: "Just In", lead: "The Lead", stories: "The Breakdown", next: "On Deck", recaps: "In the Books", nums: "Stat Sheet", leagues: "League Check", all: "All Headlines", reads: "Long Reads" };
   var NL_KIND = { breaking: ["Breaking", "🚨"], number: ["Number", "🔢"], fun: ["Did you know", "🎲"] };
   function nlPill(text, cls, em) { var p = el("span", "nl-pill" + (cls ? " " + cls : "")); if (em) p.appendChild(nwEm(em)); p.appendChild(document.createTextNode(text)); return p; }
   function nlTags(x, dark) {
@@ -95,8 +94,6 @@
   function nlLink(x, cls) { var a = el(x.url ? "a" : "div", cls); if (x.url) { a.href = safeUrl(x.url); a.target = "_blank"; a.rel = "noopener"; } if (x.c) a.style.setProperty("--c", x.c); a.addEventListener("click", function (e) { nlOpenStory(x, e); }); return a; }
   function nlSrc(x) { return x.url ? el("span", "nl-src", "Read it on " + (x.src || "ESPN") + " ›") : null; }
   function nlImg(x, cls, w) { return x.img ? nwImg(nwPic(x.img, w || 400), cls) : null; }
-  var NL_E = { brk: "🚨", lead: "📰", stories: "🔎", next: "🔭", recaps: "🏁", nums: "🔢", leagues: "🏟️", all: "🗞️", reads: "📚" };
-  var NL_LE = { nfl: "🏈", ncaaf: "🏈", nba: "🏀", ncaam: "🏀", ncaaw: "🏀", nhl: "🏒", mlb: "⚾", epl: "⚽" };
   function nlH(title, right, em) { var h = el("div", "nl-h"), tb = el("b", null, title); if (em) { tb.insertBefore(nwEm(em), tb.firstChild); h.classList.add("em"); } h.appendChild(tb); if (right) h.appendChild(typeof right === "string" ? el("span", null, right) : right); return h; }
   // a text entry: tags, headline, summary, link, and a thumbnail on the right
   function nlEntry(x, cls) {

@@ -1,8 +1,6 @@
 /* News: the Front Page (3.139.0, DJ Nov 25, 2026). Code: src/app/203-news-front.js. nl- = pieces kept from the layouts
    tried in 3.136.0-3.138.0 (some of those rules are no longer used and can be pruned); nf- = the page as shipped. */
-.nl-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 10px; }
-.nl-tabs button { min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--muted); font: inherit; font-size: 14px; font-weight: 800; font-stretch: 88%; white-space: nowrap; }
-.nl-tabs button[aria-selected="true"] { background: color-mix(in srgb, var(--accent) 16%, var(--card)); border-color: var(--accent); color: var(--ink); }
+
 .nl { --pad: 16px; display: grid; gap: 10px; min-width: 0; }
 .nl > * { min-width: 0; }
 .nl a { color: inherit; text-decoration: none; }
@@ -15,15 +13,6 @@
 .nl .badge-logo, .nl .sec-logo img, .nl .dv-lgh img { background: none; }
 
 /* status row: who wrote it, what's new, the Generate / Update button */
-.nl-st { display: flex; align-items: center; gap: 8px; min-height: 44px; }
-.nl-stl { flex: 1; min-width: 0; font-size: 12px; font-weight: 700; line-height: 1.3; color: var(--dim); }
-.nl-busy { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
-.nl-new { flex: none; padding: 4px 8px; border-radius: 6px; background: color-mix(in srgb, var(--accent) 18%, var(--card)); color: var(--accent); font-size: 12px; font-weight: 800; white-space: nowrap; }
-.nl-up { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 8px; border: 0; background: var(--accent-fill); color: var(--on-accent, #fff); font: inherit; font-size: 14px; font-weight: 800; }
-.nl-up svg { width: 15px; height: 15px; }
-.nl-f { display: flex; flex-wrap: wrap; gap: 6px; }
-.nl-f button { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--muted); font: inherit; font-size: 13px; font-weight: 800; }
-.nl-f button[aria-pressed="true"] { border-color: var(--accent); color: var(--ink); background: color-mix(in srgb, var(--accent) 14%, var(--card)); }
 
 /* small shared pieces */
 .nl-kr { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; min-width: 0; }
@@ -36,38 +25,8 @@
 .nl-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 8px; }
 .nl-h b { font-size: 17px; font-weight: 800; font-stretch: 108%; color: var(--ink); }
 .nl-h > span { font-size: 12px; font-weight: 700; color: var(--dim); text-align: right; }
-.nl-caught { display: flex; align-items: center; gap: 10px; padding: 8px var(--pad); font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); }
-.nl-caught::before, .nl-caught::after { content: ""; flex: 1; height: 1px; background: color-mix(in srgb, var(--accent) 45%, transparent); }
-.nl-own { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 56px; margin-top: 8px; padding: 10px 14px; border-radius: 8px; border: 1px dashed var(--line); background: transparent; color: inherit; font: inherit; text-align: left; }
-.nl-own b { display: block; font-size: 15px; font-weight: 800; color: var(--ink); }
-.nl-own span span { display: block; margin-top: 2px; font-size: 12px; font-weight: 700; color: var(--dim); }
-.nl-own svg { width: 14px; height: 14px; flex: none; color: var(--dim); }
 
 /* games: a row, a tile, a poster */
-.nl-g { padding: 10px 12px; border-left: 4px solid var(--a); box-shadow: inset -4px 0 0 var(--h); cursor: pointer; }
-.nl-gr { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.nl-gr b { font-size: 15px; font-weight: 800; font-stretch: 80%; color: var(--ink); }
-.nl-gr em { font-style: normal; font-size: 11px; font-weight: 700; color: var(--dim); white-space: nowrap; }
-.nl-gr .at { font-size: 11px; font-weight: 700; color: var(--dim); margin: 0 2px; }
-.nl-gr > :not(b):not(em):not(span) { flex: none; transform: scale(.82); margin: -4px -2px; }
-.nl-gm { margin-left: auto; padding-left: 6px; font-size: 12px; font-weight: 800; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.nl p.nl-gn { margin-top: 6px; font-size: 13px; }
-.nl-ton { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-@media (min-width: 440px) { .nl-ton { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.nl-gt { overflow: hidden; display: grid; gap: 3px; padding: 8px 8px 6px; border-radius: 8px; background: linear-gradient(180deg, color-mix(in srgb, var(--a) 26%, var(--card)), color-mix(in srgb, var(--h) 26%, var(--card))); cursor: pointer; min-width: 0; }
-.nl-gt .r { display: flex; align-items: center; gap: 4px; min-width: 0; }
-.nl-gt .r > :first-child { flex: none; transform: scale(.7); margin: -6px -5px; }
-.nl-gt .r b { font-size: 14px; font-weight: 800; font-stretch: 78%; color: var(--ink); }
-.nl-gt .r em { margin-left: auto; font-style: normal; font-size: 11px; font-weight: 800; color: var(--muted); white-space: nowrap; }
-.nl-gt .m { margin-top: 2px; font-size: 10.5px; font-weight: 800; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.nl-gt .m.live { color: var(--live); }
-.nl-po { position: relative; display: grid; align-content: space-between; gap: 10px; min-height: 132px; padding: 12px; border-radius: 8px; background: linear-gradient(135deg, color-mix(in srgb, var(--a) 62%, #000) 0 50%, color-mix(in srgb, var(--h) 62%, #000) 50% 100%); color: #fff; cursor: pointer; overflow: hidden; }
-.nl-po .lg { display: flex; justify-content: space-between; align-items: center; }
-.nl-po .tx { display: grid; gap: 2px; min-width: 0; }
-.nl-po .lg { font-size: inherit; }
-.nl-po .tx b { font-size: 17px; font-weight: 800; font-stretch: 84%; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
-.nl-po .tx span { font-size: 11.5px; font-weight: 800; color: rgba(255,255,255,.88); text-shadow: 0 1px 3px rgba(0,0,0,.6); }
-.nl-po .tx .nl-why { font-weight: 600; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* a text entry with a thumbnail */
 .nl-e { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 6px; padding: 12px var(--pad); border-top: 1px solid var(--line); border-left: 4px solid var(--c, transparent); }
@@ -76,148 +35,31 @@
 .nl-e .th { width: 92px; height: 92px; border-radius: 6px; }
 .nl-e.num { grid-template-columns: auto minmax(0, 1fr); align-items: center; background: color-mix(in srgb, var(--accent) 7%, transparent); }
 .nl-e.num .n { font-size: 38px; font-weight: 800; font-stretch: 72%; line-height: 1; color: var(--accent); max-width: 150px; overflow-wrap: anywhere; }
-.nl-e.bleed, .nl-lead.bleed, .nl-w1 .nl-hr, .nl-w1 .nl-g { margin-left: calc(-1 * var(--pad)); margin-right: calc(-1 * var(--pad)); }
+.nl-e.bleed { margin-left: calc(-1 * var(--pad)); margin-right: calc(-1 * var(--pad)); }
 
 /* the photo lead */
-.nl-lead { position: relative; display: block; min-height: 250px; overflow: hidden; background: var(--card); }
-.nl-lead .bg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.nl-lead .in { position: relative; display: grid; gap: 6px; align-content: end; min-height: 250px; padding: 70px var(--pad) 14px; background: linear-gradient(180deg, rgba(0,0,0,0) 0, rgba(0,0,0,.55) 42%, rgba(0,0,0,.9) 100%); }
-.nl-lead h3 { font-size: 23px; font-weight: 800; font-stretch: 96%; line-height: 1.15; color: #fff; }
-.nl-lead p { color: rgba(255,255,255,.86); }
-.nl-lead .nl-tm { color: rgba(255,255,255,.8); }
-.nl-lead .nl-src { color: #fff; margin-top: 2px; }
-.nl-lead.noimg { min-height: 0; border-left: 4px solid var(--c, var(--accent)); }
-.nl-lead.noimg .in { min-height: 0; padding-top: 14px; background: none; }
-.nl-lead.noimg h3 { color: var(--ink); } .nl-lead.noimg p { color: var(--muted); } .nl-lead.noimg .nl-src { color: var(--accent); } .nl-lead.noimg .nl-tm { color: var(--dim); }
-.nl-lead.nl-crd { border-radius: 8px; --pad: 14px; }
 
 /* Wire 1 and the Combo: edge to edge */
 .nl-w1 { display: block; }
-.nl-hr { display: flex; align-items: baseline; gap: 8px; padding: 14px var(--pad) 8px; background: var(--bg); border-top: 1px solid var(--line); }
-.nl-hr b { font-size: 20px; font-weight: 800; font-stretch: 78%; color: var(--ink); }
-.nl-hr span { font-size: 12px; font-weight: 700; color: var(--dim); }
-.nl-hr i { margin-left: auto; font-style: normal; font-size: 12px; font-weight: 800; color: var(--accent); }
-.nl-w1 .nl-g { border-radius: 0; padding: 12px var(--pad); border-top: 1px solid var(--line); }
 
 /* Wire 2: the mosaic */
-.nl-mo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; gap: 8px; margin: 0 calc(8px - var(--pad)); }
-.nl-t { position: relative; display: grid; align-content: start; gap: 6px; min-height: 150px; padding: 10px; border-radius: 8px; background: var(--card); border-top: 3px solid var(--c, var(--line)); overflow: hidden; }
-.nl-t h4 { font-size: 15px; }
-.nl-t p { font-size: 13px; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
-.nl-t .nl-tm { display: none; }
-.nl-t.ph { min-height: 190px; padding: 0; align-content: space-between; border-top: 0; }
-.nl-t.ph .bg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.nl-t.ph .top { position: relative; padding: 8px; }
-.nl-t.ph .in { position: relative; padding: 36px 10px 10px; background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.88) 60%); }
-.nl-t.ph h4 { color: #fff; } .nl-t.ph p { color: rgba(255,255,255,.86); margin-top: 4px; }
-.nl-t.wide { grid-column: 1 / -1; min-height: 240px; }
-.nl-t.wide h4 { font-size: 21px; line-height: 1.15; }
-.nl-t.nl-nm { background: color-mix(in srgb, var(--accent) 10%, var(--card)); border-top-color: var(--accent); }
-.nl-t.nl-nm .n { font-size: 40px; font-weight: 800; font-stretch: 72%; line-height: 1; color: var(--accent); overflow-wrap: anywhere; }
-.nl-mo .nl-po { min-height: 150px; }
 
 /* Wire 3: the board */
-.nl-nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; }
-.nl-nums.nl-2c { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.nl-n { display: grid; gap: 4px; align-content: start; padding: 10px; border-radius: 8px; background: var(--card); border-top: 3px solid var(--c, var(--accent)); }
-.nl-n b { font-size: 28px; font-weight: 800; font-stretch: 72%; line-height: 1; color: var(--accent); overflow-wrap: anywhere; }
-.nl-n span { font-size: 12px; font-weight: 700; line-height: 1.3; color: var(--muted); }
-.nl-rows { margin: 0 calc(-1 * var(--pad)); }
-.nl-r { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 10px var(--pad) 10px calc(var(--pad) - 4px); border-top: 1px solid var(--line); border-left: 4px solid var(--c, transparent); }
-.nl-r.new { background: color-mix(in srgb, var(--accent) 6%, transparent); }
-.nl-r .t { font-size: 13px; font-weight: 800; font-stretch: 80%; color: var(--muted); padding-top: 2px; white-space: nowrap; }
-.nl-r.new .t { color: var(--accent); }
-.nl-r h4 { font-size: 15px; margin: 4px 0 2px; }
-.nl-r p { font-size: 13px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.nl-r .th { width: 60px; height: 60px; border-radius: 6px; }
-.nl-r .n { font-size: 24px; font-weight: 800; font-stretch: 72%; color: var(--accent); max-width: 96px; text-align: right; overflow-wrap: anywhere; line-height: 1.05; }
 
 /* A: the Rundown */
-.nl-it { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; padding: 12px; border-top: 1px solid var(--line); }
-.nl-it:first-child { border-top: 0; }
-.nl-rk { font-size: 30px; font-weight: 800; font-stretch: 70%; line-height: 1; color: color-mix(in srgb, var(--c, var(--accent)) 62%, var(--ink)); text-align: center; }
-.nl-it h4 { margin-bottom: 4px; }
-.nl-it .nl-kr { margin-top: 8px; }
-.nl-it .nl-src { margin: 0 0 0 auto; }
-.nl-num { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; padding: 14px; }
-.nl-num > b { font-size: 50px; font-weight: 800; font-stretch: 70%; line-height: 1; color: var(--accent); max-width: 170px; overflow-wrap: anywhere; }
-.nl-num h4 { margin-bottom: 4px; }
-.nl-lr { display: grid; grid-template-columns: 46px minmax(0, 1fr) 14px; gap: 10px; align-items: center; width: 100%; min-height: 52px; padding: 10px 12px; border: 0; border-top: 1px solid var(--line); background: none; color: inherit; font: inherit; text-align: left; }
-.nl-lr:first-child { border-top: 0; }
-.nl-lr b { font-size: 14px; font-weight: 800; font-stretch: 80%; color: var(--accent); }
-.nl-lr span { font-size: 13.5px; font-weight: 600; line-height: 1.38; color: var(--ink); }
-.nl-lr svg { width: 14px; height: 14px; color: var(--dim); }
 
 /* B: the Wire as a timeline */
-.nl-tl { display: grid; gap: 10px; position: relative; }
-.nl-tl::before { content: ""; position: absolute; left: 47px; top: 4px; bottom: 4px; width: 2px; background: var(--line); }
-.nl-te { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 20px; position: relative; }
-.nl-te::before { content: ""; position: absolute; left: 43px; top: 16px; width: 10px; height: 10px; border-radius: 50%; background: var(--c, var(--dim)); box-shadow: 0 0 0 3px var(--bg); }
-.nl-te .t { padding-top: 12px; font-size: 13px; font-weight: 800; font-stretch: 78%; color: var(--muted); text-align: right; white-space: nowrap; }
-.nl-tc { display: grid; gap: 6px; padding: 12px; }
-.nl-tc .ph { width: calc(100% + 24px); height: 150px; margin: -12px -12px 4px; }
-.nl-tc .big { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; }
-.nl-tc .big > b { font-size: 40px; font-weight: 800; font-stretch: 70%; line-height: 1; color: var(--accent); max-width: 130px; overflow-wrap: anywhere; }
-.nl-tc .nl-src { margin-top: 0; }
-.nl-tl .nl-caught { padding-left: 0; padding-right: 0; }
 
 /* C: the Slate Daily */
-.nl-mast { display: grid; gap: 2px; padding: 6px 0 10px; border-bottom: 3px double var(--line); text-align: center; }
-.nl-mast b { font-size: 30px; font-weight: 800; font-stretch: 118%; letter-spacing: -.01em; color: var(--ink); line-height: 1.05; }
-.nl-mast span { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
-.nl-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.nl-s2 { display: block; }
-.nl-s2 img { width: 100%; height: 104px; }
-.nl-s2 > div { display: grid; gap: 6px; padding: 10px; }
-.nl-s2 h4 { font-size: 14.5px; }
-.nl-posts { display: grid; gap: 6px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.nl-posts.nl-p1 { grid-template-columns: 1fr; } .nl-posts.nl-p2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.nl-posts .nl-po { padding: 10px 8px; min-height: 120px; }
-.nl-posts.nl-p3 .nl-po .lg > * { transform: scale(.8); margin: -3px; }
-.nl-posts.nl-p3 .nl-po .tx b { font-size: 14px; }
-.nl-q { display: block; padding: 12px; border-top: 1px solid var(--line); border-left: 4px solid var(--c, transparent); }
-.nl-q:first-child { border-top: 0; }
-.nl-q p { color: var(--muted); margin-top: 6px; } .nl-q .nl-kr + p { margin-top: 6px; } .nl-q > p:first-child { margin-top: 0; }
-.nl-q p b { color: var(--ink); font-weight: 800; }
 
 /* D: the Deck */
-.nl-deck { display: grid; gap: 12px; }
-.nl-dc { position: relative; display: grid; align-content: end; min-height: min(68vh, 560px); border-radius: 8px; background: var(--card); overflow: hidden; cursor: default; }
-.nl-dc[role] { cursor: pointer; }
-.nl-dc .bg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.nl-dc .sh { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.05) 20%, rgba(0,0,0,.9) 88%); }
-.nl-dc .in { position: relative; display: grid; gap: 10px; padding: 18px 16px 34px; }
-.nl-dc .k { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
-.nl-dc h3 { font-size: 27px; font-weight: 800; font-stretch: 94%; line-height: 1.12; color: var(--ink); }
-.nl-dc h3.sm { font-size: 20px; }
-.nl-dc p { font-size: 15.5px; }
-.nl-dc.lead:not(.flat) h3, .nl-dc.mu h3 { color: #fff; }
-.nl-dc.lead:not(.flat) p, .nl-dc.mu p { color: rgba(255,255,255,.88); }
-.nl-dc.lead:not(.flat) .k, .nl-dc.mu .k, .nl-dc.lead:not(.flat) .nl-src { color: #fff; }
-.nl-dc.mu { background: linear-gradient(135deg, color-mix(in srgb, var(--a) 70%, #000) 0 50%, color-mix(in srgb, var(--h) 70%, #000) 50% 100%); }
-.nl-dc .lg2 { position: absolute; top: 16%; left: 0; right: 0; display: flex; justify-content: space-around; align-items: center; }
-.nl-dc .lg2 > * { transform: scale(2); }
-.nl-dc .row { display: flex; flex-wrap: wrap; gap: 6px; }
-.nl-dc .row span { padding: 4px 8px; border-radius: 6px; background: rgba(0,0,0,.45); color: #fff; font-size: 12px; font-weight: 800; }
-.nl-dc.num, .nl-dc.hits { align-content: center; }
-.nl-dc .big { font-size: 92px; font-weight: 800; font-stretch: 68%; line-height: .95; color: var(--accent); overflow-wrap: anywhere; }
-.nl-dc .ht { display: grid; gap: 4px; padding: 12px 0 12px 12px; border-left: 4px solid var(--c, var(--accent)); min-height: 44px; }
-.nl-dc .ht b { font-size: 17px; font-weight: 800; line-height: 1.25; color: var(--ink); }
-.nl-dc .ht span { font-size: 14px; font-weight: 600; line-height: 1.4; color: var(--muted); }
-.nl-dc .dots { position: absolute; left: 0; right: 0; bottom: 12px; display: flex; justify-content: center; gap: 5px; }
-.nl-dc .dots i { width: 16px; height: 3px; border-radius: 2px; background: rgba(140,140,140,.4); }
-.nl-dc .dots i.on { background: var(--accent); }
 
 /* Front Page (3.138.0): Wire 1 + Wire 2 + Rundown + Daily */
-.nl-bp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 calc(8px - var(--pad)); }
-.nl-bp.one { grid-template-columns: 1fr; }
-.nl-bp .nl-po { min-height: 148px; }
-.nl-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 8px; margin: 0 calc(-1 * var(--pad)); border-top: 1px solid var(--line); }
 
 /* a story on the other half of the unfolded Duo */
 .nl-svbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
 .nl-svbar b { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
-.nl-svx { min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 14px; font-weight: 800; }
+
 .nl-svp { width: calc(100% + 2 * var(--pad)); max-width: none; height: auto; aspect-ratio: 16 / 9; margin: 0 calc(-1 * var(--pad)); }
 .nl-sva { display: grid; gap: 10px; padding-left: 12px; border-left: 4px solid var(--c, var(--accent)); }
 .nl-sva h3 { font-size: 24px; font-weight: 800; font-stretch: 96%; line-height: 1.15; color: var(--ink); }
@@ -228,89 +70,23 @@
 
 /* ----- the Front Page as shipped (3.139.0) ----- */
 .nf { gap: 12px; }
-.nf-pills { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 2px calc(-1 * var(--pad)) 0; padding: 2px var(--pad) 4px; -webkit-overflow-scrolling: touch; }
-.nf-pills::-webkit-scrollbar { display: none; }
-.nf-pill { position: relative; flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid var(--line); background: var(--card); color: var(--muted); font: inherit; white-space: nowrap; }
-.nf-pill b { font-size: 14.5px; font-weight: 800; font-stretch: 92%; }
-.nf-pill.lg b { font-stretch: 80%; letter-spacing: .03em; }
-.nf-pill i { font-style: normal; min-width: 20px; padding: 2px 6px; border-radius: 10px; background: var(--raise); color: var(--muted); font-size: 11px; font-weight: 800; text-align: center; }
-.nf-pill u { position: absolute; top: 7px; right: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--live); box-shadow: 0 0 0 2px var(--card); }
-.nf-pill[aria-selected="true"] { background: var(--accent-fill); border-color: transparent; color: var(--on-accent, #fff); }
-.nf-pill[aria-selected="true"] i { background: rgba(0,0,0,.22); color: inherit; }
-.nf-st { display: flex; align-items: center; gap: 8px; min-height: 24px; font-size: 12px; font-weight: 700; line-height: 1.3; color: var(--dim); }
-.nf-st > span:first-of-type { flex: 1; min-width: 0; }
-.nf-g { display: block; }
-.nf-g.tap { cursor: pointer; }
-.nf-gh { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; padding: 12px; color: #fff; background: linear-gradient(105deg, color-mix(in srgb, var(--a) 68%, #000) 0 49.6%, color-mix(in srgb, var(--h) 68%, #000) 50.4% 100%); }
-.nf-gs { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.nf-gs.home { flex-direction: row-reverse; text-align: right; }
-.nf-gs > :first-child { flex: none; }
-.nf-gt { display: grid; min-width: 0; }
-.nf-gt b { font-size: 19px; font-weight: 800; font-stretch: 78%; line-height: 1.05; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.55); white-space: nowrap; }
-.nf-gt em { font-style: normal; font-size: 11px; font-weight: 800; color: rgba(255,255,255,.85); text-shadow: 0 1px 3px rgba(0,0,0,.55); }
-.nf-gm { display: grid; justify-items: center; gap: 1px; padding: 5px 10px; border-radius: 8px; background: rgba(0,0,0,.5); }
-.nf-gm b { font-size: 20px; font-weight: 800; font-stretch: 76%; line-height: 1.05; color: #fff; white-space: nowrap; }
-.nf-gm b.tm { font-size: 16px; }
-.nf-gm span { font-size: 10.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: rgba(255,255,255,.85); white-space: nowrap; max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
-.nf-gm .live { color: #ff6b60; }
-.nf-gb { display: grid; gap: 7px; padding: 12px; }
-.nf-gb h4 { font-size: 17px; }
-.nf-gb p { font-size: 14.5px; line-height: 1.45; color: var(--ink); font-weight: 500; }
-.nl .nf-gb p.nf-x { font-size: 13.5px; color: var(--muted); font-weight: 600; padding-top: 8px; border-top: 1px solid var(--line); }
-.nf-x b { color: var(--ink); font-weight: 800; }
-.nf-note { font-size: 11px; font-weight: 700; color: var(--dim); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.nf-more { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; margin-top: -4px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--accent); font: inherit; font-size: 14px; font-weight: 800; }
-.nf-more svg { width: 14px; height: 14px; }
-.nf-lg { display: grid; gap: 6px; width: 100%; padding: 12px; border: 0; color: inherit; font: inherit; text-align: left; }
-.nf-lh { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
-.nf-lh b { flex: none; font-size: 15px; font-weight: 800; font-stretch: 80%; letter-spacing: .03em; color: var(--accent); }
-.nf-lh span { flex: 1; min-width: 0; font-size: 15.5px; font-weight: 800; line-height: 1.25; color: var(--ink); }
-.nf-lh svg { flex: none; width: 14px; height: 14px; color: var(--dim); align-self: center; }
-.nf-lg p { font-size: 14.5px; line-height: 1.45; color: var(--muted); }
-.nl-n .t { font-size: 13.5px; font-weight: 800; color: var(--ink); }
 
 /* 3.140.2 (DJ): clear of the Dynamic Island, folded Duo and the unfolded right half (--nf-isl set in nlRender) */
-.nf-pills { margin-right: calc(var(--nf-isl, 0px) / var(--z, 1) - var(--pad)); overscroll-behavior-x: contain; touch-action: pan-x; }
-.nf-st { margin-right: calc(var(--nf-isl, 0px) / var(--z, 1)); }
-.nf > .nl-lead.bleed .nl-kr { padding-right: calc(var(--nf-isl, 0px) / var(--z, 1)); }
 
 /* ---------- 3.143.0 (DJ: new section titles, Claude's breakdowns first, breaking headlines as they are) ---------- */
 .nf .nl-h b { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 900; font-stretch: 125%; letter-spacing: .06em; text-transform: uppercase; }
 .nf .nl-h b::before { content: ""; flex: none; width: 4px; height: 16px; border-radius: 1px; background: var(--ink); }
 .nf .nl-h > span { font-size: 11.5px; }
-.nf-ji { display: grid; padding: 0 12px; }
-.nf-j { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 0; color: inherit; text-decoration: none; }
-.nf-j + .nf-j { border-top: 1px solid var(--line); }
-.nf-j > .badge { flex: none; }
-.nf-jl { flex: none; width: 42px; text-align: center; font-size: 11px; font-weight: 800; font-stretch: 80%; letter-spacing: .04em; color: var(--dim); }
-.nf-j .tt { flex: 1; min-width: 0; display: grid; gap: 2px; }
-.nf-j .tt i { display: flex; align-items: center; gap: 6px; font-style: normal; font-size: 11.5px; font-weight: 800; font-stretch: 80%; letter-spacing: .03em; color: var(--live); font-variant-numeric: tabular-nums; }
-.nf-j .tt i u { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
-.nf-j .tt b { font-size: 14.5px; font-weight: 700; line-height: 1.3; color: var(--ink); }
-.nf-j.nw .tt b { font-weight: 800; }
-.nf-j svg { flex: none; width: 12px; height: 12px; color: var(--dim); }
+
 /* 3.144.2 (DJ: bigger pictures, more team colors and logos) */
-.nf-s { display: block; padding: 0; overflow: hidden; color: inherit; text-decoration: none; border-top: 4px solid var(--c, var(--line)); }
-.nf-sp { position: relative; display: flex; align-items: flex-end; aspect-ratio: 16 / 9; max-height: 230px; width: 100%; background: var(--raise); }
-.nf-sp .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 25%; }
-.nf-sp.noimg { aspect-ratio: auto; min-height: 56px; background: color-mix(in srgb, var(--c, var(--raise)) 62%, var(--card)); }
-.nf-tm { position: relative; display: inline-flex; align-items: center; gap: 8px; margin: 8px; padding: 5px 10px 5px 5px; border-radius: 6px; background: rgba(0,0,0,.62); color: #fff; }
-.nf-tm b { font-size: 13px; font-weight: 800; font-stretch: 90%; }
-.nf-tm.ln { margin: 8px 0 2px; background: color-mix(in srgb, var(--c, var(--raise)) 62%, var(--card)); }
-.nf-sb { display: grid; gap: 8px; padding: 12px; }
-.nf-sb h4 { font-size: 19px; font-weight: 800; line-height: 1.2; color: var(--ink); }
-.nl .nf-sb > p { font-size: 15px; line-height: 1.5; color: var(--ink); }
-.nf-ld { border-left: 4px solid var(--c, var(--line)); }
+
 .nl-e .th { width: 116px; height: 116px; }
-.nl-e > .nl-kr > .badge, .nl-n > .badge { flex: none; }
-.nl-n.tmd { position: relative; padding-right: 54px; }
-.nl-n.tmd > .badge { position: absolute; top: 8px; right: 8px; }
-.nl-lead, .nl-lead .in { min-height: 300px; }
+.nl-e > .nl-kr > .badge { flex: none; }
+
 .nf-dp { display: grid; gap: 6px; padding-top: 8px; border-top: 1px solid var(--line); }
 .nl .nf-dp p { font-size: 13.5px; line-height: 1.45; color: var(--muted); }
 .nf-dp p b { display: block; font-size: 11px; font-weight: 900; font-stretch: 110%; letter-spacing: .06em; text-transform: uppercase; color: var(--ink); }
-.nf-ld { margin-top: -6px; padding: 4px 12px 12px; }
-.nf-ld .nf-dp { border-top: 0; }
+
 .nl-sva .nf-dp { margin-top: 10px; }
 
 /* ---------- 3.145.0 (DJ picked "Section button"): the News sections in the bar's bottom-right button ---------- */
@@ -320,8 +96,7 @@
 .n3-rail.nws .n3-lg i { flex: none; font-style: normal; font-size: 11.5px; font-weight: 800; color: var(--dim); font-variant-numeric: tabular-nums; }
 .n3-rail.nws .n3-lg u { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
 .n3-fb.nws-new::after { content: ""; position: absolute; top: 8px; right: 8px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
-.nf-cur { display: flex; align-items: center; gap: 12px; min-height: 48px; margin-right: calc(var(--nf-isl, 0px) / var(--z, 1)); }
-.nf-cur b { flex: 1; min-width: 0; font-size: 20px; font-weight: 900; font-stretch: 120%; text-transform: uppercase; letter-spacing: .04em; color: var(--ink); }
+
 /* 3.149.2 (DJ: one Back button, the app's own). This copy of it is only for the half of the unfolded Duo that has no Back of its own. */
 .nf-fab { position: fixed; right: max(12px, calc((var(--strip-w, 0px) - 58px) / 2)); bottom: max(12px, env(safe-area-inset-bottom, 0px)); z-index: 13; width: 58px; height: 58px; padding: 0; border-radius: 50%; display: grid; place-items: center; color: var(--accent); background: var(--glass-clear, var(--card)); -webkit-backdrop-filter: blur(6px) saturate(180%); backdrop-filter: blur(6px) saturate(180%); border: 1px solid var(--glass-edge, var(--line)); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 8px 24px rgba(0,0,0,.28); }
 .nf-fab svg { width: 24px; height: 24px; }
@@ -330,85 +105,28 @@
 .nl-svbar { justify-content: flex-start; }
 
 /* ---------- 3.161.0 (DJ: each News section is a sideways wheel of all its cards) ---------- */
-.nf-wh { display: flex; align-items: stretch; gap: 10px; margin: 0 calc(-1 * var(--pad)); padding: 2px var(--pad) 6px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-padding-left: var(--pad); overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
-.nf-wh::-webkit-scrollbar { display: none; }
-.nf-wh > .nf-wc { flex: 0 0 min(86%, 420px); min-width: 0; margin: 0; scroll-snap-align: start; }
-.nf-wh.sm > .nf-wc { flex-basis: min(44%, 200px); }
-.nf-wh > .nf-g, .nf-wh > .nf-s, .nf-wh > .nf-lg, .nf-wh > .nf-ji { align-self: stretch; }
-.nf-wh > .nf-ji { align-content: start; }
 
 /* ---------- 3.163.0 (DJ: a page designed fresh each write-up): the day's theme and Claude's own sections ---------- */
-.nf-th { display: grid; gap: 6px; margin: 0 calc(-1 * var(--pad)); padding: 18px var(--pad) 16px; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 26%, var(--card)), var(--card) 70%); border-top: 3px solid var(--accent); border-bottom: 1px solid var(--line); }
-.nf-th span { font-size: 11.5px; font-weight: 800; font-stretch: 110%; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.nf-th h2 { font-size: 30px; font-weight: 900; font-stretch: 122%; line-height: 1.02; text-transform: uppercase; letter-spacing: .01em; color: var(--ink); overflow-wrap: anywhere; }
-.nl .nf-th p { font-size: 15px; line-height: 1.45; color: var(--ink); }
-.nl p.nf-in { margin-top: -4px; font-size: 14px; line-height: 1.4; color: var(--muted); }
-.nf-qa { display: grid; padding: 0 12px; }
-.nf-qa > div { display: grid; gap: 4px; padding: 12px 0; }
-.nf-qa > div + div { border-top: 1px solid var(--line); }
-.nf-qa h4 { font-size: 16px; font-weight: 800; line-height: 1.25; color: var(--ink); }
-.nl .nf-qa p { font-size: 14.5px; line-height: 1.45; color: var(--muted); }
 
 /* ---------- 3.164.0 (DJ: the featured day is its own card: paragraph, matchups, their stories) ---------- */
-.nf-ft { display: grid; gap: 10px; margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad) 16px; background: color-mix(in srgb, var(--accent) 7%, var(--card)); border-top: 3px solid var(--accent); border-bottom: 1px solid var(--line); }
-.nf-fth { display: grid; gap: 8px; margin: 0 calc(-1 * var(--pad)); padding: 18px var(--pad) 14px; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 28%, var(--card)), transparent 75%); }
-.nf-fth span { font-size: 11.5px; font-weight: 800; font-stretch: 110%; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.nf-fth h2 { font-size: 30px; font-weight: 900; font-stretch: 122%; line-height: 1.02; text-transform: uppercase; letter-spacing: .01em; color: var(--ink); overflow-wrap: anywhere; }
-.nl .nf-fth p { font-size: 15.5px; line-height: 1.5; color: var(--ink); }
-.nf-ft h5 { margin-top: 4px; font-size: 12px; font-weight: 900; font-stretch: 120%; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
-.nf-ft > .nf-g { background: var(--bg, var(--card)); }
-.nf-fsl { display: grid; border-radius: 8px; background: var(--bg, var(--card)); padding: 0 12px; }
-.nf-fs { display: flex; align-items: flex-start; gap: 10px; padding: 12px 0; color: inherit; text-decoration: none; }
-.nf-fs + .nf-fs { border-top: 1px solid var(--line); }
-.nf-fs > .badge { flex: none; margin-top: 2px; }
-.nf-fs > div { flex: 1; min-width: 0; display: grid; gap: 4px; }
-.nf-fs h4 { font-size: 16px; font-weight: 800; line-height: 1.25; color: var(--ink); }
-.nl .nf-fs p { font-size: 14.5px; line-height: 1.45; color: var(--muted); }
 
 /* ---------- 3.166.0 (DJ: "News needs emojis, images, etc. to help it stand out"; then "Photo behind for thanksgiving, but
    not for others. Usually should be full images with no text over it") ---------- */
 .nf .nl-h.em b::before { display: none; }
 .nf .nl-h.em b .nx-em { font-size: 18px; line-height: 1; }
 /* the featured day: a big event wears its photo behind the words; any other day's photo sits clear above them */
-.nf-fth.ph { position: relative; overflow: hidden; padding-top: 120px; background: var(--card); }
-.nf-fth.ph > .nf-ftp { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 25%; }
-.nf-fth.ph::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.15), rgba(0,0,0,.72) 45%, rgba(0,0,0,.9)); }
-.nf-fth.ph > span, .nf-fth.ph > h2, .nf-fth.ph > p { position: relative; z-index: 1; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
-.nf-fth.ph > span { color: rgba(255,255,255,.8); }
-.nf-fth.cl { padding-top: 0; }
-.nf-fth.cl > .nf-ftp { display: block; width: calc(100% + 2 * var(--pad)); max-width: none; margin: 0 calc(-1 * var(--pad)) 6px; aspect-ratio: 16 / 9; object-fit: cover; object-position: center 25%; }
-.nf-fs > .nf-fsp { flex: none; width: 92px; height: 70px; border-radius: 6px; object-fit: cover; }
-.nf-lg.ph { padding-top: 0; overflow: hidden; }
-.nf-lg.ph > .nf-lp { display: block; width: calc(100% + 24px); max-width: none; height: 120px; margin: 0 -12px 4px; object-fit: cover; object-position: center 25%; }
-.nf-lh > .nx-em { flex: none; font-size: 16px; }
-.nl .nf-gb p.nf-x.hd { display: flex; align-items: center; gap: 8px; }
-.nf-x > .nf-hd { flex: none; width: 48px; height: 48px; border-radius: 50%; object-fit: cover; object-position: top; background: var(--raise); border: 2px solid var(--accent); }
+
 /* every other photo is shown whole, with its words beneath it: the lead and the photo tiles */
-.nl-lead.clr, .nl-lead.clr .in { min-height: 0; }
-.nl-lead.clr .bg { position: static; display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: center 25%; }
-.nl-lead.clr .in { padding: 12px var(--pad) 14px; background: none; }
-.nl-lead.clr h3 { color: var(--ink); } .nl-lead.clr p { color: var(--muted); } .nl-lead.clr .nl-src { color: var(--accent); } .nl-lead.clr .nl-tm { color: var(--dim); }
-.nl-t.ph { display: flex; flex-direction: column; min-height: 0; }
-.nl-t.ph .bg { position: static; display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: center 25%; order: -1; }
-.nl-t.ph .top { padding: 8px 10px 0; }
-.nl-t.ph .in { padding: 6px 10px 10px; background: none; }
-.nl-t.ph h4 { color: var(--ink); } .nl-t.ph p { color: var(--muted); }
 
 /* ---------- 3.183.0 (DJ: a Live section, the biggest games on right now) ---------- */
-.nf-lv { display: grid; gap: 6px; align-content: start; width: 100%; min-height: 44px; padding: 10px; border: 0; border-top: 3px solid var(--live, #e5484d); color: inherit; font: inherit; text-align: left; }
-.nf-lvt { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; min-width: 0; }
-.nf-lvt b { font-size: 12px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; color: var(--live, #e5484d); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.nf-lvt span { flex: none; font-size: 10.5px; font-weight: 700; color: var(--dim); white-space: nowrap; }
-.nf-lvr { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--ink); }   /* neither side is grayed while the game is live (DJ, 3.133.2) */
-.nf-lvr > .badge { flex: none; }
-.nf-lvr span { flex: 1; min-width: 0; font-size: 16px; font-weight: 800; font-stretch: 80%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.nf-lvr b { flex: none; font-size: 20px; font-weight: 800; font-stretch: 76%; line-height: 1; }
+
+   /* neither side is grayed while the game is live (DJ, 3.133.2) */
 
 /* ---------- Discover (3.202.0, DJ Dec 1, 2026). Code: src/app/204-discover.js. Only DJ sees it for now. ----------
    DJ's rules: vertical scrolling only and nothing cut off (every text wraps, no sideways strips but the app's own filter
    rows); cards share one header (league, team, kind); team colors tint the cards; red is live only. */
 .dv { gap: 12px; }
-.dv-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--live); flex: none; }
+
 .dv-sec { display: flex; align-items: baseline; gap: 8px; margin: 10px 0 -2px; }
 .dv-sec h3 { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; font-size: 22px; line-height: 1.05; font-weight: 900; font-stretch: 76%; text-transform: uppercase; color: var(--ink); }
 .dv-sec > span { flex: none; font-size: 12px; font-weight: 700; color: var(--dim); }
@@ -537,8 +255,7 @@
 .dv-done { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px 12px 6px; text-align: center; }
 .dv-done b { font-size: 15px; font-weight: 800; color: var(--ink); }
 .dv-done span { font-size: 12px; color: var(--dim); }
-.dv-sw { justify-self: center; align-self: center; height: 44px !important; margin: 8px 0 4px; padding: 0 16px; }
-.dv-sw svg { width: 14px; height: 14px; }
+
 /* the folded Duo and the unfolded right half: the tab row already stops short of the Dynamic Island (its right margin), so the app's fade over that corner is not added on top, and all four tabs stay readable */
 /* 3.202.1 (DJ: "I want the team ranking to be small and in front of the team name"): the rank as the app draws it elsewhere */
 .dv-rk { font-style: normal; font-size: 11px; font-weight: 800; font-stretch: 100%; color: var(--muted); align-self: center; }
@@ -569,8 +286,7 @@
 .dv-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .dv-seg button { min-height: 44px; padding: 4px 6px; border-radius: 8px; border: 1px solid var(--line); background: var(--raise); color: var(--muted); font: inherit; font-size: 13px; font-weight: 800; }
 .dv-seg button[aria-pressed="true"] { border-color: transparent; background: var(--accent-fill); color: var(--on-accent, #fff); }
-.dv-sec.dv-team { align-items: center; margin-top: 16px; }
-.dv-sec.dv-team > :first-child:not(h3) { flex: none; }
+
 /* 3.204.2 (DJ: "the filter on explore page should stay top of the page when scrolling"): the tab row stays under the top bar */
 /* 3.204.3: the tab row is only as wide as its three tabs; My teams is one closed dropdown per team */
 .dv-card.dv-tm { gap: 8px; border-color: color-mix(in srgb, var(--c1) 45%, var(--line)); background: linear-gradient(120deg, color-mix(in srgb, var(--c1) 16%, var(--card)), var(--card) 65%); }
@@ -642,7 +358,7 @@ button.dv-lb.sel { background: color-mix(in srgb, var(--accent) 12%, transparent
 .dv-lbq { padding-top: 8px; border-top: 1px solid var(--line); }
 .dv-lb.nq > strong, .dv-lb.nq .nm b { color: var(--muted); }
 .dv-lb.nq .bar { background: var(--dim); }
-.dv-rh { margin: 0; font-size: 13px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; color: var(--head); }
+
 .dv-lb > strong { min-width: 44px; }
 /* 3.217.0: Make Picks, how each team comes in (the write-up's pnotes), between the matchup read and the picks */
 .dv-tp { display: flex; flex-direction: column; gap: 8px; }
@@ -776,7 +492,7 @@ button.dv-lb.sel { background: color-mix(in srgb, var(--accent) 12%, transparent
 .dv-lgh .sec-logo img { width: 36px; height: 36px; object-fit: contain; }
 .dv-lgh h2 { margin: 0; font-size: 28px; line-height: 1.1; font-weight: 800; font-stretch: 112%; color: var(--ink); }
 .dv-lgh span { display: block; margin-top: 2px; font-size: 13px; font-weight: 700; color: var(--muted); }
-.dv-lgst { flex-wrap: wrap; margin-top: 12px; }
+
 /* 3.254.0 (DJ, Dec 15: league pages with "top players, games, plays, performances ... fun scrolling"): 206-league-page.js */
 .nl .rk-face img, .nl .lp-pf .badge-logo, .nl .lp-ld .badge-logo { background: none; }
 .nl .rk-face img { object-fit: contain; }

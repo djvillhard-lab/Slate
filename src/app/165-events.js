@@ -463,41 +463,6 @@
     gr.appendChild(gt);
     return gr;
   }
-  // the Slate rules section: a card per sport, like the league cards (closed, with a one-line summary)
-  function evRulesBlock() {
-    var r = state.rules || {}, wrap = el("div");
-    var h = el("div", "sec"); h.appendChild(el("h2", null, "Golf and racing")); h.appendChild(el("span", "count", "Off unless you turn them on")); wrap.appendChild(h);
-    var cards = el("div", "lgcards");
-    EV_ORDER.forEach(function (k) {
-      var b = (r.sports || {})[k] || {}, opts = EV_RULES[k], on = opts.filter(function (x) { return b[x[0]]; });
-      var open = !!(state.lgOpen && state.lgOpen["ev-" + k]);
-      var card = el("section", "lgcard" + (on.length ? " on" : "") + (open ? " open" : ""));
-      var head = el("button", "lg-head"); head.type = "button"; head.setAttribute("aria-expanded", open ? "true" : "false");
-      var ic = svgIcon(EV_SPORTS[k].golf ? "M8 21V3l9 4-9 4M4.5 21h9" : "M6 21V4h12l-2.5 4L18 12H6M6 8h3v4M12 4v4h3.5M12 8v4", false); ic.classList.add("sp"); head.appendChild(ic);
-      var tx = el("span", "lg-tx"); tx.appendChild(el("b", null, EV_SPORTS[k].name));
-      tx.appendChild(el("span", "lg-sum", on.length ? on.map(function (x) { return x[1]; }).join(", ") : "Off")); head.appendChild(tx);
-      var today = evList(state.date, k), hit = today.filter(evRuleOn).length;
-      head.appendChild(el("span", "lg-n" + (on.length && !hit ? " zero" : ""), on.length ? (hit ? hit + " " + whenWord() : "None " + whenWord()) : today.length ? today.length + (today.length === 1 ? " event" : " events") : ""));
-      var chev = svgIcon("m6 9 6 6 6-6", false); chev.setAttribute("stroke-width", "2.2"); chev.setAttribute("class", "lg-chev"); head.appendChild(chev);  // the league cards' chevron
-      head.addEventListener("click", function () { state.lgOpen = state.lgOpen || {}; state.lgOpen["ev-" + k] = !open; renderRules(); });
-      card.appendChild(head);
-      if (open) {
-        var body = el("div", "lg-body");
-        opts.forEach(function (x) {
-          var isOn = !!b[x[0]], row = el("div", "lopt" + (isOn ? " on" : ""));
-          var t = el("div", "rtext"), tl = el("div", "rtitle"); tl.appendChild(el("b", null, x[1])); t.appendChild(tl); t.appendChild(el("p", null, x[2]));
-          row.appendChild(t);
-          row.appendChild(switchEl(isOn, x[1] + ", " + EV_SPORTS[k].name, function (v) { setEvRule(k, x[0], v); }));
-          body.appendChild(row);
-        });
-        if (EV_SPORTS[k].golf) body.appendChild(evGolfersRow(k, renderRules));
-        card.appendChild(body);
-      }
-      cards.appendChild(card);
-    });
-    wrap.appendChild(cards);
-    return wrap;
-  }
 
   // ---------- the slate ----------
   function evRemoved(id) { return (state.lineup.removed || []).indexOf(id) !== -1; }

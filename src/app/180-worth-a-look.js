@@ -462,18 +462,6 @@
     w.appendChild(sl); if (String(cur[0]) !== "0" && cur[0] !== "off") w.classList.add("on");
     return w;
   }
-  function ruleRow(key, title, sub, on, count, onToggle, extra) {
-    var row = el("div", "rrow" + (on ? " on" : ""));
-    var ic = el("span", "ricon"); ic.appendChild(svgIcon(RULE_ICONS[key][0], RULE_ICONS[key][1])); row.appendChild(ic);
-    var t = el("div", "rtext");
-    var tl = el("div", "rtitle"); tl.appendChild(el("b", null, title));
-    if (count) tl.appendChild(el("span", "rcount", count + " " + whenWord()));
-    t.appendChild(tl); t.appendChild(el("p", null, sub));
-    if (on && extra) t.appendChild(extra);
-    row.appendChild(t);
-    row.appendChild(switchEl(on, title, onToggle));
-    return row;
-  }
   function whenWord() { return state.date === todayInHome() ? "tonight" : "that day"; }
   function setLg(k, key, v) {
     var r = state.rules; r.by = r.by || {};

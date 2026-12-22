@@ -191,15 +191,6 @@
     // Cutting it at a clause made fragments, and the ellipsis cut it mid-word
     return p;
   }
-  // once a line is on screen: the longest version that fits on one line (3.89.6). Skipped while it isn't laid out
-  // (a folded time group); the next redraw fits it then
-  function pvFit(p, node, alts) {
-    if (alts.length < 2) return;
-    requestAnimationFrame(function () {
-      if (!p.isConnected || !p.clientWidth) return;
-      for (var i = 1; i < alts.length && p.scrollWidth > p.clientWidth + 1; i++) { if (node.nodeType === 3) node.nodeValue = alts[i]; else node.textContent = alts[i]; }
-    });
-  }
   // 3.89.6 (DJ: the one-liner wrapped to a second line on the folded Duo): the stats line is one line too. Shorter versions,
   // longest first: both facts with filler cut ("going into the second leg"), then the strongest fact alone, then that fact cut
   function pvStatAlts(p) {

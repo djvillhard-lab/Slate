@@ -42,37 +42,23 @@ html.wl-on .toast { z-index: 45; }
 .wl-foot .wl-next { min-width: 150px; height: 48px; margin-left: auto; }
 .wl-foot .wl-back { height: 48px; padding: 0 20px; }
 .wl h1.wl-big { font-size: 32px; }
-.wl-pts { display: grid; gap: 0; }
-.wl-pt { display: grid; grid-template-columns: 28px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--hair); }
-.wl-pt:last-child { border-bottom: 1px solid var(--hair); }
-.wl-pt i { font-style: normal; font-weight: 800; font-size: 22px; font-stretch: 66%; color: var(--accent); line-height: 1.1; }
-.wl-pt b { display: block; font-size: 16px; font-weight: 800; }
-.wl-pt span { display: block; margin-top: 2px; font-size: 15px; line-height: 1.35; color: var(--muted); }
+
 .wl .field { width: 100%; box-sizing: border-box; height: 48px; font-size: 16px; color: var(--ink); }
-.wl-res { margin-top: 0; }
-.wl-teams { border-top: 1px solid var(--hair); }
-.wl-team { display: grid; grid-template-columns: 42px 1fr 44px; gap: 12px; align-items: center; min-height: 52px; border-bottom: 1px solid var(--hair); }
-.wl-team-n { font-size: 16px; font-weight: 800; min-width: 0; }
-.wl-team-n i { display: block; font-style: normal; font-size: 13px; font-weight: 700; color: var(--muted); }
+
 .wl-x { width: 44px; height: 44px; display: grid; place-items: center; color: var(--muted); }
 .wl-x svg { width: 16px; height: 16px; }
 .wl-lgs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.wl-lg, .wl-opt { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; padding: 8px 12px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--card); text-align: left; font-size: 15px; font-weight: 800; color: var(--ink); }
-.wl-lg[aria-pressed="true"], .wl-opt[aria-checked="true"] { border-color: var(--accent-fill); background: color-mix(in srgb, var(--accent) 10%, var(--card)); }
+
 .wl-opt-c { flex: none; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 4px; border: 1.5px solid var(--line); }
 .wl-opt-c svg { width: 14px; height: 14px; }
 [aria-pressed="true"] > .wl-opt-c, [aria-checked="true"] > .wl-opt-c { border-color: var(--accent-fill); background: var(--accent-fill); color: var(--on-accent); }
-.wl-opts { display: grid; gap: 8px; }
-.wl-opt { padding: 12px; }
-.wl-opt-t b { display: block; font-size: 16px; font-weight: 800; }
-.wl-opt-t span { display: block; margin-top: 2px; font-size: 15px; font-weight: 700; line-height: 1.35; color: var(--muted); }
+
 .wl-rows .optrow.col { gap: 8px; }
 .wl-rows .optrow > div:first-child { min-width: 0; }
-.wl-seg { width: 100%; box-sizing: border-box; }
-.wl-seg button { font-size: 15px; padding: 0 4px; }
+
 .wl-phone { display: grid; gap: 12px; padding-top: 12px; border-top: 1px solid var(--hair); }
 .wl-phone-b { width: 100%; height: 48px; justify-content: center; border-color: var(--accent-fill); }
-.wl-sum { margin: 0; }
+
 .acct .optrow .outline { flex: none; }
 .inv .field { height: 48px; font-size: 16px; color: var(--ink); }
 .inv .solid { width: 100%; }
@@ -110,16 +96,6 @@ html.side-col:not(.duo) .sheet.inv { padding-right: calc(16px + var(--strip-w, 0
 .wl-app-go { width: 100%; height: 52px; justify-content: center; margin-top: 8px; }
 
 /* Welcome, "Getting around" (3.182.0): a still picture of the three-page bar with the row of other pages open above the hammer */
-.wl-nav { display: grid; justify-items: center; gap: 0; margin: 16px 0 14px; padding: 16px 12px; border-radius: 8px; background: var(--card); border: 1px solid var(--hair); }
-.wl-nav-row { display: grid; grid-template-columns: repeat(3, 76px); padding: 6px 8px; border-radius: 22px; background: var(--raise); border: 1px solid var(--accent); }
-.wl-nav-m { display: grid; justify-items: center; gap: 2px; padding: 6px 0; color: var(--ink); }
-.wl-nav-m svg { width: 24px; height: 24px; }
-.wl-nav-m b { font-size: 11px; font-weight: 800; font-stretch: 88%; white-space: nowrap; }
-.wl-nav-tick { width: 2px; height: 12px; background: var(--accent); }
-.wl-nav-bar { display: grid; grid-template-columns: repeat(3, 46px); gap: 20px; padding: 5px 14px; border-radius: 28px; background: var(--raise); border: 1px solid var(--line); }
-.wl-nav-b { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); }
-.wl-nav-b svg { width: 24px; height: 24px; }
-.wl-nav-b.on { color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--raise)); box-shadow: 0 0 0 2px var(--accent); }
 
 /* The new user setup in the Explore look (3.212.0, DJ): the 1, 2, 3 steps row, Explore's uppercase headings and cards,
    choices as rows in a card, league chips, team tiles with logos. docs/pages/welcome.md */
@@ -138,9 +114,7 @@ html.side-col:not(.duo) .sheet.inv { padding-right: calc(16px + var(--strip-w, 0
 .gate-f em { font-style: normal; font-size: 13px; font-weight: 700; color: var(--dim); }
 .wl2 .wl-top { align-items: center; padding-bottom: 8px; }
 .wl2 .wl-skip { min-height: 44px; }
-.wl-where { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 800; color: var(--muted); }
-.wl-where b { flex: 1; height: 4px; border-radius: 2px; background: var(--raise); overflow: hidden; }
-.wl-where b i { display: block; height: 100%; background: var(--accent-fill); }
+
 .wl-q { padding: 0; gap: 0; }
 .wl-ck { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; padding: 10px 12px; border: 0; background: none; text-align: left; color: var(--ink); font: inherit; }
 .wl-ck + .wl-ck { border-top: 1px solid var(--line); }
@@ -149,8 +123,7 @@ html.side-col:not(.duo) .sheet.inv { padding-right: calc(16px + var(--strip-w, 0
 .wl-ck-t span { display: block; margin-top: 2px; font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--muted); }
 .wl-ck.r .wl-opt-c { border-radius: 50%; }
 .wl-ck[aria-pressed="true"], .wl-ck[aria-checked="true"] { background: color-mix(in srgb, var(--accent) 9%, transparent); }
-.wl-live { margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--raise); font-size: 14px; font-weight: 700; color: var(--muted); }
-.wl-live b { font-size: 18px; font-weight: 900; color: var(--ink); }
+
 .wl-why { gap: 6px; }
 .wl-why-h { display: flex; align-items: center; gap: 10px; }
 .wl-why-h i { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; font-style: normal; font-size: 15px; font-weight: 900; background: var(--raise); color: var(--accent); }

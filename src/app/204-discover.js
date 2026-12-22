@@ -193,7 +193,7 @@
   // skipping): the boards rank by the share of decided picks that were right. Only someone with at least DV_MIN decided
   // picks (DV_MIN_ALL on the all-time board) gets a rank; the rest are listed under them, unranked. Ties: more right, then
   // more points. Points stay on the board as the second number.
-  var DV_MIN = 10, DV_MIN_ALL = 25;
+  var DV_MIN = 10;
   function dvPct(r) { var n = r.right + r.wrong; return n ? r.right / n : 0; }
   // 3.219.0: most points wins (Bochner Pool); percent right is shown beside it. Ties: more right, then the better percent.
   function dvSort(rows) {

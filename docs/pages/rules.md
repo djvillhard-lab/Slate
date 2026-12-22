@@ -21,7 +21,7 @@ He picked layout A from three concepts (https://claude.ai/artifact/JpT2cMpLqNEGU
   Entering the page from elsewhere starts on the main list (`setView` clears `state.rulesMain`).
 
 ## Open
-- `evRulesBlock` in 165-events.js and the `.lgcard` styles are no longer used by this page; remove when 165 is next touched.
+- `evRulesBlock` and the `.lgcard` styles were removed in 3.293.1.
 
 ## Big events: switching one off sticks (3.213.1, Dec 3, 2026)
 Drew couldn't switch off the SEC/ACC Women's Challenge. `wlFavEvents` (232-welcome.js) switches an event on by name

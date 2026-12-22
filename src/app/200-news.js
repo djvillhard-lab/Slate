@@ -177,11 +177,6 @@
   function nwEm(e) { var s = el("span", "nx-em", e); s.setAttribute("aria-hidden", "true"); return s; }
   // a tag Claude wrote as Hot (or Red-hot, On fire, Heating up) gets the 🔥 and red; Cold gets the 🧊 (3.52.3)
   var NW_HOT = /^(red[- ]?hot|hot|on fire|heating up)\b/i, NW_COLD = /^(ice[- ]?cold|cold|cooling off)\b/i;
-  function nwTag(tag, alert) {
-    var hot = NW_HOT.test(tag), t = el("span", "nx-tag" + (hot ? " hot" : alert ? " alert" : ""));
-    var e = hot ? "🔥" : NW_COLD.test(tag) ? "🧊" : nwCatEm(tag); if (e) t.appendChild(nwEm(e));
-    t.appendChild(document.createTextNode(tag)); return t;
-  }
   // one emoji per tag, by what kind of story it is (3.82.0; DJ asked for emojis on News tags, never in the text)
   var NW_CATS = [[/injur|hurt|out\b|doubt|questionable|ir\b/i, "🚑"], [/trade|deal|swap|transfer/i, "🔁"], [/sign|contract|extension|agree/i, "✍️"], [/fire|coach|hire|staff/i, "📋"],
     [/upset|stun|shock/i, "😱"], [/record|milestone|history|career|season[- ]high/i, "📈"], [/streak|run\b|rolling|won \d/i, "🔥"], [/slump|skid|lost \d|losing/i, "🧊"], [/suspen|ban|fine|discipline/i, "⛔"],
@@ -280,11 +275,6 @@
       var b = nwBox(t, t ? h.team : "", [h.tag && !dup ? nwPill(h.tag) : null], t ? "" : "lgx", t ? null : nwPill((LEAGUES[lg] || {}).tag || "News", "why", nwSportEm(lg)));
       b.appendChild(el("p", "nx-bx", h.text)); w.appendChild(b);
     });
-    return w;
-  }
-  function nwHits(list) {
-    var w = el("div", "nx-hits");
-    (list || []).forEach(function (h) { var r = el("div", "nx-hit"); if (h.tag) r.appendChild(nwTag(h.tag, /injur|out\b|suspen|doubt/i.test(h.tag))); r.appendChild(el("span", "nx-tx", h.text)); w.appendChild(r); });
     return w;
   }
   function nwRead(rd) {

@@ -574,53 +574,6 @@
   // before "Halftime" (and "End of 1st Half" in men's college basketball); all of those read HT.
   function fdIsHT(det, lg) { det = String(det || ""); return /half ?time/i.test(det) || /^end of (the )?1st half/i.test(det) || (!hpHalves(lg) && /^end of (the )?2nd/i.test(det)); }
   function fdHT(tag) { var b = el(tag, "fd-ht"); b.appendChild(el("span", "fd-htd")); b.appendChild(document.createTextNode("HT")); b.setAttribute("aria-label", "Halftime"); return b; }
-  // football's leaders card (3.70.0, DJ: the NFL feed had nothing like basketball's top-rated card). ESPN gives football no player rating, so nothing is
-  // ranked here: these are ESPN's own leaders from the game summary, each team's passer, rusher and receiver, with ESPN's stat line.
-  function fdLdOpen() { try { return localStorage.getItem("slate-feed-leaders") === "1"; } catch (e) { return false; } }
-  // 3.146.0 (DJ: "add equivalents for all sports"): the Leaders card for every sport. Football, basketball, hockey and soccer use ESPN's own
-  // leaders from the game summary (each team's leader in each of ESPN's categories, with ESPN's line); baseball has none from ESPN, so it shows
-  // each team's pitcher now in the game (its starter once the game is over) and its best batter so far by the box score (hits, then RBIs, then home runs).
-  var FD_LD = {
-    football: [["passingYards", "PASS"], ["rushingYards", "RUSH"], ["receivingYards", "REC"]],
-    bball: [["points", "PTS", "pts"], ["rebounds", "REB", "reb"], ["assists", "AST", "ast"]],
-    hockey: [["goals", "G", "goal"], ["assists", "A", "assist"], ["points", "PTS", "point"]],
-    soccer: [["totalShots", "SHOTS", "shot"], ["accuratePasses", "PASSES", "accurate pass"], ["defensiveInterventions", "DEF", "defensive action"], ["saves", "SAVES", "save"]]
-  };
-  function fdLdRow(g, sd, a, lab, txt) {
-    var row = el("div", "fd-pl"), P = { jer: a.jersey || a.jer || "", id: a.id, name: a.displayName || a.name || "" };
-    row.appendChild(BX_SPORT[g.league] === "bball" ? hpJersey(g, sd, P) : fdJersey(g, sd, P));
-    var nmw = el("span", "fd-pn"); nmw.appendChild(el("b", null, a.shortName || fdShort(P))); nmw.appendChild(el("em", "fd-pos", lab)); if (txt) nmw.appendChild(el("i", null, txt)); row.appendChild(nmw); return row;
-  }
-  function fdLeaders(g, sum, sideOf, over, order) {
-    var sp = BX_SPORT[g.league], cols = {}, any = false, hix = sp === "bball" ? hpIndex(sum) : null;
-    if (sp === "baseball") {
-      var ix = bbIndex(sum), pick = {};
-      ((sum.boxscore || {}).players || []).forEach(function (t) { var sd = sideOf[String((t.team || {}).id || "")]; if (!sd) return; pick[sd] = pick[sd] || {};
-        (t.statistics || []).forEach(function (gr) { if (/pitch/i.test(gr.type || gr.name || "")) { var at = gr.athletes || []; if (at.length) pick[sd].p = String(((over ? at[0] : at[at.length - 1]).athlete || {}).id || ""); } }); });
-      var hv = function (P) { var b = P.bat || {}, n = function (k) { return parseInt(b[k], 10) || 0; }; return n("hits") * 10000 + n("RBIs") * 100 + n("homeRuns"); };
-      Object.keys(ix).forEach(function (id) { var P = ix[id], sd = sideOf[P.tid]; if (!sd || !P.bat || !hv(P)) return; pick[sd] = pick[sd] || {}; if (!pick[sd].b || hv(P) > hv(ix[pick[sd].b])) pick[sd].b = id; });
-      Object.keys(pick).forEach(function (sd) { var col = el("div", "fd-ldc"), pp = ix[pick[sd].p], bb = ix[pick[sd].b];
-        if (pp && pp.pit) { col.appendChild(fdLdRow(g, sd, pp, over ? "STARTER" : "PITCHING", bbLine(pp, true))); any = true; }
-        if (bb) { col.appendChild(fdLdRow(g, sd, bb, "BAT", bbLine(bb, false))); any = true; }
-        if (col.firstChild) cols[sd] = col; });
-    } else {
-      var want = FD_LD[sp]; if (!want) return null;
-      (sum.leaders || []).forEach(function (t) { var sd = sideOf[String((t.team || {}).id || "")]; if (!sd) return; var col = el("div", "fd-ldc");
-        want.forEach(function (w) { var L = (t.leaders || []).filter(function (x) { return x.name === w[0]; })[0], top = L && (L.leaders || [])[0], a = top && top.athlete; if (!a || !top.displayValue) return;
-          var txt;
-          if (sp === "football") txt = String(top.displayValue).replace(/\bYDS\b/g, "yds").replace(/\bCAR\b/g, "car").replace(/\bREC\b/g, "rec");
-          else if (hix) { var Pb = hix[String(a.id || "")], sb = (Pb && Pb.st) || {}, nb = function (k) { return parseFloat(sb[k]) || 0; }; if (!(parseFloat(top.displayValue) > 0)) return;
-            /* 3.147.1 (DJ: "leaders should show all stats"): every basketball leader shows points, rebounds and assists from the box score */
-            txt = Pb ? nb("PTS") + " pts, " + nb("REB") + " reb, " + nb("AST") + " ast" : top.displayValue + " " + w[2]; }
-          else { var v = top.displayValue, n = parseFloat(v); if (!(n > 0)) return; var u = w[2]; if (n !== 1 && !/^(pts|reb|ast)$/.test(u)) u += /ss$/.test(u) ? "es" : "s"; txt = v + " " + u + (w[0] === "points" && sp === "bball" && top.summary ? ", " + String(top.summary).split(",")[0] : ""); }  /* basketball points add the shooting (8/13 FG); the rest is the count alone, so it fits a phone */
-          col.appendChild(fdLdRow(g, sd, a, w[1], txt)); any = true; });
-        if (col.firstChild) cols[sd] = col; });
-    }
-    if (!any) return null;
-    var card = el("div", "fd-field hp-top fd-ld"); card.appendChild(el("p", "fd-wpl hp-tl", "Leaders" + (over ? "" : " so far")));
-    var two = el("div", "hp-two"); (order || ["away", "home"]).forEach(function (sd) { var hd = el("div", "fd-ldc"); if (cols[sd]) { cols[sd].insertBefore(el("p", "fd-ldt", abbr(g, sd)), cols[sd].firstChild); two.appendChild(cols[sd]); } else two.appendChild(hd); });
-    card.appendChild(two); return card;
-  }
   // 3.162.0 (DJ: "I want box score to be a button, rather than show beneath the live feed" ... "Box score should replace leaders"): the Box score
   // button on the "Last play" line, for every sport. It took the Leaders button's place (fdLeaders above is no longer drawn) and opens the box
   // score right under the line; the box score no longer sits under the plays. Open or closed is remembered on this phone, for every sport.

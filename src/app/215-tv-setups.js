@@ -247,12 +247,6 @@
     var h = ruleHits(g), on = !!state.slateSet[g.id];
     return (h.fav ? 1000 : 0) + tvsLgRank(g) + (on ? 500 : 0) + h.score + (natFor(g) ? 5 : 0) + ((g.tv || []).filter(Boolean).length ? 0 : -300);
   }
-  // a team pin's game, and the TV it asks for (its place in this setup; a setup without that TV uses its main TV)
-  function tvsPinOf(g) {
-    var P = TVS.rules.pins;
-    for (var i = 0; i < P.length; i++) if (teamMatch(g.away, P[i].team, g.league) || teamMatch(g.home, P[i].team, g.league)) return P[i];
-    return null;
-  }
   function tvsPinName(tv, setup) {
     if (tv === "main" || !tv) return "the Main TV";
     var t = setup && setup.tvs[tv - 1]; return t && !t.main ? t.name : "TV " + tv;

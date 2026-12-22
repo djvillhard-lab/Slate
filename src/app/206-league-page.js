@@ -23,7 +23,6 @@
     db.doc(path).get().then(function (s) { c.busy = false; c.data = s.exists ? (s.data() || {}) : {}; lpRedraw(); }, function () { c.busy = false; c.data = c.data || {}; });
     return c.data;
   }
-  function lpAgo(ms) { return typeof dvAgo === "function" ? dvAgo(ms) : ""; }
   function lpMore(wrap, key, shown, total, label) { if (total <= shown && !dv.lgAll[key]) return; var r = dvRow(); r.appendChild(dvBtn(dv.lgAll[key] ? "Show less" : "Show all " + total + " " + label, "more", false, function () { dv.lgAll[key] = !dv.lgAll[key]; keepScroll(renderNews); })); wrap.appendChild(r); }
 
   // ----- the night's best performances (Box Office's ranking, top 5, then 10) -----

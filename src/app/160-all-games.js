@@ -1,22 +1,3 @@
-  var TICK = { t0: 0, dur: 0 };
-  function crawl(items) {
-    var box = el("div", "crawl" + (state.crawlPaused ? " paused" : "")), track = el("div", "crawl-track");
-    box.setAttribute("role", "marquee"); box.setAttribute("aria-label", "Every game today, by league. Tap to pause.");
-    for (var k = 0; k < 2; k++) items.forEach(function (it) { var c = k ? it.cloneNode(true) : it; if (k) c.setAttribute("aria-hidden", "true"); track.appendChild(c); });
-    box.appendChild(track);
-    box.addEventListener("click", function () { state.crawlPaused = !state.crawlPaused; box.classList.toggle("paused", state.crawlPaused); });
-    // the page redraws often (new scores, previews…): pick the crawl up exactly where the last one was, at a steady reading speed
-    function place(dur) { var now = performance.now(); track.style.setProperty("--dur", dur + "s"); track.style.animationDelay = (-(((now - TICK.t0) / 1000) % dur)) + "s"; }
-    if (TICK.dur) place(TICK.dur); else track.style.visibility = "hidden";
-    requestAnimationFrame(function () {
-      var w = track.scrollWidth / 2; if (!w) return;
-      var dur = Math.max(20, Math.round(w / 38)), now = performance.now();
-      if (!TICK.dur) TICK.t0 = now;
-      else if (Math.abs(dur - TICK.dur) >= 1) { var frac = (((now - TICK.t0) / 1000) % TICK.dur) / TICK.dur; TICK.t0 = now - frac * dur * 1000; }
-      TICK.dur = dur; place(dur); track.style.visibility = "";
-    });
-    return box;
-  }
 
 
   // All games filters: my teams, then the leagues playing today, then the quiet ones, then All, in DJ's order when he set one
@@ -347,23 +328,6 @@
     }
     return o;
   }
-  // the league's day in one line: "● 11 live · next 8:30 PM · 2 final" (every game of the league that day, not only
-  // the ones a filter shows)
-  function agLgLine(lg) {
-    var gs = visibleGames().filter(function (g) { return g.league === lg; }), lv = 0, fin = 0, nx = null;
-    gs.forEach(function (g) { var k = status(g).kind; if (k === "live") lv++; else if (k === "over") fin++; else if (!nx || new Date(g.start) < new Date(nx.start)) nx = g; });
-    var p = el("p", "sec-s");
-    // 3.223.1 (DJ: 'Under each dropdown say "games starting at" and the time of the first game'): before anything starts
-    // "Starting at 6:00 PM" (every league, 3.223.4). DJ: "I like the current live but remove when the next
-    // game starts": with games on it's only the red "● 2 live"; between games "Next game at 7:00 PM · 2 final"
-    if (lv) { var l = el("span", "sec-lv"); l.appendChild(el("i")); l.appendChild(document.createTextNode(lv + " live")); p.appendChild(l); return p; }
-    var bits = [];
-    if (nx) bits.push(fin ? "Next game at " + timeText(nx.start) : "Starting at " + timeText(nx.start)  /* 3.223.4 (DJ: "Why does nhl say games and the others don't?"): the same words for every league; the count is on the right */);
-    // 3.226.6 (DJ: "Instead of final, say all games completed today or something like that")
-    if (fin) bits.push(fin === gs.length ? "All games completed" /* every league the same, even one game (DJ) */ + (state.date === todayInHome() ? " today" : "") : fin + " completed");  // DJ: "Completed", not "final"
-    bits.forEach(function (t) { if (p.childNodes.length) p.appendChild(document.createTextNode(" · ")); p.appendChild(document.createTextNode(t)); });
-    return p;
-  }
   // the league's logo from ESPN beside its name; a logo that doesn't load just goes away
   var AG_LOGO = { nfl: "teamlogos/leagues/500/nfl", nba: "teamlogos/leagues/500/nba", nhl: "teamlogos/leagues/500/nhl", mlb: "teamlogos/leagues/500/mlb",
     wnba: "teamlogos/leagues/500/wnba", mls: "teamlogos/leagues/500/mls", ncaaf: "espn/misc_logos/500/ncaa", ncaam: "espn/misc_logos/500/ncaa", ncaaw: "espn/misc_logos/500/ncaa",
@@ -451,7 +415,6 @@
     setTimeout(done, 210);
   }
   function liveOnly() { if (state.liveOnly == null) { try { state.liveOnly = localStorage.getItem("slate-live-only") === "1"; } catch (e) { state.liveOnly = false; } } return !!state.liveOnly; }
-  function setLiveOnly(v) { state.liveOnly = !!v; try { localStorage.setItem("slate-live-only", v ? "1" : "0"); } catch (e) {} }
   // the slate's games under time headings (the default view, and inside each league in the league view)
   // the slate opens at the top of the page; each time slot folds shut with a tap on its time, remembered for that day
   try { history.scrollRestoration = "manual"; } catch (e) {}

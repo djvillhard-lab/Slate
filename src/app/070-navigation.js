@@ -161,14 +161,6 @@
     if (items.length < 2) return el("p", cls, text);
     var ul = el("ul", cls + " pv-bul"); items.forEach(function (t) { ul.appendChild(el("li", null, t)); }); return ul;
   }
-  function byLine(pv) {
-    var rc = recapOf(pv);
-    if (rc) { var ra = new Date(rc.at || pv.updatedAt); return "Recap by Claude" + (rc.final ? " · final" : !isNaN(ra) ? " · " + ra.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : ""); }
-    var t = new Date(pv.updatedAt); if (isNaN(t)) return "";
-    // say which day: "updated 10:04 PM" alone reads like the future at 7 PM
-    var dd = Math.round((new Date(new Date().toDateString()) - new Date(t.toDateString())) / 864e5), dw = dd === 0 ? "" : dd === 1 ? "yesterday " : t.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + " ";
-    return "Preview by Claude · updated " + dw + t.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
-  }
 
   // The day picker and Back step out of the way while you scroll down, and come back when you scroll up, reach the
   // bottom or change pages (3.49.0). The menu button stays. Works for the page and for the open Duo's right pane.

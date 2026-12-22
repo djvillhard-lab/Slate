@@ -46,15 +46,15 @@ html body .substrip > button[aria-pressed="true"] { color: var(--accent) !import
 /* ---- Part 2 (3.126.0): buttons, the main action, fields, switches, segmented choices, the Live feed switcher.
    Everything here scrolls with the page, so it is painted glass (no blur). ---- */
 /* 4. buttons on cards and in pages: capsules with a lit edge */
-.g-feed, .gv-act:not(.wait), .myb-chip, .outline, .chwatch, .csp-c, .fd-scf, .bx-more, .nx-all, .tray-acts button, .tray .pv-get, .tray .pv-more, .today-btn { border-radius: 999px !important; box-shadow: var(--lg-hi) !important; }
-.gv-act:not(.wait), .outline, .chwatch, .csp-c, .fd-scf:not(.on), .nx-all, .tray-acts button { background: var(--lg-fill) !important; border: 1px solid var(--lg-edge) !important; }
+.g-feed, .gv-act:not(.wait), .myb-chip, .outline, .chwatch, .csp-c, .fd-scf, .bx-more, .tray-acts button, .tray .pv-get, .tray .pv-more, .today-btn { border-radius: 999px !important; box-shadow: var(--lg-hi) !important; }
+.gv-act:not(.wait), .outline, .chwatch, .csp-c, .fd-scf:not(.on), .tray-acts button { background: var(--lg-fill) !important; border: 1px solid var(--lg-edge) !important; }
 .tray-acts button.on { border-color: color-mix(in srgb, var(--accent) 55%, transparent) !important; }
 html .tray-acts button:not(#_):not(#_), html .ta-nt:not(#_):not(#_) { border-radius: 999px !important; background: var(--lg-fill) !important; box-shadow: var(--lg-hi) !important; }
 html .ta-nt:not(.on):not(#_):not(#_) { border: 1px solid var(--lg-edge) !important; }
 /* On TV: My channels / Close all channels */
 .tv-bar .rlink { padding: 0 12px !important; min-height: 32px; border-radius: 999px !important; background: var(--lg-fill) !important; border: 1px solid var(--lg-edge) !important; box-shadow: var(--lg-hi) !important; }
 /* 5. the one main action: rounder, lit edge (its color is unchanged) */
-html .full-mu:not(#_):not(#_), html .feed-go:not(#_):not(#_), html .cl-go:not(#_):not(#_), html .nx-go:not(#_):not(#_) { border-radius: 16px !important; box-shadow: var(--lg-hi) !important; }
+html .full-mu:not(#_):not(#_), html .feed-go:not(#_):not(#_), html .cl-go:not(#_):not(#_) { border-radius: 16px !important; box-shadow: var(--lg-hi) !important; }
 /* 6. search boxes and pickers: glass capsules */
 input.field, input.search, select.sel { border-radius: 999px !important; background-color: var(--lg-fill) !important; border: 1px solid var(--lg-edge) !important; box-shadow: var(--lg-hi) !important; padding-left: 16px !important; }
 /* 7. segmented choices: a capsule; the chosen side keeps its fill. On/Off pairs that draw as a switch

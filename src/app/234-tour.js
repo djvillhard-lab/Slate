@@ -60,7 +60,6 @@
   // 3.258.2 (DJ: "showing off the buttons on slate page, should immediately open them and point to what it's talking
   // about"): the View menu, Suggestions, Friends and (in the app) Board stops open the real thing, under the tour's shade,
   // and light it. Every step closes whatever the one before opened.
-  function tourOpen(f) { setTimeout(function () { if (tour.open) { try { f(); } catch (e) {} } }, 60); }
   function tourMenuOff() {
     Array.prototype.forEach.call(document.querySelectorAll("[data-tourhid]"), function (e) { e.hidden = false; e.removeAttribute("data-tourhid"); });
     try { if ($("sl-menu") && typeof slMenuClose === "function") slMenuClose(); } catch (e) {}

@@ -508,14 +508,6 @@
  }
   function mmSwipe(step) { var L2 = mmLgs(), i = -1; L2.forEach(function (o, j) { if (o[0] === mm.lg) i = j; }); var n = L2[i + step]; if (n) mmPick(n[0], step > 0 ? "l" : "r"); }
   function mmSec(title, sub) { var h = el("div", "sec mm-sec"); h.appendChild(el("h2", null, title)); if (sub) h.appendChild(el("span", "count", sub)); return h; }
-  // over/underachievers in the same row as the rankings, with Claude's reason underneath
-  function mmRow(r, kind) {
-    var line = String(r.line || "").replace(/\s*,\s*/g, " · ");
-    var row = bestRow({ id: r.id || "", name: r.name, team: r.team, teamName: r.teamName || "", line: line, opp: r.opp || "", result: r.result || "" }, kind === "over" ? "▲" : "▼", mm.lg);
-    row.classList.add("mm-" + kind);
-    var mid = row.querySelector(".rk-mid"); if (mid && r.why) mid.appendChild(el("div", "mm-why", r.why));
-    return row;
-  }
   // ---- Box Office player cards, in the slate's Top performers look (DJ, 3.75.0: "the same design for box office") ----
   // team color down the left edge, the jersey with the number (football and basketball use the Live feed's jerseys), name, position
   // and team, the stat line under the name, a rare night-leader tag under that, and the game on the right. The card styles are the slate's tp- rules.
@@ -665,17 +657,6 @@
     c.appendChild(gm);
     plrTap(jj, { id: r.id, lg: lg, name: r.name });   // 3.112.2 (DJ): only the player's picture opens his page; the rest of the card keeps its own tap
     return c;
-  }
-  function mmPerson(r, kind, i) {
-    var row = el("div", "mm-p " + kind);
-    row.appendChild(el("span", "mm-mark", kind === "over" ? "▲" : kind === "under" ? "▼" : String(i + 1)));
-    var mid = el("div", "mm-mid"), nm = el("div", "mm-nm");
-    nm.appendChild(el("b", null, r.name || "")); if (r.team) nm.appendChild(el("span", null, r.team));
-    mid.appendChild(nm);
-    if (r.line) mid.appendChild(el("div", "mm-line", r.line));
-    if (r.why) mid.appendChild(el("div", "mm-why", r.why));
-    row.appendChild(mid);
-    return row;
   }
   // one line under the rankings on how players are ordered
   function mmHow(lg) {

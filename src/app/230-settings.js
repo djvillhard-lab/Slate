@@ -32,71 +32,11 @@
     return out.slice(0, 8).map(function (x) { return x[1]; });
   }
   function teamBadge(t) { return badgeFor(t.abbr || t.name.slice(0, 3).toUpperCase(), t.name, t.c1, t.c2); }
-  function pickTeam(t) {
-    state.teams.push(t.name); saveSettings();
-    $("team-input").value = ""; render(); renderTeamResults();
-    toast("Added " + t.name);
-  }
-  function renderTeamResults() {
-    var box = $("team-results"), q = $("team-input").value; box.textContent = "";
-    if (!normT(q)) { box.hidden = true; return; }
-    box.hidden = false;
-    var res = teamSearch(q);
-    if (!res.length) { box.appendChild(el("p", "tres-none", "No team matches \u201c" + q.trim() + "\u201d. Try the city or the nickname.")); return; }
-    res.forEach(function (t) {
-      if (t.lg === "College") { box.appendChild(colPickRow(t, true)); return; }
-      var on = hasTeam(t.name), b = el("button", "tres-row" + (on ? " on" : "")); b.type = "button";
-      b.setAttribute("role", "listitem");
-      b.setAttribute("aria-label", t.name + ", " + t.lg + (on ? ". In your teams. Tap to remove" : ". Tap to add"));
-      b.appendChild(teamBadge(t));
-      var tx = el("span", "tx"); tx.appendChild(el("span", "n", t.name)); tx.appendChild(el("span", "lg", t.lg)); b.appendChild(tx);
-      b.appendChild(starIcon(on));
-      b.addEventListener("click", function () {
-        if (hasTeam(t.name)) { state.teams = state.teams.filter(function (x) { return x.toLowerCase() !== t.name.toLowerCase(); }); saveSettings(); render(); renderTeamResults(); toast("Removed " + t.name); }
-        else pickTeam(t);
-      });
-      box.appendChild(b);
-    });
-  }
   // which sports of a college team are picked: a bare entry counts as all three
   function colSports(name) {
     var k = name.toLowerCase(), on = {};
     state.teams.forEach(function (t) { var p = parseTeam(t); if (p.name.toLowerCase() !== k) return; if (p.lg) on[p.lg] = 1; else COL_KEYS.forEach(function (x) { on[x] = 1; }); });
     return on;
-  }
-  function setColSport(name, lg, want) {
-    var on = colSports(name); if (want) on[lg] = 1; else delete on[lg];
-    var k = name.toLowerCase(), at = -1;
-    state.teams = state.teams.filter(function (t, i) { var hit = parseTeam(t).name.toLowerCase() === k; if (hit && at < 0) at = i; return !hit; });
-    var add = COL_KEYS.filter(function (x) { return on[x]; }).map(function (x) { return colEntry(name, x); });
-    if (at < 0) at = state.teams.length;
-    Array.prototype.splice.apply(state.teams, [at, 0].concat(add));
-    saveSettings(); render();
-    if ($("team-results") && !$("team-results").hidden) renderTeamResults();
-    toast((want ? "★ Added " : "Removed ") + name + " " + COL_SPORT[lg].toLowerCase());
-  }
-  function colPickRow(t, inSearch) {
-    var on = colSports(t.name), any = Object.keys(on).length;
-    var r = el("div", (inSearch ? "tres-row col" : "trow col") + (any ? " on" : ""));
-    if (inSearch) r.setAttribute("role", "listitem");
-    r.appendChild(teamBadge(t));
-    var tx = el("span", "tx"); tx.appendChild(el("span", "n", t.name));
-    var chips = el("span", "csp");
-    COL_KEYS.forEach(function (k) {
-      var c = el("button", "csp-c" + (on[k] ? " on" : "")); c.type = "button";
-      c.setAttribute("aria-pressed", on[k] ? "true" : "false");
-      c.setAttribute("aria-label", t.name + " " + COL_SPORT[k]);
-      c.appendChild(starIcon(!!on[k])); c.appendChild(document.createTextNode({ ncaam: "Men's hoops", ncaaw: "Women's hoops", ncaaf: "Football" }[k]));
-      c.addEventListener("click", function (e) { e.stopPropagation(); setColSport(t.name, k, !on[k]); });
-      chips.appendChild(c);
-    });
-    tx.appendChild(chips); r.appendChild(tx);
-    if (!inSearch) {
-      var x = el("button", "x", "×"); x.type = "button"; x.setAttribute("aria-label", "Remove " + t.name);
-      x.addEventListener("click", function () { var k2 = t.name.toLowerCase(); state.teams = state.teams.filter(function (q) { return parseTeam(q).name.toLowerCase() !== k2; }); saveSettings(); render(); });
-      r.appendChild(x);
-    }
-    return r;
   }
   // ---------- Settings is a main page of rows; each row opens a sub-page inside the same view (3.61.0) ----------
   // state.setPage: "" (the main page) or the data-pg of the block showing. Back returns to the main page (goBack asks

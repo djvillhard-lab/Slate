@@ -27,7 +27,6 @@
     if (a.sports.golf || a.sports.f1) out.push("golf");
     return out.concat(["max", "after", "wal"]);
   }
-  function wlBigKind(k) { var L = LEAGUES[k] || {}; return L.college ? "college" : SOCCER[k] ? "soccer" : k; }
   // a league's answers: [id, title, line]
   function wlAnsList(k) {
     var L = LEAGUES[k] || {}, n = TOP_N[k] || 4, soc = SOCCER[k], has = function (key) { return (LG_OPTS[k] || []).indexOf(key) !== -1; }, out = [["mine", "Only my teams", ""]];

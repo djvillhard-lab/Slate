@@ -1,7 +1,7 @@
   "use strict";
   // Slate's version, shown in Settings. Every change DJ asks for bumps it: fixes and tweaks 2.0.1, new features 2.1.0.
   // It must match the newest entry in CHANGELOG.md (build.py checks), and the iPhone app's builds read it from index.html.
-  var SLATE_VERSION = "3.293.0";
+  var SLATE_VERSION = "3.293.1";
 
   var HOME_TZ = "America/Chicago";
   var DEFAULT_TEAMS = ["St. Louis Blues", "St. Louis Cardinals", "Manchester United", "St. Louis City SC"];
@@ -37,7 +37,6 @@
   var THEME_VARS = ["--bg", "--card", "--raise", "--line", "--hair", "--ink", "--muted", "--dim", "--head", "--nav-sel", "--glass", "--glass-line"];
 
   var NATIONAL_TV = ["ABC", "CBS", "NBC", "FOX", "ESPN", "ESPN2", "ESPNU", "ESPNEWS", "TNT", "TBS", "truTV", "NBCSN", "FS1", "FS2", "CBSSN", "USA", "NBA TV", "NHL Network", "MLB Network", "NFL Network", "BTN", "SEC Network", "ACC Network", "CW", "Golf Channel", "Tennis Channel", "beIN SPORTS", "Telemundo", "Universo", "Univision", "TUDN", "UniMás", "ESPN Deportes", "Fox Deportes"];
-  var STREAM_ORDER = ["Peacock", "Prime Video", "Apple TV", "Netflix", "Paramount+", "ESPN+", "HBO Max", "Hulu", "Disney+", "NBA League Pass", "MLB.TV", "YouTube"];
   // Text sizes. Each one is capped so the page never lays out narrower than SIZE_MIN_W (the width the game cards,
   // headers and tabs are built to fit), so a big size on a narrow screen grows as far as it can without breaking.
   var SIZES = { xs: 0.88, s: 0.94, m: 1, l: 1.12, xl: 1.24 }, SIZE_MIN_W = 340;

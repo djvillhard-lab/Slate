@@ -207,7 +207,7 @@ Also 3.81.3: `fdList` no longer pins the on-screen game first once a filter was 
 ## 3.162.0: Box score button replaces Leaders; highlights in the box score (DJ, Nov 26)
 - DJ: "I want box score to be a button, rather than show beneath the live feed", "Box score should replace leaders". `fdLdHook(list, g, sum)` in 145 now draws
   a "Box score" button (`.fd-bxb`, open state in `slate-feed-box`, default closed) and puts `feedBox` inside `.fd-list` under the bar. Nothing is appended under the plays.
-  `fdLeaders`/`FD_LD` are still in 145 but not drawn.
+  `fdLeaders`/`FD_LD` were removed in 3.293.1 (unused).
 - DJ: "highlighting specific players or stats to catch the users eye". `fdBoxShine` (145) decorates the feed's box score only (the quick look and matchup box
   scores are untouched): `.bx-hi` on the team's best number per column (ties of 3+ and "more isn't better" columns in `FD_BX_SKIP` are skipped), `.bx-star` row +
   `.bx-chip` for a basketball double/triple-double, else the player with the most team highs ("Team high: 24 PTS").
@@ -429,7 +429,7 @@ DJ picked all nine ideas from the Live feed ideas page (https://claude.ai/artifa
 - 3.290.4 Basketball Big plays = highlight reel (DJ picked on a card, ~25-35/game): hpTags bigM adds any lead change/tie, made dunks/alley-oops, blocks, and-ones, 20/30/40/50-point marks (PP running points), steals only in the last 5 min/OT. Counted 34 (CHI-DAL) and 21 (ORL-ATL).
 - 3.290.5 DJ: "Too many big plays": dropped blocks, and-ones, 20-pt marks; steals only late and within 5. Counted 18 (CHI-DAL) and 12 (ORL-ATL).
 - 3.291.0 TV-graphics stinger (DJ picked it from the animation concepts page, round 2; then "do something similar for basketball and other sports too"): fxTv (football, fxTvKind from ESPN's play type, side from the score change or the defense for turnovers) and fxTvBan (other sports, the newest .fd-ban card) call fxTvPlay over the card; waits for the takeover. Football box score in the feed: no two-column flow (bxp-few) at 440px+, name column 210px (121-feed-box-compact.css), DJ's unfolded-upright screenshot.
-- 3.291.1 Full-screen takeover off in every sport (DJ: "I no longer want the full screen popup with the tv graphics live"); fxTakeover kept in code, not called.
+- 3.291.1 Full-screen takeover off in every sport (DJ: "I no longer want the full screen popup with the tv graphics live"); fxTakeover removed in 3.293.1 (last in git at 3.293.0).
 - 3.291.3 Football box score adds Kicking (DJ: "Kicker not included in football box score"): BX_COMPACT.football.kicking FG/LONG/XP/PTS, top 2 by PTS, and FB_MAIN includes kicking so the full box shows it before the More button.
 - Open: none of the nine were seen on a phone yet; the nudge and takeover were checked by forcing them on in a local build.
 

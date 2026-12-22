@@ -63,7 +63,7 @@ under the games, above Finished). Styles `src/styles/098-events.css`.
   then defending champion and stat leaders. Upcoming events show "The field and tee times" when ESPN has the field.
 - Your golfers: `rules.golfers` [{id, name, sp}] (kept by normRules, max 40). An event with one of them comes onto the slate even with the tour's
   rules off (`evSlateBlock`). Slate rules > Men's/Women's golf lists them as chips (`evGolfersRow`, used in 190-rules.js); the golf rule counts as
-  on while you have golfers; "Remove this rule" also clears that tour's golfers. `evRulesBlock` (old rules card) is no longer called anywhere.
+  on while you have golfers; "Remove this rule" also clears that tour's golfers. `evRulesBlock` (old rules card) was removed in 3.293.1.
 - Not used: movement arrows (ESPN gives them, left out for room), hole-by-hole scorecards, headshots, weather. Projected cut: ESPN doesn't give one, so none.
 - Not done: alerts for your golfers (server doesn't know about events), golfers in the new user setup.
 - scripts/shots.py now skips the once-only "Pick a username" page so test-account shots work again.

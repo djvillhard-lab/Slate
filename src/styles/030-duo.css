@@ -19,7 +19,7 @@ html.duo .toprow .pillgroup { justify-self: end; }
 html.duo .pane-r .pillgroup { display: none; }
 html.duo .pane-r .title { grid-column: 2; }
 html.duo nav.dock { left: calc(50% + var(--hinge) / 2 + var(--fold-shift)); bottom: 12px; }
-html.duo .dock-inner { padding: 0 16px; }
+
 html.duo .toast { left: calc(75% + var(--fold-shift) / 2); bottom: 96px; }
 html.duo .sheet-backdrop { justify-content: flex-end; }
 html.duo .sheet { width: calc(50% - var(--hinge) / 2 - var(--fold-shift)); max-width: none; border-radius: 22px 22px 0 0; }
@@ -27,12 +27,9 @@ html.duo .slot:first-child { margin-top: 16px; }
 /* ---------- folded (cover screen, either way up): compact icon menu tucked into the bottom-right corner,
    so every button is under the right thumb. Settings stays on the ☰ button at the top. ---------- */
 html.corner nav.dock { left: auto; right: 4px; bottom: 8px; }
-html.corner .dock-inner { max-width: none; margin: 0; padding: 0; gap: 4px; justify-content: flex-end; align-items: center; }
+
 html.corner .pillnav { flex: none; height: 56px; padding: 4px; gap: 2px; }
-html.corner .navbtn { flex: none; width: 50px; height: 46px; }
-html.corner .navbtn svg { width: 24px; height: 24px; }
-html.corner .navbtn span { display: none; }
-html.corner .navbtn .dot { top: 0; right: 0; }
+
 html.corner #nav-settings { display: none; }
 html.corner .searchbtn { width: 56px; height: 56px; }
 html.corner .toast { left: auto; right: 12px; transform: none; bottom: 76px; }
@@ -40,9 +37,7 @@ html.corner main.wrap { padding-bottom: 88px; }
 /* open and upright: the same corner menu, a little bigger and with labels */
 html.corner.roomy nav.dock { right: 10px; bottom: 10px; }
 html.corner.roomy .pillnav { height: 64px; padding: 4px; }
-html.corner.roomy .navbtn { width: 68px; height: 54px; }
-html.corner.roomy .navbtn span { display: block; font-size: 11px; }
-html.corner.roomy .navbtn .dot { top: 1px; right: 6px; }
+
 html.corner.roomy .searchbtn { width: 64px; height: 64px; }
 html.corner.roomy .toast { bottom: 88px; }
 html.corner.roomy main.wrap { padding-bottom: 96px; }
@@ -55,13 +50,11 @@ html.corner.roomy main.wrap { padding-bottom: 96px; }
   .card .info .time { font-size: 16px; }
   .card .info .net, .card .info .sub { font-size: 15px; }
   .card .pick { grid-column: 2; grid-row: 1 / span 2; }
-  .side, .lrow .side { grid-template-columns: 34px minmax(0, 1fr); gap: 8px; }
+  .side { grid-template-columns: 34px minmax(0, 1fr); gap: 8px; }
   .side.has-score { grid-template-columns: 34px minmax(0, 1fr) auto; }
   .badge { width: 34px; height: 34px; font-size: 11px; }
   .badge.sm { font-size: 11px; }
-  .lcard .teams { padding: 12px 12px 12px; }
-  .lfoot { padding: 12px 12px 12px; }
-  .lmeta { padding: 0 12px 12px; }
+
 }
 @media (horizontal-viewport-segments: 2) {
   :root { --hinge: max(34px, calc(env(viewport-segment-left 1 0, 0px) - env(viewport-segment-right 0 0, 0px) + 24px)); }

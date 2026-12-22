@@ -34,7 +34,6 @@
   // 3.223.0 (DJ, Dec 11: "trying to move away from the current filter button"): not on All games any more; each league
   // has its own filters inside its section there
   function n3FiltOn() { return n3BarOn() && n3NewsTabs(); }
-  function n3NewsOpts() { return [[null, NW_HOME]].concat(nwBriefLgs().map(function (k) { return [k, (LEAGUES[k] || {}).tag || k]; })); }
   // page swipes: only on the three pages, and not on the unfolded Duo (both sides are in view there; the bar picks pages)
   // the day arrows (3.129.1, DJ: one tap, never two): the slate gets a glass pair of arrows bottom right, always showing
   // the Board button bottom left: today's slate, wherever the glass bar shows (else the slate's own row keeps a Board button)
