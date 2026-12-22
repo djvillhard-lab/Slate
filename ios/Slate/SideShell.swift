@@ -72,6 +72,7 @@ struct SideShell: View {
     @State private var calendarOpen = false
 
     private static let moreTab = "more"
+    private var accent: Color { model.look == "light" ? Color(red: 0, green: 0x48 / 255, blue: 0x28 / 255) : Color.accentColor }
 
     var body: some View {
         TabView(selection: selection) {
@@ -83,7 +84,7 @@ struct SideShell: View {
                 Tab("More pages", systemImage: "square.grid.2x2", value: Self.moreTab) { page(Self.moreTab) }
             }
         }
-        .tint(model.look == "light" ? Color(red: 0, green: 0x48 / 255, blue: 0x28 / 255) : Color.accentColor)
+        .tint(accent)
         .sheet(isPresented: $moreOpen) { MorePages(spec: spec) { id in moreOpen = false; model.side("more:" + id) } }
         .sheet(isPresented: $calendarOpen) {
             DayPicker(date: spec.day.flatMap { SideSpec.date($0.iso) } ?? Date()) { d in
@@ -121,24 +122,24 @@ struct SideShell: View {
     @ToolbarContentBuilder private var bar: some ToolbarContent {
         if !spec.back.isEmpty {
             ToolbarItem(placement: .cancellationAction) {
-                Button { model.side("back") } label: { Label(spec.back, systemImage: "chevron.left") }
+                Button { model.side("back") } label: { Label(spec.back, systemImage: "chevron.left") }.tint(.primary)
             }
         }
         if let d = spec.day {
             ToolbarItemGroup(placement: .topBarTrailing) {
-                Button { model.side("day:prev") } label: { Label("Previous day", systemImage: "chevron.left") }
+                Button { model.side("day:prev") } label: { Label("Previous day", systemImage: "chevron.left") }.tint(.primary)
                 // the day itself: one tap back to today, or the calendar when it is today already
                 Button { if d.today { calendarOpen = true } else { model.side("day:today") } } label: {
                     VStack(spacing: -1) {
                         Text(d.top).font(.system(size: 11, weight: .bold))
                         Text(d.num).font(.system(size: 18, weight: .heavy))
                     }
-                    .foregroundStyle(d.today ? AnyShapeStyle(.primary) : AnyShapeStyle(.tint))
+                    .foregroundStyle(d.today ? Color.primary : accent)   // green once you're off today: a tap comes back
                     .frame(minWidth: 30)
                 }
                 .accessibilityLabel(d.label)
                 .accessibilityHint(d.today ? "Pick a date" : "Back to today")
-                Button { model.side("day:next") } label: { Label("Next day", systemImage: "chevron.right") }
+                Button { model.side("day:next") } label: { Label("Next day", systemImage: "chevron.right") }.tint(.primary)
             }
             .axisBehavior(.verticalPreferred)
             .visibilityPriority(.high)
@@ -157,7 +158,7 @@ struct SideShell: View {
     private func tool(_ n: Int) -> some ToolbarContent {
         let i = spec.tools[n]
         return ToolbarItem(placement: .topBarTrailing) {
-            Button { model.side("tool:" + i.id) } label: { Label { Text(i.title) } icon: { SideIcon.image(i.icon) } }
+            Button { model.side("tool:" + i.id) } label: { Label { Text(i.title) } icon: { SideIcon.image(i.icon) } }.tint(.primary)
         }
     }
 }
