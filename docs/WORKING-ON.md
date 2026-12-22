@@ -6,3 +6,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
+| DJ | App tour (bottom banner, more stops) | src/app/234-tour.js, src/styles/115-tour.css, docs/pages/tour.md | 2026-12-22 23:11 |
