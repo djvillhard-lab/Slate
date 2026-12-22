@@ -26,22 +26,11 @@ jobs:
           xcrun simctl list runtimes | grep -i ios || true
           xcrun simctl list devicetypes | grep -i iphone || true
 
-      - name: Look up the side bar APIs in the SDK
+      - name: Look up fold controls
         run: |
-          SDK=$(xcrun --sdk iphonesimulator --show-sdk-path)
-          for M in SwiftUI SwiftUICore; do
-            F=$(ls $SDK/System/Library/Frameworks/$M.framework/Modules/$M.swiftmodule/arm64-apple-ios-simulator.swiftinterface)
-            echo "==== $M"
-            grep -nE -B3 -A6 "axisBehavior|ToolbarItemAxis|toolbarVertical|ToolbarOverflowMenu|visibilityPriority|topBarPinnedTrailing|VerticalCompression|verticalPreferred" $F | cut -c1-260 | head -330
-          done
-          echo "==== UIKit"
-          grep -rnE "erticalBar|axisBehavior|barOnEdge|LayoutRegion" $SDK/System/Library/Frameworks/UIKit.framework/Headers | cut -c1-300 | head -60
-          echo "==== simctl"
-          xcrun simctl help 2>&1 | head -80
-          xcrun simctl help ui 2>&1 | head -40
-          xcrun simctl help io 2>&1 | head -40
-          xcrun devicectl help 2>&1 | head -30
-          exit 0
+          D=$(xcode-select -p)/Platforms/iPhoneSimulator.platform/Developer/Library
+          grep -rniE "fold|hinge|posture" $D/Frameworks/XCUIAutomation.framework/Headers $D/Frameworks/XCTest.framework/Headers | cut -c1-260 | head -30
+          xcrun simctl help | grep -iE "fold|posture|hinge" || true
 
       - name: Build for the simulator
         # 3.120.0: a destination, not -sdk, so the embedded Apple Watch app builds for the Watch simulator
@@ -76,14 +65,10 @@ jobs:
             xcrun simctl ui "$UDID" appearance dark || true
             xcrun simctl status_bar "$UDID" override --time "7:30" || true
             xcrun simctl install "$UDID" "$APP"
-            xcrun simctl launch "$UDID" com.djvillhard.slate -sidebar
-            for T in 20 50; do
-              sleep $([ "$T" = 20 ] && echo 20 || echo 30)
-              # iPhone Duo has two screens (outer and inner): capture every display the simulator has
-              DISPLAYS=$(xcrun simctl io "$UDID" screenshot /tmp/probe.png 2>&1 | grep -o -- '--display=[0-9]*' | cut -d= -f2 || true)
-              if [ -z "$DISPLAYS" ]; then cp /tmp/probe.png "shots/$NAME-${T}s.png" 2>/dev/null || true; else
-                for D in $DISPLAYS; do xcrun simctl io "$UDID" screenshot --display=$D "shots/$NAME-display$D-${T}s.png" || true; done; fi
-            done
+            mkdir -p /tmp/sidecheck; brew install xcodegen > /dev/null 2>&1; (cd ios/tools/sidecheck && xcodegen generate -q)
+            xcodebuild test -project ios/tools/sidecheck/SideCheck.xcodeproj -scheme Checks -destination "id=$UDID" -derivedDataPath build2 > check.log 2>&1 || true
+            grep -vE "^\s+(cd|export|/Applications|builtin)|^(CompileSwift|SwiftCompile|Ld|CodeSign|Copy)" check.log | tail -330 | cut -c1-260
+            cp /tmp/sidecheck/*.png shots/ || true
             echo "---- $WANT app log"
             xcrun simctl spawn "$UDID" log show --last 3m --style compact --predicate 'process == "Slate" OR (process == "com.apple.WebKit.WebContent" AND eventMessage CONTAINS "error")' 2>/dev/null | grep -v "^Timestamp" | tail -60 || true
             xcrun simctl shutdown "$UDID" || true

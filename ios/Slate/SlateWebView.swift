@@ -12,23 +12,23 @@ struct SlateWebView: UIViewRepresentable {
     // One web page for the whole app: the plain screen (RootView) and the Duo's sidebar (SideShell) hand the same one back
     // and forth, so switching between them, folding or turning the phone never reloads Slate.
     private static var web: WKWebView?
-    private static var coordinator: Coordinator?
+    private static var delegate: WebDelegate?
     static func shared(_ model: WebModel) -> WKWebView {
         if let web { return web }
-        let c = Coordinator(model: model), w = make(model, c)
-        coordinator = c
+        let c = WebDelegate(model: model), w = make(model, c)
+        delegate = c
         web = w
         return w
     }
 
-    private static func make(_ model: WebModel, _ coordinator: Coordinator) -> WKWebView {
+    private static func make(_ model: WebModel, _ delegate: WebDelegate) -> WKWebView {
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true
         config.websiteDataStore = .default()  // keeps the sign-in, settings and cached data between launches
         config.applicationNameForUserAgent = "Mobile/15E148 Safari/604.1 SlateApp/\(model.appVersion)"
 
         let content = WKUserContentController()
-        content.add(WeakMessageHandler(coordinator), name: "slate")
+        content.add(WeakMessageHandler(delegate), name: "slate")
         // set before the page's own script runs, so the page knows it's inside the app from the first frame
         let boot = "window.SLATE_NATIVE = { platform: 'ios', app: \(WebModel.quote(model.appVersion)), strip: \(model.strip), backBtn: true, liveNow: true, auth: true, webNav: true, pageClock: true, sidebar: \(WebModel.sidebarFlag), build: \(WebModel.quote(model.appBuild)) };"
         #if DEBUG
@@ -52,15 +52,15 @@ struct SlateWebView: UIViewRepresentable {
         #if DEBUG
         if #available(iOS 16.4, *) { web.isInspectable = true }
         #endif
-        web.navigationDelegate = coordinator
-        web.uiDelegate = coordinator
+        web.navigationDelegate = delegate
+        web.uiDelegate = delegate
         model.webView = web
         web.load(URLRequest(url: model.startURL))
         return web
     }
 
     @MainActor
-    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
+    final class WebDelegate: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
         let model: WebModel
         init(model: WebModel) { self.model = model }
 
