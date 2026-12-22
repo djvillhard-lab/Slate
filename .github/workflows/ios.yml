@@ -26,6 +26,26 @@ jobs:
           xcrun simctl list runtimes | grep -i ios || true
           xcrun simctl list devicetypes | grep -i iphone || true
 
+      - name: Look up the side bar APIs in the SDK
+        run: |
+          SDK=$(xcrun --sdk iphonesimulator --show-sdk-path)
+          for M in SwiftUI SwiftUICore; do
+            F=$(ls $SDK/System/Library/Frameworks/$M.framework/Modules/$M.swiftmodule/arm64-apple-ios-simulator.swiftinterface)
+            echo "==== $M"
+            grep -nE -B3 -A6 "axisBehavior|ToolbarItemAxis|toolbarVertical|ToolbarOverflowMenu|visibilityPriority|topBarPinnedTrailing|VerticalCompression|verticalPreferred" $F | cut -c1-260 | head -330
+          done
+          echo "==== UIKit"
+          grep -rnE "erticalBar|axisBehavior|barOnEdge|LayoutRegion" $SDK/System/Library/Frameworks/UIKit.framework/Headers | cut -c1-300 | head -60
+          echo "==== simctl"
+          xcrun simctl help 2>&1 | head -80
+          xcrun simctl help ui 2>&1 | head -40
+          xcrun simctl help io 2>&1 | head -40
+          xcrun devicectl help 2>&1 | head -30
+          exit 0
+
+      - name: stop here
+        run: exit 1
+
       - name: Build for the simulator
         # 3.120.0: a destination, not -sdk, so the embedded Apple Watch app builds for the Watch simulator
         run: |
