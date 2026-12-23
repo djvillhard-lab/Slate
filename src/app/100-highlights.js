@@ -545,7 +545,10 @@
       var st = m[2].replace(/ points\b/, " ppg").replace(/ rebounds$/, " rpg").replace(/ assists$/, " apg").replace(/\bpassing yds\b/g, "pass yds").replace(/\brushing yds\b/g, "rush yds").replace(/\breceiving yds\b/g, "rec yds")
         .replace(/\b(\d+) TD passes\b/g, "$1 pass TD").replace(/\ba TD\b/g, "1 TD").replace(/,? and /g, ", ");
       return m[1] + " " + st; };
-    rows.forEach(function (r) { r.text = r.text.split("; ").map(pcomp).join("; "); });
+    // 3.298.1 (DJ: "Would like one liners to stick to one line as much as possible"): in a team's row a player goes by his last name
+    // ("GTWN: Iwuchukwu 15 pts, 5 reb (4-8 FG)", "UTSA: QB McCown 2,735 pass yds…"); the row's label already says whose he is
+    var lastN = function (x) { return x.split(" · ").map(function (y) { return y.replace(/^((?:QB )?)(?!QB )[A-Z][^\s;·]* ([A-Z][^\s;·]*(?: (?:Jr\.|Sr\.|II|III|IV))?)(?= [\d(]|$)/, function (m0, q, l) { return q || /\d[\d,.]* (pts|reb|ast|ppg|rpg|apg|stl|blk|pass|rush|rec|goals?|assists?|saves|SOG|hits?|HR|RBI|K)\b/.test(y) ? q + l : m0; }); }).join(" · "); };
+    rows.forEach(function (r) { r.text = r.text.split("; ").map(pcomp).map(function (x) { return r.side ? lastN(x) : x; }).join("; "); });
     rows = rows.filter(function (r) { return !r.side; }).concat(rows.filter(function (r) { return r.side; }));
     return rows.length ? rows : [{ side: tmSide || null, text: String(text || "") }];
   }
@@ -727,9 +730,9 @@
         if (wy2) add("move|" + fv, 46, T[fv].name + " are now " + c1 + "-point favorites, " + (c1 > o1 ? "up" : "down") + " from " + o1 + " when the line opened" + wy2); } }
     var tto = (pk && pk.total && pk.total.over) || {}, tO = parseFloat(String(((tto.open || {}).line) || "").replace(/^[ou]/, "")), tC = parseFloat(String(((tto.close || {}).line) || "").replace(/^[ou]/, ""));
     var pr = sum.predictor; if (pr && pr.homeTeam && pr.awayTeam) { var ph = parseFloat(pr.homeTeam.gameProjection), pa = parseFloat(pr.awayTeam.gameProjection);
-      if (!isNaN(ph) && !isNaN(pa)) { if (Math.abs(ph - pa) <= 8) {} /* 3.195.5: a coin flip says no more than a close spread (DJ: low value) */ else { var pf = ph > pa ? H : A, pp = Math.min(99, Math.round(Math.max(ph, pa))); var pdx = "ESPN's predictor: " + T[pf].name + " " + pp + "%, " + T[oth(pf)].name + " " + (100 - pp) + "%";
+      if (!isNaN(ph) && !isNaN(pa)) { if (Math.abs(ph - pa) <= 8) {} /* 3.195.5: a coin flip says no more than a close spread (DJ: low value) */ else { var pf = ph > pa ? H : A, pp = Math.min(99, Math.round(Math.max(ph, pa))); var pdx = "ESPN's predictor picks underdog " + T[pf].name + " over " + T[oth(pf)].name + ", " + pp + "%";   // 3.298.1: shorter, to fit one line
         // 3.195.5: only when it says something; 3.197.2 (DJ: a 44.5-point favorite isn't news): only ESPN picking the books' underdog
-        var bf = m && byAbbr[m[1]]; if (bf && bf !== pf) add("pred", bf && bf !== pf ? 40 : 26 + (pp - 85), pdx + (bf && bf !== pf ? ", against the betting line" : "")); } } }   // 3.195.0: names both teams, so it's the matchup headline
+        var bf = m && byAbbr[m[1]]; if (bf && bf !== pf) add("pred", bf && bf !== pf ? 40 : 26 + (pp - 85), pdx); } } }   // 3.195.0: names both teams, so it's the matchup headline
     // the table: leaders, top-of-table and relegation clashes
     var pos = {}, grp = (((sum.standings || {}).groups || [])[0] || {}), ent = ((grp.standings || {}).entries || []);
     if (sport === "soccer" && ent.length >= 10) { var PT = [], GPn = 0; ent.forEach(function (e, n) { var id = String(e.id || ""), sv = {}; (e.stats || []).forEach(function (x) { sv[x.abbreviation] = x.displayValue; });
@@ -877,14 +880,14 @@
         var sv = function (e, k) { var x = (e.stats || []).filter(function (y) { return y.name === k || y.abbreviation === k; })[0]; return x ? +x.displayValue || 0 : 0; };
         es.forEach(function (e) { var id = String(e.id || ""); if (!T[id]) return; var top = es.filter(function (o) { return String(o.id) !== id; }).sort(function (x, y) { return sv(y, "W") - sv(x, "W") || sv(x, "L") - sv(y, "L"); })[0];
           if (top) divL[id] = { n: String(top.team || ""), dn: dn, gb: gbOf({ w: sv(e, "W"), l: sv(e, "L") }, { w: sv(top, "W"), l: sv(top, "L") }) }; }); });
-      var one = function (i) { var x = RC[i], nm = "the " + T[i].name, cut = Object.keys(RC).map(function (k) { return RC[k]; }).filter(function (y) { return y.conf === x.conf && y.seed === 7; })[0];
+      var one = function (i) { var x = RC[i], nm = "the " + T[i].name, cf = i === H && RC[A].conf === x.conf ? "" : x.conf + "'s ", cut = Object.keys(RC).map(function (k) { return RC[k]; }).filter(function (y) { return y.conf === x.conf && y.seed === 7; })[0];
         if (/e/.test(x.cl)) return nm + " are out of the playoff race";
-        var tx = nm + " are the " + x.conf + "'s No. " + x.seed + " seed";
+        var tx = nm + " are the " + cf + "No. " + x.seed + " seed";
         if (/\*/.test(x.cl)) return tx + " and have clinched a first-round bye";
         if (/z/.test(x.cl)) return tx + " and have clinched the division";
         if (/[xy]/.test(x.cl)) return tx + " and have clinched a playoff spot";
-        if (x.seed > 7 && cut) { var g0 = gbOf(x, cut); return nm + " are " + ORD(x.seed) + " in the " + x.conf + ", " + (g0 > 0 ? gw(g0) + " out of the last playoff spot" : "tied for the last playoff spot"); }
-        var d0 = divL[i]; if (d0 && d0.gb > 0 && d0.gb <= 3) tx += ", " + gw(d0.gb) + " behind " + d0.n + " in the " + d0.dn;
+        if (x.seed > 7 && cut) { var g0 = gbOf(x, cut); return nm + " are " + ORD(x.seed) + (cf ? " in the " + x.conf : "") + ", " + (g0 > 0 ? gw(g0) + " out of a playoff spot" : "tied for the last playoff spot"); }
+        var d0 = divL[i]; if (d0 && d0.gb > 0 && d0.gb <= 3) tx += ", " + gw(d0.gb) + " behind " + d0.n + " in the " + d0.dn.replace(x.conf + " ", "");
         return tx; };
       if (ids.every(function (i) { return /e/.test(RC[i].cl); })) add("race", 30, "Both teams are out of the playoff race");
       else add("race", 62, "Playoff race: " + one(A) + ", and " + one(H));
