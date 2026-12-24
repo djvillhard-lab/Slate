@@ -7,7 +7,7 @@
 html.fd-cmp[data-view="feed"] header.top { display: none !important; }
 html.fd-cmp[data-view="feed"] main.wrap { padding-top: calc(env(safe-area-inset-top, 0px) + 6px) !important; }
 html.fd-cmp[data-view="feed"] #feed-body > .fd-strip { display: none !important; }
-html.fd-cmp[data-view="feed"] #feed-body { --fd-top: calc(env(safe-area-inset-top, 0px) + 4px); }
+html.fd-cmp[data-view="feed"] #feed-body { --fd-top: calc(env(safe-area-inset-top, 0px) + 6px); }  /* must equal the padding-top above: at 4 the pinned score bar slid up 2 points as a scroll began (DJ, Dec 24) */
 html.fd-cmp[data-view="feed"] #feed-body > .fd-bug { display: flex; align-items: center; gap: 8px; height: 50px; box-sizing: border-box; padding: 0 12px; margin: 0; overflow: hidden; border-radius: 8px 8px 0 0 !important; border-bottom: 0; background: var(--card); box-shadow: 0 -14px 0 var(--bg); }
 html.fd-cmp[data-view="feed"] #feed-body > .fd-bug > * { margin: 0; flex: none; }
 html.fd-cmp[data-view="feed"] #feed-body > .fd-bug { justify-content: center; }  /* 3.232.6 (DJ: "too pushed to the left"): the score sits in the middle; football's down and distance still goes right (margin-left: auto) */
@@ -15,7 +15,7 @@ html.fd-cmp[data-view="feed"] #feed-body > .fd-bug > .fd-tm > b, html.fd-cmp[dat
 html.fd-cmp[data-view="feed"] #feed-body > .fd-bug > .fd-sc { font-size: 30px; line-height: 1; min-width: 0; }
 html.fd-cmp[data-view="feed"] #feed-body > .fd-bug > .fd-mid { padding: 0 6px; font-size: 19px; }  /* Dec 2026 (DJ: "Make the score and clock slightly larger while in this view"): score 24 to 30, clock 16 to 19, bar 42 to 50 tall */
 html.fd-cmp[data-view="feed"] #feed-body > .fd-bug > .fd-sit { margin-left: auto; min-width: 0; flex: 0 1 auto; }
-html.fd-cmp[data-view="feed"] #feed-body > .fd-field:not(.hp-top) { position: -webkit-sticky; position: sticky; top: calc(var(--fd-top) + 49px); z-index: 3; margin-top: 0; padding: 4px 10px 5px; border-radius: 0 0 8px 8px !important; border-top: 0; box-shadow: 0 10px 14px -8px var(--bg); }
+html.fd-cmp[data-view="feed"] #feed-body > .fd-field:not(.hp-top) { position: -webkit-sticky; position: sticky; top: calc(var(--fd-top) + 49px); z-index: 3; margin-top: -1px; padding: 4px 10px 5px; border-radius: 0 0 8px 8px !important; border-top: 0; box-shadow: 0 10px 14px -8px var(--bg); }
 html.fd-cmp[data-view="feed"] #feed-body > .fd-field > .fd-wp { display: none; }
 /* basketball and the other sports: the card of top players and win probability above the plays is on the full feed */
 html.fd-cmp[data-view="feed"] #feed-body > .fd-field.hp-top { display: none !important; }

@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.299.2 (Dec 24, 2026)
+TestFlight: 3.296.0, no new build (web only)
+- Live feed, Focus view: the score bar and the football field under it stay perfectly still when you start scrolling. They used to slide up a hair first.
+
 ## 3.299.1 (Dec 24, 2026)
 TestFlight: 3.296.0, no new build (web only)
 - Previews and recaps say exactly what's at stake. "Houston still has something to play for" never said what, and it was wrong: the Texans were already out of the playoffs. Claude now gets the real playoff or title race from ESPN (clinched, eliminated, games out of the last spot; for soccer, points from the top places and from relegation). A line that claims stakes without naming them, or treats an eliminated team as alive, is left out before it's saved.
