@@ -20,6 +20,7 @@
     ".sdg-hd { min-height: 0; padding-top: 0; padding-bottom: 4px; color: var(--dim); font-size: 11px; font-weight: 700; }" +
     ".sdg-rk { color: var(--dim); font-weight: 700; }" +
     ".sdg-tm { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 15px; font-weight: 700; color: var(--ink); }" +
+    ".sdg-tm .badge { flex: none; width: 28px; height: 28px; min-width: 0; }" +  // the usual 42px box left a gap and cut "Commanders" short on an iPhone
     ".sdg-tm .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }" +
     ".sdg-c { text-align: right; white-space: nowrap; }" +
     ".sdg-c.b { font-weight: 800; color: var(--ink); }" +
@@ -41,10 +42,11 @@
   function sdgLoad(lg, div) {
     var key = lg + (div ? "|d" : ""), c = SDG.cache[key];
     if (c && (c.data || c.busy) && Date.now() - c.at < 600000) return c;
+    if (c && c.failed && Date.now() - c.at < 30000) return c;  // a failed read waits 30 seconds, so the redraw it causes doesn't ask again at once
     c = SDG.cache[key] = { at: Date.now(), busy: true, data: c ? c.data : null };
     fetch(sdgUrl(lg, div)).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (d) {
       c.busy = false; c.at = Date.now(); if (d) c.data = sdgParse(d); else c.failed = !c.data;
-      if (sdgShowing()) sdgRedraw(); else if (state.view === "team" && typeof renderTeam === "function") keepScroll(renderTeam);
+      sdgPageRedraw();
     });
     return c;
   }
@@ -105,10 +107,50 @@
     if (!gr) return null;  // ESPN doesn't list this team (e.g. a lower-division side): no card
     var zones = [];
     card.appendChild(sdgBox(gr, lg, me, [], zones));
-    if (zones.length) { var k = el("div", "sdg-key"); zones.forEach(function (z) { var s2 = el("span"), b2 = el("i"); b2.style.background = "#" + z[1]; s2.appendChild(b2); s2.appendChild(document.createTextNode(sdgZone(z[0]))); k.appendChild(s2); }); card.appendChild(k); }
+    if (zones.length) card.appendChild(sdgKey(zones));
     var go = el("button", "rlink tm-stl", "Full standings ›"); go.type = "button"; go.addEventListener("click", function () { openStandings(lg); });
     card.appendChild(go);
     return card;
+  }
+  // DJ (Dec 24, 2026: "Standings here should show full table and highlight the teams in it"): the matchup page's Standings
+  // card. Both teams' full tables, each team lit: one table when they share it, else one each, in the order the page
+  // shows the teams. Same tables as a team page (division, conference or league). Returns null when ESPN's table can't be
+  // used for this league or these teams, and the matchup page falls back to one row a team (standFill, 140-game.js).
+  function sdgGameCard(g) {
+    var lg = g.league; if (SDG_LGS.indexOf(lg) === -1 && lg !== "ucl") return null;
+    var c = sdgLoad(lg, !!SDG_DIV[lg] && lg !== "nba"), groups = c.data;
+    if (!groups && c.failed) return null;
+    var card = gvCard("Standings", "gv-stand");
+    if (!groups) { card.appendChild(el("p", "pv-none", "Loading standings…")); return card; }
+    var live = el("div"); groups = sdgLive(lg, groups, live);
+    var ids = {}, shown = [];
+    sideOrder(g).forEach(function (sd) {
+      var nm = String(g[sd] || "").toLowerCase(), ab = String(abbr(g, sd) || "").toUpperCase(), hit = null;
+      // the full name first, then the abbreviation, then a loose name match, so Miami never lights Miami (OH)
+      [function (r) { return r.name.toLowerCase() === nm; }, function (r) { return r.abbr.toUpperCase() === ab; }, function (r) { return teamMatch(r.name, g[sd], lg); }].some(function (is) {
+        return groups.some(function (gr) { var r = gr.rows.filter(is)[0]; if (r) hit = { gr: gr, id: r.id }; return !!r; });
+      });
+      if (!hit) return;
+      ids[hit.id] = 1; if (shown.indexOf(hit.gr) === -1) shown.push(hit.gr);
+    });
+    if (!shown.length) return null;
+    if (shown.some(function (gr) { return gr.rows.some(function (r) { return r.lv; }); })) card.appendChild(live);
+    var zones = [];
+    shown.forEach(function (gr) { card.appendChild(sdgBox(gr, lg, function (r) { return !!ids[r.id]; }, [], zones)); });
+    if (zones.length) card.appendChild(sdgKey(zones));
+    return card;
+  }
+  // what the colored bars down a soccer table mean
+  function sdgKey(zones) {
+    var k = el("div", "sdg-key");
+    zones.forEach(function (z) { var s = el("span"), b = el("i"); b.style.background = "#" + z[1]; s.appendChild(b); s.appendChild(document.createTextNode(sdgZone(z[0]))); k.appendChild(s); });
+    return k;
+  }
+  // new standings or live scores came in: redraw whichever page shows a table (never while a finger is on the screen)
+  function sdgPageRedraw() {
+    if (sdgShowing()) sdgRedraw();
+    else if (state.view === "team" && typeof renderTeam === "function") keepScroll(renderTeam);
+    else if (state.view === "game" && !renderHeld()) keepScroll(renderGame);
   }
   function sdgShowing() { return state.view === "standings"; }
   function sdgRedraw() { if (sdgShowing() && typeof renderStandings === "function") keepScroll(renderStandings); }
@@ -170,6 +212,6 @@
     }
     var soc = BX_SPORT[lg] === "soccer", lines = !div && SDG_LINES[lg] || [], zones = [];
     groups.forEach(function (gr) { body.appendChild(sdgBox(gr, lg, isMine, lines, zones)); });
-    if (zones.length) { var lg2 = el("div", "sdg-key"); zones.forEach(function (z) { var k = el("span"); var b = el("i"); b.style.background = "#" + z[1]; k.appendChild(b); k.appendChild(document.createTextNode(sdgZone(z[0]))); lg2.appendChild(k); }); body.appendChild(lg2); }
+    if (zones.length) body.appendChild(sdgKey(zones));
     body.appendChild(el("p", "sdg-src", "Standings from ESPN. Tap a team for its page."));
   }

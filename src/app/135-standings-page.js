@@ -281,7 +281,7 @@
     rkFetch(bxApi(lg, "scoreboard")).then(function (j) {
       c.busy = false; c.at = Date.now(); if (j) c.evs = j.events || [];
       var was = c.live; c.live = (c.evs || []).some(function (e) { return brkState(e) === "in"; });
-      if ((c.live || was) && SDG.lg === lg) sdgRedraw();
+      if ((c.live || was) && (state.view !== "standings" || SDG.lg === lg)) sdgPageRedraw();
     });
     return c;
   }

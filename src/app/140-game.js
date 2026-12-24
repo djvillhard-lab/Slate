@@ -90,8 +90,11 @@
     // 3.253.8 (app review, change 4): the matchup page showed every table these teams are in (two full conference tables and the
     // whole Top 25: about a screen and a half on an iPhone). Now one row per team, its place in its own table, then the button to
     // the Standings page. The rank in the poll is already beside the team's name at the top of the page.
+    // 3.299.3 (DJ, Dec 24: "Standings here should show full table and highlight the teams in it"): the teams' full tables again,
+    // but only theirs, both lit (sdgGameCard, 132-standings.js). One row a team is the fallback (cups, or ESPN not answering).
     function standFill(box) {
-      var marks = [abbr(g, "away"), abbr(g, "home")].map(function (x) { return x.toUpperCase(); });
+      var full = SDG_HOME && sdgGameCard(g);
+      if (full) { box.appendChild(full); standMore(box); return; }
       var groups = Array.isArray(lg.standings) ? lg.standings : [], rows = [];
       sideOrder(g).forEach(function (sd) {
         var ab = String(abbr(g, sd) || "").toUpperCase(), hit = null;
@@ -109,6 +112,9 @@
         tb.appendChild(tr);
       });
       c.appendChild(tb); box.appendChild(c);
+      standMore(box);
+    }
+    function standMore(box) {
       if (SDG_HOME && SDG_LGS.indexOf(g.league) !== -1) { var fs = el("button", "rlink", "Full " + L.name + " standings"); fs.type = "button"; fs.addEventListener("click", function () { openStandings(g.league); }); box.appendChild(fs); }
     }
     // standings live with team stats; previews keep the Athletic links and byline

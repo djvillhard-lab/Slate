@@ -1,5 +1,5 @@
 # Matchup page (game detail)
-Last updated: Nov 16, 2026, 3.52.8
+Last updated: Dec 24, 2026, 3.299.3
 
 ## Done
 - Header: league, teams (tap for team page), status, standings, location, Add to slate, Live feed button.
@@ -191,3 +191,10 @@ Checking: `shots.py games --yesterday --eval` that opens a league header and a g
 DJ: show the full-game highlight preview in Key plays, first. `kpFull` (207-story-clips.js) puts the YouTube video at the front of the Key plays row (YouTube's mqdefault picture, a "Full game" tag, "Full-game highlights · channel", never the title) and plays it in Explore's sheet (`lpPlay`, 206-league-page.js). Key plays now shows with the full-game video alone too. Still gated on the score being shown. The "Full-game highlights · channel" capsule above it is kept for now (it shows even when scores are hidden); remove it if DJ finds it doubled.
 
 - 3.270.6 (Dec 20, 2026): socKeyEv (090-box-data.js) reads the scorer after the running score (team names with "St." broke it) and skips a commentary goal whose running score has more goals than the match (VAR ruled it out).
+
+## Full standings (3.299.3, Dec 24, 2026)
+DJ: "Standings here should show full table and highlight the teams in it". This replaces the one-row-a-team card from 3.253.8.
+- `sdgGameCard(g)` (132-standings.js) draws the table each team is in with the team page's `sdgBox`: one table when they share it, else two in the page's team order. Division for NFL, NHL, MLB; conference for NBA and college; whole league for soccer and Champions League (live scores counted).
+- The numbers are ESPN's current standings, also on a past day's game. Other cups, or ESPN not answering, fall back to one row a team from the saved day (`standFill`, 140-game.js).
+- `sdgPageRedraw` redraws whichever page shows a table; a failed standings read waits 30 seconds before asking again.
+- Open: an NBA game across conferences is 30 rows. At the largest text size on an iPhone "Commanders" still shortens.

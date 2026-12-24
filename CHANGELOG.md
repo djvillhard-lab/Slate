@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.299.3 (Dec 24, 2026)
+TestFlight: 3.296.0, no new build (web only)
+- Matchup page: Standings shows the full table with both teams highlighted, instead of one row a team. Teams in different divisions or conferences each get their table (Texans at Eagles: AFC South and NFC East). NFL, NHL and MLB show divisions, NBA and college show conferences, soccer shows the whole league. Tap any team for its page.
+- Standings tables: team names have more room on an iPhone, so "Commanders" is no longer cut off at the normal text size.
+
 ## 3.299.2 (Dec 24, 2026)
 TestFlight: 3.296.0, no new build (web only)
 - Live feed, Focus view: the score bar and the football field under it stay perfectly still when you start scrolling. They used to slide up a hair first.
