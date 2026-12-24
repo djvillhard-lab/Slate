@@ -8,6 +8,8 @@
 // - a streak the results don't show ("won five in a row" when it was six), or "unbeaten"/"winless" against the record
 // - a record a team "entered at" (or came in, arrived at) that isn't the one it had before the game (Dec 21, 2026: "Both teams
 //   entered at 8-5" for Western Michigan, 8-4 before, and Texas State, 7-5 before)
+// - (3.299.1) stakes with no name ("Houston still has something to play for"), an eliminated team written up as alive, and a player
+//   who is out written up as playing ("leans on Saquon Barkley", on injured reserve)
 // It never adds or rewrites anything; it only leaves sentences out. Anything it can't check stays.
 
 const MON = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, sept: 8, oct: 9, nov: 10, dec: 11 };
@@ -130,8 +132,27 @@ export function enteredClean(text, g, dropped, named) {
   return splitUp(text).filter((x) => { const why = named && !T.some((t) => t.rx.test(x)) ? "" : enteredWrong(x, T); if (why && dropped) dropped.push({ where: g.aa + "@" + g.ha, said: x.trim().slice(0, 300), why }); return !why; }).join("").trim();
 }
 
+// 3.299.1 (DJ: "Houston has something to play for but then it doesn't say what that is"): a claim of stakes has to name them, in the
+// same sentence or the next one
+const VAGUE = /\b(?:(?:something|plenty|lots?|a lot|much|more|everything|a great deal) (?:still |left |more )*(?:to play for|to gain|at stake|on the line)|(?:stakes|a lot|plenty|much) (?:is|are|remains?) (?:still )?(?:high|real|huge|big|clear|on the line|at stake)|must-win)\b/i;
+const NAMED = /\b(play-?offs?|post-?season|play-in|wild.?card|seed(?:s|ing)?|division|conference|title|crown|championship|first place|top (?:spot|two|three|four|five|six|seven|eight)|relegat\w+|drop zone|bowl|berth|home[- ](?:field|ice|court)|bye|Europe\w*|Champions League|Europa|Cup|trophy|tournament|elimination|draft|streak|record|round|rivalry|bragging)\b/i;
+const ALIVE = /\b(?:something|plenty|lots?|more|everything) (?:still |left )*(?:to play for|to gain|at stake|on the line)\b|\b(?:still|remains?|stays?|staying|keeps?) (?:\w+ ){0,3}(?:alive|in the (?:\w+ )?(?:hunt|mix|race|picture))\b|\bplay-?off (?:hopes?|push|chances?|chase)\b|\bmust-win\b|\bneeds? (?:a win|wins|to win)\b/i;
+const GONE = /\b(out of|eliminated|no|not|never|nothing|without|over|ended|ending|ends|gone|missed|dashed|officially|spoil\w*|knocked|last season|last year|next season|next year)\b|n't\b/i;
+function stakesWrong(s, next, T) {
+  if (VAGUE.test(s) && !NAMED.test(s) && !NAMED.test(next || "")) return "stakes: doesn't say what is at stake";
+  const named = T.filter((t) => t.rx.test(s)), who = named.length ? named : T;
+  if (who.length && who.every((t) => t.out) && ALIVE.test(s) && !GONE.test(s)) return "stakes: " + who.map((t) => t.full).join(" and ") + (who.length > 1 ? " are" : " is") + " out of the playoff race";
+  return "";
+}
+// a player listed as out, written about as if he plays. Previews only; any word that says he's missing keeps the sentence
+const OUT_ST = /\((?:out\b|[^)]*(?:reserve|suspen|\bIL\b|injured list))[^)]*\)\s*$/i;
+const MISSING = /\b(out|without|miss(?:es|ed|ing)?|injur\w*|reserve|IR|IL|sidelined|absen\w+|unavailable|hurt|surgery|suspen\w+|season-ending|replac\w+|in place of|fill\w*|step\w* in|backup|instead of|return\w*|ruled|shelved|went down|lost|loss of|torn|broken|recover\w*|rehab\w*|sit\w*)\b|n't\b/i;
+function outOf(facts) { return [...new Set((facts.injuries || []).flatMap((t) => (t && t.out) || []).filter((x) => OUT_ST.test(x)).map((x) => String(x).replace(/\s*\([^)]*\)\s*$/, "").trim()).filter((n) => n.indexOf(" ") > 0))]; }
+const nameRx = (n) => new RegExp("(^|[^\\w])" + esc(n) + "(?![\\w])");
+
 // one sentence: the reason to leave it out, or ""
 function judge(s, T, kind) {
+  if (kind === "preview" && T.outP) { const n = T.outP.find((x) => nameRx(x).test(s)); if (n && !MISSING.test(s)) return "player: " + n + " is out"; }
   const named = T.filter((t) => t.rx.test(s)), one = named.length === 1 ? named[0] : null;
   // 0. a player put on the other team ("the Heat's depth beyond Giannis")
   if (T.players && Object.keys(T.players).length) { const w = wrongTeamLine(s, T.filter((t) => t.abbr).map((t) => ({ key: t.abbr, names: t.names })), T.players); if (w) return "player: " + w; }
@@ -200,8 +221,8 @@ function streakCheck(s, one, kind) {
   return "";
 }
 
-// a sentence ending in "No." or a decimal is split back together
-function splitUp(str) { const parts = []; sentences(str).forEach((x) => { if (parts.length && (/\b(No|vs|St|Jr|Mt|Ft)\.\s*$/.test(parts[parts.length - 1]) || /\d\.$/.test(parts[parts.length - 1]) && /^\d/.test(x))) parts[parts.length - 1] += x; else parts.push(x); }); return parts; }
+// a sentence ending in "No.", an initial ("C.J. Stroud") or a decimal is split back together
+function splitUp(str) { const parts = []; sentences(str).forEach((x) => { if (parts.length && (/\b(No|vs|St|Jr|Mt|Ft)\.\s*$/.test(parts[parts.length - 1]) || /(^|[^\w])[A-Z]\.\s*$/.test(parts[parts.length - 1]) || /\d\.$/.test(parts[parts.length - 1]) && /^\d/.test(x))) parts[parts.length - 1] += x; else parts.push(x); }); return parts; }
 const sentences = (t) => String(t).match(/[^.!?]+(?:[.!?]+(?=\s|$)|$)(?:\s+|$)|[^.!?]*[.!?]+(?=\S)/g) || [String(t)];
 
 // 3.113.15: a team page's facts (130-teams.js: name, record, recent results oldest first) in the shape factCheck reads,
@@ -214,17 +235,19 @@ export function teamFacts(factsJson, key) {
   return JSON.stringify({ teams: [{ name: f.name, abbr, record: f.record }], last5: [{ team: abbr, newestFirst: res }] });
 }
 
-export function factCheck(kind, ans, factsJson, gameJson) {
+// race: worker/stakes.js raceFrom, for a preview or recap
+export function factCheck(kind, ans, factsJson, gameJson, race) {
   const dropped = [];
   const facts = parse(factsJson), game = parse(gameJson), T = teamsOf(facts, game);
-  T.players = playersOf(facts, T);
+  T.players = playersOf(facts, T); T.outP = outOf(facts);
+  (race || []).forEach((r) => { const t = r.out && T.find((x) => x.full === String(game[r.side])); if (t) t.out = true; });
   // the record each team brought into this game ("entered at"): only when the write-up is about one game
   const pair = [game.away, game.home].map((n) => T.find((t) => n && t.full === String(n)));
   if (pair[0] && pair[1]) { const sc = pair.map((t) => (Array.isArray(facts.teams) ? facts.teams : []).find((x) => x && x.name === t.full) || {});
     pair.forEach((t, i) => { t.pre = kind === "recap" ? preRecs(t.rec && t.rec.raw, sc[i].score, sc[1 - i].score, game.league || "", game.post) : t.rec ? [t.rec.raw] : []; }); }
   if (!T.length || !ans || typeof ans !== "object") return { ans, dropped };
   const clean = (str, where) => {
-    const keep = splitUp(str).filter((x) => { const why = judge(x.trim(), T, kind); if (why) dropped.push({ where, said: x.trim().slice(0, 300), why }); return !why; });
+    const keep = splitUp(str).filter((x, i, all) => { const why = judge(x.trim(), T, kind) || (game.away ? stakesWrong(x.trim(), all[i + 1], T) : ""); if (why) dropped.push({ where, said: x.trim().slice(0, 300), why }); return !why; });
     return keep.join("").trim();
   };
   const walk = (v, key, where) => {
@@ -248,6 +271,7 @@ export function factCheck(kind, ans, factsJson, gameJson) {
     return v;
   };
   let out = walk(ans, "", "");
+  if (kind === "preview" && Array.isArray(out.watch)) out.watch = out.watch.filter((x) => { const bad = x && T.outP.indexOf(String(x.name || "").trim()) >= 0; if (bad) dropped.push({ where: "watch", said: String(x.name), why: "player: out" }); return !bad; });
   // never save an empty summary or recap: if every sentence went, keep what was written (rare) and say so
   ["summary", "text"].forEach((k) => { if (typeof ans[k] === "string" && ans[k] && !out[k]) { out[k] = ans[k]; dropped.push({ where: k, said: "", why: "kept: every sentence was flagged" }); } });
   return { ans: out, dropped };

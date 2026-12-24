@@ -38,3 +38,11 @@ Ideas list DJ reviewed: https://claude.ai/artifact/RuJav7mSyEvgWHJfhPjNUh. DJ pi
 - A refusal (`stop_reason: "refusal"`) comes back from askClaude like a too-long answer (`tooLong` + `refused`): its cost is logged as failed (doesn't use one of the 10) and the step isn't retried.
 - The 3.85.0 "old way" retry on a 400 is gone: it dropped `effort: low` and ran at full effort. A 400 now fails with the API's reason.
 - Still open (suggested, not done): the Haiku and no-effort routes use `web_search_20250305`; both models take the newer search tool. Measure cost per write-up before switching.
+
+## 3.299.1 (Dec 24, 2026): stakes are named, and players who are out stay out
+DJ, on Texans at Eagles ("Houston still has something to play for"): "it doesn't say what that is". Houston was already eliminated.
+- Cause 1: Claude got only the card's "9th in AFC". `worker/stakes.js` `raceOf(game)` now reads ESPN's standings (`?level=3`, one request inside the write-up's own run, only when someone taps) for NFL, NBA, WNBA, NHL, MLB and the soccer leagues: clinched/eliminated, games from the last spot and the division lead, or points from each zone. College, playoff and knockout games, and a table that doesn't match the teams' records give nothing, and Claude is told to say nothing about chances. NHL and WNBA get no "games out" (their playoff formats aren't a simple cut).
+- Cause 2: ESPN's game summary lists only five injuries a team, so Barkley (injured reserve) was missing and still listed as the rushing leader. `trimEspn` reads the leader's own `status`, puts him on the injury list and takes him off the leaders.
+- `worker/factcheck.js`: `stakesWrong` drops vague stakes (nothing named in that sentence or the next) and an eliminated team written up as alive; a sentence or a Players to watch entry with a player listed Out/IR is dropped unless it says he's missing. The sentence splitter no longer breaks at initials ("C.J. Stroud"). Checked on all 91 write-ups saved in December: only the two bad Texans lines are dropped as vague.
+- `PREVIEW_V`/`CL_PV_V` are 5, so older previews can be rewritten at once. `RECAP_V` stays 4.
+- Limit: a player who is out but is neither in ESPN's five nor a season leader can still slip through.

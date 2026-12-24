@@ -1,0 +1,69 @@
+// What a game means in the standings (3.299.1, DJ, on "Houston still has something to play for": "it doesn't say what that is").
+// The write-ups only got each team's place ("9th in AFC"), so Claude guessed at the rest: Houston, 5-9, was already out.
+// raceOf reads ESPN's standings (one free request, on a tap) and says for both teams: clinched, eliminated or still in it, how
+// far from the last playoff spot and the division lead; for soccer leagues, points from the places that matter.
+// Playoff and cup knockout games, college (no single race) and a table that doesn't match the teams' records give null.
+const PATHS = { nfl: "football/nfl", nba: "basketball/nba", wnba: "basketball/wnba", nhl: "hockey/nhl", mlb: "baseball/mlb", mls: "soccer/usa.1", epl: "soccer/eng.1",
+  ucl: "soccer/uefa.champions", uel: "soccer/uefa.europa", laliga: "soccer/esp.1", seriea: "soccer/ita.1", bundesliga: "soccer/ger.1", ligue1: "soccer/fra.1" };
+// playoff places per conference, only where "games out of the last spot" is that simple (the NHL and WNBA aren't)
+const SPOTS = { nfl: [7, "playoff spot"], nba: [10, "play-in spot"], mlb: [6, "playoff spot"] };
+const num = (x) => { const n = Number(x); return isNaN(n) ? 0 : n; };
+const played = (rec) => { const r = String(rec || "").split("-").map(Number); return r.length > 1 && !r.some(isNaN) ? r.reduce((a, b) => a + b, 0) : null; };
+const games = (n) => (n === 1 ? "1 game" : n + " games"), pts = (n) => (n === 1 ? "1 point" : n + " points");
+
+// ESPN's standings tree, flattened: [{ team, conf, div, seed, w, l, t, points, played, cl, zone }]
+function rows(d) {
+  const out = [];
+  const walk = (n, path) => {
+    ((n.standings || {}).entries || []).forEach((e) => {
+      const s = {}; (e.stats || []).forEach((x) => { s[x.name] = x; }); const v = (k) => num((s[k] || {}).value);
+      out.push({ name: (e.team || {}).displayName || "", abbr: (e.team || {}).abbreviation || "", conf: path[0] || "", div: path[1] || "", seed: v("playoffSeed") || v("rank"), rank: v("rank"),
+        w: v("wins"), l: v("losses"), t: v("ties"), points: v("points"), played: played(String((s.overall || {}).displayValue || "").split(",")[0]) ?? v("wins") + v("losses") + v("ties"), cl: String((s.clincher || {}).description || ""), zone: String((e.note || {}).description || "") });
+    });
+    (n.children || []).forEach((c) => walk(c, path.concat(c.abbreviation || c.name || "")));
+  };
+  walk(d || {}, []); return out;
+}
+const back = (a, b) => ((b.w - a.w) + (a.l - b.l)) / 2;   // games a is behind b
+
+export function raceFrom(lg, d, game) {
+  if (!PATHS[lg] || !game || game.post || /round of|quarter|semi|final|knockout|playoff|\bleg\b/i.test(String(game.stage || "") + " " + String(game.note || ""))) return null;
+  const all = rows(d), soc = PATHS[lg].startsWith("soccer/"), out = [];
+  for (const side of ["away", "home"]) {
+    const x = all.find((r) => r.name === game[side]) || all.find((r) => r.abbr && r.abbr === game[side + "Abbr"]); if (!x) return null;
+    // last season's table (preseason, an opening week), or a team whose record is from another competition: no claim at all
+    const n = played(game[side + "Record"]); if (n == null || x.played == null || Math.abs(n - x.played) > 2) return null;
+    const mates = all.filter((r) => r.conf === x.conf), r = { side, team: x.name };
+    if (soc) {
+      r.place = x.rank + " of " + mates.length + ", " + pts(x.points); r.zone = x.zone || "none (mid-table)";
+      const top = mates.find((m) => m.rank === 1); if (top && top !== x) r.behindFirst = pts(top.points - x.points);
+      const gaps = []; [...new Set(mates.map((m) => m.zone).filter(Boolean))].filter((z) => z !== x.zone).forEach((z) => {
+        const low = /relegat|eliminat/i.test(z), zs = mates.filter((m) => m.zone === z).sort((a, b) => a.rank - b.rank), edge = low ? zs[0] : zs[zs.length - 1];
+        if (low ? x.rank < edge.rank : x.rank > edge.rank) gaps.push(pts(Math.abs(edge.points - x.points)) + (low ? " above the " : " behind the last ") + z + " place" + (low ? "s" : "")); });
+      if (gaps.length) r.gaps = gaps;
+    } else {
+      r.place = x.conf + " place " + x.seed;
+      const out1 = /eliminated/i.test(x.cl); r.status = out1 ? "ELIMINATED from the playoffs: nothing left to play for in the standings" : x.cl ? x.cl : "still in the race: not clinched, not eliminated";
+      if (out1) r.out = true;
+      const cut = SPOTS[lg] && mates.find((m) => m.seed === SPOTS[lg][0]), next = SPOTS[lg] && mates.find((m) => m.seed === SPOTS[lg][0] + 1);
+      if (!out1 && !x.cl && cut && next) { const g = x.seed > cut.seed ? back(x, cut) : back(next, x), what = "last " + SPOTS[lg][1];
+        r.gap = x.seed > cut.seed ? (g > 0 ? games(g) + " out of the " + what : "level on record with the " + what) : (g > 0 ? "holds a " + SPOTS[lg][1] + ", " + games(g) + " ahead of the first team out" : "holds a " + SPOTS[lg][1] + ", level on record with the first team out"); }
+      if (lg === "nhl") r.points = x.points;
+      const dm = x.div && lg !== "nhl" ? all.filter((m) => m.conf === x.conf && m.div === x.div) : [];
+      if (!out1 && dm.length > 1) { const lead = dm.filter((m) => m !== x).sort((a, b) => back(b, a) > 0 ? -1 : 1)[0], g = back(x, lead); r.division = g > 0 ? games(g) + " behind first in its division (" + x.div + ")" : g < 0 ? "first in its division (" + x.div + "), " + games(-g) + " ahead" : "level on record at the top of its division (" + x.div + ")"; }
+    }
+    out.push(r);
+  }
+  return out;
+}
+export async function raceOf(gameJson) {
+  let g = {}; try { g = JSON.parse(gameJson || "{}") || {}; } catch (e) { return null; }
+  if (!PATHS[g.league] || g.post) return null;
+  try {
+    const r = await fetch(`https://site.api.espn.com/apis/v2/sports/${PATHS[g.league]}/standings?level=3`, { cf: { cacheTtl: 600 } });
+    return r.ok ? raceFrom(g.league, await r.json(), g) : null;
+  } catch (e) { return null; }
+}
+// the lines about it in the preview and recap instructions
+export const raceText = (race) => (race ? `The race (JSON, from ESPN's standings right now): ${JSON.stringify(race)}
+It is the only source for what the standings mean to each team. A team marked ELIMINATED has no playoff hope, no race and nothing at stake in the standings: say plainly that it is out, never that it is alive, in the hunt or needs wins. For a team still in it, name the exact thing and how far away it is.` : `No standings race was found for this game: say nothing about a team's playoff, title or relegation chances unless your searches state it.`);

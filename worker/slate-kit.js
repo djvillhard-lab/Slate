@@ -790,6 +790,14 @@ export function slateKit(opts) {
       f.status = ((cp.status || {}).type || {}).detail;
       f.injuries = (sum.injuries || []).map(function (t) { return { team: (t.team || {}).abbreviation, out: (t.injuries || []).slice(0, 8).map(function (i) { return ((i.athlete || {}).displayName || "") + " (" + (i.status || "") + ")"; }) }; });
       f.leaders = (sum.leaders || []).map(function (t) { return { team: (t.team || {}).abbreviation, cats: (t.leaders || []).slice(0, 4).map(function (c) { var l = (c.leaders || [])[0] || {}; return (c.displayName || c.name) + ": " + ((l.athlete || {}).displayName || "") + " " + (l.displayValue || ""); }) }; });
+      // 3.299.1: ESPN lists only five injuries a team, so a season leader on injured reserve (Barkley) can be missing from it, but
+      // his own status says so: he goes on the injury list, and off the leaders Claude writes about
+      (sum.leaders || []).forEach(function (t, i) { var ab = (t.team || {}).abbreviation; (t.leaders || []).slice(0, 4).forEach(function (c) {
+        var a = ((c.leaders || [])[0] || {}).athlete || {}, st = a.status && a.status.name || a.status || "", n = a.displayName;
+        if (!n || !/^out|reserve|suspen|\bIL\b|injured list/i.test(st)) return;
+        var L = f.injuries.filter(function (x) { return x.team === ab; })[0]; if (!L) f.injuries.push(L = { team: ab, out: [] });
+        if (!L.out.some(function (x) { return x.indexOf(n + " (") === 0; })) L.out.push(n + " (" + st + ")");
+        f.leaders[i].cats = f.leaders[i].cats.filter(function (x) { return x.indexOf(": " + n + " ") < 0; }); }); });
       // this season's results only, newest first, each with its date, so "last game" is the right one (3.91.3)
       var gd = (cp.date || (g && g.start) || "");
       f.last5 = (sum.lastFiveGames || []).map(function (t) { return { team: (t.team || {}).abbreviation, newestFirst: l5Season(t.events, gd).reverse().map(function (e) { var d = clDay(e.gameDate); return (d ? d + ": " : "") + (e.gameResult || "") + " " + (e.atVs || "") + " " + ((e.opponent || {}).displayName ? e.opponent.displayName + " (" + (e.opponent.abbreviation || "") + ")" : ((e.opponent || {}).abbreviation || "")) + " " + (e.score || ""); }) }; });   // 3.113.3: the opponent's full name, so the server's fact check can tell "lost to Iowa" from "lost to Georgetown"

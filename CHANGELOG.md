@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.299.1 (Dec 24, 2026)
+TestFlight: 3.296.0, no new build (web only)
+- Previews and recaps say exactly what's at stake. "Houston still has something to play for" never said what, and it was wrong: the Texans were already out of the playoffs. Claude now gets the real playoff or title race from ESPN (clinched, eliminated, games out of the last spot; for soccer, points from the top places and from relegation). A line that claims stakes without naming them, or treats an eliminated team as alive, is left out before it's saved.
+- Previews no longer write about a player who is out as if he's playing. ESPN's injury list is short and had left off Saquon Barkley, who is on injured reserve.
+- A preview written before today can be rewritten right away, without the 6-hour wait.
+
 ## 3.299.0 (Dec 23, 2026)
 TestFlight: 3.296.0, no new build (web only)
 - Finished games: a Box score button in the card's bottom right corner, where Feed sits while a game is live. One tap opens the matchup page already at the box score. It's on Today's Slate and All games. The one-liners keep the card's full width.
