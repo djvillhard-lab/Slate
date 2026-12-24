@@ -1,0 +1,27 @@
+/* 3.299.0 (DJ, Dec 23: "Completed games should get a button where feed is for box score"): .g-feed.g-box on finished cards.
+   The one-liners keep the card's full width (DJ: one line as much as possible). An empty space as big as the button follows the
+   last words under the teams: it shares their line when there is room, and takes a line of its own only when there isn't.
+   (.ag2s is the small two-column card's own line, hidden on a full card.) */
+.g.panel.has-box { --bxw: 104px; --bxh: 30px; }
+html[data-design="glass"] .g.panel.has-box { --bxw: 112px; --bxh: 36px; }
+html[data-design="marquee"] .g.panel.has-box { --bxw: 112px; --bxh: 38px; }
+html[data-design="pressbox"] .g.panel.has-box { --bxw: 92px; }
+:is(#lineup-body, #games-body, #view-news) .g.panel.has-box:not(:has(> .tray)):not(:has(> .myb-bar)) > p:not(.hl-rows):not(.ag2s):not(:has(~ p:not(.ag2s)))::after,
+:is(#lineup-body, #games-body, #view-news) .g.panel.has-box:not(:has(> .tray)):not(:has(> .myb-bar)) > p.hl-rows:not(:has(~ p:not(.ag2s))) > .hl-row:last-child::after {
+  content: ""; display: inline-block; width: var(--bxw); height: var(--bxh); vertical-align: middle;
+}
+:is(#lineup-body, #games-body, #view-news) .g.panel.has-box:not(:has(> p:not(.ag2s))):not(:has(> .myb-bar)):not(:has(> .tray)) { padding-bottom: calc(46px / var(--z, 1)); }
+.g.panel.has-box > .myb-bar:not(:has(~ .myb-bar)) { margin-right: calc(var(--bxw) + 4px); }
+.g.panel.has-box > .myb-bar > span { white-space: normal; min-width: 0; }
+html .g.panel.has-box:has(> .tray) > .g-feed:not(#_):not(#_) { display: none !important; }
+/* a finished game is quiet: none of Feed's live red */
+html .g.panel > .g-feed.g-box:not(#_):not(#_) { background: var(--lg-fill) !important; border-color: var(--lg-edge) !important; color: var(--ink) !important; white-space: nowrap; }
+html[data-design="glass"] :is(#lineup-body, #games-body) .g-feed.g-box:not(#_):not(#_):not(#_) { height: 32px !important; background: var(--gl-chip) !important; border-color: var(--hair) !important; }
+html[data-design="marquee"] :is(#lineup-body, #games-body) .g-feed.g-box:not(#_):not(#_):not(#_) { height: 34px !important; background: var(--mq-edge) !important; color: var(--ink) !important; }
+html[data-design="marquee"] :is(#lineup-body, #games-body) .g-feed.g-box *:not(#_):not(#_):not(#_) { color: var(--ink) !important; border-color: var(--ink) !important; }
+html[data-design="pressbox"] :is(#lineup-body, #games-body) .g-feed.g-box:not(#_):not(#_):not(#_) { color: var(--ink) !important; background: none !important; }
+
+/* 3.299.0 (DJ, Dec 23: "Move the game scores over to the right, look awkward in current column spot"): the slate's scores sit at the
+   right end of the team rows, beside the clock and channel, instead of just past the longest name (--tmw, fitScores).
+   The right column is one shared width (--side-w), so the scores still line up from card to card. Classic; the others already did. */
+html:not([data-design]) #lineup-body .g.panel .g-main .tm { max-width: none; }

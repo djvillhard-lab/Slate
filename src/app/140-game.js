@@ -117,7 +117,7 @@
     }
     function boxFill(box) {
       if (live) {
-        var bc = gvCard(null, "gv-box");
+        var bc = gvCard(null, "gv-box"); bc.id = "gv-boxscore";   // where a finished card's Box score button lands
         if (BX_SPORT[g.league] === "soccer" && boxShown(g)) { var ftl = socTimeline(g, b, false); if (ftl) bc.appendChild(ftl); }
         bc.appendChild(boxShown(g) ? bxPlayers(g, b, false, false) : boxGate(g));
         bc.appendChild(el("p", "pv-at bx-at", bxStamp(b))); box.appendChild(bc);
@@ -411,6 +411,32 @@
   var renderGameFit = renderGame;
   renderGame = function () {
     var o = renderGameFit.apply(this, arguments);
-    setTimeout(function () { try { if (state.view !== "game") return; var g = games().filter(function (x) { return x.id === state.gameId; })[0] || rgGame(state.gameId); fitNames($("game-body"), g); } catch (e) {} }, 60);
+    setTimeout(function () { try { if (state.view !== "game") return; var g = games().filter(function (x) { return x.id === state.gameId; })[0] || rgGame(state.gameId); fitNames($("game-body"), g); } catch (e) {} boxLand(); }, 60);
     return o;
   };
+  // ---- the Box score button on a finished card (3.299.0): the matchup page, already at its box score ----
+  // Kept in sessionStorage because on the unfolded Duo the matchup can open in the other pane, which is its own page.
+  // The box score loads after the page opens and other cards grow above it, so the page is put back on it at each redraw
+  // for a few seconds, or until a finger touches it.
+  var BOX_JUMP = "slate-boxjump";
+  function openBox(g) {
+    state.boxOpen = state.boxOpen || {}; state.boxOpen[g.id] = true;  // tapping it is asking to see the score
+    try { sessionStorage.setItem(BOX_JUMP, JSON.stringify({ id: g.id, at: Date.now() })); } catch (e) {}
+    openMatchup(g); setTimeout(boxLand, 80);
+  }
+  function boxLand() {
+    var j = null; try { j = JSON.parse(sessionStorage.getItem(BOX_JUMP) || "null"); } catch (e) {}
+    if (!j || state.view !== "game" || state.gameId !== j.id) return;
+    if (Date.now() - j.at > 8000) { boxLandEnd(); return; }
+    state.boxOpen = state.boxOpen || {};
+    if (!boxShown({ id: j.id })) { state.boxOpen[j.id] = true; keepScroll(renderGame); return; }  // the other pane doesn't know yet
+    var c = $("gv-boxscore"); if (!c) return;
+    var pr = $("pane-r"), inPane = isDuo && pr && pr.scrollHeight > pr.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(pr).overflowY);
+    var top = inPane ? pr.getBoundingClientRect().top : 0;  // clear of the header, which stays at the top of the screen (one of the two is empty)
+    Array.prototype.forEach.call(document.querySelectorAll("header.top"), function (h) { var r = h.getBoundingClientRect(); if (r.height && r.top <= 1) top = Math.max(top, r.bottom); });
+    top += 16;
+    var d = c.getBoundingClientRect().top - top;
+    if (Math.abs(d) > 1) { if (inPane) pr.scrollTop += d; else window.scrollBy(0, d); }
+  }
+  function boxLandEnd() { try { sessionStorage.removeItem(BOX_JUMP); } catch (e) {} }
+  ["touchstart", "wheel", "keydown"].forEach(function (t) { window.addEventListener(t, boxLandEnd, { capture: true, passive: true }); });

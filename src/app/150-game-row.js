@@ -174,6 +174,14 @@
       fb.addEventListener("click", function (e) { e.stopPropagation(); e.preventDefault(); openFeed(g); });
       row.appendChild(fb); row.classList.add("has-feed");
     }
+    // 3.299.0 (DJ, Dec 23: "Completed games should get a button where feed is for box score"): straight to the matchup page's box score
+    else if ((mode === "lineup" || mode === "games") && feedOk(g) && status(g).kind === "over") {
+      var xb = el("button", "g-feed g-box"); xb.type = "button";
+      xb.appendChild(el("span", null, "Box score")); xb.appendChild(el("i", "g-feed-chev"));
+      xb.setAttribute("aria-label", "Open the box score for " + pairText(g, function (sd) { return g[sd]; }, " at "));
+      xb.addEventListener("click", function (e) { e.stopPropagation(); e.preventDefault(); openBox(g); });
+      row.appendChild(xb); row.classList.add("has-box");
+    }
     // the live highlight runs the full width of the card, under the teams and the clock
     // a line under every game: the live game's own line once there is one (red while it's on), until then the pre-game line
     if (mode === "lineup" && !g.custom && (st.kind === "live" || st.kind === "over")) {

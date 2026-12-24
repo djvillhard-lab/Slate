@@ -50,6 +50,14 @@ Last updated: Nov 17, 2026, 3.77.0
 - 3.89.1 (DJ: keep the original one-liners): the stats line never changes; pvNewsNode adds a second line `p.hl.hl-news` with a `.hl-news-tag` "📰 News" under it when pvNote scores 60+ (story tag or story words). Notifications send the stats line only. Styles at the end of 050-ux-review.css.
 - 3.89.0 (DJ): preview lines use Claude's saved notes (105-pv-notes.js, pvBlend): mine/news-<date> game hits and team lines, newsdeep/<date>-g-<id> watch and number, state.previews bullets. Read with db get, 10-minute cache, or News's own nw.docs. pvNoteScore: tag (Schedule/Record/Ranking/Matchup/Aggregate skipped; Last game, Staff, Coaching, Storyline, Injury and similar 62, others 46) plus 16 for story words (final match, in charge, debut, return, fired...). Wins only over the stats line's top score (PV sc, stored since this version). Lines about another sport, start times and TV are dropped. No new Claude calls.
 - 3.88.3 (DJ): preview lines (pvCompute): singular verbs for college and soccer (conj), no repeated verb when two facts about one team merge, soccer second legs lead with the aggregate (comp.series leg 2), spread and predictor never both. Saved lines without g2 are rewritten. Pochettino-style news angles come from Claude's saved notes since 3.89.0.
+- 3.299.0 (DJ, Dec 23): finished cards get a Box score button in Feed's corner (`.g-feed.g-box`, row class `has-box`, slate and
+  All games, sports with a live feed). `openBox` (140-game.js) opens the matchup and `boxLand` scrolls to `#gv-boxscore`, again at
+  each redraw for 8 s or until a touch; it goes through sessionStorage because the unfolded Duo may open it in the other pane.
+  One-liners keep the full width: `137-box-button.css` puts a button-sized `::after` after the last words, so the card only grows
+  when that line has no room. Not used: has-feed's right padding. Soccer's button says Box score too and lands on timeline + lineups.
+- 3.299.0 (DJ, Dec 23: "Move the game scores over to the right"): Classic slate scores sit at the right end of the team rows on every
+  phone (end of `137-box-button.css` drops the `--tmw` cap). `--side-w` is shared, so they still line up. fitScores still sets
+  `--tmw`, but the cap now does nothing on the slate.
 - 3.77.1 (DJ): Feed button on live games only, not finished ones (DJ, Nov 17).
 - 3.77.0 (DJ): no bell on slate cards; a Feed button in its corner opens openFeed(g) (feedOk: live or final football and
   basketball). Notifications stay in the quick look. The Athletic Newsletters fold like Betting lines (slNlFold wraps

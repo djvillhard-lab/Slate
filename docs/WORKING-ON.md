@@ -6,4 +6,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
-| DJ | Game cards: Box score button on finals | 150-game-row.js, 140-game.js, 050-ux-review.css, 131/132/133 design css | Dec 24 04:07 |

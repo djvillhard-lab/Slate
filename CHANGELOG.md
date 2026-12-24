@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.299.0 (Dec 23, 2026)
+TestFlight: 3.296.0, no new build (web only)
+- Finished games: a Box score button in the card's bottom right corner, where Feed sits while a game is live. One tap opens the matchup page already at the box score. It's on Today's Slate and All games. The one-liners keep the card's full width.
+- Today's Slate: the scores moved to the right, next to the clock and channel, instead of floating mid-card (Classic look; the other three already had them on the right).
+
 ## 3.298.1 (Dec 23, 2026)
 TestFlight: 3.296.0, no new build (web only)
 Slate: one-liners fit on one line more often. A player in a team's row goes by last name ("GTWN: Iwuchukwu 15 pts, 5 reb (4-8 FG)", "UTSA: QB McCown 2,735 pass yds, 18 TD, 8 INT"). On live cards, the rows use the card's full width when the "watching too" line sits next to the Feed button. The predictor and playoff race lines are shorter too.
