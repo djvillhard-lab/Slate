@@ -8,7 +8,7 @@
   // the browser while the slate is on screen. SNOW itself is read in 020-look.js, before the first applyLook.
   function lookKey() { return SNOW ? "dark" : state.look; }
   function accentKey() { return SNOW && THEMES[state.look][1] === "light" && state.accent === THEMES[state.look][2] ? THEMES.dark[2] : state.accent; }
-  function snowSave(on) { SNOW = on; try { localStorage.setItem("slate-snow", on ? "1" : ""); } catch (e) {} snowDraw(); }
+  function snowSave(on) { SNOW = on; SNOW_AT = Date.now(); try { localStorage.setItem("slate-snow", on ? "1" : ""); } catch (e) {} snowDraw(); }
   function snowStop() { if (SNOW) snowSave(false); }  // a look picked by hand: the caller draws it
   var SNOW_ART = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5M3.9 11l3.4-.9-.9-3.4M20.1 13l-3.4.9.9 3.4M6.4 17.3l.9-3.4-3.4-.9M17.6 6.7l-.9 3.4 3.4.9"/></svg>';
   function snowBtn() {
@@ -36,6 +36,35 @@
     document.body.appendChild(box);
   }
   snowDraw();
+  // Snow collects on the game cards (DJ, Dec 25: "slowly collect on top of matchup cards on slate. Have a maximum amount ...
+  // Each open of the app should reset the collecting snow"). Each card gets one drift from a few shapes made once, and a CSS
+  // animation grows it to that card's own limit (6 to 9 points high, reached 3 to 5 minutes in). The growth is timed from
+  // SNOW_AT, when the app was opened, so a redraw with new scores carries on where it was. No timer.
+  var SNOW_AT = Date.now(), SNOW_CAPS = [];
+  function snowCaps() {
+    if (!SNOW) return;
+    if (!SNOW_CAPS.length) for (var n = 0; n < 5; n++) {
+      var w = 360, d = "M0 12", top = [], x, a = Math.random() * 6, b = Math.random() * 6;
+      for (x = 0; x <= w; x += 12) top.push([x, 12 - 11 * Math.pow(Math.min(1, Math.min(x, w - x) / 40), .5) * (.68 + .2 * Math.sin(x / 34 + a) + .12 * Math.sin(x / 13 + b))]);
+      for (x = 1; x < top.length; x++) d += "Q" + top[x - 1].map(function (v) { return v.toFixed(1); }).join(" ") + " " + ((top[x - 1][0] + top[x][0]) / 2) + " " + ((top[x - 1][1] + top[x][1]) / 2).toFixed(1);
+      d += "L360 12Z";
+      SNOW_CAPS.push('url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 12" preserveAspectRatio="none"><linearGradient id="g" x2="0" y2="1"><stop offset=".4" stop-color="#fff"/><stop offset="1" stop-color="#c3d3e8"/></linearGradient><path fill="url(#g)" d="' + d + '"/></svg>') + '")');
+    }
+    document.querySelectorAll("#lineup-body .g.panel").forEach(function (c, i) {
+      var host = DESIGN === "marquee" ? c.querySelector(".tm") || c : c;  // Marquee's cards have no box: the snow lies on the top team's bar
+      if (host.querySelector(":scope > .snowcap")) return;
+      var s = el("i", "snowcap"); s.setAttribute("aria-hidden", "true");
+      s.style.backgroundImage = SNOW_CAPS[i % 5]; s.style.height = 6 + i * 7 % 4 + "px";
+      s.style.animationDuration = 180 + i * 37 % 120 + "s"; s.style.animationDelay = (SNOW_AT - Date.now()) / 1000 + "s";
+      host.appendChild(s);
+    });
+  }
+  var renderLineupSnow = renderLineup; renderLineup = function () { var o = renderLineupSnow.apply(this, arguments); snowCaps(); return o; };
+  // back in the app after leaving it: a new open, so the cards start clean
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) return;
+    SNOW_AT = Date.now(); document.querySelectorAll(".snowcap").forEach(function (s) { s.remove(); }); snowCaps();
+  });
   // the morning email is drawn in the person's own light or dark (235-morning-email.js reads the page's colors), so the
   // snow's dark look steps aside while they're read; nothing is painted in between
   var meLookSnow = meLook; meLook = function () {

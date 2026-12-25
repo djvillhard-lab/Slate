@@ -17,3 +17,14 @@ html:not([data-view="lineup"]) #snow, html.panes #snow, html.wl-on #snow { displ
 #lineup-body .snow-btn + .ssg-btn, #lineup-body .frd-btn + .ssg-btn { margin-left: 0; }
 #lineup-body .snow-btn[aria-pressed="true"]:not(#_):not(#_):not(#_):not(#_) { background: var(--accent-fill) !important; border-color: transparent !important; }
 #lineup-body .snow-btn[aria-pressed="true"] svg { color: var(--on-accent); }
+/* snow collecting along the top of each game card (snowCaps): it grows up from the card's top edge into the gap above it */
+.snowcap { position: absolute; z-index: 3; left: 3px; right: 3px; bottom: calc(100% - 2px); background: center / 100% 100% no-repeat; pointer-events: none; transform-origin: 50% 100%; animation: snowPile 240s cubic-bezier(.4,.6,.7,1) both; }
+@keyframes snowPile { from { transform: scaleY(0); } to { transform: none; } }
+.tm:has(> .snowcap) { position: relative; }
+html[data-design="glass"] #lineup-body .g.panel:has(> .snowcap):not(#_):not(#_):not(#_) { overflow: visible !important; }
+html[data-design="glass"] #lineup-body .g.panel > .snowcap { left: 14px; right: 14px; bottom: calc(100% - 1px); }
+html[data-design="pressbox"] #lineup-body .g.panel > .snowcap { left: -10px; right: -10px; bottom: calc(100% - 5px); }
+html[data-design="marquee"] #lineup-body .snowcap { max-height: 5px; bottom: calc(100% - 1px); }  /* the channel tags sit 3 points above the bar */
+#lineup-body.sl2 .g.panel .snowcap:not(#_):not(#_):not(#_) { display: block !important; max-height: 5px; }  /* two columns hides a card's extras and has 6-point gaps */
+html[data-design="pressbox"] #lineup-body.sl2 .g.panel .snowcap:not(#_):not(#_) { left: -6px; right: -6px; bottom: calc(100% + 4px); }  /* the sheet behind a small card starts 6 points above it */
+html[data-design="pressbox"] #lineup-body.sl2:has(.snowcap) > .sl-sort-row:not(#_):not(#_):not(#_):not(#_) { margin-bottom: 20px !important; }  /* and its snow stays off the round buttons */
