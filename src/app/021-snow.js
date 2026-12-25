@@ -36,5 +36,12 @@
     document.body.appendChild(box);
   }
   snowDraw();
+  // the morning email is drawn in the person's own light or dark (235-morning-email.js reads the page's colors), so the
+  // snow's dark look steps aside while they're read; nothing is painted in between
+  var meLookSnow = meLook; meLook = function () {
+    if (!SNOW) return meLookSnow();
+    SNOW = false; applyLook();
+    try { return meLookSnow(); } finally { SNOW = true; applyLook(); }
+  };
   // the open Duo's two pages are separate documents: a tap in one reaches the other here
-  window.addEventListener("storage", function (e) { if (e.key !== "slate-snow" || SNOW === (e.newValue === "1")) return; SNOW = e.newValue === "1"; snowDraw(); applyLook(); render(); });
+  window.addEventListener("storage", function (e) { if (e.key !== "slate-snow" || SNOW === (e.newValue !== "")) return; SNOW = e.newValue !== ""; snowDraw(); applyLook(); render(); });

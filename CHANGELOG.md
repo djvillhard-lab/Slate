@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.300.2 (Dec 25, 2026)
+TestFlight: 3.296.0, no new build (web only)
+- Falling snow is on for everyone now, including people who use Light: the app opens dark, with snow on the slate. The snowflake button, left of Friends, turns it off, brings your own light or dark back, and it stays off on that phone. Anyone who already turned it off keeps it off.
+- Simple mode has no snow, and the morning email keeps your own light or dark.
+
 ## 3.300.1 (Dec 25, 2026)
 TestFlight: 3.296.0, no new build (web only)
 - Previews only mention an injured player whose absence matters. Celtics vs. Heat named Amari Williams, who has played 3 minutes all season. Claude now sees how much each injured player has played, and anyone who has barely played is left out of the write-up. A regular from last season who has been hurt since can still be named.

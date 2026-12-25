@@ -1,6 +1,6 @@
   // ---------- look ----------
-  // falling snow is on (021-snow.js): the page is drawn dark whatever state.look says. Not in Simple mode, which has no button for it
-  var SNOW = false; try { SNOW = localStorage.getItem("slate-snow") === "1" && !(JSON.parse(localStorage.getItem("slate-simple") || "null") || {}).on; } catch (e) {}
+  // falling snow is on (021-snow.js): the page is drawn dark whatever state.look says. On until the person turns it off, which saves "" (DJ, Dec 25, 3.300.2). Not in Simple mode, which has no button for it
+  var SNOW = false; try { SNOW = localStorage.getItem("slate-snow") !== "" && !(JSON.parse(localStorage.getItem("slate-simple") || "null") || {}).on; } catch (e) {}
   try { var saved = JSON.parse(localStorage.getItem("lineup.look") || "null"); if (saved) { if (saved.device === "duo" || saved.device === "iphone") state.device = saved.device; if (saved.look) state.look = saved.look; if (saved.accent) state.accent = saved.accent; if (saved.textSize) state.textSize = saved.textSize; if (saved.textSizeWide) state.textSizeWide = saved.textSizeWide; if (saved.navPos) state.navPos = saved.navPos; if (typeof saved.foldNudge === "number") state.foldNudge = saved.foldNudge; } } catch (e) {}
   var isDuo = false, isCorner = false, isBig = false;
   function deviceMode() {
