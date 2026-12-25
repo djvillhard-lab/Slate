@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.299.5 (Dec 25, 2026)
+TestFlight: 3.296.0, no new build (web only)
+- Live feed, Explain this call: every explanation gets a second read against ESPN's play before it's shown. The first tests after 3.299.4 made up a player's first name and a basket that never happened. One that gets a name, the rule or the result wrong is rewritten first. It takes a few seconds longer.
+
 ## 3.299.4 (Dec 25, 2026)
 TestFlight: 3.296.0, no new build (web only)
 - Live feed, Explain this call: explanations are written for someone who has never watched the sport. Each one says who was called for it and on whom, by name, what the rule means in everyday words, and what it changes.

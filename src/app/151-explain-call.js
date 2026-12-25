@@ -3,7 +3,7 @@
   // button asks Claude (Sonnet, through /api/explain) for a few plain sentences: who did what, the rule, and what it means right now.
   // One answer per play, checked by the server (worker/explain.js), saved for everyone in live/calls-<ESPN event> and never rewritten, so once anyone taps, everyone
   // who opens that game sees the explanation under the play. Notes: docs/pages/claude.md.
-  var XC = { docs: {}, at: {}, ask: {} }, XC_V = 2;  // saved explanations from older instructions are hidden and can be asked for again; worker/explain.js has the same
+  var XC = { docs: {}, at: {}, ask: {} }, XC_V = 3;  // saved explanations from older instructions are hidden and can be asked for again; worker/explain.js has the same
   var XC_WORTH = {
     football: /penalty|reversed|overturned|challenge|replay|under review|upheld|stands as|safety|grounding|no play|offsetting|illegal|interference/i,
     bball: /flagrant|technical|clear path|goaltend|offensive foul|charg|lane violation|kicked ball|delay of game|challenge|review|away from (the )?play|transition take|3 second|three second|5 second|8 second|backcourt|jump ball violation|basket interference/i,

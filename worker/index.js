@@ -13,7 +13,7 @@ import { runMorningEmail, morningApi, confirmEmail, morningStatus, linesApi } fr
 import { feedbackRoute } from "./feedback.js";
 import { factCheck, teamFacts, enteredClean } from "./factcheck.js";
 import { raceOf, raceText } from "./stakes.js";
-import { XC_V, XC_SCHEMA, explainFind, explainPrompt, explainCheck, explainText } from "./explain.js";  // Explain this call: what Claude is told, and the check before anyone sees it
+import { XC_V, XC_SCHEMA, explainFind, explainPrompt, explainCheck, explainText, XC_REVIEW, explainReview } from "./explain.js";  // Explain this call: what Claude is told, and the check before anyone sees it
 import { usageRoute } from "./usage.js";
 import { photosRoute } from "./photos.js";
 import { weatherRoute } from "./weather.js";
@@ -447,19 +447,30 @@ export default {
       if (!sum) return json({ error: "Couldn't reach ESPN. Try again." }, 502);
       const fp = explainFind(sum, pid);
       if (!fp) return json({ error: "That play isn't in ESPN's feed anymore." }, 404);
-      const text = explainPrompt(fp, String((((sum.header || {}).league) || {}).name || path)), spent = { input_tokens: 0, output_tokens: 0 };
-      // 3.299.4: nothing is saved or shown until explainCheck passes it. One more try, told what was wrong; after that, an error instead of a bad explanation
-      let ans = "", bad = "", fail = null;
-      for (let go = 0; go < 2 && !ans; go++) {
+      const league = String((((sum.header || {}).league) || {}).name || path), text = explainPrompt(fp, league), spent = { input_tokens: 0, output_tokens: 0 };
+      const ask = async (schema, words) => {   // one structured answer: { o } parsed, { bad } not finished, or { fail } for the person
         let out;
-        try { out = await claudeStream(env, { model: MODEL, max_tokens: 6000, output_config: { effort: "medium", format: { type: "json_schema", schema: XC_SCHEMA } }, messages: [{ role: "user", content: text + (bad ? "\n\nAn earlier answer was turned away because " + bad + ". Write a finished one without that problem." : "") }] }); }
-        catch (e) { fail = { error: "Claude didn't answer. Try again.", why: String(e && e.message || e).slice(0, 160) }; break; }
-        if (!out.ok) { fail = { error: /credit balance/i.test(JSON.stringify(out.body || {})) ? "Claude is out of API credits." : "Claude didn't answer. Try again.", why: out.status + " " + JSON.stringify(out.body || {}).slice(0, 160) }; break; }
+        try { out = await claudeStream(env, { model: MODEL, max_tokens: 8000, output_config: { effort: "high", format: { type: "json_schema", schema } }, messages: [{ role: "user", content: words }] }); }
+        catch (e) { return { fail: { error: "Claude didn't answer. Try again.", why: String(e && e.message || e).slice(0, 160) } }; }
+        if (!out.ok) return { fail: { error: /credit balance/i.test(JSON.stringify(out.body || {})) ? "Claude is out of API credits." : "Claude didn't answer. Try again.", why: out.status + " " + JSON.stringify(out.body || {}).slice(0, 160) } };
         const u = out.body.usage || {}; spent.input_tokens += (u.input_tokens || 0) + (u.cache_creation_input_tokens || 0) + (u.cache_read_input_tokens || 0); spent.output_tokens += u.output_tokens || 0;
-        if (out.body.stop_reason !== "end_turn") { bad = "it was not finished"; console.log("explain stopped", ev, pid, out.body.stop_reason); if (out.body.stop_reason === "refusal") break; continue; }
-        let o = null; try { o = JSON.parse((out.body.content || []).filter((b) => b.type === "text").map((b) => b.text).join("")); } catch (e) {}
-        bad = explainCheck(o, fp);
-        if (bad) console.log("explain turned away", ev, pid, bad, JSON.stringify(o).slice(0, 700)); else ans = explainText(o);
+        if (out.body.stop_reason === "refusal") return { fail: { error: "Claude declined to explain this one.", why: "refusal" } };
+        if (out.body.stop_reason !== "end_turn") return { bad: "it was not finished" };
+        try { return { o: JSON.parse((out.body.content || []).filter((b) => b.type === "text").map((b) => b.text).join("")) }; } catch (e) { return { bad: "it was not finished" }; }
+      };
+      // 3.299.4: nothing is saved or shown until it passes explainCheck and (3.299.5) a second read against ESPN's facts.
+      // Up to two rewrites, each told what was wrong; after that, an error instead of a bad explanation
+      let ans = "", bad = "", fail = null;
+      for (let go = 0; go < 3 && !ans; go++) {
+        const w = await ask(XC_SCHEMA, text + (bad ? "\n\nAn earlier answer was turned away: " + bad + ". Write a finished one without that problem." : ""));
+        if (w.fail) { fail = w.fail; break; }
+        bad = w.bad || explainCheck(w.o, fp);
+        if (!bad) {
+          const rv = await ask(XC_REVIEW, explainReview(fp, league, w.o));
+          if (rv.fail) { fail = rv.fail; break; }
+          bad = rv.bad ? "it could not be checked" : String(rv.o.problem || "").trim().replace(/\.$/, "").slice(0, 300);
+        }
+        if (bad) console.log("explain turned away", ev, pid, bad, JSON.stringify(w.o || "").slice(0, 700)); else ans = explainText(w.o);
       }
       if (spent.output_tokens) ctx.waitUntil(logUsage(env, me.id, spent, null, !ans).catch(() => {}));
       if (!ans) return json(fail || { error: "That explanation didn't come out right, so it wasn't saved. Try again.", why: bad }, 502);

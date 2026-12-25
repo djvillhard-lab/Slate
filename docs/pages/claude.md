@@ -28,10 +28,13 @@ Ideas list DJ reviewed: https://claude.ai/artifact/RuJav7mSyEvgWHJfhPjNUh. DJ pi
     only on the team with the ball, only when exactly one player fits), so it has nothing to work out. Medium effort.
   - The answer is three required parts (structured output: who did what, the rule, what it changes), shown as one paragraph, written for someone who has never watched.
   - `explainCheck` runs before anything is saved or shown: a missing part, an unfinished sentence, over 90 words, thinking out loud, talk about "the text", I/we,
-    the flagged player's name missing, a repeated sentence, or a yard line ESPN doesn't give. One more try, told why; then an error, and the failed try doesn't use one of the 10.
+    the flagged player's name missing, a repeated sentence, or a yard line ESPN doesn't give. Rewritten, told why; then an error, and the failed try doesn't use one of the 10.
+  - 3.299.5: the first live test invented a first name ("Keisean" for K.Raymond) and a basket, and rambled about a soccer score. Now: names also looked up on the
+    other team, `explainCheck` turns away a first name ESPN doesn't give, high effort, and a second Claude read (`explainReview`) compares the finished text with
+    ESPN's facts and the rule before it's saved. Up to two rewrites.
   - `XC_V` (worker/explain.js and 151-explain-call.js, **change both together**) hides explanations from older instructions; those plays show the button again.
 - The app reads that doc when the feed opens and at most once a minute while it's open (`xcLoad`), so everyone sees explanations others asked for.
-- Cost: about 1 cent a play (up to double when the first try is turned away). Counts as 1 of the tapper's 10 a day.
+- Cost: about 1 to 3 cents a play (writing plus the second read; more when it is rewritten). Counts as 1 of the tapper's 10 a day.
 
 ## Open
 - The other ideas on the list (What to watch now, Catch me up, Best bets case, race explainer, player take, series history, quiz, Ask Claude, Simple mode recap, budget) wait for DJ.
