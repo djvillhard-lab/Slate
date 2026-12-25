@@ -1,9 +1,9 @@
   // ---- Explain this call (3.240.0, DJ, Dec 12) ----
   // On a Live feed play that turns on a rule (a penalty, a review, a flagrant, VAR, a hockey penalty), a small "Explain this call"
-  // button asks Claude (Sonnet at low effort, through /api/explain) for two or three plain sentences on the rule and what it means right now.
-  // One answer per play, saved for everyone in live/calls-<ESPN event> and never rewritten, so once anyone taps, everyone
+  // button asks Claude (Sonnet, through /api/explain) for a few plain sentences: who did what, the rule, and what it means right now.
+  // One answer per play, checked by the server (worker/explain.js), saved for everyone in live/calls-<ESPN event> and never rewritten, so once anyone taps, everyone
   // who opens that game sees the explanation under the play. Notes: docs/pages/claude.md.
-  var XC = { docs: {}, at: {}, ask: {} }, XC_FROM = "2026-12-13T00:18:00Z";  // older saved explanations (a Haiku test with a wrong rule) are hidden; worker/index.js has the same
+  var XC = { docs: {}, at: {}, ask: {} }, XC_V = 2;  // saved explanations from older instructions are hidden and can be asked for again; worker/explain.js has the same
   var XC_WORTH = {
     football: /penalty|reversed|overturned|challenge|replay|under review|upheld|stands as|safety|grounding|no play|offsetting|illegal|interference/i,
     bball: /flagrant|technical|clear path|goaltend|offensive foul|charg|lane violation|kicked ball|delay of game|challenge|review|away from (the )?play|transition take|3 second|three second|5 second|8 second|backcourt|jump ball violation|basket interference/i,
@@ -53,7 +53,7 @@
     var ix = xcIndex(sum), saved = XC.docs[ev] || {}, cards = body.querySelectorAll(".fd-list .fd-play[data-id]");
     Array.prototype.forEach.call(cards, function (card) {
       var pid = card.getAttribute("data-id"), got = saved[pid];
-      if (got && got.text && String(got.at || "") >= XC_FROM) {
+      if (got && got.text && got.v === XC_V) {
         var bx2 = el("div", "xc-box"); bx2.appendChild(el("p", "xc-t", got.text));
         var st = clStamp(got.at, "xc-at"); if (st) { st.textContent += " for everyone"; bx2.appendChild(st); }
         card.appendChild(bx2); return;

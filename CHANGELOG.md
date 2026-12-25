@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.299.4 (Dec 25, 2026)
+TestFlight: 3.296.0, no new build (web only)
+- Live feed, Explain this call: explanations are written for someone who has never watched the sport. Each one says who was called for it and on whom, by name, what the rule means in everyday words, and what it changes.
+- Every explanation is checked before anyone sees it. One in Packers at Bears said "Wait", started over and stopped mid-sentence. Now one that thinks out loud, isn't finished, leaves out the player or names a yard line ESPN doesn't give is written again, and never shown.
+- Claude gets ESPN's own spot, down and full player names, so it no longer works out the yardage itself. Older explanations are hidden; tap the button for a new one.
+
 ## 3.299.3 (Dec 24, 2026)
 TestFlight: 3.296.0, no new build (web only)
 - Matchup page: Standings shows the full table with both teams highlighted, instead of one row a team. Teams in different divisions or conferences each get their table (Texans at Eagles: AFC South and NFC East). NFL, NHL and MLB show divisions, NBA and college show conferences, soccer shows the whole league. Tap any team for its page.

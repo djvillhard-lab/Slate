@@ -13,6 +13,7 @@ import { runMorningEmail, morningApi, confirmEmail, morningStatus, linesApi } fr
 import { feedbackRoute } from "./feedback.js";
 import { factCheck, teamFacts, enteredClean } from "./factcheck.js";
 import { raceOf, raceText } from "./stakes.js";
+import { XC_V, XC_SCHEMA, explainFind, explainPrompt, explainCheck, explainText } from "./explain.js";  // Explain this call: what Claude is told, and the check before anyone sees it
 import { usageRoute } from "./usage.js";
 import { photosRoute } from "./photos.js";
 import { weatherRoute } from "./weather.js";
@@ -425,7 +426,7 @@ export default {
       await putDoc(env, path, out);
       return json({ ok: true });
     }
-    // 3.240.0 (DJ, Dec 12: "Explain this call"): a tap on a Live feed play asks Claude (Sonnet, low effort: Haiku got hockey rules wrong in testing) to explain the call in plain words.
+    // 3.240.0 (DJ, Dec 12: "Explain this call"): a tap on a Live feed play asks Claude (Sonnet: Haiku got hockey rules wrong in testing) to explain the call in plain words.
     // One answer per play, saved for everyone in live/calls-<ESPN event> and never rewritten. The server reads the play from
     // ESPN itself (the app only names it), so nothing the app sends goes to Claude. Counts toward the tapper's 10 a day (DJ).
     if (url.pathname === "/api/explain" && req.method === "POST") {
@@ -436,7 +437,7 @@ export default {
       const me = await whoIs(env, p.pass);
       if (!me) return json({ error: "Wrong passcode" }, 403);
       const docPath = "live/calls-" + ev, cur = (await getDoc(env, docPath)) || {}, had = (cur.plays || {})[pid];
-      if (had && had.text && had.at >= XC_FROM) return json({ ok: true, play: had, shared: true });  // older ones (Haiku's test answers) are written again
+      if (had && had.text && had.v === XC_V) return json({ ok: true, play: had, shared: true });  // ones from older instructions are written again
       if (me.cap || !me.admin) {
         const day = (((await getDoc(env, "stats/usage")) || {}).days || {})[ctDay()] || {};
         if (me.cap && ((day.by || {})[me.id] || 0) >= me.cap) return json({ error: "That's today's limit of " + me.cap + " Claude write-ups. More tomorrow." }, 429);
@@ -446,21 +447,23 @@ export default {
       if (!sum) return json({ error: "Couldn't reach ESPN. Try again." }, 502);
       const fp = explainFind(sum, pid);
       if (!fp) return json({ error: "That play isn't in ESPN's feed anymore." }, 404);
-      const comp = (((sum.header || {}).competitions || [])[0]) || {}, tms = (comp.competitors || []).map((c) => (c.homeAway === "home" ? "home: " : "away: ") + (((c.team || {}).displayName) || ""));
-      const league = String((((sum.header || {}).league) || {}).name || path);
-      const text = `A fan following a live ${league} game (${tms.join(", ")}) tapped "Explain this call" on this play in a sports app.
-
-The play, as ESPN wrote it: ${fp.text}
-${fp.when ? "When: " + fp.when + "\n" : ""}${fp.before.length ? "The plays just before it:\n- " + fp.before.join("\n- ") + "\n" : ""}
-Explain the call to a casual fan in 2 or 3 short sentences, 60 words at most: what the rule is, why it applies here, and what it means right now (yards, free throws, a power play, a restart). Use only the play text above and the sport's general rules; never add facts about this game, players or teams that the text doesn't give. Be exact about the rule itself; leave out any detail you are not sure of rather than guess, and never mention the play text or what it leaves out. "Served by" on a bench penalty names the player who sits in the box for the team. If the play is not a call or a rule, say plainly what happened and why it matters. Write like a news report: never say "I" or "we", no greeting, no heading, no markdown.`;
-      let out;
-      try { out = await claudeStream(env, { model: MODEL, max_tokens: 3000, output_config: { effort: "low" }, messages: [{ role: "user", content: text }] }); }
-      catch (e) { return json({ error: "Claude didn't answer. Try again.", why: String(e && e.message || e).slice(0, 160) }, 502); }
-      if (!out.ok) return json({ error: /credit balance/i.test(JSON.stringify(out.body || {})) ? "Claude is out of API credits." : "Claude didn't answer. Try again.", why: out.status + " " + JSON.stringify(out.body || {}).slice(0, 160) }, 502);
-      const ans = tidy((out.body.content || []).filter((b) => b.type === "text").map((b) => b.text).join(" ").replace(/\s+/g, " ").trim()).slice(0, 600);
-      ctx.waitUntil(logUsage(env, me.id, out.body.usage || {}, null).catch(() => {}));
-      if (!ans) return json({ error: "Claude didn't answer. Try again.", why: "empty: " + JSON.stringify(out.body.content || []).slice(0, 160) }, 502);
-      const play = { text: ans, at: new Date().toISOString() };
+      const text = explainPrompt(fp, String((((sum.header || {}).league) || {}).name || path)), spent = { input_tokens: 0, output_tokens: 0 };
+      // 3.299.4: nothing is saved or shown until explainCheck passes it. One more try, told what was wrong; after that, an error instead of a bad explanation
+      let ans = "", bad = "", fail = null;
+      for (let go = 0; go < 2 && !ans; go++) {
+        let out;
+        try { out = await claudeStream(env, { model: MODEL, max_tokens: 6000, output_config: { effort: "medium", format: { type: "json_schema", schema: XC_SCHEMA } }, messages: [{ role: "user", content: text + (bad ? "\n\nAn earlier answer was turned away because " + bad + ". Write a finished one without that problem." : "") }] }); }
+        catch (e) { fail = { error: "Claude didn't answer. Try again.", why: String(e && e.message || e).slice(0, 160) }; break; }
+        if (!out.ok) { fail = { error: /credit balance/i.test(JSON.stringify(out.body || {})) ? "Claude is out of API credits." : "Claude didn't answer. Try again.", why: out.status + " " + JSON.stringify(out.body || {}).slice(0, 160) }; break; }
+        const u = out.body.usage || {}; spent.input_tokens += (u.input_tokens || 0) + (u.cache_creation_input_tokens || 0) + (u.cache_read_input_tokens || 0); spent.output_tokens += u.output_tokens || 0;
+        if (out.body.stop_reason !== "end_turn") { bad = "it was not finished"; console.log("explain stopped", ev, pid, out.body.stop_reason); if (out.body.stop_reason === "refusal") break; continue; }
+        let o = null; try { o = JSON.parse((out.body.content || []).filter((b) => b.type === "text").map((b) => b.text).join("")); } catch (e) {}
+        bad = explainCheck(o, fp);
+        if (bad) console.log("explain turned away", ev, pid, bad, JSON.stringify(o).slice(0, 700)); else ans = explainText(o);
+      }
+      if (spent.output_tokens) ctx.waitUntil(logUsage(env, me.id, spent, null, !ans).catch(() => {}));
+      if (!ans) return json(fail || { error: "That explanation didn't come out right, so it wasn't saved. Try again.", why: bad }, 502);
+      const play = { text: ans, at: new Date().toISOString(), v: XC_V };
       await mergeDoc(env, docPath, { plays: { [pid]: play }, updatedAt: play.at });
       return json({ ok: true, play });
     }
@@ -932,25 +935,9 @@ async function wireTrail(env, stage, extra) {
   try { const lg = (await getDoc(env, "newsdeep/wire-log")) || {}; await putDoc(env, "newsdeep/wire-log", Object.assign({}, lg, { trail: [Object.assign({ at: new Date().toISOString(), stage }, extra || {})].concat(lg.trail || []).slice(0, 60) })); } catch (e) { console.log("wire trail", String(e)); }
 }
 // one Messages API call, streamed, put back together as the plain answer would have been ({ ok, status, body: { content, stop_reason, usage } })
-// Explain this call (3.240.0): find one play in an ESPN game summary by the id the Live feed gives it (football drives,
-// basketball and hockey plays, soccer commentary "c<sequence>" or key events), with the 3 plays before it for context
 const LEARN_MIN = 720;  // a story's Learn more can be written again after 12 hours (208-story-learn.js SL_WAIT has the same)
 // a story's key: two FNV-1a hashes of its link (or headline), 16 hex letters (208-story-learn.js slKey is the same)
 function learnKey(s) { let a = 0x811c9dc5, b = 0x01000193 ^ 0x5bd1e995; s = String(s); for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = Math.imul(b ^ c, 16777619) ^ (b >>> 13); } return ((a >>> 0).toString(16).padStart(8, "0") + (b >>> 0).toString(16).padStart(8, "0")); }
-const XC_FROM = "2026-12-13T00:18:00Z";  // explanations saved before this (the Haiku test, one with a wrong rule) are hidden and rewritten (151-explain-call.js has the same)
-function explainFind(sum, pid) {
-  const list = [], txt = (x) => String((x && (x.text || (x.play || {}).text)) || "").replace(/\s+/g, " ").trim().slice(0, 400);
-  const add = (id, x) => { const t = txt(x); if (t) list.push({ id: String(id), x, t }); };
-  const dr = sum.drives || {};
-  [...(dr.previous || []), ...(dr.current ? [dr.current] : [])].forEach((d) => (d.plays || []).forEach((pl) => add(pl.id || pl.sequenceNumber, pl)));
-  if (!list.length) (sum.plays || []).forEach((pl) => add(pl.id || pl.sequenceNumber, pl));
-  if (!list.length) (sum.commentary || []).forEach((c, i) => add("c" + (c.sequence != null ? c.sequence : i), c));
-  (sum.keyEvents || []).forEach((k, i) => { if (!list.some((y) => y.id === String(k.id || "k" + i))) add(k.id || "k" + i, k); });
-  const i = list.findIndex((y) => y.id === pid); if (i < 0) return null;
-  const x = list[i].x, pl = x.play || x, per = ((pl.period || {}).number) || ((pl.period || {}).displayValue) || "", ck = ((pl.clock || x.time || {}).displayValue) || "";
-  const dd = ((pl.start || {}).downDistanceText) || "";
-  return { text: list[i].t, when: [per ? "period " + per : "", ck, dd].filter(Boolean).join(", "), before: list.slice(Math.max(0, i - 3), i).map((y) => y.t) };
-}
 async function claudeStream(env, payload) {
   const ac = new AbortController(), all = setTimeout(() => ac.abort("8 minutes"), 8 * 60000); let idle = setTimeout(() => ac.abort("3 minutes without a word"), 3 * 60000);
   const poke = () => { clearTimeout(idle); idle = setTimeout(() => ac.abort("3 minutes without a word"), 3 * 60000); };

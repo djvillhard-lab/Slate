@@ -17,15 +17,25 @@ Ideas list DJ reviewed: https://claude.ai/artifact/RuJav7mSyEvgWHJfhPjNUh. DJ pi
 - `src/app/151-explain-call.js`, called from `fdSettle` (145-live-feed.js), so every sport's feed gets it. Styles `styles/125-explain-call.css`.
 - Which plays get the button: `XC_WORTH` regex per sport on ESPN's play text and type (penalties, reviews, flagrant/technical/
   charge/goaltending, VAR/penalty/handball/red card, hockey penalties, baseball balk/interference). Plain fouls, offside, icing are left out on purpose (too many).
-- `POST /api/explain {pass, ev, pid, path}` (worker/index.js): reads the ESPN summary itself, finds the play (`explainFind`, same ids as
-  the feed's data-id: drive plays, plays, soccer commentary `c<sequence>`, key events), asks Claude Sonnet 5.5 at low effort, no search (Haiku 5.5 was tried first: it got the too-many-men rule wrong and wrote "power push"; the first test answer, NJ @ BOS Dec 12, still has those mistakes),
-  saves `live/calls-<ESPN event>` `{plays: {pid: {text, at}}}` (public read via the `live/` prefix). Never rewritten: a second tap returns the saved one, free.
+- `POST /api/explain {pass, ev, pid, path}` (worker/index.js; the instructions, facts and check live in `worker/explain.js`): reads the ESPN summary
+  itself, finds the play (`explainFind`, same ids as the feed's data-id: drive plays, plays, soccer commentary `c<sequence>`, key events), asks Claude
+  Sonnet 5.5, no search (Haiku 5.5 was tried first and got rules wrong), saves `live/calls-<ESPN event>` `{plays: {pid: {text, at, v}}}`
+  (public read via the `live/` prefix). Never rewritten: a second tap returns the saved one, free.
+- **3.299.4 (DJ, Dec 25: "This explain this call has the 'wait' in it", "dumb this down a little so that anyone can understand it", keep names):**
+  GB at CHI's pass interference read "Wait—the enforcement must be exact", started over and stopped mid-sentence. Cause: low effort left Claude
+  working out the yard line in the answer itself, and the server saved whatever came back, cut at 600 characters.
+  - Claude now gets ESPN's own penalty, down and spot before and after, and full names from the box score (`fullNames`: a tagged name on its team, any other
+    only on the team with the ball, only when exactly one player fits), so it has nothing to work out. Medium effort.
+  - The answer is three required parts (structured output: who did what, the rule, what it changes), shown as one paragraph, written for someone who has never watched.
+  - `explainCheck` runs before anything is saved or shown: a missing part, an unfinished sentence, over 90 words, thinking out loud, talk about "the text", I/we,
+    the flagged player's name missing, a repeated sentence, or a yard line ESPN doesn't give. One more try, told why; then an error, and the failed try doesn't use one of the 10.
+  - `XC_V` (worker/explain.js and 151-explain-call.js, **change both together**) hides explanations from older instructions; those plays show the button again.
 - The app reads that doc when the feed opens and at most once a minute while it's open (`xcLoad`), so everyone sees explanations others asked for.
-- Cost: about 1 cent a play. Counts as 1 of the tapper's 10 a day.
+- Cost: about 1 cent a play (up to double when the first try is turned away). Counts as 1 of the tapper's 10 a day.
 
 ## Open
 - The other ideas on the list (What to watch now, Catch me up, Best bets case, race explainer, player take, series history, quiz, Ask Claude, Simple mode recap, budget) wait for DJ.
-- 3.240.1: XC_FROM (both files) hides and rewrites explanations saved before 2026-12-13 00:18 UTC (the Haiku test answer with the wrong rule). The app can't delete docs; this is how a bad one is retired.
+- XC_FROM (3.240.1, hid explanations by date) was replaced by `XC_V` in 3.299.4.
 
 ## Learn more on Explore stories (3.262.0, DJ Dec 16, 2026)
 - `src/app/208-story-learn.js`: `slLearnBtn(x)` on dvBreaking, dvStory (under the card) and dvTile (inside the source line) in 204-discover.js; no button on number cards (`x.value`) or game cards. Styles `styles/129-story-learn.css` (button = the `.cl-re` Claude button; sheet = the usual sheet, full height).
