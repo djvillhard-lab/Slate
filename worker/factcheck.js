@@ -10,6 +10,7 @@
 //   entered at 8-5" for Western Michigan, 8-4 before, and Texas State, 7-5 before)
 // - (3.299.1) stakes with no name ("Houston still has something to play for"), an eliminated team written up as alive, and a player
 //   who is out written up as playing ("leans on Saquon Barkley", on injured reserve)
+// - (3.300.1) an injured player who has barely played this season (worker/injuries.js), and "no injuries" claims
 // It never adds or rewrites anything; it only leaves sentences out. Anything it can't check stays.
 
 const MON = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, sept: 8, oct: 9, nov: 10, dec: 11 };
@@ -152,6 +153,8 @@ const nameRx = (n) => new RegExp("(^|[^\\w])" + esc(n) + "(?![\\w])");
 
 // one sentence: the reason to leave it out, or ""
 function judge(s, T, kind) {
+  if (kind === "preview" && T.minor && T.minor.length) { const n = T.minor.find((x) => x.rx.test(s)); if (n && !T.hurt.some((x) => nameRx(x).test(s))) return "injury: " + n.name + " has barely played"; }
+  if (kind === "preview" && T.hurt && /\b(?:no|zero) (?:\w+ )?injur(?:y|ies)\b|\binjury-free\b|\b(?:fully|completely) healthy\b|\bfull strength\b/i.test(s)) return "injury: a team with no injuries isn't a story";
   if (kind === "preview" && T.outP) { const n = T.outP.find((x) => nameRx(x).test(s)); if (n && !MISSING.test(s)) return "player: " + n + " is out"; }
   const named = T.filter((t) => t.rx.test(s)), one = named.length === 1 ? named[0] : null;
   // 0. a player put on the other team ("the Heat's depth beyond Giannis")
@@ -236,10 +239,19 @@ export function teamFacts(factsJson, key) {
 }
 
 // race: worker/stakes.js raceFrom, for a preview or recap
-export function factCheck(kind, ans, factsJson, gameJson, race) {
+// minor: injuries.js, the injured who barely play
+export function factCheck(kind, ans, factsJson, gameJson, race, minor) {
   const dropped = [];
   const facts = parse(factsJson), game = parse(gameJson), T = teamsOf(facts, game);
   T.players = playersOf(facts, T); T.outP = outOf(facts);
+  if (game.away) {
+    T.hurt = (facts.injuries || []).flatMap((t) => (t && t.out) || []).map((x) => String(x).replace(/\s*\([^)]*\)\s*$/, "").trim()).filter(Boolean);
+    // by full name, or by last name once the write-up has used his full name and no other player has that last name
+    const all = JSON.stringify(ans || "");
+    T.minor = (minor || []).map((name) => { const last = name.replace(/ (Jr\.?|Sr\.?|II|III|IV)$/, "").split(" ").slice(1).join(" "), first = name.split(" ")[0];
+      const alone = last && nameRx(name).test(all) && ![...all.matchAll(new RegExp("([A-Z][\\w.'-]+) " + esc(last) + "(?![\\w])", "g"))].some((m) => m[1] !== first) && !Object.keys(T.players).some((p) => p !== name && p !== last && p.endsWith(" " + last));
+      return { name, rx: alone ? new RegExp("(^|[^\\w])" + esc(last) + "(?![\\w])") : nameRx(name) }; });
+  }
   (race || []).forEach((r) => { const t = r.out && T.find((x) => x.full === String(game[r.side])); if (t) t.out = true; });
   // the record each team brought into this game ("entered at"): only when the write-up is about one game
   const pair = [game.away, game.home].map((n) => T.find((t) => n && t.full === String(n)));

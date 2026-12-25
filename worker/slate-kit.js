@@ -798,6 +798,11 @@ export function slateKit(opts) {
         var L = f.injuries.filter(function (x) { return x.team === ab; })[0]; if (!L) f.injuries.push(L = { team: ab, out: [] });
         if (!L.out.some(function (x) { return x.indexOf(n + " (") === 0; })) L.out.push(n + " (" + st + ")");
         f.leaders[i].cats = f.leaders[i].cats.filter(function (x) { return x.indexOf(": " + n + " ") < 0; }); }); });
+      // 3.300.1: ESPN ids and positions, so the server can look up how much each injured player plays (worker/injuries.js)
+      if (kind === "preview") { f.inj = { year: (hd.season || {}).year, ids: {} };
+        var jid = function (a) { if (a && a.id) f.inj.ids[a.displayName] = [String(a.id), (a.position || {}).abbreviation || ""]; };
+        (sum.injuries || []).forEach(function (t) { (t.injuries || []).slice(0, 8).forEach(function (i) { jid(i.athlete); }); });
+        (sum.leaders || []).forEach(function (t) { (t.leaders || []).forEach(function (c) { jid(((c.leaders || [])[0] || {}).athlete); }); }); }
       // this season's results only, newest first, each with its date, so "last game" is the right one (3.91.3)
       var gd = (cp.date || (g && g.start) || "");
       f.last5 = (sum.lastFiveGames || []).map(function (t) { return { team: (t.team || {}).abbreviation, newestFirst: l5Season(t.events, gd).reverse().map(function (e) { var d = clDay(e.gameDate); return (d ? d + ": " : "") + (e.gameResult || "") + " " + (e.atVs || "") + " " + ((e.opponent || {}).displayName ? e.opponent.displayName + " (" + (e.opponent.abbreviation || "") + ")" : ((e.opponent || {}).abbreviation || "")) + " " + (e.score || ""); }) }; });   // 3.113.3: the opponent's full name, so the server's fact check can tell "lost to Iowa" from "lost to Georgetown"

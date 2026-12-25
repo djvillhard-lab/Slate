@@ -59,3 +59,11 @@ DJ, on Texans at Eagles ("Houston still has something to play for"): "it doesn't
 - `worker/factcheck.js`: `stakesWrong` drops vague stakes (nothing named in that sentence or the next) and an eliminated team written up as alive; a sentence or a Players to watch entry with a player listed Out/IR is dropped unless it says he's missing. The sentence splitter no longer breaks at initials ("C.J. Stroud"). Checked on all 91 write-ups saved in December: only the two bad Texans lines are dropped as vague.
 - `PREVIEW_V`/`CL_PV_V` are 5, so older previews can be rewritten at once. `RECAP_V` stays 4.
 - Limit: a player who is out but is neither in ESPN's five nor a season leader can still slip through.
+
+## 3.300.1 (Dec 25, 2026): only injuries that matter
+DJ, on "Boston is without Amari Williams" (1 game, 3 minutes this season): "him being out isn't even worth mentioning in the preview, other than the injury report."
+- `trimEspn` sends each listed player's ESPN id and position (`inj`). `worker/injuries.js` looks up their season-by-season stats inside the write-up's run (14 players at most, one request each) and splits the list. Kept, with games and minutes beside the name: a regular this season, or a regular last season who has been hurt since (Jimmy Butler, Puka Nacua). Everyone else is taken out of the facts.
+- The bar (`matters`): in a quarter of the team's games, plus 12 minutes a game (basketball) or about 2 touches or 1.5 tackles a game, sacks and picks counting for 4 (football). Last season's regular: 20 games at 24 minutes (basketball), 40 games at 15 minutes (hockey), 8 games (football), 100 games or 20 pitching appearances (baseball).
+- `factcheck.js` drops a sentence naming a barely-used player (his name can still come from a web search) unless it also names one who matters, and any "no injuries" or "fully healthy" line.
+- `PREVIEW_V`/`CL_PV_V` are 6. The matchup page's injury report is ESPN's own list and is unchanged.
+- Limit: ESPN has no useful stats for football linemen, so they stay on the list and Claude judges from its searches.

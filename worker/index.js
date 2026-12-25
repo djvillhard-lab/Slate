@@ -13,6 +13,7 @@ import { runMorningEmail, morningApi, confirmEmail, morningStatus, linesApi } fr
 import { feedbackRoute } from "./feedback.js";
 import { factCheck, teamFacts, enteredClean } from "./factcheck.js";
 import { raceOf, raceText } from "./stakes.js";
+import { injuryFacts } from "./injuries.js";
 import { XC_V, XC_SCHEMA, explainFind, explainPrompt, explainCheck, explainText, XC_REVIEW, explainReview } from "./explain.js";  // Explain this call: what Claude is told, and the check before anyone sees it
 import { usageRoute } from "./usage.js";
 import { photosRoute } from "./photos.js";
@@ -180,12 +181,12 @@ async function budgetAlert(env, capUsd) {
   if (cur.capNote) return;
   await mergeDoc(env, "stats/usage", { days: { [d]: { capNote: new Date().toISOString() } } });
   const doc = (await getDoc(env, "prefs/push")) || {};
-  for (const sub of doc.subs || []) await (sub.apns ? sendApns : sendPush)(env, sub, { title: " ", body: "Today's Claude budget ($" + capUsd + ") is used up. Summaries for others are paused until tomorrow.", tag: "budget" }).catch(() => {});
+  for (const sub of doc.subs || []) await (sub.apns ? sendApns : sendPush)(env, sub, { title: " ", body: "Today's summary budget ($" + capUsd + ") is used up. Summaries for others are paused until tomorrow.", tag: "budget" }).catch(() => {});
 }
 // Claude cost cuts (3.85.0, security and cost review). How long one write-up is handed to everyone who asks, in
 // minutes: a second tap within this time gets the same write-up instead of a new (paid) one. News and tap-in
 // breakdowns keep 3 minutes (the News page's own rules).
-const PREVIEW_V = 5; // the preview instructions' version (2: the quick read is about storylines, not a list of recent results, Web 3.183.4; 3: the long read comes in parts, 3.187.0; 4: stories first, stats only when extraordinary, 3.189.0; 5: names what is at stake, 3.299.1)
+const PREVIEW_V = 6; // the preview instructions' version (2: the quick read is about storylines, not a list of recent results, Web 3.183.4; 3: the long read comes in parts, 3.187.0; 4: stories first, stats only when extraordinary, 3.189.0; 5: names what is at stake, 3.299.1; 6: only injuries that matter, 3.300.1)
 const RECAP_V = 4;  // the recap instructions' version (2: standout performances lead, 3.100.6; 3: the long recap in parts; 4: stories first, 3.189.0)
 const SHARE_MIN = { preview: 360, team: 720, recap: 720, moments: 360 };
 // How each kind is written: the newer web search (it filters results before Claude reads them, so far fewer input
@@ -433,15 +434,15 @@ export default {
       let p; try { p = await req.json(); } catch { return json({ error: "bad request" }, 400); }
       const ev = String((p || {}).ev || ""), pid = String((p || {}).pid || ""), path = String((p || {}).path || "");
       if (!/^\d{3,14}$/.test(ev) || !/^[a-z0-9-]{1,40}$/i.test(pid) || !/^(football|basketball|hockey|soccer|baseball)\/[a-z0-9.\-]{2,40}$/.test(path)) return json({ error: "bad target" }, 400);
-      if (!apiKey(env) || !env.SUPABASE_SECRET) return json({ error: "Claude isn't set up yet." }, 503);
+      if (!apiKey(env) || !env.SUPABASE_SECRET) return json({ error: "Slate's write-ups aren't set up yet." }, 503);
       const me = await whoIs(env, p.pass);
       if (!me) return json({ error: "Wrong passcode" }, 403);
       const docPath = "live/calls-" + ev, cur = (await getDoc(env, docPath)) || {}, had = (cur.plays || {})[pid];
       if (had && had.text && had.v === XC_V) return json({ ok: true, play: had, shared: true });  // ones from older instructions are written again
       if (me.cap || !me.admin) {
         const day = (((await getDoc(env, "stats/usage")) || {}).days || {})[ctDay()] || {};
-        if (me.cap && ((day.by || {})[me.id] || 0) >= me.cap) return json({ error: "That's today's limit of " + me.cap + " Claude write-ups. More tomorrow." }, 429);
-        if (!me.admin && (Number(day.usd) || 0) >= (Number(env.CLAUDE_DAY_USD) || 15)) return json({ error: "Slate has used today's Claude budget. Back tomorrow." }, 429);
+        if (me.cap && ((day.by || {})[me.id] || 0) >= me.cap) return json({ error: "That's today's limit of " + me.cap + " Slate write-ups. More tomorrow." }, 429);
+        if (!me.admin && (Number(day.usd) || 0) >= (Number(env.CLAUDE_DAY_USD) || 15)) return json({ error: "Slate has used today's summary budget. Back tomorrow." }, 429);
       }
       const sum = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/summary?event=${ev}`, { cf: { cacheTtl: 10 } }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
       if (!sum) return json({ error: "Couldn't reach ESPN. Try again." }, 502);
@@ -451,14 +452,14 @@ export default {
       const ask = async (schema, words) => {   // one structured answer: { o } parsed, { bad } not finished, or { fail } for the person
         let out;
         try { out = await claudeStream(env, { model: MODEL, max_tokens: 8000, output_config: { effort: "high", format: { type: "json_schema", schema } }, messages: [{ role: "user", content: words }] }); }
-        catch (e) { return { fail: { error: "Claude didn't answer. Try again.", why: String(e && e.message || e).slice(0, 160) } }; }
-        if (!out.ok) return { fail: { error: /credit balance/i.test(JSON.stringify(out.body || {})) ? "Claude is out of API credits." : "Claude didn't answer. Try again.", why: out.status + " " + JSON.stringify(out.body || {}).slice(0, 160) } };
+        catch (e) { return { fail: { error: "Slate didn't answer. Try again.", why: String(e && e.message || e).slice(0, 160) } }; }
+        if (!out.ok) return { fail: { error: /credit balance/i.test(JSON.stringify(out.body || {})) ? "Slate is out of API credits." : "Slate didn't answer. Try again.", why: out.status + " " + JSON.stringify(out.body || {}).slice(0, 160) } };
         const u = out.body.usage || {}; spent.input_tokens += (u.input_tokens || 0) + (u.cache_creation_input_tokens || 0) + (u.cache_read_input_tokens || 0); spent.output_tokens += u.output_tokens || 0;
-        if (out.body.stop_reason === "refusal") return { fail: { error: "Claude declined to explain this one.", why: "refusal" } };
+        if (out.body.stop_reason === "refusal") return { fail: { error: "Slate declined to explain this one.", why: "refusal" } };
         if (out.body.stop_reason !== "end_turn") return { bad: "it was not finished" };
         try { return { o: JSON.parse((out.body.content || []).filter((b) => b.type === "text").map((b) => b.text).join("")) }; } catch (e) { return { bad: "it was not finished" }; }
       };
-      // 3.299.4: nothing is saved or shown until it passes explainCheck and (3.299.5) a second read against ESPN's facts.
+      // 3.299.4: nothing is saved or shown until it passes explainCheck and (3.300.1) a second read against ESPN's facts.
       // Up to two rewrites, each told what was wrong; after that, an error instead of a bad explanation
       let ans = "", bad = "", fail = null;
       for (let go = 0; go < 3 && !ans; go++) {
@@ -486,14 +487,14 @@ export default {
       const title = String((p || {}).title || "").replace(/\s+/g, " ").trim(), sumIn = String(p.text || "").replace(/\s+/g, " ").trim().slice(0, 1200);
       const link = /^https:\/\/([a-z0-9-]+\.)*(espn\.com|nytimes\.com|theathletic\.com)\//i.test(String(p.url || "")) ? String(p.url).slice(0, 400) : "";
       if (title.length < 8 || title.length > 240 || String(p.key || "") !== learnKey(link || title)) return json({ error: "bad story" }, 400);
-      if (!apiKey(env) || !env.SUPABASE_SECRET) return json({ error: "Claude isn't set up yet." }, 503);
+      if (!apiKey(env) || !env.SUPABASE_SECRET) return json({ error: "Slate's write-ups aren't set up yet." }, 503);
       const me = await whoIs(env, p.pass); if (!me) return json({ error: "Wrong passcode" }, 403);
       const docPath = "live/learn-" + p.key, cur = await getDoc(env, docPath);
       if (cur && cur.bg && Date.now() - Date.parse(cur.at) < LEARN_MIN * 60000) return json({ ok: true, doc: cur, shared: true });
       if (me.cap || !me.admin) {
         const day = (((await getDoc(env, "stats/usage")) || {}).days || {})[ctDay()] || {};
-        if (me.cap && ((day.by || {})[me.id] || 0) >= me.cap) return json({ error: "That's today's limit of " + me.cap + " Claude write-ups. More tomorrow." }, 429);
-        if (!me.admin && (Number(day.usd) || 0) >= (Number(env.CLAUDE_DAY_USD) || 15)) return json({ error: "Slate has used today's Claude budget. Back tomorrow." }, 429);
+        if (me.cap && ((day.by || {})[me.id] || 0) >= me.cap) return json({ error: "That's today's limit of " + me.cap + " Slate write-ups. More tomorrow." }, 429);
+        if (!me.admin && (Number(day.usd) || 0) >= (Number(env.CLAUDE_DAY_USD) || 15)) return json({ error: "Slate has used today's summary budget. Back tomorrow." }, 429);
       }
       const text = `A sports fan reading a news story in a sports app tapped "Learn more". Today is ${etToday()} (US Eastern).
 
@@ -507,11 +508,11 @@ Each part 60 words at most. Write like a news report: never "I", "we", "us" or "
 Answer with only <json>{"bg": "...", "why": "...", "next": "..."}</json>`;
       let out;
       try { out = await askClaude(env, text, 2500, 3, { effort: "low" }); }
-      catch (e) { return json({ error: "Claude didn't answer. Try again.", why: String(e && e.message || e).slice(0, 160) }, 502); }
+      catch (e) { return json({ error: "Slate didn't answer. Try again.", why: String(e && e.message || e).slice(0, 160) }, 502); }
       ctx.waitUntil(logUsage(env, me.id, out.usage || {}, null).catch(() => {}));
       const a = out.ans || {}, part = (k) => tidy(String(a[k] || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim()).slice(0, 500);
       const doc = { title, bg: part("bg"), why: part("why"), next: part("next"), at: new Date().toISOString() };
-      if (!doc.bg || !doc.why) return json({ error: "Claude didn't answer. Try again." }, 502);
+      if (!doc.bg || !doc.why) return json({ error: "Slate didn't answer. Try again." }, 502);
       await mergeDoc(env, docPath, doc);
       return json({ ok: true, doc });
     }
@@ -524,12 +525,12 @@ Answer with only <json>{"bg": "...", "why": "...", "next": "..."}</json>`;
       if (!me) return json({ error: "Wrong passcode" }, 403);
       if (me.cap || !me.admin) {
         const day = (((await getDoc(env, "stats/usage")) || {}).days || {})[ctDay()] || {};
-        if (me.cap && ((day.by || {})[me.id] || 0) >= me.cap) return json({ error: "That's today's limit of " + me.cap + " Claude summaries. More tomorrow." }, 429);
+        if (me.cap && ((day.by || {})[me.id] || 0) >= me.cap) return json({ error: "That's today's limit of " + me.cap + " Slate summaries. More tomorrow." }, 429);
         // Slate's daily Claude budget for everyone together (CLAUDE_DAY_USD in Cloudflare, $15 if unset); the admin isn't held to it
         const capUsd = Number(env.CLAUDE_DAY_USD) || 15;
         if (!me.admin && (Number(day.usd) || 0) >= capUsd) {
           if (!day.capNote) ctx.waitUntil(budgetAlert(env, capUsd).catch((e) => console.log("budget alert", String(e))));
-          return json({ error: "Slate has used today's Claude budget. Summaries are back tomorrow." }, 429);
+          return json({ error: "Slate has used today's summary budget. Summaries are back tomorrow." }, 429);
         }
       }
       if (p.kind === "moments" && !p.facts) {  // the app only says which night; the free tick job saved the facts
@@ -729,7 +730,7 @@ Answer with only <json>{"bg": "...", "why": "...", "next": "..."}</json>`;
 // 3.113.2 (DJ: "lots of errors in the claude summaries"): today's date as US fans have it. The worker runs on UTC, so after
 // 7 PM Eastern "today" was already tomorrow, and Claude dated night games a day late
 const etToday = () => new Date().toLocaleDateString("en-US", { timeZone: "America/New_York", weekday: "long", year: "numeric", month: "long", day: "numeric" });
-const RULES = `Rules for all writing: plain text only, no citation tags or markup; every fact must come from the facts you were given or your web searches; never guess rosters or injuries; no betting talk at all (no spreads, totals, moneylines, odds or sportsbooks; the app shows the lines separately); no quote longer than five words; write in your own words, plain and specific, for a knowledgeable fan, as a news report: never in the first person (no I, me, my, we, our) and never about your own searching or sources (no "I found", "the last table I saw", "my search"); state the fact and, if it may be out of date, say as of when. Before you answer, reread every headline and line against its facts: each must say exactly who or what is affected (a player, a coach, a team, a league) and never widen it (a player out for the season is not his team's season ending; one loss is not a team eliminated; a report is not a confirmation); fix any that overstate. Then check every win, loss, streak and "last game" against each team's record and dated results: a team's latest game is the first one in its newestFirst list; a game from last season is never "recent" or "last time out"; the number of losses you mention this season can never be more than the record shows (a 4-0 team has not lost; a 3-1 team has lost once); when a web result disagrees with the record you were given, trust the record and leave that result out. Stakes: never say a team has something to play for, that much is at stake or on the line, or that a game matters or is a must-win, without naming in the same sentence exactly what (the last wild card, first place in the division, a bowl berth, staying out of relegation) from the facts or your searches; a record or a place in the standings is not a stake by itself, and if you can't name it, leave the claim out. Dates: every date you write is the US Eastern date; use the "day" given for this game and the dates in the facts as they are, and never work a date out from a UTC start time. Seasons: a game from before this season began (last season's tournament, bowl game, playoffs or March results) is last season, never a recent result, a "first loss" or a "last game"; web pages often describe last season, so check every result you take from a search against this season's dated results in the facts and leave out any that isn't there. Head-to-head lists in the facts cover only recent meetings: say "the last N meetings", never all-time. Player lines are numbers only (26.5 PPG, 7.1 AST, 3 goals), never a role, a position or a description.`;
+const RULES = `Rules for all writing: plain text only, no citation tags or markup; every fact must come from the facts you were given or your web searches; never guess rosters or injuries; no betting talk at all (no spreads, totals, moneylines, odds or sportsbooks; the app shows the lines separately); no quote longer than five words; write in your own words, plain and specific, for a knowledgeable fan, as a news report: never in the first person (no I, me, my, we, our) and never about your own searching or sources (no "I found", "the last table I saw", "my search"); state the fact and, if it may be out of date, say as of when. Before you answer, reread every headline and line against its facts: each must say exactly who or what is affected (a player, a coach, a team, a league) and never widen it (a player out for the season is not his team's season ending; one loss is not a team eliminated; a report is not a confirmation); fix any that overstate. Then check every win, loss, streak and "last game" against each team's record and dated results: a team's latest game is the first one in its newestFirst list; a game from last season is never "recent" or "last time out"; the number of losses you mention this season can never be more than the record shows (a 4-0 team has not lost; a 3-1 team has lost once); when a web result disagrees with the record you were given, trust the record and leave that result out. Injuries: name an injured player only when he is a regular whose absence matters; one who has barely played is not news. Stakes: never say a team has something to play for, that much is at stake or on the line, or that a game matters or is a must-win, without naming in the same sentence exactly what (the last wild card, first place in the division, a bowl berth, staying out of relegation) from the facts or your searches; a record or a place in the standings is not a stake by itself, and if you can't name it, leave the claim out. Dates: every date you write is the US Eastern date; use the "day" given for this game and the dates in the facts as they are, and never work a date out from a UTC start time. Seasons: a game from before this season began (last season's tournament, bowl game, playoffs or March results) is last season, never a recent result, a "first loss" or a "last game"; web pages often describe last season, so check every result you take from a search against this season's dated results in the facts and leave out any that isn't there. Head-to-head lists in the facts cover only recent meetings: say "the last N meetings", never all-time. Player lines are numbers only (26.5 PPG, 7.1 AST, 3 goals), never a role, a position or a description.`;
 
 function prompt(p) {
   const game = p.game, facts = p.facts;
@@ -873,7 +874,7 @@ Stars: 2-4 players. Headlines: only The Athletic stories about this game your se
 Game (JSON: teams, records, standings or conferences, ranks, TV, start time in UTC, notes): ${game}
 ESPN facts (JSON: injuries, season leaders, last5 (each team's results this season, newestFirst, each with its date; the first one is its most recent game), season series, venue): ${facts}
 ${raceText(p.race)}
-Players listed in "injuries" as Out, Injured Reserve or suspended are not playing: never write about one as part of tonight's game (no "leans on", "led by" or "watch"); mention one only as missing, even if he leads the team this season.
+Players listed in "injuries" as Out, Injured Reserve or suspended are not playing: never write about one as part of tonight's game (no "leans on", "led by" or "watch"); mention one only as missing, even if he leads the team this season. The games and minutes beside a name show how much he plays: name an injured player only when his absence changes this game (a star, a starter, a real part of the rotation, or a star who has missed the whole season), never to fill out a list, and never a player who has barely played this season, even if a search result mentions him. The app shows the full injury report separately, so never say a team has no injuries or is healthy.
 Do two web searches: "<away short> <home short> preview" and "<away short> <home short> The Athletic". Use results from the last 3 days about this game or these teams.
 If the game has "post": true, it is a playoff or postseason game (its round is in "note"): frame it that way (the round, the series or aggregate score, win or go home only if it truly is), and never write about regular-season standings, playoff races or seeding as still at stake.
 Look for what makes the game matter: standings stakes, rivalries, recent meetings, a player facing his old team, streaks, injuries, coaching angles.
@@ -1051,12 +1052,14 @@ export class SummaryWorkflow extends WorkflowEntrypoint {
     if (p.user === "wire") await step.do("news wire: trail start", async () => { await wireTrail(this.env, "pass started", { pass: p.at, id: event.instanceId || "", facts: JSON.stringify(p.facts || "").length, prompt: prompt(p).length }); return true; });
     // 3.299.1: who is still in the race, clinched or out (stakes.js), for the instructions and the fact check
     if (p.kind === "preview" || p.kind === "recap") { const race = await step.do("the race", { retries: { limit: 0, delay: "1 second" }, timeout: "30 seconds" }, async () => raceOf(p.game)).catch(() => null); p = Object.assign({}, p, { race }); }
+    // 3.300.1: which of the injured actually play (injuries.js)
+    if (p.kind === "preview") { const inj = await step.do("who is out", { retries: { limit: 0, delay: "1 second" }, timeout: "30 seconds" }, async () => injuryFacts(p.facts, p.game)).catch(() => null); if (inj) p = Object.assign({}, p, inj); }
     try {
       const res = await step.do("ask Claude", { retries: { limit: 1, delay: "10 seconds" }, timeout: "9 minutes" }, async () => askClaude(this.env, prompt(p), p.kind === "moments" ? true : p.kind === "news" && p.key === "page" ? 32000 : p.kind === "deep" ? (p.key[0] === "w" ? 32000 : 6000) : false, p.kind === "deep" && p.key[0] === "l" ? 3 : p.kind === "deep" && p.key[0] === "w" ? WIRE_AUTO.SEARCHES : SEARCHES[p.kind], LEAN[p.kind], p.user === "wire"));
       // 3.113.3 (DJ: "I do want the server check"): sentences that contradict ESPN's records and dated results are left out (factcheck.js)
       if (res.refused) { await step.do("log cost", async () => { try { await logUsage(this.env, p.user || "dj", res.usage || {}, res.model || null, true); } catch (e) {} return true; }); console.log("declined", p.kind, p.key, res.why); throw new Error(res.why); }
       const fcKind = p.kind === "recap" ? "recap" : p.kind === "preview" || !p.kind || p.kind === "deep" && p.key[0] === "g" || p.kind === "news" && p.key === "page" || p.kind === "team" ? "preview" : "";
-      const chk = fcKind ? factCheck(fcKind, tidy(stripCites(res.ans || res)), p.kind === "team" ? teamFacts(p.facts, p.key) : p.facts, p.kind === "team" ? "{}" : p.game, p.race) : { ans: tidy(stripCites(res.ans || res)), dropped: [] }, ans = chk.ans, fc = chk.dropped.slice(0, 20);
+      const chk = fcKind ? factCheck(fcKind, tidy(stripCites(res.ans || res)), p.kind === "team" ? teamFacts(p.facts, p.key) : p.facts, p.kind === "team" ? "{}" : p.game, p.race, p.minor) : { ans: tidy(stripCites(res.ans || res)), dropped: [] }, ans = chk.ans, fc = chk.dropped.slice(0, 20);
       if (fc.length) console.log("fact check left out", fc.length, JSON.stringify(fc).slice(0, 1500));
       await step.do("log cost", async () => { try { await logUsage(this.env, p.user || "dj", res.usage || {}, res.model || null, !!res.tooLong); } catch (e) {} return true; });
       if (p.user === "wire") await step.do("news wire: trail answered", async () => { await wireTrail(this.env, "answer in hand", { tooLong: !!res.tooLong, why: res.why || "" }); return true; });
