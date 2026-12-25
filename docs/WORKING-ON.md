@@ -6,4 +6,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
-| DJ | Live feed: Explain this call button | `151-explain-call.js`, `styles/125-explain-call.css`, `docs/pages/claude.md` | 2026-12-25 18:40 |

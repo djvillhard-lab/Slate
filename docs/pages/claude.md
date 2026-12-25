@@ -33,6 +33,10 @@ Ideas list DJ reviewed: https://claude.ai/artifact/RuJav7mSyEvgWHJfhPjNUh. DJ pi
     other team, `explainCheck` turns away a first name ESPN doesn't give, high effort, and a second Claude read (`explainReview`) compares the finished text with
     ESPN's facts and the rule before it's saved. Up to two rewrites.
   - `XC_V` (worker/explain.js and 151-explain-call.js, **change both together**) hides explanations from older instructions; those plays show the button again.
+- **Button place (3.300.x, DJ, Dec 25: "bottom right of the live card, to not make the card any bigger"):** it sits over the card's empty bottom right corner.
+  `xcFit` measures the words, tags and faces on each card and takes the first of `XC_FIT` that covers nothing and leaves the height alone: "Explain this call", "Explain",
+  the same small, the card's tags moved up beside the score, only the sparkle, just above the players. Only a card with a quarter recap, or no room at all, keeps it on its own line.
+  Checked at +0 height on folded, unfolded and iPhone, four designs, smallest and largest text. The button's own messages say Slate, not Claude (DJ, same day).
 - The app reads that doc when the feed opens and at most once a minute while it's open (`xcLoad`), so everyone sees explanations others asked for.
 - Cost: about 1 to 3 cents a play (writing plus the second read; more when it is rewritten). Counts as 1 of the tapper's 10 a day.
 

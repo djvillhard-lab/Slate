@@ -1,5 +1,18 @@
 /* 3.240.0: Explain this call on Live feed plays (151-explain-call.js) and the waiting Rewrite button (080-claude.js) */
-.xc-row { margin-top: 8px; display: flex; }
+.xc-row { margin-top: 8px; display: flex; justify-content: flex-end; }
+/* 3.299.6: over the card's empty bottom right corner, so the card stays its size (xcFit picks how short) */
+.fd-play.xc-has { position: relative; }
+.xc-has > .xc-row { position: absolute; right: 8px; bottom: 6px; margin: 0; }
+.xc-s, .xc-short .xc-f, .xc-icon .xc-f, .xc-icon.xc-short .xc-s { display: none; }
+.xc-short .xc-s { display: inline; }
+.xc-has.xc-sm > .xc-row { bottom: 4px; }
+.xc-has.xc-over > .xc-row { bottom: var(--xc-b); }
+html .xc-sm .cl-re:not(#_):not(#_) { height: calc(24px / var(--z, 1)); padding: 0 9px; gap: 4px; font-size: 12px; }
+html .xc-sm .cl-re:not(#_):not(#_) svg { width: 12px; height: 12px; }
+.xc-sm .xc-busy { font-size: 12px; }
+html .xc-icon .cl-re:not(#_):not(#_) { width: calc(30px / var(--z, 1)); padding: 0; gap: 0; }
+.xc-up > .fd-tags { position: absolute; right: var(--xc-r); top: var(--xc-t); margin: 0; flex-direction: row; max-width: none; }
+.xc-room > :nth-last-child(2) { padding-right: 36px; }
 .xc-busy { font-size: 14px; }
 .xc-box { margin-top: 8px; padding: 8px 10px; border-radius: 6px; background: color-mix(in srgb, var(--accent) 10%, var(--card)); }
 .xc-t { margin: 0; font-size: 14px; line-height: 1.4; color: var(--ink); }
