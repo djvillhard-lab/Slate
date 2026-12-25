@@ -34,9 +34,10 @@
     if (PANE && h.classList.contains("pn-right")) { var full = h.classList.contains("pn-full"); tools.push({ id: "layout", title: full ? "Two pages" : "Full screen", icon: full ? "rectangle.split.2x1" : "rectangle" }); }
     if (v === "lineup" && bar) {
       if (typeof boardCtl === "function" && boardCtl() && state.date === todayInHome()) menu.push({ id: "board", title: boardIsOn() ? "Board: on" : "Board", icon: "rectangle.grid.2x2" });
-      if (!sideFolded()) {   // folded, the page is a regular iPhone's and has these three itself
+      if (!sideFolded()) {   // folded, the page is a regular iPhone's and has these itself
       if (sdRowBtn("suggest")) menu.push({ id: "suggest", title: "Suggestions", icon: "sparkles" });
       if (sdRowBtn("friends")) menu.push({ id: "friends", title: "Friends", icon: "person.2" });
+      if (sdRowBtn("snow")) menu.push({ id: "snow", title: SNOW ? "Falling snow: on" : "Falling snow", icon: "snowflake" });
       if (sdRowBtn("view")) menu.push({ id: "view", title: "View", icon: "slider.horizontal.3" });
       }
     }
@@ -45,7 +46,7 @@
     return { sel: tab ? v : more ? "more" : "", cur: v, back: !bar && !!bk && !bk.hidden ? "Back" : "", day: day, tools: tools, menu: menu };
   }
   // the slate's own row of buttons stays in the page (out of sight), so its menus open exactly as they do everywhere else
-  function sdRowBtn(k) { var q = { suggest: ".ssg-btn:not(.frd-btn)", friends: ".frd-btn", view: ".sl-sort" }[k]; return q ? document.querySelector("#lineup-body > .lo-row " + q) : null; }
+  function sdRowBtn(k) { var q = { suggest: ".ssg-btn:not(.frd-btn):not(.snow-btn)", friends: ".frd-btn", snow: ".snow-btn", view: ".sl-sort" }[k]; return q ? document.querySelector("#lineup-body > .lo-row " + q) : null; }
 
   // the page around the panes speaks for the right page (the one the bar works)
   function sdSync() {

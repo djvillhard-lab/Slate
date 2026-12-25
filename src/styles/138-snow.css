@@ -1,0 +1,19 @@
+/* Falling snow on Today's Slate (3.300.0, DJ Dec 25, 2026; 021-snow.js). Over the page and its header, under the bottom
+   bar, menus and sheets, and never in the way of a tap. Off the slate it isn't drawn at all. */
+#snow { position: fixed; inset: 0; z-index: 10; overflow: hidden; pointer-events: none; contain: strict; }
+html:not([data-view="lineup"]) #snow, html.panes #snow, html.wl-on #snow { display: none; }
+#snow i { position: absolute; top: 0; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; opacity: var(--o); color: #fff;
+  background: radial-gradient(circle, #fff 35%, rgba(255,255,255,0) 72%);
+  animation: snowFall var(--d) linear var(--w) infinite, snowSway var(--sd) ease-in-out var(--w) infinite alternate; }
+#snow i.fl { background: none; }
+#snow svg { display: block; width: 100%; height: 100%; }
+@keyframes snowFall { from { transform: translate3d(0, -20px, 0); } to { transform: translate3d(var(--dx), calc(100vh + 20px), 0) rotate(120deg); } }
+@keyframes snowSway { from { translate: calc(var(--sw) * -1) 0; } to { translate: var(--sw) 0; } }
+/* Reduce Motion: the dark look with a few still flakes */
+@media (prefers-reduced-motion: reduce) { #snow i { animation: none; top: var(--y); } }
+/* the button: a round one like Friends beside it, filled in the accent while it snows */
+#lineup-body .snow-btn svg { color: var(--ink); }
+/* the row's own 8-point gap is enough between the round buttons (each has a 44-point tap area), so four still fit beside a time */
+#lineup-body .snow-btn + .ssg-btn, #lineup-body .frd-btn + .ssg-btn { margin-left: 0; }
+#lineup-body .snow-btn[aria-pressed="true"]:not(#_):not(#_):not(#_):not(#_) { background: var(--accent-fill) !important; border-color: transparent !important; }
+#lineup-body .snow-btn[aria-pressed="true"] svg { color: var(--on-accent); }

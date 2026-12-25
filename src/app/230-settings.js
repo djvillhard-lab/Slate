@@ -68,7 +68,7 @@
     if ($("nt-summary") && typeof alertsSummary === "function") set("nt-summary", alertsSummary());
     var wr0 = typeof walRules === "function" ? walRules() : null, nl0 = (state.newsletters || []).length;
     set("sp-slate", ["Slate rules", "scores " + (state.showScores ? "shown" : "hidden"), wr0 ? "Worth a look " + (wr0.on ? "on" : "off") : "", nl0 ? nl0 + " newsletter" + (nl0 > 1 ? "s" : "") : ""].filter(Boolean).join(" · "));
-    var th = THEMES[state.look], sz = state.textSize === "auto" ? "Auto" : String(state.textSize || "m").toUpperCase();
+    var th = THEMES[lookKey()], sz = state.textSize === "auto" ? "Auto" : String(state.textSize || "m").toUpperCase();
     set("sp-look", (typeof DESIGN === "string" && DESIGN !== "classic" ? designName() + " · " : "") + (th ? th[0] : "Midnight") + " · " + fontName() + " · text " + sz + (typeof SM === "object" && SM && smOn() ? " · Simple mode" : ""));
     set("sp-account", !signed ? "Not logged in on this phone" : "Logged in as " + (me === "dj" ? "DJ" : nm || me) + (isAdmin() ? " · people and invites" : ""));
     set("sp-about", "Send feedback, share the slate · Slate " + SLATE_VERSION);
@@ -83,14 +83,14 @@
     var tg = $("theme-grid"); tg.textContent = ""; tg.hidden = Object.keys(THEMES).length < 2;
     Object.keys(THEMES).forEach(function (k) {
       var t = THEMES[k], v = t[3], acc = ACCENTS[t[2]], b = el("button", "theme"); b.type = "button";
-      b.setAttribute("aria-pressed", state.look === k ? "true" : "false"); b.setAttribute("aria-label", t[0] + " theme");
+      b.setAttribute("aria-pressed", lookKey() === k ? "true" : "false"); b.setAttribute("aria-label", t[0] + " theme");
       var mini = el("span", "th-mini"); mini.style.background = v[0];
       var c1 = el("span", "th-card"); c1.style.background = v[1];
       var ln = el("span", "th-line"); ln.style.background = v[5]; c1.appendChild(ln);
       var ln2 = el("span", "th-line s"); ln2.style.background = v[6]; c1.appendChild(ln2);
       var dot = el("span", "th-dot"); dot.style.background = acc.fill; c1.appendChild(dot);
       mini.appendChild(c1); b.appendChild(mini); b.appendChild(el("span", "th-name", t[0]));
-      b.addEventListener("click", function () { state.look = k; state.accent = t[2]; applyLook(); saveLook(); render(); });
+      b.addEventListener("click", function () { snowStop(); state.look = k; state.accent = t[2]; applyLook(); saveLook(); render(); });
       tg.appendChild(b);
     });
     drawFonts();

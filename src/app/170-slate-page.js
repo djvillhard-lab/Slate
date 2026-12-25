@@ -245,13 +245,14 @@
         lo = el("div", "lo-row sl-sort-row");
         // 3.235.0 (DJ, Dec 12): Suggestions, left of Sort, opens other games worth adding (173-slate-suggest.js)
         // 3.257.0 (DJ, Dec 16): Friends, left of Suggestions, opens your friends' slates for the day (174-friends.js)
+        lo.appendChild(snowBtn());  // 3.300.0 (DJ, Dec 25): falling snow, left of Friends (021-snow.js)
         var frb = frdBtn(); if (frb) lo.appendChild(frb);
         if (!isPastDay()) lo.appendChild(ssgBtn());
         lo.appendChild(slSortBtn());
         body.appendChild(lo);
       } else if (!isPastDay() && state.slateStatus === "ready") {
         // nothing on the slate yet: Suggestions still gets its own row
-        var sr = el("div", "lo-row ssg-row"), frb2 = frdBtn(); if (frb2) sr.appendChild(frb2); sr.appendChild(ssgBtn()); body.appendChild(sr);
+        var sr = el("div", "lo-row ssg-row"), frb2 = frdBtn(); sr.appendChild(snowBtn()); if (frb2) sr.appendChild(frb2); sr.appendChild(ssgBtn()); body.appendChild(sr);
       }
       if (state.date === todayInHome() && lg.length) {
         // 3.155.1: Board sits at the end of the row (DJ, Dec 11, 3.226.1: the Live button and its count are gone from the slate)

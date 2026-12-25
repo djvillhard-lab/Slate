@@ -314,3 +314,11 @@ Page budget (727/728 KB gzip): removed dead code in pvCompute to fit: the soccer
 
 ## 3.298.1 (Dec 23, 2026): one-liners on one line
 DJ: "Would like one liners to stick to one line as much as possible" (folded Duo screenshot: "(4-8 FG)", "(6-6 FG)", "INT" wrapping). hlRows: `lastN` shortens a two-word player name (+ Jr./Sr./II/III/IV) to the last name in a team row's stat clause (needs a stat word: pts, reb, yds, goals…), keeps "QB ". Injury lines keep full names. 050-ux-review.css: a live card's one-liner rows drop the 92px Feed padding when a p (the watching-too line, News) follows them; that last p.g-cw gets the padding instead. Predictor line: "ESPN's predictor picks underdog X over Y, 58%". Playoff race: the second team's conference is left out when it's the same; "out of a playoff spot"; division without the conference ("in the West").
+
+## Falling snow (3.300.0, DJ Dec 25, 2026)
+- DJ: "I want to do the same thing for slate, with a button by the friends button to turn off the falling snow feature. Snow should only fall in dark mode, so turning it off returns to the users previous design choices. But turning on makes it dark mode with snow fall. Only on slate page."
+- `021-snow.js` + `138-snow.css`. Snowflake button left of Friends (and in the Duo sidebar's menu in Slate Labs). Per phone: `localStorage["slate-snow"]`. Off until tapped (Claude's call: on by default would flip people on Light to dark unasked).
+- While on, the whole app is drawn dark (`lookKey()`/`accentKey()`), but flakes show only on the slate. `state.look` and `state.accent` never change, so off restores them exactly and nothing dark is saved to the account. Read `lookKey()`, not `state.look`, for "what is on screen". Picking a look by hand calls `snowStop()`.
+- Flakes are CSS animations on small elements (transform/translate only): no timer, no canvas loop, no script while falling, `display: none` off the slate. Under the bottom bar, menus and sheets; never takes a tap. Reduce Motion: still flakes. Simple mode: no snow.
+- Row spacing: the round buttons sit 8 points apart now (were 16) so four fit beside the first time.
+- Open: no season limit; it works all year.

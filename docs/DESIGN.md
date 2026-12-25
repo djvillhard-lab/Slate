@@ -108,7 +108,8 @@ DJ asked for fewer button formats (Nov 27, 2026 simplicity review). All of it li
 ## Motion
 Only to show what changed: a section opening or closing, a new play arriving, a menu growing out of its button.
 Short (0.15–0.3s), and none at all with Reduce Motion (`@media (prefers-reduced-motion: reduce)`). The live dot's
-pulse is the only motion that loops.
+pulse is the only motion that loops. One exception, asked for by DJ (Dec 25, 2026): the falling snow a person turns
+on with the slate's snowflake button (`021-snow.js`).
 
 ## Words
 - Plain and specific, sentence case: "Starts 7:20 PM", "Live · Q3 5:12", "Final", "5 of last 6", "Show all 12".

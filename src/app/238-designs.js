@@ -54,8 +54,8 @@
   };
   var themeIsDarkDs = themeIsDark; themeIsDark = function () { return !designHasLight() || themeIsDarkDs(); };
   // the View menu's row: [key, label, is it the current one]; none for a design with no light version
-  function lookList() { if (!designHasLight()) return []; var lt = THEMES[state.look] && THEMES[state.look][1] === "light"; return [["dark", "Dark", !lt], ["paper", "Light", lt]]; }
-  function lookSet(k) { if (!THEMES[k] || state.look === k) return; state.look = k; state.accent = THEMES[k][2]; applyLook(); saveLook(); render(); }
+  function lookList() { if (!designHasLight()) return []; var lt = THEMES[lookKey()] && THEMES[lookKey()][1] === "light"; return [["dark", "Dark", !lt], ["paper", "Light", lt]]; }
+  function lookSet(k) { if (!THEMES[k] || lookKey() === k) return; snowStop(); state.look = k; state.accent = THEMES[k][2]; applyLook(); saveLook(); render(); }
   // 3.248.0 (DJ, Dec 13): the design is also picked from the slate's View menu (170-slate-page.js), for everyone. That
   // replaced the admin-only test switch that sat beside Suggestions (3.244.3). designList gives the menu its four rows.
   function designList() { return DESIGN_ORDER.map(function (k) { return [k, DESIGNS[k][0], k === DESIGN]; }); }

@@ -6,5 +6,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
-| DJ | Slate: falling snow | new `021-snow.js` + `138-snow.css`, `170-slate-page.js`, `230-settings.js`, `238-designs.js`, `234-tour.js` | 2026-12-25 18:35 |
-| DJ | shared: `020-look.js`, `045-team-logos.js`, `shell.html` | same | 2026-12-25 18:35 |

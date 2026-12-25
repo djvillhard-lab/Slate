@@ -21,7 +21,7 @@
   function logoNorm(n) { return String(n || "").toLowerCase().replace(/\s*\((men's basketball|women's basketball|football)\)$/, "").replace(/[^a-z0-9]/g, ""); }
   // "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/bos.png" -> "nba/bos.png"; anything else -> ""
   function logoSeg(href) { var m = /\/i\/teamlogos\/([a-z0-9]+)\/500(?:-dark)?\/(?:scoreboard\/)?([\w-]+\.png)/i.exec(String(href || "")); return m ? m[1].toLowerCase() + "/" + m[2].toLowerCase() : ""; }
-  function themeIsDark() { var th = THEMES[state.look]; return !th || th[1] !== "light"; }
+  function themeIsDark() { var th = THEMES[lookKey()]; return !th || th[1] !== "light"; }
   // the small resized copy from ESPN's image server (about 4 KB, cached for hours); the dark-theme version on Midnight
   function logoUrl(seg, dark) { var p = seg.split("/"); return "https://a.espncdn.com/combiner/i?img=/i/teamlogos/" + p[0] + "/" + (dark ? "500-dark" : "500") + "/" + p[1] + "&w=96&h=96"; }
   function logoGames() {

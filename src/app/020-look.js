@@ -1,4 +1,6 @@
   // ---------- look ----------
+  // falling snow is on (021-snow.js): the page is drawn dark whatever state.look says. Not in Simple mode, which has no button for it
+  var SNOW = false; try { SNOW = localStorage.getItem("slate-snow") === "1" && !(JSON.parse(localStorage.getItem("slate-simple") || "null") || {}).on; } catch (e) {}
   try { var saved = JSON.parse(localStorage.getItem("lineup.look") || "null"); if (saved) { if (saved.device === "duo" || saved.device === "iphone") state.device = saved.device; if (saved.look) state.look = saved.look; if (saved.accent) state.accent = saved.accent; if (saved.textSize) state.textSize = saved.textSize; if (saved.textSizeWide) state.textSizeWide = saved.textSizeWide; if (saved.navPos) state.navPos = saved.navPos; if (typeof saved.foldNudge === "number") state.foldNudge = saved.foldNudge; } } catch (e) {}
   var isDuo = false, isCorner = false, isBig = false;
   function deviceMode() {
@@ -50,11 +52,11 @@
   function applyLook() {
     var root = document.documentElement;
     if (!THEMES[state.look]) state.look = "dark";
-    var th = THEMES[state.look];
+    var lk = lookKey(), th = THEMES[lk];
     if (!ACCENTS[state.accent] && state.accent !== "team") state.accent = THEMES[state.look][2];
-    root.setAttribute("data-look", th[1]); root.setAttribute("data-theme", state.look);
+    root.setAttribute("data-look", th[1]); root.setAttribute("data-theme", lk);
     THEME_VARS.forEach(function (v, i) { root.style.setProperty(v, th[3][i]); });
-    var a = state.accent === "team" ? (teamAccent(th[1]) || ACCENTS[th[2]]) : ACCENTS[state.accent];
+    var ac = accentKey(), a = ac === "team" ? (teamAccent(th[1]) || ACCENTS[th[2]]) : ACCENTS[ac];
     var accText = th[1] === "light" ? a.deep : a.text;
     if (th[1] !== "light" && /^#[0-9a-f]{6}$/i.test(accText)) { var guard = 0; while (contrastRatio(accText, th[3][2]) < 4.5 && guard++ < 20) accText = lighten(accText, 0.08); }
     root.style.setProperty("--accent", accText);
