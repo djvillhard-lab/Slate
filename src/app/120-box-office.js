@@ -664,7 +664,7 @@
     return el("p", "mm-how", k === "bball" ? "How they're ranked: Game Score, a one-number grade for a night's box score. Points, plus credit for rebounds, assists, steals and blocks, minus missed shots, turnovers and fouls."
       : k === "football" ? "How they're ranked: total production. Yards, touchdowns and catches add up and interceptions count against; defenders earn credit for tackles, sacks and picks."
       : plOn(lg) ? "How they're ranked: from each match's ESPN box score. A goal counts most, then an assist, then a shot on target. Keepers earn credit for saves and a clean sheet, defenders for a clean sheet; own goals and red cards count against."
-      : MM_SOCCER[lg] ? "How they're picked: Claude weighs goals, assists and the key moments of each match."
+      : MM_SOCCER[lg] ? "How they're picked: Slate weighs goals, assists and the key moments of each match."
       : "How they're ranked: a one-number grade built from the box score.");
   }
   // 3.100.6: never rebuild Box Office under a finger. A redraw while a finger is down (or within 0.4 s of lifting) waits
@@ -710,7 +710,7 @@
       // tonight: the live top performers, straight from the box scores; the rest is written tomorrow morning
       body.appendChild(el("p", "mm-when", "Today, " + fmtDate(day, { weekday: "long", month: "short", day: "numeric" })));
       rk.date = day; rkSub();  // safe to repeat: it only subscribes once per day, and retries if the database wasn't ready yet
-      if (plOn(mm.lg)) { plTop(body, day, true); plResults(body, day); plTable(body, day); plBoot(body); body.appendChild(el("p", "pv-at", "Live from ESPN box scores, the table and league stats. Claude can pick the over and underachievers tomorrow when you ask.")); return; }
+      if (plOn(mm.lg)) { plTop(body, day, true); plResults(body, day); plTable(body, day); plBoot(body); body.appendChild(el("p", "pv-at", "Live from ESPN box scores, the table and league stats. Slate can pick the over and underachievers tomorrow when you ask.")); return; }
       if (MM_SOCCER[mm.lg]) { body.appendChild(el("div", "notice", "Live player rankings aren't available for soccer. Tonight's finishes show up tomorrow morning.")); return; }
       rkPollL(mm.lg, false);
       var dk = rkData(mm.lg), rows = mmPowerOnly(dk ? dk.rows : [], day, mm.lg);
@@ -727,7 +727,7 @@
       body.appendChild(mmSec("Top performers", gamesLine(day, mm.lg, dk.live) || "Top " + topT.length));
       var tlT = el("div", "bs-list mm-top mm-cards"); var ldT = mmTags(rows, topT, mm.lg, day); topT.forEach(function (r, i) { mmPlayer(tlT, mmCard(r, i + 1, "", null, ldT), r); }); tlT.style.setProperty("--rows", Math.ceil(topT.length / 2)); body.appendChild(tlT);
       body.appendChild(mmHow(mm.lg));
-      body.appendChild(el("p", "pv-at", "Live from ESPN box scores. Wild finishes show up tomorrow morning, and Claude can pick the over and underachievers when you ask."));
+      body.appendChild(el("p", "pv-at", "Live from ESPN box scores. Wild finishes show up tomorrow morning, and Slate can pick the over and underachievers when you ask."));
       return;
     }
     mmWatch(path);
@@ -778,7 +778,7 @@
       }
       else {
         var w = L.writing, box = el("div", "cl-ctl mm-cl"), busy = (w && !w.error && Date.now() - Date.parse(w.at) < 10 * 60000) || MM_ASK[path + mm.lg];
-        if (busy) { var spn = el("span", "cl-busy"); spn.appendChild(el("i", "cl-dot")); spn.appendChild(el("span", null, "Claude is picking the over and underachievers… about a minute")); box.appendChild(spn); }
+        if (busy) { var spn = el("span", "cl-busy"); spn.appendChild(el("i", "cl-dot")); spn.appendChild(el("span", null, "Slate is picking the over and underachievers… about a minute")); box.appendChild(spn); }
         else {
           if (w && w.error) box.appendChild(el("p", "pv-none cl-err", clErr(w.error)));
           var lgK = mm.lg; box.appendChild(clGoBtn("Generate over & underachievers", function () { mmAsk(day, lgK); }));
@@ -807,8 +807,8 @@
       gl.style.setProperty("--rows", Math.ceil(fins.length / 2));
       body.appendChild(gl);
     }
-    if (plOn(mm.lg)) { plTable(body, night); plBoot(body); body.appendChild(el("p", "pv-at", "Top performers, results, the table and the Golden Boot race from ESPN." + (wrote ? " Over and underachievers picked by Claude from ESPN box scores." : ""))); return; }
-    if (wrote) body.appendChild(el("p", "pv-at", "Over and underachievers picked by Claude from ESPN box scores. Finishes come straight from the box scores."));
+    if (plOn(mm.lg)) { plTable(body, night); plBoot(body); body.appendChild(el("p", "pv-at", "Top performers, results, the table and the Golden Boot race from ESPN." + (wrote ? " Over and underachievers picked by Slate from ESPN box scores." : ""))); return; }
+    if (wrote) body.appendChild(el("p", "pv-at", "Over and underachievers picked by Slate from ESPN box scores. Finishes come straight from the box scores."));
     else if (fins.length) body.appendChild(el("p", "pv-at", "Top performers and finishes from ESPN box scores."));
   }
   var MM_ASK = {}, MM_BUILD = {};
@@ -848,7 +848,7 @@
     var k = "moments/" + day + lg; MM_ASK[k] = 1; keepScroll(renderMoments);
     fetch("/api/summary", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pass: pass, kind: "moments", key: lg, date: day }) })
       .then(function (r) { return r.json().then(function (j) { return [r.status, j]; }, function () { return [r.status, {}]; }); })
-      .then(function (res) { if (res[0] >= 300) { delete MM_ASK[k]; keepScroll(renderMoments); toast((res[1] && res[1].error) || "Couldn't start Claude. Try again."); } else if (res[1] && res[1].done) { delete MM_ASK[k]; keepScroll(renderMoments); toast("Claude wrote this a moment ago, so here it is"); } else setTimeout(function () { delete MM_ASK[k]; }, 15000); },
+      .then(function (res) { if (res[0] >= 300) { delete MM_ASK[k]; keepScroll(renderMoments); toast((res[1] && res[1].error) || "Couldn't start Slate. Try again."); } else if (res[1] && res[1].done) { delete MM_ASK[k]; keepScroll(renderMoments); toast("Slate wrote this a moment ago, so here it is"); } else setTimeout(function () { delete MM_ASK[k]; }, 15000); },
             function () { delete MM_ASK[k]; keepScroll(renderMoments); toast("Couldn't reach Slate's server. Try again."); });
   }
   function renderBest() {

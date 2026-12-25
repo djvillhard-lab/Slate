@@ -785,8 +785,8 @@
     bd.textContent = ""; bd.classList.add("open");
     var sh = el("div", "sheet inv"); bd.appendChild(sh);
     sh.appendChild(el("h3", null, "Invite someone"));
-    sh.appendChild(el("p", "inv-p", inv.app ? "Make a link and text it. On their iPhone it sets up their account, walks them through their teams and slate rules, then gets them the app. A link works once and lasts 7 days. Everyone you invite gets 10 Claude summaries a day."
-      : "Make a link and send it. They pick their own name and passcode, then get the welcome walkthrough. A link works once and lasts 7 days. Everyone you invite gets 10 Claude summaries a day."));
+    sh.appendChild(el("p", "inv-p", inv.app ? "Make a link and text it. On their iPhone it sets up their account, walks them through their teams and slate rules, then gets them the app. A link works once and lasts 7 days. Everyone you invite gets 10 Slate summaries a day."
+      : "Make a link and send it. They pick their own name and passcode, then get the welcome walkthrough. A link works once and lasts 7 days. Everyone you invite gets 10 Slate summaries a day."));
     if (inv.link) {
       var box = el("div", "inv-link"); box.appendChild(el("span", null, inv.link)); sh.appendChild(box);
       var acts = el("div", "inv-acts");
@@ -874,7 +874,7 @@
       var r = el("div", "optrow"), t = el("div"), when = "";
       try { if (u.at) when = new Date(u.at).toLocaleDateString("en-US", { month: "short", day: "numeric" }); } catch (e) {}
       t.appendChild(el("b", null, u.name));
-      t.appendChild(el("span", null, (u.via === "invite" ? "Joined by invite" + (when ? " " + when : "") : u.via === "app" ? "Joined in the app" + (when ? " " + when : "") : "Added by you") + " · " + u.today + " of " + u.cap + " Claude summaries today"));
+      t.appendChild(el("span", null, (u.via === "invite" ? "Joined by invite" + (when ? " " + when : "") : u.via === "app" ? "Joined in the app" + (when ? " " + when : "") : "Added by you") + " · " + u.today + " of " + u.cap + " Slate summaries today"));
       r.appendChild(t);
       if (u.admin) { r.appendChild(el("span", "acct-tag", "Admin")); box.appendChild(r); return; }
       var b = el("button", "outline quiet", "Remove"); b.type = "button";
@@ -885,7 +885,7 @@
       });
       r.appendChild(b); box.appendChild(r);
     });
-    box.appendChild(el("p", "hint", "Removing someone takes away their passcode, so they can't log in or use Claude summaries. To let them back in, send a new invite."));
+    box.appendChild(el("p", "hint", "Removing someone takes away their passcode, so they can't log in or use Slate summaries. To let them back in, send a new invite."));
   }
   function acctLoadPeople() {
     if (!$("acct-people") || ppl.busy) return;

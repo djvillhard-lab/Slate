@@ -447,7 +447,7 @@ a[x-apple-data-detectors],u+#body a,#MessageViewBody a[href^="x-"]{color:inherit
 <tr><td style="padding:8px 0 0;font:700 15px/1.4 ${FONT};color:${T.muted}">${name ? "Good morning, " + esc(name) + ". " : ""}${esc(lead)}</td></tr>
 ${h}
 <tr><td style="padding:20px 0 0"><a href="${APP}" style="display:block;background:${T.fill};color:${T.on};text-decoration:none;border-radius:8px;padding:14px 16px;font:800 16px ${FONT};text-align:center">Open Slate</a></td></tr>
-<tr><td style="padding:16px 0 0;font:700 13px/1.5 ${FONT};color:${T.dim}">${who.lines ? "Lines are DraftKings', from ESPN. " : ""}${fav.length ? "Recaps by Claude. " : ""}Sent from DJ's Gmail by Slate. Change the time or turn it off in Slate: Settings &gt; Alerts and email.</td></tr>
+<tr><td style="padding:16px 0 0;font:700 13px/1.5 ${FONT};color:${T.dim}">${who.lines ? "Lines are DraftKings', from ESPN. " : ""}${fav.length ? "Recaps by Slate. " : ""}Sent from DJ's Gmail by Slate. Change the time or turn it off in Slate: Settings &gt; Alerts and email.</td></tr>
 </table></td></tr></table></body></html>`;
 
   // plain text, for mail apps that don't show the designed version
@@ -507,7 +507,7 @@ export async function runMorningEmail(env) {
       // a recap still being written: wait for it, 20 minutes at most (5 for a test)
       const out = await buildEmail(env, Object.assign({ id }, p), now);
       await mergeDoc(env, DOC, { people: { [id]: { stage: `built ${Date.now() - now} ms, ${(out.html || "").length} bytes, at ${new Date().toISOString()}` } } });  // where a run that never finishes got to
-      if (out.pending && (testDue ? testAge < 5 : lt.min < at + 20)) patch = { note: "waiting for Claude's recaps" };
+      if (out.pending && (testDue ? testAge < 5 : lt.min < at + 20)) patch = { note: "waiting for Slate's recaps" };
       else if (testDue) {
         if (out.wait || out.skip) patch = { testAt: "", note: "test not sent: " + out.why };
         else { await sendNow(env, p, out); patch = { testAt: "", note: `test sent: ${out.games} games, ${out.results} results`, err: "" }; }

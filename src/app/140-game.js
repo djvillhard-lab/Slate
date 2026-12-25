@@ -326,7 +326,7 @@
       if (!rc0) { var np0 = gvCard(null); var c0 = gameClaudeCtl(g); if (c0) np0.appendChild(c0); body.appendChild(np0); return; }
     } else if (!pv || !(pv.summary || (part !== "pre" && pv.recap && pv.recap.text))) {
       var sk = status(g).kind; if (part !== "pre" && sk !== "live" && sk !== "over") { var pd0 = pdBlock(g, pv); if (pd0) body.appendChild(pd0); var fh0 = pdHealth(g, pv); if (fh0) body.appendChild(fh0); }   // 3.187.0: the data-only version before anyone writes one
-      var np = gvCard(null); np.appendChild(el("p", "pv-none", part === "pre" ? "No pregame preview was written for this game." : g.rg ? "No preview yet. Previews are written on game day." : "No preview yet. Claude's button at the top writes one.")); body.appendChild(np); return; }
+      var np = gvCard(null); np.appendChild(el("p", "pv-none", part === "pre" ? "No pregame preview was written for this game." : g.rg ? "No preview yet. Previews are written on game day." : "No preview yet. Slate's button at the top writes one.")); body.appendChild(np); return; }
     // the betting line sits at the top of the matchup page, so it isn't repeated here
     var o = {};
     if (o.spread || o.total || (o.ml && o.ml.away != null)) {

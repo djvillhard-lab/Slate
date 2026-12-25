@@ -105,7 +105,7 @@
       var b = $("me-test"); if (b.disabled) return;
       if (!((meInfo.p || {}).email)) { toast("Add your email address first."); $("me-email").focus(); return; }
       b.disabled = true; b.textContent = "Sending…";
-      meCall({ action: "test", look: meLook() }).then(function () { b.textContent = "Send"; b.disabled = false; toast("On its way. It takes a minute or two while Claude writes yesterday's recaps."); },
+      meCall({ action: "test", look: meLook() }).then(function () { b.textContent = "Send"; b.disabled = false; toast("On its way. It takes a minute or two while Slate writes yesterday's recaps."); },
         function (e) { b.textContent = "Send"; b.disabled = false; toast(e.message); });
     });
     // DJ's set-up link for someone else (3.62.1): #mail-for=<id>&email=<address>&at=06:00. It's kept for this tab until

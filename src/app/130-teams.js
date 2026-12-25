@@ -227,7 +227,7 @@
     var h = el("div", "sec"); h.appendChild(el("h2", null, "My teams"));
     if (mine.length > 1) { var eb = el("button", "rlink", state.teamEdit ? "Done" : "Edit order"); eb.type = "button"; eb.addEventListener("click", function () { state.teamEdit = !state.teamEdit; keepScroll(renderTeams); }); h.appendChild(eb); }
     body.appendChild(h);
-    if (!mine.length) body.appendChild(el("p", "hint", "Star a team on any game, or find one below. Each gets a page with its schedule, stats, stories and Claude's take."));
+    if (!mine.length) body.appendChild(el("p", "hint", "Star a team on any game, or find one below. Each gets a page with its schedule, stats, stories and Slate's take."));
     if (state.teamEdit) {
       var box = el("div", "tord");
       mine.forEach(function (t, i) {
@@ -370,12 +370,12 @@
     body.appendChild(hd);
     // Claude's take
     var skey = e ? t.lg + "-" + String(e.abbr || "").toLowerCase() : null, doc = skey ? tm.docs[skey] : null;
-    var cc = gvCard("Claude's take", "tm-claude");
+    var cc = gvCard("Slate's take", "tm-claude");
     // 3.113.15 (DJ: Man United's take was still last Friday's): a take expires 24 hours after it's written. It isn't rewritten
     // by itself (Claude costs money, so only a tap writes one); the old text is hidden and the button offers a fresh one
     var tAsk = skey && window.SLATE_SELF ? { k: "t:" + skey, wait: doc && doc.at ? { kind: "team", at: doc.at } : null, go: function () { claudeAsk("team", null, { key: skey, facts: tf() }); } } : null;
     var tmOld = !!(doc && doc.summary && (!doc.at || Date.now() - Date.parse(doc.at) > TM_TAKE_TTL));
-    if (tmOld) cc.appendChild(el("p", "pv-none", "Claude's take" + (doc.at ? " from " + new Date(doc.at).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) : "") + " is more than a day old, so it's hidden. Generate a fresh one for the latest news."));
+    if (tmOld) cc.appendChild(el("p", "pv-none", "Slate's take" + (doc.at ? " from " + new Date(doc.at).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) : "") + " is more than a day old, so it's hidden. Generate a fresh one for the latest news."));
     else if (doc && doc.summary) {
       cc.appendChild(readNode(doc.summary, doc.bullets, "gv-sum"));
       var tl = Array.isArray(doc.long) ? doc.long.filter(Boolean) : [];
@@ -388,7 +388,7 @@
         if (lrOpen) tl.forEach(function (para) { cc.appendChild(el("p", "gv-p", para)); });
       }
       var tst = clFootFor(doc.at, doc, tAsk); if (tst) cc.appendChild(tst);
-    } else cc.appendChild(el("p", "pv-none", "No Claude summary for this team yet."));
+    } else cc.appendChild(el("p", "pv-none", "No Slate summary for this team yet."));
     if (skey && window.SLATE_SELF) {
       var tf = function () {
         var o = { name: t.name, league: (LEAGUES[t.lg] || {}).name || t.lg };

@@ -285,7 +285,7 @@
   })();
   $("day-next").addEventListener("click", function () { slideDir = "l"; setDate(shiftDate(state.date, 1)); });
   $("btn-copy").addEventListener("click", copyLineup);
-  $("btn-add").addEventListener("click", function () { if (isPastDay()) { toast("That day is over, so its slate is closed"); return; } if (!db) { toast("Sign in to Claude to save games"); return; } $("sheet-add").classList.add("open"); setTimeout(function () { $("c-title").focus(); }, 50); });
+  $("btn-add").addEventListener("click", function () { if (isPastDay()) { toast("That day is over, so its slate is closed"); return; } if (!db) { toast("Sign in to Slate to save games"); return; } $("sheet-add").classList.add("open"); setTimeout(function () { $("c-title").focus(); }, 50); });
   $("btn-close-add").addEventListener("click", function () { $("sheet-add").classList.remove("open"); });
   $("sheet-add").addEventListener("click", function (e) { if (e.target === this) this.classList.remove("open"); });
   $("btn-close-watch").addEventListener("click", function () { $("sheet-watch").classList.remove("open"); });

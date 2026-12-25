@@ -35,18 +35,18 @@
       var left = Date.parse(d.at) + SL_WAIT * 60000 - Date.now(), f = el("div", "cl-foot cl-foot-re"), st = clStamp(d.at), rb = el("button", "cl-re" + (left > 0 || busy ? " cl-wait" : ""));
       if (st) { st.textContent += " for everyone"; f.appendChild(st); }
       rb.type = "button"; rb.appendChild(icon("sparkle")); rb.appendChild(el("span", null, busy ? "Writing…" : left > 0 ? "Rewrite in " + clLeftText(left) : "Rewrite"));
-      rb.addEventListener("click", function () { if (busy) return; if (left > 0) toast("This was written for everyone. Anyone can ask Claude for a new one at " + timeText(new Date(Date.now() + left).toISOString()) + "."); else slGo(x); });
+      rb.addEventListener("click", function () { if (busy) return; if (left > 0) toast("This was written for everyone. Anyone can ask Slate for a new one at " + timeText(new Date(Date.now() + left).toISOString()) + "."); else slGo(x); });
       f.appendChild(rb); b.appendChild(f);
     } else {
-      b.appendChild(el("p", "sl-p sl-mu", "Claude reads up on this story and writes the background, why it matters and what's next. One write-up is shared by everyone."));
-      var go = el("button", "dv-btn main sl-go"); go.type = "button"; go.disabled = busy; go.appendChild(icon("sparkle")); go.appendChild(el("span", null, busy ? "Claude is writing…" : "Write it"));
+      b.appendChild(el("p", "sl-p sl-mu", "Slate reads up on this story and writes the background, why it matters and what's next. One write-up is shared by everyone."));
+      var go = el("button", "dv-btn main sl-go"); go.type = "button"; go.disabled = busy; go.appendChild(icon("sparkle")); go.appendChild(el("span", null, busy ? "Slate is writing…" : "Write it"));
       go.addEventListener("click", function () { slGo(x); }); b.appendChild(go);
     }
   }
   function slGo(x) {
-    var pass = slatePass(), k = slK(x); if (!pass) { toast("Log in first to use Claude."); return; }
+    var pass = slatePass(), k = slK(x); if (!pass) { toast("Log in first to use Slate."); return; }
     SL.busy = k; slDraw();
     var done = function (j) { if (SL.busy === k) SL.busy = 0; if (j && j.doc) SL.docs[k] = j.doc; else toast((j && j.error) || "Couldn't reach Slate's server. Try again."); slDraw(); };
     fetch("/api/learn", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pass: pass, key: k, title: slT(x), url: slU(x), text: String(x.text || "").slice(0, 1200) }) })
-      .then(function (r) { return r.json().catch(function () { return { error: "Claude didn't answer. Try again." }; }); }).then(done, function () { done(null); });
+      .then(function (r) { return r.json().catch(function () { return { error: "Slate didn't answer. Try again." }; }); }).then(done, function () { done(null); });
   }
