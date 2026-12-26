@@ -22,7 +22,7 @@
   function scClip(v) {
     var s = ((v.links || {}).source) || {}, mp4 = scOk((s.HD || {}).href || s.href, /(^|\.)(akamaized\.net|espn\.com|espncdn\.com)$/);
     var web = scOk((((v.links || {}).web) || {}).href, /(^|\.)espn\.com$/);
-    return mp4 ? { id: String(v.id), h: String(v.headline || ""), d: Number(v.duration) || 0, mp4: mp4, th: scOk(v.thumbnail, /(^|\.)(akamaized\.net|espncdn\.com|espn\.com)$/), web: web } : null;
+    return mp4 ? { id: String(v.id), h: String(v.headline || ""), d: Number(v.duration) || 0, play: ((v.tracking || {}).coverageType) === "OnePlay", mp4: mp4, th: scOk(v.thumbnail, /(^|\.)(akamaized\.net|espncdn\.com|espn\.com)$/), web: web } : null;
   }
   function scEvClips(lg, ev) {
     var c = SC.ev[ev]; if (c && Date.now() - c.at < 600000) return c.p;
@@ -120,12 +120,15 @@
     var ch = lpChName(x);
     return { yt: x, th: lpYtThumb(v.v), h: "Full-game highlights" + (ch ? " · " + ch : "") };
   }
-  // the Key plays card (matchup page) or block (quick look); null when it can't apply, empty and hidden until clips arrive
+  // the Videos / Key plays card (matchup page) or block (quick look); null when it can't apply, empty and hidden until clips arrive
   function kpSlot(g, tray) {
     if (!window.SLATE_SELF || !g || g.custom || !bxBase(g.league) || status(g).kind !== "over" || !boxShown(g)) return null;
-    var s = tray ? el("div", "sc-kp tray-kp") : gvCard("Key plays", "sc-kp gv-kp");
+    var s = tray ? el("div", "sc-kp tray-kp") : gvCard("Videos", "sc-kp gv-kp");
+    // DJ (Dec 26): "Key plays" only when every clip is one play (ESPN's own label, OnePlay); with the full-game video, an
+    // interview, a press conference or analysis in the row it says "Videos"
+    var name = function (list) { return list.every(function (v) { return v.play; }) ? "Key plays" : "Videos"; };
     // 3.270.0 (DJ, Dec 19): the game's full-game highlights (YouTube) lead the row, played in the same sheet as Explore's videos
-    var fg = kpFull(g), draw = function (list) { list = fg ? [fg].concat(list || []) : list; if (!list || !list.length || s.classList.contains("on")) return; if (tray) s.appendChild(el("b", "sc-kph", "Key plays")); s.appendChild(kpWheel(list)); s.classList.add("on"); };
+    var fg = kpFull(g), draw = function (list) { list = fg ? [fg].concat(list || []) : list; if (!list || !list.length || s.classList.contains("on")) return; if (tray) s.appendChild(el("b", "sc-kph", name(list))); else s.querySelector(".gv-h").textContent = name(list); s.appendChild(kpWheel(list)); s.classList.add("on"); };
     var c = KP[g.id]; if (c && c.v) draw(c.v); else kpList(g).then(draw);
     return s;
   }

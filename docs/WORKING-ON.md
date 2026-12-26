@@ -6,4 +6,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
-| DJ | A game: heading on the video row (Key plays) | `207-story-clips.js`, `docs/pages/game.md` | 2026-12-26 21:09 |
