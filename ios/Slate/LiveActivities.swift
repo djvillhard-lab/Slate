@@ -36,12 +36,18 @@ final class LiveActivities {
                 // an older build's copy: into the Keychain, then gone from the settings file (kept if the Keychain refused it)
                 v = old
                 if old.isEmpty || PassStore.write(old) { defaults.removeObject(forKey: "slate-pass"); defaults.set(true, forKey: "slate-pass-kc") }
-            } else if defaults.bool(forKey: "slate-pass-kc") {
+            } else if defaults.bool(forKey: "slate-pass-kc") || PassStore.marked {
                 v = PassStore.read() ?? ""
+                if !v.isEmpty { PassStore.mark() }
+            } else if !UIApplication.shared.isProtectedDataAvailable {
+                // iOS can start the app before the phone is first unlocked after a restart. The settings file can't be read
+                // then, so a missing flag doesn't mean a fresh install: leave the Keychain alone and ask again later (Dec 26, 2026)
+                return ""
             } else {
                 // a fresh install: the Keychain outlives a deleted app, so a passcode left by an earlier install is dropped
                 PassStore.write("")
                 defaults.set(true, forKey: "slate-pass-kc")
+                PassStore.mark()
             }
             if !v.isEmpty { passCache = v }  // an empty answer can also mean "phone not unlocked since it restarted": ask again next time
             return v
@@ -266,6 +272,18 @@ enum PassStore {
         [kSecClass as String: kSecClassGenericPassword,
          kSecAttrService as String: "com.djvillhard.slate.pass",
          kSecAttrAccount as String: "slate-pass"]
+    }
+
+    // An empty file that says "this install has used the Keychain", beside the settings flag. Whether a file is there can be
+    // checked even while the phone is locked, and it goes away with a deleted app, so a real fresh install still starts clean.
+    private static var marker: URL? {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?.appendingPathComponent("slate-pass-kc")
+    }
+    static var marked: Bool { marker.map { FileManager.default.fileExists(atPath: $0.path) } ?? false }
+    static func mark() {
+        guard let m = marker, !marked else { return }
+        try? FileManager.default.createDirectory(at: m.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? Data().write(to: m, options: .noFileProtection)
     }
 
     static func read() -> String? {
