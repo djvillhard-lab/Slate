@@ -3,7 +3,7 @@
 History of the floodlit pitch (3.123.0 to 3.130.6) is in docs/pages/game.md.
 
 ## The list (3.185.0, Nov 28, 2026)
-- DJ: "scrap the field and formation graphic and just show starting lineups in a list with player positions shown", keep the ratings and make them live, headshots when possible. The floodlit pitch is gone (its CSS in `040-components.css` is now unused: `.soc-pitch`, `.soc-p`, `.soc-nm`, `.soc-tags`, `.soc-rt`; safe to delete next time someone holds that shared file).
+- DJ: "scrap the field and formation graphic and just show starting lineups in a list with player positions shown", keep the ratings and make them live, headshots when possible. The floodlit pitch is gone (its unused CSS was deleted in 3.305.0).
 - `socLineup` (`090-box-data.js`) → `socLines` (same Opta `formationPlace` order as before) → `socList` / `socRow`. Headings Goalkeeper, Defenders, Midfielders, Forwards follow ESPN's position letters (`SOC_DEPTH`), never going back up. Each row: picture circle (team color ring, number badge; the number in team color until a picture arrives), full name, "#10 · Left striker" (`socPosName` turns ESPN letters like CD-L into words), goal/assist/card/↓↑ minute marks, rating on the right.
 - Substitutes who came on get their own rows (with a rating after 15 minutes); unused bench is one line. Styles: `src/styles/096-soc-lineups.css`.
 - Ratings: the "Slate ratings · How it works" strip sits above the list; each score is on the player's row and tapping the row opens his sums (`socRtFill` in `092-soc-rating.js`). Live: asked every minute while the lineup is on screen (`SOC_RT_EVERY`), a changed score fades in once, and the strip says "Live · every minute" in red.
@@ -15,3 +15,11 @@ History of the floodlit pitch (3.123.0 to 3.130.6) is in docs/pages/game.md.
 - 3.189.5 (DJ chose "Move it"): the live/final quick look no longer has "Lineups and stats" for soccer either (`trayBlock`). Soccer lineups, ratings and player stats are only on the matchup page.
 - 3.190.1 (DJ: "The lineups tag sort of looks like a button. Not intuitive"): `.g-lu` is now a plain text line ("📋 **Lineups** are out", muted, no border or box) like the card's one-liners.
 - 3.217.3 (DJ, Dec 5): positions from the formation line (`socSpotAb`: back line LB/CB/RB or LWB/RWB with five; deepest midfield line of one = CDM; the line behind the striker CAM, its edges LM/RM when three wide; a line of 4+ has LM/RM edges; rest CM; front line ST, or LW/ST/RW with three), not ESPN's letters (ESPN calls a 4-2-3-1 pivot LM/RM). Likely lineup shows the short form, the real one the words (`SOC_AB_WORD`). Guess now passes `side` so it takes its own team color.
+
+## Why they're out (3.305.0, Dec 26, 2026)
+DJ, on Lineup changes for Liverpool at Hull: "Could you add a reasoning for each player that is no longer in starting lineup, if there is one out there."
+- Source: ESPN has no soccer injury or suspension list (its `/injuries` is empty and every squad player says "Active"), so Claude reads the team news on a tap, per DJ's rule for Claude features (tap, shared, then a wait). One tap covers both teams.
+- `src/app/142-lineup-why.js`: "Why are they out?" under the Lineup changes heading (`lwCtl`), the row's line (`lwLine`): reason and site, "reported by" when it isn't the club, manager or league; "no reason reported" when it was looked for and not found. `pdLineup` (141) calls both. Styles `139-lineup-why.css`.
+- `POST /api/lineup-why {pass, ev, path}` (worker/index.js; prompt and check in `worker/lineup-why.js`): the server works out who is out from ESPN itself (this match and each team's last one from `lastFiveGames`), Sonnet with up to 5 searches, low effort. Saved to `live/lineup-<ESPN event>` `{why: {athleteId: {t, src, sure}}, asked, at}`. Only before kickoff. Wait 30 minutes: `LW_MIN` = `LW_WAIT`, **change both together**.
+- `lineupCheck` keeps a reason only for a player who was asked about and only when its page is one the searches really returned (`askClaude` now hands back `urls`). Turned-away answers are logged as "lineup reasons turned away".
+- Limit: like the rest of Lineup changes, it leaves the page at kickoff.

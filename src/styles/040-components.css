@@ -891,19 +891,7 @@ nav.dock, html.corner nav.dock, html.corner.roomy nav.dock, html.duo nav.dock { 
 .soc-lu { margin: 8px 0 12px; }
 .soc-lu-h { display: flex; align-items: baseline; justify-content: space-between; margin: 0 2px 8px; }
 .soc-lu-h b { font-size: 13px; font-weight: 800; color: var(--muted); }
-/* The floodlit pitch (3.123.0): a night game seen from behind the goal. It is a broadcast graphic, so it keeps its own night colors in every look. */
-.soc-pitch { position: relative; container-type: inline-size; aspect-ratio: 10 / 15; border-radius: 8px; overflow: hidden; background: radial-gradient(120% 60% at 50% 0%, #1d2b3d 0%, #0a0f17 70%); }
-.soc-pitch svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.soc-gr0 { fill: #1a5c34; } .soc-gr1 { fill: #1f6b3c; }
-.soc-ch { fill: none; stroke: rgba(255,255,255,.55); stroke-width: .35; }
-.soc-fade { position: absolute; left: 0; right: 0; top: 0; height: 24%; background: linear-gradient(#0a0f17, rgba(10,15,23,.85) 75%, rgba(10,15,23,0)); }
-.soc-lamp { position: absolute; top: -12%; width: 46%; height: 40%; background: radial-gradient(closest-side, rgba(255,255,255,.22), transparent); pointer-events: none; }
-.soc-lamp.l { left: -10%; } .soc-lamp.r { right: -10%; }
-/* the formation sits right after the team name, on the left: on the folded Duo the top right is under the clock and Wi-Fi (DJ, Nov 22, 2026) */
-.soc-cap { position: absolute; left: 12px; right: 12px; top: 10px; display: flex; justify-content: flex-start; align-items: baseline; gap: 12px; color: #fff; }
-.soc-cap b { min-width: 0; font-size: 20px; font-weight: 800; font-stretch: 112%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .soc-form { flex: none; font-size: 22px; font-weight: 800; font-stretch: 66%; letter-spacing: .04em; color: #fff; opacity: .9; font-variant-numeric: tabular-nums; }
-.soc-p { position: absolute; width: 96px; display: grid; justify-items: center; transform-origin: 50% 100%; }
 .soc-n { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 20px; font-weight: 800; font-stretch: 66%; color: #fff; background: var(--raise); box-shadow: 0 0 0 2px rgba(255,255,255,.85), 0 6px 10px rgba(0,0,0,.5); font-variant-numeric: tabular-nums; }
 .soc-n.gk { background: #e9edf2; color: #111820; }
 /* with a picture: the face fills a bigger circle ringed in the team color, and the number becomes a small badge */
@@ -911,15 +899,6 @@ nav.dock, html.corner nav.dock, html.corner.roomy nav.dock, html.duo nav.dock { 
 .soc-ph { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; opacity: 0; }
 .soc-ph img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 8%; }
 .soc-ph img.face { inset: auto; object-fit: fill; }  /* a headshot: 090-box-data.js finds the face and sets the size and place */
-/* 3.130.3 (DJ: "They're too small"): the circle grows with the pitch, about a seventh of its width, so faces are big on a wide page too */
-.soc-p.pic .soc-n { width: clamp(52px, 15cqw, 84px); height: clamp(52px, 15cqw, 84px); background: #1b2634 !important; box-shadow: 0 0 0 2px var(--tc, rgba(255,255,255,.85)), 0 0 0 3px rgba(255,255,255,.85), 0 6px 10px rgba(0,0,0,.5); }
-.soc-p.pic .soc-ph { opacity: 1; }
-.soc-p.pic.tight .soc-n { width: clamp(42px, 12cqw, 64px); height: clamp(42px, 12cqw, 64px); }  /* five across: a little smaller so they don't touch */
-.soc-p.pic .soc-n b { position: absolute; left: -6px; bottom: -3px; min-width: 20px; height: 20px; padding: 0 3px; border-radius: 4px; display: grid; place-items: center; font-size: 14px; background: var(--tc, #e9edf2); color: var(--tk, #111820); box-shadow: 0 1px 3px rgba(0,0,0,.5); }
-.soc-nm { margin-top: 3px; max-width: 96px; padding: 2px 6px; border-radius: 4px; background: rgba(8,12,18,.78); color: #fff; font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.soc-p.tight .soc-nm { max-width: 70px; padding: 2px 4px; font-stretch: 85%; }
-/* a player who was subbed off looks like everyone else (DJ, Nov 23, 2026): the "↓65'" tag over his head says he came off */
-.soc-tags { position: absolute; top: -8px; left: 50%; z-index: 1; transform: translateX(-50%); white-space: nowrap; display: flex; gap: 2px; align-items: center; padding: 2px 3px; border-radius: 4px; background: rgba(8,12,18,.78); }
 .soc-off { font-style: normal; font-size: 11px; font-weight: 800; font-stretch: 85%; line-height: 1; color: #fff; white-space: nowrap; }
 .soc-ball { font-style: normal; font-size: 11px; line-height: 1; }
 .soc-ast { font-style: normal; width: 13px; height: 13px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 800; background: #fff; color: #0a0f17; }
@@ -928,8 +907,6 @@ nav.dock, html.corner nav.dock, html.corner.roomy nav.dock, html.duo nav.dock { 
 .soc-pk.x { color: var(--muted); text-decoration: line-through; }
 .soc-card.y { background: #f2c94c; } .soc-card.r { background: #e5484d; }
 /* the Slate rating (3.130.0): the score on a player's circle, and the list with each player's points under the bench */
-.soc-rt { position: absolute; right: -10px; bottom: -3px; min-width: 24px; height: 18px; padding: 0 3px; border-radius: 4px; display: grid; place-items: center; font-style: normal; font-size: 13px; font-weight: 800; font-stretch: 66%; background: #0a0f17; color: #fff; box-shadow: 0 0 0 1px rgba(255,255,255,.55), 0 1px 3px rgba(0,0,0,.5); font-variant-numeric: tabular-nums; }
-.soc-rt.top { background: #fff; color: #0a0f17; }
 .soc-rt-box { margin: 16px 0 0; }
 .soc-rt-h { display: flex; align-items: center; justify-content: space-between; margin: 0 2px 4px; }
 .soc-rt-h b { font-size: 15px; font-weight: 800; color: var(--head); }

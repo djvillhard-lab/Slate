@@ -1,0 +1,3 @@
+/* Lineup changes on a soccer matchup (142-lineup-why.js, 3.305.0): the "Why are they out?" button and its stamp */
+.lw-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 10px; min-height: 32px; margin: 0 0 8px; }
+.lw-row > .cl-at { flex: 1 1 auto; margin: 0; }

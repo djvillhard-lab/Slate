@@ -291,7 +291,7 @@
   function pdTeamId(g, sd) { var c = PD.cache[g.id], j = c && c.raw; return j ? String((((((j.header || {}).competitions || [])[0] || {}).competitors || []).filter(function (x) { return x.homeAway === sd; })[0] || {}).id || "") : ""; }
   function pdLineup(g, d) {
     var sk = status(g).kind; if (BX_SPORT[g.league] !== "soccer" || !d || !d.xi || sk === "live" || sk === "over") return null;
-    var box = null;
+    var box = null, outAll = null, whys = lwLoad(g);   // whys: the reasons someone's tap found (142-lineup-why.js)
     sideOrder(g).forEach(function (sd) {
       var now = d.xi[sd], last = d.last[sd][0]; if (!now || !last || !last.id) return;
       var prev = pdLastXI(g, last.id); if (!prev) return;
@@ -299,7 +299,7 @@
       var startNow = now.all.filter(function (x) { return x.st; }), ids = {}, wasIds = {}, inSquad = {};
       startNow.forEach(function (x) { ids[x.id] = 1; }); was.forEach(function (x) { wasIds[x.id] = 1; }); now.all.forEach(function (x) { inSquad[x.id] = 1; });
       var ins = startNow.filter(function (x) { return !wasIds[x.id]; }), outs = was.filter(function (x) { return !ids[x.id]; });
-      if (!box) { box = el("div"); box.appendChild(el("h3", "pd-h", "Lineup changes")); }
+      if (!box) { box = el("div"); box.appendChild(el("h3", "pd-h", "Lineup changes")); outAll = []; }
       var wc = gvCard(null, "gv-watch pd-lu"), hd = el("div", "pd-k");
       hd.appendChild(pdBadge(g, sd));
       var what = ins.length ? ins.length + (ins.length === 1 ? " change" : " changes") : "Same XI";
@@ -308,10 +308,10 @@
       if (last.comp) wc.appendChild(el("p", "pv-at", last.comp.replace(/^\d{4}(-\d{2,4})? /, "") + (now.form ? " · Today: " + now.form : "")));
       var jers = {};
       ins.forEach(function (x) { jers[x.id] = x.jer; tpRowSafe(wc, g, "soccer", { n: x.n, id: x.id, p: x.p, team: abbr(g, sd), line: "Starts today", tags: [{ t: "🆕 Into the XI", c: "good" }] }, jers); });
-      outs.forEach(function (x) { jers[x.id] = x.jer; var bench = inSquad[x.id]; tpRowSafe(wc, g, "soccer", { n: x.n, id: x.id, p: x.p, team: abbr(g, sd), line: bench ? "On the bench" : "Not in the squad", tags: [{ t: bench ? "🪑 Benched" : "❌ Out of the squad", c: "bad" }] }, jers); });
+      outs.forEach(function (x) { outAll.push(x.id); jers[x.id] = x.jer; var bench = inSquad[x.id]; tpRowSafe(wc, g, "soccer", { n: x.n, id: x.id, p: x.p, team: abbr(g, sd), line: lwLine(whys, x.id, bench), tags: [{ t: bench ? "🪑 Benched" : "❌ Out of the squad", c: "bad" }] }, jers); });
       box.appendChild(wc);
     });
-    if (box) { var nt = el("p", "pv-at", "Compared with each team's starters in its last match. From ESPN."); nt.style.marginTop = "4px"; box.appendChild(nt); }
+    if (box) { var nt = el("p", "pv-at", "Compared with each team's starters in its last match. From ESPN."); nt.style.marginTop = "4px"; box.appendChild(nt); if (outAll.length) box.insertBefore(lwCtl(g, whys, outAll), box.children[1]); }
     return box;
   }
   // the storyline leads the whole block (DJ, Nov 28: "Add the storyline to the very top")

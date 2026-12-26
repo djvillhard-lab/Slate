@@ -28,6 +28,7 @@ import { tranksRoute } from "./tranks.js";  // league ranks on team pages' Team 
 import OFFICIAL_VIDEOS from "./official-videos.json";  // game highlights from official channels only (DJ, Dec 13)  // weather on football, soccer and baseball cards (3.241.0)
 import { googleRoutes } from "./google.js";
 import { wireRoute } from "./wire.js";
+import { LW_MIN, lastMatches, lineupOuts, lineupPrompt, lineupCheck } from "./lineup-why.js";  // why last match's starters are out of a soccer lineup
 import { playRoute } from "./play.js";
 import { checkPage } from "./cards.js";  // Discover's games: picks and the weekly leaderboard (3.202.0)
 import { wireDue, wireSoon, WIRE_AUTO } from "./newswire.js";  // the News wire, written without a tap when there is news (3.138.0)
@@ -533,6 +534,42 @@ Answer with only <json>{"bg": "...", "why": "...", "next": "..."}</json>`;
       await mergeDoc(env, docPath, doc);
       return json({ ok: true, doc });
     }
+    // Why last match's starters aren't in a soccer lineup (3.305.0, DJ, Dec 26, 2026): on a tap, Claude looks through the team news for
+    // both teams (worker/lineup-why.js). One answer per match for everyone (live/lineup-<event>, public read), again after LW_MIN,
+    // and only until kickoff. Counts toward the 10 a day and the budget.
+    if (url.pathname === "/api/lineup-why" && req.method === "POST") {
+      let p; try { p = await req.json(); } catch { return json({ error: "bad request" }, 400); }
+      const ev = String((p || {}).ev || ""), path = String((p || {}).path || "");
+      if (!/^\d{3,14}$/.test(ev) || !/^soccer\/[a-z0-9.\-]{2,40}$/.test(path)) return json({ error: "bad target" }, 400);
+      if (!apiKey(env) || !env.SUPABASE_SECRET) return json({ error: "Slate's write-ups aren't set up yet." }, 503);
+      const me = await whoIs(env, p.pass); if (!me) return json({ error: "Wrong passcode" }, 403);
+      const docPath = "live/lineup-" + ev, cur = await getDoc(env, docPath);
+      if (cur && cur.at && Date.now() - Date.parse(cur.at) < LW_MIN * 60000) return json({ ok: true, doc: cur, shared: true });
+      if (me.cap || !me.admin) {
+        const day = (((await getDoc(env, "stats/usage")) || {}).days || {})[ctDay()] || {};
+        if (me.cap && ((day.by || {})[me.id] || 0) >= me.cap) return json({ error: "That's today's limit of " + me.cap + " Slate write-ups. More tomorrow." }, 429);
+        if (!me.admin && (Number(day.usd) || 0) >= (Number(env.CLAUDE_DAY_USD) || 15)) return json({ error: "Slate has used today's summary budget. Back tomorrow." }, 429);
+      }
+      const espn = (id) => fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/summary?event=${id}`, { cf: { cacheTtl: 60 } }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      const sum = await espn(ev); if (!sum) return json({ error: "Couldn't reach ESPN. Try again." }, 502);
+      const comp = (((sum.header || {}).competitions || [])[0]) || {};
+      if ((((comp.status || {}).type || {}).state || "pre") !== "pre") return json({ error: "This match has already started." }, 409);
+      const last = lastMatches(sum), prev = {};
+      await Promise.all(Object.keys(last).slice(0, 2).map(async (t) => { prev[t] = await espn(last[t].id); }));
+      const outs = lineupOuts(sum, last, prev);
+      if (!outs.length) return json({ error: "ESPN doesn't have both lineups yet. Try again soon." }, 404);
+      const nm = (h) => (((comp.competitors || []).find((c) => c.homeAway === h) || {}).team || {}).displayName || "", league = String(((sum.header || {}).league || {}).name || "soccer");
+      let out;
+      try { out = await askClaude(env, lineupPrompt(outs, nm("home") + " vs " + nm("away") + " (" + league + ")", comp.date || Date.now(), etToday()), 4000, 5, { effort: "low" }); }
+      catch (e) { return json({ error: "Slate didn't answer. Try again.", why: String(e && e.message || e).slice(0, 160) }, 502); }
+      ctx.waitUntil(logUsage(env, me.id, out.usage || {}, null, !out.ans).catch(() => {}));
+      if (!out.ans) return json({ error: "Slate didn't answer. Try again.", why: out.why || "" }, 502);
+      const why = lineupCheck(out.ans, outs, out.urls), said = ((out.ans.reasons) || []).length;
+      if (said > Object.keys(why).length) console.log("lineup reasons turned away", ev, JSON.stringify(out.ans).slice(0, 900), (out.urls || []).length + " pages seen");
+      const doc = { why, asked: outs.flatMap((t) => t.players.map((x) => x.id)), at: new Date().toISOString() };
+      await putDoc(env, docPath, doc);
+      return json({ ok: true, doc });
+    }
     if (url.pathname === "/api/summary" && req.method === "POST") {
       let p; try { p = await req.json(); } catch { return json({ error: "bad request" }, 400); }
       if (!p || !["preview", "recap", "team", "moments", "news", "deep"].includes(p.kind)) return json({ error: "bad kind" }, 400);
@@ -1007,7 +1044,7 @@ async function claudeStream(env, payload) {
 async function askClaude(env, text, big, searches, lean, trail) {
   if (lean && lean.model) { try { const r = await askClaude(env, text, big, searches, { effort: lean.effort, model: lean.model, only: true }); r.model = "haiku55"; return r; } catch (e) { console.log("lean model failed, Sonnet instead", String(e).slice(0, 160)); lean = { effort: lean.effort }; } }
   const msgs = [{ role: "user", content: text }], usage = { input_tokens: 0, output_tokens: 0, server_tool_use: { web_search_requests: 0 } };
-  let out = "";
+  let out = ""; const urls = [];   // urls: every page the searches returned (lineup-why.js checks a source against them)
   for (let turn = 0; turn < 4; turn++) {
     const t0 = Date.now(); if (trail) await wireTrail(env, "claude: turn " + (turn + 1) + " sent");
     // 3.221.2 (DJ, Dec 9: "Please find why the write ups broke"): the answer comes back as a stream. A plain request held the
@@ -1023,6 +1060,7 @@ async function askClaude(env, text, big, searches, lean, trail) {
     if (!r.ok) throw new Error("Claude API " + r.status + ": " + ((body.error || {}).message || "").slice(0, 160));
     const u = body.usage || {}; usage.input_tokens += (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0); usage.output_tokens += u.output_tokens || 0;
     usage.server_tool_use.web_search_requests += ((u.server_tool_use || {}).web_search_requests) || 0;
+    (body.content || []).forEach((b) => { if (b.type === "web_search_tool_result" && Array.isArray(b.content)) b.content.forEach((x) => { if (x && x.url) urls.push(String(x.url)); }); });
     out += (body.content || []).filter((b) => b.type === "text").map((b) => b.text).join("\n");
     // a long search turn can pause; hand the partial answer back so Claude finishes it
     if (body.stop_reason === "pause_turn") { msgs.push({ role: "assistant", content: body.content }); continue; }
@@ -1037,11 +1075,11 @@ async function askClaude(env, text, big, searches, lean, trail) {
   const all = [...out.matchAll(/<json>([\s\S]*?)<\/json>/g)], m = all.length ? all[all.length - 1] : /(\{[\s\S]*\})/.exec(out);
   if (!m) throw new Error("No summary in Claude's answer: " + out.slice(-140));
   let raw = m[1].trim().replace(/^```(json)?/, "").replace(/```$/, "");
-  try { return { ans: JSON.parse(raw), usage }; }
+  try { return { ans: JSON.parse(raw), usage, urls }; }
   catch (e) {  // the usual slips: line breaks or tabs inside strings, curly quotes, stray trailing commas
     raw = fixJson(raw).replace(/,\s*([\]}])/g, "$1");
-    try { return { ans: JSON.parse(raw), usage }; }
-    catch (e2) { return { ans: JSON.parse(raw.replace(/[\u201c\u201d]/g, '\\"')), usage }; }
+    try { return { ans: JSON.parse(raw), usage, urls }; }
+    catch (e2) { return { ans: JSON.parse(raw.replace(/[\u201c\u201d]/g, '\\"')), usage, urls }; }
   }
 }
 

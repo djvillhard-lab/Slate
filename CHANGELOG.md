@@ -5,6 +5,13 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.305.0 (Dec 26, 2026)
+TestFlight: 3.296.0, no new build (web only)
+What's new: find out why a soccer player lost his starting spot.
+- A soccer matchup's Lineup changes has a "Why are they out?" button once the lineups are posted. Slate reads both teams' news and puts the reason on each player's row, such as an injury, a ban or an illness, with the site it came from.
+- A reason that comes from a reporter and not the club says "reported by". When nobody has given one, the row says "no reason reported". Slate never guesses.
+- One tap fills it in for everyone and counts as one of the 10 a day. Anyone can look again after 30 minutes, until kickoff.
+
 ## 3.304.2 (Dec 26, 2026)
 TestFlight: 3.296.0, no new build (web only)
 - A finished game's quick look: the full-game highlights are there once, as the video in Key plays. The extra button above it is gone. If your scores are hidden, Key plays is hidden too, so the button still shows there.
