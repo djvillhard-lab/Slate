@@ -28,7 +28,7 @@ import { tranksRoute } from "./tranks.js";  // league ranks on team pages' Team 
 import OFFICIAL_VIDEOS from "./official-videos.json";  // game highlights from official channels only (DJ, Dec 13)  // weather on football, soccer and baseball cards (3.241.0)
 import { googleRoutes } from "./google.js";
 import { wireRoute } from "./wire.js";
-import { LW_MIN, lastMatches, lineupOuts, lineupPrompt, lineupCheck } from "./lineup-why.js";  // why last match's starters are out of a soccer lineup
+import { LW_V, LW_MIN, lastMatches, lineupOuts, lineupPrompt, lineupCheck } from "./lineup-why.js";  // why last match's starters are out of a soccer lineup
 import { playRoute } from "./play.js";
 import { checkPage } from "./cards.js";  // Discover's games: picks and the weekly leaderboard (3.202.0)
 import { wireDue, wireSoon, WIRE_AUTO } from "./newswire.js";  // the News wire, written without a tap when there is news (3.138.0)
@@ -544,7 +544,7 @@ Answer with only <json>{"bg": "...", "why": "...", "next": "..."}</json>`;
       if (!apiKey(env) || !env.SUPABASE_SECRET) return json({ error: "Slate's write-ups aren't set up yet." }, 503);
       const me = await whoIs(env, p.pass); if (!me) return json({ error: "Wrong passcode" }, 403);
       const docPath = "live/lineup-" + ev, cur = await getDoc(env, docPath);
-      if (cur && cur.at && Date.now() - Date.parse(cur.at) < LW_MIN * 60000) return json({ ok: true, doc: cur, shared: true });
+      if (cur && cur.at && cur.v === LW_V && Date.now() - Date.parse(cur.at) < LW_MIN * 60000) return json({ ok: true, doc: cur, shared: true });
       if (me.cap || !me.admin) {
         const day = (((await getDoc(env, "stats/usage")) || {}).days || {})[ctDay()] || {};
         if (me.cap && ((day.by || {})[me.id] || 0) >= me.cap) return json({ error: "That's today's limit of " + me.cap + " Slate write-ups. More tomorrow." }, 429);
@@ -560,15 +560,15 @@ Answer with only <json>{"bg": "...", "why": "...", "next": "..."}</json>`;
       if (!outs.length) return json({ error: "ESPN doesn't have both lineups yet. Try again soon." }, 404);
       const nm = (h) => (((comp.competitors || []).find((c) => c.homeAway === h) || {}).team || {}).displayName || "", league = String(((sum.header || {}).league || {}).name || "soccer");
       let out;
-      try { out = await askClaude(env, lineupPrompt(outs, nm("home") + " vs " + nm("away") + " (" + league + ")", comp.date || Date.now(), etToday()), 4000, 5, { effort: "low" }); }
+      try { out = await askClaude(env, lineupPrompt(outs, nm("home") + " vs " + nm("away") + " (" + league + ")", comp.date || Date.now(), etToday()), 6000, 8, { effort: "medium" }); }
       catch (e) { return json({ error: "Slate didn't answer. Try again.", why: String(e && e.message || e).slice(0, 160) }, 502); }
       ctx.waitUntil(logUsage(env, me.id, out.usage || {}, null, !out.ans).catch(() => {}));
       if (!out.ans) return json({ error: "Slate didn't answer. Try again.", why: out.why || "" }, 502);
       const why = lineupCheck(out.ans, outs, out.urls), said = ((out.ans.reasons) || []).length;
       if (said > Object.keys(why).length) console.log("lineup reasons turned away", ev, JSON.stringify(out.ans).slice(0, 900), (out.urls || []).length + " pages seen");
-      const doc = { why, asked: outs.flatMap((t) => t.players.map((x) => x.id)), at: new Date().toISOString() };
+      const doc = { v: LW_V, why, asked: outs.flatMap((t) => t.players.map((x) => x.id)), at: new Date().toISOString() };
       await putDoc(env, docPath, doc);
-      return json({ ok: true, doc });
+      return json({ ok: true, doc, turned: said - Object.keys(why).length });   // turned: answers that didn't pass the check
     }
     if (url.pathname === "/api/summary" && req.method === "POST") {
       let p; try { p = await req.json(); } catch { return json({ error: "bad request" }, 400); }

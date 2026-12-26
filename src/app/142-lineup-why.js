@@ -3,7 +3,7 @@
   // injury or suspension list, so one tap has Claude look through both teams' team news (POST /api/lineup-why, worker/lineup-why.js).
   // One answer per match for everyone (live/lineup-<ESPN event>); each player's reason replaces "Not in the squad" / "On the bench"
   // on his row in Lineup changes (pdLineup, 141-preview-deep.js), with where it came from.
-  var LW = { docs: {}, at: {}, busy: {} }, LW_WAIT = 30;   // LW_WAIT (minutes) = LW_MIN in worker/lineup-why.js
+  var LW = { docs: {}, at: {}, busy: {} }, LW_WAIT = 30, LW_V = 2;   // LW_WAIT (minutes) = LW_MIN in worker/lineup-why.js, and LW_V is the same there
   function lwEv(g) { return String((((PD.cache[g.id] || {}).raw || {}).header || {}).id || ""); }
   function lwDraw(g) { if (state.view === "game" && state.gameId === g.id) { try { keepScroll(renderGame); } catch (e) {} } }
   // the saved reasons: read when the lineup changes are first drawn, then at most every 2 minutes as the page redraws
@@ -22,7 +22,7 @@
   }
   // under the "Lineup changes" heading: the button, then when the reasons were found and (after the wait) a new look
   function lwCtl(g, d, outs) {
-    var ev = lwEv(g), row = el("div", "lw-row"), left = d ? Date.parse(d.at) + LW_WAIT * 60000 - Date.now() : 0;
+    var ev = lwEv(g), row = el("div", "lw-row"), left = d && d.v === LW_V ? Date.parse(d.at) + LW_WAIT * 60000 - Date.now() : 0;
     if (LW.busy[ev]) { var sp = el("span", "cl-busy"); sp.appendChild(el("i", "cl-dot")); sp.appendChild(el("span", null, "Slate is reading the team news…")); row.appendChild(sp); return row; }
     if (d) { var st = clStamp(d.at); if (st) { st.textContent += " for everyone"; row.appendChild(st); } }
     if (!ev) return row;
