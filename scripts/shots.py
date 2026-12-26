@@ -20,7 +20,7 @@ upcoming games), --full (the whole page, not just the first screen), --wait seco
 --sizes sbfold,sbopen (the Duo with Apple's sidebar, Slate Labs: the page beside it; --eval "JSON.stringify(SIDE.slice(-1)[0])" prints what the sidebar shows),
 --two (open Duo, 3.141.0: show two pages side by side; without it the page is full screen),
 --doc "path=file.json" (show a shared document, e.g. newsdeep/play-day-2026-12-02, with that file's contents for this run),
---snow (leave the falling snow on, as everyone gets it: the page is dark whatever --look says),
+--snow (as if it's snowing where the person is: falling snow, and the page is dark whatever --look says),
 --readonly (with a passcode: log in but block every save), --wx-demo (made-up weather on football, soccer and baseball games, every icon in turn), --cw-demo (made-up "watching too" names on every slate game), --frd-demo (made-up friends, an ask and a friend's slate in the Friends sheet), --gate [invite] (no passcode: show the log-in page, or the sign-up page with a pretend invite),
 --safari (the website in Safari on an iPhone, not the app; invites get a pretend TestFlight link).
 
@@ -163,7 +163,7 @@ def main():
         if a == "--cw-names": cwnames = [t.strip() for t in args[i + 1].split(",") if t.strip()]; i += 2; continue
         if a == "--espn-swap": swaps += [x.split("=>", 1) for x in args[i + 1].split(",") if "=>" in x]; i += 2; continue
         if a == "--readonly": readonly = True; i += 1; continue
-        if a == "--snow": i += 1; continue  # 3.300.2: leave the falling snow on, as people get it
+        if a == "--snow": i += 1; continue  # 3.302.0: as if it's snowing where the person is
         if a == "--frd-demo": frddemo = True; i += 1; continue  # 3.257.0: /api/friends answers with made-up friends
         if a == "--cw-demo": cwdemo = True; i += 1; continue  # 3.255.0: made-up "watching too" names on every game of the day (/api/cowatch)
         if a == "--wx-demo": wxdemo = True; i += 1; continue  # 3.241.0: made-up weather from /api/wx (every kind of icon, in turn), since Open-Meteo can't be reached from a sandbox
@@ -312,7 +312,8 @@ def main():
             if S.get("side"): page.add_init_script("if(window.top===window){window.SLATE_NATIVE.sidebar='test';window.SIDE=[];window.webkit={messageHandlers:{slate:{postMessage:function(m){if(m.t==='side')window.SIDE.push(m);}}}};}")  # SIDE: what the page told the app's sidebar to show
             # the once-only "Pick a username" page (3.213.0) would cover every shot of the test account; skip it like "Not now"
             page.add_init_script("try{sessionStorage.setItem('slate-uname-later','1')}catch(e){}")
-            if "--snow" not in sys.argv: page.add_init_script("try{if(localStorage.getItem('slate-snow')===null)localStorage.setItem('slate-snow','')}catch(e){}")  # snow is on for everyone (3.300.2): it would draw every shot dark
+            if "--snow" in sys.argv: page.add_init_script("try{if(localStorage.getItem('slate-snowing')===null)localStorage.setItem('slate-snowing',JSON.stringify({at:Date.now(),on:1}))}catch(e){}")
+            page.route(re.compile(r".*/api/snowing$"), lambda r: r.fulfill(body=json.dumps({"ok": True, "snow": "--snow" in sys.argv}), content_type="application/json"))
             for js in inits: page.add_init_script("try{%s}catch(e){}" % js)
             if font: page.add_init_script("try{localStorage.setItem('slate-font','%s')}catch(e){}" % font)
             if simple: page.add_init_script("try{localStorage.setItem('slate-simple',JSON.stringify({on:true,size:'%s'}));}catch(e){}" % simple)

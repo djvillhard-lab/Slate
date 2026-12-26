@@ -111,7 +111,7 @@
         tap: ["#lineup-body .sl-sort"], done: function () { return !!$("sl-menu"); }, at: ["#sl-menu"], plus: ["#lineup-body .sl-sort"], go: slate },
       { title: "Suggestions", ask: "Tap ✦.", text: "Good games your rules didn't pick. + adds one to your slate.",
         tap: ["#lineup-body .ssg-btn:not(.frd-btn):not(.snow-btn)"], done: function () { return sheet("sheet-ssg"); }, at: ["#sheet-ssg"], go: slate },
-      { title: "Friends", ask: "Tap the two-people button.", text: "Add friends by username. Once they say yes, you see each other's slate. The snowflake beside it makes it snow on your slate.",
+      { title: "Friends", ask: "Tap the two-people button.", text: "Add friends by username. Once they say yes, you see each other's slate.",
         tap: ["#lineup-body .frd-btn"], done: function () { return sheet("sheet-frd"); }, at: ["#sheet-frd"], go: slate },
       { title: "Board", ask: "Tap Board.", text: "Your slate's games as one live scoreboard on your Lock Screen.",
         tap: ["#n3-bd", "#lineup-body .lo-board"], done: function () { return sheet("sheet-board"); }, at: ["#sheet-board"], go: slate },

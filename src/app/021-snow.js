@@ -2,6 +2,9 @@
   // DJ: "with a button by the friends button to turn off the falling snow feature. Snow should only fall in dark mode, so
   // turning it off returns to the users previous design choices. But turning on makes it dark mode with snow fall. Only on
   // slate page." The snowflake button left of Friends turns it on and off, kept on this phone (localStorage "slate-snow").
+  // 3.302.0 (DJ, Dec 25: "I want the snow to only show in slate if the weather of the user is actually snowing irl"): no snow
+  // and no button unless it is snowing there now. Slate's server answers yes or no from the rough location Cloudflare sees
+  // with every request (/api/snowing, worker/snowing.js); the phone keeps only that yes or no (localStorage "slate-snowing").
   // While it's on, applyLook draws the dark look (lookKey, accentKey) but state.look and state.accent, which are what gets
   // saved, never change: off is simply the person's own choice again. Picking Light or Dark by hand ends the snow.
   // The flakes are CSS animations (styles/138-snow.css): no timer and no script while they fall, and they only exist to
@@ -12,6 +15,7 @@
   function snowStop() { if (SNOW) snowSave(false); }  // a look picked by hand: the caller draws it
   var SNOW_ART = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5M3.9 11l3.4-.9-.9-3.4M20.1 13l-3.4.9.9 3.4M6.4 17.3l.9-3.4-3.4-.9M17.6 6.7l-.9 3.4 3.4.9"/></svg>';
   function snowBtn() {
+    if (!SNOWING) return null;
     var b = el("button", "ssg-btn snow-btn"); b.type = "button"; b.innerHTML = SNOW_ART;
     b.setAttribute("aria-label", "Falling snow"); b.setAttribute("aria-pressed", SNOW ? "true" : "false");
     b.addEventListener("click", function (e) {
@@ -59,11 +63,11 @@
       host.appendChild(s);
     });
   }
-  var renderLineupSnow = renderLineup; renderLineup = function () { var o = renderLineupSnow.apply(this, arguments); snowCaps(); return o; };
+  var renderLineupSnow = renderLineup; renderLineup = function () { var o = renderLineupSnow.apply(this, arguments); snowCaps(); snowAsk(); return o; };
   // back in the app after leaving it: a new open, so the cards start clean
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) return;
-    SNOW_AT = Date.now(); document.querySelectorAll(".snowcap").forEach(function (s) { s.remove(); }); snowCaps();
+    SNOW_AT = Date.now(); document.querySelectorAll(".snowcap").forEach(function (s) { s.remove(); }); snowCaps(); snowAsk();
   });
   // the morning email is drawn in the person's own light or dark (235-morning-email.js reads the page's colors), so the
   // snow's dark look steps aside while they're read; nothing is painted in between
@@ -72,5 +76,22 @@
     SNOW = false; applyLook();
     try { return meLookSnow(); } finally { SNOW = true; applyLook(); }
   };
-  // the open Duo's two pages are separate documents: a tap in one reaches the other here
-  window.addEventListener("storage", function (e) { if (e.key !== "slate-snow" || SNOW === (e.newValue !== "")) return; SNOW = e.newValue !== ""; snowDraw(); applyLook(); render(); });
+  // asked when the slate is drawn and when the app comes back, at most every 15 minutes; no timer. A failed ask keeps the
+  // last answer until it is 45 minutes old
+  var snowAsked = 0;
+  function snowAsk() {
+    var w = null; try { w = JSON.parse(localStorage.getItem("slate-snowing") || "null"); } catch (e) {}
+    if (state.view !== "lineup" || document.hidden || Date.now() - Math.max(snowAsked, (w && w.at) || 0) < 15 * 60000 || smOn()) return;
+    snowAsked = Date.now();
+    fetch("/api/snowing").then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (j && j.ok) try { localStorage.setItem("slate-snowing", JSON.stringify({ at: Date.now(), on: j.snow ? 1 : 0 })); } catch (e) {}
+      snowSync();
+    }, snowSync);
+  }
+  function snowSync() {
+    var a = SNOWING, b = SNOW; snowRead(); if (a === SNOWING && b === SNOW) return;
+    if (SNOW && !b) SNOW_AT = Date.now();
+    snowDraw(); applyLook(); render();
+  }
+  // the open Duo's two pages are separate documents: an answer or a tap in one reaches the other here
+  window.addEventListener("storage", function (e) { if (e.key === "slate-snow" || e.key === "slate-snowing") snowSync(); });

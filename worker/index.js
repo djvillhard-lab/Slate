@@ -18,6 +18,7 @@ import { XC_V, XC_SCHEMA, explainFind, explainPrompt, explainCheck, explainText,
 import { usageRoute } from "./usage.js";
 import { photosRoute } from "./photos.js";
 import { weatherRoute } from "./weather.js";
+import { snowingRoute } from "./snowing.js";
 import { cowatchRoute } from "./cowatch.js";
 import { clipsRoute } from "./clips.js";  // official play clips beyond ESPN: NHL.com goals, league YouTube channels (3.283.0)
 import { reactRoute } from "./reacts.js";  // family reactions on Live feed plays (3.279.0)  // "watching too" on slate cards (3.255.0)
@@ -113,7 +114,7 @@ function userMatches(me, typed) {
 const FAIL_MAX = 20, FAIL_SECS = 900, WHO_SECS = 300;
 // the no-login addresses' daily count per network address (Cloudflare's cache, per data center, like the login limit).
 // A phone on a busy day makes a few hundred of these calls; 3,000 leaves room for a whole household on one address.
-const PUB_PATH = /^\/api\/(wire|photos|photos\/img|wx|athletic|videos)$/, PUB_MAX = 3000;
+const PUB_PATH = /^\/api\/(wire|photos|photos\/img|wx|snowing|athletic|videos)$/, PUB_MAX = 3000;
 async function pubOver(ip, ctx) {
   if (!ip || typeof caches === "undefined") return false;
   try {
@@ -330,6 +331,8 @@ export default {
     if (url.pathname === "/api/photos" || url.pathname === "/api/photos/img") return photosRoute(req, url, ctx, { json, env });
     // Weather at football, soccer and baseball games, from Open-Meteo (worker/weather.js, 3.241.0)
     if (url.pathname === "/api/wx") return weatherRoute(req, url, ctx, { json });
+    // Is it snowing where this person is: yes or no, for the slate's falling snow (worker/snowing.js, 3.302.0)
+    if (url.pathname === "/api/snowing") return snowingRoute(req, ctx, { json });
     // Season stat leaders for Explore's league pages, trimmed from ESPN's 1 MB file (worker/leaders.js, 3.254.0)
     if (url.pathname === "/api/leaders") return leadersRoute(req, url, ctx, { json });
     // League ranks for a team page's Team stats card, from every team's ESPN numbers (worker/tranks.js, 3.287.0)
