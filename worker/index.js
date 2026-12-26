@@ -697,8 +697,19 @@ Answer with only <json>{"bg": "...", "why": "...", "next": "..."}</json>`;
         if (pw.length < 8) sure = true;
         else {
           const c = await rpc(env, "save_doc", { p_path: "prefs/passcheck", p_data: { at: new Date().toISOString(), via: "worker" }, p_pass: pw, p_merge: false });
-          const rg = await fetch(`${SB}/rest/v1/docs?select=path&path=eq.users/registry`, { headers: { apikey: env.SUPABASE_SECRET, Authorization: "Bearer " + env.SUPABASE_SECRET } });
-          sure = !c.ok && /not allowed/i.test(c.text) && rg.ok && (await rg.json()).length === 1;
+          // read the people again and look: the check above treats a list it couldn't read as "not on it", so one failed
+          // read used to sign out a phone whose passcode was right (Dec 26, 2026)
+          const list = async (path) => {
+            const r = await fetch(`${SB}/rest/v1/docs?select=data&path=eq.${path}`, { headers: { apikey: env.SUPABASE_SECRET, Authorization: "Bearer " + env.SUPABASE_SECRET } });
+            const rows = r.ok ? await r.json() : []; return rows[0] ? rows[0].data || {} : null;
+          };
+          const sealed = await passKey(env, pw), reg = await list("users/registry"), users = reg && reg.users;
+          let known = !users || !!users[await sha(pw)] || !!users[sealed];  // couldn't read it counts as known: the phone keeps its passcode
+          if (!known && pw.startsWith("g1-")) {
+            const dv = await list("users/devices"), d = dv && (dv.keys || {})[sealed];
+            known = !dv || (!!d && Object.values(users).some((x) => x && x.id === d.id));
+          }
+          sure = !c.ok && /not allowed/i.test(c.text) && !known;
         }
       } catch (e) {}
       return json({ error: "Wrong passcode", sure }, 403);

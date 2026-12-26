@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.302.2 (Dec 26, 2026)
+TestFlight: 3.296.0, no new build (web only)
+- Logging in: a phone with the right passcode, or signed in with Google or Apple, no longer gets sent to the log-in page when Slate's list of people fails to load for a moment. It stays logged in and checks again next time. (This couldn't happen to DJ's own passcode, which is checked a different way.)
+
 ## 3.302.1 (Dec 25, 2026)
 TestFlight: 3.296.0, no new build (web only)
 - Today's Slate: it snows all day on Christmas, whatever the weather, with the snowflake button there to turn it off. Every other day it still snows only when it's really snowing where you are.
