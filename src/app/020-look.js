@@ -1,11 +1,11 @@
   // ---------- look ----------
   // falling snow is on (021-snow.js): the page is drawn dark whatever state.look says. Only while it is really snowing where
-  // the person is (SNOWING, 3.302.0), and not once they've turned it off, which saves "". Not in Simple mode: no button there
+  // the person is, or all day on Christmas by the phone's own date (SNOWING, 3.302.0), and not once they've turned it off, which saves "". Not in Simple mode: no button there
   var SNOWING = false, SNOW = false;
   function snowRead() {
     try {
-      var w = JSON.parse(localStorage.getItem("slate-snowing") || "null");
-      SNOWING = !!(w && w.on && Date.now() - w.at < 45 * 60000);
+      var td = new Date(), w = JSON.parse(localStorage.getItem("slate-snowing") || "null");
+      SNOWING = (td.getMonth() === 11 && td.getDate() === 25) || !!(w && w.on && Date.now() - w.at < 45 * 60000);
       SNOW = SNOWING && localStorage.getItem("slate-snow") !== "" && !(JSON.parse(localStorage.getItem("slate-simple") || "null") || {}).on;
     } catch (e) {}
   }
