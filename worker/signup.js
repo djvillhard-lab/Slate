@@ -19,7 +19,7 @@
 const DAYS = 7, MAX_OPEN = 20, MAX_TRIES = 8, APP_DAY = 10, APP_MISS = 30;
 import { sendPush, sendApns } from "./alerts.js";
 // a push to DJ's own phones (prefs/push), like new feedback (worker/feedback.js)
-async function tellDJ(env, getDoc, msg) {
+export async function tellDJ(env, getDoc, msg) {
   try { const subs = ((await getDoc(env, "prefs/push")) || {}).subs || []; await Promise.all(subs.map((sub) => (sub.apns ? sendApns : sendPush)(env, sub, msg).catch(() => 0))); } catch (e) {}
 }
 const ABC = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";  // no 0/O, 1/I/L

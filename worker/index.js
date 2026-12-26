@@ -92,9 +92,10 @@ async function whoIsRaw(env, pass) {
   // anyone else only if their users/registry entry says admin: true (nobody does today, and nothing in the app sets it).
   if (chk.ok && !/not allowed|error/i.test(chk.text)) return { id: "dj", name: "DJ", cap: 0, admin: true, user: String(((await getDoc(env, "users/owner")) || {}).user || "") };  // the owner's username (3.213.0) lives in users/owner
   // the passcode DJ made for himself (3.303.0, POST /api/password), kept sealed in users/ownerpass. The first one, in the
-  // database's save_doc, keeps working as the way back in. own: saves can't go through save_doc with this one (/api/save)
+  // database's save_doc, keeps working as the way back in. srv: save_doc doesn't know this one, so /api/save writes with the server's key
   const [regDoc, ownDoc] = await Promise.all([getDoc(env, "users/registry"), getDoc(env, "users/ownerpass")]);
-  if (ownDoc && ownDoc.k && ownDoc.k === (await passKey(env, pass))) return { id: "dj", name: "DJ", cap: 0, admin: true, own: true, user: String(((await getDoc(env, "users/owner")) || {}).user || "") };
+  const asDJ = async () => ({ id: "dj", name: "DJ", cap: 0, admin: true, srv: true, user: String(((await getDoc(env, "users/owner")) || {}).user || "") });
+  if (ownDoc && ownDoc.k && ownDoc.k === (await passKey(env, pass))) return asDJ();
   const reg = regDoc || {}, plainKey = await sha(pass), old = (reg.users || {})[plainKey];
   const u = old || (reg.users || {})[await passKey(env, pass)];  // the second: a passcode chosen at sign-up (signup.js)
   // 3.253.2 (security review, DJ said yes Dec 15, 2026): an entry stored the old way (under a plain SHA-256 of the passcode:
@@ -104,7 +105,8 @@ async function whoIsRaw(env, pass) {
   // a phone signed in with Google (worker/google.js, 3.95.0) has its own device key, kept in users/devices; it acts as that profile
   if (!u && pass.startsWith("g1-")) {
     const dv = ((await getDoc(env, "users/devices")) || {}).keys || {}, d = dv[await passKey(env, pass)];
-    const p = d && d.id && d.id !== "dj" ? Object.values(reg.users || {}).find((x) => x && x.id === d.id) : null;
+    if (d && d.id === "dj") return asDJ();  // DJ's own phones since 3.304.0 (he said yes, Dec 26, 2026)
+    const p = d && d.id ? Object.values(reg.users || {}).find((x) => x && x.id === d.id) : null;
     if (p) return { id: p.id, name: p.name || p.id, cap: Math.min(Number(p.cap) || 10, 10), admin: p.admin === true, user: p.user || "" };
   }
   // everyone but DJ gets at most 10 Claude summaries a day (a lower cap in the registry still applies)
@@ -701,7 +703,7 @@ Answer with only <json>{"bg": "...", "why": "...", "next": "..."}</json>`;
       }
       // picked: false for people from before usernames, so the app asks them to pick one (DJ, Dec 3: "They pick one")
       // own (DJ only): has he made his own passcode yet? The app asks him to when it's false; left out when it couldn't be read
-      let own; if (me && me.id === "dj") { const od = me.own ? { k: 1 } : await readDoc(env, "users/ownerpass"); if (od !== undefined) own = !!(od && od.k); }
+      let own; if (me && me.id === "dj") { const od = await readDoc(env, "users/ownerpass"); if (od !== undefined) own = !!(od && od.k); }
       if (me) return json({ id: me.id, name: me.name, admin: !!me.admin, user: me.user || me.id, picked: !!me.user, own });
       // sure: the database itself said this passcode is nobody's (3.253.8). Only then does a phone forget its saved
       // passcode; when the database couldn't be asked, the phone keeps it and tries again later.
@@ -717,7 +719,7 @@ Answer with only <json>{"bg": "...", "why": "...", "next": "..."}</json>`;
           let known = !users || od === undefined || (!!od && od.k === sealed) || !!users[await sha(pw)] || !!users[sealed];  // couldn't read it counts as known: the phone keeps its passcode
           if (!known && pw.startsWith("g1-")) {
             const dv = await readDoc(env, "users/devices"), d = dv && (dv.keys || {})[sealed];
-            known = !dv || (!!d && Object.values(users).some((x) => x && x.id === d.id));
+            known = !dv || (!!d && d.id === "dj") || (!!d && Object.values(users).some((x) => x && x.id === d.id));
           }
           sure = !c.ok && /not allowed/i.test(c.text) && !known;
         }
@@ -736,7 +738,7 @@ Answer with only <json>{"bg": "...", "why": "...", "next": "..."}</json>`;
       if (!me) return fail("Wrong passcode", 403);
       if (me.id === "dj") {
         if (!path || path.length > 200 || JSON.stringify(p.data || {}).length > 2000000) return fail("Not allowed", 403);
-        const r = me.own ? await putDoc(env, path, p.data || {}) : await rpc(env, "save_doc", { p_path: path, p_data: p.data || {}, p_pass: String(p.pass || ""), p_merge: false });
+        const r = me.srv ? await putDoc(env, path, p.data || {}) : await rpc(env, "save_doc", { p_path: path, p_data: p.data || {}, p_pass: String(p.pass || ""), p_merge: false });
         return r.ok ? json({ ok: true }) : fail(/not allowed/i.test(r.text) ? "Not allowed" : "Couldn't save " + r.status, /not allowed/i.test(r.text) ? 403 : 502);
       }
       if (!path.startsWith("u/" + me.id + "/") || path.length > 200 || JSON.stringify(p.data || {}).length > 400000) return fail("Not allowed", 403);

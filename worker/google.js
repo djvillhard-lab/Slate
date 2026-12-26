@@ -16,7 +16,10 @@
 // "signin" (the log-in page): a Google account already tied to a profile gets a new device key for this phone. A device
 // key works like a passcode (users/devices, HMAC only, never the key itself), so the rest of the app needs no change.
 // The token is checked with Supabase Auth (Google is set up there); Slate keeps the Supabase user id and the email.
-// DJ's own profile can be tied to Google but still logs in with its passcode: DJ's saves are checked in the database.
+// DJ's own (admin) profile signs in this way too since 3.304.0 (he said yes, Dec 26, 2026), only with an account connected
+// while he was logged in. Every such sign-in sends a push to his phones, and Disconnect also signs out the other phones
+// that came in with that account.
+import { tellDJ } from "./signup.js";
 const SB = "https://xpkzcdaawaqiqgwkkwst.supabase.co";
 const PUB = "sb_publishable_G7sLoJ7ihWxKivYsmkxRJw_CgomPngZ";
 const TICKET_MIN = 15, MAX_OPEN = 40;
@@ -77,6 +80,11 @@ export async function googleRoutes(req, env, url, h) {
     const g = Object.keys(links).filter((k) => links[k].id === me.id && !isApple(k)), a = Object.keys(links).filter((k) => links[k].id === me.id && isApple(k));
     if (op === "status") return json({ linked: g.length > 0, email: g.length ? links[g[0]].email || "" : "", apple: a.length > 0, appleEmail: a.length ? links[a[0]].email || "" : "" });
     const w = await patchDoc(env, "users/google", "links", {}, p.p === "apple" ? a : g);
+    if (w.ok && me.id === "dj") {
+      const keys = ((await getDoc(env, "users/devices")) || {}).keys || {}, here = await passKey(env, p.pass), via = p.p === "apple" ? "apple" : "google";
+      const drop = Object.keys(keys).filter((k) => k !== here && keys[k] && keys[k].id === "dj" && keys[k].via === via);
+      if (drop.length) { const x = await patchDoc(env, "users/devices", "keys", {}, drop); if (!x.ok) return json({ error: "Disconnected, but other phones may still be signed in. Try again." }, 502); }
+    }
     return w.ok ? json({ ok: true }) : json({ error: "Couldn't save. Try again." }, 502);
   }
 
@@ -104,13 +112,13 @@ export async function googleRoutes(req, env, url, h) {
     }
     const l = links[g.uid];
     if (!l) return { error: "This " + name + " isn't connected to Slate yet. Open Slate, log in with your passcode, then go to Settings → Account → " + where + ".", code: 404 };
-    if (l.id === "dj") return { error: "DJ's profile still logs in with its passcode.", code: 403 };
-    const reg = ((await getDoc(env, "users/registry")) || {}).users || {}, u = Object.values(reg).find((v) => v && v.id === l.id);
+    const reg = l.id === "dj" ? {} : ((await getDoc(env, "users/registry")) || {}).users || {}, u = l.id === "dj" ? { id: "dj", name: "DJ", admin: true } : Object.values(reg).find((v) => v && v.id === l.id);
     if (!u) return { error: "That Slate profile isn't active any more. Ask DJ.", code: 403 };
     const key = "g1-" + hex(24);
     const w = await patchDoc(env, "users/devices", "keys", { [await passKey(env, key)]: { id: l.id, via: g.p || "google", at: new Date().toISOString(), ua: String(req.headers.get("user-agent") || "").slice(0, 80) } });
     if (!w.ok) return { error: "Couldn't save. Try again.", code: 502 };
     l.last = new Date().toISOString(); await patchDoc(env, "users/google", "links", { [g.uid]: l });
+    if (l.id === "dj") await tellDJ(env, getDoc, { title: "Signed in to your Slate account", body: "A phone or browser just signed in as you with " + (g.p === "apple" ? "Apple" : "Google") + ". Not you? Settings > Account and people > Disconnect.", tag: "signin-" + Date.now(), thread: "people" });
     return { ok: true, kind: "signin", pass: key, id: l.id, name: u.name || l.id, admin: u.admin === true };
   }
 

@@ -957,11 +957,10 @@
     var box = $("acct-google"); if (!box) return;
     if (!gst.state) { gst.state = "load"; gCall("status").then(function (j) { gst.state = j.linked ? "linked" : "off"; gst.email = j.email || ""; gst.apple = !!j.apple; gst.appleEmail = j.appleEmail || ""; acctGoogle(); }); }
     box.textContent = "";
-    var me = ""; try { me = localStorage.getItem("slate-user") || ""; } catch (e) {}
     var r = el("div", "optrow acct-g"), t = el("div");
     t.appendChild(el("b", null, gst.state === "linked" ? "Google connected" : "Sign in with Google"));
     t.appendChild(el("span", null, gst.msg || (gst.state === "linked"
-      ? gst.email + (me === "dj" ? ". Your own phone keeps logging in with your passcode for now." : ". On a new phone, tap Sign in with Google on the log-in page. Your passcode still works too.")
+      ? gst.email + ". On a new phone, tap Sign in with Google on the log-in page. Your passcode still works too."
       : gst.state === "wait" ? (window.slateCanApple && window.slateCanApple() ? "Finish signing in with Google…" : "Finish in Safari, then come back here.")
       : "Connect your Google account so Slate opens on any phone without a passcode. Your teams, rules, favorites and alerts stay as they are.")));
     r.appendChild(t);
@@ -987,7 +986,7 @@
     if (!(window.slateCanApple && window.slateCanApple()) && !gst.apple) return;
     var ra = el("div", "optrow"), ta = el("div");
     ta.appendChild(el("b", null, gst.apple ? "Apple connected" : "Sign in with Apple"));
-    ta.appendChild(el("span", null, gst.amsg || (gst.apple ? (gst.appleEmail || "Your Apple ID") + (me === "dj" ? ". Your own phone keeps logging in with your passcode for now." : ". On a new phone, tap Sign in with Apple on the log-in page.") : "Connect your Apple ID the same way. Everything you've set up stays.")));
+    ta.appendChild(el("span", null, gst.amsg || (gst.apple ? (gst.appleEmail || "Your Apple ID") + ". On a new phone, tap Sign in with Apple on the log-in page." : "Connect your Apple ID the same way. Everything you've set up stays.")));
     ra.appendChild(ta);
     var ba = el("button", "outline quiet", gst.apple ? "Disconnect" : "Connect"); ba.type = "button";
     ba.addEventListener("click", function () {

@@ -5,6 +5,13 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.304.0 (Dec 26, 2026)
+TestFlight: 3.296.0, no new build (web only)
+What's new: DJ can sign in with Google or Apple.
+- It works with the Google or Apple account DJ connected in Settings > Account and people while logged in. Any other account is refused, the same as before.
+- Each time someone signs in to DJ's account this way, DJ's phones get an alert.
+- Disconnecting Google or Apple also signs out DJ's other phones that came in with it.
+
 ## 3.303.0 (Dec 26, 2026)
 TestFlight: 3.296.0, no new build (web only)
 What's new: DJ can make his own passcode.
