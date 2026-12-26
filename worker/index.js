@@ -564,11 +564,12 @@ Answer with only <json>{"bg": "...", "why": "...", "next": "..."}</json>`;
       catch (e) { return json({ error: "Slate didn't answer. Try again.", why: String(e && e.message || e).slice(0, 160) }, 502); }
       ctx.waitUntil(logUsage(env, me.id, out.usage || {}, null, !out.ans).catch(() => {}));
       if (!out.ans) return json({ error: "Slate didn't answer. Try again.", why: out.why || "" }, 502);
-      const why = lineupCheck(out.ans, outs, out.urls), said = ((out.ans.reasons) || []).length;
-      if (said > Object.keys(why).length) console.log("lineup reasons turned away", ev, JSON.stringify(out.ans).slice(0, 900), (out.urls || []).length + " pages seen");
+      const why = lineupCheck(out.ans, outs, out.urls), all = Array.isArray(out.ans.reasons) ? out.ans.reasons : [], said = all.filter((x) => x && x.why).length, got = Object.keys(why).length;
+      outs.forEach((t) => t.players.forEach((x) => { const o = cur && (cur.why || {})[x.id]; if (o && !why[x.id]) why[x.id] = o; }));   // a reason found earlier stays when a new look misses it
+      if (said > got) console.log("lineup reasons turned away", ev, JSON.stringify(all).slice(0, 900), (out.urls || []).length + " pages seen");
       const doc = { v: LW_V, why, asked: outs.flatMap((t) => t.players.map((x) => x.id)), at: new Date().toISOString() };
       await putDoc(env, docPath, doc);
-      return json({ ok: true, doc, turned: said - Object.keys(why).length });   // turned: answers that didn't pass the check
+      return json({ ok: true, doc, found: all.map((x) => String((x && x.saw) || "").slice(0, 200)), turned: said - got, pages: (out.urls || []).length });   // the last three: what a check from the command line reads
     }
     if (url.pathname === "/api/summary" && req.method === "POST") {
       let p; try { p = await req.json(); } catch { return json({ error: "bad request" }, 400); }

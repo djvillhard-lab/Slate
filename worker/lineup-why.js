@@ -3,7 +3,7 @@
 // so Claude looks in the team news reports, on a tap. Here: who is out (from ESPN, never from the phone), what Claude is told,
 // and the check each reason passes before it is saved. Notes: docs/pages/soccer-lineups.md.
 
-export const LW_V = 2;  // the instructions' version: reasons found with older ones can be looked up again at once (142-lineup-why.js has the same)
+export const LW_V = 3;  // the instructions' version: reasons found with older ones can be looked up again at once (142-lineup-why.js has the same)
 export const LW_MIN = 30;  // minutes before the reasons can be looked up again (142-lineup-why.js LW_WAIT has the same)
 const clean = (s) => String(s || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
 const rosters = (sum) => (sum && sum.rosters) || [];
@@ -40,10 +40,11 @@ export function lineupPrompt(outs, match, kickoff, today) {
 The match: ${match}, ${et(kickoff)}. The lineups are out.
 ${outs.map((t) => `\n${t.team} (last match: ${et(t.last.date)} against ${t.last.opp}${t.last.comp ? ", " + t.last.comp : ""}):\n${t.players.map((p) => `- id ${p.id}: ${p.name}, ${p.bench ? "on the bench" : "not in the squad"}`).join("\n")}`).join("\n")}
 
-Search the web for each team's confirmed lineup and team news for this match: the club's own site, the manager's comments, and reporters who cover the team. Start with one search per team. Then, for every player still without a reason, search his name with the match and words such as "why is he out", "injury" or "benched" (one search can cover two or three teammates) before leaving him out: reporters often explain it in a separate story minutes after the lineups come out.
+Search the web for each team's confirmed lineup and team news for this match: the club's own site, the manager's comments, and reporters who cover the team. Start with one search per team. Then, for every player still without a reason, search his name with the match and words such as "why is he out", "injury" or "benched" (one search can cover two or three teammates) before giving up on him: reporters often explain it in a separate story minutes after the lineups come out.
 
-For each player whose reason a report gives:
-- why: the reason in 12 words or fewer, as plain words for a fan, without the player's name or the words "not in the squad" or "on the bench", which are already shown. Such as "Suspended after five yellow cards", "Hamstring injury, out until mid-January", "Ill this week", "Rested after three games in a week".
+Answer with one entry for every player listed above, in that order:
+- saw: in one short sentence, what the pages you found say about him for this match, or "nothing found".
+- why: "" when no report gives a reason. Otherwise the reason in 12 words or fewer, as plain words for a fan, without the player's name or the words "not in the squad" or "on the bench", which are already shown. Such as "Suspended after five yellow cards", "Hamstring injury, out until mid-January", "Ill this week", "Rested after three games in a week".
 - sure: true when the club, the manager or the league said it; false when it comes from a reporter or is described as understood, believed or expected.
 - source: the name of the site it came from, such as "BBC Sport".
 - url: the page it came from, exactly as it was in the search results.
@@ -51,8 +52,8 @@ For each player whose reason a report gives:
 Rules:
 - The reason has to be about this match and this player. An older injury or ban counts only when a report says it still keeps him out of this match.
 - Never work a reason out yourself. "Rested", "dropped" and "tactical" count only when a report says so. A report that only says he is missing or benched gives no reason.
-- Leave out every player whose reason you didn't find. An empty list is a fine answer.
-Answer with only <json>{"reasons": [{"id": "...", "why": "...", "sure": true, "source": "...", "url": "https://..."}]}</json>`;
+- A pre-match report that he is suspended, injured, ill or a doubt is a reason when he is then missing or benched. So is a "minor issue" or "small injury" that reporters mention without details: say it that way.
+Answer with only <json>{"reasons": [{"id": "...", "saw": "...", "why": "...", "sure": true, "source": "...", "url": "https://..."}]}</json>`;
 }
 
 // keeps only real reasons: a player who was asked about, a finished short line, and a page Claude's searches actually returned
