@@ -271,7 +271,7 @@
   }
   function socTeamColor(g, t) { var sd = t.side || "away", c = badgeColor(g, sd); return c || "var(--raise)"; }
   function socInk(c) { var m = /^#?([0-9a-f]{6})$/i.exec(String(c || "").trim()); if (!m) return "#fff"; var n = parseInt(m[1], 16), r = n >> 16, g2 = n >> 8 & 255, b2 = n & 255; return (0.299 * r + 0.587 * g2 + 0.114 * b2) > 170 ? "#111820" : "#fff"; }
-  // ---- the lineup as a list (3.185.0, DJ, Nov 28, 2026: "scrap the field and formation graphic and just show starting
+  // ---- the lineup (on a pitch again since 3.306.0, 094-soc-pitch.js; the rows below it are from the list of 3.185.0, DJ, Nov 28, 2026: "scrap the field and formation graphic and just show starting
   // lineups in a list with player positions shown", keep the Slate ratings and make them live, headshots when there are any) ----
   // ESPN's position letters → plain words. The side comes from the letters (CD-L is the left centre back).
   var SOC_POS = { G: "Goalkeeper", GK: "Goalkeeper", LB: "Left back", RB: "Right back", CB: "Centre back", CD: "Centre back", SW: "Sweeper", D: "Defender",
@@ -330,6 +330,15 @@
     lines.unshift(gk);
     return lines;
   }
+  // goals, assists, cards and the minutes he came on or off, on the pitch and on his row
+  function socMarks(mk, tags) {
+    for (var k = 0; k < (mk.g || 0); k++) tags.appendChild(el("i", "soc-ball", "⚽"));
+    for (var k2 = 0; k2 < (mk.a || 0); k2++) tags.appendChild(el("i", "soc-ast", "A"));
+    if (mk.yc) tags.appendChild(el("i", "soc-card y")); if (mk.rc) tags.appendChild(el("i", "soc-card r"));
+    if (mk.on) tags.appendChild(el("i", "soc-off", "↑" + mk.on + "'"));
+    if (mk.off) tags.appendChild(el("i", "soc-off", "↓" + mk.off + "'"));
+    return tags;
+  }
   // one player's row: picture (or his number), name, position, what he did, and room on the right for his rating
   function socRow(g, t, p, pos, mk, col, gk) {
     var r = el("div", "soc-row"), dot = el("span", "soc-n" + (gk ? " gk" : ""));
@@ -339,12 +348,7 @@
     var who = el("span", "soc-who"); who.appendChild(el("b", null, p.full || p.n || ""));
     var sub = el("span", "soc-pos", (p.num ? "#" + p.num + " · " : "") + pos);
     mk = mk || {};
-    var tags = el("span", "soc-mk");
-    for (var k = 0; k < (mk.g || 0); k++) tags.appendChild(el("i", "soc-ball", "⚽"));
-    for (var k2 = 0; k2 < (mk.a || 0); k2++) tags.appendChild(el("i", "soc-ast", "A"));
-    if (mk.yc) tags.appendChild(el("i", "soc-card y")); if (mk.rc) tags.appendChild(el("i", "soc-card r"));
-    if (mk.on) tags.appendChild(el("i", "soc-off", "↑" + mk.on + "'"));
-    if (mk.off) tags.appendChild(el("i", "soc-off", "↓" + mk.off + "'"));
+    var tags = socMarks(mk, el("span", "soc-mk"));
     if (tags.childNodes.length) sub.appendChild(tags);
     who.appendChild(sub); if (mk.note) who.appendChild(el("span", "soc-out", mk.note));
     r.appendChild(who);
@@ -353,17 +357,14 @@
     if (p.full) { r.setAttribute("data-full", p.full); var ph = socPhotoFor(t, p); if (ph) socPhotoPut(r, ph); }
     return r;
   }
-  // the list itself: Goalkeeper, Defenders, Midfielders, Forwards, each left to right
+  // the starters' rows under the pitch: each shows only while he is the one picked (094-soc-pitch.js)
   function socList(g, t, lines, markOf, posOf) {
-    var list = el("div", "soc-list"), col = socTeamColor(g, t), last = lines.length - 1;
-    var HEAD = ["Goalkeeper", "Defenders", "Midfielders", "Forwards"], cur = -1;
+    var list = el("div", "soc-list"), col = socTeamColor(g, t);
     lines.forEach(function (ln, i) {
-      // the heading follows ESPN's own position letters (a "2" behind the striker listed as strikers goes under Forwards), never going back up the list
       ln.forEach(function (p, j) {
         if (!p) return;
-        var d = SOC_DEPTH(p.p), grp = i === 0 ? 0 : !p.p ? (i === 1 ? 1 : i === last ? 3 : 2) : d <= 1 ? 1 : d >= 5 ? 3 : 2;
-        if (grp > cur) { cur = grp; list.appendChild(el("p", "soc-grp", HEAD[grp])); }
-        var spot = socSpotAb(lines, i, j); list.appendChild(socRow(g, t, p, posOf ? posOf(p, socRoleAt(lines, i, j), spot) : SOC_AB_WORD[spot] || socPosName(p.p, socRoleAt(lines, i, j)), markOf(p), col, i === 0));
+        var spot = socSpotAb(lines, i, j), r = socRow(g, t, p, posOf ? posOf(p, socRoleAt(lines, i, j), spot) : SOC_AB_WORD[spot] || socPosName(p.p, socRoleAt(lines, i, j)), markOf(p), col, i === 0);
+        r.classList.add("xi"); list.appendChild(r);
       });
     });
     return list;
@@ -388,7 +389,7 @@
     var rtb = socRatingBox(g, t, b, lines);
     if (rtb) wrap.appendChild(rtb);
     var list = socList(g, t, lines, markOf);
-    wrap.appendChild(list);
+    wrap.appendChild(socPitch(g, t, lines, markOf)); wrap.appendChild(list);
     // substitutes who came on get a row of their own (with a rating once he's played 15 minutes); the rest stay one line
     var bench = t.bench || [], on = bench.filter(function (p) { return p.on; }), rest = bench.filter(function (p) { return !p.on; }), col = socTeamColor(g, t);
     if (on.length) {
@@ -401,6 +402,7 @@
     }
     wrap.setAttribute("data-team", String(t.id || ""));
     if (rtb) socRtFill(rtb, socRtCtx[rtb.getAttribute("data-key")]);
+    socPicked(wrap, t.id);
     socPhotoLoad(t, wrap);
     return wrap;
   }
@@ -488,7 +490,7 @@
       }
       return bits.join(" · ");
     };
-    wrap.appendChild(socList(g, gt, socLines(gt), markOf, posOf));
+    var lines = socLines(gt); wrap.appendChild(socPitch(g, gt, lines, markOf)); wrap.appendChild(socList(g, gt, lines, markOf, posOf)); socPicked(wrap, t.id);
     socPhotoLoad(gt, wrap);
     return wrap;
   }

@@ -182,6 +182,9 @@
     var pts = function (v) { return (v > 0 ? "+" : "−") + Math.abs(v).toFixed(2); };
     var cnt = function (q) { var n = Math.round(q.n * 10) / 10; return q.k === "cs" || q.k === "yc" || q.k === "rc" ? q.label : n + " " + (n === 1 ? q.one : q.label.toLowerCase()); };
     var byId = {}; rated.forEach(function (x, i) { byId[x.p.id] = { x: x, top: i === 0 }; });
+    Array.prototype.forEach.call(wrap.querySelectorAll(".soc-p[data-id]"), function (c) {  // by his headshot on the pitch (094-soc-pitch.js)
+      var hit = byId[c.getAttribute("data-id")], sc = c.querySelector(".soc-rt"); sc.textContent = hit ? hit.x.r.score.toFixed(1) : ""; sc.classList.toggle("top", !!(hit && hit.top));
+    });
     Array.prototype.forEach.call(wrap.querySelectorAll(".soc-row[data-id]"), function (row) {
       var hit = byId[row.getAttribute("data-id")], sc = row.querySelector(".soc-sc"), nx = row.nextElementSibling;
       if (nx && nx.classList.contains("soc-rt-det")) nx.remove();
@@ -201,6 +204,7 @@
       var flip = function (e) { e.stopPropagation(); socRtOpen[id] = !socRtOpen[id]; det.hidden = !socRtOpen[id]; row.setAttribute("aria-expanded", socRtOpen[id] ? "true" : "false"); };
       row.onclick = flip; row.onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(e); } };
     });
+    socPicked(wrap, ctx.tid);
   }
   // called by socLineup once the match has started: the ratings strip above the list (the scores go on each row)
   function socRatingBox(g, t, b, lines) {
