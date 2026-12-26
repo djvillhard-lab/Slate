@@ -47,9 +47,11 @@
         if (!g.custom && wide) {
           tray.appendChild(trayBlock(g));
           if (feedOk(g)) tray.appendChild(feedBtn(g));  // a live football game: its play-by-play, right above Full matchup
-          // a finished game's full-game highlights on YouTube, once a real video is found (144-game-video.js)
-          var vdt = vidBtn(g, true); if (vdt) { var vdr = el("div", "tray-vid"); vdr.appendChild(vdt); tray.appendChild(vdr); }
-          var kpt = kpSlot(g, true); if (kpt) tray.appendChild(kpt);   // 3.260.0: Key plays, the game's ESPN clips
+          // 3.260.0: Key plays, the game's ESPN clips, led by its full-game highlights. DJ (Dec 26): no second button for the same
+          // video, so the capsule (144-game-video.js) shows only when Key plays can't hold it, like when scores are hidden
+          var kpt = kpSlot(g, true), vdt = kpt && kpFull(g) ? null : vidBtn(g, true);
+          if (vdt) { var vdr = el("div", "tray-vid"); vdr.appendChild(vdt); tray.appendChild(vdr); }
+          if (kpt) tray.appendChild(kpt);
           // the way into the big matchup page, always in the same spot. 3.227.0 (DJ, Dec 11: the buttons were "ugly and clunky
           // and take up too much space"): one 44-point line, no second line under it; on the slate, Remove sits beside it.
           var fm = el("button", "full-mu"); fm.type = "button";
