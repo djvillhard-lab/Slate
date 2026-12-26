@@ -47,6 +47,7 @@
   function saveLook() { if (slatePass()) saveSettings(); }
   function saveSettings() {
     if (!uid) { var lo = localGet(); lo.teams = state.teams.slice(); lo.rules = clone(state.rules || RULE_DEFAULTS); lo.tickerLeague = state.tickerLeague || ""; localPut(lo); return; }
+    if (state.settingsFail && !state.settingsLoaded) toast("Your settings haven't loaded yet, so that change wasn't saved.");
     if (!db || !state.settingsLoaded) return;
     if (setWriter.busy) { setWriter.dirty = true; return; }
     setWriter.busy = true; setWriter.dirty = false;

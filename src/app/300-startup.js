@@ -17,7 +17,19 @@
         if (!state.isOwner) state.teams = [];
         if (uid) {
           actLoad();
-          db.collection("data/users/" + uid).doc("settings").get().then(function (snap) {
+          // settings that couldn't be read: ask again (sooner at first, then every 30 seconds while Slate is on screen) and save nothing until they
+          // arrive. It used to carry on with the starting teams and rules, and the next change saved those over the person's own (Dec 26, 2026)
+          var again = function (fn, n) { setTimeout(function () { if (document.hidden) again(fn, n); else fn(n + 1); }, Math.min(30000, 2000 * Math.pow(2, n))); };
+          var loadNotify = function (n) {
+            db.doc("prefs/notify").get().then(function (ps) {
+              state.notify = mergeDefaults(NOTIFY_DEFAULTS, ps.exists ? ps.data() : null);
+              state.notifyLoaded = true; render();
+              var tz0 = ""; try { tz0 = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+              if (!ps.exists || (tz0 && (ps.data() || {}).tz !== tz0)) saveNotify();
+            }, function () { again(loadNotify, n); });
+          };
+          var loadSettings = function (n) { db.collection("data/users/" + uid).doc("settings").get().then(function (snap) {
+            state.settingsFail = false;
             var d = snap.exists ? snap.data() : null;
             if (d) {
               if (Array.isArray(d.teams)) state.teams = d.teams.slice();
@@ -47,13 +59,13 @@
             }
             state.settingsLoaded = true; maybeAutoAdd(); render(); setTimeout(plrTeamsFresh, 4000);
             if (!state.isOwner) { state.notifyLoaded = true; render(); return; }
-            db.doc("prefs/notify").get().then(function (ps) {
-              state.notify = mergeDefaults(NOTIFY_DEFAULTS, ps.exists ? ps.data() : null);
-              state.notifyLoaded = true; render();
-              var tz0 = ""; try { tz0 = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
-              if (!ps.exists || (tz0 && (ps.data() || {}).tz !== tz0)) saveNotify();
-            }, function () { state.notifyLoaded = true; });
-          }, function () { state.settingsLoaded = true; });
+            loadNotify(0);
+          }, function () {
+            if (!slatePass()) { state.settingsLoaded = true; return; }  // just looking around: there are no settings to wait for
+            if (!state.settingsFail) { state.settingsFail = true; state.teams = []; toast("Couldn't load your teams and settings. Trying again…", null, 6000); render(); }
+            again(loadSettings, n);
+          }); };
+          loadSettings(0);
         } else { var lo0 = localGet(); if (Array.isArray(lo0.teams)) state.teams = lo0.teams.slice(); state.rules = normRules(lo0.rules); if (lo0.tickerLeague) state.tickerLeague = lo0.tickerLeague; state.settingsLoaded = true; render(); }
         subscribe();
         if (state.isOwner) db.doc("prefs/load").onSnapshot(function (s) { state.loadReq = s.exists ? s.data() : null; render(); }, function () {});

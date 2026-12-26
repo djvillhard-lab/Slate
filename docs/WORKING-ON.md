@@ -6,4 +6,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
-| DJ | shared: settings that didn't load are never saved over | src/app/300-startup.js, src/app/260-persistence.js, docs/pages/security.md | 2026-12-26 16:49 |

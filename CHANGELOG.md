@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.304.1 (Dec 26, 2026)
+TestFlight: 3.296.0, no new build (web only)
+- When Slate can't load your teams and settings, it says so and keeps trying. It used to show the starting teams instead, and your next change could save those over your own.
+
 ## 3.304.0 (Dec 26, 2026)
 TestFlight: 3.296.0, no new build (web only)
 What's new: DJ can sign in with Google or Apple.
