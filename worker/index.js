@@ -1014,6 +1014,9 @@ async function wireTrail(env, stage, extra) {
 const LEARN_MIN = 720;  // a story's Learn more can be written again after 12 hours (208-story-learn.js SL_WAIT has the same)
 // a story's key: two FNV-1a hashes of its link (or headline), 16 hex letters (208-story-learn.js slKey is the same)
 function learnKey(s) { let a = 0x811c9dc5, b = 0x01000193 ^ 0x5bd1e995; s = String(s); for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = Math.imul(b ^ c, 16777619) ^ (b >>> 13); } return ((a >>> 0).toString(16).padStart(8, "0") + (b >>> 0).toString(16).padStart(8, "0")); }
+// The News page had no effort set, so it thought at full length and that thinking used up the answer's room: 20 passes were lost
+// from Dec 19 to 26 ("ran too long", 32,000 tokens for a page of about 5,000). Medium, with the search it always used.
+const WIRE_LEAN = { effort: "medium", search1: true };
 async function claudeStream(env, payload) {
   const ac = new AbortController(), all = setTimeout(() => ac.abort("8 minutes"), 8 * 60000); let idle = setTimeout(() => ac.abort("3 minutes without a word"), 3 * 60000);
   const poke = () => { clearTimeout(idle); idle = setTimeout(() => ac.abort("3 minutes without a word"), 3 * 60000); };
@@ -1052,7 +1055,7 @@ async function askClaude(env, text, big, searches, lean, trail) {
     // connection silent for the whole long write-up (six searches, up to 32,000 words), and from Dec 8 evening those requests
     // never came back: the pass hung with no error until the step was dropped. A stream keeps the line busy, and a request
     // with nothing new for 3 minutes, or past 8 minutes in all, is cut off as an error, so the pass fails cleanly and retries.
-    const r = await claudeStream(env, Object.assign({ model: (lean && lean.model) || MODEL, max_tokens: big === true ? 10000 : big || 4000, tools: [{ type: lean && !lean.model ? "web_search_20260209" : "web_search_20250305", name: "web_search", max_uses: searches || 2 }], messages: msgs }, lean && lean.effort ? { output_config: { effort: lean.effort } } : {}));
+    const r = await claudeStream(env, Object.assign({ model: (lean && lean.model) || MODEL, max_tokens: big === true ? 10000 : big || 4000, tools: [{ type: lean && !lean.model && !lean.search1 ? "web_search_20260209" : "web_search_20250305", name: "web_search", max_uses: searches || 2 }], messages: msgs }, lean && lean.effort ? { output_config: { effort: lean.effort } } : {}));
     const body = r.body;
     if (trail) await wireTrail(env, "claude: turn " + (turn + 1) + " answered", { status: r.status, stop: body.stop_reason || "", secs: Math.round((Date.now() - t0) / 1000), err: ((body.error || {}).message || "").slice(0, 160) });
     // 3.270.6 (DJ, Dec 19 bug check): a 400 used to go again "the old way" (from 3.85.0, when effort and the newer search were new),
@@ -1120,7 +1123,7 @@ export class SummaryWorkflow extends WorkflowEntrypoint {
     // 3.300.1: which of the injured actually play (injuries.js)
     if (p.kind === "preview") { const inj = await step.do("who is out", { retries: { limit: 0, delay: "1 second" }, timeout: "30 seconds" }, async () => injuryFacts(p.facts, p.game)).catch(() => null); if (inj) p = Object.assign({}, p, inj); }
     try {
-      const res = await step.do("ask Claude", { retries: { limit: 1, delay: "10 seconds" }, timeout: "9 minutes" }, async () => askClaude(this.env, prompt(p), p.kind === "moments" ? true : p.kind === "news" && p.key === "page" ? 32000 : p.kind === "deep" ? (p.key[0] === "w" ? 32000 : 6000) : false, p.kind === "deep" && p.key[0] === "l" ? 3 : p.kind === "deep" && p.key[0] === "w" ? WIRE_AUTO.SEARCHES : SEARCHES[p.kind], LEAN[p.kind], p.user === "wire"));
+      const res = await step.do("ask Claude", { retries: { limit: 1, delay: "10 seconds" }, timeout: "9 minutes" }, async () => askClaude(this.env, prompt(p), p.kind === "moments" ? true : p.kind === "news" && p.key === "page" ? 32000 : p.kind === "deep" ? (p.key[0] === "w" ? 40000 : 6000) : false, p.kind === "deep" && p.key[0] === "l" ? 3 : p.kind === "deep" && p.key[0] === "w" ? WIRE_AUTO.SEARCHES : SEARCHES[p.kind], p.kind === "deep" && p.key[0] === "w" ? WIRE_LEAN : LEAN[p.kind], p.user === "wire"));
       // 3.113.3 (DJ: "I do want the server check"): sentences that contradict ESPN's records and dated results are left out (factcheck.js)
       if (res.refused) { await step.do("log cost", async () => { try { await logUsage(this.env, p.user || "dj", res.usage || {}, res.model || null, true); } catch (e) {} return true; }); console.log("declined", p.kind, p.key, res.why); throw new Error(res.why); }
       const fcKind = p.kind === "recap" ? "recap" : p.kind === "preview" || !p.kind || p.kind === "deep" && p.key[0] === "g" || p.kind === "news" && p.key === "page" || p.kind === "team" ? "preview" : "";

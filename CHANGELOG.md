@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.307.1 (Dec 26, 2026)
+TestFlight: 3.296.0, no new build (web only)
+- Explore: the write-up rewrites itself on time again. Some rewrites ran too long and were thrown away, which left the morning's page up for hours.
+
 ## 3.307.0 (Dec 26, 2026)
 TestFlight: 3.296.0, no new build (web only)
 What's new: golf tours and TGL are leagues of their own, with standings and schedules. Tournament cards on the slate are the size of a game card.

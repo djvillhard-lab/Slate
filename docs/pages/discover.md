@@ -134,3 +134,4 @@ DJ, of a Boxing Day card with a Colts photo and a paragraph that mixed every spo
 - Photo: a card about a whole day prefers a photo taken that day, best from a match report (`fday` in `nlFeaturePick`).
 - Order on Home (DJ): Your leagues, the day's photo, headline and write-up, Top headlines (drawn inside `dvTheme`), the day's games in their own card, Headlines.
 - Soccer is never "football" in anything Slate writes (DJ): first line of `RULES` in worker/index.js, plus `soccerWord` on the day's card.
+- 3.307.1: 20 wire passes failed Dec 19-26 with "ran too long" (32,000 tokens, most of it thinking: no effort was set). Now `WIRE_LEAN` = medium effort and the limit is 40,000. If it returns, look at `newsdeep/wire-log` fails.
