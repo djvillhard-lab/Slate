@@ -287,3 +287,4 @@ Code: `src/app/201-news-custom.js` (`nc*`), styles `src/styles/102-news-custom.c
 
 - 3.202.0: Discover, the feed meant to replace this page, is on trial behind a switch only DJ sees. See `docs/pages/discover.md`.
 - 3.203.0: Discover replaced this page for everyone. `docs/pages/discover.md` is the current note.
+- 3.307.0 (Dec 26): the old News page's code, unreachable since 3.139.0, was removed from 200, 201, 202 and 205 to make room (git history keeps it).

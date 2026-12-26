@@ -124,3 +124,9 @@ html[data-design="glass"][data-look="light"] { --gl-edge: rgba(255,255,255,.95);
   --gl-w1: rgba(64,120,255,.30); --gl-w2: rgba(170,80,255,.20); --gl-w3: rgba(0,200,180,.18); --gl-hi: rgba(255,255,255,.9); --gl-sh: rgba(40,60,110,.16); --gl-sh2: rgba(40,60,110,.12);
   --gl-tint: 24%; --gl-card: #FBFCFF; --gl-chip: rgba(14,22,38,.07); --gl-edge2: rgba(14,22,38,.14); --gl-lose: #66728A; --gl-live-ink: #A81B30; --gl-sheet: #FBFCFF; }
 html[data-design="glass"][data-look="light"] .sl-menu-o:not(.on):not(#_):not(#_) { border-color: var(--gl-edge2) !important; }
+/* 3.307.0 a tournament card: its round and channel sit in the top line (not a column of their own), so both columns of golfers fit */
+html[data-design="glass"] #lineup-body .g.panel.ev-g:not(#_):not(#_):not(#_) { grid-template-columns: minmax(0, 1fr) !important; }
+html[data-design="glass"] #lineup-body:not(.sl2) .g.panel.ev-g > .g-side:not(#_):not(#_):not(#_):not(#_) { display: flex !important; width: auto !important; padding: 0 !important; column-gap: 6px; }
+html[data-design="glass"] #lineup-body .g.panel.ev-g .g-lg:not(#_):not(#_):not(#_):not(#_):not(#_) { display: flex !important; height: 18px !important; -webkit-line-clamp: none; }
+html[data-design="glass"] #lineup-body .g.panel.ev-g:has(> .tray) .g-lg:not(#_):not(#_):not(#_):not(#_):not(#_) { height: auto !important; }
+html[data-design="glass"] #lineup-body .g.panel.ev-g .g-lg .nt:not(#_):not(#_):not(#_):not(#_)::before { content: none; }

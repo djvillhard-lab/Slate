@@ -10,32 +10,3 @@
     ".nwx-link { display: inline-block; margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--accent); text-decoration: none; min-height: 28px; }";
     document.head.appendChild(st); })();
   var nwx = { past: null, days: null, daysFor: "" };
-  // the leagues a person cares about today: their teams', then the slate's, then the big three
-  function nwxLgs() {
-    var out = []; var add = function (k) { if (k && out.indexOf(k) === -1 && LEAGUES[k] && bxBase(k) && NW_LGS.indexOf(k) !== -1) out.push(k); };
-    myTeamList().forEach(function (t) { add(t.lg); }); nwGames().forEach(function (g) { add(g.league); }); ["nfl", "nba", "ncaaf"].forEach(add);
-    return out.slice(0, 4);
-  }
-  // Earlier days (3.113.14, DJ): the day picker by the thumb (070-navigation.js) moves News between days, up to today
-  function nwxBackRow(body) {
-    var b = el("button", "rlink nwx-back", "‹ Back to today's news"); b.type = "button";
-    b.addEventListener("click", function () { nwx.past = null; slideDir = ""; setDate(todayInHome()); });
-    body.appendChild(b);
-  }
-  // a top story's article: the loaded headline that shares the most words with it, when the match is strong
-  function nwxArticle(x, lg) {
-    var words = function (s) { var o = {}; String(s || "").toLowerCase().replace(/[^a-z0-9' ]/g, " ").split(/\s+/).forEach(function (w) { if (w.length >= 4) o[w] = 1; }); return o; };
-    var mine = words(x.title), best = null, bestN = 0;
-    Object.keys(nw.feeds).forEach(function (k) {
-      if (lg && k !== lg) return;
-      (((nw.feeds[k] || {}).items) || []).forEach(function (a) {
-        var w = words(a.title), ks = Object.keys(w), n = ks.filter(function (q) { return mine[q]; }).length;
-        if (n >= 3 && n / Math.max(1, ks.length) >= 0.5 && n > bestN) { best = a; bestN = n; }
-      });
-    });
-    return best;
-  }
-  function nwxLink(x, lg) {
-    var a = nwxArticle(x, lg); if (!a) return null;
-    var l = el("a", "nwx-link", "Read it on " + a.src + " ›"); l.href = safeUrl(a.url); l.target = "_blank"; l.rel = "noopener"; return l;
-  }

@@ -827,6 +827,13 @@ export function slateKit(opts) {
            ["tv", "Made-for-TV matches", "Skins games, team matches and other exhibitions, like the Skins Game on Prime Video."]],
     wgolf: [["majors", "Majors and big events", "The Chevron, the U.S. Women's Open, the Women's PGA, the Evian, the Women's Open, the CME Group Tour Championship and the Solheim Cup."],
             ["lpga", "Every LPGA event", "Every LPGA tournament, all four rounds."]],
+    // 3.307.0: the other golf leagues, off like every rule until picked
+    tgl: [["every", "Every TGL match", "Two teams of three, indoors, with the score live."],
+          ["post", "TGL playoffs", "The postseason matches, through the finals."]],
+    dpwt: [["every", "Every DP World Tour event", "Every tournament on Europe's tour, all four rounds."]],
+    champ: [["majors", "Senior majors", "The Senior PGA, the Regions Tradition, the U.S. Senior Open, the Kaulig Companies and the Senior Open."],
+            ["every", "Every PGA Tour Champions event", "Every tournament for players 50 and over."]],
+    liv: [["every", "Every LIV Golf event", "Every LIV tournament ESPN lists."]],
     f1: [["race", "Race days", "The day of each Grand Prix."],
          ["qual", "Qualifying and sprint days", "The days with qualifying or a sprint race."]]
   };

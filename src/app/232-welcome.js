@@ -77,7 +77,7 @@
   function wlRules(a) {
     var by = {}, sp = {}, groups = {};
     a.leagues.forEach(function (k) { var x = wlLgRules(k, a.ans[k]), b = normLg(k, x.by); if (b) by[k] = b; x.evg.forEach(function (gid) { groups[gid] = true; }); });
-    [["golf", "golf"], ["wgolf", "golf"], ["f1", "f1"]].forEach(function (x) { var b = a.sp[x[0]]; if (a.sports[x[1]] && b && Object.keys(b).length) sp[x[0]] = clone(b); });
+    EV_ORDER.map(function (k) { return [k, k === "f1" ? "f1" : "golf"]; }).forEach(function (x) { var b = a.sp[x[0]]; if (a.sports[x[1]] && b && Object.keys(b).length) sp[x[0]] = clone(b); });
     // events your teams play in still come along (wlFavEvents), so "events" stays on even with no groups picked
     var r = { v: 2, tvg: 1, favorites: true, events: true, eventMode: "pick", eventGroups: groups, eventsOn: [], eventsOff: [], after: a.after, max: a.max, by: by, sports: sp };
     return normRules(r);
@@ -97,7 +97,7 @@
       // running it again: start from what they have now
       var r = state.rules || normRules(), by = r.by || {};
       Object.keys(by).forEach(function (k) { if (wlSportOf(k)) { a.leagues.push(k); a.ans[k] = wlAnsFrom(k, by[k], r.eventGroups || {}); a.sports[wlSportOf(k)] = true; } });
-      a.sp = clone(r.sports || {}); if (a.sp.golf || a.sp.wgolf) a.sports.golf = true; if (a.sp.f1) a.sports.f1 = true;
+      a.sp = clone(r.sports || {}); if (Object.keys(a.sp).some(function (k) { return k !== "f1"; })) a.sports.golf = true; if (a.sp.f1) a.sports.f1 = true;
       a.max = r.max; a.after = r.after;
       var wr = typeof walRules === "function" ? walRules() : null; if (wr && wr.on) a.wal = { close: wr.close, upset: wr.upset, big: wr.big };
       a.touched = { sports: true, leagues: true };
@@ -404,7 +404,7 @@
       });
     } else if (id === "golf") {
       body.appendChild(el("p", "wl-p", "Pick any. A tournament or race weekend goes on your slate on the days it's on."));
-      [["golf", "golf", "Golf"], ["wgolf", "golf", "Women's golf"], ["f1", "f1", "F1"]].forEach(function (x) {
+      EV_ORDER.map(function (k) { return [k, k === "f1" ? "f1" : "golf", EV_SPORTS[k].name]; }).forEach(function (x) {
         if (!a.sports[x[1]]) return;
         var b = a.sp[x[0]] = a.sp[x[0]] || {}, c = wlCard(body, x[2]);
         EV_RULES[x[0]].forEach(function (o) { c.appendChild(wlCk(o[1], o[2], !!b[o[0]], function () { if (b[o[0]]) delete b[o[0]]; else b[o[0]] = true; wlKeepScroll(); })); });
@@ -461,7 +461,7 @@
     ORDER.forEach(function (k) { if (a.leagues.indexOf(k) !== -1 && LG_OPTS[k]) line(wlLgName(k), wlAnsText(k, a.ans[k]), "lg:" + k); });
     if (a.sports.golf || a.sports.f1) {
       var gl = [];
-      [["golf", "Golf"], ["wgolf", "Women's golf"], ["f1", "F1"]].forEach(function (x) { var b = a.sp[x[0]] || {}, on = (EV_RULES[x[0]] || []).filter(function (o) { return b[o[0]]; }).map(function (o) { return o[1].toLowerCase(); }); if (on.length && a.sports[x[0] === "f1" ? "f1" : "golf"]) gl.push(x[1] + ": " + joinList(on)); });
+      EV_ORDER.map(function (k) { return [k, EV_SPORTS[k].name]; }).forEach(function (x) { var b = a.sp[x[0]] || {}, on = (EV_RULES[x[0]] || []).filter(function (o) { return b[o[0]]; }).map(function (o) { return o[1].toLowerCase(); }); if (on.length && a.sports[x[0] === "f1" ? "f1" : "golf"]) gl.push(x[1] + ": " + joinList(on)); });
       line("Golf and F1", gl.length ? gl.join(". ") + "." : "Nothing picked yet.", "golf");
     }
     line("Busy nights", a.max ? "Up to " + a.max + " games, plus your teams." : "No limit.", "max");

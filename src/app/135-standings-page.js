@@ -72,7 +72,7 @@
   // Jan, the playoff bracket); the Champions League is a league tile in its months; MLS keeps its Table / Bracket switch.
   // SDG.tour now holds the view inside a college league: "" or "ap" = AP Top 25, "conf" = conferences, "cfp" = the playoff.
   function stdPoll(lg) { return STD_POLLS.filter(function (p) { return p[5] === lg; })[0]; }
-  function stdLgOk(lg) { return SDG_LGS.indexOf(lg) !== -1 || lg === "ucl" && stdTours().some(function (t) { return t[0] === "ucl"; }); }
+  function stdLgOk(lg) { return SDG_LGS.indexOf(lg) !== -1 || glfHas(lg) || lg === "ucl" && stdTours().some(function (t) { return t[0] === "ucl"; }); }
   (function () { try {
     var o = JSON.parse(localStorage.getItem("slate-std") || "{}"), t = o.tour || "", ap = STD_POLLS.filter(function (p) { return p[0] === t; })[0];
     if (o.lg && stdLgOk(o.lg)) SDG.lg = o.lg;
@@ -119,7 +119,10 @@
       var lab = k === "epl" ? "Premier" : k === "ucl" ? "Champions" : L.name.length > 10 ? L.tag : L.name;
       return stdBtn(k, lab, L.name + " standings", SDG.lg === k, function () { SDG.tour = ""; SDG.lg = k; if (k === "mls") BRK.view.mls = "table"; });
     });
+    // the golf leagues after them (3.307.0, 166-golf-leagues.js)
+    GLF_ORDER.forEach(function (k) { lgs.push(stdBtn(k, GLF[k].tile, EV_SPORTS[k].name + " standings and schedule", SDG.lg === k, function () { SDG.tour = ""; SDG.lg = k; })); });
     stdStrip(body, "lg", lgs);
+    if (glfHas(SDG.lg)) { glfRender(body, SDG.lg); return; }
     body.appendChild(el("h2", "std-h", SDG.lg === "ucl" ? "Champions League" : LEAGUES[SDG.lg].name));
     var p = stdPoll(SDG.lg), v = stdView();
     if (p) {

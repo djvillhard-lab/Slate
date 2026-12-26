@@ -180,12 +180,12 @@
   }
   var BROWSE = [["NFL", "NFL"], ["NBA", "NBA"], ["MLB", "MLB"], ["NHL", "NHL"], ["Premier League", "EPL"], ["MLS", "MLS"], ["College", "College"], ["WNBA", "WNBA"], ["La Liga", "LIGA"], ["Serie A", "SA"], ["Bundesliga", "BUN"], ["Ligue 1", "L1"]];
   // All games tabs: their order, and which leagues show at all (hidden ones also drop out of On TV)
-  function tabName(k) { return k === "fav" ? "My teams" : k === "all" ? "All games" : LEAGUES[k].name; }
+  function tabName(k) { return k === "fav" ? "My teams" : k === "all" ? "All games" : (LEAGUES[k] || EV_SPORTS[k]).name; }
   function renderTabs() {
     var body = $("tabs-body"); if (!body) return; body.textContent = "";
     if (state.view !== "tabs") return;
     var hid = state.hiddenLeagues || [], ord = state.gamesOrder || [];
-    var keys = ["fav", "all"].concat(ORDER);
+    var keys = ["fav", "all"].concat(ORDER, EV_ORDER);  // golf, TGL and F1 too (3.307.0)
     keys = keys.map(function (k, i) { var j = ord.indexOf(k); return [j === -1 ? 1e3 + i : j, k]; }).sort(function (a, b) { return a[0] - b[0]; }).map(function (x) { return x[1]; });
     body.appendChild(el("p", "hint tabs-hint", "Arrange the tabs across the top of All games. Switch a league off to hide it there and in On TV; games your teams play always show."));
     var list = el("div", "tabs-list");
@@ -194,7 +194,7 @@
       var tx = el("span", "tn"); tx.appendChild(el("b", null, tabName(k)));
       if (LEAGUES[k] && LEAGUES[k].tag !== LEAGUES[k].name) tx.appendChild(el("span", "tg", LEAGUES[k].tag));
       r.appendChild(tx);
-      if (LEAGUES[k]) {
+      if (LEAGUES[k] || EV_SPORTS[k]) {
         var sw = el("button", "switch"); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", off ? "false" : "true");
         sw.setAttribute("aria-label", "Show " + tabName(k)); sw.appendChild(el("span", "knob"));
         sw.addEventListener("click", function () { var h = (state.hiddenLeagues || []).slice(), j = h.indexOf(k); if (j === -1) h.push(k); else h.splice(j, 1); state.hiddenLeagues = h; saveSettings(); keepScroll(render); });

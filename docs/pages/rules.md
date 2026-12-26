@@ -11,7 +11,7 @@ He picked layout A from three concepts (https://claude.ai/artifact/JpT2cMpLqNEGU
 - Main page: the summary card (count + `rulesSentence`), Suggested rules, **Your rules** (only rules that are on, one
   `.rl-row` each: icon, name, plain summary, tonight's count, chevron), a dashed **Add a rule** button, **Limits**
   (Starts after, Most games as two boxes).
-- Rule ids: `favorites`, `events`, `lg:<league>`, `ev:<golf|wgolf|f1>`. `rlInfo(id)` says on / summary / count.
+- Rule ids: `favorites`, `events`, `lg:<league>`, `ev:<golf|wgolf|tgl|dpwt|champ|liv|f1>`. `rlInfo(id)` says on / summary / count.
 - Tapping a row sets `state.rulesEdit = id`: the rule's own page (header with icon and "Picks N tonight", its choices,
   Remove this rule with `topUndo`, Done). Leagues use `lgOptRows`; chips are 44px tall like Worth a look settings.
 - Add a rule: `.sheet-backdrop#sheet-rladd` (the app's glass sheet). Rules that are off, grouped Your teams and events /

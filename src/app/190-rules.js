@@ -15,7 +15,7 @@
   function rlIcon(id) {
     var ic;
     if (RULE_ICONS[id]) ic = svgIcon(RULE_ICONS[id][0], RULE_ICONS[id][1]);
-    else if (id.indexOf("ev:") === 0) { var k = id.slice(3); ic = svgIcon(EV_SPORTS[k] && EV_SPORTS[k].golf ? RL_GOLF : RL_F1, false); }
+    else if (id.indexOf("ev:") === 0) { var k = id.slice(3); ic = svgIcon(k === "f1" ? RL_F1 : RL_GOLF, false); }
     else ic = sportIcon(id.slice(3));
     var w = el("span", "rl-ic"); if (ic) w.appendChild(ic); return w;
   }
@@ -126,7 +126,7 @@
       if (inf.on) panel.appendChild(eventPicker()); else panel.appendChild(rlTurnOn(function () { r.events = true; rulesChanged(); }));
     } else if (id.indexOf("ev:") === 0) {
       var k = id.slice(3), b = (r.sports || {})[k] || {};
-      panel.appendChild(el("h3", "rl-ask", inf.on ? "Pick days that are" : "Pick what to add"));
+      panel.appendChild(el("h3", "rl-ask", EV_SPORTS[k].match ? "Pick matches" : inf.on ? "Pick days that are" : "Pick what to add"));
       (EV_RULES[k] || []).forEach(function (x) {
         var isOn = !!b[x[0]], row = el("div", "lopt rl-opt" + (isOn ? " on" : ""));
         var t = el("div", "rtext"), tl = el("div", "rtitle"); tl.appendChild(el("b", null, x[1])); t.appendChild(tl); t.appendChild(el("p", null, x[2]));
@@ -134,7 +134,7 @@
         row.appendChild(switchEl(isOn, x[1] + ", " + rlName(id), function (v) { setEvRule(k, x[0], v); }));
         panel.appendChild(row);
       });
-      if (EV_SPORTS[k] && EV_SPORTS[k].golf) panel.appendChild(evGolfersRow(k, renderRules));
+      if (k === "golf" || k === "wgolf") panel.appendChild(evGolfersRow(k, renderRules));
     } else {
       var lk = id.slice(3);
       panel.appendChild(el("h3", "rl-ask", "Pick games that are"));

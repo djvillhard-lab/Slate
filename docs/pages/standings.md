@@ -44,3 +44,7 @@ DJ: "Shouldn't be its own rankings filter. Should show when cbb cfb or wcbb is s
 
 ## 3.286.1 (Dec 20): Standings card on team pages
 DJ: "From a team page, should see their standings in their league". `sdgTeamCard` (132-standings.js) draws the team's own table under Schedule on the team page, the team lit (matched by ESPN id, then name): division for NFL/NHL/MLB, conference for NBA and college, whole league for soccer (live dots, zone colors). "Full standings ›" opens the Standings page (college at Conferences). Replaced the small Standings link under the team name. Table drawing is shared through `sdgBox`.
+
+## 3.307.0 (Dec 26): golf leagues
+PGA Tour, LPGA, TGL, DP World, Champs Tour and LIV are league tiles after the others, drawn by `glfRender` (166-golf-leagues.js) with their own
+`.seg` switch (standings or money, then schedule). What each has and why: `docs/pages/events.md`, 3.307.0.

@@ -21,7 +21,7 @@ upcoming games), --full (the whole page, not just the first screen), --wait seco
 --two (open Duo, 3.141.0: show two pages side by side; without it the page is full screen),
 --doc "path=file.json" (show a shared document, e.g. newsdeep/play-day-2026-12-02, with that file's contents for this run),
 --snow (as if it's snowing where the person is: falling snow, and the page is dark whatever --look says),
---readonly (with a passcode: log in but block every save), --wx-demo (made-up weather on football, soccer and baseball games, every icon in turn), --cw-demo (made-up "watching too" names on every slate game), --frd-demo (made-up friends, an ask and a friend's slate in the Friends sheet), --gate [invite] (no passcode: show the log-in page, or the sign-up page with a pretend invite),
+--readonly (with a passcode: log in but block every save), --golf-demo over|live|pre (a past golf Sunday and a TGL match on the day shown, golf rules on; use with --readonly), --wx-demo (made-up weather on football, soccer and baseball games, every icon in turn), --cw-demo (made-up "watching too" names on every slate game), --frd-demo (made-up friends, an ask and a friend's slate in the Friends sheet), --gate [invite] (no passcode: show the log-in page, or the sign-up page with a pretend invite),
 --safari (the website in Safari on an iPhone, not the app; invites get a pretend TestFlight link).
 
 Pages: any view SlateApp.go() opens (lineup, games, tv, teams, moments, best, news, settings, notify, rules),
@@ -119,7 +119,7 @@ def main():
     pane = "right"
     font = ""  # --font: the Font setting for this run (233-fonts.js)
     ev, name, readonly, gate = None, "", False, None
-    wxdemo = False  # --wx-demo: made-up weather for every game (3.241.0)
+    wxdemo = False; golfdemo = ""  # --wx-demo: made-up weather for every game (3.241.0)
     frddemo = False  # --frd-demo: made-up friends in the Friends sheet (3.257.0)
     cwdemo = False  # --cw-demo: made-up "watching too" names on every game (3.255.0)
     inits = []  # --init "js": run before the page loads, every load (e.g. localStorage.setItem('slate-welcome','1') opens the new-person welcome)
@@ -166,6 +166,7 @@ def main():
         if a == "--snow": i += 1; continue  # 3.302.0: as if it's snowing where the person is
         if a == "--frd-demo": frddemo = True; i += 1; continue  # 3.257.0: /api/friends answers with made-up friends
         if a == "--cw-demo": cwdemo = True; i += 1; continue  # 3.255.0: made-up "watching too" names on every game of the day (/api/cowatch)
+        if a == "--golf-demo": golfdemo = args[i + 1]; i += 2; continue  # 3.307.0: over|live|pre, a past golf Sunday and a TGL match moved to the day shown, with every golf rule on
         if a == "--wx-demo": wxdemo = True; i += 1; continue  # 3.241.0: made-up weather from /api/wx (every kind of icon, in turn), since Open-Meteo can't be reached from a sandbox
         if a == "--doc": k, f = args[i + 1].split("=", 1); fake_docs[k] = json.load(open(f)); i += 2; continue  # a shared document as this file has it, for this run only
         if a == "--font": font = args[i + 1]; i += 2; continue
@@ -227,10 +228,39 @@ def main():
             out[it] = dict(c=c, t=t, f=t - 6, p=(n * 17) % 90, w=w, g=g, wd=(n * 70) % 360, d=d,
                            hr=[dict(c=kinds[(n + k) % len(kinds)][0], t=t - k * 2, f=t - k * 2 - 6, p=(n * 17 + k * 10) % 100, w=w + k, g=g + k, d=d) for k in (1, 2, 3)])
         route.fulfill(body=json.dumps({"wx": out}), content_type="application/json")
+    GOLF_SUN, TGL_DAY = "2026-08-23", "2026-01-06"  # the BMW Championship, a women's, a senior, a European and a LIV event; Bay vs Atlanta
+    def golf_demo(u):  # the real answer for that day with its dates moved; live = the leaders still on the course, pre = not started
+        import datetime as dt
+        q = urllib.parse.parse_qs(urllib.parse.urlparse(u).query); lb = "/leaderboard?" in u; tgl = "/golf/tgl/" in u
+        src = TGL_DAY if tgl else GOLF_SUN
+        if not lb:
+            golf_day[0] = q["dates"][0]; u = re.sub(r"dates=\d+", "dates=" + src.replace("-", ""), u)
+        d = golf_day[0]; delta = dt.date(int(d[:4]), int(d[4:6]), int(d[6:8])) - dt.date.fromisoformat(src)
+        body = urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "slate-shots"}), timeout=20).read().decode()
+        def mv(m): return (dt.date.fromisoformat(m.group(1)) + delta).isoformat() + m.group(2).replace("T04:00", "T05:00")  # midnight in New York, winter time
+        data = json.loads(re.sub(r"(\d{4}-\d\d-\d\d)(T\d\d:\d\d)", mv, body))
+        if golfdemo != "over":
+            live = golfdemo == "live"; ty = {"id": "2" if live else "1", "name": "STATUS_IN_PROGRESS" if live else "STATUS_SCHEDULED", "state": "in" if live else "pre", "detail": "Round 4 - In Progress" if live else "Scheduled", "shortDetail": "Round 4 - In Progress" if live else "Scheduled"}
+            for e in data.get("events") or []:
+                e["status"] = dict(e.get("status") or {}, type=ty)
+                for ci, c in enumerate(e.get("competitions") or []):
+                    c["status"] = dict(c.get("status") or {}, type=ty)
+                    for n, x in enumerate(c.get("competitors") or []):
+                        x["winner"] = False
+                        if tgl:
+                            for l in x.get("linescores") or []:
+                                for h in l.get("linescores") or []:
+                                    if not live or h.get("period", 0) > 11: h.pop("displayValue", None)
+                        elif lb and live and x.get("sortOrder", 99) < 15 and (x.get("status") or {}).get("teeTime"):
+                            st = x["status"]; st.update(thru=9 + n % 8, todayDetail=str(st.get("detail", "")).split("(")[0] + "(" + str(9 + n % 8) + ")", type={"name": "STATUS_IN_PROGRESS", "state": "in"})
+        return json.dumps(data).encode()
+    golf_day = [""]
     def espn(route):  # ESPN, fetched from here (the browser's own requests can be blocked in a sandbox)
         try:
             u = route.request.url
             for a, b in swaps: u = u.replace(a, b)
+            if golfdemo and re.search(r"/sports/golf/(\w[\w-]*/scoreboard\?dates=\d{8}|leaderboard\?)", u) and "dates=20270115" not in u:
+                return route.fulfill(body=golf_demo(u), content_type="application/json", headers={"Access-Control-Allow-Origin": "*"})
             rs = urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "slate-shots"}), timeout=20); body = rs.read()
             # 3.249.2: pass on ESPN's own CORS answer. Adding one to every reply hid that depth charts have none, so phones can't read them
             ac = rs.headers.get("Access-Control-Allow-Origin")
@@ -250,6 +280,7 @@ def main():
                         if text: row["data"]["textSize"] = text; row["data"]["textSizeWide"] = text
                         if teams: row["data"]["teams"] = teams
                         if players: row["data"]["players"] = players
+                        if golfdemo: row["data"]["rules"] = dict(row["data"].get("rules") or {}, sports={k: {r: True for r in ("majors", "pga", "lpga", "tv", "every", "post", "race", "qual")} for k in ("golf", "wgolf", "tgl", "dpwt", "champ", "liv", "f1")}, golfers=[{"id": g, "name": n, "sp": "golf"} for g, n in (("10140", "Xander Schauffele"), ("9478", "Scottie Scheffler"), ("3470", "Rory McIlroy"), ("5539", "Tommy Fleetwood"))])
                         if nls: row["data"]["newsletters"] = nls
                         if font: row["data"]["font"] = font
                         if look: row["data"]["look"] = look; row["data"]["accent"] = {"paper": "navy"}.get(look, "green")

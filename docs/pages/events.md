@@ -1,5 +1,5 @@
 # Events: golf and F1 (sports without two teams)
-Last updated: Dec 4, 2026, 3.217.2
+Last updated: Dec 26, 2026, 3.307.0
 Code: `src/app/165-events.js` (data + card + All games sections + slate block), hooks in `160-all-games.js` (tabs in
 `filterOpts`, a GOLF/F1 tab in `renderGames`, sections under the leagues on ALL) and `170-slate-page.js` (`evSlateBlock`
 under the games, above Finished). Styles `src/styles/098-events.css`.
@@ -96,3 +96,18 @@ under the games, above Finished). Styles `src/styles/098-events.css`.
 - Tennis (`tennis/atp`, `tennis/wta`): off until Davis Cup / the Australian Open in January. NASCAR (`racing/nascar-premier`) back in February; reuses the F1 card.
 - All games can't hide golf or F1 tabs yet (Settings' league list is built from `LEAGUES`). The Live button's count doesn't include events.
 - `site.web.api.espn.com/.../golf/leaderboard` has richer golf data (cut line, tee times) but cloud sessions can't reach it to test.
+
+## 3.307.0: golf leagues, TGL, and tournament cards the size of a game (DJ, Dec 26: "Golf leagues need to be added, and tournaments are no bigger than a regular matchup card on slate page. Include TGL as well. These should appear as their own leagues and show standings and such. And be included in slate rules as well.")
+- `EV_SPORTS` ids: `golf` PGA Tour, `wgolf` LPGA, `tgl` TGL, `dpwt` DP World Tour (ESPN `golf/eur`), `champ` PGA Tour Champions, `liv` LIV Golf, `f1`.
+  Each is a league in All games, in the league order page, in Standings and in Slate rules (all off by default). Not added: Korn Ferry (`ntw`).
+- A golfer starred on any men's tour counts on all of them (`evFavSp`, saved as "golf"); the LPGA has its own list.
+- Slate card (`evGameCard`) is the only event card on the slate now: one title line, top 3 on the left, up to 3 of your golfers on the right
+  ("+N more" past 3), one line. This replaces 3.216.0's five rows, which stood 34 points taller than a game. The event's name wins over the tour's
+  name when both don't fit. In two columns (`.sl2`) a tournament is one small card: name, top 2, round.
+- TGL (`166-golf-leagues.js`): a match is drawn as a game card (`tglCard`), quick look has points by hole and the singles pairings. ESPN gives a hole
+  a value only once it's played, so "Thru N" counts those. Built from the 2025-26 finished matches; the first live match is Dec 27, 2026,
+  12 PM Central, so check live scoring then.
+- Standings page (`glfRender`): PGA FedExCup and money, LPGA and Champions money lists (ESPN has no points for them), TGL table, and every tour's
+  schedule. ESPN has no season table for the DP World Tour or LIV, and lists no 2027 LIV events (checked Dec 26, 2026).
+- Not covered: alerts, the Board, the morning email and Simple mode don't know events, TGL included.
+- To test off season: `scripts/shots.py lineup --readonly --golf-demo live|over|pre` moves a past golf Sunday and a TGL match to the day shown.

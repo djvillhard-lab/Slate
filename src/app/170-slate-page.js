@@ -281,8 +281,10 @@
       if (state.slateStatus === "empty" && !waitMine) { emptyDay(body); n = null; }
       else if (loading || !state.settingsLoaded || !state.lineupLoaded) n.textContent = waitMine ? "Loading your slate…" : loading ? noticeText() : "Loading games…";
       else n.textContent = "No games match your rules for this day. Loosen a rule or add games by hand.";
+      var evb0 = loading ? null : evSlateBlock();  // golf and F1 (3.116.0)
+      if (evb0 && /^No games match/.test((n || {}).textContent || "")) n = null;  // 3.307.0: the rules did pick something
       if (n) body.appendChild(n);
-      if (!loading) { var evb0 = evSlateBlock(); if (evb0) body.appendChild(evb0); }  // golf and F1 (3.116.0)
+      if (evb0) body.appendChild(evb0);
     } else {
     // today, sorted by time: finished games move to a "Finished" group at the bottom, so live and upcoming games lead the page.
     // Sorted by league they stay in their league, at the bottom of its list (DJ, Dec 11, 3.226.4)

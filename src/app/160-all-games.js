@@ -227,7 +227,7 @@
     state.agStand = false;
     // a golf or F1 tab (3.116.0): that sport's events only
     if (EV_SPORTS[state.league]) { if (!evGamesSections(body, state.league)) body.appendChild(el("div", "notice", "No " + EV_SPORTS[state.league].name.toLowerCase() + " on this day. Pick another day above.")); return; }
-    if (!games().length && state.league === "all" && evList(state.date).length) { evGamesSections(body); return; }
+    if (!games().length && state.league === "all" && evShown(state.date).length) { evGamesSections(body); return; }
     if (!games().length) { if (isDuo) body.appendChild(el("div", "notice", noticeText() || "No games found for this day.")); else emptyDay(body); return; }
     var list = gamesFiltered();
     // 3.223.0 (DJ, Dec 11: "make it obvious these are games on today ... easy way to filter for each sport/league"; he
@@ -237,7 +237,9 @@
     var two = agTwo(); body.classList.toggle("ag2", two);
     var isToday = state.date === todayInHome();
     var stOf = function (g) { var k = status(g).kind; return k === "live" ? "live" : k === "over" ? "final" : "next"; };
-    var cnt = { all: list.length, live: 0, next: 0, final: 0 }; list.forEach(function (g) { cnt[stOf(g)]++; });
+    // 3.307.0: golf, TGL and F1 count too, and show under Live and Completed like every league
+    var evs = evShown(state.date);
+    var cnt = { all: list.length + evs.length, live: 0, next: 0, final: 0 }; list.forEach(function (g) { cnt[stOf(g)]++; }); evs.forEach(function (x) { cnt[evSt(x)]++; });
     var st = state.agSt || "all"; if (st !== "all" && !cnt[st]) st = "all"; state.agSt = st; state.gamesLive = st === "live";
     var top = el("div", "ag-top"), words = el("div", "substrip ag-st");
     // 3.223.2 (DJ didn't follow "Next" and picked removing it): All, Live, Final; the row shows when one of those cuts the day
@@ -262,7 +264,8 @@
     body.appendChild(top);
     if (st !== "all") list = list.filter(function (g) { return stOf(g) === st; });
     void isToday;
-    if (!list.length) {
+    var evOn = evs.some(function (x) { return st === "all" || evSt(x) === st; });
+    if (!list.length && !evOn) {
       var lgName = LEAGUES[state.league] ? LEAGUES[state.league].name : "";
       var none = lgName && !state.q && !games().some(function (g) { return g.league === state.league; });
       var dw = dayLabel(state.date), when = /^(today|yesterday|tomorrow)$/.test(dw) ? dw : dw ? "on " + dw : "on " + fmtDate(state.date, { month: "short", day: "numeric" });
@@ -272,11 +275,11 @@
     // 3.101.2 (DJ): no "My teams" section on the tabs; favorites live on their own tab and the star on each card
     var groups = {}; list.forEach(function (g) { (groups[g.league] = groups[g.league] || []).push(g); });
     // sections follow your All games tab order (else the app's usual order)
-    var tabOrd = (state.gamesOrder || []).length ? state.gamesOrder.concat(ORDER) : ORDER;
-    var order = tabOrd.filter(function (k, i) { return groups[k] && tabOrd.indexOf(k) === i; });
+    // golf, TGL and F1 come after the other leagues until you move them (3.307.0)
+    var tabOrd = (state.gamesOrder || []).concat(ORDER, EV_ORDER);
+    var order = tabOrd.filter(function (k, i) { return (groups[k] || EV_SPORTS[k]) && tabOrd.indexOf(k) === i; });
     Object.keys(groups).forEach(function (k) { if (order.indexOf(k) === -1) order.push(k); });
-    order.forEach(function (k) { section(body, info(groups[k][0]).name, groups[k]); });
-    if (state.league === "all" && (state.conf || "all") === "all" && st === "all") evGamesSections(body);  // golf and F1 under the leagues
+    order.forEach(function (k) { if (groups[k]) section(body, info(groups[k][0]).name, groups[k]); else evGamesSections(body, k, st, true); });
     // 3.223.0: the league tabs (and their Edit button) are gone, so the order of the leagues is changed from here
     var ed = el("button", "ag-edit", "Change the order of leagues"); ed.type = "button";
     ed.addEventListener("click", function () { openSub("tabs"); }); body.appendChild(ed);
@@ -299,7 +302,7 @@
     return Math.abs(away) < 7 ? fmtDate(state.date, { weekday: "long" }) : fmtDate(state.date, { month: "short", day: "numeric" });
   }
   function agDaySub(sub) {
-    var gs = visibleGames(), lv = gs.filter(function (g) { return status(g).kind === "live"; }).length;
+    var gs = visibleGames(), lv = gs.filter(function (g) { return status(g).kind === "live"; }).length + evShown(state.date, "", "live").length;  // events too, like the Live count under it
     sub.textContent = fmtDate(state.date, { weekday: "short" }) + ", " + fmtDate(state.date, { month: "short", day: "numeric" });
     if (lv) { sub.appendChild(document.createTextNode(" · ")); var l = el("span", "ag-sub-lv"); l.appendChild(el("i")); l.appendChild(document.createTextNode(lv + " live")); sub.appendChild(l); }
     else if (gs.length) sub.appendChild(document.createTextNode(" · " + gs.length + (gs.length === 1 ? " game" : " games")));  // the count is on "All" too, so it only shows when nothing is live (the line has to fit beside the buttons)
@@ -333,9 +336,12 @@
   var AG_LOGO = { nfl: "teamlogos/leagues/500/nfl", nba: "teamlogos/leagues/500/nba", nhl: "teamlogos/leagues/500/nhl", mlb: "teamlogos/leagues/500/mlb",
     wnba: "teamlogos/leagues/500/wnba", mls: "teamlogos/leagues/500/mls", ncaaf: "espn/misc_logos/500/ncaa", ncaam: "espn/misc_logos/500/ncaa", ncaaw: "espn/misc_logos/500/ncaa",
     epl: "leaguelogos/soccer/500/23", ucl: "leaguelogos/soccer/500/2", uel: "leaguelogos/soccer/500/2310", facup: "leaguelogos/soccer/500/40",
-    laliga: "leaguelogos/soccer/500/15", seriea: "leaguelogos/soccer/500/12", bundesliga: "leaguelogos/soccer/500/10", ligue1: "leaguelogos/soccer/500/9" };
+    laliga: "leaguelogos/soccer/500/15", seriea: "leaguelogos/soccer/500/12", bundesliga: "leaguelogos/soccer/500/10", ligue1: "leaguelogos/soccer/500/9",
+    golf: "teamlogos/leagues/500/pgatour", wgolf: "teamlogos/leagues/500/lpga", tgl: "teamlogos/leagues/500/tgl", dpwt: "espn/teamlogos/500/european_tour",
+    champ: "espn/teamlogos/500/pga_champions_tour", liv: "teamlogos/leagues/500/livgolf", f1: "teamlogos/leagues/500/f1" };
   // these two are dark on dark; ESPN has a light version of each
-  var AG_LOGO_DARK = { epl: "leaguelogos/soccer/500-dark/23", ucl: "leaguelogos/soccer/500-dark/2" };
+  var AG_LOGO_DARK = { epl: "leaguelogos/soccer/500-dark/23", ucl: "leaguelogos/soccer/500-dark/2",
+    golf: "teamlogos/leagues/500-dark/pgatour", wgolf: "teamlogos/leagues/500-dark/lpga", tgl: "teamlogos/leagues/500-dark/tgl", liv: "teamlogos/leagues/500-dark/livgolf" };
   function agLogo(lg) {
     var w = el("span", "sec-logo"); if (!AG_LOGO[lg]) return w;
     var im = document.createElement("img"); im.alt = ""; im.decoding = "async"; im.loading = "lazy";
