@@ -425,7 +425,7 @@ button.dv-lb.sel { background: color-mix(in srgb, var(--accent) 12%, transparent
   .dv-two.one .dv-ph43 { aspect-ratio: 16 / 5; }
   .dv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; }
   .dv-grid > * { min-width: 0; margin: 0; }
-  .dv .dv-thp { aspect-ratio: 16 / 5; }
+  .dv .dv-thp { aspect-ratio: 16 / 5; object-position: center 6%; }
   .dv-card.brk .dv-bk { flex-direction: row; align-items: stretch; }
   .dv-card.brk .dv-bk > .dv-phw, .dv-card.brk .dv-bk > img { flex: 0 0 40%; width: 40%; }
   .dv-card.brk .dv-bk .dv-ph16 { height: 100%; aspect-ratio: auto; min-height: 150px; object-fit: cover; }

@@ -26,6 +26,17 @@ const LGS = [  // key (the app's league key), ESPN path, The Athletic's feed, ho
 // ONCE (3.144.2, DJ: "generate one for testing"): change this label and the next check writes one extra pass right away, at any hour,
 // then never again for that label. Leave it as it is otherwise.
 export const WIRE_AUTO = { DAY_MAX: 9, EVERY: 3, SEARCHES: 6, ONCE: "2026-12-09e", GAP_BREAK: 90, GAP_QUIET: 180, NEW_MIN: 5, NEW_FINALS: 3, FROM_HOUR: 6 };
+// days that belong to one league (Dec 26, 2026, DJ: "Boxing Day is premier league, and the picture should be focused on that"):
+// its games lead that day's page, its photo and its paragraph, and everything else comes after. Used only when the league plays that day.
+const DAYS = { "12-26": { name: "Boxing Day", lg: "epl", league: "Premier League" } };
+export const SOC = /^(epl|ucl|uel|facup|mls|laliga|seriea|bundesliga|ligue1|nwsl|wc)$/;
+// "football" in Slate always means American football (DJ, Dec 26, 2026: "use soccer instead of football for Boxing Day and premier
+// league"). Claude is told so (RULES in index.js); this fixes what slips through, in words that are about soccer (all) or name it.
+export function soccerWord(t, all) {
+  const w = (m) => (m[0] === "F" ? "Soccer" : "soccer"); t = String(t || "");
+  t = t.replace(/\b((?:Boxing Day|Premier League|Champions League|Europa League|English|European) )(football)\b(?! (club|association))/gi, (m, a, b) => a + w(b));
+  return all ? t.replace(/(?<!\b(?:college|American|NFL) )\bfootball\b(?! (club|association))/gi, w) : t;
+}
 const FRESH_MS = 30 * 3600000;
 const NATIONAL = /^(ABC|CBS|NBC|FOX|ESPN|ESPN2|TNT|TBS|FS1|Prime Video|Peacock|NFL Network|NBA TV|truTV|USA Net|USA)$/i;
 const slot = (h) => Math.floor((h - WIRE_AUTO.FROM_HOUR) / WIRE_AUTO.EVERY);   // which 2-hour block of the day an hour falls in (6 AM is block 0)
@@ -114,7 +125,9 @@ export async function wireDue(env, getDoc, nowMs) {
   const hs = [], dup = {};
   for (let i = 0; i < 9; i++) lists.forEach((l) => { const a = l[i]; if (a && !dup[a.url] && !dup[a.title.toLowerCase()]) { dup[a.url] = dup[a.title.toLowerCase()] = 1; hs.push(a); } });
   if (hs.length < 4) return null;
-  const all = [].concat(...boards), byW = (a, b) => b.w - a.w || String(a.start).localeCompare(String(b.start));
+  const all = [].concat(...boards), dd = DAYS[ct.day.slice(5)], theme = dd && all.some((g) => g.lg === dd.lg && ctParts(Date.parse(g.start)).day === ct.day) ? dd : null;
+  if (theme) all.forEach((g) => { if (g.lg === theme.lg && ctParts(Date.parse(g.start)).day === ct.day) g.w += 20; });   // every one of the theme's games makes the facts
+  const byW = (a, b) => b.w - a.w || String(a.start).localeCompare(String(b.start));
   const finals = all.filter((g) => g.status === "final" && now - Date.parse(g.start) < 26 * 3600000).sort(byW).slice(0, 12);
   const live = all.filter((g) => g.status === "live").sort(byW).slice(0, 5);
   // 3.217.0 (DJ: "on the make picks tab, I want a quick read on the matchup and a quick preview for each team"): the games on
@@ -133,7 +146,7 @@ export async function wireDue(env, getDoc, nowMs) {
   const appId = (g) => { const want = g.loc.concat([g.away, g.home]).map(norm), m = sg.find((x) => x.league === g.lg && Math.abs(Date.parse(x.start) - Date.parse(g.start)) < 12 * 3600000 && (want.includes(norm(x.home)) || (x.homeAbbr && x.homeAbbr === g.ha)) && (want.includes(norm(x.away)) || (x.awayAbbr && x.awayAbbr === g.aa))); return m ? String(m.id) : ""; };
   const games = next.concat(live, finals).map((g, i) => { const o = Object.assign({ g: i + 1 }, g, { id: appId(g), start: g.start, when: et.format(new Date(g.start)) + " ET" }); delete o.loc; delete o.w; if (!o.id) delete o.id; if (pick[o.ev] && o.status === "not started") o.pick = true; return o; });
   const doc = (await getDoc(env, "newsdeep/" + ct.day + "-w-wire")) || {};
-  const facts = { headlines, games, prev: (doc.items || []).slice(0, 20).map((x) => x.title) };
+  const facts = { ...(theme ? { theme } : {}), headlines, games, prev: (doc.items || []).slice(0, 20).map((x) => x.title) };
   while (JSON.stringify(facts).length > 38000 && facts.headlines.length > 14) facts.headlines.pop();   // the workflow cuts these facts at 40,000 characters
   const keep = hs.map((a) => a.url).concat(finals.map((g) => "f:" + g.ev), st.seen || []).filter((u, i, a) => a.indexOf(u) === i).slice(0, 500);
   return { day: ct.day, facts, fresh: fresh.length + freshF.length, state: { day: ct.day, n: (st.n || 0) + 1, lastAt: now, seen: keep, once: WIRE_AUTO.ONCE || saved.once || "" } };

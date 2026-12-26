@@ -5,6 +5,13 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.305.3 (Dec 26, 2026)
+TestFlight: 3.296.0, no new build (web only)
+What's new: Boxing Day on Explore is about the Premier League.
+- Explore: on Boxing Day the photo, the write-up and the first games are the Premier League's. The NFL and the day's other games come last. Any day with its own name now follows its own sport the same way.
+- Explore: Top headlines moved right below the day's headline and write-up. The day's games come after it.
+- Slate's write-ups call it soccer. "Football" only ever means American football.
+
 ## 3.305.2 (Dec 26, 2026)
 TestFlight: 3.296.0, no new build (web only)
 - Soccer matchup, "Why are they out?": Slate now has to check every player, one by one, and a reason already found stays when someone looks again.

@@ -232,7 +232,7 @@
   // had arrived and picked again after. Now the pick for this card is remembered on the phone and shown at once; the first
   // time a roster is still on its way the photo's place is held empty ({ wait: true }) and only the final pick is drawn.
   function nlFeaturePic(F, M) {
-    var best = nlFeaturePick(F, M), wait = Object.keys(nl.rost).some(function (k) { return nl.rost[k].busy; }), key = String((M.doc || {}).date || "") + "|" + F.title, sv = null;
+    var best = nlFeaturePick(F, M), wait = Object.keys(nl.rost).some(function (k) { return nl.rost[k].busy; }), key = String((M.doc || {}).date || "") + "|" + F.title + "|" + (F.lg || ""), sv = null;
     try { sv = JSON.parse(localStorage.getItem("slate-fpic") || "null"); } catch (e) {}
     if (wait) return sv && sv.k === key && sv.img ? { img: sv.img } : { img: "", wait: true };
     try { if (best && best.img) localStorage.setItem("slate-fpic", JSON.stringify({ k: key, img: best.img })); } catch (e) {}
@@ -251,6 +251,8 @@
     // basketball headline, wore the Knicks' title photo. The title named no team, so the old fallback took the "biggest"
     // league among the featured games, and the NBA outranked college basketball. The fallback is now the league Claude says
     // the headline is about (F.lg), else the league most of the featured games are in; an even split means no photo.
+    // a card about a whole day (Boxing Day) shows that day: a photo taken today, best from a match report, beats an old file photo
+    var fday = !fmain.length, ftd = "/photo/" + String((M.doc || {}).date || "").replace(/^(\d{4})-(\d\d)-(\d\d)$/, "$1/$2$3") + "/";
     if (!fmain.length) {
     var flgs = F.games.map(function (g) { return g.lg; }), flg = F.lg && flgs.indexOf(F.lg) !== -1 ? F.lg : "";
     if (!flg) { var fct = {}, ftop = 0, ftie = false; flgs.forEach(function (k) { fct[k] = (fct[k] || 0) + 1; }); Object.keys(fct).forEach(function (k) { if (fct[k] > ftop) { ftop = fct[k]; flg = k; ftie = false; } else if (fct[k] === ftop) ftie = true; }); if (ftie) flg = ""; }
@@ -276,6 +278,7 @@
         if (favs.some(function (f) { return f.opp.some(function (w) { return cap.indexOf(" " + w + " ") !== -1; }); })) sc += 2;   // and one that shows a player from each side is the matchup itself
         if (fkw.length && fkw.every(function (w) { return cap.indexOf(" " + w) !== -1; })) sc += 1; } else if (bet) return; }
     else if (bet) return;
+    if (sc > 0 && fday && a.img.indexOf(ftd) !== -1) sc += a.kind === "Recap" ? 5 : 3;
     if (sc > fsc) { fsc = sc; fbest = a; }
     }); });
     return fbest;
