@@ -727,7 +727,7 @@
   // ---------- people from before usernames pick one, once (3.213.0, DJ: "They pick one") ----------
   // Until they do, their first name works as the username at log in. "Not now" asks again the next time Slate opens.
   function unameAsk() {
-    if ($("uname") || $("gate") || wl.open || (typeof tour === "object" && tour.open) || $("app-wait")) { setTimeout(unameAsk, 4000); return; }
+    if ($("uname") || $("newpass") || $("gate") || wl.open || (typeof tour === "object" && tour.open) || $("app-wait")) { setTimeout(unameAsk, 4000); return; }
     var g = el("div", "gate"); g.id = "uname"; g.setAttribute("role", "dialog"); g.setAttribute("aria-modal", "true"); g.setAttribute("aria-label", "Pick a username");
     var box = el("form", "gate-in"); box.setAttribute("novalidate", ""); g.appendChild(box);
     box.appendChild(el("div", "gate-mark", "Slate"));
@@ -771,6 +771,60 @@
       });
   }
   setTimeout(unameCheck, 3000);
+
+  // ---------- DJ makes his own passcode (3.303.0) ----------
+  // Asked at each start until it's made ("Not now" waits for the next start); later from Settings > Account. The phone
+  // switches to the new passcode only after the server has logged in with it, and hands it to the app's Keychain.
+  function ownPass() { try { return localStorage.getItem("slate-user") === "dj" && slatePass() ? localStorage.getItem("slate-own-pass") || "" : ""; } catch (e) { return ""; } }
+  function pwAsk(asked) {
+    if ($("newpass")) return;
+    if (asked && ($("uname") || $("gate") || wl.open || (typeof tour === "object" && tour.open) || $("app-wait"))) { setTimeout(function () { pwAsk(true); }, 4000); return; }
+    var g = el("div", "gate"); g.id = "newpass"; g.setAttribute("role", "dialog"); g.setAttribute("aria-modal", "true"); g.setAttribute("aria-label", "Make your own passcode");
+    var box = el("form", "gate-in"); box.setAttribute("novalidate", ""); g.appendChild(box);
+    box.appendChild(el("div", "gate-mark", "Slate"));
+    box.appendChild(el("h1", "gate-h", ownPass() === "1" ? "Change your passcode" : "Make your own passcode"));
+    box.appendChild(el("p", "gate-p", "Pick one you'll remember. You'll log in with it from now on. Your teams, slate and settings stay the same."));
+    var card = el("div", "dv-card gate-card"), un = ""; try { un = localStorage.getItem("slate-username") || ""; } catch (e) {}
+    var fld = function (label, auto, hint) {
+      var l = el("label", "gate-f"), i = el("input", "field"); l.appendChild(el("span", null, label));
+      i.type = auto === "username" ? "text" : "password"; i.setAttribute("autocomplete", auto); i.setAttribute("autocapitalize", "none"); i.setAttribute("autocorrect", "off"); i.spellcheck = false;
+      l.appendChild(i); if (hint) l.appendChild(el("em", null, hint)); card.appendChild(l); return i;
+    };
+    if (un) { var ui = fld("Username", "username"); ui.value = un; ui.readOnly = true; }  // shown so a password app saves the pair
+    var a = fld("New passcode", "new-password", "At least 8 characters. A few words together is easy to remember."), b = fld("Type it again", "new-password");
+    var sl = el("label", "gate-show"), sc = el("input"); sc.type = "checkbox"; sc.addEventListener("change", function () { a.type = b.type = sc.checked ? "text" : "password"; });
+    sl.appendChild(sc); sl.appendChild(el("span", null, "Show passcode")); card.appendChild(sl); box.appendChild(card);
+    var err = el("p", "gate-err"); err.setAttribute("role", "alert"); err.hidden = true; box.appendChild(err);
+    var go = el("button", "solid gate-go", "Save my passcode"); go.type = "submit"; box.appendChild(go);
+    var links = el("div", "gate-links"), later = el("button", "gate-link", asked ? "Not now" : "Cancel"); later.type = "button";
+    later.addEventListener("click", function () { if (asked) try { sessionStorage.setItem("slate-pw-later", "1"); } catch (e) {} g.remove(); });
+    links.appendChild(later); box.appendChild(links);
+    var say = function (t, f) { go.disabled = false; go.textContent = "Save my passcode"; err.textContent = t; err.hidden = false; if (f) f.focus(); };
+    var send = function (path, body) { return fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return { error: "No connection. Try again." }; }); };
+    box.addEventListener("submit", function (e) {
+      e.preventDefault(); if (go.disabled) return; var v = a.value;
+      if (v.length < 8 || v !== v.trim()) { say("Use at least 8 characters, with no space at the start or end.", a); return; }
+      if (v !== b.value) { say("The two don't match. Type it again.", b); return; }
+      go.disabled = true; go.textContent = "Saving…"; err.hidden = true;
+      send("/api/password", { pass: slatePass(), next: v }).then(function (j) {
+        if (!j || !j.ok) { say((j && j.error) || "Couldn't save. Try again."); return; }
+        return send("/api/whoami", { pass: v }).then(function (w) {
+          if (!w || w.id !== "dj") { say("Saved, but Slate couldn't log in with it just now. This phone keeps your old passcode, which still works. Try again."); return; }
+          try { localStorage.setItem("slate-pass", v); localStorage.setItem("slate-own-pass", "1"); } catch (x) { say("This phone couldn't save it. Your old passcode still works here."); return; }
+          nativePost({ t: "pass", pass: v });
+          g.remove(); acctRows(); toast("Your new passcode is on. Save it in your Passwords app too.", null, 7000);
+        });
+      });
+    });
+    document.body.appendChild(g);
+  }
+  function pwCheck(n) {
+    var hc = document.documentElement.classList; if (!window.SLATE_SELF || (hc.contains("in-pane") && !hc.contains("pn-right"))) return;
+    var later = ""; try { later = sessionStorage.getItem("slate-pw-later") || ""; } catch (e) {}
+    if (later || ownPass() === "1") return;
+    if (ownPass() === "0") pwAsk(true); else if (n) setTimeout(function () { pwCheck(n - 1); }, 4000);  // the answer comes with the log-in check at the start
+  }
+  setTimeout(function () { pwCheck(3); }, 3500);
 
   // ---------- Settings > Account: the walkthrough, invites (DJ), log out ----------
   var inv = { list: [], link: "", busy: false, err: "", app: "", editApp: false };
@@ -972,6 +1026,7 @@
       b.dataset.sure = "1"; b.textContent = "Tap again to log out"; setTimeout(function () { delete b.dataset.sure; b.textContent = "Log out"; }, 4000);
     });
     else row("Not logged in", "This phone is just looking. Log in to save teams, rules and alerts.", "Log in", function () { if (window.slateAskPass) window.slateAskPass(); });
+    if (signed && ownPass()) row("Your passcode", ownPass() === "1" ? "You made your own." : "You're still on the first one. Make one you'll remember.", ownPass() === "1" ? "Change" : "Make my own", function () { pwAsk(false); });
     if (signed && window.slateGoogle) { var gb = el("div"); gb.id = "acct-google"; wrap.appendChild(gb); }
     if (signed) {
       head("Welcome");

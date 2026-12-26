@@ -132,6 +132,21 @@ export async function signupRoutes(req, env, url, h) {
     }
     return w && w.ok ? json({ ok: true, user }) : json({ error: "Couldn't save. Try again." }, 502);
   }
+  // POST /api/password {pass, next} (3.303.0, DJ, Dec 26: "have it prompt me to make my own password"): DJ makes his own
+  // passcode. Only his profile for now: everyone else picked theirs or keeps the one they have until he says so. Kept
+  // sealed in users/ownerpass, read by whoIs (worker/index.js). His first passcode still works, so he can't lock himself out
+  if (url.pathname === "/api/password") {
+    const me = await whoIs(env, p.pass);
+    if (!me) return json({ error: "Log in first." }, 403);
+    if (me.id !== "dj") return json({ error: "Ask DJ to change your passcode." }, 403);
+    const next = String(p.next || "");
+    if (next.length < 8 || next.length > 100 || next !== next.trim()) return json({ error: "Use at least 8 characters, with no space at the start or end." }, 400);
+    if (/^(.)\1+$/.test(next) || /^(12345678|password|passcode)/i.test(next) || next.startsWith("g1-")) return json({ error: "That passcode is too easy to guess. Pick another." }, 400);
+    if (await whoIs(env, next)) return json({ error: "That passcode can't be used. Pick a different one." }, 400);
+    const k = await passKey(env, next), w = await putDoc(env, "users/ownerpass", { k, at: new Date().toISOString() });
+    const back = w.ok ? await getDoc(env, "users/ownerpass") : null;  // read back: the phone switches only to one that's really there
+    return back && back.k === k ? json({ ok: true }) : json({ error: "Couldn't save. Try again." }, 502);
+  }
   if (url.pathname === "/api/handoff") {
     const hk = (t) => hmac(env, "handoff:" + String(t || ""));
     const hd = (await getDoc(env, "users/handoff")) || {}, list = hd.list || {};

@@ -70,6 +70,14 @@ async function getDoc(env, path) {
   const r = await fetch(`${SB}/rest/v1/docs?select=data&path=eq.${encodeURIComponent(path)}`, { headers: { apikey: env.SUPABASE_SECRET, Authorization: "Bearer " + env.SUPABASE_SECRET } });
   const rows = r.ok ? await r.json() : []; return rows[0] ? rows[0].data : null;
 }
+// the same read, but a read that failed (undefined) is told apart from a document that isn't there (null)
+async function readDoc(env, path) {
+  try {
+    const r = await fetch(`${SB}/rest/v1/docs?select=data&path=eq.${encodeURIComponent(path)}`, { headers: { apikey: env.SUPABASE_SECRET, Authorization: "Bearer " + env.SUPABASE_SECRET } });
+    if (!r.ok) return undefined;
+    const rows = await r.json(); return rows[0] ? rows[0].data || {} : null;
+  } catch (e) { return undefined; }
+}
 async function sha(s) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join(""); }
 import { signupRoutes, passKey } from "./signup.js";  // invite-only sign-up; kept down here, next to the one place that uses passKey
 // who a passcode belongs to: DJ (the Supabase passcode) or someone listed (by passcode hash) in users/registry
@@ -83,7 +91,11 @@ async function whoIsRaw(env, pass) {
   // admin: may invite and remove people and use the other admin-only actions. The owner's passcode always is one;
   // anyone else only if their users/registry entry says admin: true (nobody does today, and nothing in the app sets it).
   if (chk.ok && !/not allowed|error/i.test(chk.text)) return { id: "dj", name: "DJ", cap: 0, admin: true, user: String(((await getDoc(env, "users/owner")) || {}).user || "") };  // the owner's username (3.213.0) lives in users/owner
-  const reg = (await getDoc(env, "users/registry")) || {}, plainKey = await sha(pass), old = (reg.users || {})[plainKey];
+  // the passcode DJ made for himself (3.303.0, POST /api/password), kept sealed in users/ownerpass. The first one, in the
+  // database's save_doc, keeps working as the way back in. own: saves can't go through save_doc with this one (/api/save)
+  const [regDoc, ownDoc] = await Promise.all([getDoc(env, "users/registry"), getDoc(env, "users/ownerpass")]);
+  if (ownDoc && ownDoc.k && ownDoc.k === (await passKey(env, pass))) return { id: "dj", name: "DJ", cap: 0, admin: true, own: true, user: String(((await getDoc(env, "users/owner")) || {}).user || "") };
+  const reg = regDoc || {}, plainKey = await sha(pass), old = (reg.users || {})[plainKey];
   const u = old || (reg.users || {})[await passKey(env, pass)];  // the second: a passcode chosen at sign-up (signup.js)
   // 3.253.2 (security review, DJ said yes Dec 15, 2026): an entry stored the old way (under a plain SHA-256 of the passcode:
   // Drew, Dad and the test account, added by the GitHub action before invites) moves to the sealed kind the first time its
@@ -688,7 +700,9 @@ Answer with only <json>{"bg": "...", "why": "...", "next": "..."}</json>`;
         return json({ error: "Wrong username or passcode" }, 403);
       }
       // picked: false for people from before usernames, so the app asks them to pick one (DJ, Dec 3: "They pick one")
-      if (me) return json({ id: me.id, name: me.name, admin: !!me.admin, user: me.user || me.id, picked: !!me.user });
+      // own (DJ only): has he made his own passcode yet? The app asks him to when it's false; left out when it couldn't be read
+      let own; if (me && me.id === "dj") { const od = me.own ? { k: 1 } : await readDoc(env, "users/ownerpass"); if (od !== undefined) own = !!(od && od.k); }
+      if (me) return json({ id: me.id, name: me.name, admin: !!me.admin, user: me.user || me.id, picked: !!me.user, own });
       // sure: the database itself said this passcode is nobody's (3.253.8). Only then does a phone forget its saved
       // passcode; when the database couldn't be asked, the phone keeps it and tries again later.
       let sure = false;
@@ -699,14 +713,10 @@ Answer with only <json>{"bg": "...", "why": "...", "next": "..."}</json>`;
           const c = await rpc(env, "save_doc", { p_path: "prefs/passcheck", p_data: { at: new Date().toISOString(), via: "worker" }, p_pass: pw, p_merge: false });
           // read the people again and look: the check above treats a list it couldn't read as "not on it", so one failed
           // read used to sign out a phone whose passcode was right (Dec 26, 2026)
-          const list = async (path) => {
-            const r = await fetch(`${SB}/rest/v1/docs?select=data&path=eq.${path}`, { headers: { apikey: env.SUPABASE_SECRET, Authorization: "Bearer " + env.SUPABASE_SECRET } });
-            const rows = r.ok ? await r.json() : []; return rows[0] ? rows[0].data || {} : null;
-          };
-          const sealed = await passKey(env, pw), reg = await list("users/registry"), users = reg && reg.users;
-          let known = !users || !!users[await sha(pw)] || !!users[sealed];  // couldn't read it counts as known: the phone keeps its passcode
+          const sealed = await passKey(env, pw), reg = await readDoc(env, "users/registry"), users = reg && reg.users, od = await readDoc(env, "users/ownerpass");
+          let known = !users || od === undefined || (!!od && od.k === sealed) || !!users[await sha(pw)] || !!users[sealed];  // couldn't read it counts as known: the phone keeps its passcode
           if (!known && pw.startsWith("g1-")) {
-            const dv = await list("users/devices"), d = dv && (dv.keys || {})[sealed];
+            const dv = await readDoc(env, "users/devices"), d = dv && (dv.keys || {})[sealed];
             known = !dv || (!!d && Object.values(users).some((x) => x && x.id === d.id));
           }
           sure = !c.ok && /not allowed/i.test(c.text) && !known;
@@ -726,7 +736,7 @@ Answer with only <json>{"bg": "...", "why": "...", "next": "..."}</json>`;
       if (!me) return fail("Wrong passcode", 403);
       if (me.id === "dj") {
         if (!path || path.length > 200 || JSON.stringify(p.data || {}).length > 2000000) return fail("Not allowed", 403);
-        const r = await rpc(env, "save_doc", { p_path: path, p_data: p.data || {}, p_pass: String(p.pass || ""), p_merge: false });
+        const r = me.own ? await putDoc(env, path, p.data || {}) : await rpc(env, "save_doc", { p_path: path, p_data: p.data || {}, p_pass: String(p.pass || ""), p_merge: false });
         return r.ok ? json({ ok: true }) : fail(/not allowed/i.test(r.text) ? "Not allowed" : "Couldn't save " + r.status, /not allowed/i.test(r.text) ? 403 : 502);
       }
       if (!path.startsWith("u/" + me.id + "/") || path.length > 200 || JSON.stringify(p.data || {}).length > 400000) return fail("Not allowed", 403);
@@ -736,7 +746,7 @@ Answer with only <json>{"bg": "...", "why": "...", "next": "..."}</json>`;
     // Sign in with Google, tied to an existing profile (worker/google.js)
     if (url.pathname.startsWith("/api/google/")) return googleRoutes(req, env, url, { json, whoIs, getDoc, putDoc, patchDoc, passKey });
     // invite-only sign-up (signup.js)
-    if (url.pathname === "/api/invite" || url.pathname === "/api/invite-check" || url.pathname === "/api/signup" || url.pathname === "/api/handoff" || url.pathname === "/api/username") return signupRoutes(req, env, url, { json, whoIs, getDoc, putDoc, patchDoc });
+    if (url.pathname === "/api/invite" || url.pathname === "/api/invite-check" || url.pathname === "/api/signup" || url.pathname === "/api/handoff" || url.pathname === "/api/username" || url.pathname === "/api/password") return signupRoutes(req, env, url, { json, whoIs, getDoc, putDoc, patchDoc });
     return env.ASSETS.fetch(req);
   }
 };

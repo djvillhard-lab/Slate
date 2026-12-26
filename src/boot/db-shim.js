@@ -259,7 +259,7 @@
   // Settings > Log out: this phone forgets the passcode and its saved copies, then shows the log-in page
   window.slateLogOut = function () {
     forgetInApp();
-    try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf("slate-doc:") === 0) localStorage.removeItem(k); }); ["slate-pass", "slate-user", "slate-user-name", "slate-view-only", "slate-welcome", "slate-admin", "slate-handed"].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
+    try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf("slate-doc:") === 0) localStorage.removeItem(k); }); ["slate-pass", "slate-user", "slate-user-name", "slate-view-only", "slate-welcome", "slate-admin", "slate-handed", "slate-own-pass"].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
     location.reload();
   };
   function forgetInApp() { try { var h = nativeHost(); if (h) h.postMessage({ t: "pass", pass: "" }); } catch (e) {} }
@@ -480,7 +480,7 @@
   var ready = Promise.resolve();
   if (pass()) {
     var check = whoami().then(function (w) {
-      if (w && w.id) { var was = known; try { localStorage.setItem("slate-user", w.id); localStorage.setItem("slate-user-name", w.name || ""); if (typeof w.admin === "boolean") localStorage.setItem("slate-admin", w.admin ? "1" : ""); } catch (e) {} if (was && was !== w.id) location.reload(); return; }
+      if (w && w.id) { var was = known; try { localStorage.setItem("slate-user", w.id); localStorage.setItem("slate-user-name", w.name || ""); if (typeof w.admin === "boolean") localStorage.setItem("slate-admin", w.admin ? "1" : ""); if (typeof w.own === "boolean") localStorage.setItem("slate-own-pass", w.own ? "1" : "0"); } catch (e) {} if (was && was !== w.id) location.reload(); return; }
       // no answer: offline, or the server couldn't check. The saved passcode stays.
       if (!w || !w.wrong) return;
       // the server is sure this passcode is nobody's: forget it and ask again
