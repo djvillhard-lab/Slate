@@ -5,6 +5,14 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.314.0 (Dec 27, 2026)
+TestFlight: 3.296.0, no new build (web only)
+What's new: players who left a team are marked in every sport but soccer.
+- The asterisk and the line under the table now cover the NBA, WNBA, NHL, MLB and college football and basketball, on team pages and in a matchup's Player stats before the game: "traded to the Clippers on Dec 17", "signed with the Red Sox on Nov 17", "claimed off waivers by the Capitals on Nov 21".
+- A player sent to the minors is still with the team, so he isn't marked. College has no list of moves, so the line only says where he is now.
+- Soccer has nothing to mark: ESPN takes a player off a club's list when he leaves, so he isn't in the table.
+- NFL: signings with a new team show their date too.
+
 ## 3.313.2 (Dec 27, 2026)
 TestFlight: 3.296.0, no new build (web only)
 - Football box scores: each stat is one table again, with one player per line. On the open Duo, Rushing was split into two tables side by side, with the last column cut off.

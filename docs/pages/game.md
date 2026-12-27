@@ -11,10 +11,15 @@ Last updated: Dec 27, 2026, 3.313.0
 - Players who left (3.313.0, DJ: "Maybe an asterisk that explains he was sent to the Vikings on x date"): NFL Player stats before the
   start keep his row, with an asterisk and a line under each table he's in (`bxMoved` in `110-box-score.js`). `/api/moved?lg=nfl&team=`
   (`worker/moved.js`, kept an hour) lists someone only when he's off ESPN's roster file (which includes injured reserve, suspended and the
-  practice squad) and his own ESPN page has another team or "Free Agent". How and when comes from ESPN's transactions, his old team's list
+  practice squad) and either his own ESPN page has another team or "Free Agent", or his old team's newest transaction about him says waived,
+  released or traded and he isn't in its minors. How and when comes from ESPN's transactions, his old team's list
   first, then his new team's; if neither says, only the new team is named. ESPN once sent the Browns' stats for the Bills, so the
   team id of both files is checked. Check every team: `NODE_USE_ENV_PROXY=1 node scripts/moved_local.mjs nfl 13 16`.
-  Other leagues wait for DJ's OK: college has no transactions, and NHL and MLB rosters leave out players in the minors.
+  Every sport but soccer since 3.314.0 (DJ: "Build that for all sports"). ESPN files transactions by calendar year (`season=2026` is the
+  year, even for the NBA's 2027 season) and shows only this year's by default, so the worker asks for last year's too once a season
+  crosses New Year. College has no transactions ("Now at Keiser"). Soccer (checked Dec 27, 2026): no transactions, a player who leaves
+  is dropped from the club's list, and ESPN's player pages name youth or wrong clubs (Luke Shaw: "Leamington"), so nothing is marked. The
+  Premier League's Fantasy feed (`scripts/eplnews.py`) does keep players who left, with goals and assists, if DJ ever wants them added.
   Team pages' Player stats have it too since 3.313.1 (`tmStats` in `130-teams.js`; `tmMoved` reads `bxMvd`, which `bxMoved` fills).
 
 ## Open

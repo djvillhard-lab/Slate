@@ -128,4 +128,4 @@ Code: `src/app/130-teams.js` (Teams page, team pages), `src/app/132-standings.js
 
 ## 3.313.1 (Dec 27): players who left, on NFL team pages
 - DJ said yes to "Add the same asterisk to the stats tables on team pages?". `tmMoved` marks them, using the answer `bxMoved` keeps
-  (`110-box-score.js`); who left comes from `/api/moved` (rules and data traps in `docs/pages/game.md`). NFL only for now.
+  (`110-box-score.js`); who left comes from `/api/moved` (rules and data traps in `docs/pages/game.md`). Every sport but soccer since 3.314.0.

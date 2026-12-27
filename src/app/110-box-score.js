@@ -296,11 +296,12 @@
   }
   // 3.313.0 (DJ: "I want to show cousins here for the raiders, but some sort of way to show that he is no longer with the team", "Maybe an
   // asterisk that explains he was sent to the Vikings on x date"): season stats keep a player who has left, with an asterisk by his name and a
-  // line under each table he's in. Who left and where to comes from Slate's server (worker/moved.js); NFL first.
-  var bxMvd = {};
-  function bxMoved(wrap, t) {
-    var c = bxMvd[t.id];
-    if (!c || Date.now() - c.at > 36e5) c = bxMvd[t.id] = { at: Date.now(), p: rkFetch("/api/moved?lg=nfl&team=" + encodeURIComponent(t.id)).then(function (d) { if (!d || !d.moved) { delete bxMvd[t.id]; return {}; } return (c.d = d.moved); }) };
+  // line under each table he's in. Who left and where to comes from Slate's server (worker/moved.js). Every sport but
+  // soccer since 3.314.0: ESPN takes a soccer player off the list the day he leaves, so there's no row to mark.
+  var bxMvd = {}, BX_MOVED = /^(nfl|nba|wnba|nhl|mlb|ncaaf|ncaam|ncaaw)$/;
+  function bxMoved(wrap, t, lg) {
+    var k = lg + "|" + t.id, c = bxMvd[k];   // team ids repeat from league to league
+    if (!c || Date.now() - c.at > 36e5) c = bxMvd[k] = { at: Date.now(), p: rkFetch("/api/moved?lg=" + lg + "&team=" + encodeURIComponent(t.id)).then(function (d) { if (!d || !d.moved) { delete bxMvd[k]; return {}; } return (c.d = d.moved); }) };
     var mark = function (m) {
       wrap.querySelectorAll(".bxp-list").forEach(function (list) {
         var notes = el("div", "bx-moved");
@@ -499,7 +500,7 @@
       wrap.appendChild(mo);
     }
     if (!season) { var injL = bxInjuries(t); if (injL) wrap.appendChild(injL); }
-    else if (g.league === "nfl" && t.id) bxMoved(wrap, t);
+    else if (BX_MOVED.test(g.league) && t.id) bxMoved(wrap, t, g.league);
     // 3.165.0 (DJ: "Implement the new box score design and such app wide"): the Live feed's highlights (each column's team best lit, the standout
     // player's row tinted with a word on why) on every game box score: the quick look, the matchup page and finished games. Not on season stats.
     if (!season) { try { fdBoxShine(wrap, sport); } catch (e) {} }

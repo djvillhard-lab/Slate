@@ -328,9 +328,9 @@
     if (lg && BX_SPORT[lg] && e.id) { var gi = icon("back"); gi.setAttribute("class", "rg-go"); r.appendChild(gi); rgTap(r, "Open " + (me.homeAway === "home" ? "vs " : "at ") + on + ", " + d.toLocaleDateString("en-US", { month: "long", day: "numeric" }), function () { rgOpen(rgFromEvent(lg, e)); }); }
     return r;
   }
-  function tmMoved(wrap, id) {
-    bxMoved(wrap, { id: id });   // 110-box-score.js: asks the server once an hour and keeps the answer in bxMvd[id] (d, or p while it's on the way)
-    var c = bxMvd[id], mark = function (m) {
+  function tmMoved(wrap, id, lg) {
+    bxMoved(wrap, { id: id }, lg);   // 110-box-score.js: asks the server once an hour and keeps the answer in bxMvd (d, or p while it's on the way)
+    var c = bxMvd[lg + "|" + id], mark = function (m) {
       wrap.querySelectorAll(".tm-tbl-w").forEach(function (box) {
         var notes = el("div", "bx-moved"); notes.style.cssText = "margin:-12px 0 14px;padding:4px 4px 0";
         box.querySelectorAll("th[data-pid]").forEach(function (th) {
@@ -362,7 +362,7 @@
       sc.appendChild(tb); wrap.appendChild(sc);
     });
     // 3.313.1 (DJ said yes to "Add the same asterisk to the stats tables on team pages?"): the matchup page's mark for players who left
-    if (lg === "nfl" && teamInfo && teamInfo.id && window.SLATE_SELF) tmMoved(wrap, teamInfo.id);
+    if (BX_MOVED.test(lg) && teamInfo && teamInfo.id && window.SLATE_SELF) tmMoved(wrap, teamInfo.id, lg);
     return wrap.childNodes.length ? wrap : null;
   }
   function renderTeam() {
