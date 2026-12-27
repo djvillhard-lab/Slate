@@ -240,7 +240,7 @@ text: ONE idea, in one or two short sentences, 120 characters at most.
 - A habit means more of the same: when a team keeps running on 1st down, never tell a fan to expect a pass, or the other way round.
 - Look ahead with care: "watch for", "could", "look for" are fine. Never state the future as a fact or say how likely something is.
 - Players by last name, teams by nickname. Everyday words, not coach talk. No exclamation marks, no dashes between clauses, no emoji, no "I", "we" or "you", nothing about data or how things are counted.
-call: the id of one call exactly as written, when your line leads to it, or "none". Never a line that leans one way with a call that leans the other: "watch for a pass" can't carry a call for a run. Don't repeat the call's words in the line.
+call: the id of one call exactly as written, when your line leads to it, or "none". The marked calls are the fun of it: when calls are offered, look first for a fact that leads to one of them, and answer "none" only when none of them fits. Never a line that leans one way with a call that leans the other: "watch for a pass" can't carry a call for a run. Don't repeat the call's words in the line.
 The right feel (made-up teams and numbers):
 - "Harlan sees the ball when it matters: 4 of his 6 targets have come on 3rd down."
 - "The Comets have run on 9 of 11 1st downs, so the first snap here is no mystery until they throw one."
@@ -324,7 +324,7 @@ const shown = (G, reads) => reads.filter((x) => x.text).map((x) => { const m = x
 export async function readRoute(env, me, p, x) {   // x: { json, ctx, getDoc, mergeDoc, ask, logUsage, ctDay }
   const ev = String(p.ev || ""), path = String(p.path || "");
   if (!/^\d{3,14}$/.test(ev) || !/^football\/(nfl|college-football)$/.test(path)) return x.json({ error: "bad target" }, 400);
-  if (!RD_ALL && me.id !== "tester") return x.json({ ok: true, off: true, reads: [] });
+  if (!RD_ALL && !me.admin && me.id !== "tester") return x.json({ ok: true, off: true, reads: [] });
   const docPath = "live/read-" + ev, tune = me.id === "tester" && Number(p.at) > 0;
   const espn = fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/summary?event=${ev}`, { cf: { cacheTtl: 5 } }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const doc = tune ? {} : (await x.getDoc(env, docPath)) || {}, reads = Object.values(doc.reads || {}).sort((a, b) => (a.at < b.at ? -1 : 1));

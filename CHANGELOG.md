@@ -5,6 +5,13 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.315.0 (Dec 27, 2026)
+TestFlight: 3.296.0, no new build (web only)
+What's new: Slate's read, on trial on DJ's account.
+- Football Live feed: one short line above the newest play says what to watch for or what just changed, about once a drive and after some big plays. Some come with a call, like "No points on this drive", and Slate marks it right or wrong and keeps count.
+- Tap it to see the game's earlier calls. With a delay on, a line waits for its play.
+- It's written only while someone has that game's Live feed open. Everyone else gets it once DJ says it's ready.
+
 ## 3.314.1 (Dec 27, 2026)
 TestFlight: 3.296.0, no new build (web only)
 - Football Live feed: the end of a quarter, with its Game totals, stands on its own between drives. It used to sit under a drive's heading as if it were one of its plays. When a drive carries over into the next quarter, its earlier plays get their own heading below the break.

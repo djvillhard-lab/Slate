@@ -107,7 +107,7 @@
       return Promise.all([fdGet(bxSummaryUrl(g.league, ev)), status(g).kind === "live" ? fastPull(g.league, ev, cur.rawN && FAST_N[ev] ? Math.min(cur.rawN, FAST_N[ev]) : cur.rawN || FAST_N[ev] || 0, !(sp === "bball" || sp === "hockey" || sp === "football")) : null]).then(function (r) { if (r[0]) cur.rawN = fdPlayCount(r[0]); if (r[0] && r[1]) { try { fastMerge(sp, r[0], r[1]); } catch (e) {} } return r[0]; }); }).then(function (sum) {
       FD.busy = false; if (state.feedId !== g.id) return feedPoll();
       var changed = true;
-      if (sum) { FD.err = 0; FD.at = Date.now(); cur.sum = sum; cur.sumAt = Date.now(); changed = fdTake(g, sum); }
+      if (sum) { FD.err = 0; FD.at = Date.now(); cur.sum = sum; cur.sumAt = Date.now(); changed = fdTake(g, sum); try { rdAsk(g, cur.ev, cur.rawN); } catch (e) {} /* 3.314.0: Slate's read */ }
       else FD.err = (FD.err || 0) + 1;
       if (state.view === "feed" && changed) renderFeed(true);  // nothing new: leave the page alone
       var st = ((((sum || {}).header || {}).competitions || [])[0] || {}).status || {}, k = (st.type || {}).state, det = String((st.type || {}).shortDetail || st.type && st.type.detail || "");
@@ -973,6 +973,7 @@
   function fdSettle(body, g, anchor, aTop, sc) {
     try { fxDecorate(body, g); } catch (e) {}  // Dec 2026: Live feed extras (153-feed-extras.js): Since you left and the rest
     try { xcDecorate(body, g); } catch (e) {}  // 3.240.0: Explain this call (151-explain-call.js), before the page puts the reader's place back
+    try { rdDraw(body, g); } catch (e) {}  // 3.314.0: Slate's read (154-slates-read.js)
     fdSplit(body);
     var y = sc ? sc.scrollTop : (window.scrollY || 0), nw = body.querySelectorAll(".fd-list .fd-new").length;
     if (FD.unseenId !== g.id) { FD.unseenId = g.id; FD.unseen = 0; }

@@ -1,0 +1,18 @@
+/* 3.314.0: Slate's read above the newest play of a live football game (154-slates-read.js) */
+.rd { border-left: 3px solid var(--accent); border-radius: 8px; background: color-mix(in srgb, var(--accent) 8%, var(--card)); }
+.rd-b { display: block; width: 100%; min-height: 44px; padding: 8px 12px; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; }
+.rd-h { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); }
+.rd-h svg { width: 13px; height: 13px; color: var(--accent); }
+.rd-h b { font-weight: 800; color: var(--head); }
+.rd-n { margin-left: auto; font-variant-numeric: tabular-nums; }
+.rd-t { display: block; margin-top: 3px; font-size: 15px; font-weight: 700; line-height: 1.35; }
+.rd-c { display: flex; align-items: baseline; gap: 6px; margin-top: 4px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.rd-m { font-style: normal; font-weight: 800; }
+.rd-m:empty { width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--accent); box-sizing: border-box; align-self: center; flex: none; }
+.rd-c em { font-style: normal; margin-left: auto; }
+.rd-c .ok { color: var(--accent); }
+.rd-c .no { color: var(--live); }
+.rd-l { padding: 0 12px 8px; }
+.rd-o { margin: 0; padding: 7px 0; border-top: 1px solid var(--hair); font-size: 13px; color: var(--muted); }
+.rd-o .rd-c { margin-top: 0; color: var(--ink); }
+.rd-ot { display: block; margin-top: 2px; line-height: 1.35; }
