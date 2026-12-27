@@ -102,7 +102,7 @@
     // what it is highlighting", "less highlighting ... more so showing where to tap with, like, a banner at the bottom"):
     // 13 stops, one tap each; a finger shows where, and the words sit in a banner at the bottom (tourPlace)
     return [
-      { title: "Your slate", ask: "Tonight's games, picked by your slate rules. Tap a game.", text: "This is the quick look: the line, players to watch, then the live score.",
+      { title: "Your slate", ask: "Tonight's games, picked by your slate rules. Tap a game.", text: "This is the quick look: the line, players to watch, then the live score. On big days, the best game gets the stadium lights.",
         tap: ["#lineup-body .g"], cardOnly: true, done: function () { return !!tourFind(["#lineup-body .tray"]); }, at: ["#lineup-body .tray"], go: slate },
       { title: "Full matchup", ask: "Tap Full matchup.", text: "Everything on one game: the preview, a live play by play, then the box score.",
         tap: ["#lineup-body .tray-fm > *"], paneDone: true, done: function () { return state.view === "game"; }, at: ["#game-body"],

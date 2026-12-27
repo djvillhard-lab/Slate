@@ -11,13 +11,13 @@
   // It never starts under a finger. While it plays, redraws wait (render, renderLineup) and one follows it.
   // Drawing is CSS animation (styles/140-scenes.css); the only script while it plays keeps the page and the light on the card.
   var SCENES = {
-    lights: { name: "Stadium lights", ok: false, find: scnBigGame, draw: scnLights, still: scnLightsStill, ms: 5200, card: "scn-lit",
+    lights: { name: "Stadium lights", ok: true, find: scnBigGame, draw: scnLights, still: scnLightsStill, ms: 5200, card: "scn-lit",
       art: "M5 3h14v8H5zM9.7 3v8M14.3 3v8M5 7h14M12 11v10M8.5 21h7" }
   };
   var SCN = { id: "", pick: null, played: false, seen: false, play: null, late: false, down: false, moved: false, upAt: 0, since: 0, io: null, wait: 0 };
   function scnGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function scnSet(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
-  function scnTry() { var k = scnGet("slate-scene-try"); return k && SCENES[k] && isAdmin() ? k : ""; }
+  function scnTry() { var k = scnGet("slate-scene-try"); return k && SCENES[k] && !SCENES[k].ok && isAdmin() ? k : ""; }
   function scnOff() { return scnGet("slate-scene-off") === "1"; }
   // a team's share of games won, from its record ("13-1", "22-12-2"); null before it has played 8
   function scnPct(g, sd) {
@@ -231,7 +231,9 @@
     var box = $("l5-set"), r = $("scn-row"); if (!box || r) return;  // only the admin account has the Slate Labs card
     r = el("div", "scn-set"); r.id = "scn-row";
     r.appendChild(el("b", null, "Daily visuals")); r.appendChild(el("p", "hint", "New visuals for Today's Slate. Nobody else sees one until you approve it."));
-    Object.keys(SCENES).forEach(function (k) {
+    var ks = Object.keys(SCENES).filter(function (k) { return !SCENES[k].ok; });
+    if (!ks.length) r.querySelector(".hint").textContent = "Nothing is waiting for you. A new visual shows up here and on your slate.";
+    ks.forEach(function (k) {
       var l = el("div", "l5-set-r"), n = el("span", "scn-set-n"), b = el("button", "scn-bar-b", "Preview"); n.innerHTML = scnIcon(k); n.appendChild(el("span", null, SCENES[k].name));
       b.type = "button"; b.setAttribute("aria-label", "Preview " + SCENES[k].name); b.addEventListener("click", function () { scnPreview(k); });
       l.appendChild(n); l.appendChild(b); r.appendChild(l);

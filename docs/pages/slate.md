@@ -344,4 +344,5 @@ DJ: "Would like one liners to stick to one line as much as possible" (folded Duo
 - Afterwards two soft beams and the lit card stay, standing still. Reduce Motion: only that still picture, no freeze and no label. Works in light and dark looks.
 - Stadium lights: two teams at 60% wins or better after 8 games, football weighted a little; the card gets `.scn-lit`. Goes out when that game is final. Soccer is not judged (records leave out the table).
 - Check: `scripts/shots.py lineup --readonly --scene lights --teams "San Francisco 49ers"`.
-- Open: DJ's yes on Stadium lights. On approval also add it to the app tour and to the motion exception in docs/DESIGN.md. Next: one scene a day.
+- Approved: Stadium lights (DJ, Dec 27, 12:26 PM CT, "Add it for everyone"; live for everyone in Web 3.312.0). An approved scene drops out of the preview strip and Slate Labs. Each approval also gets a mention in the tour if it adds something to tap.
+- Next: one scene a day, each previewed by DJ first.
