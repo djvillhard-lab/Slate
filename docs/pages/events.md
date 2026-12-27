@@ -111,3 +111,7 @@ under the games, above Finished). Styles `src/styles/098-events.css`.
   schedule. ESPN has no season table for the DP World Tour or LIV, and lists no 2027 LIV events (checked Dec 26, 2026).
 - Not covered: alerts, the Board, the morning email and Simple mode don't know events, TGL included.
 - To test off season: `scripts/shots.py lineup --readonly --golf-demo live|over|pre` moves a past golf Sunday and a TGL match to the day shown.
+
+## 3.307.5 (Dec 27): add one by hand (DJ: "Can't add TGL matches to my slate")
+All games' TGL, golf and F1 cards had no +, so only a Slate rule could put them on the slate. `evAddBtn` / `evToggle` add the event's id to the
+day's `lineup.added` with the games; `computeSlate` skips `ev-` ids (they aren't games, so the day's game count and the Board leave them out).

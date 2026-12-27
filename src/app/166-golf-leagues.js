@@ -70,7 +70,7 @@
   // a TGL match drawn as a game card (the same parts as gameRow, so every design and the two-column view size it like a game)
   function tglCard(x, mode) {
     var day = state.date, open = state.openId === x.id, scored = state.showScores && x.kind !== "upcoming", redraw = function () { keepScroll(mode === "games" ? renderGames : renderLineup); };
-    var row = el("div", "g panel ev-tgl" + (x.kind === "over" && day >= todayInHome() ? " over" : ""));
+    var row = el("div", "g panel ev-tgl" + (mode === "games" ? " gpick" : "") + (x.kind === "over" && day >= todayInHome() ? " over" : ""));
     var main = el("div", "g-main"); main.setAttribute("role", "button"); main.tabIndex = 0; main.setAttribute("aria-expanded", open ? "true" : "false");
     main.setAttribute("aria-label", x.sides[0].name + " versus " + x.sides[1].name + ", TGL, " + timeText(x.start) + ". " + (open ? "Hide" : "Show") + " the match");
     if (mode !== "games" || x.post) { var lg = el("span", "g-lg"); lg.appendChild(svgIcon(RL_GOLF, false)); lg.appendChild(el("span", "lgn", "TGL")); if (x.post) lg.appendChild(el("span", "nt", "Playoffs")); main.appendChild(lg); }
@@ -87,6 +87,7 @@
     else side.appendChild(el("span", mode === "games" ? "s-time" : "s-cd", mode === "games" || ms <= 0 || u.h >= 24 ? timeText(x.start) : "in " + (u.h ? u.h + "h " : "") + u.m + "m"));
     x.nets.slice(0, 2).forEach(function (n) { var a = watchLink(n, "net", NET_SHORT[n] || n) || el("span", "net", NET_SHORT[n] || n); a.addEventListener("click", function (e) { e.stopPropagation(); }); side.appendChild(a); });
     row.appendChild(side);
+    if (mode === "games") row.appendChild(evAddBtn(x));
     var ln = tglLine(x);
     if (ln.length && (scored || x.kind === "upcoming")) { var hl = el("p", "hl hl-pre hl-rows"); ln.forEach(function (t) { hl.appendChild(el("span", "hl-row", t)); }); row.appendChild(hl); }
     teamStripe(row, { away: x.sides[0].name, home: x.sides[1].name, awayColor: x.sides[0].color, homeColor: x.sides[1].color, awayAlt: x.sides[0].alt, homeAlt: x.sides[1].alt }, ["away", "home"]);
@@ -94,7 +95,7 @@
     var flip = function (e) { if (e.target.closest && e.target.closest(".net, .tray")) return; state.openId = open ? null : x.id; redraw(); };
     main.addEventListener("click", flip);
     main.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(e); } });
-    row.addEventListener("click", function (e) { var t = e.target; if (main.contains(t) || (t.closest && t.closest(".tray, .net, a, button"))) return; flip(e); });
+    row.addEventListener("click", function (e) { var t = e.target; if (main.contains(t) || (t.closest && t.closest(".tray, .net, .add, a, button"))) return; flip(e); });
     return row;
   }
   // its quick look: points hole by hole, the singles pairings, then Standings (and Remove on the slate)

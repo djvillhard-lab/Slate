@@ -6,4 +6,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
-| DJ | Add golf, TGL and F1 to the slate by hand | `165-events.js`, `166-golf-leagues.js`, `050-slate-engine.js`, `250-actions.js`, `styles/098-events.css`, `docs/pages/events.md` | 2026-12-27 14:41 |

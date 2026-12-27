@@ -216,7 +216,7 @@
     var ids = [], set = {}, why = {};
     cands.forEach(function (c) { ids.push(c.g.id); set[c.g.id] = true; why[c.g.id] = c.why; });
     state.autoCount = ids.length;
-    (L.added || []).forEach(function (id) { if (!set[id] && !removed[id]) { ids.push(id); set[id] = true; why[id] = ["Added"]; } });
+    (L.added || []).forEach(function (id) { if (!set[id] && !removed[id] && !/^ev-/.test(id)) { ids.push(id);  /* golf, TGL and F1 added by hand are drawn by evOnSlate */ set[id] = true; why[id] = ["Added"]; } });
     state.slateIds = ids; state.slateSet = set; state.ruleMatch = match; state.why = why;
   }
   function lineupGames() {

@@ -301,6 +301,7 @@
     var lg = el("span", "g-lg ev-lg"); lg.appendChild(el("span", "nt", x.tour)); top.appendChild(lg);
     var bug = el("span", "bug" + (x.kind === "live" ? " live" : ""), x.kind === "live" ? (x.golf ? (x.round ? (x.tv ? "Day " : "Round ") + x.round : "Live") : "Live") : x.kind === "over" ? "Final" : x.tv && x.startsToday ? timeText(x.start) : x.golf ? "Upcoming" : timeText(x.start));
     top.appendChild(bug);
+    if (where === "games") top.appendChild(evAddBtn(x));
     // on the slate, an event can be taken off for the day like a game (3.186.1, DJ: "No way to remove the golf match today
     // from my slate"); it goes in the day's removed list with the games, so it stays off on every device
     if (where === "lineup") {
@@ -497,17 +498,38 @@
   function evRemoved(id) { return (state.lineup.removed || []).indexOf(id) !== -1; }
   function evRemove(x) {
     if (!state.lineupLoaded) { toast("Loading your slate…"); return; }
-    var L = state.lineup, before = L.removed.slice();
-    if (!evRemoved(x.id)) L.removed.push(x.id);
-    toast("Removed from slate", function () { L.removed = before; render(); saveLineup(); });
+    var L = state.lineup, before = { added: (L.added || []).slice(), removed: (L.removed || []).slice() };
+    L.added = before.added.filter(function (id) { return id !== x.id; }); L.removed = before.removed.slice();
+    if (evOnSlate(x)) L.removed.push(x.id);   // a rule or one of your golfers put it there
+    toast("Removed from slate", function () { var L2 = state.lineup; L2.added = before.added.slice(); L2.removed = before.removed.slice(); render(); saveLineup(); });
     render(); saveLineup();
+  }
+  // 3.307.5 (DJ, Dec 27: "Can't add TGL matches to my slate"): the + on All games, as every game has. A match, tournament or
+  // race added by hand is kept in the day's added list with the games
+  function evAdded(id) { return (state.lineup.added || []).indexOf(id) !== -1; }
+  function evToggle(x) {
+    if (evOnSlate(x)) { evRemove(x); return; }
+    if (!state.lineupLoaded) { toast("Loading your slate…"); return; }
+    if (isPastDay()) { toast("That day is over, so its slate is closed"); return; }
+    var L = state.lineup; L.removed = (L.removed || []).filter(function (id) { return id !== x.id; });
+    if (!evOnSlate(x)) L.added = (L.added || []).concat(x.id);
+    toast("Added to slate"); render(); saveLineup();
+  }
+  function evAddBtn(x) {
+    var on = evOnSlate(x), closed = isPastDay(), p = el("span", "add" + (on ? " on" : "")); if (on || !closed) p.appendChild(icon(on ? "check" : "plus"));
+    if (closed) return p;
+    p.classList.add("tap"); p.setAttribute("role", "button"); p.tabIndex = 0;
+    p.setAttribute("aria-label", (on ? "Remove " : "Add ") + x.name + (on ? " from" : " to") + " your slate");
+    var tog = function (e) { e.stopPropagation(); e.preventDefault(); evToggle(x); };
+    p.addEventListener("click", tog); p.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") tog(e); });
+    return p;
   }
   // ---------- golf as a card among the games (3.215.0, DJ: "on slate page, add men's golf as another matchup card, matching
   // the other ones ... Add it for first tee time in the round, but include tv coverage time on the matchup") ----------
   // A tour event with a tee time that day sits in the slate's time list at its first tee time, drawn like a game card:
   // the tour and tournament on top, the top two (and your golfers) as its rows with position, today and total, the round
   // or countdown and channels on the right, the TV windows as its line. Tap = the full leaderboard opens under it.
-  function evOnSlate(x) { return (evRuleOn(x) || evFavRows(x).length) && !evRemoved(x.id); }
+  function evOnSlate(x) { return (evAdded(x.id) || evRuleOn(x) || evFavRows(x).length) && !evRemoved(x.id); }
   // where the day's play stands: before the first tee, on the course, or done for the day (the tournament may go on)
   function evDayKind(x) {
     if (x.kind === "over" || state.date < todayInHome()) return "over";
