@@ -25,7 +25,8 @@ Ideas list DJ reviewed: https://claude.ai/artifact/RuJav7mSyEvgWHJfhPjNUh. DJ pi
   which way it went and why from ESPN's plays around it. "Goal awarded" / "decision cancelled" = the first call was changed; "Goal confirmed" / "decision confirmed" = it stood.
   The name in brackets on "VAR Decision: Goal" isn't always the scorer (it was the assister on Coventry's), so the scorer comes from the goal play. ESPN never says why a goal that was
   later given was first ruled out: the text says no reason was listed, never a guess. `VAR_HOW` replaces the usual three parts, and `explainCheck` turns away a lesson on what VAR is.
-  Soccer explanations are version 4 (`xcV`, same in `151-explain-call.js`), other sports 3. Card titles come from `scVar` in `147-live-feed-soccer.js`.
+  3.309.4: the score on "VAR Decision: No Goal" is the score before and after (the ruled-out goal was never in it, 15 of 15 checked); `explainCheck` turns away any other score.
+  Soccer explanations are version 5 (`xcV`, same in `151-explain-call.js`), other sports 3. Card titles come from `scVar` in `147-live-feed-soccer.js`.
 - **3.299.4 (DJ, Dec 25: "This explain this call has the 'wait' in it", "dumb this down a little so that anyone can understand it", keep names):**
   GB at CHI's pass interference read "Wait—the enforcement must be exact", started over and stopped mid-sentence. Cause: low effort left Claude
   working out the yard line in the answer itself, and the server saved whatever came back, cut at 600 characters.

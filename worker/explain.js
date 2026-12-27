@@ -7,7 +7,7 @@
 export const XC_V = 3;  // the explanation's version: older saved ones are hidden and can be asked for again (151-explain-call.js has the same)
 export const XC_SCHEMA = { type: "object", additionalProperties: false, required: ["call", "rule", "now"], properties: { call: { type: "string" }, rule: { type: "string" }, now: { type: "string" } } };
 
-export const xcV = (path) => (/^soccer\//.test(path || "") ? 4 : XC_V);  // soccer moved on when VAR decisions were reworked (3.309.3)
+export const xcV = (path) => (/^soccer\//.test(path || "") ? 5 : XC_V);  // soccer moved on when VAR decisions were reworked (3.309.3, 3.309.4)
 
 const clean = (s) => String(s || "").replace(/([a-z)])\.(?=[A-Z])/g, "$1. ").replace(/\s+/g, " ").trim();  // ESPN runs sentences together: "following a fast break.Goal awarded"
 const INIT = /\b([A-Z][a-z]?)\. ?([A-Z][\w'’\-]+)/g;  // "E.Williams"
@@ -45,8 +45,9 @@ function varFacts(list, i) {
   if (/^No Goal/i.test(dec) || /^GOAL OVERTURNED BY VAR/i.test(t)) {
     const g = back(/^GOAL OVERTURNED BY VAR/i, 240), m = /VAR: (.+?) \((.+?)\) scores/i.exec(g), team = m && m[2];
     const mine = (re) => { const s2 = back(re, 150) || ahead(re, 60); return s2 && (!team || s2.includes(team)) ? s2 : ""; };
+    const sc = (/^No Goal (.+)$/i.exec(dec) || /^VAR Decision: No Goal (.+?)\.?$/i.exec(ahead(/^VAR Decision: No Goal/i, 240)) || [])[1];
     const why = mine(/caught offside/i) || mine(/^Hand ?ball by/i) || mine(/^Foul by/i);
-    return out((m ? m[1] + " (" + team + ") put the ball in the net" : "The ball was put in the net") + (stood ? ", the referee ruled it out, and the video review agreed. No goal." : ", and the goal was taken away after a video review. No goal."), why);
+    return out((m ? m[1] + " (" + team + ") put the ball in the net" : "The ball was put in the net") + (stood ? ", the referee ruled it out, and the video review agreed. No goal." : ", and the goal was taken away after a video review. No goal."), why, sc ? ["The score, before and after (the ruled-out goal was never in it): " + sc] : []);
   }
   if (/^Goal\b/i.test(dec) || /Goal (awarded|confirmed) following VAR/i.test(t)) {
     const g = back(/^(Own )?Goal\b.*VAR Review/i, 300) || back(/^(Own )?Goal\b/i, 300), given = /Goal awarded following VAR/i.test(g) || (over && !/Goal confirmed following VAR/i.test(g));
@@ -119,8 +120,9 @@ ${fp.when ? "When: " + fp.when + "\n" : ""}${fp.facts.map((f) => f + "\n").join(
 const VAR_HOW = `This is a video review in soccer. The reader knows that referees check replays. They want to know exactly what was decided here, so never explain what VAR or a video review is or does.
 Answer in three parts. They are shown together as one short paragraph, so each follows on from the one before without repeating it:
 - call: one sentence. The decision, by name, and which way it went: what the call was before the review and what it is now, as "What was decided" says.
-- rule: one sentence. The reason in this case, from "Why", with only the few words needed to follow it, such as "Wissa was offside: he was ahead of the last defender when the pass was played to him". An offside player who isn't the scorer still rules the goal out; name him. When "Why" gives no reason, don't guess at offside, handball or a foul: say how the goal or play came about instead, and end that sentence with "but no reason was listed for the first call" only if the first call was changed.
-- now: one sentence. What it means for this game: a goal more or none, a penalty kick and what came of it, a team down to ten players for the rest of the game. For a goal that counts, the new score is fine. Leave out kickoffs and other routine restarts.`;
+- rule: one sentence. The reason in this case, from "Why", with only the few words needed to follow it, such as "Wissa was offside: he was ahead of the last defender when the pass was played to him". An offside player who isn't the scorer still rules the goal out; name him. When "Why" gives no reason, don't guess at offside, handball or a foul: for a goal, say how it was scored, and add "but no reason was listed for the first call" if the first call was changed; for anything else, say only that no reason was listed for the decision, and don't tie it to other plays.
+- now: one sentence. What it means for this game: a goal more or none, a penalty kick and what came of it, a team down to ten players for the rest of the game. Give a score only as the facts have it, never one worked out: a ruled-out goal leaves the score exactly as it was. Leave out kickoffs and other routine restarts.
+Don't say which card or call came before unless the facts do ("was raised to a red card" is enough), and leave out which side of the goal or goalkeeper a shot went to.`;
 
 export function explainPrompt(fp, league) {
   return `Someone watching a live game (${league}; ${fp.teams.map((t) => (t.home ? "home: " : "away: ") + t.name).join(", ")}) tapped "Explain this call" on a play in a sports app. They may never have watched this sport before. Explain the call so anyone can follow it.
@@ -173,6 +175,11 @@ export function explainCheck(ans, fp) {
   if (fp.var) {
     if (/\b(VAR|video (assistant )?(review|referees?|officials?))\b[^.]{0,20}\b(is|are|means|stands for|refers to) (a|an|the|when|where|officials?|referees?)\b/i.test(t)) return "it explained what video review is instead of this decision";
     if (!fp.var.why && /\b(offside|hand ?ball)\b/i.test(t)) return "it gave a reason the play-by-play doesn't";
+  }
+  if (fp.var) {  // 3.309.4: a ruled-out goal was "goes back to 3" when the score never moved
+    const known = (fp.text + " " + fp.facts.join(" ")).replace(/ (\d+), [^.\d]+ (\d+)(?=\.)/g, " $1-$2"), sc = new Set([...known.matchAll(/\b(\d+)-(\d+)\b/g)].flatMap((m) => [m[1] + "-" + m[2], m[2] + "-" + m[1]]));
+    for (const m of t.matchAll(/\b(\d+)[-–](\d+)\b/g)) if (!sc.has(m[1] + "-" + m[2])) return "the score " + m[0] + " isn't in the facts";
+    if (/\b(back|returns?|drops?|falls?) to (\d|one|two|three|four|five|six|no goals)/i.test(t)) return "it said the score went back; the score never included the ruled-out goal";
   }
   if (/[{}<>*#_`]/.test(t)) return "it had markdown, a jersey number or stray symbols";
   const noInit = t.replace(/\bI\. ?(?=[A-Z])/g, "");  // a player's initial ("I. Yiadom") isn't the word "I"
