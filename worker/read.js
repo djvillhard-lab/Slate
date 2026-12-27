@@ -170,12 +170,17 @@ export function readFacts(G, reads) {
   add(`Score: ${A.name} ${L.away}, ${H.name} ${L.home}. ${L.per > 4 ? "Overtime" : ord(L.per) + " quarter"}, ${L.clock} left in it.`);
   add(`The ${o} have the ball${L.eDown ? ": " + ord(L.eDown) + " and " + (L.eY2e <= L.eDist ? "goal" : L.eDist) + ", " : ", "}${y2e} yards from the end zone.${y2e <= 45 ? " A field goal from here would be about " + (y2e + 18) + " yards." : ""}`);
   if (d.plays.length) {
-    const s = d.plays.filter((x) => x.snap), rn = s.filter((x) => x.kind === "run");
+    const s = d.plays.filter((x) => x.snap), rn = s.filter((x) => x.kind === "run"), P = d.plays[d.plays.length - 1], mv = P.y2e - P.eY2e;
     add(`This drive: started ${d.from} yards from the end zone, ${count(s.length, "play")}, ${count(rn.length, "run")} and ${count(s.length - rn.length, "pass play")}.`);
-    add(`The last play: ${L.t.slice(0, 260)} (It moved the ball ${L.y2e - L.eY2e >= 0 ? "forward " + (L.y2e - L.eY2e) : "back " + (L.eY2e - L.y2e)} yards.)`);
-  } else add(`This drive is just starting. How they got the ball: ${L.t.slice(0, 260)}`);
+    add(`The last play: ${P.t.slice(0, 260)}${P.eOff === O.id && Math.abs(mv) < 100 ? ` It moved the ball ${mv >= 0 ? "forward " + mv : "back " + -mv} yards.` : ""}${mv < 0 && P.y2e <= 45 ? ` Before it, a field goal would have been about ${P.y2e + 18} yards.` : ""}`);
+  } else {
+    add(`This drive is just starting. How they got the ball: ${L.t.slice(0, 260)}`);
+    if (old.length >= 3 && y2e < Math.min(...old.map((x) => x.from)) - 4) add(`This is the ${o}' best starting spot of the game.`);
+  }
   if (old.length) add(`${o} drives so far, first to latest: ${old.map((x) => x.done).join(", ")}.`);
   const theirs = G.poss.filter((x) => x.off === D.id && x.done && x.plays.length); if (theirs.length) add(`${df} drives so far, first to latest: ${theirs.map((x) => x.done).join(", ")}.`);
+  let dry = 0; while (dry < old.length && !SCORE.test(old[old.length - 1 - dry].done)) dry++; if (dry >= 3 && dry < old.length) add(`The ${o} have no points on their latest ${dry} drives.`);
+  let hot = 0; while (hot < old.length && SCORE.test(old[old.length - 1 - hot].done)) hot++; if (hot >= 2) add(`The ${o} have scored on each of their latest ${hot} drives.`);
   // points in a row by one team
   let run = 0, who = ""; for (let k = G.plays.length - 1; k > 0; k--) { const a = G.plays[k], b = G.plays[k - 1], da = a.away - b.away, dh = a.home - b.home; if (da > 0 || dh > 0) { const w = da > 0 ? A.name : H.name; if (who && w !== who) break; who = w; run += Math.max(da, dh); } }
   if (run >= 10) add(`The ${who} have scored the last ${run} points.`);
@@ -183,6 +188,7 @@ export function readFacts(G, reads) {
   const f1 = mine.filter((x) => x.down === 1 && x.kind !== "scramble"), r1 = f1.filter((x) => x.kind === "run").length, h1 = f1.slice(-6);
   if (f1.length >= 6) add(`${o} on 1st down in this game: ${count(r1, "run")}, ${count(f1.length - r1, "pass", "passes")}. The latest ${h1.length}: ${h1.map((x) => (x.kind === "run" ? "run" : "pass")).join(", ")}.`);
   const t3 = mine.filter((x) => x.down === 3), c3 = t3.filter((x) => x.first).length; if (t3.length >= 3) add(`${o} on 3rd down: ${c3} for ${t3.length}.`);
+  const t7 = t3.filter((x) => x.dist >= 7); if (t7.length >= 3 && t7.length < t3.length) add(`${o} on 3rd down with 7 yards or more to go: ${t7.filter((x) => x.first).length} for ${t7.length}.`);
   // receivers and runners, counted from the plays
   const rec = {}; mine.forEach((x) => { if (x.kind !== "pass" || !x.to) return; const r = rec[x.to] = rec[x.to] || { n: x.to, tgt: 0, c: 0, y: 0, half: 0, t3: 0 }; r.tgt++; if (x.down === 3) r.t3++; if (x.per > 2) r.half++; if (x.caught) { r.c++; r.y += x.yds; } });
   const B = (k, n) => G.box[k + "|" + O.id + "|" + n] || {}, own = (a, b) => (a >= 0 ? a : b);
@@ -209,30 +215,36 @@ export function readFacts(G, reads) {
     if (L.eDown === 3 && L.eDist >= 8 || L.eDown === 2 && L.eDist >= 10) can("short3", `${ord(L.eDown)} and ${L.eDist} now`); else if (L.eDown !== 3 && t3.length >= 4 && c3 / t3.length <= .3) can("short3", `${c3} for ${t3.length} on 3rd down`);
     if (f1.length >= 8 && y2e > 25) { const share = r1 / f1.length; if (share >= .7) can("run1", `${r1} runs on ${f1.length} 1st downs`); else if (share < .3) can("pass1", `${f1.length - r1} passes on ${f1.length} 1st downs`); }
   }
-  return { facts: f, calls, off: O, def: D, pid: L.id, poss: d.start };
+  return { facts: f, calls, fresh: !d.plays.length, off: O, def: D, pid: L.id, poss: d.start };
 }
 
-export const RD_SCHEMA = { type: "object", additionalProperties: false, required: ["text", "call"], properties: { text: { type: "string" }, call: { type: "string" } } };
+export const RD_SCHEMA = { type: "object", additionalProperties: false, required: ["from", "text", "call"], properties: { from: { type: "array", items: { type: "integer" } }, text: { type: "string" }, call: { type: "string" } } };
 export function readPrompt(F, moment, reads) {
-  const past = (reads || []).filter((x) => x.text).slice(-4).map((x) => "- " + x.text);
+  const past = (reads || []).filter((x) => x.text).slice(-5).map((x) => "- " + x.text);
   return `You write one line at the top of a live football game's play-by-play in a sports app. It is what a sharp friend on the couch would say right now: something to watch for, what just changed, or where this drive is headed.
 
 What is known, counted from this game's plays:
-${F.facts.map((x) => "- " + x).join("\n")}
+${F.facts.map((x, i) => i + 1 + ". " + x).join("\n")}
 
-Why now: ${moment.why === "new" ? "the " + F.off.name + " have just taken over" : "the last play mattered (" + moment.why + ")"}.
+Why now: ${moment.why === "new" ? "the " + F.off.name + " have the ball" + (F.fresh ? " and this drive is just starting" : "") : "the last play mattered (" + moment.why + ")"}.
 ${past.length ? "\nLines already shown in this game. Say something new, about a different player or idea:\n" + past.join("\n") + "\n" : ""}
-Calls you may attach. The app shows a call under your line and later marks it right or wrong in front of everyone:
+Calls you may attach. The app prints a call under your line and later marks it right or wrong:
 ${F.calls.length ? F.calls.map((c) => `- ${c.id} = "${c.say}" (${c.why})`).join("\n") : "- none this time"}
 
-text: one or two short sentences, 130 characters at most.
-- Lead with the point, then the number behind it. Pick the one fact that tells a fan something they may not have noticed. Never just repeat the score, the down or the last play: they can see those.
-- Use only what is listed above, with every number and name exactly as given and about the same thing. No other stats, no season talk, no injuries, no guesses at why. Never say how likely something is.
-- Look ahead with care: "watch for", "could", "look for" are fine; never state the future as a fact.
-- Players by last name, teams by nickname. Everyday words, not coach talk. No exclamation marks, no dashes between clauses, no emoji, no "I", "we" or "you", nothing about data or plays being counted.
-- If you attach a call, the line has to lead to it and must not contradict it. Don't repeat the call's words; the app prints them.
-call: the id of one call exactly as written, when the facts truly back it, or "none".
-If nothing here is worth a fan's time, answer with an empty text and "none". Staying quiet is better than filler.`;
+from: the numbers of the one or two facts your line is built on, and no more.
+text: ONE idea, in one or two short sentences, 120 characters at most.
+- Pick the fact that tells a fan something they may not have noticed, then say what it means for the next few plays. A line is not a list: one number is best, two at most.
+- Use only the facts you listed in from, with their numbers and names exactly as given and about the same thing. No other stats, no season talk, no injuries, no guesses at why something is so.
+- Never just repeat the score, the down or the last play: they can see those. After a sack, a flag or a long gain, say what it changed.
+- Look ahead with care: "watch for", "could", "look for" are fine. Never state the future as a fact or say how likely something is.
+- Players by last name, teams by nickname. Everyday words, not coach talk. No exclamation marks, no dashes between clauses, no emoji, no "I", "we" or "you", nothing about data or how things are counted.
+call: the id of one call exactly as written, when your line leads to it, or "none". Don't repeat the call's words in the line.
+The right feel (made-up teams and numbers):
+- "Harlan sees the ball when it matters: 4 of his 6 targets have come on 3rd down."
+- "The Comets have run on 9 of 11 1st downs. Watch for a fake handoff and a deep shot."
+- "That sack hurts: a 41-yard field goal is now about 50."
+- "The Comets are 1 for 7 on 3rd down, so the first two plays matter most here."
+If no fact here is worth a fan's time, answer with an empty from, an empty text and "none". Staying quiet is better than filler.`;
 }
 
 const WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
@@ -243,27 +255,36 @@ export function readCheck(ans, F) {
   if (!t) return id === "none" ? "" : "a call without a line";
   if (t.length < 25) return "it was too short"; if (t.length > 160) return "it was too long (" + t.length + " characters, 130 at most)";
   if (!/[.?]$/.test(t)) return "the sentence was not finished";
+  if ((t.match(/\d+/g) || []).length > 5) return "it was a list of numbers";
   if (/[{}<>*#_`!—–]|\p{Extended_Pictographic}/u.test(t)) return "it had an exclamation mark, a dash or stray symbols";
   if (/(^|[^\w'’])(I|I['’]\w+|me|my|we|we['’]\w+|our|us|you|your)(?![\w'’])/i.test(t)) return "it used I, we or you";
   if (/\b(ESPN|data|facts?|stats? (say|show)|according|percent|likely|probab\w*|guarantee\w*|will (score|punt|win|run|throw|convert))\b|%/i.test(t)) return "it said how likely something is, stated the future as a fact, or talked about its source";
-  const src = F.facts.join(" ") + " " + F.calls.map((c) => c.why + " " + c.say).join(" "), known = new Set((src.match(/\d+/g) || []).map(Number));
-  for (const m of t.match(/\d+/g) || []) if (!known.has(+m)) return "the number " + m + " isn't in what it was given";
-  for (const w of t.toLowerCase().match(/[a-z]+/g) || []) if (WORDS[w] > 2 && !known.has(WORDS[w])) return "the number " + w + " isn't in what it was given";
-  const has = new Set((src + " " + F.off.city + " " + F.def.city + " Red Zone").match(/[A-Z][\w'’\-]+/g) || []);
-  for (const m of t.matchAll(/(^|[.?] )?([A-Z][\w'’\-]+)/g)) { const w = m[2].replace(/['’]s?$/, ""); if (m[1] == null && !has.has(w) && !has.has(m[2])) return "the name " + m[2] + " isn't in what it was given"; }
+  const from = [...new Set(ans.from || [])].map((n) => F.facts[n - 1]).filter(Boolean); if (!from.length || from.length > 3) return "from has to name the one or two facts the line is built on";
+  const src = from.join(" ") + " " + ((F.calls.find((c) => c.id === id) || {}).why || ""), known = new Set((src.match(/\d+/g) || []).map(Number));
+  for (const m of t.match(/\d+/g) || []) if (!known.has(+m)) return "the number " + m + " isn't in the facts it named";
+  for (const w of t.toLowerCase().match(/[a-z]+/g) || []) if (WORDS[w] > 2 && !known.has(WORDS[w])) return "the number " + w + " isn't in the facts it named";
+  const has = new Set((src + " " + F.off.name + " " + F.def.name + " " + F.off.city + " " + F.def.city + " Red Zone").match(/[A-Z][\w'’\-]+/g) || []);
+  for (const m of t.matchAll(/(^|[.?] )?([A-Z][\w'’\-]+)/g)) { const w = m[2].replace(/['’]s?$/, ""); if (m[1] == null && !has.has(w) && !has.has(m[2])) return "the name " + m[2] + " isn't in the facts it named"; }
   return "";
 }
 // the second read, before anyone sees it: does every part of the line follow from the numbers?
-export const RD_REVIEW = { type: "object", additionalProperties: false, required: ["problem"], properties: { problem: { type: "string" } } };
+export const RD_REVIEW = { type: "object", additionalProperties: false, required: ["check", "ok", "problem"], properties: { check: { type: "string" }, ok: { type: "boolean" }, problem: { type: "string" } } };
 export function readReview(F, ans) {
   const c = F.calls.find((x) => x.id === ans.call);
-  return `A sports app is about to show this line during a live football game: "${clean(ans.text)}"${c ? ` Under it, its call: "${c.say}".` : ""}
+  return `A sports app is about to show this line during a live football game: "${clean(ans.text)}"
 
 What is known, counted from this game's plays:
 ${F.facts.map((x) => "- " + x).join("\n")}
 
-Check it like a careful editor. It has a problem when a number is put on the wrong player, team, down or span of the game; when it says something happened that isn't above; when it mixes up which team has the ball; when it gives a reason or a trend the numbers don't show; or when the line and the call pull in opposite directions. Looking ahead ("watch for", "could") is fine, and so is a wording you would only have put differently.
-problem: what is wrong, in one short sentence, or an empty string when it is right.`;
+check: go through the line one claim at a time, next to what is known, in 60 words at most.
+ok: false only when something in it is really wrong:
+- a number is put on the wrong player, team, down or part of the game;
+- it says something happened, or is true of this game, that isn't above or doesn't follow from it;
+- it mixes up which team has the ball, or gives a cause the numbers don't show;
+- a sentence makes no sense to a football fan.${c ? `
+- it points the opposite way from the prediction shown under it: "${c.say}".` : ""}
+Otherwise ok is true. Looking ahead ("watch for", "could", "look for") is an opinion and always fine, and so is leaving things out, rounding down to the point, or a wording you would have put differently.${c ? " The prediction itself is a guess on purpose: don't judge whether it will come true." : ""}
+problem: when ok is false, what is wrong in one short sentence; otherwise an empty string.`;
 }
 
 // ---- POST /api/read {pass, ev, path} ----
@@ -287,7 +308,7 @@ export async function readWrite(ask, F, moment, reads) {
     const w = await go(RD_SCHEMA, readPrompt(F, moment, reads) + (bad ? "\n\nAn earlier line was turned away: " + bad + ". Write one without that problem, or stay quiet." : "")); if (w.err) return { err: w.err, spent, tries };
     bad = w.o ? readCheck(w.o, F) : "it was not finished";
     if (!bad && !clean(w.o.text)) return { quiet: true, why: "nothing to say", spent, tries };
-    if (!bad) { const v = await go(RD_REVIEW, readReview(F, w.o)); if (v.err) return { err: v.err, spent, tries }; bad = v.o ? clean(v.o.problem).replace(/\.$/, "").slice(0, 300) : "it could not be checked"; }
+    if (!bad) { const v = await go(RD_REVIEW, readReview(F, w.o)); if (v.err) return { err: v.err, spent, tries }; bad = !v.o ? "it could not be checked" : v.o.ok ? "" : clean(v.o.problem).replace(/\.$/, "").slice(0, 300) || "the second read turned it away"; }
     tries.push({ text: clean((w.o || {}).text), call: (w.o || {}).call, bad });
     if (!bad) return { ans: { text: clean(w.o.text), call: w.o.call === "none" ? "" : w.o.call }, spent, tries };
   }
