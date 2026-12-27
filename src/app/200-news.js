@@ -1,12 +1,9 @@
   // ---------- by channel ----------
   function chanKind(n) { return NATIONAL_TV.indexOf(n) !== -1 ? "national" : isStreaming(n) ? "streaming" : "regional"; }
-  // ---------- News (3.45.0): a quick-look dashboard written by Claude, only when Generate is tapped ----------
-  // 1. Press Box: the Custom news page card (pick matchups and leagues, then Generate: one Claude request), then free
-  //    headlines (201-news-custom.js, 3.131.0). 2. The page, on its own screen: when it was generated + Regenerate, Top news, then
-  //    Games | Teams | Leagues tabs. 3. Tap a game, team or league for a deeper breakdown, written on first tap and
-  //    saved (shared by everyone). Free ESPN and Athletic headlines are handed to Claude as facts and link out.
+  // ---------- Explore's news feeds and helpers (the page itself: 204-discover.js; the view is still called "news") ----------
   var ATH_SLUG = { nfl: "nfl", ncaaf: "college-football", nba: "nba", mlb: "mlb", nhl: "nhl", ncaam: "college-basketball", ncaaw: "womens-college-basketball", wnba: "wnba", mls: "mls", epl: "premier-league", ucl: "champions-league" };
   var NW_LGS = ["nfl", "ncaaf", "nba", "nhl", "ncaam", "mlb", "epl", "ucl", "mls", "ncaaw", "wnba", "laliga", "seriea", "bundesliga", "ligue1"];
+  var nwx = { past: null };   // an earlier day picked with the day arrows
   var nw = { feeds: {}, subs: {}, docs: {}, tab: null, deep: null, opts: false, optsAt: null, lg: null };
   // one league's headlines: ESPN's news feed plus The Athletic's section feed, newest first (cached 10 minutes)
   // fresh (a league briefing's Generate, 3.80.0): fetch again unless the last fetch is under a minute old
@@ -55,8 +52,6 @@
   // quick hits: the tag on its own line above the text, so every line of text starts at the same edge
   // emojis (3.52.2, DJ's ask): one in front of a section label or tag, never inside the text Claude wrote
   function nwEm(e) { var s = el("span", "nx-em", e); s.setAttribute("aria-hidden", "true"); return s; }
-  // a tag Claude wrote as Hot (or Red-hot, On fire, Heating up) gets the 🔥 and red; Cold gets the 🧊 (3.52.3)
-  var NW_HOT = /^(red[- ]?hot|hot|on fire|heating up)\b/i, NW_COLD = /^(ice[- ]?cold|cold|cooling off)\b/i;
   // one emoji per tag, by what kind of story it is (3.82.0; DJ asked for emojis on News tags, never in the text)
   var NW_CATS = [[/injur|hurt|out\b|doubt|questionable|ir\b/i, "🚑"], [/trade|deal|swap|transfer/i, "🔁"], [/sign|contract|extension|agree/i, "✍️"], [/fire|coach|hire|staff/i, "📋"],
     [/upset|stun|shock/i, "😱"], [/record|milestone|history|career|season[- ]high/i, "📈"], [/streak|run\b|rolling|won \d/i, "🔥"], [/slump|skid|lost \d|losing/i, "🧊"], [/suspen|ban|fine|discipline/i, "⛔"],
@@ -88,13 +83,6 @@
     });
     return best;
   }
-  // a game's two teams for its notes: the app's own team, or (a national team, 3.84.2) one made from the game with its
-  // flag colors, the main color as the game's pair shows it (the away side switches when the two clash) and the other second
-  var NW_NAT_ALIAS = { "united states": ["us", "usa", "usmnt", "americans", "u s"], "usa": ["us", "united states", "usmnt", "americans"], "mexico": ["el tri", "mexican"], "south korea": ["korea"], "korea republic": ["korea", "south korea"] };
-  // the big story's photo (3.94.2, DJ: a Pochettino story showed Sir Jim Ratcliffe): when the headline names a person,
-  // only a photo ESPN says shows that person, from the story itself or any other story in the league's feed; none fits,
-  // no photo. A headline about a team keeps the story's own photo (or a story about the same team, 3.82.1).
-  var NW_NOT_NAME = { this: 1, that: 1, with: 1, from: 1, after: 1, week: 1, sunday: 1, monday: 1, tuesday: 1, wednesday: 1, thursday: 1, friday: 1, saturday: 1, league: 1, premier: 1, champions: 1, cup: 1, final: 1, season: 1, coach: 1, manager: 1 };
   // ----- the live feed's look on News (3.82.0, DJ: "match the live feed designs, be creative") -----
   // a team named by Claude ("Philadelphia 76ers", "76ers") → the app's team (colors, abbreviation, logo)
   function nwTeam(name, lg) {
@@ -113,11 +101,6 @@
   nw.imgs = {};
   function nwImg(src, cls) { var k = cls + "|" + src, im = nw.imgs[k]; if (!im) { im = nw.imgs[k] = document.createElement("img"); im.className = cls; im.alt = ""; im.onerror = function () { im.remove(); im.dead = 1; }; im.src = src; } return im.dead ? null : im; }
   function nwItem(lg, url) { return url ? ((((nw.feeds[lg] || {}).items) || []).filter(function (a) { return a.url === url; })[0] || null) : null; }
-  // ----- the tabs (3.80.0, DJ's ask): Press Box (the personal page) first, then one tab per league -----
-  // A league tab is a one-tap briefing: Claude reads the newest ESPN and Athletic headlines and searches the web.
-  // It's the same shared write-up as a league's breakdown (newsdeep/<today>-l-<league>), always for today, and
-  // writes only on a tap (Generate, or Update once one exists). The picked tab lasts while the app is open.
-  var NW_HOME = "Press Box";
   function nwBriefLgs() {
     var ok = nwLeagueKeys(), ord = (state.gamesOrder || []).filter(function (k) { return ok.indexOf(k) !== -1; });
     if (ord.length < 3) ord = ORDER.filter(function (k) { return ok.indexOf(k) !== -1; });
@@ -141,13 +124,8 @@
       if (!nwHeld) { nwHeld = true; (function wait() { setTimeout(function () { if (agBusy()) wait(); else { nwHeld = false; keepScroll(renderNews); } }, 150); })(); }
       return;
     }
-    // News is always today's (3.82.2, DJ): the app keeps the day it was on, so after a night left open, News (and
-    // Regenerate's game picker) still had last night's slate. Opening News on an earlier day moves the app to today.
     // an earlier day picked under "Earlier" stays put (3.104.0)
     var today0 = todayInHome(); if (state.date === today0 || state.view !== "news") nwx.past = null;
-    if (false && state.date < today0 && !nw.toToday && nwx.past !== state.date) {   // 3.144.2: News has no day of its own any more, so it leaves the app's day alone
-       nw.toToday = 1; setTimeout(function () { nw.toToday = 0; if (state.view === "news" && state.date < todayInHome()) setDate(todayInHome()); }, 0); }
-    var tb = $("nw-tabs"); tb.textContent = ""; tb.hidden = true;
     var body = $("nw-body"); body.textContent = ""; body.className = "nx";
     // 3.139.0 (DJ): News is the Front Page for everyone (203-news-front.js). Press Box, the league tabs, the custom page and
     // their Generate buttons were retired then; their code came out on Dec 26, 2026 (git history has it: docs/pages/news.md).

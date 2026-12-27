@@ -6,7 +6,7 @@ Code: `src/styles/100-glass.css` only (loaded last in `src/shell.html`). No JS.
 
 ## Done
 - Release 1, 3.125.0: header with no bar or line and a blurred scroll edge (`header.top::before`), header buttons as
-  glass circles, tab rows (`.strip`, `.nw-tabs`: All games, News, Box Office) as one glass capsule with a lit lozenge,
+  glass circles, tab rows (`.strip`: All games, Box Office) as one glass capsule with a lit lozenge,
   second-row filters (`.substrip`) as plain words with the accent, Time/League, Board and Live as glass pills.
 
 - Part 2, 3.126.0: painted capsules for buttons on cards and pages (`.g-feed`, `.gv-act`, `.myb-chip`, `.outline`,

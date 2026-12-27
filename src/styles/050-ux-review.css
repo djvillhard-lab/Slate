@@ -154,9 +154,6 @@ html[data-strip][data-nback] #dock-back { display: none !important; }
 /* one header for every page: the Slate mark, the page's name in the slate title's type, and a line under it */
 header.top { border-bottom: 1px solid var(--line); }
 html[data-view="games"] header.top #strip { margin-bottom: 0; }
-/* News */
-.nw-tabs { display: flex; gap: 16px; overflow-x: auto; padding: 2px 4px 0; margin: 0 0 14px; scrollbar-width: none; border-bottom: 1px solid var(--hair); }
-.nw-tabs::-webkit-scrollbar { display: none; }
 
 /* Settings: the actions that used to sit behind the header's buttons, as rows with round icons like the menu's */
 .set-acts { display: grid; gap: 8px; margin: 4px 0 8px; }
@@ -174,18 +171,6 @@ html .dock-day[hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) { html .dock-day { animation: none; } }
 html .dock-day .dd-arrow { width: 36px !important; height: 36px !important; border-radius: 50% !important; display: grid; place-items: center; }
 html .dock-day .dd-arrow:active { background: var(--raise); }
-
-.nw-tabs[hidden] { display: none; }
-/* News tabs (3.80.0): Press Box (the personal page) first, then a one-tap briefing per league. The row is the
-   app's league tabs (.strip / .lg-tab, as in Box Office), scrolled sideways; the button on a briefing's top card
-   is the page's Regenerate button at a full 44-point height. */
-.nx > .nx-strip { margin: 0 0 12px; padding-left: 2px; padding-right: 2px; }
-.nx-strip .lg-tab { white-space: nowrap; }
-.nx-bf { margin-top: 0; }
-.nx-bf .nx-regen { min-height: 44px; }
-.nx-bf .nx-busy.sm { flex: none; }
-.nx .nx-bgo { margin-top: 12px; }
-.nx .nx-bgo + .nx-note { margin-top: 10px; }
 /* the page's own menu button, Back and the menu capsule use the same frosted glass as the day picker (and the app's menu) */
 /* clear glass like Apple's (the app's own menu): mostly see-through, lightly blurred, a bright edge */
 :root { --glass-clear: rgba(255, 255, 255, .13); --glass-edge: rgba(255, 255, 255, .16); }
@@ -348,110 +333,6 @@ header.top .toprow { border-bottom: 1px solid var(--line); }
   .gv-watch > .tp > .tp-tags { grid-column: 2; display: flex; flex-wrap: wrap; justify-content: flex-start; margin-top: 4px; }
   .gv-watch > .tp > .tp-tags:empty { display: none; }
 }
-/* News redesign (3.82.0, DJ: "match the live feed designs, be creative"): every story is a live-feed box with a 4px
-   edge in its team's color (--nx-team) and a light tint of it, a meta row (logo + team on the left, tag pills on the
-   right, one emoji each), players as Box Office headshots in team-color circles, injuries as the feed's red timeout
-   boxes. Team colors only ever tint; text stays theme ink. */
-.nx { --nx-red: var(--live, #E5484D); --nx-blue: #4C9BF5; }
-.nx-boxes { display: grid; gap: 8px; }
-.nx-box, .nx-pc, .nx-inj, .nx-lead { position: relative; display: block; border-radius: 8px; background: var(--card); border: 1px solid var(--hair); border-left: 4px solid var(--nx-team, var(--accent-fill)); padding: 9px 11px 10px; text-align: left; color: var(--ink); text-decoration: none; }
-.nx-box[style*="--nx-team"], .nx-pc[style*="--nx-team"] { background: color-mix(in srgb, var(--nx-team) 9%, var(--card)); border-color: color-mix(in srgb, var(--nx-team) 32%, var(--hair)); border-left-color: var(--nx-team); }
-.nx-box.plain { border-left-color: var(--hair); }
-.nx-bm { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 24px; }
-.nx-bt { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
-.nx-bt b { font-size: 13px; font-weight: 800; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.nx-bp { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; margin-left: auto; }
-.nx .nx-mk { flex: none; transform: scale(.8); transform-origin: 0 50%; margin-right: -8px; }
-.nx-bx { margin: 5px 0 0; font-size: 15px; font-weight: 600; line-height: 1.38; color: var(--ink); }
-/* tag pills: the live feed's (rounded, raised, one emoji), red for hot, injuries and NEW */
-.nx-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 800; line-height: 20px; padding: 0 8px; border-radius: 999px; background: var(--raise); color: var(--muted); white-space: nowrap; }
-.nx-pill .nx-em { margin: 0; font-size: 12px; }
-.nx-pill.hot, .nx-pill.new, .nx-pill.inj { background: color-mix(in srgb, var(--nx-red) 18%, transparent); color: var(--ink); }
-.nx-pill.cold { background: color-mix(in srgb, var(--nx-blue) 18%, transparent); color: var(--ink); }
-.nx-pill.lead { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--ink); }
-.nx-pill.stat { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); justify-self: start; }
-/* the older square tags (quick hits on Press Box cards) become the same pills */
-
-/* the big story: ESPN's picture on top, then the headline */
-.nx-lead { padding: 0; overflow: hidden; margin-top: 12px; }
-.nx-lead[style*="--nx-team"] { background: color-mix(in srgb, var(--nx-team) 10%, var(--card)); border-color: color-mix(in srgb, var(--nx-team) 35%, var(--hair)); border-left-color: var(--nx-team); }
-.nx-limg { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--raise); }
-.nx-lbody { display: grid; gap: 6px; padding: 10px 12px 12px; }
-.nx-lt { font-size: 20px; font-weight: 800; font-stretch: 112%; line-height: 1.2; color: var(--ink); }
-.nx-lbody p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--head); }
-.nx-lsrc { font-size: 12px; font-weight: 700; color: var(--dim); }
-.nx-take[style*="--nx-team"] { border-left: 4px solid var(--nx-team); }
-/* Press Box's top stories: a rank in the accent, the headline, the why */
-.nx-tops { margin-top: 8px; }
-.nx-top.shut + .nx-tops { display: none; }
-.nx-th2 { display: flex; gap: 8px; align-items: baseline; margin-top: 4px; }
-.nx-th2 b { font-size: 16px; font-weight: 800; line-height: 1.25; color: var(--ink); }
-.nx-rank { flex: none; font-style: normal; font-size: 18px; font-weight: 800; font-stretch: 80%; color: var(--accent); font-variant-numeric: tabular-nums; }
-.nx-tops .nx-bx { font-weight: 500; font-size: 14px; color: var(--head); }
-/* the number: the figure in the team's color when there is one */
-.nx-num[style*="--nx-team"] { border-left: 4px solid var(--nx-team); background: color-mix(in srgb, var(--nx-team) 9%, var(--card)); }
-.nx-nt { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.nx-num.long .nx-nt { align-items: flex-start; }
-/* hot and cold: a column each, a row per team with its logo and edge */
-.nx-temp { display: grid; gap: 6px; padding: 10px; align-content: start; justify-items: start; }
-.nx-temp.hot { background: color-mix(in srgb, var(--nx-red) 8%, var(--card)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nx-red) 30%, transparent); }
-.nx-temp.cold { background: color-mix(in srgb, var(--nx-blue) 8%, var(--card)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nx-blue) 30%, transparent); }
-.nx-tr { display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 0 4px 8px; border-left: 3px solid var(--nx-team, var(--hair)); box-sizing: border-box; }
-.nx-tr > div { display: grid; gap: 1px; min-width: 0; }
-.nx-tr b { font-size: 13px; font-weight: 800; color: var(--ink); line-height: 1.2; }
-.nx-tr span { font-size: 12.5px; color: var(--muted); line-height: 1.3; }
-/* players: Box Office's headshot cards */
-.nx-pc, .nx-inj { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 11px; align-items: center; }
-.nx .nx-face.rk-fw { width: 46px; height: 46px; }
-.nx .nx-face .rk-face img { width: 64px; }
-.nx .nx-face .rk-face i { font-size: 15px; font-style: normal; font-weight: 800; color: #fff; }
-.nx .nx-face .rk-mark { transform: scale(.45); right: -7px; bottom: -4px; }
-.nx-pt { display: grid; gap: 4px; justify-items: start; min-width: 0; }
-.nx-pn { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; }
-.nx-pn b { font-size: 15px; font-weight: 800; color: var(--ink); }
-.nx-ab { font-size: 12px; font-weight: 800; color: var(--dim); letter-spacing: .03em; }
-.nx-pt p { margin: 0; font-size: 13.5px; line-height: 1.38; color: var(--head); }
-/* injuries: the live feed's red timeout box */
-.nx-inj { border-color: color-mix(in srgb, var(--nx-red) 55%, transparent); border-left-color: var(--nx-red); background: color-mix(in srgb, var(--nx-red) 10%, var(--card)); }
-/* read more: ESPN's picture beside the title when there is one */
-.nx-read.pic { justify-content: flex-start; align-items: center; min-height: 68px; }
-.nx-rimg { flex: none; width: 84px; height: 52px; object-fit: cover; border-radius: 6px; background: var(--raise); }
-.nx-rw { display: grid; gap: 3px; min-width: 0; flex: 1; }
-.nx-rw .nx-rs { white-space: normal; }
-/* Press Box cards: a game's edge carries both teams' colors (away on top); a team tile is tinted in its color */
-.nx-game[style*="--nx-a"], .nx-game[style*="--nx-h"] { position: relative; padding-left: 4px; }
-.nx-game[style*="--nx-a"]::before, .nx-game[style*="--nx-h"]::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: linear-gradient(to bottom, var(--nx-a, var(--hair)) 0 50%, var(--nx-h, var(--hair)) 50% 100%); }
-.nx-tile[style*="--nx-team"] { border-left: 4px solid var(--nx-team); background: color-mix(in srgb, var(--nx-team) 9%, var(--card)); }
-.nx-side[style*="--nx-team"] { border-left: 4px solid var(--nx-team); background: color-mix(in srgb, var(--nx-team) 8%, var(--card)); }
-.nx-sn { font-size: 13px; font-weight: 800; color: var(--ink); }
-.nx-side .nx-th { display: flex; align-items: center; gap: 2px; }
-/* 3.83.3: why a top story made the five (My team, On your slate, or its league), and quick hits as feed boxes */
-.nx-pill.why { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--ink); }
-.nx .nx-hitb { margin-top: 10px; gap: 6px; }
-.nx .nx-hitb .nx-bx { font-size: 14px; }
-.nx-lgc .nx-lt b .nx-em { margin-right: 2px; }
-/* 3.83.4 (DJ): tags always top right, the why tag beside the team name */
-.nx-bm { align-items: center; }
-.nx-bt { flex-wrap: wrap; row-gap: 4px; padding-top: 1px; }
-.nx-bt .nx-pill.why { flex: none; }
-.nx-bt .nx-sp { font-size: 12px; font-weight: 600; color: var(--dim); white-space: nowrap; }
-
-/* 3.83.6 (DJ: "no color, bad formatting"): every quick hit carries a color, tight like the top-five cards */
-.nx-box.lgx { border-left-color: var(--accent-fill); background: color-mix(in srgb, var(--accent) 6%, var(--card)); border-color: color-mix(in srgb, var(--accent) 22%, var(--hair)); border-left-color: var(--accent-fill); }
-.nx .nx-hitb .nx-box { padding: 7px 10px 9px; }
-.nx .nx-hitb .nx-bx { margin-top: 4px; }
-/* Top news: Show 5 more / Show fewer under the first five (3.83.6) */
-.nx-more { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 44px; border: 1px solid var(--line); border-radius: 6px; background: var(--raise); color: var(--accent); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
-.nx-more svg { width: 14px; height: 14px; transform: rotate(90deg); }
-.nx-more[aria-expanded="true"] svg { transform: rotate(-90deg); }
-/* Game-card notes (3.84.1): no label row; the tag floats top right and the note wraps beside it. A matchup note is in
-   both teams' colors: a two-color edge and a tint that blends from one to the other */
-.nx .nx-hitb.bare .nx-box { padding: 8px 10px 9px; }
-.nx-hitb.bare .nx-bp { float: right; margin: -1px 0 4px 8px; }
-.nx-hitb.bare .nx-bx { margin-top: 0; }
-.nx-hitb.bare .nx-box::after { content: ""; display: block; clear: both; }
-.nx-box.mx { border-left-color: transparent; background: linear-gradient(90deg, color-mix(in srgb, var(--nx-a, var(--accent)) 9%, var(--card)), color-mix(in srgb, var(--nx-b, var(--accent)) 9%, var(--card))); border-color: color-mix(in srgb, var(--accent) 14%, var(--hair)); border-left-color: transparent; }
-.nx-box.mx::before { content: ""; position: absolute; left: -4px; top: -1px; bottom: -1px; width: 4px; border-radius: 8px 0 0 8px; background: linear-gradient(to bottom, var(--nx-a, var(--accent-fill)) 50%, var(--nx-b, var(--accent-fill)) 50%); }
 
 /* 3.89.1: the news note under a slate card's one-liner (pvNewsNode): its own line, a small 📰 News tag, quieter text */
 .hl.hl-news { margin-top: 6px; font-size: 12.5px; color: var(--muted); opacity: 1; font-weight: 500; display: block; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; -webkit-line-clamp: none; }   /* 3.113.5: the whole note, wrapping when it has to (was one line with an ellipsis, 3.89.3) */
@@ -468,12 +349,6 @@ header.top .toprow { border-bottom: 1px solid var(--line); }
   background: linear-gradient(var(--ts-a), var(--ts-a)) left top / 4px var(--ts-split, 50%) no-repeat,
               linear-gradient(var(--ts-h), var(--ts-h)) left bottom / 4px calc(100% - var(--ts-split, 50%)) no-repeat; }
 /* News while Claude writes (3.93.2): one centered card with the clock, below the tabs, never in a top corner */
-.nx-wr { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; margin-top: 12px; padding: 22px 16px 18px; }
-.nx-wrh { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; color: var(--muted); }
-.nx-wrh i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; animation: nxPulse 1.1s ease-in-out infinite; }
-.nx-wrt { font-size: 40px; line-height: 1.1; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--ink); }
-.nx-wr .nx-note { margin: 4px 0 0; max-width: 34ch; }
-@media (prefers-reduced-motion: reduce) { .nx-wrh i { animation: none; } }
 
 /* 3.121.4: the day's game count above the slate's sort row (Drew) */
 .sl-count { margin: 14px 2px -6px; font-size: 13px; font-weight: 600; color: var(--dim); }

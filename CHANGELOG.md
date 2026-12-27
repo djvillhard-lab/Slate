@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.312.3 (Dec 27, 2026)
+TestFlight: 3.296.0, no new build (web only)
+- Behind the scenes: the last leftovers of the old News page, mostly its styles, are gone, which makes room for new features. Nothing you see changes.
+
 ## 3.312.2 (Dec 27, 2026)
 TestFlight: 3.296.0, no new build (web only)
 - Stadium lights: the round lights button left of Friends is gone. The lights play once a day, then the "Game of the day" tag on the card plays them again.

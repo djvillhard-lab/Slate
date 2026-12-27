@@ -20,7 +20,7 @@
   var DV_PTS = { win: 3, cov: 3, ou: 3, live: 3, night: 5 }, DV_NIGHT = 3, DV_NEW = "2026-12-06T09:00:00Z";
   function dvPay(v, start, draw) { if (start && String(start) < DV_NEW) return draw ? 5 : Number(v) <= 5 ? 2 : 4; return Number(v) || (draw ? 5 : DV_PTS.win); }
   // 3.203.0 (DJ, after trying it: "make live for everyone, replace the current news page"): Discover is the page for everyone.
-  // (3.202.0 kept it behind a switch only DJ saw; the old News page's code in 203-news-front.js is still there, unused.)
+  // (3.202.0 kept it behind a switch only DJ saw; the old News page's code is gone since 3.312.3.)
   function dvOn() { return true; }
   function dvMe() { var id = "dj"; try { id = localStorage.getItem("slate-user") || "dj"; } catch (e) {} return id; }
   function dvShort(full) {

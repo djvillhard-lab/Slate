@@ -24,8 +24,7 @@ html[data-native].side-col:not(.duo):not(.page-clk) .set-acts > .navrow.sa:first
 html[data-native].side-col:not(.duo):not(.page-clk) #rules-body > .rsum:first-child,               /* Slate rules: the summary card */
 html[data-native].side-col:not(.duo):not(.page-clk) #view-notify > .optrow.master,                 /* Notifications: the On/Off switch */
 html[data-native].side-col:not(.duo):not(.page-clk) #acct > .sec:first-child + .optrow,            /* Settings > Account: Log out */
-html[data-native].side-col:not(.duo):not(.page-clk) #ver-row,                                      /* Settings > About: Check for updates */
-html[data-native].side-col:not(.duo):not(.page-clk) #nw-body > .nx-strip + .nx-sec {               /* News: the leagues line beside Headlines */
+html[data-native].side-col:not(.duo):not(.page-clk) #ver-row {                                      /* Settings > About: Check for updates */
   padding-right: var(--duo-cut) !important;
 }
 
@@ -34,11 +33,6 @@ html[data-native].side-col:not(.duo):not(.page-clk) #device-seg {               
   margin-right: var(--duo-cut) !important;
 }
 
-/* News (DJ, Nov 23): the Generate / Regenerate button on the first card stops short of the clock and Wi-Fi.
-   The card has 12 points of padding inside the page's 16, so the button moves in by the cut less 28, plus 10 more to clear the ring around the Wi-Fi. */
-html[data-native].side-col:not(.duo):not(.page-clk) #nw-body > .nx-gen:first-child .nx-regen {
-  margin-right: calc(var(--duo-cut) - 18px);
-}
 
 /* Explore (3.208.6, DJ: "This is also covered"): The rundown is the first card on Home. "Updated <time>" and its arrow stop
    short of the clock, and so do the first two lines of the sentence under it (a Live Activity in the island pushes the

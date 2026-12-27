@@ -78,7 +78,7 @@ further filter the information shown."
 - Gotchas: generic class names collide with app-wide rules (`.n3`, `.card`, `.two`, `.why`), keep everything prefixed.
   Any written entry with a `value` is drawn as a number. Live scores are never written by Claude (prompt rule).
 - History: 3.136.0 to 3.138.0 tried eight layouts as tabs for DJ only (203-news-lab.js); DJ picked the combination.
-- Open: delete the retired News code; Settings may still list News options that no longer apply (check); related game
+- Open: Settings may still list News options that no longer apply (check); related game
   on the story view; DJ's read of the first real passes (tune the prompt from his notes).
 
 - 3.163.0 (DJ: "I want news to be more creative. For example, I'd expect today's page to feature thanksgiving day and the three football games on. The format doesn't always need to be the same. It should redo it each time it rewrites"): the write-up now includes `page` = { theme {title,text}, specials (up to 2; style games / list / qa / numbers; games tied to ESPN by number like previews), titles (renames for lead, stories, next, recaps, nums, leagues), order }. The worker validates it (worker/index.js, w save branch); nlRender draws the theme banner (.nf-th), then Just In (always first), then the sections in Claude's order, appending any it left out. A doc without `page` draws the old fixed order. To add a new kind of special section: add the style to STY in the worker, describe it in the prompt, and draw it in `special` in nlRender. Costs about the same (roughly 400 more words out).
@@ -288,3 +288,4 @@ Code: `src/app/201-news-custom.js` (`nc*`), styles `src/styles/102-news-custom.c
 - 3.202.0: Discover, the feed meant to replace this page, is on trial behind a switch only DJ sees. See `docs/pages/discover.md`.
 - 3.203.0: Discover replaced this page for everyone. `docs/pages/discover.md` is the current note.
 - 3.307.0 (Dec 26): the old News page's code, unreachable since 3.139.0, was removed from 200, 201, 202 and 205 to make room (git history keeps it).
+- 3.312.3 (Dec 27, DJ: "Yes, clear it out"): the rest of it went: about 110 unused style classes (`nx-*`, `nc-*`, `nw-tabs`, `wr-*`), 202-news-extras.js, 205-wire.js, 102-news-custom.css and a few unused constants. 23 KB stored, 5 KB as sent (726 to 721 of 728). Kept because Explore uses them: `nwFeed`, `nwSub`, `nwFindTeam`, `nwTeam`, `nwEm` (`.nx-em`), `nwImg`, `nwPic`, `nwx.past` (now in 200), `ncTeamOf` (201), 203-news-front.js (`nlModel`, `nlSbPoll`, `nlFeaturePic`, `nlLive`, the opened story). `/api/wire` on the server is untouched and no longer called by the page. Sections below that name the removed files are history.

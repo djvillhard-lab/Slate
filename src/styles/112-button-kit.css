@@ -58,6 +58,4 @@ html .cl-re:not(#_):not(#_) svg { width: 14px; height: 14px; flex: none; color: 
 .cl-foot > .cl-confirm { flex: none; font-size: 13px; }
 .cl-foot > .cl-confirm button { height: calc(32px / var(--z, 1)); border-radius: 999px; padding: 0 14px; }
 /* your custom news page: Generate fills the row; Regenerate sits at the right end beside Open your page */
-.nc-act > .cl-ctl.nc-go { flex: 1; margin-top: 0; }
-.nc-act > .cl-re { align-self: center; }
 .cl-go:disabled { opacity: .45; }
