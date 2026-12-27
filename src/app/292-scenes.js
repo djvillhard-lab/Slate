@@ -18,7 +18,6 @@
   function scnGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function scnSet(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
   function scnTry() { var k = scnGet("slate-scene-try"); return k && SCENES[k] && !SCENES[k].ok && isAdmin() ? k : ""; }
-  function scnOff() { return scnGet("slate-scene-off") === "1"; }
   // a team's share of games won, from its record ("13-1", "22-12-2"); null before it has played 8
   function scnPct(g, sd) {
     var p = String(g[sd + "Record"] || "").split("-").map(Number); if (p.length < 2 || p.some(isNaN)) return null;
@@ -55,19 +54,11 @@
     return top;
   }
   function scnIcon(k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + SCENES[k].art + '"/></svg>'; }
-  // the round button left of Friends, where the snowflake sits on a snowy day: turns the day's visual off and on
-  function scnBtn() {
-    if (!SCN.pick) return null;
-    var k = SCN.pick.id, b = el("button", "ssg-btn snow-btn scn-btn"); b.type = "button"; b.innerHTML = scnIcon(k);
-    b.setAttribute("aria-label", SCENES[k].name); b.setAttribute("aria-pressed", scnOff() ? "false" : "true");
-    b.addEventListener("click", function (e) { e.stopPropagation(); slMenuClose(); scnSet("slate-scene-off", scnOff() ? "" : "1"); render(); });
-    return b;
-  }
   // played already? A preview forgets when the app is closed, so each open shows it again; approved ones keep to once a day
   function scnKey() { return state.date + "|" + SCN.pick.id + "|" + (SCN.pick.r ? SCN.pick.r.g.id : ""); }
   function scnPlayed() { return SCN.played || (!scnTry() && scnGet("slate-scene-played") === scnKey()); }
   function scnDraw() {
-    var p = SCN.pick, on = !!(p && !scnOff()), box = $("scene"), k = on ? p.id : "";
+    var p = SCN.pick, on = !!p, box = $("scene"), k = on ? p.id : "";
     var still = on && (REDUCED || scnPlayed());  // the quiet picture, once it has played (Reduce Motion: from the start)
     if (box && (!still || SCN.id !== k)) { box.remove(); box = null; }
     SCN.id = k;
@@ -105,7 +96,7 @@
   window.addEventListener("scroll", function () { if (SCN.down || SCN.upAt) SCN.moved = true; }, { passive: true });
   ["touchend", "touchcancel"].forEach(function (t) { document.addEventListener(t, scnUp, { passive: true, capture: true }); });
   function scnPlay() {
-    if (SCN.play || SCN.down || !(SCN.seen || SCN.force) || !SCN.pick || !SCN.pick.r || scnOff() || scnPlayed() || scnBusy()) return;
+    if (SCN.play || SCN.down || !(SCN.seen || SCN.force) || !SCN.pick || !SCN.pick.r || scnPlayed() || scnBusy()) return;
     var p = SCN.pick, card = scnRow1(), k = p.id, box = el("div", "scn scn-" + k + " play"), hole = el("i", "scn-hole"), cap = el("div", "scn-cap");
     SCN.played = true; SCN.force = false; if (!scnTry()) scnSet("slate-scene-played", scnKey()); if (SCN.io) { SCN.io.disconnect(); SCN.io = null; }
     var old = $("scene"); if (old) old.remove();
@@ -186,13 +177,13 @@
 
   // ---- the preview, for the admin account only ----
   function scnPreview(k) {
-    scnSet("slate-scene-try", k); scnSet("slate-scene-off", ""); SCN.played = false; if (SCN.play) scnEnd(SCN.play, true);
+    scnSet("slate-scene-try", k); SCN.played = false; if (SCN.play) scnEnd(SCN.play, true);
     if (state.date !== todayInHome()) setDate(todayInHome());
     setView("lineup");
   }
   // Play again, from the strip or the label on the card: right away, wherever the page is (the card glides into view)
   function scnAgain() {
-    SCN.played = false; SCN.force = true; scnSet("slate-scene-off", ""); scnSet("slate-scene-played", ""); render();
+    SCN.played = false; SCN.force = true; scnSet("slate-scene-played", ""); render();
     var c = scnRow1(); if (c && !REDUCED) { var r = c.getBoundingClientRect(); if (r.top < 60 || r.bottom > window.innerHeight - 40) window.scrollTo(0, Math.max(0, window.scrollY + r.top - 200)); }
     if (SCN.io) { SCN.io.disconnect(); SCN.io = null; }
     if (!REDUCED) scnGo(450);
@@ -216,7 +207,7 @@
     if (!b) {
       b = el("div", "scn-bar"); b.id = "scn-bar"; b.scnMode = mode + k;
       var tx = el("div", "scn-bar-t"); tx.appendChild(el("b")); tx.appendChild(el("span")); b.appendChild(tx);
-      (t ? [["Play again", scnAgain], ["Done", function () { scnSet("slate-scene-try", ""); scnSet("slate-scene-off", ""); scnSet("slate-scene-later", t); SCN.played = false; render(); }]]
+      (t ? [["Play again", scnAgain], ["Done", function () { scnSet("slate-scene-try", ""); scnSet("slate-scene-later", t); SCN.played = false; render(); }]]
         : [["Preview", function () { scnPreview(k); }], ["Later", function () { scnSet("slate-scene-later", k); scnBar(); }]]).forEach(function (x) {
         var c = el("button", "scn-bar-b", x[0]); c.type = "button"; c.addEventListener("click", x[1]); b.appendChild(c);
       });
@@ -241,4 +232,4 @@
     box.appendChild(r);
   }
   // the open Duo's two pages are separate documents: a tap in one reaches the other here
-  window.addEventListener("storage", function (e) { if (e.key === "slate-scene-try" || e.key === "slate-scene-off") { SCN.played = false; render(); } });
+  window.addEventListener("storage", function (e) { if (e.key === "slate-scene-try") { SCN.played = false; render(); } });
