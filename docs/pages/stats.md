@@ -25,5 +25,4 @@ Standings / Stats switch on the Standings page.
 - Check: `node scripts/leaders_local.mjs nba players`, `python3 scripts/soctranks.py players`, `scripts/shots.py stats`.
 
 ## Open
-- Team pages could show league ranks for college basketball now (`conference=50`); `TS_RANK` in 131-team-stats.js still leaves it out.
 - Champions League team stats are goals only. No golf.

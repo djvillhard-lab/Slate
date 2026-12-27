@@ -121,3 +121,7 @@ Code: `src/app/130-teams.js` (Teams page, team pages), `src/app/132-standings.js
   tile stats in `tranks/soccer` (~53 KB). `/api/tranks` reads just its league (`data->leagues-><lg>`) with the server key and
   merges it under the league table's own goals for, against and difference. Worker cache 1 hour for soccer.
 - `python3 scripts/soctranks.py` prints what it would save.
+
+## 3.312.1 (Dec 27): league ranks for college basketball
+- DJ said yes to ranks on men's and women's college basketball team pages. `conference=50` limits ESPN's byteam file to Division I (365 men's,
+  357 women's), which was the reason they were left out in 3.287.0. `CBB_KEEP` in `worker/tranks.js` keeps only the tiles' stats.

@@ -34,8 +34,8 @@
   }
   // 3.287.0 (DJ: "Include league ranking for these stats shown"): Slate's server ranks ESPN's numbers across the league
   // (worker/tranks.js; ESPN's own ranks are wrong). { r: { "category.name" (lower case): "3rd of 30" } }. 1st = best:
-  // most points, fewest turnovers, goals against, ERA. College basketball has none (ESPN's list is cut off).
-  var TS_RANK = { nba: 1, wnba: 1, nfl: 1, ncaaf: 1, nhl: 1, mlb: 1, epl: 1, mls: 1, laliga: 1, seriea: 1, bundesliga: 1, ligue1: 1 };
+  // most points, fewest turnovers, goals against, ERA. College basketball: among Division I teams (3.312.1).
+  var TS_RANK = { nba: 1, wnba: 1, ncaam: 1, ncaaw: 1, nfl: 1, ncaaf: 1, nhl: 1, mlb: 1, epl: 1, mls: 1, laliga: 1, seriea: 1, bundesliga: 1, ligue1: 1 };
   function tsRanks(lg, id) { return TS_RANK[lg] && location.protocol === "https:" ? rkFetch("/api/tranks?lg=" + lg + "&team=" + encodeURIComponent(id)).then(function (d) { return (d && d.r) || null; }) : Promise.resolve(null); }
   // → Promise of { season: "2026-27 season", m: {...}, rk: {...} } or null
   function tsFetch(lg, id) {

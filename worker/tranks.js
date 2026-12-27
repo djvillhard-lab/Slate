@@ -3,9 +3,9 @@
 // the league: one ESPN file with every team's season numbers (US leagues; ~15-50 KB) or, for soccer, the league table's
 // goals for, against and difference, plus shots, xG and the rest that GitHub saves hourly (ESPN's core API refuses
 // Cloudflare; scripts/soctranks.py). The league's table is kept 6 hours (soccer 1 hour) in this location's cache; a phone gets only its team's ranks ("3rd of 30"). Public sports data, no key.
-// College basketball is left out: ESPN's list stops at 400 of its 699 schools, so a rank would be wrong.
+// College basketball (3.312.1) is ranked among Division I only (365 men's teams, 357 women's), and only the tiles' stats are kept.
 const PATH = {
-  nba: "basketball/nba", wnba: "basketball/wnba", nfl: "football/nfl", ncaaf: "football/college-football", nhl: "hockey/nhl", mlb: "baseball/mlb",
+  nba: "basketball/nba", wnba: "basketball/wnba", ncaam: "basketball/mens-college-basketball", ncaaw: "basketball/womens-college-basketball", nfl: "football/nfl", ncaaf: "football/college-football", nhl: "hockey/nhl", mlb: "baseball/mlb",
   epl: "soccer/eng.1", mls: "soccer/usa.1", laliga: "soccer/esp.1", seriea: "soccer/ita.1", bundesliga: "soccer/ger.1", ligue1: "soccer/fra.1",
 };
 // fewer is better (1st = fewest): by stat name, or "category.name" where the same name means opposite things
@@ -75,14 +75,18 @@ function ranksFor(table, id) {
   });
   return r;
 }
+// the basketball tiles in src/app/131-team-stats.js (lower case): 365 teams with every stat would be over 1 MB to read each time
+const CBB_KEEP = ["avgpoints", "avgrebounds", "avgassists", "avgsteals", "avgblocks", "avgturnovers", "fieldgoalpct", "threepointfieldgoalpct", "freethrowpct"];
 export async function tranksRoute(req, url, ctx, { json, sb }) {
   const lg = url.searchParams.get("lg") || "", team = url.searchParams.get("team") || "", path = PATH[lg];
   if (!path || !/^\d{1,7}$/.test(team)) return json({ error: "lg and team needed" }, 400);
+  const cbb = lg === "ncaam" || lg === "ncaaw";
   const key = new Request("https://slate.cache/tranks/v2/" + lg);
   let table = null; why = "";
   try { const hit = await caches.default.match(key); if (hit) table = await hit.json(); } catch (e) {}
   if (!table) {
-    table = path.startsWith("soccer/") ? await soccerLeague(path, lg, sb) : await usLeague(path);
+    table = path.startsWith("soccer/") ? await soccerLeague(path, lg, sb) : (await usLeague(path)) || (await usLeague(path));   // ESPN drops a big file now and then: ask once more
+    if (cbb && table) Object.keys(table).forEach((id) => { const m = {}; CBB_KEEP.forEach((k) => { if (table[id][k] != null) m[k] = table[id][k]; }); table[id] = m; });
     if (!table) return json({ error: "Couldn't reach ESPN", why }, 502);
     try { ctx.waitUntil(caches.default.put(key, new Response(JSON.stringify(table), { headers: { "content-type": "application/json", "cache-control": "public, max-age=" + (path.startsWith("soccer/") ? 3600 : 21600) } }))); } catch (e) {}
   }
