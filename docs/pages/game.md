@@ -15,7 +15,7 @@ Last updated: Dec 27, 2026, 3.313.0
   first, then his new team's; if neither says, only the new team is named. ESPN once sent the Browns' stats for the Bills, so the
   team id of both files is checked. Check every team: `NODE_USE_ENV_PROXY=1 node scripts/moved_local.mjs nfl 13 16`.
   Other leagues wait for DJ's OK: college has no transactions, and NHL and MLB rosters leave out players in the minors.
-  Not on team pages' Player stats (`tmStats` in `130-teams.js`) yet.
+  Team pages' Player stats have it too since 3.313.1 (`tmStats` in `130-teams.js`; `tmMoved` reads `bxMvd`, which `bxMoved` fills).
 
 ## Open
 - Nothing asked for yet.

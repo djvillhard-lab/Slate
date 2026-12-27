@@ -125,3 +125,7 @@ Code: `src/app/130-teams.js` (Teams page, team pages), `src/app/132-standings.js
 ## 3.312.1 (Dec 27): league ranks for college basketball
 - DJ said yes to ranks on men's and women's college basketball team pages. `conference=50` limits ESPN's byteam file to Division I (365 men's,
   357 women's), which was the reason they were left out in 3.287.0. `CBB_KEEP` in `worker/tranks.js` keeps only the tiles' stats.
+
+## 3.313.1 (Dec 27): players who left, on NFL team pages
+- DJ said yes to "Add the same asterisk to the stats tables on team pages?". `tmMoved` marks them, using the answer `bxMoved` keeps
+  (`110-box-score.js`); who left comes from `/api/moved` (rules and data traps in `docs/pages/game.md`). NFL only for now.

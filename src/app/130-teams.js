@@ -328,6 +328,21 @@
     if (lg && BX_SPORT[lg] && e.id) { var gi = icon("back"); gi.setAttribute("class", "rg-go"); r.appendChild(gi); rgTap(r, "Open " + (me.homeAway === "home" ? "vs " : "at ") + on + ", " + d.toLocaleDateString("en-US", { month: "long", day: "numeric" }), function () { rgOpen(rgFromEvent(lg, e)); }); }
     return r;
   }
+  function tmMoved(wrap, id) {
+    bxMoved(wrap, { id: id });   // 110-box-score.js: asks the server once an hour and keeps the answer in bxMvd[id] (d, or p while it's on the way)
+    var c = bxMvd[id], mark = function (m) {
+      wrap.querySelectorAll(".tm-tbl-w").forEach(function (box) {
+        var notes = el("div", "bx-moved"); notes.style.cssText = "margin:-12px 0 14px;padding:4px 4px 0";
+        box.querySelectorAll("th[data-pid]").forEach(function (th) {
+          var why = m[th.getAttribute("data-pid")]; if (typeof why !== "string" || th.querySelector(".bxp-ast")) return;
+          var a = el("span", "bxp-ast", "*"); a.setAttribute("aria-hidden", "true"); th.appendChild(a);
+          notes.appendChild(el("p", null, "* " + th.getAttribute("data-n") + ": " + why.charAt(0).toLowerCase() + why.slice(1)));
+        });
+        if (notes.childNodes.length) box.after(notes);
+      });
+    };
+    if (c.d) mark(c.d); else c.p.then(mark);   // already here: drawn with the tables, so nothing shifts on a redraw
+  }
   function tmStats(lg, results, teamInfo) {
     var spec = BX_SEASON[BX_SPORT[lg]]; if (!spec) return null;
     var wrap = el("div");
@@ -340,12 +355,14 @@
         var m = {}, ath = a.athlete || {};
         (a.statistics || []).forEach(function (cat) { (cat.stats || []).forEach(function (x) { if (!(x.name in m)) m[x.name] = x.displayValue; }); });
         var tr = el("tr"), nth = el("th"); if (ath.id && teamInfo) nth.appendChild(playerStar({ id: ath.id, name: ath.displayName || bxName(ath), lg: lg, team: teamInfo.abbr, teamName: teamInfo.name }));
-        nth.appendChild(document.createTextNode(bxName(ath))); tr.appendChild(nth);
+        nth.appendChild(document.createTextNode(bxName(ath))); if (ath.id) { nth.setAttribute("data-pid", ath.id); nth.setAttribute("data-n", bxName(ath)); } tr.appendChild(nth);
         sp.forEach(function (c2) { var ks = c2[0].split("|"), v = "–"; for (var i = 0; i < ks.length; i++) if (m[ks[i]] != null) { v = m[ks[i]]; break; } tr.appendChild(el("td", null, String(v))); });
         tb.appendChild(tr);
       });
       sc.appendChild(tb); wrap.appendChild(sc);
     });
+    // 3.313.1 (DJ said yes to "Add the same asterisk to the stats tables on team pages?"): the matchup page's mark for players who left
+    if (lg === "nfl" && teamInfo && teamInfo.id && window.SLATE_SELF) tmMoved(wrap, teamInfo.id);
     return wrap.childNodes.length ? wrap : null;
   }
   function renderTeam() {
@@ -433,7 +450,7 @@
     var tsb = tsBlock(t.lg, d.tstats);
     if (tsb) { var tsc = gvCard("Team stats", "tm-tstats"); tsc.appendChild(tsb); body.appendChild(tsc); }
     // player stats
-    var ps = tmStats(t.lg, d.stats, { abbr: (e && e.abbr) || "", name: (d.info && d.info.displayName) || t.name });
+    var ps = tmStats(t.lg, d.stats, { id: String((e && e.id) || ""), abbr: (e && e.abbr) || "", name: (d.info && d.info.displayName) || t.name });
     if (ps) { var pc = gvCard("Player stats", "tm-stats"); pc.appendChild(ps); pc.appendChild(el("p", "pv-at", "This season, per game where it applies")); body.appendChild(pc); }
     // news
     var news = d.news.map(function (a) { return { title: a.headline, url: ((a.links || {}).web || {}).href || "", source: "ESPN" }; }).filter(function (h) { return h.title && /^https:\/\//.test(h.url); });
