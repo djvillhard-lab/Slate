@@ -90,7 +90,7 @@ If a change would break one, stop and tell DJ.
 - Built for one hand, right-handed. Main phone: iPhone Duo (folded cover screen, unfolded two panes, the native app's side strip).
 - Any change to the Duo strip menu goes into the regular iPhone menu too, and the other way round. When views or native-facing features change, keep `280-ios-bridge.js` and `ios/` (strip buttons, WebModel) in step.
 - Show only stats a source actually provides. Never estimate or recreate one (no made-up xG).
-- People pick Classic, Glass, Marquee or Press Box in Settings: any look change is checked in all four at the smallest and largest text size (`docs/pages/designs.md`).
+- People pick Classic, Glass or Marquee in Settings: any look change is checked in all three at the smallest and largest text size (`docs/pages/designs.md`).
 - The Cloudflare site and the iPhone app are the only versions: nothing that only works in a Claude-hosted copy.
 - Plain, specific wording in the app and the changelog.
 

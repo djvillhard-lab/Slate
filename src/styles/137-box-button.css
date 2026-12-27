@@ -5,7 +5,6 @@
 .g.panel.has-box { --bxw: 104px; --bxh: 30px; }
 html[data-design="glass"] .g.panel.has-box { --bxw: 112px; --bxh: 36px; }
 html[data-design="marquee"] .g.panel.has-box { --bxw: 112px; --bxh: 38px; }
-html[data-design="pressbox"] .g.panel.has-box { --bxw: 92px; }
 :is(#lineup-body, #games-body, #view-news) .g.panel.has-box:not(:has(> .tray)):not(:has(> .myb-bar)) > p:not(.hl-rows):not(.ag2s):not(:has(~ p:not(.ag2s)))::after,
 :is(#lineup-body, #games-body, #view-news) .g.panel.has-box:not(:has(> .tray)):not(:has(> .myb-bar)) > p.hl-rows:not(:has(~ p:not(.ag2s))) > .hl-row:last-child::after {
   content: ""; display: inline-block; width: var(--bxw); height: var(--bxh); vertical-align: middle;
@@ -19,7 +18,6 @@ html .g.panel > .g-feed.g-box:not(#_):not(#_) { background: var(--lg-fill) !impo
 html[data-design="glass"] :is(#lineup-body, #games-body) .g-feed.g-box:not(#_):not(#_):not(#_) { height: 32px !important; background: var(--gl-chip) !important; border-color: var(--hair) !important; }
 html[data-design="marquee"] :is(#lineup-body, #games-body) .g-feed.g-box:not(#_):not(#_):not(#_) { height: 34px !important; background: var(--mq-edge) !important; color: var(--ink) !important; }
 html[data-design="marquee"] :is(#lineup-body, #games-body) .g-feed.g-box *:not(#_):not(#_):not(#_) { color: var(--ink) !important; border-color: var(--ink) !important; }
-html[data-design="pressbox"] :is(#lineup-body, #games-body) .g-feed.g-box:not(#_):not(#_):not(#_) { color: var(--ink) !important; background: none !important; }
 
 /* 3.299.0 (DJ, Dec 23: "Move the game scores over to the right, look awkward in current column spot"): the slate's scores sit at the
    right end of the team rows, beside the clock and channel, instead of just past the longest name (--tmw, fitScores).

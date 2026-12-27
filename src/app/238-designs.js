@@ -1,17 +1,18 @@
   // ---------- Designs (3.244.0): Settings > Look and text size > Design ----------
   // DJ (Dec 12, 2026): "build all of those redesign options and make them selectable in settings for users. Including
-  // keeping the current design as an option." Four designs: Classic (the app as it was), Glass (Rundown until 3.246.0), Marquee, Press Box.
-  // A design is ONE stylesheet (styles/131..133) that only applies while <html data-design="..."> names it; Classic
+  // keeping the current design as an option." Three designs: Classic (the app as it was), Glass (Rundown until 3.246.0), Marquee.
+  // Press Box was a fourth until DJ had it deleted (Dec 27, 2026).
+  // A design is ONE stylesheet (styles/131, 132) that only applies while <html data-design="..."> names it; Classic
   // sets no attribute, so nothing changes for anyone who never picks. Kept on this phone (localStorage "slate-design").
   // Release 1 restyles Today's Slate and the bottom bar; other pages follow one release at a time (docs/pages/designs.md).
   var DESIGNS = {
     classic: ["Classic", "The Slate you know."],
     glass: ["Glass", "Frosted, rounded cards that glow with both teams' colors."],  // 3.246.0: replaced Rundown (DJ: "too similar to classic")
-    marquee: ["Marquee", "Black, team-color bars and scoreboard numbers."],
-    pressbox: ["Press Box", "A sports page: serif type, fine rules, box scores."]
+    marquee: ["Marquee", "Black, team-color bars and scoreboard numbers."]
   };
-  var DESIGN_ORDER = ["classic", "glass", "marquee", "pressbox"], DESIGN = "classic";
+  var DESIGN_ORDER = ["classic", "glass", "marquee"], DESIGN = "classic";
   try { if (localStorage.getItem("slate-design") === "rundown") localStorage.setItem("slate-design", "glass"); } catch (e) {}  // anyone on Rundown moves to its replacement
+  try { if (localStorage.getItem("slate-design") === "pressbox") localStorage.setItem("slate-design", "classic"); } catch (e) {}  // anyone on Press Box moves to Classic
   try { var savedDesign = localStorage.getItem("slate-design"); if (savedDesign && DESIGNS[savedDesign]) DESIGN = savedDesign; } catch (e) {}
   function applyDesign() {
     var root = document.documentElement;
@@ -43,9 +44,9 @@
   // 3.252.0 (DJ, Dec 15: "Add a light version for marquee. And make a light and dark version selector in the view menu").
   // Light or dark IS the app's look (state.look: "dark" Midnight, "paper" Sunday Paper), saved with the person's
   // settings as before. Classic shows those two themes; Marquee has a light palette of its own keyed on data-look
-  // (132-design-marquee.css). Glass and Press Box have no light version: there the page is told it is dark whatever
-  // the saved look says, so logos and team colors are picked for the dark page those designs really draw.
-  var DESIGN_LIGHT = { classic: 1, marquee: 1, glass: 1, pressbox: 1 };  // 3.253.0: all four (DJ picked "All four designs get Light")
+  // (132-design-marquee.css). A design not in DESIGN_LIGHT is told it is dark whatever
+  // the saved look says, so logos and team colors are picked for the dark page it really draws.
+  var DESIGN_LIGHT = { classic: 1, marquee: 1, glass: 1 };  // 3.253.0: every design (DJ picked "All four designs get Light")
   function designHasLight() { return !!DESIGN_LIGHT[DESIGN]; }
   var applyLookDs = applyLook; applyLook = function () {
     var o = applyLookDs.apply(this, arguments);
@@ -57,7 +58,7 @@
   function lookList() { if (!designHasLight()) return []; var lt = THEMES[lookKey()] && THEMES[lookKey()][1] === "light"; return [["dark", "Dark", !lt], ["paper", "Light", lt]]; }
   function lookSet(k) { if (!THEMES[k] || lookKey() === k) return; snowStop(); state.look = k; state.accent = THEMES[k][2]; applyLook(); saveLook(); render(); }
   // 3.248.0 (DJ, Dec 13): the design is also picked from the slate's View menu (170-slate-page.js), for everyone. That
-  // replaced the admin-only test switch that sat beside Suggestions (3.244.3). designList gives the menu its four rows.
+  // replaced the admin-only test switch that sat beside Suggestions (3.244.3). designList gives the menu its choices.
   function designList() { return DESIGN_ORDER.map(function (k) { return [k, DESIGNS[k][0], k === DESIGN]; }); }
   function designSet(k) {
     if (!DESIGNS[k] || k === DESIGN) return;
@@ -170,18 +171,18 @@
     if (vhNew()) return;
     vhEl = el("div", "vh"); vhEl.setAttribute("role", "status");
     vhEl.appendChild(el("b", null, "New designs"));
-    vhEl.appendChild(el("span", null, "Tap View to try Glass, Marquee or Press Box."));
+    vhEl.appendChild(el("span", null, "Tap View to try Glass or Marquee."));
     document.body.appendChild(vhEl); vhPlace();
     if (!vhEl) return;
     document.addEventListener("scroll", vhPlace, true); window.addEventListener("resize", vhPlace);
   }
   var renderLineupVh = renderLineup; renderLineup = function () { renderLineupVh.apply(this, arguments); try { setTimeout(vhMaybe, 400); } catch (e) {} };
   var renderVh = render; render = function () { var out = renderVh.apply(this, arguments); try { if (vhEl) setTimeout(vhPlace, 50); else if (!vhSeen()) setTimeout(vhMaybe, 400); dsFitSoon(); } catch (e) {} return out; };
-  // 3.251.4 (DJ, Dec 15: "Feels like the word series could fit here"): Marquee and Press Box put the channel and clock on
+  // 3.251.4 (DJ, Dec 15: "Feels like the word series could fit here"): Marquee puts the channel and clock on
   // the league line's own row, at the right, and the league line was simply capped at about half the card, so an event
   // name was cut with room to spare. Here each league line is given all the room up to the first thing on its right.
   function dsFitLeague() {
-    if (DESIGN !== "marquee" && DESIGN !== "pressbox") {   // back in a design that sizes the line itself: take the width off again
+    if (DESIGN !== "marquee") {   // back in a design that sizes the line itself: take the width off again
       Array.prototype.forEach.call(document.querySelectorAll("#lineup-body .g-lg, #games-body .g-lg"), function (l) { if (l.style.maxWidth) l.style.maxWidth = ""; });
       return;
     }

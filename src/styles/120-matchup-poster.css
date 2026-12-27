@@ -55,4 +55,3 @@ html.in-pane.pn-right #game-body > .gv-head.gv-poster:first-child .g-side { marg
 
 /* 3.309.0: a long name wraps to two lines; before the score is on, both logos stay level at the top */
 .gv-poster .gv-teams:not(:has(> .tm > .sc:not(:empty))) { align-items: start; }
-html[data-design="pressbox"] .gv-poster .gv-teams > .tm .nm { font-size: min(24px, 4.4vw); }   /* its wide serif broke "Forest" in the middle of the word */

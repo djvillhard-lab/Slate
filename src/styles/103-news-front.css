@@ -567,7 +567,7 @@ button.dv-lb.sel { background: color-mix(in srgb, var(--accent) 12%, transparent
 .lp-str.hd em { font-size: 11px; font-weight: 800; letter-spacing: .04em; }
 .lp-str.fav b { color: var(--accent); }
 .lp-src { margin-top: 18px; }
-/* the finish tags' text follows the design's own on-accent color (Press Box light's accent is near black) */
+/* the finish tags' text follows the design's own on-accent color */
 .lp-wft .mm-tag.t-thriller, .lp-wft .mm-tag.t-overtime, .lp-wft .mm-tag.t-late-winner, .lp-wft .mm-tag.t-late-equaliser { background: var(--accent-fill, var(--accent)); color: var(--on-accent, #0b1a10); }
 
 /* 3.259.0: a story's own clip (207-story-clips.js): a row under the story, its picture on the left; plays in the .lp-pl sheet */

@@ -164,7 +164,7 @@ html.in-pane.pn-full .nl.nf > * { grid-column: 1 / -1; }
 /* 3.270.4 (DJ, Dec 19: "Unfolded vertical, the times should be above the games so that the game cards stretch the width
    of the page"). Held upright the open Duo is ~538pt wide, past the 460pt point where the slate puts times in a column
    on the left. Upright, the times sit above their games like the folded phone, and the cards take the whole width.
-   Sideways full screen keeps times down the left (DJ's pick, 3.157.2). Glass, Marquee and Press Box already stack. */
+   Sideways full screen keeps times down the left (DJ's pick, 3.157.2). Glass and Marquee already stack. */
 @media (orientation: portrait) {
   html.open-duo:not(.in-pane) #lineup-body .tgroup { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
   html.open-duo:not(.in-pane) #lineup-body .tg-time { display: flex; align-items: baseline; gap: 4px; padding: 0 2px; min-height: 32px; }

@@ -1,10 +1,15 @@
 # Designs (Settings > Look and text size > Design)
 
+**Today: Classic (default), Glass, Marquee.** Press Box was DELETED in 3.312.5 (DJ, Dec 27, 2026: "Let's delete press box design"): its stylesheet
+(133), its two Fraunces font files, its picker entry and its rules in other files. A phone with `pressbox` saved is moved to `classic` at load
+(238-designs.js). Don't bring it back unless he asks; the last version with it is commit 9b606a4. Notes below that mention Press Box or
+"all four" are history. The View menu shows the designs three across (`.sl-menu-g.g3`); in Settings the third card fills its row.
+
 DJ, Dec 12, 2026: asked for a full visual redesign, saw three directions, then chose to ship all three next to today's look and let each person pick. Names are his: **Classic** (today's look, the default), **Rundown**, **Marquee**, **Press Box**. Dec 13: he had Rundown replaced by **Glass** (below).
 
 ## What's done (Web 3.244.0, web only)
 - Picker: `src/app/238-designs.js` (`DESIGNS`, `applyDesign`, `drawDesigns`), markup in `body.html` (`#design-list`), drawn from `230-settings.js`. Saved per phone in `localStorage["slate-design"]`; Classic = no attribute, the others set `data-design` on `<html>`.
-- One stylesheet per design, every rule scoped under `html[data-design="..."]`: `131-design-glass.css`, `132-design-marquee.css`, `133-design-pressbox.css`. Shared font faces and the picker's own styles: `130-designs.css`. Fonts in `fonts/` (README there).
+- One stylesheet per design, every rule scoped under `html[data-design="..."]`: `131-design-glass.css`, `132-design-marquee.css`. Shared font faces and the picker's own styles: `130-designs.css`. Fonts in `fonts/` (README there).
 - Release 1 covers Today's Slate (`#lineup-body`), its title, and the bottom bar (`#n3`). No markup or JS on the slate changed, so features are identical in all four.
 - Marquee and Press Box override the theme color variables, so their colors reach every page; layout elsewhere is still Classic.
 - Marquee team bars: `155-team-stripe.js` sets `--ts-ab/--ts-at` (away bar, text) and `--ts-hb/--ts-ht` with `tsBar()`, which keeps the lettering at 4.5:1 or better.
@@ -27,13 +32,13 @@ DJ, Dec 12, 2026: asked for a full visual redesign, saw three directions, then c
 ## Every other page (Web 3.247.0, DJ Dec 13: "Do everything for all designs")
 - One app-wide layer per design, at the end of 131, 132 and 133 under the comment `3.247.0 EVERY OTHER PAGE`, instead of page-by-page rules. It covers matchup, quick look, Live feed, Explore, Box Office, On TV, Teams, Settings and its pages, and the sheets.
 - How it works: one list of the app's card classes (`.gv-card, .gv-head, .dv-card, .dv-run, .ev-card, .bet, .sa-row, .tvs-wall, .tvs-tv, .tp.mm-card, .navrow, .panel, .setcard, .optrow, .rpanel, .rsum, .lgcard, .ntm, .ntc, ...`) gets each design's card look. Glass: 22px glass panes. Marquee: every corner in `#app` square (the exceptions that stay round are in the first rule), flat black blocks, h2/h3 in Big Shoulders capitals, the pressed choice in yellow-green. Press Box: cards lose their boxes and sit under a thin rule, h2/h3 in Fraunces, the pressed choice filled cream.
-- A new page or card: add its card class to that list in all three files (the rule is long; search for `.gv-card`). Rules use four `:not(#_)` because `070-ux-review-3.css` has a three-id rule for corners.
+- A new page or card: add its card class to that list in both files (131 and 132) (the rule is long; search for `.gv-card`). Rules use four `:not(#_)` because `070-ux-review-3.css` has a three-id rule for corners.
 - Traps found: `.tp` is also the standing text on game cards (use `.tp.mm-card`); the on/off switches are `.seg2[data-pref]` and `#score-seg` and must be left out of "pressed" and "square" rules; Live feed play cards (`.fd-play`) keep their team-color left edge.
 - Not design-specific yet (uses the layer only): Explore's game tiles keep their own team-color wash; the matchup poster keeps its diagonal; box score tables keep Archivo numbers in every design, on purpose (numbers must line up).
 
 ## Rule for every release (DJ, Dec 12, 2026)
-"For all of these designs, need to ensure that all text sizes are tested and are compatible. Including classic." Before shipping anything that changes how a page looks, run it in all four designs at the smallest and largest text size, on iPhone and folded Duo:
-`for d in classic glass marquee pressbox; do for t in xs xl; do python3 scripts/shots.py <page> --readonly --text $t --sizes folded,iphone --name $d-$t --init "localStorage.setItem('slate-design','$d')"; done; done`
+"For all of these designs, need to ensure that all text sizes are tested and are compatible. Including classic." Before shipping anything that changes how a page looks, run it in all three designs at the smallest and largest text size, on iPhone and folded Duo:
+`for d in classic glass marquee; do for t in xs xl; do python3 scripts/shots.py <page> --readonly --text $t --sizes folded,iphone --name $d-$t --init "localStorage.setItem('slate-design','$d')"; done; done`
 
 ## Decisions and why
 - Press Box Worth a look (3.279.4, DJ Dec 19: its games were "not obvious enough that they are part of that worth a look section and not games on my slate"): a boxed sidebar (ruled frame, faint fill), cream heading band with "Not on your slate" on the right (CSS `::after`, no markup change, so other designs are untouched), reason tag and ✕ on one line. Before, it sat under a double rule like Finished, which blended in. Testing tip: the tester account has Worth a look off; turn it on in the run by opening Settings, tapping `#wal-head` and the first `#wal-set .seg button`, then `SlateApp.go("lineup")`.

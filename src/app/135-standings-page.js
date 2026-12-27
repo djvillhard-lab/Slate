@@ -8,7 +8,7 @@
   var STD_CSS = "" +
     // 3.253.12 (DJ, Dec 15: "Issue with the league selector format"): every league shows at once in rows that wrap
     // (it ran off the edge), and the picked one is marked with aria-current, so a design's "pressed button" look
-    // (Press Box's cream block) never reaches these tiles
+    // (Marquee's yellow-green block) never reaches these tiles
     ".std-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 10px 6px; margin: 4px 0 0; padding: 6px 0 4px; }" +
     ".std-strip::-webkit-scrollbar { display: none; }" +
     ".std-b:not(#_) { display: grid; justify-items: center; align-content: start; gap: 4px; width: auto; min-width: 0; min-height: 0; height: auto; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--muted); font: inherit; font-size: 11px; font-weight: 800; font-stretch: 90%; line-height: 1.1; text-align: center; -webkit-tap-highlight-color: transparent; }" +

@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.312.5 (Dec 27, 2026)
+TestFlight: 3.296.0, no new build (web only)
+What's new: the Press Box design is gone.
+- Pick from Classic, Glass and Marquee, in the slate's View menu or in Settings, Look and text.
+- Anyone who was on Press Box is on Classic now. Light or dark, text size and everything else stay as they were.
+
 ## 3.312.4 (Dec 27, 2026)
 TestFlight: 3.296.0, no new build (web only)
 - One-liners: every matchup card now follows the football format on Today's Slate, All games and Explore. The line about both teams is on top in italics, and each team's line sits below it in that team's color, in the same order as the teams on the card.

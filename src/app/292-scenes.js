@@ -105,7 +105,7 @@
     // where the card should stop: under the lamps and the words, and still clear of the bottom of the screen
     var from = window.scrollY, H = window.innerHeight, r = card ? card.getBoundingClientRect() : null, capH = cap.offsetHeight, top = 138 + capH + 14;
     if (r) top = Math.max(80, Math.min(top, H - 24 - r.height));
-    var max = Math.max(0, document.documentElement.scrollHeight - H), to = r ? Math.max(0, Math.min(max, from + r.top - top)) : from, at = r ? r.top + from - to : H * .55, pad = DESIGN === "marquee" || DESIGN === "pressbox" ? 8 : 0,  /* their cards have no box of their own */
+    var max = Math.max(0, document.documentElement.scrollHeight - H), to = r ? Math.max(0, Math.min(max, from + r.top - top)) : from, at = r ? r.top + from - to : H * .55, pad = DESIGN === "marquee" ? 8 : 0,  /* its cards have no box of their own */
        h = r ? r.height : 0;
     if (r) { hole.style.left = r.left - pad + "px"; hole.style.width = r.width + pad * 2 + "px"; hole.style.height = h + pad * 2 + "px"; hole.style.borderRadius = getComputedStyle(card).borderRadius; }
     else hole.classList.add("none");

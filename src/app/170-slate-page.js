@@ -142,7 +142,7 @@
     group("Layout", "g2", [
       ["Full cards", !two, function () { slMenuClose(); slSetTwo(false); keepScroll(renderLineup); }],
       ["Two columns", two, function () { slMenuClose(); slSetTwo(true); keepScroll(renderLineup); }]]);
-    if (typeof designList === "function") group("Design", "g2", designList().map(function (d) {
+    if (typeof designList === "function") group("Design", "g3", designList().map(function (d) {
       return [d[1], d[2], function () { designSet(d[0]); slMenuAgain(); }];
     }));
     // 3.252.0 (DJ): Light or Dark, in the designs that have both (238-designs.js)
