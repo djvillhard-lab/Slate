@@ -169,6 +169,8 @@ function judge(s, T, kind) {
     const d = after || before || (dm.length === 1 && sm.length === 1 ? dm[0] : null); if (!d) continue;
     const mon = MON[d[1].toLowerCase()], day = +d[2], x = +m[1], y = +m[2], on = [], off = [];
     T.forEach((t) => t.results.forEach((r) => { if (r.a === x && r.b === y || r.a === y && r.b === x) (r.mon === mon && r.day === day ? on : off).push(r); }));
+    // 3.309.2: soccer's past meetings ("May 17, 2026: Manchester United 3-2 Nottingham Forest"): that score on that day is right
+    if ((T.meets || []).some((r) => r.mon === mon && r.day === day && (r.a === x && r.b === y || r.a === y && r.b === x))) continue;
     if (!on.length && off.length) return "date: " + m[0] + " was on " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][off[0].mon] + " " + off[0].day;
   }
   // 2. a record next to a team's name: "Boston is 11-3", "Boston (11-3)", "the 4-5 Ravens"
@@ -247,6 +249,7 @@ export function teamFacts(factsJson, key) {
 export function factCheck(kind, ans, factsJson, gameJson, race, minor) {
   const dropped = [];
   const facts = parse(factsJson), game = parse(gameJson), T = teamsOf(facts, game);
+  T.meets = (facts.meetings || []).map((m) => /^([A-Z][a-z]{2})\w* (\d{1,2}), \d{4}: .*? (\d+)-(\d+) /.exec(String(m))).filter(Boolean).map((m) => ({ mon: MON[m[1].toLowerCase()], day: +m[2], a: +m[3], b: +m[4] }));
   T.players = playersOf(facts, T); T.outP = outOf(facts);
   if (game.away) {
     T.hurt = (facts.injuries || []).flatMap((t) => (t && t.out) || []).map((x) => String(x).replace(/\s*\([^)]*\)\s*$/, "").trim()).filter(Boolean);
