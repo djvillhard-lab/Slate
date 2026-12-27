@@ -294,6 +294,26 @@
     var played = gr.rows.filter(function (r) { return !("dnp" in r); }).slice().sort(function (a, b) { for (var k = 0; k < si.length; k++) { var d = bxNum(b.s[si[k]]) - bxNum(a.s[si[k]]); if (d) return d; } return 0; });  // everyone who played (3.40.1)
     return { k: gr.k, cols: keep, rows: played.map(function (r) { var c = Object.assign({}, r); c.s = keep.map(function (k) { return r.s[cols.indexOf(k)]; }); return c; }) };
   }
+  // 3.313.0 (DJ: "I want to show cousins here for the raiders, but some sort of way to show that he is no longer with the team", "Maybe an
+  // asterisk that explains he was sent to the Vikings on x date"): season stats keep a player who has left, with an asterisk by his name and a
+  // line under each table he's in. Who left and where to comes from Slate's server (worker/moved.js); NFL first.
+  var bxMvd = {};
+  function bxMoved(wrap, t) {
+    var c = bxMvd[t.id];
+    if (!c || Date.now() - c.at > 36e5) c = bxMvd[t.id] = { at: Date.now(), p: rkFetch("/api/moved?lg=nfl&team=" + encodeURIComponent(t.id)).then(function (d) { if (!d || !d.moved) { delete bxMvd[t.id]; return {}; } return (c.d = d.moved); }) };
+    var mark = function (m) {
+      wrap.querySelectorAll(".bxp-list").forEach(function (list) {
+        var notes = el("div", "bx-moved");
+        list.querySelectorAll(".bxp-nm[data-pid]").forEach(function (nm) {
+          var why = m[nm.getAttribute("data-pid")], nn = nm.querySelector(".bxp-n"); if (typeof why !== "string" || !nn || nm.querySelector(".bxp-ast")) return;
+          var a = el("span", "bxp-ast", "*"); a.setAttribute("aria-hidden", "true"); nn.after(a);
+          notes.appendChild(el("p", null, "* " + nn.textContent + ": " + why.charAt(0).toLowerCase() + why.slice(1)));
+        });
+        if (notes.childNodes.length) list.appendChild(notes);
+      });
+    };
+    if (c.d) mark(c.d); else c.p.then(mark);   // already here: drawn with the table, so nothing shifts when the page redraws
+  }
   // one team at a time, with a two-button switch; starts on your team when one of them is yours
 
   // ---- the full box score, drawn like the Real app: a team summary, then one row per player with big numbers ----
@@ -412,7 +432,7 @@
         var row = el("div", "bxp"), fw = el("span", "bxp-fw");
         fw.appendChild(bxFace(g, r, team)); row.appendChild(fw);
         var right = el("div", "bxp-r"), nm = el("div", "bxp-nm");
-        var nn = el("span", "bxp-n", r.n); nm.appendChild(nn);
+        var nn = el("span", "bxp-n", r.n); nm.appendChild(nn); if (r.id) nm.setAttribute("data-pid", r.id);
         plrTap(fw, { id: r.id, lg: g.league, name: r.n });   // 3.112.2 (DJ): only the player's picture opens his page
         plrTap(nn, { id: r.id, lg: g.league, name: r.n });   // 3.243.1: the faces are gone from the table, so the name opens it
         if (r.num || r.p) nm.appendChild(el("span", "bxp-p", r.num ? "#" + r.num : r.p));  /* 3.243.1 (DJ, like ESPN's): "T. Bryant #14" */
@@ -480,6 +500,7 @@
       wrap.appendChild(mo);
     }
     if (!season) { var injL = bxInjuries(t); if (injL) wrap.appendChild(injL); }
+    else if (g.league === "nfl" && t.id) bxMoved(wrap, t);
     // 3.165.0 (DJ: "Implement the new box score design and such app wide"): the Live feed's highlights (each column's team best lit, the standout
     // player's row tinted with a word on why) on every game box score: the quick look, the matchup page and finished games. Not on season stats.
     if (!season) { try { fdBoxShine(wrap, sport); } catch (e) {} }

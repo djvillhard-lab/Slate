@@ -1,5 +1,5 @@
 # Matchup page (game detail)
-Last updated: Dec 27, 2026, 3.309.0
+Last updated: Dec 27, 2026, 3.313.0
 
 ## Done
 - Header: league, teams (tap for team page), status, standings, location, Add to slate, Live feed button.
@@ -7,6 +7,15 @@ Last updated: Dec 27, 2026, 3.309.0
 - Upcoming: Preview, Player stats (this season, not soccer), Team stats (this season). Live: Top performers and players, Team stats, Preview. Final: Recap and players, Team stats.
 - Quick look (tray, `trayBlock` in `110-box-score.js`), before the start: location, betting line, Claude's preview or button, then the rest. Once a game is live or final, the location moves to the foot of the tray, under the box score (3.123.2: DJ missed it on a live neutral-site game, Dayton vs Northwestern; it used to vanish at tip-off). Soccer shows lineups once announced, no season player stats.
 - Code: `src/app/140-game.js` (`renderGame`, `previewSections`); Claude's button is `gameClaudeCtl` in `080-claude.js`.
+
+- Players who left (3.313.0, DJ: "Maybe an asterisk that explains he was sent to the Vikings on x date"): NFL Player stats before the
+  start keep his row, with an asterisk and a line under each table he's in (`bxMoved` in `110-box-score.js`). `/api/moved?lg=nfl&team=`
+  (`worker/moved.js`, kept an hour) lists someone only when he's off ESPN's roster file (which includes injured reserve, suspended and the
+  practice squad) and his own ESPN page has another team or "Free Agent". How and when comes from ESPN's transactions, his old team's list
+  first, then his new team's; if neither says, only the new team is named. ESPN once sent the Browns' stats for the Bills, so the
+  team id of both files is checked. Check every team: `NODE_USE_ENV_PROXY=1 node scripts/moved_local.mjs nfl 13 16`.
+  Other leagues wait for DJ's OK: college has no transactions, and NHL and MLB rosters leave out players in the minors.
+  Not on team pages' Player stats (`tmStats` in `130-teams.js`) yet.
 
 ## Open
 - Nothing asked for yet.

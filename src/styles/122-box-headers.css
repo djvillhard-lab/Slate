@@ -37,3 +37,8 @@
 .bxp-sc > .bxp-hd:first-child { margin-top: 4px; }
 /* football's few-column groups: the same table, and two side by side only on a wide box score */
 @container bxpl (min-width: 440px) { .bxp-few .bxp-r { display: flex !important; } }
+
+/* 3.313.0: season stats, a player who has left the team: an asterisk by his name and a line under the table */
+.bxp-sc .bxp-nm .bxp-ast { flex: none; margin-left: -3px; font-size: 14px; font-weight: 800; color: var(--ink); }
+.bx-moved { padding: 8px 0 2px; }
+.bx-moved p { margin: 0; font-size: 13px; line-height: 1.4; color: var(--muted); }

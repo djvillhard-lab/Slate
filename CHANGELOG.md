@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.313.0 (Dec 27, 2026)
+TestFlight: 3.296.0, no new build (web only)
+What's new: NFL players who left a team are marked in Player stats.
+- Before an NFL game, a player who put up numbers for a team but isn't there anymore keeps his row, with an asterisk by his name. A line under the table says what happened: "K. Cousins: traded to the Vikings on Nov 10".
+- It covers trades, waivers and releases for every NFL team. When ESPN doesn't say how he left, the line only says who he plays for now. Injured, suspended and practice squad players are never marked.
+
 ## 3.312.6 (Dec 27, 2026)
 TestFlight: 3.296.0, no new build (web only)
 - Marquee: matchups at the same start time are easier to tell apart. Each game sits on its own block with a gap before the next one, on Today's Slate and All games, in light and dark.
