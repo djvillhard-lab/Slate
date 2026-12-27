@@ -1,7 +1,8 @@
 // Season stat leaders for Explore's league pages (Web 3.254.0, DJ Dec 15: "top players, games, plays, performances").
 // ESPN's leaders file is about 1.2 MB a league (every category, every link), too much for a phone to fetch for a few names,
 // so this passes on only the categories a league page shows, top 5 each, kept an hour. Public sports data, no key.
-const PATH = {
+import { statsRoute } from "./lgstats.js";  // the Stats page: every stat, players and teams (?lg=&p=players|teams)
+export const PATH = {
   nba: "basketball/nba", wnba: "basketball/wnba", ncaam: "basketball/mens-college-basketball", ncaaw: "basketball/womens-college-basketball",
   nfl: "football/nfl", ncaaf: "football/college-football", nhl: "hockey/nhl", mlb: "baseball/mlb",
   epl: "soccer/eng.1", mls: "soccer/usa.1", ucl: "soccer/uefa.champions", uel: "soccer/uefa.europa", laliga: "soccer/esp.1",
@@ -30,7 +31,8 @@ function val(e, cat, lg) {
   if (cat === "savePct") return String(Number(e.value || 0).toFixed(3)).replace(/^0/, "");
   const d = String(e.displayValue || ""); return d.length <= 8 ? d : String(e.value != null ? e.value : "");
 }
-export async function leadersRoute(req, url, ctx, { json }) {
+export async function leadersRoute(req, url, ctx, { json, sb }) {
+  if (url.searchParams.get("p")) return statsRoute(req, url, ctx, { json, sb, PATH });
   const lg = url.searchParams.get("lg") || "", path = PATH[lg];
   if (!path) return json({ error: "league needed" }, 400);
   const key = new Request("https://slate.cache/leaders/v1/" + lg), kept = await caches.default.match(key); if (kept) return kept;

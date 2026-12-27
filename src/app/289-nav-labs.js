@@ -12,7 +12,7 @@
   //   (any scroll up), so changing day never means scrolling to the top.
   // - Page swipes follow the bar's order (Slate first). Teams never swipes: its tables scroll sideways.
   // Notes: docs/pages/navigation.md ("Slate Labs").
-  var L5_ALL = [["news", "Explore", "nav-news"], ["games", "All games", "nav-games"], ["standings", "Standings", "nav-standings"], ["teams", "Teams", "nav-teams"], ["moments", "Box Office", "nav-moments"], ["tv", "On TV", "nav-tv"]];
+  var L5_ALL = [["news", "Explore", "nav-news"], ["games", "All games", "nav-games"], ["standings", "Standings", "nav-standings"], ["stats", "Stats", "nav-stats"], ["teams", "Teams", "nav-teams"], ["moments", "Box Office", "nav-moments"], ["tv", "On TV", "nav-tv"]];
   var L5_DEF = ["news", "games", "standings"];
   var L5 = { more: false, edit: false, sig: "", bsig: "", bar: null, sheet: null, scrim: null, pin: null, io: null, seen: true };
   function l5Pref() { try { return localStorage.getItem("slate-labs-nav") === "1"; } catch (e) { return false; } }

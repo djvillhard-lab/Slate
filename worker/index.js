@@ -353,7 +353,7 @@ export default {
     // Is it snowing where this person is: yes or no, for the slate's falling snow (worker/snowing.js, 3.302.0)
     if (url.pathname === "/api/snowing") return snowingRoute(req, ctx, { json });
     // Season stat leaders for Explore's league pages, trimmed from ESPN's 1 MB file (worker/leaders.js, 3.254.0)
-    if (url.pathname === "/api/leaders") return leadersRoute(req, url, ctx, { json });
+    if (url.pathname === "/api/leaders") return leadersRoute(req, url, ctx, { json, sb: { url: SB, key: env.SUPABASE_SECRET } });
     // League ranks for a team page's Team stats card, from every team's ESPN numbers (worker/tranks.js, 3.287.0)
     if (url.pathname === "/api/tranks") return tranksRoute(req, url, ctx, { json, sb: { url: SB, key: env.SUPABASE_SECRET } });
     // 3.249.2 (DJ: the slate card showed "PIT: Jaylen Warren…" with no QB): ESPN's depth charts send no CORS header, so a phone can't

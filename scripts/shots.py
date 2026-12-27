@@ -313,10 +313,10 @@ def main():
         route.fulfill(body=wire_cache[lg], content_type="application/json")
     lead_cache = {}
     def leaders_local(route):  # /api/leaders (worker/leaders.js, 3.254.0) from this copy of the worker, before it's deployed
-        lg = route.request.url.rsplit("=", 1)[-1]
+        lg = route.request.url.split("lg=", 1)[-1].replace("&p=", " ")  # "nba", or "nba players" for the Stats page
         if lg not in lead_cache:
             import subprocess
-            try: lead_cache[lg] = subprocess.run(["node", os.path.join(ROOT, "scripts", "leaders_local.mjs"), lg], capture_output=True, text=True, timeout=60).stdout or '{"error":"none"}'
+            try: lead_cache[lg] = subprocess.run(["node", os.path.join(ROOT, "scripts", "leaders_local.mjs"), *lg.split(" ")], capture_output=True, text=True, timeout=60).stdout or '{"error":"none"}'
             except Exception as e: lead_cache[lg] = json.dumps({"error": str(e)})
         route.fulfill(body=lead_cache[lg], content_type="application/json")
     trk_cache = {}
@@ -360,6 +360,7 @@ def main():
             if frddemo: page.route(re.compile(r".*/api/friends$"), frd_demo)
             page.route(re.compile(r".*/api/depth\?.*"), depth_local)
             page.route(re.compile(r".*/api/leaders\?lg=\w+$"), leaders_local)
+            page.route(re.compile(r".*/api/leaders\?lg=\w+&p=\w+$"), leaders_local)  # the Stats page (worker/lgstats.js, 3.311.0)
             page.route(re.compile(r".*/api/tranks\?.*"), tranks_local)
             page.route(re.compile(r".*/api/wire\?lg=\w+$"), wire_local)  # News injuries and moves from this copy of worker/wire.js (3.115.0)
             page.route(re.compile(r".*supabase\.co/rest/v1/docs.*user-settings.*"), settings_for(S["device"]))

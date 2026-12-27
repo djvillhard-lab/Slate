@@ -40,7 +40,7 @@
       if (v === "lineup") setView("lineup");
       else if (v === "games") { state.gamesLive = false; menuGo("games"); }
       else if (v === "moments") { mm.date = null; mm.picked = false; menuGo("moments"); }
-      else if (v === "teams" || v === "standings" || v === "tv" || v === "news") menuGo(v);
+      else if (v === "teams" || v === "standings" || v === "stats" || v === "tv" || v === "news") menuGo(v);
       else if (v === "settings") { openSub("settings"); showCost(); }
       renderTop(); nativeSync();
     },
@@ -175,7 +175,7 @@
       if (state.view === "tv" && !target.closest(".tray, nav.dock, .menu-pop") && (belowStrip("#substrip", t) || target.closest("#view-tv"))) return "tv";
       if (state.view === "feed") return "feed";
       if (state.view === "news") return nw.deep ? null : "news";  // 3.82.0 (DJ): News swipes between its tabs, never Back  // left: next live game; right: the game before, or back from the first one
-      if (state.view === "standings" && !state.backTo) return null;  // 3.234.0: from the hammer, like Teams, no swipe Back; opened from a team or matchup, a swipe goes back there (the league rows are left out above)
+      if ((state.view === "standings" || state.view === "stats") && !state.backTo) return null;  // 3.234.0: from the hammer, like Teams, no swipe Back; opened from a team or matchup, a swipe goes back there (the league rows are left out above)
       if (state.view === "teams") return null;  // 3.130.7 (DJ): the Teams page never swipes Back; its tables and brackets scroll sideways
       if (state.view !== homeView() && state.view !== "lineup") return "back";
       return !isDuo && state.view === "lineup" ? "day" : null;

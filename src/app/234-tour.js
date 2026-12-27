@@ -125,7 +125,7 @@
       { title: "All games", ask: "Tap All games, on the right of the bar.", text: "Every game today, league by league. You can swipe between the three pages too.",
         tap: ['#n3-bar [data-p="games"]'], done: function () { return state.view === "games"; }, when: function () { return nav3; },
         go: function () { tourRow(false); tourGo("news"); tourExplore("home"); tourTop(); } },
-      { title: "More pages", ask: "Tap the hammer to go back to your slate, then tap it again.", text: "Box Office, On TV, Teams and Standings.",
+      { title: "More pages", ask: "Tap the hammer to go back to your slate, then tap it again.", text: "Box Office, On TV, Teams, Standings and Stats.",
         tap: ['#n3-bar [data-p="lineup"]'], done: function () { return state.view === "lineup" && typeof N3 === "object" && N3.row; }, when: function () { return nav3; },
         go: function () { tourRow(false); tourGo("games"); tourTop(); } },
       { title: "Search", ask: "Tap the magnifier.", text: "Find any team or player. Follow a player and their games go on your slate.",

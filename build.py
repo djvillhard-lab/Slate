@@ -98,6 +98,9 @@ def assemble(build):
         text = one("".join(text_scale(read(p)) if not p.endswith(("287-simple.js", "010-fonts.css")) else read(p) for p in paths))
         if key.startswith("styles/") and not PLAIN:
             return shrink_css(text)
+        if key == "boot/db-shim.js" and not PLAIN:  # 3.311.0: the data layer was the one script still sent with its comments (3.7 KB)
+            sys.path.insert(0, os.path.join(ROOT, "scripts")); import rjsmin
+            return rjsmin.jsmin(text)
         return shrink(text) if key == "app/*.js" and not PLAIN else text
 
     body = re.sub(r"\{\{([A-Za-z0-9_./*-]+)\}\}", sub, shell)

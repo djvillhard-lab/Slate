@@ -17,13 +17,17 @@ let why = "";   // the first thing that went wrong, sent back with the error
 const get = (u) => fetch(u, { cf: { cacheTtl: 3600 } }).then((r) => { if (!r.ok && !why) why = r.status + " " + u.replace(/^https:\/\/([^/]+).*$/, "$1"); return r.ok ? r.json() : null; }).catch((e) => { if (!why) why = String(e && e.message || e).slice(0, 80); return null; });
 
 // every team's numbers → { teamId: { "category.name": value, "name": value (first category), ... } }
-async function usLeague(path) {
-  const d = await get(`https://site.api.espn.com/apis/common/v3/sports/${path}/statistics/byteam?limit=500`);
+// info (the Stats page, worker/lgstats.js): also fills { teamId: { n: name, a: abbreviation, c: color } } and info.season
+export async function usLeague(path, info) {
+  // conference=50 = Division I only: without it ESPN's college basketball list is 700 schools and stops at 400
+  const d = await get(`https://site.api.espn.com/apis/common/v3/sports/${path}/statistics/byteam?limit=500&seasontype=2${/college-basketball/.test(path) ? "&conference=50" : ""}`);
   if (!d || !Array.isArray(d.teams)) return null;
+  if (info) info.season = d.requestedSeason || {};
   const names = {}; (d.categories || []).forEach((c) => { if (!names[c.name]) names[c.name] = c.names || []; });
   const out = {};
   d.teams.forEach((t) => {
     const id = String((t.team || {}).id || ""); if (!id) return; const m = {};
+    if (info) info[id] = { n: String(t.team.displayName || ""), a: String(t.team.abbreviation || ""), s: String(t.team.shortDisplayName || "") };
     (t.categories || []).forEach((c) => {
       const ns = names[c.name] || [], opp = String(c.splitId) === "900", cat = String(c.name || "").toLowerCase();
       (c.values || []).forEach((v, i) => {
@@ -36,13 +40,15 @@ async function usLeague(path) {
   });
   return out;
 }
-async function soccerLeague(path, lg, sb) {
+export async function soccerLeague(path, lg, sb, info) {
   const st = await get(`https://site.api.espn.com/apis/v2/sports/${path}/standings`);
   if (!st) return null;
+  if (info) info.season = { displayName: String((((st.children || [])[0] || {}).standings || {}).seasonDisplayName || "") };
   // ESPN's core API (each club's shots, xG, possession) refuses Cloudflare's servers (403), so soccer ranks only what the
   // league table has: goals for, against and difference
   const out = {}, walk2 = (n) => { (n.children || []).forEach(walk2); ((n.standings || {}).entries || []).forEach((e) => {
     const id = String((e.team || {}).id || ""), v = {}; (e.stats || []).forEach((x) => { if (typeof x.value === "number") v[x.name] = x.value; });
+    if (id && info) info[id] = { n: String(e.team.displayName || ""), a: String(e.team.abbreviation || ""), s: String(e.team.shortDisplayName || "") };
     if (id && v.pointsFor != null) out[id] = { "offensive.totalgoals": v.pointsFor, "goalkeeping.goalsconceded": v.pointsAgainst, "general.goaldifference": v.pointDifferential };
   }); };
   walk2(st);
