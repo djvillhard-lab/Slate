@@ -111,21 +111,32 @@
   // ---- the preview, for the admin account only ----
   function scnPreview(k) {
     scnSet("slate-scene-try", k); scnSet("slate-scene-off", ""); SCN.played = false;
-    if (state.date !== todayInHome()) state.date = todayInHome();
+    if (state.date !== todayInHome()) setDate(todayInHome());
     setView("lineup");
   }
   function scnWhy(p) { return !p || !p.r ? "No game today calls for this one" : p.r.why + (p.mine ? "" : ". Not on your slate, so no card is lit"); }
+  // waiting for DJ's yes: a new visual is offered on the slate itself, so he doesn't have to look for it (3.308.1, DJ: "I don't
+  // see the visual"). Later puts it away until the next new one; Slate Labs keeps it.
+  function scnNew() {
+    if (!isAdmin() || smOn()) return "";
+    var ks = Object.keys(SCENES).filter(function (k) { return !SCENES[k].ok; }), k = ks[ks.length - 1];
+    return k && scnGet("slate-scene-later") !== k ? k : "";
+  }
   function scnBar() {
-    var b = $("scn-bar"), t = scnTry(); if (!t || !SCN.pick) { if (b) b.remove(); return; }
+    var b = $("scn-bar"), t = scnTry(), k = t || scnNew(), mode = t ? "try" : "new";
+    if (!k || smOn() || state.date !== todayInHome() || !state.settingsLoaded || state.slateStatus !== "ready") { if (b) b.remove(); return; }
+    if (b && b.scnMode !== mode + k) { b.remove(); b = null; }
     if (!b) {
-      b = el("div", "scn-bar"); b.id = "scn-bar";
+      b = el("div", "scn-bar"); b.id = "scn-bar"; b.scnMode = mode + k;
       var tx = el("div", "scn-bar-t"); tx.appendChild(el("b")); tx.appendChild(el("span")); b.appendChild(tx);
-      [["Play again", function () { scnSet("slate-scene-off", ""); SCN.played = false; window.scrollTo(0, 0); render(); }], ["Done", function () { scnSet("slate-scene-try", ""); scnSet("slate-scene-off", ""); SCN.played = false; render(); }]].forEach(function (x) {
+      (t ? [["Play again", function () { scnPreview(t); }], ["Done", function () { scnSet("slate-scene-try", ""); scnSet("slate-scene-off", ""); scnSet("slate-scene-later", t); SCN.played = false; render(); }]]
+        : [["Preview", function () { scnPreview(k); }], ["Later", function () { scnSet("slate-scene-later", k); scnBar(); }]]).forEach(function (x) {
         var c = el("button", "scn-bar-b", x[0]); c.type = "button"; c.addEventListener("click", x[1]); b.appendChild(c);
       });
       document.body.appendChild(b);
     }
-    b.querySelector("b").textContent = "Preview: " + SCENES[t].name; b.querySelector("span").textContent = scnWhy(SCN.pick);
+    b.querySelector("b").textContent = (t ? "Preview: " : "New visual: ") + SCENES[k].name;
+    b.querySelector("span").textContent = !t ? "Only you see this" : scnWhy(SCN.pick) + (REDUCED ? ". Reduce Motion is on, so only the still picture shows" : "");
   }
   var scnSettings0 = renderSettings;
   renderSettings = function () { scnSettings0(); scnRow(); };
