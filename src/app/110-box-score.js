@@ -346,7 +346,7 @@
       var c = el("span", "bxp-c"), n = el("b", null, v), pc = bxPct(sport, cols[i], v);
       if (pc) n.appendChild(el("small", "bxp-pct", pc));
       if (i === plusCol) { var x = parseFloat(v); if (x > 0) n.className = "up"; else if (x < 0) n.className = "down"; }
-      if (widths && widths[i]) c.style.width = widths[i] + "px";
+      if (widths && widths[i]) c.style.width = widths[i] / 10 + "rem";
       c.appendChild(n); c.appendChild(el("i", null, cols[i])); row.appendChild(c);
     });
     return row;
@@ -408,25 +408,24 @@
       if (nAll - keep.length >= 2) { played = keep; folded = true; }
     }
     // every row's column gets the same width, so the columns line up and scroll together
-    var big = 10.5, widths = {};
-    idx.forEach(function (i) { var m = String(cols[i] || "").length * 7.5; played.forEach(function (r) { var pc = bxPct(sport, cols[i], r.s[i]); m = Math.max(m, String(r.s[i] == null ? "–" : r.s[i]).length * big + (pc ? pc.length * 6.5 + 3 : 0)); }); widths[i] = Math.ceil(Math.max(26, m)); });
+    var big = 10.5, widths = {}, len = function (v) { return String(v).replace(/[.\/-]/g, "").length + (String(v).match(/[.\/-]/g) || []).length * .55; };  // "." "/" and "-" are narrow
+    idx.forEach(function (i) { var m = String(cols[i] || "").length * 9.4; played.forEach(function (r) { var pc = bxPct(sport, cols[i], r.s[i]); m = Math.max(m, len(r.s[i] == null ? "–" : r.s[i]) * big + (pc ? pc.length * 6.5 + 3 : 0)); }); widths[i] = Math.ceil(Math.max(26, m)); });
     var wrap = el("div", "bxp-list"), sc = el("div", "bxp-sc");  // one sideways scroller for the whole group
-    // 3.170.2 (DJ: "Too much unused space here"): a group with only a few columns (football's, most compact ones) puts the name and the stats on
-    // one line, and fills two columns of players where the box score is wide. The CSS does the rest (040-components.css, "bxp-few").
-    var tot = 0; idx.forEach(function (i) { tot += (widths[i] || 26) + 12; }); if (idx.length && tot <= 215) wrap.classList.add("bxp-few");
+    // 3.313.2 (DJ: "Confusing stat layout here"): one table per group at every width. Small football groups used to flow two players per row.
+    if (sport === "football") wrap.classList.add("bxp-fb");
     var split = sport === "bball" && gr.k !== "game" && played.some(function (r) { return r.st; }) && played.some(function (r) { return !r.st; });
     var parts = split ? [["Starters", played.filter(function (r) { return r.st; })], ["Bench", played.filter(function (r) { return !r.st; })]] : [[null, played]];
     // 3.238.0 (DJ: "Box scores should have column headers for the stats rather than showing pts or ast under every players stats"): one row of
     // stat names at the top of each group (and of Starters and Bench), in the same column widths, so it scrolls sideways with the rows.
     // Each cell still carries its label in a hidden <i> (the Live feed's highlights read it); 122-box-headers.css hides it on player rows.
-    function hdRow(two, label) {
-      var hr = el("div", "bxp bxp-hd" + (two ? " bxp-hd2" : "")), fw = el("span", "bxp-fw"), ph = el("span", "bxp-face"); ph.setAttribute("aria-hidden", "true"); fw.appendChild(ph); hr.appendChild(fw);
+    function hdRow(label) {
+      var hr = el("div", "bxp bxp-hd"), fw = el("span", "bxp-fw"), ph = el("span", "bxp-face"); ph.setAttribute("aria-hidden", "true"); fw.appendChild(ph); hr.appendChild(fw);
       var rt = el("div", "bxp-r"); rt.appendChild(el("div", "bxp-nm", label || ""));  /* 3.243.1: STARTERS / BENCH sit in the name column, like ESPN */
-      var cr = el("div", "bxp-cells"); idx.forEach(function (i) { var c = el("span", "bxp-c"); if (widths[i]) c.style.width = widths[i] + "px"; c.appendChild(el("i", null, cols[i])); cr.appendChild(c); });
+      var cr = el("div", "bxp-cells"); idx.forEach(function (i) { var c = el("span", "bxp-c"); if (widths[i]) c.style.width = widths[i] / 10 + "rem"; c.appendChild(el("i", null, cols[i])); cr.appendChild(c); });
       rt.appendChild(cr); hr.appendChild(rt); return hr;
     }
     parts.forEach(function (pt) {
-      if (pt[1].length) { sc.appendChild(hdRow(false, pt[0])); if (wrap.classList.contains("bxp-few")) sc.appendChild(hdRow(true, pt[0])); }
+      if (pt[1].length) sc.appendChild(hdRow(pt[0]));
       else if (pt[0]) sc.appendChild(el("b", "bxp-sec", pt[0]));
       pt[1].forEach(function (r) {
         var row = el("div", "bxp"), fw = el("span", "bxp-fw");

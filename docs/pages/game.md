@@ -220,3 +220,11 @@ DJ, on Man Utd v Nottm Forest: "Rework the premier league full matchup preview f
 - `rgFromTile` now reads "2026-27 UEFA Champions League" as Champions League, so those tiles open the right match.
 - Open: other leagues have no injury source. Meetings and tape checked on EPL only.
 - 3.309.1: the first live rewrite still got two sums wrong (what a win or draw does, a tally of the meetings). `stakes.js` now does the sums (`ifWin`, `ifDraw`), the prompt bars its own arithmetic and tallies, and the official team sheet goes in the facts (`lineups`) once it's out. The fact check no longer drops a true "unbeaten in their last five".
+
+## Box score tables: one table per group (3.313.2, Dec 27, 2026)
+DJ, on a live Raiders game on the upright open Duo: "Confusing stat layout here". Rushing was split into two tables side by side, cut off on the right.
+- The two-players-per-row layout for small football groups (`.bxp-few`, 3.170.2) and its second header (`.bxp-hd2`) are gone everywhere. The Live feed had already dropped it in 3.291.0. Don't bring it back.
+- Every group is one table in `122-box-headers.css`; one too wide for the screen scrolls sideways with the fade (small football groups used to be clipped on a phone with no way to scroll).
+- Column widths (`bxRows`) are in rem, so they grow with the Text size, and leave room for the header words ("SACKS" ran into "RTG").
+- Football tables carry `.bxp-fb`: a 170px name column from 540px wide, 210px in the Live feed from 440px.
+- Checked live on Titans at Raiders: Classic, Glass, Marquee, default and largest text; Duo folded and upright, iPhone.

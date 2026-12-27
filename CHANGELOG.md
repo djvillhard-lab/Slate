@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.313.2 (Dec 27, 2026)
+TestFlight: 3.296.0, no new build (web only)
+- Football box scores: each stat is one table again, with one player per line. On the open Duo, Rushing was split into two tables side by side, with the last column cut off.
+- On a phone, a football table that's wider than the screen now scrolls sideways, so Long and Targets can be reached.
+- Stat names in every box score no longer run into each other ("SACKS RTG"), and the columns widen with your text size.
+
 ## 3.313.1 (Dec 27, 2026)
 TestFlight: 3.296.0, no new build (web only)
 - Team pages: NFL players who left the team are marked in Player stats too, the same way as on the matchup page: an asterisk by the name, and a line under the table saying where he went and when.
