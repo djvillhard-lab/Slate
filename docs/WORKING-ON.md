@@ -6,3 +6,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
+| DJ | Team colors: away team switches, United gold | src/app/045-team-logos.js, src/data/teams.js, scripts/slates.py, worker/alerts.js, worker/newswire.js | 2026-12-27 15:12 |
