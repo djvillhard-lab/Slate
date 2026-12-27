@@ -87,9 +87,15 @@
   // score is shown: clip titles can give the result away. "Game Highlights" clips are left out (the full-game video is the
   // YouTube Highlights button). The row fills itself when the clips arrive, so the page never redraws for it.
   var KP = {};
+  // DJ (Dec 26, "Yes, hide them"): a finished game drops clips ESPN put up before it started (previews, pregame press conferences).
+  // A clip of one play always stays, and so does one with no date
+  function kpPre(g, v) {
+    var up = Date.parse(v.originalPublishDate || ""), st = Date.parse(g.start);
+    return ((v.tracking || {}).coverageType) !== "OnePlay" && up > 0 && st > 0 && up < st;
+  }
   function kpList(g) {
     var c = KP[g.id]; if (c && Date.now() - c.at < 600000) return c.p;
-    var p = bxFindEvent(g).then(function (ev) { return ev ? scEvClips(g.league, ev) : []; }, function () { return []; }).then(function (vs) { var out = vs.map(scClip).filter(Boolean).slice(0, 12); KP[g.id].v = out; return out; });
+    var p = bxFindEvent(g).then(function (ev) { return ev ? scEvClips(g.league, ev) : []; }, function () { return []; }).then(function (vs) { var out = vs.filter(function (v) { return !kpPre(g, v); }).map(scClip).filter(Boolean).slice(0, 12); KP[g.id].v = out; return out; });
     KP[g.id] = { at: Date.now(), p: p, v: null }; return p;
   }
   function kpWheel(list) {
