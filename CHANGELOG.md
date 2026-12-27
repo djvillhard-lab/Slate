@@ -5,6 +5,13 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.309.3 (Dec 27, 2026)
+TestFlight: 3.296.0, no new build (web only)
+- Live feed, soccer: "Explain this call" on a VAR decision now explains that decision: what was called first, what it is now, who was involved, why (the offside, handball, foul or red card), and what it changes. It no longer explains what VAR is. When no reason is listed, it says so instead of guessing.
+- Old soccer explanations are cleared, so any of them can be asked for again. The one on Coventry's goal against Chelsea said the goal "stands"; it had first been ruled out, then given.
+- VAR cards are titled by the decision: "VAR: Goal given", "VAR: No goal", "VAR: Penalty given", "VAR: Card upgraded", instead of "VAR: Referee decision cancelled".
+- Soccer plays no longer run two sentences together ("following a fast break.Goal awarded").
+
 ## 3.309.2 (Dec 27, 2026)
 TestFlight: 3.296.0, no new build (web only)
 - Soccer previews: a true line about the last meeting is no longer dropped when a team also had the same score in a recent game.

@@ -15,7 +15,7 @@ import { factCheck, teamFacts, enteredClean } from "./factcheck.js";
 import { raceOf, raceText } from "./stakes.js";
 import { injuryFacts } from "./injuries.js";
 import { withOut } from "./eplout.js";
-import { XC_V, XC_SCHEMA, explainFind, explainPrompt, explainCheck, explainText, XC_REVIEW, explainReview } from "./explain.js";  // Explain this call: what Claude is told, and the check before anyone sees it
+import { xcV, XC_SCHEMA, explainFind, explainPrompt, explainCheck, explainText, XC_REVIEW, explainReview } from "./explain.js";  // Explain this call: what Claude is told, and the check before anyone sees it
 import { usageRoute } from "./usage.js";
 import { photosRoute } from "./photos.js";
 import { weatherRoute } from "./weather.js";
@@ -460,7 +460,7 @@ export default {
       const me = await whoIs(env, p.pass);
       if (!me) return json({ error: "Wrong passcode" }, 403);
       const docPath = "live/calls-" + ev, cur = (await getDoc(env, docPath)) || {}, had = (cur.plays || {})[pid];
-      if (had && had.text && had.v === XC_V) return json({ ok: true, play: had, shared: true });  // ones from older instructions are written again
+      if (had && had.text && had.v === xcV(path)) return json({ ok: true, play: had, shared: true });  // ones from older instructions are written again
       if (me.cap || !me.admin) {
         const day = (((await getDoc(env, "stats/usage")) || {}).days || {})[ctDay()] || {};
         if (me.cap && ((day.by || {})[me.id] || 0) >= me.cap) return json({ error: "That's today's limit of " + me.cap + " Slate write-ups. More tomorrow." }, 429);
@@ -497,7 +497,7 @@ export default {
       }
       if (spent.output_tokens) ctx.waitUntil(logUsage(env, me.id, spent, null, !ans).catch(() => {}));
       if (!ans) return json(fail || { error: "That explanation didn't come out right, so it wasn't saved. Try again.", why: bad }, 502);
-      const play = { text: ans, at: new Date().toISOString(), v: XC_V };
+      const play = { text: ans, at: new Date().toISOString(), v: xcV(path) };
       await mergeDoc(env, docPath, { plays: { [pid]: play }, updatedAt: play.at });
       return json({ ok: true, play });
     }

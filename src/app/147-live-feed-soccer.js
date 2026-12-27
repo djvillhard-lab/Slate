@@ -22,9 +22,15 @@
     if (s.yellowCards) o.push(s.yellowCards === 1 ? "yellow card" : s.yellowCards + " yellows");
     return o.join(" · ");
   }
+  // 3.309.3 (DJ, Dec 27: the exact VAR decision): "VAR: Referee decision cancelled" never said which. The title is the decision itself.
+  function scVar(ty, tx) {
+    var d = (/^VAR Decision: (.+)/i.exec(tx) || [])[1] || "", was = /confirmed/i.test(ty);
+    return "VAR: " + (/^No Goal/i.test(d) ? "No goal" : /^Goal/i.test(d) ? (was ? "Goal stands" : "Goal given") : /^No Penalty/i.test(d) ? "No penalty" : /^Penalty/i.test(d) ? (was ? "Penalty stands" : "Penalty given")
+      : /^Card upgraded/i.test(d) ? "Card upgraded" : /^No Red Card/i.test(d) ? "No red card" : /^Red Card/i.test(d) ? "Red card" : was ? "Decision stands" : /cancelled/i.test(ty) ? "Decision changed" : "Video review");
+  }
   // one event → what its box says. key = it stays when "Key events" is on (goals, penalties, cards, subs, VAR, the woodwork)
   function scRead(c) {
-    var p = c.play || null, ty = String(((p || {}).type || {}).text || ""), tx = String(c.text || (p || {}).text || "").replace(/\s+/g, " ").trim();
+    var p = c.play || null, ty = String(((p || {}).type || {}).text || ""), tx = String(c.text || (p || {}).text || "").replace(/([a-z)])\.(?=[A-Z])/g, "$1. ").replace(/\s+/g, " ").trim();  // 3.309.3: ESPN runs sentences together ("following a fast break.Goal awarded")
     var names = ((p || {}).participants || []).map(function (a) { return (a.athlete || {}).displayName || ""; }).filter(Boolean), n0 = names[0] ? scLast(names[0]) : "";
     var o = { ty: ty, tx: tx, names: names, kind: "", title: ty || tx, emoji: "", key: false, note: false, roles: [] };
     if (!p || /^(kickoff|halftime|start |end |.*delay)/i.test(ty)) { o.note = true; o.title = tx || ty; o.key = /half|end |extra|shootout/i.test(ty + " " + tx); return o; }
@@ -36,7 +42,7 @@
     else if (/red card|yellow.?red|second yellow/i.test(ty)) { o.kind = "to"; o.emoji = "🟥"; o.title = (/yellow/i.test(ty) ? "Second yellow, sent off" : "Red card") + (n0 ? ", " + n0 : ""); o.key = true; o.roles = ["sent off"]; }
     else if (/yellow card/i.test(ty)) { o.kind = "yc"; o.emoji = "🟨"; o.title = "Yellow card" + (n0 ? ", " + n0 : ""); o.key = true; o.roles = ["booked"]; }
     else if (/substitution/i.test(ty)) { o.kind = "foul"; o.emoji = "🔁"; o.title = "Substitution"; o.key = true; o.roles = ["on", "off"]; o.sub = true; }
-    else if (/^var/i.test(ty)) { o.emoji = "📺"; o.title = "VAR" + (ty.replace(/^var\s*-?\s*/i, "") ? ": " + ty.replace(/^var\s*-?\s*/i, "") : ""); o.key = true; }
+    else if (/^var/i.test(ty)) { o.emoji = "📺"; o.title = scVar(ty, tx); o.key = true; }
     else if (/woodwork/i.test(ty)) { o.emoji = "🥅"; o.title = "Off the woodwork" + (n0 ? ", " + n0 : ""); o.key = true; o.roles = ["shot"]; }
     else if (/shot on target/i.test(ty)) { o.kind = "miss"; o.emoji = "🧤"; o.title = "Shot saved" + (n0 ? ", " + n0 : ""); o.roles = ["shot"]; }
     else if (/shot off target/i.test(ty)) { o.kind = "miss"; o.emoji = "❌"; o.title = "Shot off target" + (n0 ? ", " + n0 : ""); o.roles = ["shot"]; }
