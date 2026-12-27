@@ -25,7 +25,7 @@ const LGS = [  // key (the app's league key), ESPN path, The Athletic's feed, ho
 // 3-hour block from 6 AM (6, 9, noon, 3, 6, 9 PM Central), 6 a day. About $65 to $85 a month.
 // ONCE (3.144.2, DJ: "generate one for testing"): change this label and the next check writes one extra pass right away, at any hour,
 // then never again for that label. Leave it as it is otherwise.
-export const WIRE_AUTO = { DAY_MAX: 9, EVERY: 3, SEARCHES: 6, ONCE: "2026-12-09e", GAP_BREAK: 90, GAP_QUIET: 180, NEW_MIN: 5, NEW_FINALS: 3, FROM_HOUR: 6 };
+export const WIRE_AUTO = { DAY_MAX: 9, EVERY: 3, SEARCHES: 6, ONCE: "2026-12-26a", GAP_BREAK: 90, GAP_QUIET: 180, NEW_MIN: 5, NEW_FINALS: 3, FROM_HOUR: 6 };
 // days that belong to one league (Dec 26, 2026, DJ: "Boxing Day is premier league, and the picture should be focused on that"):
 // its games lead that day's page, its photo and its paragraph, and everything else comes after. Used only when the league plays that day.
 const DAYS = { "12-26": { name: "Boxing Day", lg: "epl", league: "Premier League" } };
