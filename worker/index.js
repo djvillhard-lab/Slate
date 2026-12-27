@@ -204,8 +204,8 @@ async function budgetAlert(env, capUsd) {
 // minutes: a second tap within this time gets the same write-up instead of a new (paid) one. News and tap-in
 // breakdowns keep 3 minutes (the News page's own rules).
 const PREVIEW_V = 6; // the preview instructions' version (2: the quick read is about storylines, not a list of recent results, Web 3.183.4; 3: the long read comes in parts, 3.187.0; 4: stories first, stats only when extraordinary, 3.189.0; 5: names what is at stake, 3.299.1; 6: only injuries that matter, 3.300.1)
-// soccer's preview has instructions of its own (7: team news, meetings and records spelled out, no stock lines, 3.309.0). CL_PV_S in src/app/080-claude.js mirrors it
-const PREVIEW_VS = 7, SOCCER = /^(epl|mls|ucl|uel|laliga|seriea|bundesliga|ligue1|facup|intl)$/, pvV = (lg) => (SOCCER.test(lg || "") ? PREVIEW_VS : PREVIEW_V);
+// soccer's preview has instructions of its own (7: team news, meetings and records spelled out, no stock lines, 3.309.0; 8: lineups, and no sums or tallies of its own, 3.309.1). CL_PV_S in src/app/080-claude.js mirrors it
+const PREVIEW_VS = 8, SOCCER = /^(epl|mls|ucl|uel|laliga|seriea|bundesliga|ligue1|facup|intl)$/, pvV = (lg) => (SOCCER.test(lg || "") ? PREVIEW_VS : PREVIEW_V);
 const lgOf = (json) => { try { return (JSON.parse(json || "{}") || {}).league || ""; } catch (e) { return ""; } };
 const RECAP_V = 4;  // the recap instructions' version (2: standout performances lead, 3.100.6; 3: the long recap in parts; 4: stories first, 3.189.0)
 const SHARE_MIN = { preview: 360, team: 720, recap: 720, moments: 360 };
@@ -946,6 +946,8 @@ Players listed in "injuries" as Out, Injured Reserve or suspended are not playin
 ${SOCCER.test(lgOf(game)) ? `This is soccer. Records are won-drawn-lost: "2-5-9" is 2 wins, 5 draws and 9 defeats, and in writing say it in words. "meetings" lists the last meetings with dates, scores and competitions, going back past this season: say which season one was in.
 ESPN has no injury list for soccer. When "injuries" is empty it means unknown, not healthy: take team news only from your searches.
 Do two web searches: "<home> <away> team news" and "<home> <away> preview". Name a manager only when a result from this season names him.
+"lineups" (when it is there) is the official team sheet for this match: build the preview on who really starts, and treat a listed player who is neither starting nor on the bench as out. When it is missing, say nothing about who starts.
+Do no arithmetic: the only points gaps and what-if results you may give are the ones written in the race ("ifWin", "ifDraw", "safety", "gaps"). Never count or sum up the meetings or recent results ("goals from both sides in all but one", "high-scoring"): give one of them with its score, or none; the app lists them all.
 Every claim about how a team plays or a habit it has (sits deep, presses, comes from behind, drops leads, struggles at home) must come from a search result or be shown by the results in the facts; otherwise leave it out. Never write lines that fit any match: "the first goal decides it", "the crowd will grow anxious", "every match matters", "need to be clinical", "find space on the counter". What decides it names a specific player, absence or match-up and why.` : `Do two web searches: "<away short> <home short> preview" and "<away short> <home short> The Athletic".`} Use results from the last 3 days about this game or these teams.
 If the game has "post": true, it is a playoff or postseason game (its round is in "note"): frame it that way (the round, the series or aggregate score, win or go home only if it truly is), and never write about regular-season standings, playoff races or seeding as still at stake.
 Look for what makes the game matter: standings stakes, rivalries, recent meetings, a player facing his old team, streaks, injuries, coaching angles.

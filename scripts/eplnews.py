@@ -25,6 +25,7 @@ def names(p):
     m = re.search(r"(?<!\w)" + re.escape(bare) + r"(?!\w)", first + " " + second, re.I)
     fam = m.group(0) if m else bare
     if fam and fam.lower() in (first.lower(), (first + " " + second).lower()): return fam, fam   # one-name players: Murillo
+    if first and fam.lower().startswith(first.lower() + " "): return first[0] + ". " + fam[len(first) + 1:], fam   # "Chadi Riad"
     if not first or not fam: return web or second, (first + " " + second).strip()
     return first[0] + ". " + fam, first.split()[0] + " " + fam
 

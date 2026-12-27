@@ -92,6 +92,9 @@
         f.meetings = ((ss0 && ss0.events) || []).filter(function (e) { return (e.statusType || {}).completed; }).slice(0, 5).map(function (e) {
           var c = e.competitors || [], h = c.filter(function (x) { return x.homeAway === "home"; })[0] || {}, a = c.filter(function (x) { return x.homeAway === "away"; })[0] || {};
           return clDay(e.date) + ", " + String(e.date).slice(0, 4) + ": " + (h.team || {}).displayName + " " + h.score + "-" + a.score + " " + (a.team || {}).displayName + " (" + (e.competitionName || "") + ")"; });
+        // 3.309.1: the team sheets once they're out
+        var lu = (sum.rosters || []).map(function (t) { var r = t.roster || [], n = function (p) { return (p.athlete || {}).displayName || ""; }; return { team: (t.team || {}).abbreviation, shape: t.formation || "", starts: r.filter(function (p) { return p.starter; }).map(n), bench: r.filter(function (p) { return !p.starter; }).map(n) }; }).filter(function (t) { return t.starts.length > 10; });
+        if (kind === "preview" && lu.length) f.lineups = lu;
       } else if (ss0) f.series = sum.seasonseries[0].summary || sum.seasonseries[0].description;
       if (kind === "recap") {
         f.lines = (cp.competitors || []).map(function (c) { return { team: (c.team || {}).abbreviation, by: (c.linescores || []).map(function (l) { return l.displayValue || l.value; }) }; });
@@ -159,7 +162,7 @@
   // 3.240.0 (DJ, Dec 12: one tap updates it for everyone, then a wait before anyone can generate again): the wait is
   // shown on the button. CL_WAIT mirrors SHARE_MIN in worker/index.js (minutes), and CL_PV_V / CL_RC_V mirror PREVIEW_V /
   // RECAP_V there: a write-up from older instructions can be rewritten right away, so it shows no wait.
-  var CL_WAIT = { preview: 360, team: 720, recap: 720 }, CL_PV_V = 6, CL_PV_S = 7, CL_RC_V = 4;   // CL_PV_S: soccer's own preview instructions (3.309.0)
+  var CL_WAIT = { preview: 360, team: 720, recap: 720 }, CL_PV_V = 6, CL_PV_S = 8, CL_RC_V = 4;   // CL_PV_S: soccer's own preview instructions (3.309.0)
   function clLeft(ask) {
     if (!ask || !ask.wait || !CL_WAIT[ask.wait.kind]) return 0;
     var w = ask.wait, ms = Date.parse(w.at || "");

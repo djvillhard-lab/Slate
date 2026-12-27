@@ -42,6 +42,9 @@ export function raceFrom(lg, d, game) {
       const down = /relegat/i.test(x.zone), safe = down && mates.filter((m) => !/relegat/i.test(m.zone)).sort((a, b) => b.rank - a.rank)[0];
       if (safe) r.safety = (safe.points > x.points ? pts(safe.points - x.points) + " from safety" : "level on points with safety") + " (" + safe.name + ", " + safe.rank + "th, " + pts(safe.points) + " from " + games(safe.played) + "; " + x.name + " has played " + games(x.played) + ")";
       if (down) delete r.behindFirst;
+      // 3.309.1: the sums done here (the first live preview had a win leaving United "level with Fulham or ahead" and a draw "2 points behind")
+      const vs = (n) => { const k = n - safe.points; return pts(n) + ", " + (k > 0 ? pts(k) + " more than " : k < 0 ? pts(-k) + " fewer than " : "level with ") + safe.name + " in " + safe.rank + "th"; };
+      if (safe) { r.ifWin = vs(x.points + 3); r.ifDraw = vs(x.points + 1); }
       const gaps = []; [...new Set(mates.map((m) => m.zone).filter(Boolean))].filter((z) => z !== x.zone).forEach((z) => {
         const low = /relegat|eliminat/i.test(z), zs = mates.filter((m) => m.zone === z).sort((a, b) => a.rank - b.rank), edge = low ? zs[0] : zs[zs.length - 1];
         if (low ? x.rank < edge.rank : x.rank > edge.rank && !down && edge.points - x.points <= 9) gaps.push(pts(Math.abs(edge.points - x.points)) + (low ? " above the " : " behind the last ") + z + " place" + (low ? "s" : "")); });

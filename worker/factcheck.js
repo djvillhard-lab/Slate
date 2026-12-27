@@ -214,7 +214,11 @@ function streakCheck(s, one, kind) {
           if (cur && (cur === "W") === isWin && (k < rs.length ? n !== k : n < k)) return "streak: " + one.full + "'s run is " + k + (k === rs.length ? "+" : "");
           if (cur && (cur === "W") !== isWin && k >= 1 && !/\b(had|before|earlier|previous)\b/i.test(s)) return "streak: " + one.full + "'s last game was a " + (cur === "W" ? "win" : "loss"); } }
     }
-    if (kind !== "recap" && /\b(unbeaten|undefeated|perfect start|yet to lose)\b/i.test(s) && one.rec.l > 0 && !/\b(no longer|first loss|lost|ended|snapped)\b/i.test(s)) return "record: " + one.full + " has lost (" + one.rec.raw + ")";
+    // 3.309.1: "unbeaten in their last five" is a run too, checked against the dated results, not the season
+    const ub = /\b(?:unbeaten|undefeated|not lost|without (?:a )?(?:loss|defeat))\s+(?:in|for|over)\s+(?:their |its |the )?(?:last |past )?(\w+)\b/i.exec(s);
+    if (kind !== "recap" && ub && num(ub[1]) >= 2) { const n = num(ub[1]), rs = one.results;
+      if (rs.length >= n && rs.slice(0, n).some((r) => r.res === "L")) return "streak: " + one.full + " lost one of its last " + n; }
+    else if (kind !== "recap" && /\b(unbeaten|undefeated|perfect start|yet to lose)\b/i.test(s) && one.rec.l > 0 && !/\b(no longer|first loss|lost|ended|snapped)\b/i.test(s)) return "record: " + one.full + " has lost (" + one.rec.raw + ")";
     // 3.187.0: "winless in five" / "winless in their last five" is a run, not the season: check it against the dated results
     const wl = /\bwin(?:less|-less)\s+in\s+(?:their |its |the )?(?:last |past )?(\w+)\b/i.exec(s);
     if (kind !== "recap" && wl && num(wl[1]) >= 2) { const n = num(wl[1]), rs = one.results;
