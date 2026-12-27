@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.312.6 (Dec 27, 2026)
+TestFlight: 3.296.0, no new build (web only)
+- Marquee: matchups at the same start time are easier to tell apart. Each game sits on its own block with a gap before the next one, on Today's Slate and All games, in light and dark.
+- Marquee: the losing team's bar on a finished game is a little lighter in dark and a little darker in light, so it stands out from the block.
+
 ## 3.312.5 (Dec 27, 2026)
 TestFlight: 3.296.0, no new build (web only)
 What's new: the Press Box design is gone.

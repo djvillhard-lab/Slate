@@ -94,3 +94,11 @@ DJ, Dec 12, 2026: asked for a full visual redesign, saw three directions, then c
 
 ## 3.294.3 (Dec 22, 2026)
 - Log-in, welcome and invite pages sit outside `#app`, so the designs' own `.field` rules miss them and they get the glass look, whose edge is white in light looks. `085-welcome.css` gives them a gray outline in every light look (at least 3 to 1 against the card), and the accent color on focus.
+
+## 3.312.6 (Dec 27, 2026): Marquee, one block per matchup
+- DJ: "For marquee there is not enough distinction between matchups at the same time start". Only 18 pt of black separated two games, about the same as the space inside one, so four team bars read as one stack. Each game now sits on its own flat block (`.g.panel::after`, color `--mq-lot`) with a 10 pt strip of page between blocks. Same on All games, golf cards and both 2 columns views.
+- The block reaches 8 pt past the card on each side, so bars, names and headings did not move. On the open Duo the column gap is 26 for the same reason; anything less makes the blocks touch.
+- `--mq-lose` (the losing team's bar) moved one step away from the block in dark and light, or a finished game looked like one bar. Change the two together.
+- Worth a look: the block is on `.wal-item`, so the reason row and its game share it. Light uses white there, because the section's own tint is already gray.
+- Light: a finished game's one-liners went from 72 to 88 percent opacity to stay readable on the gray block.
+- If DJ says it's too strong or too weak, change `--mq-lot` only (his Press Box note in 3.254.1: he wanted clear, not heavy).

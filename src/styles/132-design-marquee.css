@@ -5,7 +5,7 @@ html[data-design="marquee"] { --mq-d: "Slate Big Shoulders", "Archivo", sans-ser
   --bg: #09090B !important; --card: #141417 !important; --raise: #1E1E23 !important; --line: #2E2E35 !important; --hair: rgba(255,255,255,.12) !important;
   --ink: #FFFFFF !important; --muted: #B4B4BC !important; --dim: #8C8C96 !important; --head: #E6E6EA !important; --nav-sel: #1E1E23 !important;
   --glass: rgba(14,14,17,.9) !important; --accent: #D8FF3D !important; --accent-fill: #D8FF3D !important; --accent-deep: #5E7010 !important; --on-accent: #0A0A0A !important; --live: #FF4A3D !important;
-  --mq-live: #FF4A3D; --mq-edge: #3A3A42; --mq-key: #18181C; --mq-bar: rgba(14,14,17,.92); --mq-shadow: rgba(0,0,0,.6); --mq-lose: #17171B; --mq-sheet: #0B0B0D; }
+  --mq-live: #FF4A3D; --mq-edge: #3A3A42; --mq-key: #18181C; --mq-bar: rgba(14,14,17,.92); --mq-shadow: rgba(0,0,0,.6); --mq-lose: #2A2A30; --mq-lot: #18181C; --mq-sheet: #0B0B0D; }
 html[data-design="marquee"] body { background: var(--bg); }
 /* time headings: big numerals and a rule */
 html[data-design="marquee"] :is(#lineup-body, #games-body) .tgroup:not(#_):not(#_):not(#_) { grid-template-columns: minmax(0, 1fr) !important; row-gap: 0 !important; opacity: 1 !important; }
@@ -156,7 +156,7 @@ html[data-design="marquee"][data-look="light"] {
   --bg: #F3F3EF !important; --card: #FFFFFF !important; --raise: #E6E6E0 !important; --line: #BEBEB6 !important; --hair: rgba(0,0,0,.14) !important;
   --ink: #0A0A0A !important; --muted: #45454B !important; --dim: #5E5E66 !important; --head: #1C1C20 !important; --nav-sel: #E6E6E0 !important;
   --glass: rgba(255,255,255,.92) !important; --accent: #4A6200 !important; --accent-fill: #D8FF3D !important; --accent-deep: #5E7010 !important; --on-accent: #0A0A0A !important; --live: #C4200F !important;
-  --mq-live: #FF4A3D; --mq-edge: #8E8E86; --mq-key: #FFFFFF; --mq-bar: rgba(255,255,255,.94); --mq-shadow: rgba(0,0,0,.22); --mq-lose: #E6E6E0; --mq-sheet: #FFFFFF; }
+  --mq-live: #FF4A3D; --mq-edge: #8E8E86; --mq-key: #FFFFFF; --mq-bar: rgba(255,255,255,.94); --mq-shadow: rgba(0,0,0,.22); --mq-lose: #D0D0C8; --mq-lot: #E3E3DD; --mq-sheet: #FFFFFF; }
 /* light: keys and menu choices need an edge on white; logos get a white keyline so a dark mark still shows on a dark team bar */
 html[data-design="marquee"][data-look="light"] :is(#lineup-body, #games-body) .sl-sort-row :is(.sl-sort, .ssg-btn):not(#_):not(#_):not(#_) { box-shadow: inset 0 0 0 1.5px var(--mq-edge) !important; }
 html[data-design="marquee"][data-look="light"] .sl-menu-o:not(.on):not(#_):not(#_) { border-color: var(--line) !important; }
@@ -170,3 +170,24 @@ html[data-design="marquee"] #view-moments .substrip .cf-tab:not(#_):not(#_):not(
 html[data-design="marquee"] #view-moments .substrip .cf-tab[aria-pressed="true"]:not(#_):not(#_):not(#_):not(#_) { background: var(--accent-fill) !important; color: #000 !important; }
 html[data-design="marquee"] #view-moments .substrip .cf-tab:not(#_):not(#_):not(#_):not(#_)::after { display: none !important; }
 html[data-design="marquee"] #app .strip.mm-strip:not(#_):not(#_):not(#_):not(#_) { background: var(--card) !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
+
+/* 3.312.6 (DJ, Dec 27: "For marquee there is not enough distinction between matchups at the same time start"): each game
+   sits on its own block (::after, behind the card), with a strip of page showing between one block and the next. The block
+   reaches past the card, so the team bars keep their width and still line up with the time heading. Color: --mq-lot. The
+   losing team's bar (--mq-lose) is a step away from it, so a finished game still shows two bars. */
+html[data-design="marquee"] :is(#lineup-body, #games-body) .g.panel:not(.ev-card):not(#_):not(#_):not(#_):not(#_) { position: relative; isolation: isolate; }
+html[data-design="marquee"] :is(#lineup-body, #games-body) .g.panel:not(.ev-card):not(#_):not(#_):not(#_):not(#_)::after { content: ""; position: absolute; inset: -6px -8px -10px; z-index: -1; background: var(--mq-lot); pointer-events: none; }
+html[data-design="marquee"] :is(#lineup-body, #games-body) .tg-games:not(#_):not(#_):not(#_):not(#_), html[data-design="marquee"] #games-body:not(.ag2) .glist:not(#_):not(#_):not(#_):not(#_) { gap: 26px !important; }
+html[data-design="marquee"] :is(#lineup-body, #games-body) .tg-time:not(#_):not(#_):not(#_):not(#_) { margin: 20px 0 12px; }
+/* small two-column cards: a thinner block, same idea */
+html[data-design="marquee"] #games-body.ag2 .g.panel:not(:has(> .tray)):not(#_):not(#_):not(#_):not(#_):not(#_)::after, html[data-design="marquee"] #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)):not(#_):not(#_):not(#_):not(#_):not(#_)::after { inset: -4px -4px -6px; }
+html[data-design="marquee"] #games-body.ag2 .glist:not(#_):not(#_):not(#_):not(#_):not(#_), html[data-design="marquee"] #lineup-body.sl2 .tgroups:not(#_):not(#_):not(#_):not(#_):not(#_) { gap: 18px 16px !important; }
+/* All games: the first block stays clear of the filter chips above it */
+html[data-design="marquee"] #games-body .glist:not(#_):not(#_):not(#_):not(#_) { padding-top: 10px; }
+/* Worth a look: the block holds the reason row and its game together, so the card's own block is off there */
+html[data-design="marquee"] #lineup-body .wal-item .g.panel:not(.ev-card):not(#_):not(#_):not(#_):not(#_)::after { content: none; }
+html[data-design="marquee"] #lineup-body .wal-item:not(#_):not(#_):not(#_):not(#_) { margin: 0 -8px; padding: 6px 8px 10px; background: var(--mq-lot); }
+html[data-design="marquee"] #lineup-body .wal-list:not(#_):not(#_):not(#_):not(#_) { gap: 10px 26px; }
+html[data-design="marquee"][data-look="light"] #lineup-body .wal-item:not(#_):not(#_):not(#_):not(#_) { background: var(--card); }  /* the section's tint is already gray in light */
+/* light: a finished game's faded lines stay readable on the gray block (4.5 to 1) */
+html[data-design="marquee"][data-look="light"] :is(#lineup-body, #games-body) .g.panel > .hl:not(#_):not(#_):not(#_):not(#_) { opacity: .88 !important; }
