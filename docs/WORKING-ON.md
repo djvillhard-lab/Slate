@@ -7,3 +7,5 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
 | DJ | Team pages: college basketball ranks | `worker/tranks.js`, `131-team-stats.js`, `docs/pages/teams.md`, `docs/pages/stats.md` | 2026-12-27 18:25 |
+| DJ | Explore: clearing out old News code | 200, 201, 202, 203, 205 in src/app, body.html (#view-news), styles 050, 099, 100, 102, 103-news-front, 112, 130 to 133 | 2026-12-27 18:26 |
+| DJ | shared: 040-components.css (old News styles only) | src/styles/040-components.css | 2026-12-27 18:26 |
