@@ -359,6 +359,16 @@ def ev_scores(ev):
         except Exception: return 0
     return n(cs["away"].get("score")), n(cs["home"].get("score"))
 
+def ended_at(lg, ev, now):
+    """When a game that just went final ended: ESPN's time on its last play, or now when it lists none."""
+    try:
+        s = get(f"https://site.api.espn.com/apis/site/v2/sports/{base(lg)}/summary?event={ev['id']}")
+        pl = (s.get("plays") or []) + (s.get("keyEvents") or []) + [p for d in (s.get("drives") or {}).get("previous") or [] for p in d.get("plays") or []]
+        t = max((x for x in (parse(p.get("wallclock")) for p in pl) if x), default=None)
+        if t and now - datetime.timedelta(hours=1) < t <= now: return iso(t)
+    except Exception as e: print("ended at:", e)
+    return iso(now)
+
 def reds_of(ev):
     """Soccer: players sent off, as {"ra": away, "rh": home}, only the sides that have one. The app draws a red card for each."""
     comp = ev["competitions"][0]; out = {}
@@ -1006,14 +1016,17 @@ def main():
     leagues = sorted({g["league"] for g in games if g["league"] in PATHS})
     with cf.ThreadPoolExecutor(8) as ex: evmap = dict(zip(leagues, ex.map(lambda lg: scoreboard_events(lg, D), leagues)))
     old_scores = (docs.get(f"scores/{D}") or {}).get("games") or {}
-    sc = dict(old_scores); state = {}; evs = {}
+    sc = dict(old_scores); state = {}; evs = {}; ended = []
     for g in games:
         ev = find_event(g, evmap.get(g["league"], []))
         if not ev: continue
         evs[g["id"]] = ev
         st, det = ev_state(ev); state[g["id"]] = st
         if st in ("in", "post"):
-            a, h = ev_scores(ev); sc[g["id"]] = {"a": a, "h": h, "state": st, "detail": det, **reds_of(ev)}
+            a, h = ev_scores(ev); was = old_scores.get(g["id"]) or {}
+            sc[g["id"]] = {"a": a, "h": h, "state": st, "detail": det, **reds_of(ev)}
+            if st == "post" and was.get("end"): sc[g["id"]]["end"] = was["end"]
+            elif st == "post" and was.get("state") == "in": ended.append(g)  # just finished: when, below
             if g.get("flip"): sc[g["id"]]["flip"] = True
         elif st == "pre":
             et, gt = parse(ev.get("date")), parse(g.get("start")); e = {"state": "pre"}
@@ -1021,6 +1034,10 @@ def main():
             if g.get("flip"): e["flip"] = True
             if len(e) > 1: sc[g["id"]] = e
             elif g["id"] in sc and sc[g["id"]].get("state") == "pre": sc.pop(g["id"])
+    # the slate keeps a finished game in its spot for 10 minutes (DJ, Dec 27, 2026), so save when it ended
+    if ended:
+        with cf.ThreadPoolExecutor(4) as ex:
+            for g, t in zip(ended, ex.map(lambda g: ended_at(g["league"], evs[g["id"]], now), ended)): sc[g["id"]]["end"] = t
     if sc != old_scores or f"scores/{D}" not in docs:
         sb_put(f"scores/{D}", {"date": D, "updatedAt": iso(now), "games": sc})
     for i, s in sc.items(): state.setdefault(i, s.get("state"))

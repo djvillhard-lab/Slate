@@ -2,6 +2,13 @@
 Last updated: Nov 17, 2026, 3.77.0
 
 ## Done
+- 3.310.1: eight empty style rules removed (040, 131, 132, 133) to stay under the page size limit, which was 10 bytes away.
+- 3.310.1 (DJ, Dec 27: "A finished game on slate page should remain in its spot for 10 mins after the game is completed"): `finHeld(g)`
+  (040-live.js) keeps a final in its time group (Time sort) or its place in its league (League sort) for `FIN_HOLD`, 10 minutes, then the
+  normal minute redraw moves it down. The end time is the moment this phone saw live turn to final, else `end` in `scores/<day>`: tick.py
+  `ended_at` saves ESPN's time on the last play when a game goes from live to final (one summary request per game, once). Before the tick has
+  run, a final whose saved score still says live counts as just ended. Postponed and canceled games don't wait. Golf and F1 have no hold
+  (no end time), and Simple mode keeps its own On now / Finished lists.
 - 3.293.1 (DJ, Dec 21: clean up rather than raise the size limit): unused functions and styles removed app-wide, 727 to 716 KB as sent.
   Anything DJ paused (Suggested for you, the share button, the Live feed sayings) stays. `pvStatAlts` looks unused but
   `scripts/lines_check.js` runs it. Next place to look: the retired news code in 200-news.js (still wired up, never run).

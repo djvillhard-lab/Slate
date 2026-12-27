@@ -237,6 +237,7 @@
             if (st.state === "pre") { if (!LIVE_PRE[g.id]) changed = true; LIVE_PRE[g.id] = Date.now(); if (Math.abs(new Date(e.date) - new Date(g.moved || g.start)) >= 60000) { if (LIVE_START[g.id] !== es) { LIVE_START[g.id] = es; changed = true; } } else if (LIVE_START[g.id]) { delete LIVE_START[g.id]; changed = true; } break; }
             if (LIVE_PRE[g.id]) { delete LIVE_PRE[g.id]; changed = true; }
             if (st.state !== "in" && st.state !== "post") break;
+            finNote(g.id, st.state);
             var v = { a: Number(A.score), h: Number(H.score), state: st.state, detail: st.shortDetail || st.detail || "", live: true, p: Number((c.status || e.status || {}).period) || 0, ck: Number((c.status || e.status || {}).clock) || 0, ld: liveLeaders(c), sit: liveSit(c), pos: livePos(c, A, H, st), ra: liveReds(c, A), rh: liveReds(c, H) };
             var old = LIVE[g.id]; v.ev = e.id;
             if (old && old.fx && v.state === "in" && fastLiveAhead(g, old, v)) { v.a = old.a; v.h = old.h; v.detail = old.detail; v.p = old.p; v.ck = old.ck; v.fx = 1; }  // ESPN's fast feed already showed more (041-espn-fast.js)
@@ -304,6 +305,20 @@
     if (LIVE_PRE[g.id] && now - LIVE_PRE[g.id] < 6 * 60000 && now < start + 3 * 3600000) return { kind: "upcoming", ms: 0, late: true };
     if (now < start + info(g).hrs * 3600000) return { kind: "live" };
     return { kind: "over" };
+  }
+  // 3.310.1 (DJ, Dec 27: "A finished game on slate page should remain in its spot for 10 mins after the game is completed"):
+  // when a game ended. This phone saw it go from live to final: that moment. Otherwise the time saved with the scores (`end`,
+  // from ESPN's last play, scripts/tick.py), or, final here while scores saved minutes ago still say live, just now.
+  var FIN_HOLD = 10 * 60000, FIN_IN = {}, FIN_AT = {};
+  function finNote(id, st) {
+    if (st === "in") { FIN_IN[id] = Date.now(); delete FIN_AT[id]; }
+    else if (!FIN_AT[id] && FIN_IN[id] && Date.now() - FIN_IN[id] < 3 * 60000) FIN_AT[id] = Date.now();
+  }
+  function finHeld(g) {
+    var sc = scoreRaw(g.id); if (!sc || sc.state !== "post" || state.date !== todayInHome() || GC_OFF.test(sc.detail || "")) return false;
+    var s = (state.scores || {})[g.id] || {}, now = Date.now(), at = FIN_AT[g.id] || (s.state === "post" && s.end ? new Date(s.end).getTime() : 0);
+    if (!at && s.state === "in") at = new Date(state.scoresAt || 0).getTime();
+    return at > 0 && now - at < FIN_HOLD;
   }
   function until(ms) { var m = Math.max(1, Math.round(ms / 60000)); return { h: Math.floor(m / 60), m: m % 60 }; }
   // college favorites are per sport: "Dayton Flyers (Men's basketball)". A bare college name still means every sport.

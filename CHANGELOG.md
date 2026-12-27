@@ -5,6 +5,13 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.310.1 (Dec 27, 2026)
+TestFlight: 3.296.0, no new build (web only)
+What's new: a game that just finished stays in its spot on Today's Slate for 10 minutes, then moves down to Finished.
+- Sorted by league, it stays in its spot for the same 10 minutes, then drops to the bottom of its league.
+- The 10 minutes count from when the game ended, also if you open Slate after the final whistle.
+- Postponed and canceled games still move down right away.
+
 ## 3.310.0 (Dec 27, 2026)
 TestFlight: 3.296.0, no new build (web only)
 What's new: Stadium lights now plays when you scroll to the game it was picked for. Still a preview only DJ can see.

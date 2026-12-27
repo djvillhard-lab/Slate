@@ -24,7 +24,7 @@
     list0.forEach(function (g) { var t = timeText(g.start); if (!(t in idx)) { idx[t] = groups.length; groups.push({ t: t, list: [] }); } groups[idx[t]].list.push(g); });
     var wrap = el("div", "tgroups");
     groups.forEach(function (gr) {
-      var sec = el("section", "tgroup" + (state.date >= todayInHome() && gr.list.every(function (g) { return tgKind(g) === "over"; }) ? " done" : ""));
+      var sec = el("section", "tgroup" + (state.date >= todayInHome() && gr.list.every(function (g) { return tgKind(g) === "over" && (g.evx || !finHeld(g)); }) ? " done" : ""));
       var kinds = gr.list.map(tgKind);
       sec.style.setProperty("--tg-t", JSON.stringify(gr.t + " \u00b7 "));  // two columns (109-slate-two.css): the start time goes in front of each small card's countdown, because the time rail is hidden there
       if (kinds.indexOf("live") !== -1) sec.setAttribute("data-now", "live"); else if (kinds.indexOf("upcoming") !== -1) sec.setAttribute("data-now", "next");
@@ -288,7 +288,8 @@
     } else {
     // today, sorted by time: finished games move to a "Finished" group at the bottom, so live and upcoming games lead the page.
     // Sorted by league they stay in their league, at the bottom of its list (DJ, Dec 11, 3.226.4)
-    var finDone = state.date === todayInHome() && !state.slOrderEdit && state.slateSort !== "league" ? lg.filter(function (g) { return status(g).kind === "over"; }) : [];
+    // 3.310.1 (DJ, Dec 27): either way, only 10 minutes after the game ended (finHeld, 040-live.js); until then it keeps its spot
+    var finDone = state.date === todayInHome() && !state.slOrderEdit && state.slateSort !== "league" ? lg.filter(function (g) { return status(g).kind === "over" && !finHeld(g); }) : [];
     if (finDone.length) lg = lg.filter(function (g) { return finDone.indexOf(g) === -1; });
     // golf at its first tee time among the games when the slate is sorted by time (3.215.0); done for the day = Finished
     var evIt = state.slateSort === "league" || state.slOrderEdit ? [] : evSlateItems(state.date);
@@ -307,7 +308,7 @@
         hb.addEventListener("click", function () { var f = Object.assign({}, state.slateFold || {}); if (f[gp.k]) delete f[gp.k]; else f[gp.k] = 1; state.slateFold = f; saveSettings(); keepScroll(renderLineup); });
         sec.appendChild(hb);
         if (!shut) {
-          var gOn = state.date === todayInHome() ? gp.list.filter(function (g) { return status(g).kind !== "over"; }) : gp.list;
+          var gOn = state.date === todayInHome() ? gp.list.filter(function (g) { return status(g).kind !== "over" || finHeld(g); }) : gp.list;
           var gFin = gp.list.filter(function (g) { return gOn.indexOf(g) === -1; }).sort(function (a, b) { return String(a.start).localeCompare(String(b.start)); });
           if (gOn.length) sec.appendChild(timeGroups(gOn));
           if (gFin.length) sec.appendChild(timeGroups(gFin, "|fin"));

@@ -39,8 +39,6 @@ html[data-design="marquee"] :is(#lineup-body, #games-body) .tm .sc:not(#_):not(#
 html[data-design="marquee"] :is(#lineup-body, #games-body) .tm.lose:not(#_):not(#_):not(#_), html[data-design="marquee"] :is(#lineup-body, #games-body) .tgroup.done .tm.lose:not(#_):not(#_):not(#_) { filter: saturate(.35) brightness(.5); }
 html[data-design="marquee"] :is(#lineup-body, #games-body) .tm.lose .nm:not(#_):not(#_):not(#_), html[data-design="marquee"] :is(#lineup-body, #games-body) .tm.lose .sc:not(#_):not(#_):not(#_) { color: inherit !important; }
 html[data-design="marquee"] :is(#lineup-body, #games-body) .tgroup.done .tm:not(#_):not(#_):not(#_) { height: 44px !important; }
-html[data-design="marquee"] :is(#lineup-body, #games-body) .tgroup.done .tm .nm:not(#_):not(#_):not(#_) { }
-html[data-design="marquee"] :is(#lineup-body, #games-body) .tgroup.done .tm .sc:not(#_):not(#_):not(#_) { }
 html[data-design="marquee"] :is(#lineup-body, #games-body) .tgroup.done .tm .badge:not(#_):not(#_):not(#_) { width: 30px !important; height: 30px !important; }
 /* status: top right of the game, level with the league line */
 html[data-design="marquee"] :is(#lineup-body, #games-body) .g-side:not(#_):not(#_):not(#_) { position: absolute !important; top: 0; right: 0; height: 26px; margin: 0 !important; padding: 0 !important; width: auto !important; display: flex !important; flex-direction: row-reverse; align-items: center; gap: 8px !important; }
@@ -71,7 +69,6 @@ html[data-design="marquee"] :is(#lineup-body, #games-body) .sl-sort-row .sl-sort
 html[data-design="marquee"] :is(#lineup-body, #games-body) .sl-sort-row .ssg-btn:not(#_):not(#_):not(#_) { color: var(--accent) !important; }
 html[data-design="marquee"] :is(#lineup-body, #games-body) .sl-sort-row.ride ~ .tgroups .tgroup:first-child .tg-time:not(#_):not(#_):not(#_)::before, html[data-design="marquee"] :is(#lineup-body, #games-body) .sl-sort-row.ride + .tgroups .tgroup:first-child .tg-time .tg-chev:not(#_):not(#_):not(#_) { visibility: hidden; }
 html[data-design="marquee"] .toprow .title > .t:not(#_):not(#_):not(#_) { font-family: var(--mq-d) !important; font-weight: 900 !important; font-stretch: 100% !important; line-height: .9 !important; text-transform: uppercase; letter-spacing: .01em; }
-html[data-design="marquee"].in-pane .toprow .title > .t:not(#_):not(#_):not(#_):not(#_) { }
 /* the bar, Board and the day arrows: black, square, leaning */
 html[data-design="marquee"] #n3 .n3-bar:not(#_):not(#_):not(#_), html[data-design="marquee"] #n3 .n3-dr:not(#_):not(#_):not(#_), html[data-design="marquee"] #n3 .n3-bd:not(#_):not(#_):not(#_), html[data-design="marquee"] #n3 .n3-row:not(#_):not(#_):not(#_), html[data-design="marquee"] #n3 .n3-dt:not(#_):not(#_):not(#_), html[data-design="marquee"] #n3 .n3-fb:not(#_):not(#_):not(#_) { border-radius: 0 !important; background: var(--mq-bar) !important; border: 1.5px solid var(--mq-edge) !important; box-shadow: 0 10px 26px var(--mq-shadow) !important; }
 html[data-design="marquee"] #n3 .n3-b:not(#_):not(#_):not(#_) { border-radius: 0 !important; }
