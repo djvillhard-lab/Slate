@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.314.1 (Dec 27, 2026)
+TestFlight: 3.296.0, no new build (web only)
+- Football Live feed: the end of a quarter, with its Game totals, stands on its own between drives. It used to sit under a drive's heading as if it were one of its plays. When a drive carries over into the next quarter, its earlier plays get their own heading below the break.
+
 ## 3.314.0 (Dec 27, 2026)
 TestFlight: 3.296.0, no new build (web only)
 What's new: players who left a team are marked in every sport but soccer.

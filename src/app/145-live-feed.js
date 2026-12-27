@@ -1156,17 +1156,21 @@ function renderFeed(fromPoll) {
       var dh = el("div", "fd-drive"); if (dsd) dh.appendChild(badgeFor(abbr(g, dsd), g[dsd], g[dsd + "Color"], g[dsd + "Alt"]));
       var dt = el("span", "fd-dt"); dt.appendChild(el("b", null, isCur ? "Current drive" : (dsd ? abbr(g, dsd) + " drive" : "Drive"))); if (d2.description) dt.appendChild(el("span", null, d2.description)); dh.appendChild(dt);
       var res = d2.displayResult || ""; if (res && !isCur) dh.appendChild(el("em", "fd-res" + (d2.isScore ? " sc" : /fumble|interception|downs/i.test(res) ? " to" : ""), res));
-      list.appendChild(dh);
+      // 3.314.1 (DJ: "Move end of quarter summary outside of the current drive"): the end of a quarter stands on its own. The drive's heading goes in just
+      // before its first play, and a drive the break cut in two gets a second, shorter heading for the plays from before it.
+      var headed = 0, open = false, head = function () { if (open) return; open = true; if (!headed++) { list.appendChild(dh); return; }
+        var h2 = el("div", "fd-drive"); if (dsd) h2.appendChild(badgeFor(abbr(g, dsd), g[dsd], g[dsd + "Color"], g[dsd + "Alt"])); var t2 = el("span", "fd-dt"); t2.appendChild(el("b", null, dsd ? abbr(g, dsd) + " drive" : "Drive")); t2.appendChild(el("span", null, "Earlier in this drive")); h2.appendChild(t2); list.appendChild(h2); };
+      if (!pls.length) head();
       for (var pi = 0; pi < pls.length && shown < cap; pi++) {
         var pl = pls[pi], rd = fdRead(pl, ix), pid = String(pl.id || pl.sequenceNumber || (di + "-" + pi)); seenNow[pid] = 1;
-        var isNew = fresh && !fresh[pid];
+        var isNew = fresh && !fresh[pid], qEnd = rd.note && /^End (Period|of )/i.test(String((pl.type || {}).text || "")); if (qEnd) open = false; else head();
         if (rd.note && /timeout/i.test(rd.title)) {  // 3.81.3 (DJ): a timeout is a red box, the same as in the basketball feed, not a loose gray line
           var tab = (/^Timeout ([A-Z]{2,4})$/.exec(rd.title) || [])[1], tsd0 = tab ? (abbr(g, "away") === fdAb(tab) ? "away" : abbr(g, "home") === fdAb(tab) ? "home" : "") : "";
           var tc = el("div", "fd-play fd-k-to" + (isNew ? " fd-new" : "")), tq = ((pl.period || {}).number) || 0, th = el("div", "fd-ph"); tc.setAttribute("data-id", pid);
           th.appendChild(el("span", null, (tq ? (tq > 4 ? "OT" : "Q" + tq) + " " : "") + ((pl.clock || {}).displayValue || "") + (tsd0 ? " \u00b7 " + abbr(g, tsd0) : "")));
           if (pl.awayScore != null && pl.homeScore != null) th.appendChild(el("span", "fd-psc", abbr(g, "away") + " " + pl.awayScore + "  " + abbr(g, "home") + " " + pl.homeScore));
           tc.appendChild(th); tc.appendChild(fdTitle(tsd0 ? "Timeout, " + short(g, tsd0) : tab ? "Timeout, " + fdAb(tab) : rd.title)); list.appendChild(tc); continue; }
-        if (rd.note) { var nq = ((pl.period || {}).number) || 0; list.appendChild(fdNoteCard(rd.title, isNew, pid, (nq ? (nq > 4 ? "OT" : "Q" + nq) + " " : "") + ((pl.clock || {}).displayValue || ""), pl.awayScore != null && pl.homeScore != null ? abbr(g, "away") + " " + pl.awayScore + "  " + abbr(g, "home") + " " + pl.homeScore : "")); continue; }
+        if (rd.note) { var nq = ((pl.period || {}).number) || 0; list.appendChild(fdNoteCard(rd.title, isNew, pid, (nq ? (nq > 4 ? "OT" : "Q" + nq) + " " : "") + ((pl.clock || {}).displayValue || ""), pl.awayScore != null && pl.homeScore != null ? abbr(g, "away") + " " + pl.awayScore + "  " + abbr(g, "home") + " " + pl.homeScore : "")); if (qEnd) list.lastChild.classList.add("fd-qend"); continue; }
         shown++;
         var card = fdPlayCard(g, pl, rd, pid, sideOf, tags, isNew, story[pid]);
         list.appendChild(card);

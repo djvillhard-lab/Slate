@@ -1466,6 +1466,7 @@ html[data-native].side-col:not(.duo) #feed-body .fd-strip { padding-right: calc(
 .fd-list .fd-more::after { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); opacity: .7; }
 .fd-drive { display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 0 2px; }
 .fd-drive:first-child { margin-top: 0; }
+.fd-list > .fd-qend { margin: 12px 0; }  /* 3.314.1: the end of a quarter, on its own between drives */
 .fd-dt { flex: 1; min-width: 0; display: grid; }
 .fd-dt b { font-size: 14px; font-weight: 800; color: var(--head); }
 .fd-dt span { font-size: 11px; font-weight: 600; color: var(--dim); }
