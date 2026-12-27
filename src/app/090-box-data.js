@@ -474,10 +474,12 @@
     var when = ""; try { when = new Date(d.date).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" }); } catch (e) {}
     wrap.appendChild(el("p", "soc-guess-note", "Not announced yet. This is the team that started their last match" + (d.opp ? " (vs " + d.opp + (when ? ", " + when : "") + ")" : "") + ". The real lineup comes out about an hour before kickoff."));
     var inj = {}; (t.inj || []).forEach(function (i) { inj[String(i.f || i.n || "").toLowerCase()] = i; });
+    var eo = eoList(g, t.side) || [];   // 3.309.0: ESPN has no soccer injuries, the Premier League's own list does
     var gt = { xi: d.xi, form: d.form, name: t.name, id: t.id, side: t.side };  // 3.217.3: the side picks the team color (without it, every guess took the away team's)
     var markOf = function (p) {
       if (p.red) return { note: "Red card last match" };
-      var i = inj[String(p.full || "").toLowerCase()];
+      var i = inj[String(p.full || "").toLowerCase()], e = eo.filter(function (x) { return eoSame(x, p.full); })[0];
+      if (e) return { note: eoTag(e) + (e.why && e.s !== "susp" ? ": " + e.why.toLowerCase() : "") };
       return i ? { note: /out/.test(i.s) ? "Out" + (i.why ? ": " + i.why : "") : "Doubtful" + (i.why ? ": " + i.why : "") } : {};
     };
     // the row's second line: short position, then his season so far (keepers: saves and goals against instead of goals and assists)

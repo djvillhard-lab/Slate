@@ -37,9 +37,14 @@ export function raceFrom(lg, d, game) {
     if (soc) {
       r.place = x.rank + " of " + mates.length + ", " + pts(x.points); r.zone = x.zone || "none (mid-table)";
       const top = mates.find((m) => m.rank === 1); if (top && top !== x) r.behindFirst = pts(top.points - x.points);
+      // 3.309.0: a team in the drop zone is measured from safety, not from Europe ("17 points behind the last Europa League place"
+      // for the team in 20th), and nobody more than 9 points short of a place is written up as chasing it
+      const down = /relegat/i.test(x.zone), safe = down && mates.filter((m) => !/relegat/i.test(m.zone)).sort((a, b) => b.rank - a.rank)[0];
+      if (safe) r.safety = (safe.points > x.points ? pts(safe.points - x.points) + " from safety" : "level on points with safety") + " (" + safe.name + ", " + safe.rank + "th, " + pts(safe.points) + " from " + games(safe.played) + "; " + x.name + " has played " + games(x.played) + ")";
+      if (down) delete r.behindFirst;
       const gaps = []; [...new Set(mates.map((m) => m.zone).filter(Boolean))].filter((z) => z !== x.zone).forEach((z) => {
         const low = /relegat|eliminat/i.test(z), zs = mates.filter((m) => m.zone === z).sort((a, b) => a.rank - b.rank), edge = low ? zs[0] : zs[zs.length - 1];
-        if (low ? x.rank < edge.rank : x.rank > edge.rank) gaps.push(pts(Math.abs(edge.points - x.points)) + (low ? " above the " : " behind the last ") + z + " place" + (low ? "s" : "")); });
+        if (low ? x.rank < edge.rank : x.rank > edge.rank && !down && edge.points - x.points <= 9) gaps.push(pts(Math.abs(edge.points - x.points)) + (low ? " above the " : " behind the last ") + z + " place" + (low ? "s" : "")); });
       if (gaps.length) r.gaps = gaps;
     } else {
       r.place = x.conf + " place " + x.seed;

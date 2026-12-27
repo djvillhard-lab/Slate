@@ -180,7 +180,9 @@
         var luB = socLineupsBlock(g, b); if (!luB) return; var luc = gvCard(null, "gv-box"); luc.appendChild(luB); box.appendChild(luc);
       });
       // season player stats before the start, except soccer (DJ, 3.52.7): soccer's arrive with the box score once the game is on
-      if (sport) { if (sport !== "soccer") section("box", "Player stats", "This season", boxFill); teamSec(); }
+      if (sport) { if (sport !== "soccer") section("box", "Player stats", "This season", boxFill);
+        // 3.309.0: soccer's goals for and against are in the preview's comparison, so only the table is left here
+        if (sport === "soccer") { var tb0 = el("div"); standFill(tb0); if (tb0.firstChild) section("team", "Table", null, function (box) { box.appendChild(tb0); }); } else teamSec(); }
     }
     if (gcTop) body.appendChild(gcTop);
     // 3.232.3 (DJ, Dec 11: "Move these headlines to the bottom of this matchup page"): The Athletic's stories end the page
@@ -344,7 +346,8 @@
       else rq.appendChild(recapGate(g));
       body.appendChild(rq);
     } else if (pv.summary) {
-      var q = gvCard("The quick read"); q.appendChild(readNode(pv.summary, pv.bullets, "gv-sum"));
+      var qh = BX_SPORT[g.league] === "soccer" && pv.deep && (pv.deep.parts || []).length && pv.deep.question;   // 3.309.0: the big question heads the quick read
+      var q = gvCard(qh ? null : "The quick read"); if (qh) q.appendChild(pdLead("The quick read", qh)); q.appendChild(readNode(pv.summary, pv.bullets, "gv-sum"));
       var qs = gameStamp(g, pvAt(pv), false, true); if (qs) q.appendChild(qs);
       body.appendChild(q);
     }
@@ -385,7 +388,7 @@
     }
     var fhB = pdHealth(g, pv);   // Dec 11: both teams' ESPN injury reports, record, streak and rest (141-preview-deep.js)
     if (fhB) body.appendChild(fhB);
-    else if ((pv.last5 && (pv.last5.away || pv.last5.home) && !(pdB && pdOpen)) || pv.series || pv.injuries) {
+    else if (BX_SPORT[g.league] !== "soccer" && ((pv.last5 && (pv.last5.away || pv.last5.home) && !(pdB && pdOpen)) || pv.series || pv.injuries)) {
       var fc = gvCard("Form and health");
       if (pv.last5 && !(pdB && pdOpen)) sideOrder(g).forEach(function (sd) {
         if (!pv.last5[sd]) return;

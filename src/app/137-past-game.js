@@ -62,7 +62,7 @@
     "english premier league": "epl", "premier league": "epl", "spanish laliga": "laliga", "laliga": "laliga", "italian serie a": "seriea", "serie a": "seriea",
     "german bundesliga": "bundesliga", "bundesliga": "bundesliga", "french ligue 1": "ligue1", "ligue 1": "ligue1", "mls": "mls", "major league soccer": "mls" };
   function rgFromTile(g, sd, x) {
-    var lg = g.league; if (BX_SPORT[lg] === "soccer" && x.comp) { var k = RG_COMP[String(x.comp).toLowerCase()]; if (k) lg = k; }
+    var lg = g.league; if (BX_SPORT[lg] === "soccer" && x.comp) { var k = RG_COMP[String(x.comp).toLowerCase().replace(/^\d{4}(-\d\d)?\s+/, "")]; if (k) lg = k; }
     var meSd = x.at ? "away" : "home", opSd = meSd === "away" ? "home" : "away", t = new Date(x.date).getTime();
     var sides = {}; sides[meSd] = { name: g[sd], abbr: abbr(g, sd) }; sides[opSd] = { name: x.oppName, abbr: x.opp };
     var real = rgReal(lg, t, sides); if (real) return real;

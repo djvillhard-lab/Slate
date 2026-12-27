@@ -85,7 +85,14 @@
       // this season's results only, newest first, each with its date, so "last game" is the right one (3.91.3)
       var gd = (cp.date || (g && g.start) || "");
       f.last5 = (sum.lastFiveGames || []).map(function (t) { return { team: (t.team || {}).abbreviation, newestFirst: l5Season(t.events, gd).reverse().map(function (e) { var d = clDay(e.gameDate); return (d ? d + ": " : "") + (e.gameResult || "") + " " + (e.atVs || "") + " " + ((e.opponent || {}).displayName ? e.opponent.displayName + " (" + (e.opponent.abbreviation || "") + ")" : ((e.opponent || {}).abbreviation || "")) + " " + (e.score || ""); }) }; });   // 3.113.3: the opponent's full name, so the server's fact check can tell "lost to Iowa" from "lost to Georgetown"
-      if ((sum.seasonseries || [])[0]) f.series = sum.seasonseries[0].summary || sum.seasonseries[0].description;
+      var soc = g && BX_SPORT[g.league] === "soccer", ss0 = (sum.seasonseries || [])[0];
+      // 3.309.0: soccer's "2-2-1" said neither whose wins nor when, so the meetings go themselves; and pass counts aren't a story
+      if (soc) {
+        f.leaders.forEach(function (t) { t.cats = t.cats.filter(function (x) { return !/^Accurate Passes/i.test(x); }); });
+        f.meetings = ((ss0 && ss0.events) || []).filter(function (e) { return (e.statusType || {}).completed; }).slice(0, 5).map(function (e) {
+          var c = e.competitors || [], h = c.filter(function (x) { return x.homeAway === "home"; })[0] || {}, a = c.filter(function (x) { return x.homeAway === "away"; })[0] || {};
+          return clDay(e.date) + ", " + String(e.date).slice(0, 4) + ": " + (h.team || {}).displayName + " " + h.score + "-" + a.score + " " + (a.team || {}).displayName + " (" + (e.competitionName || "") + ")"; });
+      } else if (ss0) f.series = sum.seasonseries[0].summary || sum.seasonseries[0].description;
       if (kind === "recap") {
         f.lines = (cp.competitors || []).map(function (c) { return { team: (c.team || {}).abbreviation, by: (c.linescores || []).map(function (l) { return l.displayValue || l.value; }) }; });
         f.teamStats = ((sum.boxscore || {}).teams || []).map(function (t) { return { team: (t.team || {}).abbreviation, stats: (t.statistics || []).slice(0, 14).map(function (x) { return (x.label || x.name) + " " + x.displayValue; }) }; });
@@ -152,11 +159,11 @@
   // 3.240.0 (DJ, Dec 12: one tap updates it for everyone, then a wait before anyone can generate again): the wait is
   // shown on the button. CL_WAIT mirrors SHARE_MIN in worker/index.js (minutes), and CL_PV_V / CL_RC_V mirror PREVIEW_V /
   // RECAP_V there: a write-up from older instructions can be rewritten right away, so it shows no wait.
-  var CL_WAIT = { preview: 360, team: 720, recap: 720 }, CL_PV_V = 6, CL_RC_V = 4;
+  var CL_WAIT = { preview: 360, team: 720, recap: 720 }, CL_PV_V = 6, CL_PV_S = 7, CL_RC_V = 4;   // CL_PV_S: soccer's own preview instructions (3.309.0)
   function clLeft(ask) {
     if (!ask || !ask.wait || !CL_WAIT[ask.wait.kind]) return 0;
     var w = ask.wait, ms = Date.parse(w.at || "");
-    if (!ms || (w.kind === "preview" && (w.v || 1) !== CL_PV_V) || (w.kind === "recap" && w.v !== CL_RC_V)) return 0;
+    if (!ms || (w.kind === "preview" && (w.v || 1) !== (w.soc ? CL_PV_S : CL_PV_V)) || (w.kind === "recap" && w.v !== CL_RC_V)) return 0;
     var left = ms + CL_WAIT[w.kind] * 60000 - Date.now(); return left > 0 ? left : 0;
   }
   function clLeftText(ms) { var m = Math.max(1, Math.ceil(ms / 60000)), h = Math.floor(m / 60); return h ? h + " h" + (m % 60 ? " " + (m % 60) + " min" : "") : m + " min"; }
@@ -193,7 +200,7 @@
   function gameAsk(g) {
     if (g.custom || isPastDay() && status(g).kind !== "over") return null;
     var pv = (state.previews || {})[g.id], over = status(g).kind === "over", kind = over ? "recap" : "preview";
-    var wait = !pv ? null : over ? (pv.recap ? { kind: "recap", at: pv.recap.at, v: pv.recap.v } : null) : { kind: "preview", at: pv.newsAt, v: pv.pv };
+    var wait = !pv ? null : over ? (pv.recap ? { kind: "recap", at: pv.recap.at, v: pv.recap.v } : null) : { kind: "preview", at: pv.newsAt, v: pv.pv, soc: BX_SPORT[g.league] === "soccer" };
     return { pv: pv, over: over, kind: kind, has: over ? !!(pv && pv.recap && pv.recap.text) : !!(pv && pv.summary), ask: { k: "g:" + state.date + ":" + g.id, wait: wait, go: function () { claudeAsk(kind, g); } } };
   }
   // stamp: true on the matchup page, where this one slot under the betting line is Generate, then "Claude is writing",
@@ -301,8 +308,8 @@
       else { if (has("avg")) add(d("avg")); if (has("homeRuns")) add(d("homeRuns") + " HR"); if (has("RBIs")) add(d("RBIs") + " RBI"); }
     } else if (sp === "soccer") {
       if (p.grp.keepers) { if (has("saves")) add(d("saves") + " saves"); if (has("goalsConceded")) add(d("goalsConceded") + " conceded"); }
-      else { add(d("totalGoals") + " goals"); add(d("goalAssists") + " assists"); }
-      if (has("appearances")) add("in " + d("appearances") + " games");
+      else [["totalGoals", "goal"], ["goalAssists", "assist"]].forEach(function (x) { if (v(x[0])) add(d(x[0]) + " " + x[1] + (v(x[0]) === 1 ? "" : "s")); });
+      if (has("appearances")) add(d("appearances") + (v("appearances") === 1 ? " game" : " games"));
     }
     return out.filter(function (t) { return !/^(undefined|null)\b/.test(t); }).join(", ");
   }

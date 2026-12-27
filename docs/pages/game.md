@@ -1,5 +1,5 @@
 # Matchup page (game detail)
-Last updated: Dec 24, 2026, 3.299.3
+Last updated: Dec 27, 2026, 3.309.0
 
 ## Done
 - Header: league, teams (tap for team page), status, standings, location, Add to slate, Live feed button.
@@ -200,3 +200,13 @@ DJ: "Standings here should show full table and highlight the teams in it". This 
 - The numbers are ESPN's current standings, also on a past day's game. Other cups, or ESPN not answering, fall back to one row a team from the saved day (`standFill`, 140-game.js).
 - `sdgPageRedraw` redraws whichever page shows a table; a failed standings read waits 30 seconds before asking again.
 - Open: an NBA game across conferences is 30 rows. At the largest text size on an iPhone "Commanders" still shortens.
+
+## Soccer preview rebuilt (3.309.0, Dec 27, 2026)
+DJ, on Man Utd v Nottm Forest: "Rework the premier league full matchup preview formatting, data, and accuracy. This doesn't look good to me or accurate."
+- Code: `pdSoccer` in `src/app/141-preview-soccer.js`, called from `pdBlock` for every soccer league. Order: quick read headed by the big question (140-game.js), Team news, comparison, Recent results, last five meetings, Storylines, What decides it, Players to watch, Lineup changes, then the Lineups section and the Table. Each fact shows once: the comparison lists scorers only while no preview is written, and the old Form and health card and Team stats rows are gone for soccer.
+- Records: ESPN's soccer records are won-drawn-lost. The old card printed wins, losses, ties (2-9-5 for a 2-5-9 team).
+- Injuries: ESPN has none for soccer (no `injuries` in the summary; every squad player says Active). `scripts/eplnews.py` (run by tick.py every 10 minutes on days with a Premier League game) reads the Premier League's Fantasy game (`fantasy.premierleague.com/api/bootstrap-static/`, free, no key) into `live/epl-out`. Players marked "u" (sold or on loan) are left out. The app ignores a list more than 24 hours old and shows no Team news card rather than an empty claim. Once ESPN has the real lineups, anyone in the squad drops off the list. `socGuess` marks the same players on the likely lineup. That host is blocked from Claude's cloud sessions: check `live/epl-out` instead.
+- Any sport: "No injuries reported" only shows when ESPN's summary really has an injury list.
+- The write-up (soccer has its own version, `PREVIEW_VS` 7 in worker/index.js = `CL_PV_S` in 080-claude.js, **change both together**): `worker/eplout.js` puts the out list in the facts, so the fact check drops a line that has an injured player playing; `trimEspn` sends dated meetings; `stakes.js` gives a team in the drop zone its distance to safety; stock lines are ruled out.
+- `rgFromTile` now reads "2026-27 UEFA Champions League" as Champions League, so those tiles open the right match.
+- Open: other leagues have no injury source. Meetings and tape checked on EPL only.

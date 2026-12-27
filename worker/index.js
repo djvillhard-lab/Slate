@@ -14,6 +14,7 @@ import { feedbackRoute } from "./feedback.js";
 import { factCheck, teamFacts, enteredClean } from "./factcheck.js";
 import { raceOf, raceText } from "./stakes.js";
 import { injuryFacts } from "./injuries.js";
+import { withOut } from "./eplout.js";
 import { XC_V, XC_SCHEMA, explainFind, explainPrompt, explainCheck, explainText, XC_REVIEW, explainReview } from "./explain.js";  // Explain this call: what Claude is told, and the check before anyone sees it
 import { usageRoute } from "./usage.js";
 import { photosRoute } from "./photos.js";
@@ -203,6 +204,9 @@ async function budgetAlert(env, capUsd) {
 // minutes: a second tap within this time gets the same write-up instead of a new (paid) one. News and tap-in
 // breakdowns keep 3 minutes (the News page's own rules).
 const PREVIEW_V = 6; // the preview instructions' version (2: the quick read is about storylines, not a list of recent results, Web 3.183.4; 3: the long read comes in parts, 3.187.0; 4: stories first, stats only when extraordinary, 3.189.0; 5: names what is at stake, 3.299.1; 6: only injuries that matter, 3.300.1)
+// soccer's preview has instructions of its own (7: team news, meetings and records spelled out, no stock lines, 3.309.0). CL_PV_S in src/app/080-claude.js mirrors it
+const PREVIEW_VS = 7, SOCCER = /^(epl|mls|ucl|uel|laliga|seriea|bundesliga|ligue1|facup|intl)$/, pvV = (lg) => (SOCCER.test(lg || "") ? PREVIEW_VS : PREVIEW_V);
+const lgOf = (json) => { try { return (JSON.parse(json || "{}") || {}).league || ""; } catch (e) { return ""; } };
 const RECAP_V = 4;  // the recap instructions' version (2: standout performances lead, 3.100.6; 3: the long recap in parts; 4: stories first, 3.189.0)
 const SHARE_MIN = { preview: 360, team: 720, recap: 720, moments: 360 };
 // How each kind is written: the newer web search (it filters results before Claude reads them, so far fewer input
@@ -606,7 +610,7 @@ Answer with only <json>{"bg": "...", "why": "...", "next": "..."}</json>`;
       // (a person's own News page is the exception: Regenerate with different picks must write a new page)
       // 3.100.6: a recap written before the current recap instructions can be rewritten once (Regenerate), instead of waiting 12 hours
       const oldRecap = p.kind === "recap" && entry && entry.recap && entry.recap.v !== RECAP_V;
-      const oldPreview = p.kind === "preview" && entry && entry.summary && (entry.pv || 1) !== PREVIEW_V;
+      const oldPreview = p.kind === "preview" && entry && entry.summary && (entry.pv || 1) !== pvV((p.game || {}).league);
       if (last && !oldRecap && !oldPreview && !(p.kind === "news" && p.key === "page") && nowMs - Date.parse(last) < (SHARE_MIN[p.kind] || 3) * 60000) return json({ ok: true, at: last, shared: true, done: true }, 202);
       await mergeDoc(env, t.path, t.patch({ writing: { at, kind: p.kind } }));
       // a big News pick: thin the headlines until the facts fit, so Claude gets whole JSON instead of a cut-off end (3.113.12)
@@ -939,7 +943,10 @@ Game (JSON: teams, records, standings or conferences, ranks, TV, start time in U
 ESPN facts (JSON: injuries, season leaders, last5 (each team's results this season, newestFirst, each with its date; the first one is its most recent game), season series, venue): ${facts}
 ${raceText(p.race)}
 Players listed in "injuries" as Out, Injured Reserve or suspended are not playing: never write about one as part of tonight's game (no "leans on", "led by" or "watch"); mention one only as missing, even if he leads the team this season. The games and minutes beside a name show how much he plays: name an injured player only when his absence changes this game (a star, a starter, a real part of the rotation, or a star who has missed the whole season), never to fill out a list, and never a player who has barely played this season, even if a search result mentions him. The app shows the full injury report separately, so never say a team has no injuries or is healthy.
-Do two web searches: "<away short> <home short> preview" and "<away short> <home short> The Athletic". Use results from the last 3 days about this game or these teams.
+${SOCCER.test(lgOf(game)) ? `This is soccer. Records are won-drawn-lost: "2-5-9" is 2 wins, 5 draws and 9 defeats, and in writing say it in words. "meetings" lists the last meetings with dates, scores and competitions, going back past this season: say which season one was in.
+ESPN has no injury list for soccer. When "injuries" is empty it means unknown, not healthy: take team news only from your searches.
+Do two web searches: "<home> <away> team news" and "<home> <away> preview". Name a manager only when a result from this season names him.
+Every claim about how a team plays or a habit it has (sits deep, presses, comes from behind, drops leads, struggles at home) must come from a search result or be shown by the results in the facts; otherwise leave it out. Never write lines that fit any match: "the first goal decides it", "the crowd will grow anxious", "every match matters", "need to be clinical", "find space on the counter". What decides it names a specific player, absence or match-up and why.` : `Do two web searches: "<away short> <home short> preview" and "<away short> <home short> The Athletic".`} Use results from the last 3 days about this game or these teams.
 If the game has "post": true, it is a playoff or postseason game (its round is in "note"): frame it that way (the round, the series or aggregate score, win or go home only if it truly is), and never write about regular-season standings, playoff races or seeding as still at stake.
 Look for what makes the game matter: standings stakes, rivalries, recent meetings, a player facing his old team, streaks, injuries, coaching angles.
 ${RULES}
@@ -1121,7 +1128,8 @@ export class SummaryWorkflow extends WorkflowEntrypoint {
     // 3.299.1: who is still in the race, clinched or out (stakes.js), for the instructions and the fact check
     if (p.kind === "preview" || p.kind === "recap") { const race = await step.do("the race", { retries: { limit: 0, delay: "1 second" }, timeout: "30 seconds" }, async () => raceOf(p.game)).catch(() => null); p = Object.assign({}, p, { race }); }
     // 3.300.1: which of the injured actually play (injuries.js)
-    if (p.kind === "preview") { const inj = await step.do("who is out", { retries: { limit: 0, delay: "1 second" }, timeout: "30 seconds" }, async () => injuryFacts(p.facts, p.game)).catch(() => null); if (inj) p = Object.assign({}, p, inj); }
+    if (p.kind === "preview") { const inj = await step.do("who is out", { retries: { limit: 0, delay: "1 second" }, timeout: "30 seconds" }, async () => injuryFacts(p.facts, p.game)).catch(() => null); if (inj) p = Object.assign({}, p, inj);
+      if (lgOf(p.game) === "epl") { const fx = await step.do("Premier League team news", { retries: { limit: 0, delay: "1 second" }, timeout: "30 seconds" }, async () => withOut(p.facts, p.game, await getDoc(this.env, "live/epl-out"))).catch(() => null); if (fx) p = Object.assign({}, p, { facts: fx }); } }
     try {
       const res = await step.do("ask Claude", { retries: { limit: 1, delay: "10 seconds" }, timeout: "9 minutes" }, async () => askClaude(this.env, prompt(p), p.kind === "moments" ? true : p.kind === "news" && p.key === "page" ? 32000 : p.kind === "deep" ? (p.key[0] === "w" ? 40000 : 6000) : false, p.kind === "deep" && p.key[0] === "l" ? 3 : p.kind === "deep" && p.key[0] === "w" ? WIRE_AUTO.SEARCHES : SEARCHES[p.kind], p.kind === "deep" && p.key[0] === "w" ? WIRE_LEAN : LEAN[p.kind], p.user === "wire"));
       // 3.113.3 (DJ: "I do want the server check"): sentences that contradict ESPN's records and dated results are left out (factcheck.js)
@@ -1269,7 +1277,7 @@ export class SummaryWorkflow extends WorkflowEntrypoint {
         } else if (p.kind === "recap") {
           await mergeDoc(this.env, t.path, t.patch({ recap: { v: RECAP_V, fc, deep: deepOf(ans.story && { question: ans.story.headline, parts: ans.story.parts, decides: ans.story.means }), text: String(ans.text || ""), bullets: strs(ans.bullets, 4), stars: (ans.stars || []).slice(0, 4), endedAt: now, at: now }, headlines: athletic(ans.headlines), writing: null, updatedAt: now }));
         } else {
-          await mergeDoc(this.env, t.path, t.patch({ fc, summary: String(ans.summary || ""), bullets: strs(ans.bullets, 5), long: strs(ans.long, 5), deep: deepOf(ans.deep), pv: PREVIEW_V, watch: (ans.watch || []).slice(0, 4), series: String(ans.series || ""), headlines: athletic(ans.headlines), newsAt: now, updatedAt: now, writing: null, by: "request" }));
+          await mergeDoc(this.env, t.path, t.patch({ fc, summary: String(ans.summary || ""), bullets: strs(ans.bullets, 5), long: strs(ans.long, 5), deep: deepOf(ans.deep), pv: pvV(lgOf(p.game)), watch: (ans.watch || []).slice(0, 4), series: String(ans.series || ""), headlines: athletic(ans.headlines), newsAt: now, updatedAt: now, writing: null, by: "request" }));
         }
         return true;
       });

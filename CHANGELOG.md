@@ -5,6 +5,19 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.309.0 (Dec 27, 2026)
+TestFlight: 3.296.0, no new build (web only)
+What's new: the Premier League matchup preview is rebuilt, and the wrong facts in it are fixed. Other soccer leagues get the new layout too.
+- Team news: who is out, suspended or doubtful, why, and when he's expected back, from the Premier League's official player list. The page used to say "No injuries reported" for every soccer game because ESPN has no soccer injury list. Premier League only for now; other soccer leagues show no injury line instead of a wrong one.
+- Records read right: Manchester United showed 2-9-5, which had losses and draws swapped. It's now 2 W, 5 D, 9 L.
+- Past meetings: the last five with scores, dates and competitions, instead of "Last 5 Matchups." and nothing after it. Tap one to open that match.
+- One comparison of the two teams (points, goals scored, goals conceded, days since the last match). The same players and numbers no longer show up three times.
+- The big question now heads the quick read, and lineup changes sit right above the lineups.
+- The likely lineup marks players who are out.
+- Slate's written soccer previews now know who is out, how far a team in the drop zone is from safety, and when past meetings were. Stock lines like "the first goal likely decides it" are off limits. Any soccer preview written before today can be rewritten right away.
+- Tapping a Champions League or cup result in Recent results opens that match again.
+- Long club names wrap in the top card instead of being cut off ("Nottm Fo..."), and a soccer betting line no longer lists the favorite's price twice.
+
 ## 3.308.1 (Dec 27, 2026)
 TestFlight: 3.296.0, no new build (web only)
 - A new visual waiting for DJ's yes now shows a "New visual" strip at the bottom of Today's Slate, with a Preview button. Only DJ sees it. Before, the only way in was Slate Labs in Settings.

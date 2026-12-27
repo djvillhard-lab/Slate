@@ -806,7 +806,14 @@ export function slateKit(opts) {
       // this season's results only, newest first, each with its date, so "last game" is the right one (3.91.3)
       var gd = (cp.date || (g && g.start) || "");
       f.last5 = (sum.lastFiveGames || []).map(function (t) { return { team: (t.team || {}).abbreviation, newestFirst: l5Season(t.events, gd).reverse().map(function (e) { var d = clDay(e.gameDate); return (d ? d + ": " : "") + (e.gameResult || "") + " " + (e.atVs || "") + " " + ((e.opponent || {}).displayName ? e.opponent.displayName + " (" + (e.opponent.abbreviation || "") + ")" : ((e.opponent || {}).abbreviation || "")) + " " + (e.score || ""); }) }; });   // 3.113.3: the opponent's full name, so the server's fact check can tell "lost to Iowa" from "lost to Georgetown"
-      if ((sum.seasonseries || [])[0]) f.series = sum.seasonseries[0].summary || sum.seasonseries[0].description;
+      var soc = g && BX_SPORT[g.league] === "soccer", ss0 = (sum.seasonseries || [])[0];
+      // 3.309.0: soccer's "2-2-1" said neither whose wins nor when, so the meetings go themselves; and pass counts aren't a story
+      if (soc) {
+        f.leaders.forEach(function (t) { t.cats = t.cats.filter(function (x) { return !/^Accurate Passes/i.test(x); }); });
+        f.meetings = ((ss0 && ss0.events) || []).filter(function (e) { return (e.statusType || {}).completed; }).slice(0, 5).map(function (e) {
+          var c = e.competitors || [], h = c.filter(function (x) { return x.homeAway === "home"; })[0] || {}, a = c.filter(function (x) { return x.homeAway === "away"; })[0] || {};
+          return clDay(e.date) + ", " + String(e.date).slice(0, 4) + ": " + (h.team || {}).displayName + " " + h.score + "-" + a.score + " " + (a.team || {}).displayName + " (" + (e.competitionName || "") + ")"; });
+      } else if (ss0) f.series = sum.seasonseries[0].summary || sum.seasonseries[0].description;
       if (kind === "recap") {
         f.lines = (cp.competitors || []).map(function (c) { return { team: (c.team || {}).abbreviation, by: (c.linescores || []).map(function (l) { return l.displayValue || l.value; }) }; });
         f.teamStats = ((sum.boxscore || {}).teams || []).map(function (t) { return { team: (t.team || {}).abbreviation, stats: (t.statistics || []).slice(0, 14).map(function (x) { return (x.label || x.name) + " " + x.displayValue; }) }; });

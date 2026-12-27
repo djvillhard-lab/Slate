@@ -547,7 +547,8 @@
     }
     if (o) {
       var od = el("div", "pv-odds");
-      if (o.spread) od.appendChild(el("span", null, o.spread));
+      // 3.309.0: soccer's "line" is often just the favorite's moneyline, which stands beside it already
+      if (o.spread && !(o.ml && o.ml.home != null && /[+-]\d{3,}$/.test(o.spread))) od.appendChild(el("span", null, o.spread));
       if (o.total !== "" && o.total != null) od.appendChild(el("span", null, "O/U " + o.total));
       if (o.ml && o.ml.away != null && o.ml.home != null) od.appendChild(el("span", null, mlText(g, o)));
       od.appendChild(el("i", null, (status(g).kind === "upcoming" ? "" : "Pregame line · ") + (o.provider || "")));
