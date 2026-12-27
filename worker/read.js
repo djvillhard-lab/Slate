@@ -187,7 +187,7 @@ export function readFacts(G, reads) {
   if (run >= 10) add(`The ${who} have scored the last ${run} points.`);
   // how they open each new set of downs
   const f1 = mine.filter((x) => x.down === 1 && x.kind !== "scramble"), r1 = f1.filter((x) => x.kind === "run").length, h1 = f1.slice(-6);
-  if (f1.length >= 6) add(`${o} on 1st down in this game: runs on ${r1} of ${f1.length}, passes on ${f1.length - r1}. The latest ${h1.length}: ${h1.map((x) => (x.kind === "run" ? "run" : "pass")).join(", ")}.`);
+  if (f1.length >= 6) add(`${o} on 1st down in this game: runs on ${r1} of ${f1.length}, passes on ${f1.length - r1}. Of the latest ${h1.length}: runs on ${h1.filter((x) => x.kind === "run").length}, passes on ${h1.filter((x) => x.kind !== "run").length}.`);
   const t3 = mine.filter((x) => x.down === 3), c3 = t3.filter((x) => x.first).length; if (t3.length >= 3) add(`${o} on 3rd down: ${c3} for ${t3.length}.`);
   const t7 = t3.filter((x) => x.dist >= 7); if (t7.length >= 3 && t7.length < t3.length) add(`${o} on 3rd down with 7 yards or more to go: ${t7.filter((x) => x.first).length} for ${t7.length}.`);
   // receivers and runners, counted from the plays
@@ -242,7 +242,7 @@ text: ONE idea, in one or two short sentences, 120 characters at most.
 call: the id of one call exactly as written, when your line leads to it, or "none". Never a line that leans one way with a call that leans the other: "watch for a pass" can't carry a call for a run. Don't repeat the call's words in the line.
 The right feel (made-up teams and numbers):
 - "Harlan sees the ball when it matters: 4 of his 6 targets have come on 3rd down."
-- "The Comets have run on 9 of 11 1st downs. Watch for a fake handoff and a deep shot."
+- "The Comets have run on 9 of 11 1st downs, so the first snap here is no mystery until they throw one."
 - "That sack hurts: a 41-yard field goal is now about 50."
 - "The Comets are 1 for 7 on 3rd down, so the first two plays matter most here."
 If no fact here is worth a fan's time, answer with an empty from, an empty text and "none". Staying quiet is better than filler.`;
@@ -259,13 +259,14 @@ export function readCheck(ans, F) {
   if ((t.match(/\d+/g) || []).length > 5) return "it was a list of numbers";
   if (/[{}<>*#_`!—–]|\p{Extended_Pictographic}/u.test(t)) return "it had an exclamation mark, a dash or stray symbols";
   if (/(^|[^\w'’])(I|I['’]\w+|me|my|we|we['’]\w+|our|us|you|your)(?![\w'’])/i.test(t)) return "it used I, we or you";
+  if (/\b(play-?action|trick play|flea flicker|screen)\b/i.test(t)) return "it guessed at a kind of play the facts don't cover";
   if (/\b(ESPN|data|facts?|stats? (say|show)|according|percent|likely|probab\w*|guarantee\w*|will (score|punt|win|run|throw|convert))\b|%/i.test(t)) return "it said how likely something is, stated the future as a fact, or talked about its source";
   const from = [...new Set(ans.from || [])].map((n) => F.facts[n - 1]).filter(Boolean); if (!from.length || from.length > 3) return "from has to name the one or two facts the line is built on";
   const src = F.facts.slice(0, F.base).join(" ") + " " + from.join(" ") + " " + ((F.calls.find((c) => c.id === id) || {}).why || ""), known = new Set((src.match(/\d+/g) || []).map(Number));
   for (const m of t.match(/\d+/g) || []) if (!known.has(+m)) return "the number " + m + " isn't in the facts it named";
   for (const w of t.toLowerCase().match(/[a-z]+/g) || []) if (WORDS[w] > 2 && !known.has(WORDS[w])) return "the number " + w + " isn't in the facts it named";
-  const has = new Set((src + " " + F.off.name + " " + F.def.name + " " + F.off.city + " " + F.def.city + " Red Zone").match(/[A-Z][\w'’\-]+/g) || []);
-  for (const m of t.matchAll(/[A-Z][\w'’\-]+/g)) { const w = m[0].replace(/['’]s?$/, ""); if (m.index && !/[.?:] $/.test(t.slice(0, m.index)) && !has.has(w) && !has.has(m[0])) return "the name " + m[0] + " isn't in the facts it named"; }
+  const has = new Set((F.facts.join(" ") + " " + F.off.name + " " + F.def.name + " " + F.off.city + " " + F.def.city + " Red Zone").match(/[A-Z][\w'’\-]+/g) || []);
+  for (const m of t.matchAll(/[A-Z][\w'’\-]+/g)) { const w = m[0].replace(/['’]s?$/, ""); if (m.index && !/[.?:] $/.test(t.slice(0, m.index)) && !has.has(w) && !has.has(m[0])) return "the name " + m[0] + " isn't in what it was given"; }
   return "";
 }
 // the second read, before anyone sees it: does every part of the line follow from the numbers?
