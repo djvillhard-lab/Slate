@@ -214,7 +214,7 @@ export function readFacts(G, reads) {
     if (y2e >= 60 && (pts.length ? ps / pts.length <= .4 : y2e >= 75)) can("stop", (pts.length ? did + ", with " : "") + y2e + " yards to go");
     if (fresh && n4 >= 3 && mv / n4 >= .75) can("first", `they gained a 1st down on ${mv} of their latest ${n4} drives`);
     if (L.eDown === 3 && L.eDist >= 8 || L.eDown === 2 && L.eDist >= 10) can("short3", `${ord(L.eDown)} and ${L.eDist} now`); else if (L.eDown !== 3 && t3.length >= 4 && c3 / t3.length <= .3) can("short3", `${c3} for ${t3.length} on 3rd down`);
-    if (f1.length >= 8 && y2e > 25) { const share = r1 / f1.length; if (share >= .7) can("run1", `${r1} runs on ${f1.length} 1st downs`); else if (share < .3) can("pass1", `${f1.length - r1} passes on ${f1.length} 1st downs`); }
+    if (!fresh && f1.length >= 8 && y2e > 25) { const share = r1 / f1.length; if (share >= .7) can("run1", `${r1} runs on ${f1.length} 1st downs`); else if (share < .3) can("pass1", `${f1.length - r1} passes on ${f1.length} 1st downs`); }
   }
   return { facts: f, base, calls, fresh: !d.plays.length, off: O, def: D, pid: L.id, poss: d.start };
 }
@@ -237,6 +237,7 @@ text: ONE idea, in one or two short sentences, 120 characters at most.
 - Pick the fact that tells a fan something they may not have noticed, then say what it means for the next few plays. A line is not a list: one number is best, two at most.
 - Use only the facts you listed in from (and where things stand), with their numbers and names exactly as given and about the same thing. No other stats, no season talk, no injuries, no guesses at why something is so.
 - Never just repeat the score, the down or the last play: they can see those. After a sack, a flag or a long gain, say what it changed.
+- A habit means more of the same: when a team keeps running on 1st down, never tell a fan to expect a pass, or the other way round.
 - Look ahead with care: "watch for", "could", "look for" are fine. Never state the future as a fact or say how likely something is.
 - Players by last name, teams by nickname. Everyday words, not coach talk. No exclamation marks, no dashes between clauses, no emoji, no "I", "we" or "you", nothing about data or how things are counted.
 call: the id of one call exactly as written, when your line leads to it, or "none". Never a line that leans one way with a call that leans the other: "watch for a pass" can't carry a call for a run. Don't repeat the call's words in the line.
