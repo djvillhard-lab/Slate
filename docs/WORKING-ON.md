@@ -6,3 +6,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
+| DJ | Matchup: players who left the team | 110-box-score.js, 122-box-headers.css, worker/moved.js, worker/index.js, scripts/shots.py | 2026-12-27 19:50 |
