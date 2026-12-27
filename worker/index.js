@@ -16,6 +16,7 @@ import { raceOf, raceText } from "./stakes.js";
 import { injuryFacts } from "./injuries.js";
 import { withOut } from "./eplout.js";
 import { xcV, XC_SCHEMA, explainFind, explainPrompt, explainCheck, explainText, XC_REVIEW, explainReview } from "./explain.js";  // Explain this call: what Claude is told, and the check before anyone sees it
+import { readRoute } from "./read.js";  // Slate's read: one line at the top of a live football feed (3.314.0)
 import { usageRoute } from "./usage.js";
 import { photosRoute } from "./photos.js";
 import { weatherRoute } from "./weather.js";
@@ -503,6 +504,14 @@ export default {
       const play = { text: ans, at: new Date().toISOString(), v: xcV(path) };
       await mergeDoc(env, docPath, { plays: { [pid]: play }, updatedAt: play.at });
       return json({ ok: true, play });
+    }
+    // 3.314.0 (DJ, Dec 27, 2026): Slate's read, written without a tap but only while someone has that game's Live feed open (worker/read.js)
+    if (url.pathname === "/api/read" && req.method === "POST") {
+      let p; try { p = await req.json(); } catch { return json({ error: "bad request" }, 400); }
+      if (!apiKey(env) || !env.SUPABASE_SECRET) return json({ error: "not set up" }, 503);
+      const me = await whoIs(env, p && p.pass); if (!me) return json({ error: "Wrong passcode" }, 403);
+      const ask = (schema, words) => claudeStream(env, { model: MODEL, max_tokens: 1500, output_config: { effort: "low", format: { type: "json_schema", schema } }, messages: [{ role: "user", content: words }] }).catch((e) => { console.log("read", String(e).slice(0, 160)); return null; });
+      return readRoute(env, me, p, { json, ctx, getDoc, mergeDoc, ask, logUsage, ctDay });
     }
     // Learn more on an Explore story (Web 3.262.0, DJ, Dec 16, 2026): on a tap, Claude reads up on the story (web search) and
     // writes the background, why it matters and what's next. One write-up per story, shared by everyone (live/learn-<key>,
