@@ -38,6 +38,7 @@
       if (sdRowBtn("suggest")) menu.push({ id: "suggest", title: "Suggestions", icon: "sparkles" });
       if (sdRowBtn("friends")) menu.push({ id: "friends", title: "Friends", icon: "person.2" });
       if (sdRowBtn("snow")) menu.push({ id: "snow", title: SNOW ? "Falling snow: on" : "Falling snow", icon: "snowflake" });
+      if (sdRowBtn("scene")) menu.push({ id: "scene", title: sdRowBtn("scene").getAttribute("aria-label") + (scnOff() ? "" : ": on"), icon: "sparkles" });
       if (sdRowBtn("view")) menu.push({ id: "view", title: "View", icon: "slider.horizontal.3" });
       }
     }
@@ -46,7 +47,7 @@
     return { sel: tab ? v : more ? "more" : "", cur: v, back: !bar && !!bk && !bk.hidden ? "Back" : "", day: day, tools: tools, menu: menu };
   }
   // the slate's own row of buttons stays in the page (out of sight), so its menus open exactly as they do everywhere else
-  function sdRowBtn(k) { var q = { suggest: ".ssg-btn:not(.frd-btn):not(.snow-btn)", friends: ".frd-btn", snow: ".snow-btn", view: ".sl-sort" }[k]; return q ? document.querySelector("#lineup-body > .lo-row " + q) : null; }
+  function sdRowBtn(k) { var q = { suggest: ".ssg-btn:not(.frd-btn):not(.snow-btn)", friends: ".frd-btn", snow: ".snow-btn:not(.scn-btn)", scene: ".scn-btn", view: ".sl-sort" }[k]; return q ? document.querySelector("#lineup-body > .lo-row " + q) : null; }
 
   // the page around the panes speaks for the right page (the one the bar works)
   function sdSync() {

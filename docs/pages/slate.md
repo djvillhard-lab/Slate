@@ -325,3 +325,13 @@ DJ: "Would like one liners to stick to one line as much as possible" (folded Duo
 - Snow collects on the cards (3.301.0, DJ, same day: "slowly collect on top of matchup cards on slate. Have a maximum amount ... Each open of the app should reset"): `snowCaps()` runs after `renderLineup` and puts one `.snowcap` on every `#lineup-body .g.panel` (Marquee: on the top team's bar). 6 to 9 points high, 5 in Marquee so the channel tags stay clear; full after 3 to 5 minutes. One CSS animation with a negative delay from `SNOW_AT`, so redraws keep the pile. `SNOW_AT` restarts at load, when the snow is turned on, and each time the app comes back to the front.
 - Row spacing: the round buttons sit 8 points apart now (were 16) so four fit beside the first time.
 - Open: no season limit; it works all year.
+
+## Daily visuals (3.308.0, DJ Dec 27, 2026)
+- DJ, after the Christmas snow: "fun visual ideas like that ... that would rotate per day". Then: "build the visuals one at a time and allow me to view them in the app and approve them before you add them to the Slate. Let's build the visual that would be chosen today and finish it. Then tomorrow, next day, next day, etc. for a few days".
+- `292-scenes.js` + `140-scenes.css`. `SCENES` lists them; each has `ok` (false until DJ approves that one, then set true), `find(games)` (its reason in the day's games, with a score; highest wins) and `draw(box)`.
+- Preview is for the admin account only (`scnTry` checks `isAdmin()`): Settings > Look and text > Slate Labs > Daily visuals. Kept in `localStorage["slate-scene-try"]` until Done, so closing and opening the app shows the real opening. If the game isn't on his slate, the preview uses the day's best game and says so.
+- The button left of Friends (the snowflake's spot) turns it off and on: `localStorage["slate-scene-off"]`. An approved scene steps aside for falling snow. Nothing in Simple mode or on other days.
+- It opens once per app open, again after an hour away, then stands still: CSS animation only, opening parts removed at the end. Reduce Motion: only the still picture. Works in light and dark looks; it never changes the look.
+- Stadium lights: two teams at 60% wins or better after 8 games, football weighted a little; the card gets `.scn-lit`. Goes out when that game is final. Soccer is not judged (records leave out the table).
+- Check: `scripts/shots.py lineup --readonly --scene lights --teams "San Francisco 49ers"`.
+- Open: DJ's yes on Stadium lights. On approval also add it to the app tour and to the motion exception in docs/DESIGN.md. Next: one scene a day.

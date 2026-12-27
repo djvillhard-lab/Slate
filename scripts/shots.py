@@ -20,6 +20,7 @@ upcoming games), --full (the whole page, not just the first screen), --wait seco
 --sizes sbfold,sbopen (the Duo with Apple's sidebar, Slate Labs: the page beside it; --eval "JSON.stringify(SIDE.slice(-1)[0])" prints what the sidebar shows),
 --two (open Duo, 3.141.0: show two pages side by side; without it the page is full screen),
 --doc "path=file.json" (show a shared document, e.g. newsdeep/play-day-2026-12-02, with that file's contents for this run),
+--scene lights (the admin preview of a daily visual on the slate; use with --readonly),
 --snow (as if it's snowing where the person is: falling snow, and the page is dark whatever --look says),
 --readonly (with a passcode: log in but block every save), --golf-demo over|live|pre (a past golf Sunday and a TGL match on the day shown, golf rules on; use with --readonly), --wx-demo (made-up weather on football, soccer and baseball games, every icon in turn), --cw-demo (made-up "watching too" names on every slate game), --frd-demo (made-up friends, an ask and a friend's slate in the Friends sheet), --gate [invite] (no passcode: show the log-in page, or the sign-up page with a pretend invite),
 --safari (the website in Safari on an iPhone, not the app; invites get a pretend TestFlight link).
@@ -163,6 +164,7 @@ def main():
         if a == "--cw-names": cwnames = [t.strip() for t in args[i + 1].split(",") if t.strip()]; i += 2; continue
         if a == "--espn-swap": swaps += [x.split("=>", 1) for x in args[i + 1].split(",") if "=>" in x]; i += 2; continue
         if a == "--readonly": readonly = True; i += 1; continue
+        if a == "--scene": inits.append("Object.defineProperty(window,'slateIsAdmin',{get:function(){return function(){return true}},set:function(){}});if(localStorage.getItem('slate-scene-try')===null)localStorage.setItem('slate-scene-try','" + args[i + 1] + "')"); i += 2; continue  # a daily visual's admin preview (292-scenes.js)
         if a == "--snow": i += 1; continue  # 3.302.0: as if it's snowing where the person is
         if a == "--frd-demo": frddemo = True; i += 1; continue  # 3.257.0: /api/friends answers with made-up friends
         if a == "--cw-demo": cwdemo = True; i += 1; continue  # 3.255.0: made-up "watching too" names on every game of the day (/api/cowatch)
