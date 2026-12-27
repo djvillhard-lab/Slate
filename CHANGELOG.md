@@ -5,6 +5,13 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.310.0 (Dec 27, 2026)
+TestFlight: 3.296.0, no new build (web only)
+What's new: Stadium lights now plays when you scroll to the game it was picked for. Still a preview only DJ can see.
+- The page stops, everything but that game goes dark, and the lights come on over it with "Game of the day" and the reason. Today: best pair of records in the NFL, 49ers 13-1 and Chiefs 9-5.
+- It takes about 5 seconds. Tap anywhere to skip.
+- It plays by itself once a day. After that the card keeps a "Game of the day" label: tap it to play it again.
+
 ## 3.309.4 (Dec 27, 2026)
 TestFlight: 3.296.0, no new build (web only)
 - Live feed, soccer: a VAR explanation can only use the score as listed. A goal ruled out for Newcastle was explained as their score going "back to 3", when it had stayed 4-1.
