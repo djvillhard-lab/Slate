@@ -132,7 +132,10 @@ DJ, of a Boxing Day card with a Colts photo and a paragraph that mixed every spo
 - `DAYS` in `worker/newswire.js` lists days that belong to one league (today only 12-26 = epl). When that league plays, the facts carry `theme`, all its games make the facts, and on saving `lg` is forced to it. The prompt has the matching rule, and asks for the same on any other named day. Add a line to `DAYS` for another day that must never miss.
 - The feature's games of its own `lg` always come before the others (worker/index.js); up to 8 games on a `DAYS` day (5 theme, 3 others), else 5.
 - Photo: a card about a whole day prefers a photo taken that day, best from a match report (`fday` in `nlFeaturePick`).
-- Order on Home (DJ): Your leagues, the day's photo, headline and write-up, Top headlines (drawn inside `dvTheme`), the day's games in their own card, Headlines.
+- Order on Home (DJ): the day's photo, headline and write-up, Top headlines (drawn inside `dvTheme`), the day's games in their own card, Headlines.
 - Soccer is never "football" in anything Slate writes (DJ): first line of `RULES` in worker/index.js, plus `soccerWord` on the day's card.
 - 3.307.1: 20 wire passes failed Dec 19-26 with "ran too long" (32,000 tokens, most of it thinking: no effort was set). Now `WIRE_LEAN` = medium effort and the limit is 40,000. If it returns, look at `newsdeep/wire-log` fails.
 - 3.307.3 (DJ: "This says Chelsea and United but that seems like they are playing each other"): `RULES` says a team that plays is always named with its opponent. The wire prompt now says `ar`/`hr` are season records (one card said "2-5-9 at home"). `ONCE` bumped for one extra pass that night.
+
+## Your leagues removed (3.307.6, Dec 27, 2026)
+DJ: "Remove the all leagues button thing on the explore page and the functionality behind it. Don't want to let the user make that kind of preference change, but rather just use the league filter pills." Gone: `dvTune`, `dvTuned`, `dvLgMap` and friends, the row in More, `.dv-tune*` styles. Anything above about Your leagues or More / Normal / Hide is history. Saved choices (`prefs/explore`, `slate-explore-lg`) are no longer read, so everyone is back on every league. Don't bring back per-league preferences on Explore.

@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.307.6 (Dec 27, 2026)
+TestFlight: 3.296.0, no new build (web only)
+- Explore: the Your leagues button is gone, along with its More, Normal and Hide choices. Home shows every league for everyone, and the league buttons on top open one league. Anything you had hidden is back.
+
 ## 3.307.5 (Dec 27, 2026)
 TestFlight: 3.296.0, no new build (web only)
 - TGL matches, golf tournaments and F1 have the + on All games, like every game, so you can add one to your slate without a rule. Tap the check to take it off.

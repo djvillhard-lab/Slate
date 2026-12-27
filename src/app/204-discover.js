@@ -38,59 +38,7 @@
     var nm = el("span", "dv-hn"); if (name) nm.appendChild(el("b", null, name)); if (t && dvFav(t.name, lg)) nm.appendChild(dvStar()); if (note) nm.appendChild(el("em", null, note)); h.appendChild(nm);
     if (kind) h.appendChild(dvKind(kind, kcls)); return h;
   }
-  // ----- 3.237.0 (DJ, Dec 12: "I want users to specify sports/leagues that they care about and ones they don't, so that their
-  // explore page is specific to what they like"; on the cards he chose a button on Explore only). Each league is More,
-  // Normal (nothing saved) or Hide. Home only: More leagues come first in every list, Hide leagues are left out, except
-  // a story or game about one of the person's own teams, which always shows. Kept on the phone (slate-explore-lg) and
-  // with the account (prefs/explore), so it follows the person to another phone.
   var DV_SPORTS = [["Football", ["nfl", "ncaaf"]], ["Basketball", ["nba", "ncaam", "ncaaw", "wnba"]], ["Baseball", ["mlb"]], ["Hockey", ["nhl"]], ["Soccer", ["epl", "ucl", "uel", "facup", "mls", "laliga", "seriea", "bundesliga", "ligue1", "intl"]]];
-  var dvLgs = null, dvLgPulled = false;
-  function dvLgClean(o) { var out = {}; if (o && typeof o === "object") Object.keys(o).forEach(function (k) { if (LEAGUES[k] && (o[k] === "more" || o[k] === "hide")) out[k] = o[k]; }); return out; }
-  function dvLgMap() {
-    if (!dvLgs) { try { dvLgs = dvLgClean(JSON.parse(localStorage.getItem("slate-explore-lg") || "{}")); } catch (e) { dvLgs = {}; } }
-    if (!dvLgPulled && db && uid && state.isOwner) {   // the account's copy, once: it wins over this phone's, so a new phone starts with the person's picks
-      dvLgPulled = true;
-      db.doc("prefs/explore").get().then(function (ps) { if (!ps.exists) return; var m = dvLgClean((ps.data() || {}).lg); if (JSON.stringify(m) !== JSON.stringify(dvLgs)) { dvLgs = m; try { localStorage.setItem("slate-explore-lg", JSON.stringify(m)); } catch (e) {} if (state.view === "news") keepScroll(renderNews); } }, function () {});
-    }
-    return dvLgs;
-  }
-  function dvLv(lg) { return dvLgMap()[lg] || ""; }
-  function dvLgSet(lg, v) {
-    var m = dvLgMap(); if (v) m[lg] = v; else delete m[lg];
-    try { localStorage.setItem("slate-explore-lg", JSON.stringify(m)); } catch (e) {}
-    if (db && uid && state.isOwner) db.doc("prefs/explore").set({ lg: m, updatedAt: new Date().toISOString() }).then(function () {}, function () { toast("Couldn't save your Explore leagues."); });
-  }
-  function dvOkItem(x) { return !!x && (dvLv(x.lg) !== "hide" || !!(x.t && dvFav(x.t.name, x.lg))); }
-  function dvOkGame(o) { return !!o && (dvLv(o.lg) !== "hide" || dvFav(o.away, o.lg) || dvFav(o.home, o.lg)); }
-  function dvFirst(list) { return list.filter(function (x) { return dvLv(x.lg) === "more"; }).concat(list.filter(function (x) { return dvLv(x.lg) !== "more"; })); }
-  // Home's model with the person's leagues applied; the same object back when nothing is picked
-  function dvTuned(M) {
-    var m = dvLgMap(); if (!Object.keys(m).length) return M;
-    var T = Object.assign({}, M), it = function (l) { return dvFirst((l || []).filter(dvOkItem)); }, gm = function (l) { return dvFirst((l || []).filter(dvOkGame)); };
-    T.lead = dvOkItem(M.lead) ? M.lead : null; T.items = it(M.items); T.brk = it(M.brk); T.stories = it(M.stories); T.nums = it(M.nums); T.previews = gm(M.previews); T.recaps = gm(M.recaps);
-    var F = M.page && M.page.feature;
-    if (F) { var fg = F.games.filter(dvOkGame), drop = F.games.length ? !fg.length : dvLv(F.lg) === "hide"; T.page = Object.assign({}, M.page, { feature: drop ? null : Object.assign({}, F, { games: fg, stories: (F.stories || []).filter(function (x) { return dvLv(x.lg) !== "hide"; }) }) }); }
-    var rd = M.doc && M.doc.rundown;
-    if (rd) { var rl = function (l) { return dvFirst((l || []).filter(function (x) { return dvLv(x.lg) !== "hide" || !!(x.team && dvFav(x.team, x.lg)); })); }; T.doc = Object.assign({}, M.doc, { rundown: Object.assign({}, rd, { now: rl(rd.now), today: rl(rd.today) }) }); }
-    return T;
-  }
-  // the button at the top of Home and, opened, the list: every league with More, Normal and Hide
-  function dvTune(wrap) {
-    var m = dvLgMap(), nm = Object.keys(m).filter(function (k) { return m[k] === "more"; }).length, nh = Object.keys(m).filter(function (k) { return m[k] === "hide"; }).length;
-    var row = el("div", "dv-tune"), sum = el("span", null, !nm && !nh ? "Showing every league" : [nm ? nm + " first" : "", nh ? nh + " hidden" : ""].filter(Boolean).join(" · ")), b = el("button", "dv-tuneb" + (dv.tune ? " on" : "")); b.type = "button"; b.id = "dv-tune";
-    b.appendChild(el("span", null, dv.tune ? "Done" : "Your leagues")); b.setAttribute("aria-expanded", dv.tune ? "true" : "false"); b.addEventListener("click", function () { dv.tune = !dv.tune; keepScroll(renderNews); });
-    row.appendChild(b); row.appendChild(sum); wrap.appendChild(row);   // the button on the left: on the folded Duo the right end of this row is under the clock
-    if (!dv.tune) return;
-    var c = el("div", "dv-card dv-tunep"); c.appendChild(el("p", "dv-tx mu", "Choose what Explore Home shows. More puts a league first, Hide leaves it out. Your own teams always show."));
-    DV_SPORTS.forEach(function (sp) {
-      c.appendChild(el("h4", null, sp[0]));
-      sp[1].forEach(function (lg) { if (!LEAGUES[lg]) return; var r = el("div", "dv-tuner"), cur = m[lg] || ""; r.appendChild(el("b", null, LEAGUES[lg].name)); var sg = el("div", "dv-tunes"); sg.setAttribute("role", "group"); sg.setAttribute("aria-label", LEAGUES[lg].name);
-        [["more", "More"], ["", "Normal"], ["hide", "Hide"]].forEach(function (o) { var x = el("button", o[0] || "norm", o[1]); x.type = "button"; x.setAttribute("aria-pressed", cur === o[0] ? "true" : "false"); x.addEventListener("click", function () { if (cur === o[0]) return; dvLgSet(lg, o[0]); keepScroll(renderNews); }); sg.appendChild(x); });
-        r.appendChild(sg); c.appendChild(r); });
-    });
-    if (nm || nh) { var rs = el("button", "dv-runm", "Show every league again"); rs.type = "button"; rs.addEventListener("click", function () { Object.keys(m).forEach(function (k) { delete m[k]; }); dvLgSet("", ""); keepScroll(renderNews); }); c.appendChild(rs); }
-    wrap.appendChild(c);
-  }
   function dvSec(wrap, title, count, star) { var h = el("div", "dv-sec"), b = el("h3", null, title); if (star) b.appendChild(dvStar()); h.appendChild(b); if (count) h.appendChild(el("span", null, count)); wrap.appendChild(h); }
   function dvCard(cls, c1, c2) { var c = el("div", "dv-card" + (cls ? " " + cls : "")); if (c1) c.style.setProperty("--c1", c1); if (c2) c.style.setProperty("--c2", c2); if (c1 || c2) c.classList.add("tint"); return c; }
   function dvPart(card) { var s = el("div", "dv-part"); card.appendChild(s); return s; }
@@ -689,14 +637,14 @@
   function dvLgName(k) { var sp = dvSpOf(k); return sp ? sp[0] : LEAGUES[k] ? LEAGUES[k].name : ""; }
   function dvLgTag(k) { var sp = dvSpOf(k); return sp ? sp[0] : LEAGUES[k] ? LEAGUES[k].tag || LEAGUES[k].name : ""; }
   function dvToday() { return state.date === todayInHome() ? games() : []; }
-  function dvGo(k) { dv.tab = "home"; dv.lg = k || ""; dv.lgMore = false; dv.tune = false; renderNews(true); window.scrollTo(0, 0); }
+  function dvGo(k) { dv.tab = "home"; dv.lg = k || ""; dv.lgMore = false; renderNews(true); window.scrollTo(0, 0); }
   // the leagues on the row, best first: the person's More leagues, leagues with their teams, leagues with games on now, leagues
   // with games today, then the leagues the write-up covers. Hidden leagues stay off the row (they are still under More).
   function dvBarOrder() {
     var gs = dvToday(), cnt = {}, live = {}, fav = {}, out = [], i = 0;
     gs.forEach(function (g) { cnt[g.league] = (cnt[g.league] || 0) + 1; if (status(g).kind === "live") live[g.league] = 1; });
     (typeof myTeamList === "function" ? myTeamList() : []).forEach(function (t) { fav[t.lg] = 1; });
-    DV_SPORTS.forEach(function (sp) { sp[1].forEach(function (lg) { if (!LEAGUES[lg] || dvLv(lg) === "hide") return; var w = (dvLv(lg) === "more" ? 1000 : 0) + (fav[lg] ? 300 : 0) + (live[lg] ? 200 : 0) + (cnt[lg] ? 100 + Math.min(cnt[lg], 40) : 0) + (NL_LGS.indexOf(lg) !== -1 ? 20 : 0) - i++ * 0.01; if (w >= 20) out.push([w, lg]); }); });
+    DV_SPORTS.forEach(function (sp) { sp[1].forEach(function (lg) { if (!LEAGUES[lg]) return; var w = (fav[lg] ? 300 : 0) + (live[lg] ? 200 : 0) + (cnt[lg] ? 100 + Math.min(cnt[lg], 40) : 0) + (NL_LGS.indexOf(lg) !== -1 ? 20 : 0) - i++ * 0.01; if (w >= 20) out.push([w, lg]); }); });
     return { list: out.sort(function (a, b) { return b[0] - a[0]; }).map(function (x) { return x[1]; }), live: live };
   }
   // one row, never scrolled sideways (DJ's rule for Explore): as many chips as fit, the chosen league always among them
@@ -711,15 +659,14 @@
     var mb = chip("More", dv.lgMore, function () { dv.lgMore = !dv.lgMore; keepScroll(renderNews); if (dv.lgMore) window.scrollTo(0, 0); }); mb.classList.add("dv-lgm"); mb.appendChild(el("i", "dv-chev")); mb.setAttribute("aria-expanded", dv.lgMore ? "true" : "false");
     return bar;
   }
-  // More: every league by sport, each sport's own page, and the Your leagues settings
+  // More: every league by sport, and each sport's own page
   function dvLgSheet() {
     var o = dvBarOrder(), c = dvCard("dv-lgsh");
     DV_SPORTS.forEach(function (sp) {
       var lgs = sp[1].filter(function (l) { return !!LEAGUES[l]; }); if (!lgs.length) return;
       var hk = "sp:" + sp[0].toLowerCase(), h = el("button", "dv-lgsp" + (dv.lg === hk ? " on" : "")); h.type = "button"; h.appendChild(el("b", null, sp[0])); h.appendChild(el("span", null, lgs.length > 1 ? "All " + sp[0].toLowerCase() : "")); h.appendChild(icon("more")); h.addEventListener("click", function () { dvGo(hk); }); c.appendChild(h);
-      var row = el("div", "dv-lgrow"); lgs.forEach(function (lg) { var b = el("button", "csp-c dv-lgc" + (dv.lg === lg ? " on" : "") + (dvLv(lg) === "hide" ? " off" : "")); b.type = "button"; b.setAttribute("data-lg", lg); b.appendChild(el("span", null, LEAGUES[lg].name)); if (o.live[lg]) b.appendChild(el("i", "dv-lgdot")); b.addEventListener("click", function () { dvGo(lg); }); row.appendChild(b); }); c.appendChild(row);
+      var row = el("div", "dv-lgrow"); lgs.forEach(function (lg) { var b = el("button", "csp-c dv-lgc" + (dv.lg === lg ? " on" : "")); b.type = "button"; b.setAttribute("data-lg", lg); b.appendChild(el("span", null, LEAGUES[lg].name)); if (o.live[lg]) b.appendChild(el("i", "dv-lgdot")); b.addEventListener("click", function () { dvGo(lg); }); row.appendChild(b); }); c.appendChild(row);
     });
-    var r = dvRow(); r.appendChild(dvBtn("Your leagues: choose what Home shows", "more", false, function () { dv.tab = "home"; dv.lg = ""; dv.lgMore = false; dv.tune = true; renderNews(true); window.scrollTo(0, 0); })); c.appendChild(r);
     return c;
   }
   // under Home, a way into each league with something today
@@ -781,8 +728,7 @@
     } else if (dv.lg) {
       dvLgPage(wrap, M, listed, none);
     } else {
-      // Home: the same write-up for everyone, shaped by the person's own leagues (dvTuned)
-      dvTune(wrap); M = dvTuned(M); var tuned = Object.keys(dvLgMap()).length > 0;
+      // Home: the same for everyone; the league row on top opens one league (the More / Normal / Hide choices went Dec 27, DJ)
       var shown = dvTheme(wrap, M); if (Object.keys(shown).length || wrap.querySelector(".dv-run")) any = true;
       // headlines
       var newsAll = [M.lead].concat(M.items.filter(function (x) { return !((x.kind === "number" || x.kind === "fun") && x.value); })).filter(Boolean), brk = M.brk.filter(function (x) { return x.img; })[0] || M.brk[0] || M.lead, used = {};
@@ -793,13 +739,12 @@
         dvSec(wrap, "Headlines", (rest.length + 1) + (rest.length ? " stories" : " story")); wrap.appendChild(dvBreaking(brk)); used[brk.title] = 1; rest.forEach(function (x) { used[x.title] = 1; }); dvPairs(wrap, rest); any = true;
       }
       // live now
-      var lives = dvFirst(nlLive().map(function (x) { return dvFromGame(x.g); }).filter(dvOkGame));
+      var lives = nlLive().map(function (x) { return dvFromGame(x.g); }).filter(Boolean);
       if (lives.length) { dvSec(wrap, "Live now", lives.length + (lives.length === 1 ? " game" : " games")); dvGrid(wrap, lives.slice(0, 6).map(function (o) { return dvSlateCard(o) || dvGame(o, "Live", "red", "", "", ""); })); any = true; }
       // the day's games: the pick 'em list first, then the other big ones
       var F = M.page && M.page.feature, big = listed.map(function (o) { return { o: o, text: o.text, label: o.label ? "Why watch" : "What decides it", kind: "Pick 'em" }; });
       (F ? F.games : []).forEach(function (o) { if (!big.some(function (b) { return b.o.ev === o.ev; })) big.push({ o: o, text: o.text, label: "Why watch", kind: o.label || "Big game" }); });
       M.previews.forEach(function (o) { if (!big.some(function (b) { return b.o.ev === o.ev; })) big.push({ o: o, text: o.text, label: "What decides it", kind: "Preview" }); });
-      if (tuned) { big = big.filter(function (b) { return dvOkGame(b.o); }); big = big.filter(function (b) { return dvLv(b.o.lg) === "more"; }).concat(big.filter(function (b) { return dvLv(b.o.lg) !== "more"; })); }
       big = big.filter(function (b) { return dvState(b.o) !== "fin" && !lives.some(function (l) { return l.ev && l.ev === b.o.ev; }); }).slice(0, 6);
       // 3.209.0 (DJ, 9:59 PM CT: "This says today's games but I think they are tomorrow. Need to know the devices time zone"):
       // the late write-ups preview the next day's games, so the games are split by the phone's own calendar day: today's
