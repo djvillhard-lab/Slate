@@ -29,7 +29,7 @@
       return { id: String(t.id || x.id || ""), name: t.displayName || "", short: t.shortDisplayName || t.displayName || "", abbr: t.abbreviation || "", color: "#" + (t.color || ""), alt: "#" + (t.alternateColor || ""),
         logo: t.logo || "", score: x.score == null ? "" : String(x.score), win: !!x.winner, rec: (((x.records || [])[0]) || {}).summary || "", men: [], tri: 0, holes: {} };
     });
-    var singles = [], ot = false;
+    var singles = [], vs = {}, ot = false;
     cs.slice(1).forEach(function (p) {
       var ty = String((p.type || {}).id || ""), pair = [];
       if (ty !== "2" && ty !== "3") { ot = true; return; }
@@ -37,22 +37,30 @@
         var s = sides.filter(function (z) { return z.id === String((x.team || {}).id || x.id); })[0]; if (!s) return;
         ((((x.linescores || [])[0]) || {}).linescores || []).forEach(function (h) { if (h.displayValue != null) s.holes[h.period] = h.displayValue; });
         if (ty === "2") s.tri = Number(x.score) || 0;
-        else { var nm = (x.athlete || {}).displayName || ""; if (nm) s.men.push(nm); pair[sides.indexOf(s)] = { name: nm, score: String(x.score == null ? "" : x.score) }; }
+        else { var nm = (x.athlete || {}).displayName || ""; if (nm) s.men.push(nm); (((((x.linescores || [])[0]) || {}).linescores) || []).forEach(function (h) { (vs[h.period] = vs[h.period] || [])[sides.indexOf(s)] = nm; }); pair[sides.indexOf(s)] = { name: nm, score: String(x.score == null ? "" : x.score) }; }
       });
       if (pair[0] && pair[1] && pair[0].name && pair[1].name) singles.push(pair);
     });
     var thru = 0; for (var h = 1; h <= 15; h++) if (sides[0].holes[h] != null && sides[1].holes[h] != null) thru++;
     return { id: "ev-tgl-" + e.id, sport: "tgl", match: true, tour: "TGL", name: e.name || "", kind: kind, detail: "", start: e.date, startsToday: true, nets: evNets(c), link: "",
-      rows: [], sides: sides, singles: singles, ot: ot, thru: thru, post: (e.season || {}).type === 3, find: sides.map(function (s) { return s.name + " " + s.men.join(" "); }).join(" ") };
+      rows: [], sides: sides, singles: singles, vs: vs, ot: ot, thru: thru, post: (e.season || {}).type === 3, find: sides.map(function (s) { return s.name + " " + s.men.join(" "); }).join(" ") };
   }
   function tglLast(n) { var p = String(n).split(" "); return p.length > 2 && !/^(de|van|von)$/i.test(p[p.length - 2]) ? p[p.length - 1] : p.slice(1).join(" ") || n; }
   // its line: who's playing before it starts, then where each team got its points (ESPN's numbers only)
-  function tglLine(x) {
-    var a = x.sides[0], b = x.sides[1];
-    if (x.kind === "upcoming") return a.men.length && b.men.length ? [a, b].map(function (s) { return s.abbr + ": " + s.men.map(tglLast).join(", "); }) : [];
+  // live (3.311.1, DJ, Dec 27: "Show the team members during live TGL games as well"): the players stay, and a line under them has
+  // the last hole's result, then in singles who plays the next one
+  function tglLine(x, scored) {
+    var a = x.sides[0], b = x.sides[1], men = a.men.length && b.men.length ? [a, b].map(function (s) { return s.abbr + ": " + s.men.map(tglLast).join(", "); }) : [];
+    if (x.kind === "upcoming" || (x.kind === "live" && !scored)) return men;
+    if (!scored) return [];
+    if (x.kind === "live") {
+      var n = x.thru, p = Number(a.holes[n]) || 0, q = Number(b.holes[n]) || 0, w = p > q ? a : b, v = Math.abs(p - q), up = x.vs[n + 1] || [];
+      var now = n && !x.ot ? (v ? w.short + " won hole " + n + (v > 1 ? " for " + v + " points" : "") : "Hole " + n + " tied") + "." : "";
+      if (now && up[0] && up[1]) now += " Hole " + (n + 1) + ": " + tglLast(up[0]) + " vs " + tglLast(up[1]) + ".";
+      return men.concat(now || []);
+    }
     if (!x.thru) return [];
     var part = function (nm, p, q) { return p === q ? nm + " tied " + p + "-" + q : (p > q ? a : b).short + " won the " + nm.toLowerCase() + " " + Math.max(p, q) + "-" + Math.min(p, q); };
-    if (x.kind === "live" && x.thru < 9) return [];
     var sg = [0, 1].map(function (i) { return x.singles.reduce(function (n, p) { return n + (Number(p[i].score) || 0); }, 0); });
     var out = part("Triples", a.tri, b.tri);
     if (x.kind === "over") out += ". " + (x.singles.length ? part("Singles", sg[0], sg[1]) : "") + (x.ot ? ". Decided in overtime" : "");
@@ -88,8 +96,8 @@
     x.nets.slice(0, 2).forEach(function (n) { var a = watchLink(n, "net", NET_SHORT[n] || n) || el("span", "net", NET_SHORT[n] || n); a.addEventListener("click", function (e) { e.stopPropagation(); }); side.appendChild(a); });
     row.appendChild(side);
     if (mode === "games") row.appendChild(evAddBtn(x));
-    var ln = tglLine(x);
-    if (ln.length && (scored || x.kind === "upcoming")) { var hl = el("p", "hl hl-pre hl-rows"); ln.forEach(function (t) { hl.appendChild(el("span", "hl-row", t)); }); row.appendChild(hl); }
+    var ln = tglLine(x, scored);
+    if (ln.length) { var hl = el("p", "hl hl-pre hl-rows"); ln.forEach(function (t) { hl.appendChild(el("span", "hl-row", t)); }); row.appendChild(hl); }
     teamStripe(row, { away: x.sides[0].name, home: x.sides[1].name, awayColor: x.sides[0].color, homeColor: x.sides[1].color, awayAlt: x.sides[0].alt, homeAlt: x.sides[1].alt }, ["away", "home"]);
     if (open) row.appendChild(tglTray(x, mode, scored));
     var flip = function (e) { if (e.target.closest && e.target.closest(".net, .tray")) return; state.openId = open ? null : x.id; redraw(); };

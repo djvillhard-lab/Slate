@@ -6,4 +6,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
-| DJ | TGL live card | `166-golf-leagues.js`, `docs/pages/events.md` | 2026-12-27 18:25 |

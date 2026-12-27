@@ -115,3 +115,8 @@ under the games, above Finished). Styles `src/styles/098-events.css`.
 ## 3.307.5 (Dec 27): add one by hand (DJ: "Can't add TGL matches to my slate")
 All games' TGL, golf and F1 cards had no +, so only a Slate rule could put them on the slate. `evAddBtn` / `evToggle` add the event's id to the
 day's `lineup.added` with the games; `computeSlate` skips `ev-` ids (they aren't games, so the day's game count and the Board leave them out).
+
+## 3.311.1 (Dec 27): the live TGL card (DJ: "Show the team members during live TGL games as well. Unless there is something better")
+- Live card: both teams' players, then the last hole's result and, in singles, who plays the next hole (`tglLine`).
+- Checked during the first live match (Boston vs Motor City): score and holes match ESPN. ESPN's own status text said "Hole 15" after three
+  holes, so it's never shown; "Thru N" counts the holes with a value.
