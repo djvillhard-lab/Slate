@@ -45,7 +45,7 @@ const et = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", mont
 const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 const hex = (c) => (/^[0-9a-f]{6}$/i.test(String(c || "")) ? "#" + c : "");
 // teams ESPN gives the wrong main color (Dayton came back blue, DJ Dec 19): their real colors (same list in alerts.js)
-const TEAM_HEX_FIX = { "dayton flyers": ["#ce1141", "#004b8d"] };
+const TEAM_HEX_FIX = { "dayton flyers": ["#ce1141", "#004b8d"], "manchester united": ["#da020e", "#fbe122"], "nottingham forest": ["#c8102e", "#ffffff"] };
 export const teamHex = (t) => { t = t || {}; const f = TEAM_HEX_FIX[String(t.displayName || "").toLowerCase()]; return f ? f[0] : hex(t.color); };
 
 async function feed(lg, path, slug, now) {

@@ -207,7 +207,7 @@
   function nationColors(name) { var k = logoNorm(name); if (!k || !NATION_COLORS[k]) return null; var kt = typeof teamByName === "function" ? teamByName(name) : null; return kt ? null : NATION_COLORS[k]; }
   // 3.270.7 (DJ, Dec 19: "Dayton's main color should be red no?"): ESPN gives a few teams the wrong main color (Dayton
   // comes back blue and white). These teams' real colors, main then second, win over ESPN's everywhere a team is drawn.
-  var TEAM_HEX_FIX = { "dayton flyers": ["#ce1141", "#004b8d"] };
+  var TEAM_HEX_FIX = { "dayton flyers": ["#ce1141", "#004b8d"], "manchester united": ["#da020e", "#fbe122"], "nottingham forest": ["#c8102e", "#ffffff"] };   // United: gold second, not ESPN's blue; Forest: white, not a near-black green (Dec 27)
   function teamHexFix(name) { return TEAM_HEX_FIX[String(name || "").toLowerCase().trim()] || null; }
   function fixGameColors(g) {
     if (!g) return g;
@@ -223,9 +223,12 @@
       return { m: m, a: a };
     });
     var out = raw.map(function (c) { return readableTeamColor(c.m, c.a); });
-    if (hexOk(out[0]) && hexOk(out[1]) && colorDist(out[0], out[1]) < 90) {   // two reds, two navies: the home side switches to its other color
-      var alt = hexOk(raw[1].a) && raw[1].a !== out[1] ? raw[1].a : (hexOk(raw[1].m) && raw[1].m !== out[1] ? raw[1].m : "");
-      if (alt && colorDist(out[0], alt) >= 90) out[1] = alt;
+    // two reds, two navies: the AWAY side switches to its other color, as the visiting team does with its kit
+    // (3.307.7, DJ Dec 27: Man United at home to Forest showed United in ESPN's blue; the home side used to switch)
+    if (hexOk(out[0]) && hexOk(out[1]) && colorDist(out[0], out[1]) < 90) {
+      var alt = hexOk(raw[0].a) && raw[0].a !== out[0] ? raw[0].a : (hexOk(raw[0].m) && raw[0].m !== out[0] ? raw[0].m : "");
+      var unseen = alt && (themeIsDark() ? lum(alt) < 0.05 : lum(alt) > 0.85);   // a second color that vanishes on the theme stays out
+      if (alt && !unseen && colorDist(out[1], alt) >= 90) out[0] = alt;
     }
     return { away: out[0], home: out[1] };
   }

@@ -56,7 +56,7 @@ CONF = {"America East Conference": "America East", "American Conference": "AAC",
         "Western Athletic Conference": "WAC"}
 
 # teams ESPN gives the wrong main color: their real colors, main then second (src/app/045-team-logos.js has the same list)
-TEAM_HEX_FIX = {"dayton flyers": ("#ce1141", "#004b8d")}
+TEAM_HEX_FIX = {"dayton flyers": ("#ce1141", "#004b8d"), "manchester united": ("#da020e", "#fbe122"), "nottingham forest": ("#c8102e", "#ffffff")}
 
 def get(url, tries=2):
     for _ in range(tries):

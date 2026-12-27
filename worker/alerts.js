@@ -826,7 +826,7 @@ function alertLevel(p, sent, kind, id) {
 // ---------- live scores from ESPN ----------
 const hex = (c) => /^[0-9a-f]{6}$/i.test(String(c || "")) ? "#" + c : "";
 // teams ESPN gives the wrong main color (Dayton came back blue, DJ Dec 19): their real colors, main then second
-const TEAM_HEX_FIX = { "dayton flyers": ["#ce1141", "#004b8d"] };
+const TEAM_HEX_FIX = { "dayton flyers": ["#ce1141", "#004b8d"], "manchester united": ["#da020e", "#fbe122"], "nottingham forest": ["#c8102e", "#ffffff"] };
 const tcol = (t, alt) => { t = t || {}; const f = TEAM_HEX_FIX[String(t.displayName || "").toLowerCase()]; return f ? f[alt ? 1 : 0] : hex(alt ? t.alternateColor : t.color); };
 // early: the scoreboard's picks, looked up all day (3.33.1) so a later game shows its real abbreviations and colors from the start
 // 3.64.0, soccer: once there's a goal, the live notification's one-liner is just the scorers with their minutes, away

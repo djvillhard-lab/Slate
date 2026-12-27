@@ -39,3 +39,4 @@ A failed logo download is retried once after 4 s (cache-busted), and LOGO_BAD en
 - ESPN gives a few teams the wrong main color. DJ: "Dayton's main color should be red no?" ESPN had Dayton as blue (004B8D) and white.
 - The fix list is `TEAM_HEX_FIX` (main, second): app `045-team-logos.js` (applied in `games()`, `pairColors`, `badgeFor`, past games), `scripts/slates.py`, `worker/alerts.js` (Lock Screen/Board), `worker/newswire.js` (Explore, Make Picks), plus the Dayton row in `src/data/teams.js`. Add a team to every list.
 - Dayton = red #CE1141, blue #004B8D second.
+- 3.307.7 (DJ, Dec 27): when two teams' colors clash, the AWAY side now switches to its second color (was the home side; Man United at home to Forest showed United in ESPN's royal blue). DJ picked this. A second color that vanishes on the theme (white on Paper) isn't used, so both keep their own color there. Fix list adds Man United (red, gold second) and Nottingham Forest (red, white second).

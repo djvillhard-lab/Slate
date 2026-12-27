@@ -89,7 +89,7 @@
     return best;
   }
   // a game's two teams for its notes: the app's own team, or (a national team, 3.84.2) one made from the game with its
-  // flag colors, the main color as the game's pair shows it (the second side switches when the two clash) and the other second
+  // flag colors, the main color as the game's pair shows it (the away side switches when the two clash) and the other second
   var NW_NAT_ALIAS = { "united states": ["us", "usa", "usmnt", "americans", "u s"], "usa": ["us", "united states", "usmnt", "americans"], "mexico": ["el tri", "mexican"], "south korea": ["korea"], "korea republic": ["korea", "south korea"] };
   // the big story's photo (3.94.2, DJ: a Pochettino story showed Sir Jim Ratcliffe): when the headline names a person,
   // only a photo ESPN says shows that person, from the story itself or any other story in the league's feed; none fits,
