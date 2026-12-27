@@ -129,8 +129,6 @@ Not covered: "all on the road"-type claims, standings ("second in the East"), pl
 
 **3.113.7:** saved final lines (this phone's `slate-hlc` copy, the day's `live/<date>` doc, the in-memory line) go through `hlStaleWin` in 100-highlights.js: a "won it" line with a final margin over 3 (basketball) or 8 (football) is skipped, the phone copy deleted, and the game refetched so the line is worked out again.
 
-## Full width (Nov 18, 2026)
-.wwb has grid-column 1 / -1: the card is a grid, and without it the line stayed in the team column and wrapped early.
 
 **3.113.9 (Players to watch):** a note claiming a team lead (top/leads/best/both…) is rewritten from ESPN season stats by `pwNote`/`pwLeads` in 080-claude.js (basketball: points, rebounds, assists; players with at least half the team's most games). Leads nothing = note dropped. Worker prompt asks Claude to name the stat.
 
@@ -346,3 +344,11 @@ DJ: "Would like one liners to stick to one line as much as possible" (folded Duo
 - Check: `scripts/shots.py lineup --readonly --scene lights --teams "San Francisco 49ers"`.
 - Approved: Stadium lights (DJ, Dec 27, 12:26 PM CT, "Add it for everyone"; live for everyone in Web 3.312.0). An approved scene drops out of the preview strip and Slate Labs. Each approval also gets a mention in the tour if it adds something to tap.
 - Next: one scene a day, each previewed by DJ first.
+
+## One format for every one-liner (Dec 27, 2026)
+DJ: "Motor city won hole 3 should show as a one liner like the football one. All matchups should show one liners in that format". Every card (slate, All games, Explore): a line about both teams in italics, a thin divider (Classic), then one "ABBR: ..." row per team in its color, in the order the card lists the teams.
+- `hlTop(g, row)` in 100-highlights.js puts the italic line on live and finished cards. Live football: ball, down and spot. Finished: the watch-back fact (`wwbText`, 152; it used to be a line of its own at the bottom, class `wwb`, gone). Otherwise `hlVs`: how the two teams compare in ESPN's box score. Football total yards or time of possession, basketball shooting %, hockey shots on goal or hits, soccer shots and the ball, or corners. It skips a number the team rows already say.
+- The comparison is `mu` on the live line (`hlCompute`) and in the phone's saved finals (`slate-hlc`; copies without `mu` are dropped once).
+- Upcoming cards get the italic line only when there is a real line about both teams. No filler (DJ's one-liner rules).
+- Not done: baseball has no comparison line yet (check ESPN's box before March). Golf tournaments keep their single line: no two teams.
+- Explore: the one-liner has 10px above it (137-box-button.css); it had none and touched the lower logo.

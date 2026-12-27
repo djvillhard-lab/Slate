@@ -289,9 +289,8 @@
         // 3.208.1 (DJ: "the Bournemouth Brighton game doesn't seem like it's live… Need something else there when the game is live but no
         // goals yet"): a live 0-0 always has a line about both sides (home first), ranked low so anything real beats it
         // 3.208.3 (DJ: "doesn't make sense. should be split between Bournemouth and Brighton"): each side's numbers on its own row
-        if (!total && !done) { var sx = function (i) { var n0 = tsm[i].totalShots || 0, pp0 = Math.round(tsm[i].possessionPct || 0), ppo = Math.round(tsm[other(i)].possessionPct || 0);
-            if (i === AID && pp0 && ppo) pp0 = 100 - ppo;   // ESPN's 45.5 and 54.5 would round to 46 and 55
-            return teams[i].abbr + ": " + (n0 ? n0 + (n0 === 1 ? " shot, " : " shots, ") + (tsm[i].shotsOnTarget || 0) + " on target" : "No shots yet") + (pp0 ? ", " + pp0 + "% of the ball" : ""); };
+        if (!total && !done) { var sx = function (i) { var n0 = tsm[i].totalShots || 0;   // who has the ball is on the italic line above
+            return teams[i].abbr + ": " + (n0 ? n0 + (n0 === 1 ? " shot, " : " shots, ") + (tsm[i].shotsOnTarget || 0) + " on target" : "No shots yet"); };
           add("live00", 14, 0, sx(HID) + "; " + sx(AID)); }
       }
       // keepers: lots of saves, and a clean sheet if it holds
@@ -419,6 +418,8 @@
     var sc = tid.map(function (i) { return teams[i].abbr + " " + teams[i].score; }).join(", ");
     top.ctx = { teams: ctxT, players: Object.keys(ctxP).reduce(function (o, k) { o[k] = ctxP[k].sort(function (a, b) { return b.pts - a.pts; }).slice(0, 3).map(function (x) { return x.n + ": " + x.l; }); return o; }, {}) };
     // ask again when the lead story changes or a new period starts
+    if (tid.length === 2) { var o2 = tid.slice().sort(function (a, b) { return ((teams[a].side === "home") - (teams[b].side === "home")) * (sport === "soccer" ? -1 : 1); });
+      top.mu = hlVs(sport, tsAll, { id: o2[0], abbr: teams[o2[0]].abbr }, { id: o2[1], abbr: teams[o2[1]].abbr }, top.text); }
     top.ask = done ? "final" : top.key + "|p" + period; top.final = done;
     return top;
   }
@@ -435,9 +436,9 @@
   // 3.134.6 (DJ: "Please reset all the one liners so I can test the new ones"): once per phone, the one-liners saved on it (finals'
   // lines and preview lines) are dropped, so every line is worked out again with the current rules. Change the stamp to reset again
   (function () { try { if (localStorage.getItem("slate-lines-reset") !== "3.232.1") { localStorage.removeItem("slate-hlc"); localStorage.removeItem("slate-pv"); localStorage.setItem("slate-lines-reset", "3.232.1"); } } catch (e) {} })();
-  var HLC = (function () { try { var m = JSON.parse(localStorage.getItem("slate-hlc") || "{}") || {}, cut = Date.now() - 3 * 864e5; Object.keys(m).forEach(function (k) { if (!(m[k].at > cut) || !m[k].t || !("tm" in m[k]) || /^[^:]{3,40}: \d+ (passing|rushing|receiving) yds/.test(m[k].t || "")) delete m[k]; }); return m; } catch (e) { return {}; } })();
+  var HLC = (function () { try { var m = JSON.parse(localStorage.getItem("slate-hlc") || "{}") || {}, cut = Date.now() - 3 * 864e5; Object.keys(m).forEach(function (k) { if (!(m[k].at > cut) || !m[k].t || !("mu" in m[k]) || /^[^:]{3,40}: \d+ (passing|rushing|receiving) yds/.test(m[k].t || "")) delete m[k]; }); return m; } catch (e) { return {}; } })();
   // Dec 22, 2026: only a real line is kept. A blank one used to be saved too, and it told the card never to ask again
-  function hlcPut(id, text, tm) { if (!text) return; if (HLC[id] && HLC[id].t === text && HLC[id].tm === tm) return; HLC[id] = { t: text, tm: tm || "", at: Date.now() }; try { localStorage.setItem("slate-hlc", JSON.stringify(HLC)); } catch (e) {} }
+  function hlcPut(id, text, tm, mu) { if (!text) return; mu = mu || ""; if (HLC[id] && HLC[id].t === text && HLC[id].tm === tm && HLC[id].mu === mu) return; HLC[id] = { t: text, tm: tm || "", mu: mu, at: Date.now() }; try { localStorage.setItem("slate-hlc", JSON.stringify(HLC)); } catch (e) {} }
   // a line about one team gets that team's abbreviation in front ("TEX: Manning threw 3 interceptions"),
   // unless the line already names the team
   // 3.217.4 (DJ: "This is not a group stage game for the Celtics. Not accurate"): ESPN's preview headline was written days ahead
@@ -476,22 +477,39 @@
     if (rows.length > 1) p.classList.add("hl-rows");
     return p;
   }
-  // 3.195.5 (DJ: "For live football, maybe the matchup one-liner could show the live yardage line and down?"): while a football game
-  // is on, the italic matchup row is who has the ball and where ("SYR ball · 1st & 10 at SYR 37"), from ESPN's scoreboard. It takes
-  // the place of the matchup line written before the game; it's left off at halftime and between possessions (no ball, no row)
-  function hlSitAdd(g, node) {
-    if (BX_SPORT[g.league] !== "football" || status(g).kind !== "live") return node;
-    var v = scoreRaw(g.id) || {}, m = /^(\S+) ball(?:, (.*))?$/.exec(String(v.sit || ""));
-    if (!m || !v.pos) return node;
-    var tx = abbr(g, v.pos) + " ball" + (m[2] ? " · " + m[2].replace(/ \(red zone\)$/, " · red zone") : "");
-    var p = node || el("p", "hl hl-live"), sit = el("span", "hl-row hl-mu hl-sit", tx);
-    if (!p.classList.contains("hl-rows")) {   // a one-team line becomes a row of its own under the situation
+  // the line about both teams, in italics on top of the team rows with a thin divider under it (DJ, Dec 27, 2026: "All matchups
+  // should show one liners in that format"). Every live and finished game gets one when there is something true to say:
+  // live football: who has the ball and where, from ESPN's scoreboard ("SYR ball · 1st & 10 at SYR 37", 3.195.5)
+  // other live games, and football at halftime: how the two teams compare (hlVs, ESPN's box score)
+  // finished: how it went ("5 lead changes", 152-watch-back.js), else how the two teams compared
+  function hlTopText(g, row, lazy) {
+    var k = status(g).kind, v = scoreRaw(g.id) || {}, m = k === "live" && BX_SPORT[g.league] === "football" && v.pos && /^(\S+) ball(?:, (.*))?$/.exec(String(v.sit || ""));
+    if (m) return abbr(g, v.pos) + " ball" + (m[2] ? " · " + m[2].replace(/ \(red zone\)$/, " · red zone") : "");
+    return k === "over" && wwbText(g, row, lazy) || ((bx.live[g.id] || {}).hl || k === "over" && HLC[g.id] || {}).mu || "";
+  }
+  function hlTop(g, row, lazy) {
+    var p = row.querySelector(":scope > p.hl"), tx = hlTopText(g, row, lazy); if (!tx) return;
+    if (!p) { p = el("p", "hl"); row.appendChild(p); }
+    if (!p.classList.contains("hl-rows")) {   // a one-team line becomes a row of its own under it
       if (p.childNodes.length) { var one = el("span", "hl-row"); if (p.dataset.side) { one.dataset.side = p.dataset.side; delete p.dataset.side; }
-        while (p.firstChild) one.appendChild(p.firstChild); p.appendChild(one); }
+        one.style.color = p.style.color; while (p.firstChild) one.appendChild(p.firstChild); p.appendChild(one); }
       p.classList.add("hl-rows"); }
-    var mu = p.querySelector(".hl-mu"); if (mu) mu.remove();
-    p.insertBefore(sit, p.firstChild);
-    return p;
+    var mu = p.querySelector(".hl-mu");
+    if (mu && status(g).kind === "over") { if (WWB[g.id] && WWB[g.id].t.indexOf(tx) >= 0) mu.textContent += " · " + tx; return; }   // "12 lead changes" is already there
+    if (mu) mu.remove();
+    p.insertBefore(el("span", "hl-row hl-mu", tx), p.firstChild);
+  }
+  // how the two teams compare, from ESPN's box score: the first pair of numbers the team rows (said) don't already have
+  function hlVs(sport, ts, a, h, said) {
+    var A = ts[a.id], H = ts[h.id]; if (!A || !H) return "";
+    var pair = function (label, k, skip) { return A[k] == null || H[k] == null || !(hlNum(A[k]) + hlNum(H[k])) || skip.test(said) ? "" : label + ": " + a.abbr + " " + A[k] + ", " + h.abbr + " " + H[k]; };
+    if (sport === "football") return pair("Total yards", "totalYards", /total yards/) || pair("Time of possession", "possessionTime", /^$/);
+    if (sport === "hockey") return pair("Shots on goal", A.shotsTotal != null ? "shotsTotal" : "shots", /shots|outsho/i) || pair("Hits", "hits", /^$/);
+    if (sport === "bball") { var f = [A, H].map(function (t) { var x = hlMA(t["fieldGoalsMade-fieldGoalsAttempted"]); return x[1] >= 5 ? Math.round(100 * x[0] / x[1]) : -1; });
+      return f[0] < 0 || f[1] < 0 ? "" : "Shooting: " + a.abbr + " " + f[0] + "%, " + h.abbr + " " + f[1] + "%"; }
+    if (sport !== "soccer") return "";
+    var pa = Math.round(hlNum(A.possessionPct)), up = pa >= 50 ? a : h, ball = pa && pa !== 50 && !/of the ball/.test(said) ? up.abbr + " " + Math.max(pa, 100 - pa) + "% of the ball" : "";
+    return [pair("Shots", "totalShots", /shots?\b|outsho/i), ball].filter(Boolean).join(" · ") || pair("Corners", "wonCorners", /^$/);
   }
   // the names a line can call a team by ("No. 13 Notre Dame", "the Blues", "Man City"), longest first
   var HL_GENERIC = /^(State|City|United|FC|Club|University|College|Town|County|Athletic|Real|Sporting|The)$/i;
@@ -549,7 +567,8 @@
     // ("GTWN: Iwuchukwu 15 pts, 5 reb (4-8 FG)", "UTSA: QB McCown 2,735 pass yds…"); the row's label already says whose he is
     var lastN = function (x) { return x.split(" · ").map(function (y) { return y.replace(/^((?:QB )?)(?!QB )[A-Z][^\s;·]* ([A-Z][^\s;·]*(?: (?:Jr\.|Sr\.|II|III|IV))?)(?= [\d(]|$)/, function (m0, q, l) { return q || /\d[\d,.]* (pts|reb|ast|ppg|rpg|apg|stl|blk|pass|rush|rec|goals?|assists?|saves|SOG|hits?|HR|RBI|K)\b/.test(y) ? q + l : m0; }); }).join(" · "); };
     rows.forEach(function (r) { r.text = r.text.split("; ").map(pcomp).map(function (x) { return r.side ? lastN(x) : x; }).join("; "); });
-    rows = rows.filter(function (r) { return !r.side; }).concat(rows.filter(function (r) { return r.side; }));
+    // the line about both teams, then the teams in the order the card lists them
+    var od = [null].concat(sideOrder(g)); rows.sort(function (a, b) { return od.indexOf(a.side || null) - od.indexOf(b.side || null); });
     return rows.length ? rows : [{ side: tmSide || null, text: String(text || "") }];
   }
   // which team a free-text line is about: the players it names, matched to the game's leaders and box score (one team only)

@@ -197,13 +197,12 @@
         if (pk && ll) hlTeamInk(g, pk);
         if (pk) row.appendChild(pk);
       }
-      if (st.kind === "live") { var hl0 = row.querySelector(":scope > p.hl"), hs = hlSitAdd(g, hl0); if (hs && !hl0) row.appendChild(hs); }   // 3.195.5: down and distance on top
     }
     else if (mode === "lineup" && !g.custom && st.kind === "upcoming") { var pn = pvNode(g); if (pn) row.appendChild(pn); var nn = pvNewsNode(g); if (nn) row.appendChild(nn); var lut = socLuTag(g); if (lut) row.appendChild(lut); }   // 3.188.0: 📋 Lineups once a soccer lineup is out   // 3.89.1: Claude's news note on its own line
     else if (mode === "games" && !g.custom) { var agl = agLine(g, st.kind, row); if (agl) row.appendChild(agl); if (st.kind === "upcoming") {
         // 3.90.5: the stats line on one line here too, the longest version that fits, without an "MSU:" in front (as on the slate)
         if (agl && agl.classList.contains("hl-pre") && PV[g.id] && PV[g.id].text) { agl.classList.add("hl-one"); } var agn = pvNewsNode(g); if (agn) row.appendChild(agn); } }   // 3.90.0: 📰 News lines on All games too  // All games: the same one-liners (3.39.0)
-    if ((mode === "lineup" || mode === "games") && !g.custom && st.kind === "over") { var wb = wwbNode(g, row, mode === "games"); if (wb) row.appendChild(wb); }  // 3.103.0
+    if ((mode === "lineup" || mode === "games") && !g.custom && st.kind !== "upcoming") hlTop(g, row, mode === "games");   // the line about both teams, on top
     if (mode === "lineup" && !g.custom && st.kind !== "over") { var cw = cwNode(g); if (cw) row.appendChild(cw); }   // 3.255.0: "👀 Drew is watching too" (172-cowatch.js)
     if ((mode === "lineup" || mode === "games") && !g.custom) mybBars(g).forEach(function (x) { row.appendChild(x); });  // your own bets on this game (3.86.0)
     if (openTray) row.appendChild(openTray);
@@ -235,7 +234,7 @@
     // 3.232.0 (DJ, Dec 11, option B: "the team one liners need color even if not live ... difficult to tell which team is which"):
     // on the slate every team line is in its team's color (made readable on the card), before, during and after the game.
     // A line about both teams stays as it is; a live line with no team stays red
-    if (mode === "lineup" && !g.custom) [].forEach.call(row.querySelectorAll("p.hl"), function (p) { hlTeamInk(g, p); });
+    if ((mode === "lineup" || mode === "games") && !g.custom) [].forEach.call(row.querySelectorAll("p.hl"), function (p) { hlTeamInk(g, p); });
     if (row.classList.contains("panel") && !g.custom) teamStripe(row, g);   // 3.91.0: the two teams' colors down the left edge
     wxCorner(row, g);   // 3.242.0: the weather icon in the top-right corner, left of the tag (046-weather.js)
     return row;

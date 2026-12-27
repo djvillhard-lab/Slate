@@ -25,3 +25,5 @@ html[data-design="pressbox"] :is(#lineup-body, #games-body) .g-feed.g-box:not(#_
    right end of the team rows, beside the clock and channel, instead of just past the longest name (--tmw, fitScores).
    The right column is one shared width (--side-w), so the scores still line up from card to card. Classic; the others already did. */
 html:not([data-design]) #lineup-body .g.panel .g-main .tm { max-width: none; }
+/* Explore: the one-liner sat against the lower team's logo (DJ, Dec 27, 2026); the same space as on Today's Slate */
+#view-news .g.panel.dv-sg > p.hl:not(#_) { margin-top: 10px; }

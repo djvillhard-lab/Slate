@@ -117,6 +117,6 @@ All games' TGL, golf and F1 cards had no +, so only a Slate rule could put them 
 day's `lineup.added` with the games; `computeSlate` skips `ev-` ids (they aren't games, so the day's game count and the Board leave them out).
 
 ## 3.311.1 (Dec 27): the live TGL card (DJ: "Show the team members during live TGL games as well. Unless there is something better")
-- Live card: both teams' players, then the last hole's result and, in singles, who plays the next hole (`tglLine`).
+- Card lines (`tglLine`), same shape as every game's: in italics the last hole's result and, in singles, the next pairing (finished: who won the triples and singles), then each team's players in its color.
 - Checked during the first live match (Boston vs Motor City): score and holes match ESPN. ESPN's own status text said "Hole 15" after three
   holes, so it's never shown; "Thru N" counts the holes with a value.

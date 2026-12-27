@@ -3,9 +3,6 @@
   var WWB = {};
   try { WWB = JSON.parse(localStorage.getItem("slate-wwb") || "{}") || {}; } catch (e) { WWB = {}; }
   (function () { var now = Date.now(), ch = false; Object.keys(WWB).forEach(function (k) { if (now - (WWB[k].at || 0) > 4 * 864e5) { delete WWB[k]; ch = true; } }); if (ch) try { localStorage.setItem("slate-wwb", JSON.stringify(WWB)); } catch (e) {} })();
-  (function () { var st = document.createElement("style"); st.id = "wwb-css"; st.textContent =
-    ".wwb { grid-column: 1 / -1; margin: 6px 0 0; font-size: 13px; line-height: 1.7; font-weight: 700; color: var(--muted); }";
-    document.head.appendChild(st); })();
   var WWB_REG = { nba: 4, wnba: 4, ncaaw: 4, ncaam: 2, nfl: 4, ncaaf: 4, nhl: 3 };
   function wwbClock(p) { var c = p.clock || {}; if (typeof c.value === "number") return c.value; var m = String(c.displayValue || "").match(/^(?:(\d+):)?(\d+(?:\.\d+)?)$/); return m ? (Number(m[1] || 0) * 60 + Number(m[2])) : null; }
   function wwbCompute(lg, sum) {
@@ -66,10 +63,9 @@
     return "";
   }
   // the line on a finished card; asks for the game's summary once when nothing is saved yet
-  function wwbNode(g, row, lazy) {
-    if (!g || g.custom || !WWB_REG[g.league] || status(g).kind !== "over") return null;
+  function wwbText(g, row, lazy) {
+    if (!g || g.custom || !WWB_REG[g.league] || status(g).kind !== "over") return "";
     var c = WWB[g.id];
-    if (!c) { var need = function () { if (!WWB[g.id] && !((bx.live[g.id] || {}).busy)) bxNeed(g); }; if (lazy && row) agSeen(row, need); else need(); return null; }
-    var tx = wwbPick(c.t, row ? [].map.call(row.querySelectorAll("p.hl"), function (p) { return p.textContent; }).join(" ") : "");
-    return tx ? el("p", "wwb", tx) : null;
+    if (!c) { var need = function () { if (!WWB[g.id] && !((bx.live[g.id] || {}).busy)) bxNeed(g); }; if (lazy && row) agSeen(row, need); else need(); return ""; }
+    return wwbPick(c.t, row ? [].map.call(row.querySelectorAll("p.hl"), function (p) { return p.textContent; }).join(" ") : "");
   }

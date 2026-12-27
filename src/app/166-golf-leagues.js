@@ -46,25 +46,24 @@
       rows: [], sides: sides, singles: singles, vs: vs, ot: ot, thru: thru, post: (e.season || {}).type === 3, find: sides.map(function (s) { return s.name + " " + s.men.join(" "); }).join(" ") };
   }
   function tglLast(n) { var p = String(n).split(" "); return p.length > 2 && !/^(de|van|von)$/i.test(p[p.length - 2]) ? p[p.length - 1] : p.slice(1).join(" ") || n; }
-  // its line: who's playing before it starts, then where each team got its points (ESPN's numbers only)
-  // live (3.311.1, DJ, Dec 27: "Show the team members during live TGL games as well"): the players stay, and a line under them has
-  // the last hole's result, then in singles who plays the next one
+  // its lines, in the same shape as every game's (DJ, Dec 27: "should show as a one liner like the football one"): who's playing for
+  // each team, in its color; above them in italics the last hole's result and the next singles pairing, or once it's over where
+  // the points came from (ESPN's numbers only)
   function tglLine(x, scored) {
-    var a = x.sides[0], b = x.sides[1], men = a.men.length && b.men.length ? [a, b].map(function (s) { return s.abbr + ": " + s.men.map(tglLast).join(", "); }) : [];
-    if (x.kind === "upcoming" || (x.kind === "live" && !scored)) return men;
-    if (!scored) return [];
+    var a = x.sides[0], b = x.sides[1], men = a.men.length && b.men.length ? [a, b].map(function (s) { return [s, s.men.map(tglLast).join(", ")]; }) : [], top = function (t) { return (t ? [[null, t]] : []).concat(men); };
+    if (x.kind === "upcoming" || !scored) return men;
     if (x.kind === "live") {
       var n = x.thru, p = Number(a.holes[n]) || 0, q = Number(b.holes[n]) || 0, w = p > q ? a : b, v = Math.abs(p - q), up = x.vs[n + 1] || [];
-      var now = n && !x.ot ? (v ? w.short + " won hole " + n + (v > 1 ? " for " + v + " points" : "") : "Hole " + n + " tied") + "." : "";
-      if (now && up[0] && up[1]) now += " Hole " + (n + 1) + ": " + tglLast(up[0]) + " vs " + tglLast(up[1]) + ".";
-      return men.concat(now || []);
+      var now = n && !x.ot ? (v ? w.short + " won hole " + n + (v > 1 ? " for " + v + " points" : "") : "Hole " + n + " tied") : "";
+      if (now && up[0] && up[1]) now += " · Next: " + tglLast(up[0]) + " vs " + tglLast(up[1]);
+      return top(now);
     }
-    if (!x.thru) return [];
+    if (!x.thru) return men;
     var part = function (nm, p, q) { return p === q ? nm + " tied " + p + "-" + q : (p > q ? a : b).short + " won the " + nm.toLowerCase() + " " + Math.max(p, q) + "-" + Math.min(p, q); };
     var sg = [0, 1].map(function (i) { return x.singles.reduce(function (n, p) { return n + (Number(p[i].score) || 0); }, 0); });
     var out = part("Triples", a.tri, b.tri);
-    if (x.kind === "over") out += ". " + (x.singles.length ? part("Singles", sg[0], sg[1]) : "") + (x.ot ? ". Decided in overtime" : "");
-    return [out.replace(/\. $/, "") + "."];
+    if (x.singles.length) out += " · " + part("Singles", sg[0], sg[1]);
+    return top(out.replace(/^(.+?) won (.*) · \1 won /, "$1 won $2 and "));
   }
   function tglBadge(s) {
     var b = badgeFor(s.abbr, "custom", s.color, s.alt);
@@ -96,9 +95,11 @@
     x.nets.slice(0, 2).forEach(function (n) { var a = watchLink(n, "net", NET_SHORT[n] || n) || el("span", "net", NET_SHORT[n] || n); a.addEventListener("click", function (e) { e.stopPropagation(); }); side.appendChild(a); });
     row.appendChild(side);
     if (mode === "games") row.appendChild(evAddBtn(x));
-    var ln = tglLine(x, scored);
-    if (ln.length) { var hl = el("p", "hl hl-pre hl-rows"); ln.forEach(function (t) { hl.appendChild(el("span", "hl-row", t)); }); row.appendChild(hl); }
-    teamStripe(row, { away: x.sides[0].name, home: x.sides[1].name, awayColor: x.sides[0].color, homeColor: x.sides[1].color, awayAlt: x.sides[0].alt, homeAlt: x.sides[1].alt }, ["away", "home"]);
+    var ln = tglLine(x, scored), pr = { away: x.sides[0].name, home: x.sides[1].name, awayColor: x.sides[0].color, homeColor: x.sides[1].color, awayAlt: x.sides[0].alt, homeAlt: x.sides[1].alt };
+    if (ln.length) { var hl = el("p", "hl hl-rows"); ln.forEach(function (t) {
+      var r = el("span", "hl-row" + (t[0] ? "" : " hl-mu")); if (t[0]) { r.appendChild(el("b", "hl-tm", t[0].abbr + ": ")); r.dataset.side = t[0] === x.sides[0] ? "away" : "home"; }
+      r.appendChild(document.createTextNode(t[1])); hl.appendChild(r); }); hlTeamInkRows(pr, hl); row.appendChild(hl); }
+    teamStripe(row, pr, ["away", "home"]);
     if (open) row.appendChild(tglTray(x, mode, scored));
     var flip = function (e) { if (e.target.closest && e.target.closest(".net, .tray")) return; state.openId = open ? null : x.id; redraw(); };
     main.addEventListener("click", flip);
