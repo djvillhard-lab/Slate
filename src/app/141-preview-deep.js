@@ -188,7 +188,7 @@
       if (bits.length) hd.appendChild(el("span", "pd-fhs", bits.join(" · ")));
       tm.appendChild(hd);
       var inj = d.inj[sd].slice().sort(function (a, b) { return pdInjRank(a.s) - pdInjRank(b.s); });
-      if (inj.length) inj.slice(0, 8).forEach(function (x) {
+      if (inj.length) inj.forEach(function (x) {
         var r = el("div", "pd-inj"); r.appendChild(el("b", null, x.n)); r.appendChild(el("span", "s" + (pdInjRank(x.s) === 0 ? " out" : ""), x.s));
         var why = x.why; if (pdInjRank(x.s) === 0 && x.back && gd != null && (pdEtDay(/^\d{4}-\d\d-\d\d$/.test(x.back) ? x.back + "T16:00Z" : x.back) || 0) - gd > 864e5) why = (why ? why + ", " : "") + "expected back " + pdMd(x.back);
         if (why) r.appendChild(el("span", "w", why)); tm.appendChild(r);

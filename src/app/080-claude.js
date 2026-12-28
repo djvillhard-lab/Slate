@@ -67,9 +67,9 @@
       var gi = sum.gameInfo || {}; if (gi.venue) f.venue = (gi.venue.fullName || "") + ((gi.venue.address || {}).city ? ", " + gi.venue.address.city : "");
       f.teams = (cp.competitors || []).map(function (c) { return { side: c.homeAway, name: (c.team || {}).displayName, abbr: (c.team || {}).abbreviation, record: ((c.record || [])[0] || {}).summary, score: c.score, winner: c.winner }; });
       f.status = ((cp.status || {}).type || {}).detail;
-      f.injuries = (sum.injuries || []).map(function (t) { return { team: (t.team || {}).abbreviation, out: (t.injuries || []).slice(0, 8).map(function (i) { return ((i.athlete || {}).displayName || "") + " (" + (i.status || "") + ")"; }) }; });
+      f.injuries = (sum.injuries || []).map(function (t) { return { team: (t.team || {}).abbreviation, out: (t.injuries || []).slice(0, 14).map(function (i) { return ((i.athlete || {}).displayName || "") + " (" + (i.status || "") + ")"; }) }; });
       f.leaders = (sum.leaders || []).map(function (t) { return { team: (t.team || {}).abbreviation, cats: (t.leaders || []).slice(0, 4).map(function (c) { var l = (c.leaders || [])[0] || {}; return (c.displayName || c.name) + ": " + ((l.athlete || {}).displayName || "") + " " + (l.displayValue || ""); }) }; });
-      // 3.299.1: ESPN lists only five injuries a team, so a season leader on injured reserve (Barkley) can be missing from it, but
+      // 3.299.1: ESPN's summary lists only five injuries a team (bxFullInj adds the rest on phones), so a season leader on injured reserve (Barkley) can be missing from it, but
       // his own status says so: he goes on the injury list, and off the leaders Claude writes about
       (sum.leaders || []).forEach(function (t, i) { var ab = (t.team || {}).abbreviation; (t.leaders || []).slice(0, 4).forEach(function (c) {
         var a = ((c.leaders || [])[0] || {}).athlete || {}, st = a.status && a.status.name || a.status || "", n = a.displayName;
@@ -80,7 +80,7 @@
       // 3.300.1: ESPN ids and positions, so the server can look up how much each injured player plays (worker/injuries.js)
       if (kind === "preview") { f.inj = { year: (hd.season || {}).year, ids: {} };
         var jid = function (a) { if (a && a.id) f.inj.ids[a.displayName] = [String(a.id), (a.position || {}).abbreviation || ""]; };
-        (sum.injuries || []).forEach(function (t) { (t.injuries || []).slice(0, 8).forEach(function (i) { jid(i.athlete); }); });
+        (sum.injuries || []).forEach(function (t) { (t.injuries || []).slice(0, 14).forEach(function (i) { jid(i.athlete); }); });
         (sum.leaders || []).forEach(function (t) { (t.leaders || []).forEach(function (c) { jid(((c.leaders || [])[0] || {}).athlete); }); }); }
       // this season's results only, newest first, each with its date, so "last game" is the right one (3.91.3)
       var gd = (cp.date || (g && g.start) || "");

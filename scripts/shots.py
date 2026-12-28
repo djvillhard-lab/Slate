@@ -305,7 +305,7 @@ def main():
 
     wire_cache = {}
     def wire_local(route):
-        lg = route.request.url.rsplit("=", 1)[-1]
+        lg = route.request.url.split("lg=", 1)[-1]  # "nba", or "nba&only=inj"
         if lg not in wire_cache:
             import subprocess
             try: wire_cache[lg] = subprocess.run(["node", os.path.join(ROOT, "scripts", "wire_local.mjs"), lg], capture_output=True, text=True, timeout=60).stdout or '{"error":"none"}'
@@ -371,7 +371,7 @@ def main():
             page.route(re.compile(r".*/api/leaders\?lg=\w+&p=\w+$"), leaders_local)  # the Stats page (worker/lgstats.js, 3.311.0)
             page.route(re.compile(r".*/api/tranks\?.*"), tranks_local)
             page.route(re.compile(r".*/api/moved\?.*"), moved_local)
-            page.route(re.compile(r".*/api/wire\?lg=\w+$"), wire_local)  # News injuries and moves from this copy of worker/wire.js (3.115.0)
+            page.route(re.compile(r".*/api/wire\?lg=\w+(&only=inj)?$"), wire_local)  # News injuries and moves from this copy of worker/wire.js (3.115.0)
             page.route(re.compile(r".*supabase\.co/rest/v1/docs.*user-settings.*"), settings_for(S["device"]))
             page.route(re.compile(r".*/api/docs$"), settings_for(S["device"]))  # 3.83.1: a person's own documents come from the server
             for dk, dv in fake_docs.items():

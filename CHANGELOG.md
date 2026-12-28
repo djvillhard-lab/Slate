@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.315.2 (Dec 27, 2026)
+TestFlight: 3.296.0, no new build (web only)
+- Injury lists show everyone who's hurt. ESPN's game page stops at five players a team, newest report first, so the Timberwolves' list left out Anthony Edwards. Slate now fills in the rest from ESPN's full injury report, in the matchup's Form and health and under the box score.
+- It covers the NBA, WNBA, NFL, NHL and MLB. The slate's one-line notes about who's out and Slate's previews use the full list too.
+
 ## 3.315.1 (Dec 27, 2026)
 TestFlight: 3.296.0, no new build (web only)
 - Today's Slate: there's one Game of the day, the same for everyone. It's picked once each morning from every game that day and doesn't change. Before, each person's own slate had its own pick, and it could change as records updated or games ended.

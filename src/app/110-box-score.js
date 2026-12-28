@@ -54,7 +54,35 @@
       return { c: v("completions"), a: v("passingAttempts"), y: v("passingYards"), td: v("passingTouchdowns"), i: v("interceptions") }; });
     BX_QBST[k] = { at: Date.now(), p: p }; return p;
   }
-  function bxStarterQB(sum, url) {
+  // DJ, Dec 27: "Timberwolves injury list doesn't include Anthony Edwards": ESPN's game summary stops at five injured players a team,
+  // newest report first, so a star who has been out for weeks drops off. A team with five gets the rest from ESPN's full injury report
+  // (/api/wire?only=inj, kept 20 minutes, one request a league). Not for games more than a day old: today's injuries say nothing
+  // about those. A slow answer never holds the page up for more than 2.5 seconds; the next look has it.
+  var BX_INJ = {}, BX_INJ_LG = { "football/nfl": "nfl", "basketball/nba": "nba", "basketball/wnba": "wnba", "hockey/nhl": "nhl", "baseball/mlb": "mlb" };
+  function bxInjAll(lg) {
+    var c = BX_INJ[lg]; if (c && Date.now() - c.at < c.keep) return c.p;
+    var o = BX_INJ[lg] = { at: Date.now(), keep: 20 * 60000 };
+    return (o.p = rkFetch("/api/wire?lg=" + lg + "&only=inj").then(function (d) { if (!d || !Array.isArray(d.inj)) { o.keep = 60000; return []; } return d.inj; }));
+  }
+  function bxFullInj(sum, url) {
+    var lg = BX_INJ_LG[(/\/sports\/([a-z]+\/[a-z0-9.\-]+)\/summary/.exec(String(url || "")) || [])[1]], comp = ((((sum || {}).header || {}).competitions || [])[0]) || {};
+    var full = sum && lg && Array.isArray(sum.injuries) ? sum.injuries.filter(function (t) { return t && (t.injuries || []).length >= 5; }) : [];
+    if (!full.length || ((comp.status || {}).type || {}).state === "post" && !(Date.now() - Date.parse(comp.date) < 864e5)) return Promise.resolve(sum);
+    return Promise.race([bxInjAll(lg), new Promise(function (r) { setTimeout(function () { r([]); }, 2500); })]).then(function (all) {
+      full.forEach(function (t) {
+        var nm = String((t.team || {}).displayName || ""), has = {};
+        t.injuries.forEach(function (x) { var a = x.athlete || {}; has[String(a.id || "")] = has[a.displayName] = 1; });
+        all.forEach(function (x) {
+          if (x.team !== nm || !x.p || has[x.id] || has[x.p]) return;
+          t.injuries.push({ status: x.st, date: x.at, athlete: { id: x.id, displayName: x.p, fullName: x.p, shortName: x.sh, position: { abbreviation: x.pos } },
+            details: { fantasyStatus: { abbreviation: x.fs }, type: x.type, detail: x.detail, side: x.side, returnDate: x.back } });
+        });
+      });
+      return sum;
+    }).then(null, function () { return sum; });
+  }
+  function bxStarterQB(sum, url) { return bxFullInj(sum, url).then(function (s) { return bxStarterIn(s, url); }); }
+  function bxStarterIn(sum, url) {
     var m = /\/sports\/(football\/[a-z0-9.\-]+)\/summary/.exec(String(url || "")), comp = ((((sum || {}).header || {}).competitions || [])[0]) || {};
     if (!m || !sum || ((comp.status || {}).type || {}).state !== "pre") return Promise.resolve(sum);
     var path = m[1], yr = String((((sum.header || {}).season) || {}).year || ""), hurt = {};

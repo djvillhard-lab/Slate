@@ -5,7 +5,7 @@
 // Claude can judge how much he matters; everyone else is taken out of the facts and named in `minor` for the fact check
 // (factcheck.js). The app's own injury report is ESPN's list and still shows everybody.
 const PATHS = { nfl: "football/nfl", ncaaf: "football/college-football", nba: "basketball/nba", wnba: "basketball/wnba", ncaam: "basketball/mens-college-basketball", ncaaw: "basketball/womens-college-basketball", nhl: "hockey/nhl", mlb: "baseball/mlb" };
-const MOST = 14;   // players looked up per preview (Cloudflare allows 50 outside requests a run, STANDARDS.md says under 35)
+const MOST = 20;   // players looked up per preview (Cloudflare allows 50 outside requests a run, STANDARDS.md says under 35)
 const num = (x) => { const n = parseFloat(String(x == null ? "" : x).replace(/,/g, "")); return isNaN(n) ? 0 : n; };
 
 // one season of ESPN's athlete stats, over all its categories: games, minutes, touches and tackles
@@ -49,7 +49,7 @@ export async function injuryFacts(factsJson, gameJson, get) {
   const minor = [], got = {}, games = {};
   ["away", "home"].forEach((s) => { games[g[s + "Abbr"]] = String(g[s + "Record"] || "").split("-").reduce((a, b) => a + num(b), 0); });
   // the two teams take turns, so a long list on one side can't use up every lookup
-  const lists = f.injuries.map((t) => t.out || []), names = []; for (let i = 0; i < 12; i++) lists.forEach((l) => { if (l[i]) names.push(l[i].replace(/\s*\([^)]*\)\s*$/, "")); });
+  const lists = f.injuries.map((t) => t.out || []), names = []; for (let i = 0; i < 14; i++) lists.forEach((l) => { if (l[i]) names.push(l[i].replace(/\s*\([^)]*\)\s*$/, "")); });
   await Promise.all(names.filter((n) => J.ids[n] && /^\d+$/.test(String(J.ids[n][0]))).slice(0, MOST).map(async (n) => {
     got[n] = await get(`https://site.api.espn.com/apis/common/v3/sports/${path}/athletes/${J.ids[n][0]}/stats`).catch(() => null); }));
   f.injuries = f.injuries.map((t) => {
