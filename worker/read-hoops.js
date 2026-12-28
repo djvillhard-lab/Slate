@@ -193,7 +193,8 @@ export const HOOPS_WORDS = {
   game: "basketball",
   why: (F, m) => (m.why === "a long stretch" ? "a few minutes have gone by since the last line" : m.why === "a timeout" ? "a team called a timeout: say what led to it or what to watch when play starts again" : m.why),
   tips: `- After a run, say who is behind it or what stopped working for the other team, only from the facts.
-- A player on the bench right now can't be the one to watch, unless the line is about being without that player.`,
+- A player on the bench right now can't be the one to watch, unless the line is about being without that player.
+- Never guess who will be rested, sit or play how long.`,
   feel: `- "Harlan is already past a usual night of 17, with a whole half to go."
 - "The Foxes make 37% of their threes this season. Today they are 4 for 22."
 - "Harlan has 9 of the Comets' last 14 points, and nobody has slowed that down yet."
