@@ -3,7 +3,8 @@
   // seen in the app and approved by him before they're added to the slate. So each scene below has ok: false until he says
   // yes; until then only the admin account can see it, with Preview in Settings > Look and text size > Slate Labs.
   // A scene finds its own reason in the day's games: find(games) answers { score, g, why } or null, and the highest score is
-  // the day's scene. To approve one: ok: true. No scene while it snows (021-snow.js), in Simple mode, or on another day.
+  // the day's scene. What a scene is picked for must be the same for everyone, so choose it once on the server (see gotd below),
+  // never from one person's slate. To approve one: ok: true. No scene while it snows (021-snow.js), in Simple mode, or on another day.
   // 3.310.0 (DJ, same day: "should play when the user scrolls to have the chiefs game shown on their slate. It freezes, the
   // visual plays, and highlights the game and says something like game of the day ... whatever reasoning Slate had for
   // choosing it"): a scene plays the first time its game's card is in view, once a day. The page glides that card into place
@@ -18,29 +19,16 @@
   function scnGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function scnSet(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
   function scnTry() { var k = scnGet("slate-scene-try"); return k && SCENES[k] && !SCENES[k].ok && isAdmin() ? k : ""; }
-  // a team's share of games won, from its record ("13-1", "22-12-2"); null before it has played 8
-  function scnPct(g, sd) {
-    var p = String(g[sd + "Record"] || "").split("-").map(Number); if (p.length < 2 || p.some(isNaN)) return null;
-    var n = p.reduce(function (a, b) { return a + b; }, 0); return n >= 8 ? p[0] / n : null;
-  }
-  // the day's big game: two winning teams (60% or better each), the best pair by record; football counts a little extra
-  // because each game is worth more. Soccer records leave out the table, so soccer isn't judged here. A final is over.
+  // the Game of the day: one pick for everybody, made once each morning by scripts/slates.py (game_of_day) and kept all day, with
+  // the records it was picked on (DJ, Dec 27, 2026). The page never picks: it only looks for that game among the games it's given,
+  // so nothing plays when it isn't on your slate, or before the morning's pick is in.
+  var SCN_WHY = { records: function (g) { return "Best pair of records in the " + info(g).name + " today"; }, ranked: function () { return "Two ranked teams"; }, winning: function () { return "Two winning teams"; } };
   function scnBigGame(gs) {
-    var best = null;
-    gs.forEach(function (g) {
-      if (g.custom || BX_SPORT[g.league] === "soccer" || status(g).kind === "over") return;
-      var a = scnPct(g, "away"), h = scnPct(g, "home"); if (a == null || h == null || Math.min(a, h) < .6 || (a + h) / 2 < .65) return;
-      var s = (a + h) / 2 + (BX_SPORT[g.league] === "football" ? .06 : 0);
-      if (!best || s > best.score) best = { score: s, g: g, avg: (a + h) / 2, why: pairText(g, function (sd) { return short(g, sd) + " (" + g[sd + "Record"] + ")"; }, " at ") + ", " + timeText(g.start) };
-    });
-    if (best) {
-      // the reason in words, and only what the records say: is this really the best pair of records in its league that day?
-      var lg = best.g.league, top = !games().some(function (g) { var a = scnPct(g, "away"), h = scnPct(g, "home"); return g.league === lg && g.id !== best.g.id && a != null && h != null && (a + h) / 2 >= best.avg; });
-      var pr = pairText(best.g, function (sd) { return short(best.g, sd) + " " + best.g[sd + "Record"]; }, ", ").replace(" vs ", ", ");
-      best.title = "Game of the day";
-      best.say = (top ? "Best pair of records in the " + info(best.g).name + " today" : "Two winning teams") + "\n" + pr;
-    }
-    return best;
+    var p = state.slate && state.slate.gotd, g = p && p.id && gs.filter(function (x) { return x.id === p.id; })[0];
+    if (!g) return null;
+    var rec = function (sd) { return p[sd + "Record"] || ""; };
+    return { score: 1, g: g, why: pairText(g, function (sd) { return short(g, sd) + " (" + rec(sd) + ")"; }, " at ") + ", " + timeText(g.start), title: "Game of the day",
+      say: (SCN_WHY[p.why] || SCN_WHY.winning)(g) + "\n" + (status(g).kind === "over" ? "Coming in: " : "") + pairText(g, function (sd) { return short(g, sd) + " " + rec(sd); }, ", ").replace(" vs ", ", ") };
   }
   // the scene to show now: the one being previewed, or the best approved one with a reason today
   function scnPick() {

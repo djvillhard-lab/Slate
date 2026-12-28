@@ -928,11 +928,17 @@ def box_requests(now):
         cur["box"] = [r for r in cur.get("box") or [] if (r.get("date"), r.get("lg")) not in done]
         sb_put(path, cur)
 
+def pick_game(SL, today):
+    try:
+        p = SL.game_of_day(today)
+        if p: print("game of the day", today, p)
+    except Exception as e: print("game of the day failed", today, e)
+
 def slates_work(now):
     """Day documents (every game) from ESPN, free: each morning after 4 AM, and right away for dates DJ asks to load."""
     import slates as SL
     loc = now.astimezone(CT); today = loc.date().isoformat()
-    d = sb_get(["prefs/load"]); d.update(sb_fields([f"slates/{today}"], ["updatedAt"]))
+    d = sb_get(["prefs/load"]); d.update(sb_fields([f"slates/{today}"], ["updatedAt", "gotd"]))
     load = d.get("prefs/load") or {}
     want = sorted(set((load.get("dates") or []) + (load.get("loading") or [])))
     if want:
@@ -944,7 +950,9 @@ def slates_work(now):
     morning = loc.replace(hour=4, minute=0, second=0, microsecond=0)
     if loc.hour >= 4 and (not up or up < morning):
         SL.run([(loc.date() + datetime.timedelta(days=k)).isoformat() for k in range(4)], False)
+        pick_game(SL, today)
         return
+    if loc.hour >= 4 and not (d.get(f"slates/{today}") or {}).get("gotd"): pick_game(SL, today)
     # start times between builds (Nov 30, 2026): ESPN sets or moves kickoffs during the day, and a day built at 4 AM kept the old
     # time until the next morning. Two of today's four built days per tick, so each is checked about every 20 minutes
     pair = (loc.hour * 6 + loc.minute // 10) % 2

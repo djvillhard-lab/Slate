@@ -366,6 +366,37 @@ def big(g):
 
 def clean(gs): return [{k: v for k, v in g.items() if not k.startswith("_")} for g in gs]
 
+FOOTBALL = {"nfl", "ncaaf"}
+def pct(g, side):
+    try: p = [int(x) for x in str(g.get(side + "Record") or "").split("-")]
+    except ValueError: return None
+    return p[0] / sum(p) if len(p) > 1 and sum(p) >= 8 else None
+
+def best_game(games):
+    """The Game of the day out of every game that day: two winning teams (60% or better each), the best pair by record, football
+    counting a little extra. In college both teams must be ranked, or a pair of small schools with great records would win most
+    days. Soccer isn't judged (its records leave out the table). None when no game is big enough. The reason says only what the
+    records say. src/app/292-scenes.js shows it."""
+    ps = [(g, pct(g, "away"), pct(g, "home")) for g in games]
+    ps = [(g, a, h, (a + h) / 2) for g, a, h in ps if a is not None and h is not None and g.get("league") not in SOCCER]
+    ok = [x for x in ps if min(x[1], x[2]) >= .6 and x[3] >= .65 and (x[0]["league"] not in COLLEGE or (x[0].get("awayRank") and x[0].get("homeRank")))]
+    if not ok: return None
+    g, _, _, avg = max(ok, key=lambda x: x[3] + (.06 if x[0]["league"] in FOOTBALL else 0))
+    top = not any(x[0] is not g and x[0]["league"] == g["league"] and x[3] >= avg for x in ps)
+    return {"id": g["id"], "why": "records" if top else "ranked" if g["league"] in COLLEGE else "winning",
+            "awayRecord": g["awayRecord"], "homeRecord": g["homeRecord"]}
+
+def game_of_day(day):
+    """Picked once, after the morning build, and never changed again that day (DJ, Dec 27, 2026: "chosen once per day. Same for
+    everyone"). Kept on slates/<day> as "gotd"; an empty id means no game was big enough. run() carries it through a rebuild."""
+    docs = sb_get([f"slates/{day}{x}" for x in ("", "-ncaam", "-ncaaw", "-ncaaf")])
+    v = docs.get(f"slates/{day}")
+    if not v or v.get("gotd"): return None
+    seen = {g["id"]: g for d in docs.values() for g in d.get("games") or [] if g.get("id") and g.get("league")}
+    v["gotd"] = {**(best_game(list(seen.values())) or {"id": ""}), "at": iso(datetime.datetime.now(UTC))}
+    sb_put(f"slates/{day}", v)
+    return v["gotd"]["id"] or "no game big enough"
+
 def run(dates, on_demand):
     now = datetime.datetime.now(UTC)
     today = now.astimezone(CT).date()
@@ -387,15 +418,16 @@ def run(dates, on_demand):
             pro += build(lg, d, teams, old_ids)
         col = {lg: build(lg, d, teams, old_ids) for lg in ("ncaam", "ncaaw", "ncaaf")}
         stamp = iso(datetime.datetime.now(UTC))
+        gotd = (old.get(f"slates/{d}") or {}).get("gotd"); keep = {"gotd": gotd} if gotd else {}   # the day's pick stays put
         if full:
-            sb_put(f"slates/{d}", {"date": d, "updatedAt": stamp, "source": "ESPN scoreboard and standings feeds", "games": clean(sorted(pro, key=lambda g: g["start"]))})
+            sb_put(f"slates/{d}", {"date": d, **keep, "updatedAt": stamp, "source": "ESPN scoreboard and standings feeds", "games": clean(sorted(pro, key=lambda g: g["start"]))})
             for lg, gs in col.items():
                 sb_put(f"slates/{d}-{lg}", {"date": d, "updatedAt": stamp, "source": "ESPN scoreboard and standings feeds", "games": clean(gs)})
             summary.append(f"{d}: {len(pro)} pro/soccer, " + ", ".join(f"{len(v)} {k}" for k, v in col.items()))
         else:
             extra = [g for gs in col.values() for g in gs if big(g)]
             allg = sorted(pro + extra, key=lambda g: g["start"])
-            sb_put(f"slates/{d}", {"date": d, "updatedAt": stamp, "source": "ESPN feeds; college: national TV, ranked or DJ's teams", "games": clean(allg)})
+            sb_put(f"slates/{d}", {"date": d, **keep, "updatedAt": stamp, "source": "ESPN feeds; college: national TV, ranked or DJ's teams", "games": clean(allg)})
             # a college day that was loaded in full earlier (DJ asked for it) keeps its own documents: refresh them too, or their
             # records go stale (Nov 20, 2026: SIUE showed 2-1 from Nov 11 while it was 4-2, under a correct "4-0 at home" line)
             for lg, gs in col.items():
