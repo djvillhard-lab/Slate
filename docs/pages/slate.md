@@ -344,6 +344,7 @@ DJ: "Would like one liners to stick to one line as much as possible" (folded Duo
 - Stadium lights: two teams at 60% wins or better after 8 games, football weighted a little; the card gets `.scn-lit`. Stays after that game is final. Soccer is not judged (records leave out the table).
 - Check: `scripts/shots.py lineup --readonly --scene lights --teams "San Francisco 49ers"`.
 - Approved: Stadium lights (DJ, Dec 27, 12:26 PM CT, "Add it for everyone"; live for everyone in Web 3.312.0). An approved scene drops out of the preview strip and Slate Labs. Each approval also gets a mention in the tour if it adds something to tap.
+- Through the uprights (`kick`, 3.318.0, Dec 28): waiting for DJ's yes. `scnNightGame`: a Monday or Thursday whose only NFL game starts at 7 PM Eastern or later, counted from every game that day, so it's the same for everyone. The records show until the game is final. If a Game of the day is on the slate too, that one plays instead. Checked in all three designs, light and dark, xs and xl, folded, open, two panes and iPhone.
 - Next: one scene a day, each previewed by DJ first.
 
 ## One format for every one-liner (Dec 27, 2026)

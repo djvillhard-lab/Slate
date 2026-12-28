@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.318.0 (Dec 28, 2026)
+TestFlight: 3.296.0, no new build (web only)
+What's new: a second daily visual, waiting for DJ's yes. Nobody else sees it yet.
+- Through the uprights, for a Monday or Thursday with one NFL game all day: scroll to it and goalposts stand up on its card, a kick tumbles up from the turf and splits them, and it says "Monday Night Football" and why. Tonight that's Giants at Lions.
+- Like the stadium lights, it plays once a day, a tap skips it, and the label on the card plays it again.
+
 ## 3.317.0 (Dec 28, 2026)
 TestFlight: 3.296.0, no new build (web only)
 - Live feed: Slate's analysis shows up far less often: at most two lines a drive in football, and often none. It only speaks up when it has something worth saying, and it doesn't come back to the same player or idea.
