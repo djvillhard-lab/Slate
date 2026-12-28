@@ -11,7 +11,8 @@ export function slateKit(opts) {
   function info(g) { var L = LEAGUES[g.league] || {}; return { tag: L.tag || String(g.league || "").toUpperCase().slice(0, 5), name: L.name || "Other" }; }
   function hourCT(iso) { var h = Number(new Intl.DateTimeFormat("en-US", { timeZone: HOME_TZ, hour: "numeric", hourCycle: "h23" }).format(new Date(iso))); return h < 4 ? h + 24 : h; }
   function quickRecap() { return null; }  // the app's own box-score recap needs its loaded box scores; Claude doesn't need it
-  function rkFetch(u) { return fetch(u, { headers: { "user-agent": "slate-email" }, signal: AbortSignal.timeout(10000) }).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; }); }
+  // Slate's own addresses ("/api/wire") go through the worker's binding to itself (opts.self), never over the web
+  function rkFetch(u) { var own = u.charAt(0) === "/"; if (own && !opts.self) return Promise.resolve(null); return (own ? opts.self.fetch.bind(opts.self) : fetch)(own ? "https://slate.internal" + u : u, { headers: { "user-agent": "slate-email" }, signal: AbortSignal.timeout(10000) }).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; }); }
   // ---- from src/app/010-core.js
   var LEAGUES = {
     nfl: { tag: "NFL", name: "NFL", hrs: 3.5 }, nba: { tag: "NBA", name: "NBA", hrs: 2.5 }, nhl: { tag: "NHL", name: "NHL", hrs: 2.75 },
@@ -246,6 +247,30 @@ export function slateKit(opts) {
       var b2 = ((off.positions.qb || {}).athletes || [])[1]; if (b2 && b2.id) o.qb2 = { id: String(b2.id), name: b2.displayName || "", pos: "QB" };
       return o; });
     BX_DEPTH[k] = { at: Date.now(), p: p }; return p;
+  }
+  var BX_INJ = {};
+  var BX_INJ_LG = { "football/nfl": "nfl", "basketball/nba": "nba", "basketball/wnba": "wnba", "hockey/nhl": "nhl", "baseball/mlb": "mlb" };
+  function bxInjAll(lg) {
+    var c = BX_INJ[lg]; if (c && Date.now() - c.at < c.keep) return c.p;
+    var o = BX_INJ[lg] = { at: Date.now(), keep: 20 * 60000 };
+    return (o.p = rkFetch("/api/wire?lg=" + lg + "&only=inj").then(function (d) { if (!d || !Array.isArray(d.inj)) { o.keep = 60000; return []; } return d.inj; }));
+  }
+  function bxFullInj(sum, url) {
+    var lg = BX_INJ_LG[(/\/sports\/([a-z]+\/[a-z0-9.\-]+)\/summary/.exec(String(url || "")) || [])[1]], comp = ((((sum || {}).header || {}).competitions || [])[0]) || {};
+    var full = sum && lg && Array.isArray(sum.injuries) ? sum.injuries.filter(function (t) { return t && (t.injuries || []).length >= 5; }) : [];
+    if (!full.length || ((comp.status || {}).type || {}).state === "post" && !(Date.now() - Date.parse(comp.date) < 864e5)) return Promise.resolve(sum);
+    return Promise.race([bxInjAll(lg), new Promise(function (r) { setTimeout(function () { r([]); }, typeof window === "undefined" ? 9000 : 2500); })]).then(function (all) {
+      full.forEach(function (t) {
+        var nm = String((t.team || {}).displayName || ""), has = {};
+        t.injuries.forEach(function (x) { var a = x.athlete || {}; has[String(a.id || "")] = has[a.displayName] = 1; });
+        all.forEach(function (x) {
+          if (x.team !== nm || !x.p || has[x.id] || has[x.p]) return;
+          t.injuries.push({ status: x.st, date: x.at, athlete: { id: x.id, displayName: x.p, fullName: x.p, shortName: x.sh, position: { abbreviation: x.pos } },
+            details: { fantasyStatus: { abbreviation: x.fs }, type: x.type, detail: x.detail, side: x.side, returnDate: x.back } });
+        });
+      });
+      return sum;
+    }).then(null, function () { return sum; });
   }
   // ---- from src/app/100-highlights.js
   function pvCompute(lg, sum, qbx, g) {
@@ -848,5 +873,5 @@ export function slateKit(opts) {
          ["qual", "Qualifying and sprint days", "The days with qualifying or a sprint race."]]
   };
   state.rules = normRules(state.rules || RULE_DEFAULTS);
-  return { ruleHits: ruleHits, pvCompute: pvCompute, pvQB: pvQB, trimEspn: trimEspn, clGame: clGame, short: short, sideOrder: sideOrder, sep: sep, SPORT: SPORT, SPORT_PATH: SPORT_PATH, hourCT: hourCT, rkFetch: rkFetch, bxSummaryUrl: bxSummaryUrl, info: info, abbr: abbr, BX_SPORT: BX_SPORT, LEAGUES: LEAGUES };
+  return { ruleHits: ruleHits, pvCompute: pvCompute, pvQB: pvQB, trimEspn: trimEspn, clGame: clGame, short: short, sideOrder: sideOrder, sep: sep, SPORT: SPORT, SPORT_PATH: SPORT_PATH, hourCT: hourCT, rkFetch: rkFetch, bxFullInj: bxFullInj, bxSummaryUrl: bxSummaryUrl, info: info, abbr: abbr, BX_SPORT: BX_SPORT, LEAGUES: LEAGUES };
 }

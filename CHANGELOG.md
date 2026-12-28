@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.315.4 (Dec 27, 2026)
+TestFlight: 3.296.0, no new build (web only)
+- Morning email: the one-line notes and the recaps of your teams' games use the full injury list too, so a star who has been out for weeks isn't left out. It covers the NBA, WNBA, NFL, NHL and MLB.
+
 ## 3.315.3 (Dec 27, 2026)
 TestFlight: 3.296.0, no new build (web only)
 - Football Live feed: many more scoring plays have their Clip button. Both Raiders-Titans touchdowns had an official clip, but Slate only tagged one when the title began with the scorer's name and it was posted within 15 minutes. Now it finds the player anywhere in the title and waits as long as it takes. In this week's NFL games, 37 of 56 touchdowns have a clip, up from 11.

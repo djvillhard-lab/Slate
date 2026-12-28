@@ -57,8 +57,9 @@
   // DJ, Dec 27: "Timberwolves injury list doesn't include Anthony Edwards": ESPN's game summary stops at five injured players a team,
   // newest report first, so a star who has been out for weeks drops off. A team with five gets the rest from ESPN's full injury report
   // (/api/wire?only=inj, kept 20 minutes, one request a league). Not for games more than a day old: today's injuries say nothing
-  // about those. A slow answer never holds the page up for more than 2.5 seconds; the next look has it.
-  var BX_INJ = {}, BX_INJ_LG = { "football/nfl": "nfl", "basketball/nba": "nba", "basketball/wnba": "wnba", "hockey/nhl": "nhl", "baseball/mlb": "mlb" };
+  // about those. A slow answer never holds the page up for more than 2.5 seconds; the next look has it. The morning email (no window) gets one look, so it waits 9.
+  var BX_INJ = {};
+  var BX_INJ_LG = { "football/nfl": "nfl", "basketball/nba": "nba", "basketball/wnba": "wnba", "hockey/nhl": "nhl", "baseball/mlb": "mlb" };
   function bxInjAll(lg) {
     var c = BX_INJ[lg]; if (c && Date.now() - c.at < c.keep) return c.p;
     var o = BX_INJ[lg] = { at: Date.now(), keep: 20 * 60000 };
@@ -68,7 +69,7 @@
     var lg = BX_INJ_LG[(/\/sports\/([a-z]+\/[a-z0-9.\-]+)\/summary/.exec(String(url || "")) || [])[1]], comp = ((((sum || {}).header || {}).competitions || [])[0]) || {};
     var full = sum && lg && Array.isArray(sum.injuries) ? sum.injuries.filter(function (t) { return t && (t.injuries || []).length >= 5; }) : [];
     if (!full.length || ((comp.status || {}).type || {}).state === "post" && !(Date.now() - Date.parse(comp.date) < 864e5)) return Promise.resolve(sum);
-    return Promise.race([bxInjAll(lg), new Promise(function (r) { setTimeout(function () { r([]); }, 2500); })]).then(function (all) {
+    return Promise.race([bxInjAll(lg), new Promise(function (r) { setTimeout(function () { r([]); }, typeof window === "undefined" ? 9000 : 2500); })]).then(function (all) {
       full.forEach(function (t) {
         var nm = String((t.team || {}).displayName || ""), has = {};
         t.injuries.forEach(function (x) { var a = x.athlete || {}; has[String(a.id || "")] = has[a.displayName] = 1; });

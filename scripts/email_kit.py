@@ -21,7 +21,7 @@ TAKE = {
     "040-live.js": ["homeFirst", "ESPN_URLS", "abbr", "short", "sideOrder", "sep"],
     "060-cards.js": ["SPORT", "SPORT_PATH"],
     "090-box-data.js": ["BX_SPORT"],
-    "110-box-score.js": ["bxBase", "bxSummaryUrl", "bxApi", "BX_DEPTH", "bxDepth"],
+    "110-box-score.js": ["bxBase", "bxSummaryUrl", "bxApi", "BX_DEPTH", "bxDepth", "BX_INJ", "BX_INJ_LG", "bxInjAll", "bxFullInj"],
     "100-highlights.js": ["pvCompute", "pvBlandHead", "pvMatchOpen", "pvHeadNews", "hlStage", "hlStageOff", "pvAllHome", "depthOf", "pvQB"],
     "080-claude.js": ["l5Season", "recapStandouts", "clDay", "trimEspn", "clGame"],
     "165-events.js": ["EV_RULES"],  # normRules reads it for golf and F1 Slate rules (3.119.1); without it the email failed for anyone with those rules
@@ -66,11 +66,12 @@ export function slateKit(opts) {
   function info(g) { var L = LEAGUES[g.league] || {}; return { tag: L.tag || String(g.league || "").toUpperCase().slice(0, 5), name: L.name || "Other" }; }
   function hourCT(iso) { var h = Number(new Intl.DateTimeFormat("en-US", { timeZone: HOME_TZ, hour: "numeric", hourCycle: "h23" }).format(new Date(iso))); return h < 4 ? h + 24 : h; }
   function quickRecap() { return null; }  // the app's own box-score recap needs its loaded box scores; Claude doesn't need it
-  function rkFetch(u) { return fetch(u, { headers: { "user-agent": "slate-email" }, signal: AbortSignal.timeout(10000) }).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; }); }
+  // Slate's own addresses ("/api/wire") go through the worker's binding to itself (opts.self), never over the web
+  function rkFetch(u) { var own = u.charAt(0) === "/"; if (own && !opts.self) return Promise.resolve(null); return (own ? opts.self.fetch.bind(opts.self) : fetch)(own ? "https://slate.internal" + u : u, { headers: { "user-agent": "slate-email" }, signal: AbortSignal.timeout(10000) }).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; }); }
 '''
 TAIL = '''
   state.rules = normRules(state.rules || RULE_DEFAULTS);
-  return { ruleHits: ruleHits, pvCompute: pvCompute, pvQB: pvQB, trimEspn: trimEspn, clGame: clGame, short: short, sideOrder: sideOrder, sep: sep, SPORT: SPORT, SPORT_PATH: SPORT_PATH, hourCT: hourCT, rkFetch: rkFetch, bxSummaryUrl: bxSummaryUrl, info: info, abbr: abbr, BX_SPORT: BX_SPORT, LEAGUES: LEAGUES };
+  return { ruleHits: ruleHits, pvCompute: pvCompute, pvQB: pvQB, trimEspn: trimEspn, clGame: clGame, short: short, sideOrder: sideOrder, sep: sep, SPORT: SPORT, SPORT_PATH: SPORT_PATH, hourCT: hourCT, rkFetch: rkFetch, bxFullInj: bxFullInj, bxSummaryUrl: bxSummaryUrl, info: info, abbr: abbr, BX_SPORT: BX_SPORT, LEAGUES: LEAGUES };
 }
 '''
 

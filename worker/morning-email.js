@@ -338,9 +338,10 @@ export async function startRecaps(env, who, date) {
   // 3.179.3 (code review): the email's recaps stop at Slate's daily Claude budget like every other write-up
   const spent = Number(((((await getDocs(env, ["stats/usage"]))["stats/usage"] || {}).days || {})[local(new Date(), "America/Chicago").date] || {}).usd) || 0;
   if (spent >= (Number(env.CLAUDE_DAY_USD) || 15)) return favFinals(d).filter((g) => writingNow(d.recaps[g.id])).length;
-  const kit = slateKit({}), todo = favFinals(d).filter((g) => !((d.recaps[g.id] || {}).recap || {}).text && !writingNow(d.recaps[g.id])).slice(0, RECAPS_A_DAY);
+  const kit = slateKit({ self: env.SELF }), todo = favFinals(d).filter((g) => !((d.recaps[g.id] || {}).recap || {}).text && !writingNow(d.recaps[g.id])).slice(0, RECAPS_A_DAY);
   await pool(todo, 3, async (g) => {
     const sum = g.ev ? await kit.rkFetch(kit.bxSummaryUrl(g.league, g.ev)) : null;
+    if (sum) await kit.bxFullInj(sum, kit.bxSummaryUrl(g.league, g.ev));  // everyone hurt, not ESPN's first five (3.315.4)
     const facts = sum ? kit.trimEspn(sum, g, "recap") : {}, at = new Date().toISOString();
     await mergeDoc(env, `previews/${d.prev}`, { games: { [g.id]: { writing: { at, kind: "recap" } } } });
     await env.SUMMARY.create({ params: { user: "email", kind: "recap", date: d.prev, id: g.id, key: null, at,
@@ -356,7 +357,7 @@ export async function buildEmail(env, who, nowT) {
   if (d.skip) return { skip: true, why: d.skip };
   const T = paperLook(solidLook(Object.assign({}, MIDNIGHT, cleanLook(who.look) || {})));
   const mineT = Object.fromEntries((d.me.mine || []).map((i) => [i, 1])), mineY = Object.fromEntries((d.pme.mine || []).map((i) => [i, 1]));
-  const kit = slateKit({ rules: d.sett.rules, mine: mineT, players: d.sett.players }), kitY = slateKit({ rules: d.sett.rules, mine: mineY, players: d.sett.players }), P = painter(T, kit, tz);
+  const kit = slateKit({ self: env.SELF, rules: d.sett.rules, mine: mineT, players: d.sett.players }), kitY = slateKit({ rules: d.sett.rules, mine: mineY, players: d.sett.players }), P = painter(T, kit, tz);
   // the star next to a name: that team is one of yours (from the day's team list; the side is the one whose name matches)
   const teams = (d.sett.teams || []).map((t) => String(t).toLowerCase());
   const favSide = (m) => (g, sd) => !!m[g.id] && teams.some((t) => { const n = String(g[sd] || "").toLowerCase(); return n === t || n.indexOf(t) === 0 || t.indexOf(n) === 0; });
@@ -392,6 +393,7 @@ export async function buildEmail(env, who, nowT) {
     for (const c of ((((sum && sum.header || {}).competitions || [])[0] || {}).competitors) || []) { const sd = c.homeAway, h = ((c.team || {}).logos || [])[0] || {}; if ((sd === "away" || sd === "home") && !g[sd + "Logo"] && (h.href || (c.team || {}).logo)) g[sd + "Logo"] = h.href || c.team.logo; }
     if (d.pvlines[g.id]) return cardRanks(g, d.pvlines[g.id]);  // the line DJ's phone is showing, with the card's ranks
     if (!sum) return "";
+    await kit.bxFullInj(sum, kit.bxSummaryUrl(g.league, g.ev));  // 3.315.4: one more request a league, only for lines worked out here
     const q = await kit.pvQB(g.league, sum).catch(() => []);
     return kit.pvCompute(g.league, sum, q, g) || "";
   });
@@ -468,11 +470,12 @@ ${h}
 export async function linesApi(env, req) {
   if (!env.SUPABASE_SECRET || req.headers.get("x-slate-run") !== slateKey(env)) return { error: "no" };
   const p = await req.json().catch(() => ({})), games = Array.isArray(p.games) ? p.games.slice(0, 12) : [];
-  const kit = slateKit({ rules: p.rules || null, mine: p.mine || {} });
+  const kit = slateKit({ self: env.SELF, rules: p.rules || null, mine: p.mine || {} });
   const lines = await pool(games, 6, async (g) => {
     const sum = g.ev && kit.BX_SPORT[g.league] ? await kit.rkFetch(kit.bxSummaryUrl(g.league, g.ev)) : null, out = { line: "" };
     for (const c of ((((sum && sum.header || {}).competitions || [])[0] || {}).competitors) || []) { const sd = c.homeAway, h = ((c.team || {}).logos || [])[0] || {}; if ((sd === "away" || sd === "home") && (h.href || (c.team || {}).logo)) out[sd + "Logo"] = h.href || c.team.logo; }
     if (!sum) return out;
+    await kit.bxFullInj(sum, kit.bxSummaryUrl(g.league, g.ev));  // 3.315.4: one more request a league, only for lines worked out here
     const q = await kit.pvQB(g.league, sum).catch(() => []);
     out.line = kit.pvCompute(g.league, sum, q, g) || ""; return out;
   });
