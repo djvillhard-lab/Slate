@@ -220,7 +220,7 @@
     // 3.72.0 (DJ): football shows each scoring play as the live feed's box (team edge, goalposts or emoji, jerseys, stat lines, score)
     var fl = null; try { fl = fdScoringList(g, cur.sum); } catch (e) {}
     // 3.74.0 (DJ): newest score first, down to the game's first
-    if (fl) { for (var ci = fl.children.length - 1; ci > 0; ci--) fl.appendChild(fl.children[ci - 1]); w.appendChild(fl); return w; }
+    if (fl) { for (var ci = fl.children.length - 1; ci > 0; ci--) fl.appendChild(fl.children[ci - 1]); w.appendChild(fl); w.setAttribute("data-clips", g.id); try { fxClips(w, g, cur.sum); } catch (e) {} return w; }  // the Clip button, as in the Live feed (153-feed-extras.js)
     sc.slice().reverse().forEach(function (p) {
       var r = el("div", "scs-r");
       r.appendChild(el("span", "scs-t", p.q + (p.ck ? " " + p.ck : "")));

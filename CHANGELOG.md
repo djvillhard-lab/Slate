@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.316.1 (Dec 27, 2026)
+TestFlight: 3.296.0, no new build (web only)
+- Football matchup page: plays in the Scoring list have the same Clip button as the Live feed, whenever there's an official clip of the play. Tap it to watch without leaving the page.
+
 ## 3.316.0 (Dec 27, 2026)
 TestFlight: 3.296.0, no new build (web only)
 - Live feed: Slate's read is now called Slate's analysis, and it's on for everyone in live football games.

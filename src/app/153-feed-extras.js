@@ -536,21 +536,28 @@
   function fxGet(C, k, url, live, done) {
     var at = C[k + "At"] || 0; if (C[k + "Busy"] || Date.now() - at < (live ? 60000 : 900000) || document.visibilityState === "hidden") return;
     C[k + "Busy"] = true;
-    rkFetch(url).then(function (j) { C[k + "Busy"] = false; C[k + "At"] = Date.now(); C[k] = j || null; done(); }, function () { C[k + "Busy"] = false; C[k + "At"] = Date.now(); });
+    (typeof url === "function" ? url() : rkFetch(url)).then(function (j) { C[k + "Busy"] = false; C[k + "At"] = Date.now(); C[k] = j || null; done(); }, function () { C[k + "Busy"] = false; C[k + "At"] = Date.now(); });
   }
   function fxClips(body, g, sum) {
     if (!window.SLATE_SELF || !bxBase(g.league) || typeof scClip !== "function" || g.custom) return;
     var k = status(g).kind; if (k === "upcoming") return;
     var ev = String((sum.header || {}).id || ""); if (!/^\d+$/.test(ev)) return;  // ESPN's event id from the feed's own summary
     var C = FX.clips[g.id] || (FX.clips[g.id] = {}), live = k === "live";
-    var redo = function () { C.dirty = true; var b2 = document.getElementById("feed-body"); if (b2 && FD.id === g.id && FD.sum) fxClipTags(b2, g, FD.sum); };
-    fxGet(C, "espn", bxApi(g.league, "videos?event=" + ev), live, redo);
+    var redo = function () { C.dirty = true; fxClipRedo(g); };
+    // a finished game shares the list the matchup page's Videos row already asked for
+    fxGet(C, "espn", live ? bxApi(g.league, "videos?event=" + ev) : function () { return scEvClips(g.league, ev).then(function (vs) { return { videos: vs }; }); }, live, redo);
     if (g.league === "nhl") { var ab = fxAbbrs(sum), d = fxEtDay(g); if (ab.a && ab.h && d) fxGet(C, "nhl", "/api/clips?src=nhl&d=" + d + "&a=" + encodeURIComponent(ab.a) + "&h=" + encodeURIComponent(ab.h), live, redo); }
     if (FX_YT_LG[g.league] && BX_SPORT[g.league] === "soccer") { fxGet(C, "yt", "/api/clips?src=yt&lg=" + g.league, live, redo);  // NBC Sports only, no club channels
       if (g.league === "epl") fxGet(C, "nbc", "/api/clips?src=nbc", live, redo); }  // 3.290.0: NBC's own site, ~10 min after the goal
     else if (FX_YT_LG[g.league]) { var tn = ((((sum.header || {}).competitions || [])[0] || {}).competitors || []).map(function (c) { return String((c.team || {}).displayName || ""); }).filter(Boolean).join("|");
       fxGet(C, "yt", "/api/clips?src=yt&lg=" + g.league + (tn ? "&t=" + encodeURIComponent(tn) : ""), live, redo); }
     fxClipTags(body, g, sum);
+  }
+  // everywhere this game's play cards are on the page: the Live feed, and the Scoring list on the matchup page and in the quick look
+  // (DJ, Dec 27: "These scoring plays on the full matchup page should include clips"). scoringBlock calls fxClips for its own list.
+  function fxClipRedo(g) {
+    var b2 = document.getElementById("feed-body"); if (b2 && FD.id === g.id && FD.sum) fxClipTags(b2, g, FD.sum);
+    var cur = bx.live[g.id]; if (cur && cur.sum) Array.prototype.forEach.call(document.querySelectorAll(".scs[data-clips]"), function (w) { if (w.getAttribute("data-clips") === String(g.id)) fxClipTags(w, g, cur.sum); });
   }
   function fxClipTags(body, g, sum) {
     var C = FX.clips[g.id]; if (!C) return;
@@ -587,7 +594,7 @@
     try { localStorage.setItem("slate-yt-ok", JSON.stringify(FX.ytOk)); } catch (e) {}
     var g = FX.ytG, C = g && FX.clips[g.id]; if (!C) return; C.dirty = true;
     if (!ok) Object.keys(C.m || {}).forEach(function (pid) { if (C.m[pid].yt === v) { delete C.m[pid]; var b = document.querySelector('.fd-play[data-id="' + String(pid).replace(/"/g, "") + '"] .fx-clip'); if (b) b.remove(); } });
-    var b2 = document.getElementById("feed-body"); if (ok && b2 && FD.id === g.id && FD.sum) fxClipTags(b2, g, FD.sum);
+    if (ok) fxClipRedo(g);
   }
   function fxYtListen(fr, cb) {  // YouTube's player API messages: ready, playing, error
     var hear = function () { try { fr.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "https://www.youtube-nocookie.com"); } catch (e) {} };
