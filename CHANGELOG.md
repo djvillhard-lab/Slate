@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.319.1 (Dec 28, 2026)
+TestFlight: 3.296.0, no new build (web only)
+- There's a Game of the day every day now. When no game has two strong teams, Slate takes the best one there is, from every league, soccer included. Before, those days had none.
+- The reason under the tag stays true on those days: "Two winning teams" only when both are, otherwise "Postseason game", "A top 25 team plays" or "Slate's pick of today's games".
+
 ## 3.319.0 (Dec 28, 2026)
 TestFlight: 3.296.0, no new build (web only)
 What's new: Explore tags the Game of the day.

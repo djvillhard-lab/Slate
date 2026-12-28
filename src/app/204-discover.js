@@ -290,7 +290,7 @@
     return o.lg === g.league && Math.abs((o.ms || Date.parse(o.start) || 0) - Date.parse(g.start)) < 12 * 3600000 && teamMatch(o.away, g.away, o.lg) && teamMatch(o.home, g.home, o.lg);
   }
   function dvGotdGame() { var d = dvGotd(); if (!d) return null; var o = dvFromGame(d.g); if (state.date !== d.day) o.game = null; return o; }
-  function dvGotdTag() { var d = dvGotd(), r = el("div", "dv-gotd"); r.appendChild(el("span", null, "Game of the day")); r.appendChild(el("em", null, (SCN_WHY[d.p.why] || SCN_WHY.winning)(d.g))); return r; }
+  function dvGotdTag() { var d = dvGotd(), r = el("div", "dv-gotd"); r.appendChild(el("span", null, "Game of the day")); r.appendChild(el("em", null, (SCN_WHY[d.p.why] || SCN_WHY.pick)(d.g))); return r; }
   function dvSlateCard(o) {
     var g = o.game || games().filter(function (y) { return y.league === o.lg && teamMatch(o.away, y.away, o.lg) && teamMatch(o.home, y.home, o.lg); })[0]; if (!g) return null; var r = gameRow(g, "lineup", { peek: true }); r.classList.add("dv-sg");
     r.style.setProperty("--c1", nlHex(o.ac || g.awayColor) || "transparent"); r.style.setProperty("--c2", nlHex(o.hc || g.homeColor) || "transparent");

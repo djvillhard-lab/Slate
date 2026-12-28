@@ -22,13 +22,14 @@
   // the Game of the day: one pick for everybody, made once each morning by scripts/slates.py (game_of_day) and kept all day, with
   // the records it was picked on (DJ, Dec 27, 2026). The page never picks: it only looks for that game among the games it's given,
   // so nothing plays when it isn't on your slate, or before the morning's pick is in.
-  var SCN_WHY = { records: function (g) { return "Best pair of records in the " + info(g).name + " today"; }, ranked: function () { return "Two ranked teams"; }, winning: function () { return "Two winning teams"; } };
+  var SCN_WHY = { records: function (g) { return "Best pair of records in the " + info(g).name + " today"; }, ranked: function () { return "Two ranked teams"; }, winning: function () { return "Two winning teams"; },
+    post: function () { return "Postseason game"; }, top25: function () { return "A top 25 team plays"; }, pick: function () { return "Slate's pick of today's games"; } };  // 3.319.1: the days no game clears the bar (next_best)
   function scnBigGame(gs) {
     var p = state.slate && state.slate.gotd, g = p && p.id && gs.filter(function (x) { return x.id === p.id; })[0];
     if (!g) return null;
     var rec = function (sd) { return p[sd + "Record"] || ""; };
-    return { score: 1, g: g, why: pairText(g, function (sd) { return short(g, sd) + " (" + rec(sd) + ")"; }, " at ") + ", " + timeText(g.start), title: "Game of the day",
-      say: (SCN_WHY[p.why] || SCN_WHY.winning)(g) + "\n" + (status(g).kind === "over" ? "Coming in: " : "") + pairText(g, function (sd) { return short(g, sd) + " " + rec(sd); }, ", ").replace(" vs ", ", ") };
+    return { score: 1, g: g, why: pairText(g, function (sd) { return short(g, sd) + (rec(sd) ? " (" + rec(sd) + ")" : ""); }, " at ") + ", " + timeText(g.start), title: "Game of the day",
+      say: (SCN_WHY[p.why] || SCN_WHY.pick)(g) + (rec("away") && rec("home") ? "\n" + (status(g).kind === "over" ? "Coming in: " : "") + pairText(g, function (sd) { return short(g, sd) + " " + rec(sd); }, ", ").replace(" vs ", ", ") : "") };
   }
   // the scene to show now: the one being previewed, or the best approved one with a reason today
   function scnPick() {

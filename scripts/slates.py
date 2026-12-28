@@ -376,7 +376,7 @@ def pct(g, side):
 def best_game(games):
     """The Game of the day out of every game that day: two winning teams (60% or better each), the best pair by record, football
     counting a little extra. In college both teams must be ranked, or a pair of small schools with great records would win most
-    days. Soccer isn't judged (its records leave out the table). None when no game is big enough. The reason says only what the
+    days. Soccer isn't judged (its records leave out the table). None when no game is big enough: next_best takes over. The reason says only what the
     records say. src/app/292-scenes.js shows it."""
     ps = [(g, pct(g, "away"), pct(g, "home")) for g in games]
     ps = [(g, a, h, (a + h) / 2) for g, a, h in ps if a is not None and h is not None and g.get("league") not in SOCCER]
@@ -388,19 +388,43 @@ def best_game(games):
     return {"id": g["id"], "why": "records" if top else "ranked" if g["league"] in COLLEGE else "winning",
             "awayRecord": g["awayRecord"], "homeRecord": g["homeRecord"]}
 
-GOTD_RULE = 2   # 2 (Dec 28, 2026): NFL ties count as half a win. Raise it when best_game changes: a day left empty under an older rule is judged once more
+def wld(g, side):
+    """Wins, losses, ties. Soccer's record reads W-D-L; hockey's third number is overtime losses, so they are losses."""
+    try: p = [int(x) for x in str(g.get(side + "Record") or "").split("-")]
+    except ValueError: p = []
+    if len(p) < 2: return 0, 0, 0
+    x = p[2] if len(p) > 2 else 0
+    return (p[0], x, p[1]) if g.get("league") in SOCCER else (p[0], p[1] + x, 0) if g.get("league") == "nhl" else (p[0], p[1], x)
+
+def next_best(games):
+    """The day's pick when no game clears best_game's bar (DJ, Dec 28, 2026: "Slate should always have a game of the day every day"):
+    the best pair by record, the weaker team counting double so a great team against a poor one doesn't win. Few games played pulls a
+    record toward even. Playoffs, football and national TV add a little. College games need a ranked team to come before the
+    other leagues, or an ordinary bowl would beat Boxing Day soccer. Every league counts, soccer too. The reason is one that is true of the pick."""
+    def val(g):
+        r = [(w + t / 2 + 2) / (w + l + t + 4) for w, l, t in (wld(g, "away"), wld(g, "home"))]
+        v = (sum(r) + min(r)) / 3 + (.1 if g.get("post") else 0) + (.06 if g["league"] in FOOTBALL else 0) + (.03 if any(t in NATIONAL_TV for t in g.get("tv") or []) else 0)
+        return (g["league"] not in COLLEGE or bool(g.get("awayRank") or g.get("homeRank")), v)
+    ok = [g for g in games if g.get("away") and g.get("home")]
+    if not ok: return None
+    g = max(ok, key=val); a, h = wld(g, "away"), wld(g, "home"); rk = [g.get("awayRank"), g.get("homeRank")]
+    why = "winning" if a[0] > a[1] and h[0] > h[1] else "ranked" if all(rk) else "post" if g.get("post") else "top25" if any(rk) else "pick"
+    return {"id": g["id"], "why": why, **{k: g[k] for k in ("awayRecord", "homeRecord") if g.get(k)}}
+
+GOTD_RULE = 3   # 2 (Dec 28, 2026): NFL ties count as half a win. 3 (same day): next_best, so every day has one. Raise it when best_game changes: a day left empty under an older rule is judged once more
 def gotd_due(p): return not p or (not p.get("id") and (p.get("rule") or 1) < GOTD_RULE)
 
 def game_of_day(day):
     """Picked once, after the morning build, and never changed again that day (DJ, Dec 27, 2026: "chosen once per day. Same for
-    everyone"). Kept on slates/<day> as "gotd"; an empty id means no game was big enough. run() carries it through a rebuild."""
+    everyone"). Kept on slates/<day> as "gotd"; an empty id means no games at all. run() carries it through a rebuild."""
     docs = sb_get([f"slates/{day}{x}" for x in ("", "-ncaam", "-ncaaw", "-ncaaf")])
     v = docs.get(f"slates/{day}")
     if not v or not gotd_due(v.get("gotd")): return None
     seen = {g["id"]: g for d in docs.values() for g in d.get("games") or [] if g.get("id") and g.get("league")}
-    v["gotd"] = {**(best_game(list(seen.values())) or {"id": ""}), "rule": GOTD_RULE, "at": iso(datetime.datetime.now(UTC))}
+    gs = list(seen.values())
+    v["gotd"] = {**(best_game(gs) or next_best(gs) or {"id": ""}), "rule": GOTD_RULE, "at": iso(datetime.datetime.now(UTC))}
     sb_put(f"slates/{day}", v)
-    return v["gotd"]["id"] or "no game big enough"
+    return v["gotd"]["id"] or "no games"
 
 def run(dates, on_demand):
     now = datetime.datetime.now(UTC)
