@@ -66,11 +66,15 @@ async function teamChannel(ctx, name) {
   const key = "ytteam/" + name.replace(/\W/g, ""), k = new Request("https://slate.cache/clips/" + key);
   try { const hit = await caches.default.match(k); if (hit) { const j = await hit.json(); if (j && j.id) return j; } } catch (e) {}  // a failed lookup is asked again, never kept a day
   return edge(ctx, key + "/" + Math.floor(Date.now() / 600000), 600, async () => {
-    const r = await fetch("https://www.youtube.com/@" + name.replace(/[^A-Za-z0-9]/g, ""), { headers: { "user-agent": "Mozilla/5.0", "accept-language": "en-US,en;q=0.9" } });
-    if (!r.ok) return { id: "", st: r.status };
-    const t = await r.text(), id = (/"externalId":"(UC[\w-]{22})"/.exec(t) || /<meta itemprop="identifier" content="(UC[\w-]{22})"/.exec(t) || [])[1] || "";
-    const title = unesc((/<meta property="og:title" content="([^"]*)"/.exec(t) || [])[1] || "");
-    const v = { id: id && title.trim().toLowerCase() === name.trim().toLowerCase() ? id : "", title: title.slice(0, 80), st: r.status };
+    let v = { id: "", title: "", st: 0 };
+    for (const nm of [name, name.split(" ").pop()]) {  // @ChicagoBears, or just the nickname (@Raiders); the channel's own name must be the full team name either way
+      const r = await fetch("https://www.youtube.com/@" + nm.replace(/[^A-Za-z0-9]/g, ""), { headers: { "user-agent": "Mozilla/5.0", "accept-language": "en-US,en;q=0.9" } });
+      if (!r.ok) { v.st = r.status; continue; }
+      const t = await r.text(), id = (/"externalId":"(UC[\w-]{22})"/.exec(t) || /<meta itemprop="identifier" content="(UC[\w-]{22})"/.exec(t) || [])[1] || "";
+      const title = unesc((/<meta property="og:title" content="([^"]*)"/.exec(t) || [])[1] || "");
+      v = { id: id && title.trim().toLowerCase() === name.trim().toLowerCase() ? id : "", title: title.slice(0, 80), st: r.status };
+      if (v.id) break;
+    }
     if (v.id) try { ctx.waitUntil(caches.default.put(k, new Response(JSON.stringify(v), { headers: { "cache-control": "public, max-age=86400" } }))); } catch (e) {}
     return v;
   });

@@ -446,6 +446,49 @@
       return Object.keys(hits).length === 1 ? best : Object.keys(hits).length && !only ? pick(1) : null; };  // two big plays fit: the one score among them, or nothing
     return pick(0);
   }
+  // 3.315.3 (DJ: "No clips on the scoring plays in the raiders game"): ESPN posts most football touchdowns, but the rule above wants
+  // the scorer's full name first in the title and the clip up within 15 minutes; in week 16 it tagged 11 scores where this tags 39. For football scores the
+  // names come from the box score instead, anywhere in the title. Every player the title names must be in the play (or, in "Mendoza
+  // all smiles after Jeanty scores", every one named after "after"), a distance in the title must be the play's, and it must be the
+  // only score that fits, or the only one in the 45 minutes before. A field goal title with no player ("Ravens survive with FG") goes
+  // by the team. Anything less clear gets no tag.
+  function fxPlain(x) { x = String(x || ""); try { x = x.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch (e) {} return x.replace(/\u2019/g, "'"); }
+  function fxScoreClip(g, sum, v) {
+    var h = fxPlain(v.headline), cov = String((v.tracking || {}).coverageType || ""); if (BX_SPORT[g.league] !== "football" || cov !== "OnePlay") return null;
+    if (/highlights|recap|postgame|press conference|interview|injur|carted|reacts|mic'd|breaks down|attempt|doink|\bmiss|no good|\bblock|scoreless|leads to|sets? up|setting up|\bden(y|ies)|\bstop|overturn|nullif|called back|\bTDs\b|touchdowns/i.test(h)) return null;
+    var fg = /\b(FG|field goal)\b/i.test(h), td = !fg && /\b(TD|touchdown|scores|end zone|to the house|pick-six)\b/i.test(h);
+    if (!fg && !td && !/\b(ahead|go-ahead|takes? the lead|ties? (the )?game|game-winner|walk-off)\b/i.test(h)) return null;
+    var pub = Date.parse(v.originalPublishDate || "") || 0; if (!pub) return null;
+    var esc = function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }, yd = /\b(\d{1,3})-y(?:ar)?d/i.exec(h);
+    var ro = fxRoster(sum, "").map(function (a) { return { f: fxPlain(a.f), l: fxPlain(a.l) }; });
+    var teams = ((((sum.header || {}).competitions || [])[0] || {}).competitors || []).map(function (c) { return { id: String((c.team || {}).id || ""), n: fxPlain((c.team || {}).name) }; }).filter(function (t) { return t.id && t.n; });
+    var named = function (s) {  // one test per last name in the title; "Josh Allen" picks one of two Allens, a bare "Johnson" either
+      var by = {}; ro.forEach(function (a) { (by[a.l] = by[a.l] || []).push(a); });
+      return Object.keys(by).map(function (l) {
+        var m = new RegExp("(^|[^\\w'-])" + esc(l) + "(?:'s?)?(?![\\w-])").exec(s); if (!m) return null;
+        var pv = (/([A-Z][\w.'-]*)$/.exec(s.slice(0, m.index + m[1].length).replace(/\s+$/, "")) || [])[1] || "", c = by[l], one = c.filter(function (a) { return pv && a.f === pv.replace(/\./g, ""); });
+        if (one.length) c = one; else if ((pv && !teams.some(function (t) { return t.n === pv; })) || (!pv && FX_NOT_NAME.test(l))) return null;  // another man with that name, or just a word
+        return new RegExp("\\b(" + c.map(function (a) { return esc(a.f.charAt(0)) + "[a-z]{0,2}\\.\\s?|" + esc(a.f) + "\\s+"; }).join("|") + ")" + esc(l) + "(?![\\w-])");
+      }).filter(Boolean);
+    };
+    var fits = function (res, team) {
+      var hit = [], seen = {};
+      fxPlays(sum).forEach(function (p) {
+        var wc = p.wallclock ? Date.parse(p.wallclock) : 0; if (!p.scoringPlay || !wc || wc > pub) return;
+        var tx = fxPlain(p.text).replace(/(TOUCHDOWN|field goal is GOOD|field goal attempt from \d+ yards GOOD)[\s\S]*$/, "$1").replace(/\([^()]*\b(kick|conversion)\b[^()]*\)/i, ""), isFg = /field goal/i.test(String((p.type || {}).text || "") + tx);  // not the extra point's kicker or the holder
+        if ((fg && !isFg) || (td && isFg) || !res.every(function (re) { return re.test(tx); })) return;
+        if (team && String(((p.start || {}).team || {}).id || "") !== team) return;
+        var y = (tx.match(/\b\d+ (?:yards?|yds?)\b/gi) || []).slice(-1).map(parseInt)[0]; if (yd && y && Math.abs(+yd[1] - y) > 1) return;  // the 7-yard run ESPN's title calls 8
+        var k = tx + "|" + p.wallclock; if (!seen[k]) { seen[k] = 1; hit.push({ p: p, wc: wc }); }  // ESPN lists some college plays twice
+      });
+      if (hit.length > 1 || team) hit = hit.filter(function (x) { return pub - x.wc <= 2700000; });
+      return hit.length === 1 ? hit[0].p : null;
+    };
+    var who = named(h);
+    if (who.length) { var p = fits(who, ""); if (p) return p; var cl = /\b(?:after|as)\s+(.*\b(?:scores|scoring|TD|touchdown)\b.*)$/i.exec(h), w2 = cl ? named(cl[1]) : []; return w2.length && w2.length < who.length ? fits(w2, "") : null; }
+    var tm = fg ? teams.filter(function (t) { return new RegExp("^" + esc(t.n) + "\\b").test(h); }) : [];
+    return tm.length === 1 ? fits([], tm[0].id) : null;
+  }
   // 3.289.0 (DJ: "What about clips for premier league goals?"): NBC Sports posts each Premier League goal as its own video, titled
   // "<scorer> <does something> <team> ... | Premier League", 25 to 85 minutes after the goal. A title goes on a goal card only when:
   // it is NBC's, it says Premier League and names one of this match's two teams, it names the scorer in full (accents ignored) or by
@@ -514,7 +557,7 @@
     var nPl = fxPlays(sum).length;
     if (!C.m || C.dirty || C.mN !== nPl) { C.m = C.m || {}; C.dirty = false; C.mN = nPl;
       var put = function (p, c) { if (!p || !c) return; var pid = fxClipPid(g, p); if (!C.m[pid]) C.m[pid] = c; };
-      (((C.espn || {}).videos) || []).slice(0, 40).forEach(function (v) { var p = fxClipMatch(g, sum, v); put(p, p && scClip(v)); });
+      (((C.espn || {}).videos) || []).slice(0, 40).forEach(function (v) { var p = fxScoreClip(g, sum, v) || fxClipMatch(g, sum, v); put(p, p && scClip(v)); });
       (((C.nhl || {}).goals) || []).forEach(function (x) { if (!/^\d{6,20}$/.test(x.clip || "")) return; var p = fxNhlMatch(sum, x);
         put(p, { kind: "frame", src: "https://players.brightcove.net/6415718365001/D3UCGynRWU_default/index.html?videoId=" + x.clip + "&autoplay=true", h: x.first + " " + x.last + " goal", by: "NHL", web: /^https:\/\/(www\.)?nhl\.com\//.test(x.url || "") ? x.url : "" }); });
       if (BX_SPORT[g.league] === "soccer") fxSocClips(g, sum, (((C.nbc || {}).clips) || []).concat(((C.yt || {}).clips) || [])).forEach(function (x) { put({ id: x.pid }, x.c); });
