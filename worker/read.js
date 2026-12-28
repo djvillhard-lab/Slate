@@ -308,7 +308,7 @@ problem: when ok is false, what is wrong in one short sentence; otherwise an emp
 // only names the game): marks the calls made so far, sees if there is a moment worth a line, and if so writes one for everyone.
 // Saved in live/read-<ESPN event> { reads: { <play id>: { poss, pid, text, call, at, quiet } }, lock }.
 // DJ's exception to "Claude only on a tap" (Dec 27, 2026), for this feature alone. Stopped by RD_GAME, RD_DAY and the daily Claude budget.
-export const RD_ALL = false;   // false: only the admin (DJ) and the test account, until DJ says it's ready for everyone
+export const RD_OPEN = { football: true, basketball: false };   // who gets it: true = everyone (football, DJ, Dec 27, 2026: "Add the analysis for all users"), false = only the admin (DJ) and the test account
 const LOCK_MS = 60000, wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const parsed = (b) => { try { return JSON.parse((b.content || []).filter((x) => x.type === "text").map((x) => x.text).join("")); } catch (e) { return null; } };
 
@@ -343,7 +343,7 @@ const prevOf = (p) => (Array.isArray(p) ? p : []).slice(-RD_GAME).map((x) => ({ 
 export async function readRoute(env, me, p, x) {   // x: { json, ctx, getDoc, mergeDoc, ask, logUsage, ctDay }
   const ev = String(p.ev || ""), path = String(p.path || "");
   if (!/^\d{3,14}$/.test(ev) || !/^(football\/(nfl|college-football)|basketball\/(nba|wnba|mens-college-basketball|womens-college-basketball))$/.test(path)) return x.json({ error: "bad target" }, 400);
-  if (!RD_ALL && !me.admin && me.id !== "tester") return x.json({ ok: true, off: true, reads: [] });
+  if (!RD_OPEN[path.split("/")[0]] && !me.admin && me.id !== "tester") return x.json({ ok: true, off: true, reads: [] });
   const docPath = "live/read-" + ev, tune = me.id === "tester" && Number(p.at) > 0;
   const espn = fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/summary?event=${ev}`, { cf: { cacheTtl: 5 } }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const K = kitOf(path), doc = tune ? {} : (await x.getDoc(env, docPath)) || {}, reads = (tune ? prevOf(p.prev) : Object.values(doc.reads || {})).sort((a, b) => (a.at < b.at ? -1 : 1));

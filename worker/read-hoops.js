@@ -18,13 +18,14 @@ export function hoopsGame(sum, path) {
     const id = String((a.athlete || {}).id || ""), v = {}; if (!id) continue; names[id] = { id, name: clean(a.athlete.displayName), tid: String((t.team || {}).id || "") };
     (g.keys || []).forEach((k, i) => { v[k] = (a.stats || [])[i]; }); if (!sum.cut) box[id] = v;
   }
+  // a missed heave isn't an attempt in the NBA's box score, and college's team offensive rebounds are in ESPN's total
   const men = /mens-college/.test(path) && !/womens/.test(path), seen = new Set(), plays = [];
   for (const p of (sum || {}).plays || []) {
     const id = String(p.id || p.sequenceNumber || ""); if (!id || seen.has(id)) continue; seen.add(id);
     const kt = clean((p.type || {}).text), t = clean(p.text), both = kt + " " + t, aid = String((((p.participants || [])[0] || {}).athlete || {}).id || ""), L = plays[plays.length - 1];
     const x = { i: plays.length, id, t, per: Number((p.period || {}).number) || 0, clock: clean((p.clock || {}).displayValue), left: secs((p.clock || {}).displayValue), wall: Date.parse(p.wallclock) || 0,
       away: p.awayScore != null ? Number(p.awayScore) : L ? L.away : 0, home: p.homeScore != null ? Number(p.homeScore) : L ? L.home : 0, tid: String((p.team || {}).id || ""), aid, made: !!p.scoringPlay, three: /three point/i.test(t) || Number(p.pointsAttempted) === 3 && !/free ?throw/i.test(both) };
-    x.kind = /substitution/i.test(kt) ? "sub" : /free ?throw/i.test(both) ? "ft" : p.shootingPlay ? "fg" : /turnover|traveling/i.test(kt) ? "to" : /rebound/i.test(kt) ? (/offensive/i.test(both) ? "oreb" : "reb") : /technical/i.test(kt) ? "tech" : /foul/i.test(kt) ? "foul"
+    x.kind = /substitution/i.test(kt) ? "sub" : /free ?throw/i.test(both) ? "ft" : p.shootingPlay ? (/heave/i.test(kt) && !p.scoringPlay ? "other" : "fg") : /turnover|traveling/i.test(kt) ? "to" : /rebound/i.test(kt) ? (/offensive/i.test(both) ? "oreb" : "reb") : /technical/i.test(kt) ? "tech" : /foul/i.test(kt) ? "foul"
       : /time ?out/i.test(kt) ? (/tv|official/i.test(both) ? "tv" : "time") : /^End/i.test(kt) ? "end" : "other";
     x.pts = x.made ? Number(p.scoreValue) || 0 : 0; x.lead = x.home - x.away;
     if (x.kind === "sub") { const ps = (p.participants || []).map((q) => String((q.athlete || {}).id || "")); if (/enters the game for/i.test(t)) { x.in = ps[0]; x.out = ps[1]; } else if (/subbing out/i.test(t)) x.out = ps[0]; else x.in = ps[0]; }
@@ -117,7 +118,7 @@ export function hoopsFacts(G, reads, last) {
     if (l8.length === 8) { const m = l8.filter((x) => x.made).length; if (m <= 2 || m >= 6) add(`The ${t.name} have made ${m} of their last 8 shots.`); }
     if (lastFg && lastFg.per === L.per && lastFg.left - L.left >= 150) add(`The ${poss(t.name)} last made shot from the field came ${mmss(lastFg.left - L.left)} of game time ago.`);
     if (to.length >= 8 || to.filter((x) => x.per === L.per).length >= 4) add(`${t.name} turnovers: ${to.length}, ${to.filter((x) => x.per === L.per).length} of them this ${G.men ? "half" : "quarter"}.`);
-    const or = by(t, "oreb").filter((x) => x.aid); if (or.length >= 6) add(`${t.name} offensive rebounds: ${or.length}.`);
+    const or = by(t, "oreb").filter((x) => x.aid || !G.nba); if (or.length >= 6) add(`${t.name} offensive rebounds: ${or.length}.`);
     if (ft.length >= 10) add(`${t.name} free throws: ${ft.filter((x) => x.made).length} for ${ft.length}.`);
   }
   // players: points, this period, their team's latest points, hot and cold shooting, fouls. ESPN's box score wins over the count from the plays
