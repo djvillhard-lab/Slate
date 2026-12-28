@@ -300,18 +300,18 @@ ${F.calls.length ? F.calls.map((c) => `- ${c.id} = "${c.say}" (${c.why}; from a 
 from: the numbers of the one or two facts your line is built on, and no more.
 text: ONE idea, in one or two short sentences, 120 characters at most.
 - Best of all is this game set against the season: a player far above or below their usual, a team strength that has gone missing. Say "this season" or "today" so it is clear which is which. Never "tonight": it may be an afternoon game.
-- Pick the fact that tells a fan something they may not have noticed, then say what it means for the next few plays. A line is not a list: one number is best, two at most.
+${F.sport === "hoops" ? "" : "- 3rd down numbers are the easy way out: use them only when they are startling and no line has yet.\n"}- Pick the fact that tells a fan something they may not have noticed, then say what it means for the next few plays. A line is not a list: compare two things at most ("36% this season, 0 for 6 today" is one comparison and is already plenty). Never add a third number after it.
 - Use only the facts you listed in from (and where things stand), with their numbers and names exactly as given and about the same thing. No other stats, no injuries, no guesses at why something is so.
 - Never just repeat the score, the clock or the last play: they can see those.
 - Vary how the lines are built: no "Watch if" or "Watch for" when one of the last three lines had it. Say what a player or team did, never what they are trying to do or looking for, and no verdicts on a player ("not the man to trust").
 ${W.tips}
 - Look ahead with care: "watch for", "could", "look for" are fine. Never state the future as a fact or say how likely something is.
 - Players by last name, teams by nickname. Everyday words, not coach talk. No exclamation marks, no dashes between clauses, no emoji, no "I", "we" or "you", nothing about data or how things are counted.
-call: the id of one prediction exactly as written, or "none". Predictions are the fun of it: a fan should want to argue with it and then watch to see if it comes in. Make one when the flow of this game or the season numbers give a real reason to think it beats its usual rate, and make that reason the line. The boldest one with a good reason is the best one. No reason, no prediction: answer "none". Never a line that leans one way with a prediction that leans the other, and don't repeat the prediction's words or its usual rate in the line.
+call: the id of one prediction exactly as written, or "none". Predictions are the fun of it: a fan should want to argue with it and then watch to see if it comes in. Make one when the flow of this game or the season numbers give a real reason to think it beats its usual rate, and make that reason the line. The boldest one with a good reason is the best one. When predictions are offered, look there first: pick the one this game argues for best, then write the line as the case for it, from the flow of the drives, a player running hot or cold, or the season. Aim for a prediction on about two lines in three. If nothing known points toward any of them, answer "none". Never a line that leans one way with a prediction that leans the other, and don't repeat the prediction's words or its usual rate in the line.
 The right feel (made-up teams and numbers):
 ${W.feel}
 worth: true only if a fan who is watching closely would still say "huh, I didn't know that" or would watch the next plays differently because of it. A line that says again where the ball is, what down it is, what the last play did or that a down is important is not worth it.
-Most of the time nothing is. Then answer with an empty from, an empty text, "none" and worth false. Staying quiet is better than filler.`;
+A good case for a prediction that could go either way is worth it. When there is neither, answer with an empty from, an empty text, "none" and worth false. Staying quiet is better than filler.`;
 }
 
 const WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
@@ -357,7 +357,7 @@ ok: false only when something in it is really wrong:
 - it leads a fan to expect the opposite of the prediction shown under it: "${c.say}".` : ""}
 Otherwise ok is true. Looking ahead ("watch for", "could", "look for") is an opinion and always fine, and so is leaving things out, rounding down to the point, or a wording you would have put differently.${c ? " The prediction itself is a guess on purpose: don't judge whether it will come true." : ""}
 problem: when ok is false, what is wrong in one short sentence; otherwise an empty string.
-worth: is it worth interrupting someone who is watching? true when it points out something about this game they likely hadn't put together (a pattern, a player taking over or going quiet, what one play changed for both teams). false when it mostly says again what is on the screen (score, down, spot, last play), only says that a moment matters, strings unrelated numbers together, or repeats an idea from the lines already shown:
+worth: is it worth interrupting someone who is watching? true when it points out something about this game they likely hadn't put together (a pattern, a player taking over or going quiet, what one play changed for both teams). false when it mostly says again what is on the screen (score, down, spot, last play), only says that a moment matters, strings unrelated numbers together, or repeats an idea from the lines already shown.${c ? " With a prediction under it, a line that gives a real reason for that prediction is worth it." : ""} Already shown:
 ${(F.past || []).map((x) => "- " + x).join("\n") || "- none yet"}`;
 }
 
