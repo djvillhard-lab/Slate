@@ -139,3 +139,10 @@ DJ, of a Boxing Day card with a Colts photo and a paragraph that mixed every spo
 
 ## Your leagues removed (3.307.6, Dec 27, 2026)
 DJ: "Remove the all leagues button thing on the explore page and the functionality behind it. Don't want to let the user make that kind of preference change, but rather just use the league filter pills." Gone: `dvTune`, `dvTuned`, `dvLgMap` and friends, the row in More, `.dv-tune*` styles. Anything above about Your leagues or More / Normal / Hide is history. Saved choices (`prefs/explore`, `slate-explore-lg`) are no longer read, so everyone is back on every league. Don't bring back per-league preferences on Explore.
+
+## Game of the day (3.319.0, Dec 28, 2026)
+DJ: "What is game of the day today for slate? It should be shown/tagged in the explore page."
+- The pick is the server's `gotd` on `slates/<day>` (`game_of_day` in scripts/slates.py), the one the slate's stadium lights use. Explore never picks its own. `dvGotd` reads it, and remembers it so browsing another day on the slate doesn't take it off Explore.
+- `dvGotdTag` (gold tag + the reason from `SCN_WHY`, 292-scenes.js) goes on every card of that game: the day's games, Live now, big games, league pages, Make Picks. It leads Live now and the big games list. If the write-up's day's games leave it out, it's added at the end of them, so a named day's own sport stays first. No pick that day = no tag.
+- Picking: an NFL tie is half a win (`pct`); hockey's third number is overtime losses, so it stays as is. A day left empty is judged once more when `GOTD_RULE` is raised; a day with a pick never changes.
+- Check before a pick is in: `shots.py news --readonly --doc "slates/<day>=file.json"`.

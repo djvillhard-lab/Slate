@@ -5,6 +5,13 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.319.0 (Dec 28, 2026)
+TestFlight: 3.296.0, no new build (web only)
+What's new: Explore tags the Game of the day.
+- It's the same pick the slate uses, chosen once a day for everyone. A gold "Game of the day" tag, with the reason, marks it wherever Explore shows it: the day's games, live games, big games, league pages and Make Picks. It also leads Live now and the big games list.
+- An NFL tie now counts as half a win when the game is picked. It was counting as a loss, so the 8-5-1 Giants fell short and today had no Game of the day. It's Giants at Lions.
+- When the pick is its league's only game that day, the reason no longer says it has the best records in the league.
+
 ## 3.318.1 (Dec 28, 2026)
 TestFlight: 3.296.0, no new build (web only)
 - Today's Slate: the football kick visual for Monday night is gone. DJ previewed it and said no, so nobody else ever saw it. The stadium lights for the Game of the day stay.

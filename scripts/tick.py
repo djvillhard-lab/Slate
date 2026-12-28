@@ -952,7 +952,7 @@ def slates_work(now):
         SL.run([(loc.date() + datetime.timedelta(days=k)).isoformat() for k in range(4)], False)
         pick_game(SL, today)
         return
-    if loc.hour >= 4 and not (d.get(f"slates/{today}") or {}).get("gotd"): pick_game(SL, today)
+    if loc.hour >= 4 and SL.gotd_due((d.get(f"slates/{today}") or {}).get("gotd")): pick_game(SL, today)
     # start times between builds (Nov 30, 2026): ESPN sets or moves kickoffs during the day, and a day built at 4 AM kept the old
     # time until the next morning. Two of today's four built days per tick, so each is checked about every 20 minutes
     pair = (loc.hour * 6 + loc.minute // 10) % 2

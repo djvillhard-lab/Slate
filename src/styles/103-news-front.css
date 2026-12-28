@@ -590,3 +590,9 @@ button.dv-lb.sel { background: color-mix(in srgb, var(--accent) 12%, transparent
 .sc-vt { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding: 0 2px; font-size: 13px; font-weight: 700; line-height: 1.3; color: var(--ink); }
 .tray .tray-kp .lp-vr { height: auto; display: flex; align-items: stretch; padding: 6px 6px 8px; background: var(--card); font-size: inherit; }
 .tray .tray-kp .lp-vth { width: 100%; }
+
+/* 3.319.0: the Game of the day tag and why it was picked, on Explore (dvGotdTag) */
+.dv-gotd { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+.dv-gotd > span { padding: 4px 8px; border-radius: 4px; background: #ffd84d; color: #1c1400; font-size: 12px; font-weight: 800; font-stretch: 84%; line-height: 1.2; white-space: nowrap; }
+.dv-gotd > em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--muted); }
+#view-news .g.panel.dv-sg > .dv-gotd { grid-column: 1 / -1; justify-self: start; margin-bottom: 6px; }

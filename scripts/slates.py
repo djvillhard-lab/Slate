@@ -370,7 +370,8 @@ FOOTBALL = {"nfl", "ncaaf"}
 def pct(g, side):
     try: p = [int(x) for x in str(g.get(side + "Record") or "").split("-")]
     except ValueError: return None
-    return p[0] / sum(p) if len(p) > 1 and sum(p) >= 8 else None
+    tie = p[2] / 2 if len(p) > 2 and g.get("league") == "nfl" else 0   # an NFL tie is half a win, as in the standings; hockey's third number is overtime losses
+    return (p[0] + tie) / sum(p) if len(p) > 1 and sum(p) >= 8 else None
 
 def best_game(games):
     """The Game of the day out of every game that day: two winning teams (60% or better each), the best pair by record, football
@@ -382,18 +383,22 @@ def best_game(games):
     ok = [x for x in ps if min(x[1], x[2]) >= .6 and x[3] >= .65 and (x[0]["league"] not in COLLEGE or (x[0].get("awayRank") and x[0].get("homeRank")))]
     if not ok: return None
     g, _, _, avg = max(ok, key=lambda x: x[3] + (.06 if x[0]["league"] in FOOTBALL else 0))
-    top = not any(x[0] is not g and x[0]["league"] == g["league"] and x[3] >= avg for x in ps)
+    same = [x for x in ps if x[0] is not g and x[0]["league"] == g["league"]]
+    top = same and all(x[3] < avg for x in same)   # "best records in the NFL today" says nothing when it's the only NFL game
     return {"id": g["id"], "why": "records" if top else "ranked" if g["league"] in COLLEGE else "winning",
             "awayRecord": g["awayRecord"], "homeRecord": g["homeRecord"]}
+
+GOTD_RULE = 2   # 2 (Dec 28, 2026): NFL ties count as half a win. Raise it when best_game changes: a day left empty under an older rule is judged once more
+def gotd_due(p): return not p or (not p.get("id") and (p.get("rule") or 1) < GOTD_RULE)
 
 def game_of_day(day):
     """Picked once, after the morning build, and never changed again that day (DJ, Dec 27, 2026: "chosen once per day. Same for
     everyone"). Kept on slates/<day> as "gotd"; an empty id means no game was big enough. run() carries it through a rebuild."""
     docs = sb_get([f"slates/{day}{x}" for x in ("", "-ncaam", "-ncaaw", "-ncaaf")])
     v = docs.get(f"slates/{day}")
-    if not v or v.get("gotd"): return None
+    if not v or not gotd_due(v.get("gotd")): return None
     seen = {g["id"]: g for d in docs.values() for g in d.get("games") or [] if g.get("id") and g.get("league")}
-    v["gotd"] = {**(best_game(list(seen.values())) or {"id": ""}), "at": iso(datetime.datetime.now(UTC))}
+    v["gotd"] = {**(best_game(list(seen.values())) or {"id": ""}), "rule": GOTD_RULE, "at": iso(datetime.datetime.now(UTC))}
     sb_put(f"slates/{day}", v)
     return v["gotd"]["id"] or "no game big enough"
 
