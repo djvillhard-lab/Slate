@@ -16,7 +16,7 @@ import { raceOf, raceText } from "./stakes.js";
 import { injuryFacts } from "./injuries.js";
 import { withOut } from "./eplout.js";
 import { xcV, XC_SCHEMA, explainFind, explainPrompt, explainCheck, explainText, XC_REVIEW, explainReview } from "./explain.js";  // Explain this call: what Claude is told, and the check before anyone sees it
-import { readRoute } from "./read.js";  // Slate's read: one line at the top of a live football feed (3.314.0)
+import { readRoute } from "./read.js";  // Slate's analysis: short lines in a live football or basketball feed (3.314.0, 3.317.0)
 import { usageRoute } from "./usage.js";
 import { photosRoute } from "./photos.js";
 import { weatherRoute } from "./weather.js";
