@@ -33,8 +33,8 @@ notes in docs/pages/security.md and docs/pages/data-use.md). Budgets sit a littl
 - Admin actions check `me.admin === true`.
 - Anything that calls Claude: only on a tap (DJ's rule), behind a passcode, counted with `logUsage`, and stopped by
   both caps before the call: the person's 10 a day (`me.cap`) and everyone's daily budget (`CLAUDE_DAY_USD`).
-  One exception (DJ, Dec 27, 2026): Slate's read writes without a tap, only for a football game whose Live feed someone has
-  open, once for everyone, at most 45 a game and 400 a day, inside the daily budget (`worker/read.js`).
+  One exception (DJ, Dec 27, 2026): Slate's analysis writes without a tap, only for a football or basketball game whose Live feed someone has
+  open, once for everyone, about one a minute while play is moving, at most 140 a game and 400 a day, inside the daily budget (`worker/read.js`).
   One write-up is shared by everyone who asks within its window (`SHARE_MIN`). No uncounted Claude calls.
 - Job triggers (`/api/alerts/run`, `/api/morning-email/run`) accept only the worker's own secret header.
 - A new address that needs no login must be read only, check every input against a pattern, cache its answer at
@@ -137,7 +137,7 @@ Over the size budget: don't raise the number. Tell DJ what the change adds and w
   doing real work. No second timer for something an existing one can carry. No duplicate runs of the same job.
 - The number job (`scripts/tick.py`) runs every 10 minutes, started by the worker. Its `concurrency` group stays.
 - Nothing that costs money without DJ's yes: no paid plan, no paid API, no Claude call on a timer except the news
-  wire he approved (at most 8 a day, inside the daily budget). Slate's read (section 2) isn't on a timer: an open Live feed asks.
+  wire he approved (at most 8 a day, inside the daily budget). Slate's analysis (section 2) isn't on a timer: an open Live feed asks.
 
 ## 10. Plan limits (all free plans), as of Dec 12, 2026
 

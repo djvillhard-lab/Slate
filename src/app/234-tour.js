@@ -104,7 +104,7 @@
     return [
       { title: "Your slate", ask: "Tonight's games, picked by your slate rules. Tap a game.", text: "This is the quick look: the line, players to watch, then the live score. On big days, the best game gets the stadium lights.",
         tap: ["#lineup-body .g"], cardOnly: true, done: function () { return !!tourFind(["#lineup-body .tray"]); }, at: ["#lineup-body .tray"], go: slate },
-      { title: "Full matchup", ask: "Tap Full matchup.", text: "Everything on one game: the preview, a live play by play, then the box score.",
+      { title: "Full matchup", ask: "Tap Full matchup.", text: "Everything on one game: the preview, a live play by play, then the box score. Live football games get Slate\u2019s analysis among the plays.",
         tap: ["#lineup-body .tray-fm > *"], paneDone: true, done: function () { return state.view === "game"; }, at: ["#game-body"],
         go: function () { tourGo("lineup"); if (!tourFind(["#lineup-body .tray"])) { var g = tourFind(["#lineup-body .g .g-main", "#lineup-body .g"]); if (g) g.click(); } } },
       { title: "View", ask: "Back on your slate. Tap View.", text: "Pick a design, light or dark, and text size. Try a few, then tap Next.", solo: true,

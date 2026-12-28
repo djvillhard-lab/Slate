@@ -6,4 +6,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
-| DJ | Live feed: Slate's analysis (rename, football calls, basketball) | worker/read.js, worker/read-hoops.js, src/app/154-slates-read.js, src/styles/141-slates-read.css | 2026-12-28 02:41 |

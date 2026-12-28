@@ -1,4 +1,4 @@
-// Slate's analysis for basketball (Web 3.317.0, DJ, Dec 27, 2026: "begin working on basketball's"). The basketball half of worker/read.js:
+// Slate's analysis for basketball (Web 3.316.0, DJ, Dec 27, 2026: "begin working on basketball's"). The basketball half of worker/read.js:
 // ESPN's summary turned into plays, the moments worth a line, the numbers Claude is given, and the calls with how each is marked.
 // Everything is counted from ESPN's own plays and box score. read.js does the rest (pace, writing, checking, saving) the same way for both sports.
 

@@ -5,6 +5,14 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.316.0 (Dec 27, 2026)
+TestFlight: 3.296.0, no new build (web only)
+- Live feed: Slate's read is now called Slate's analysis, and it's on for everyone in live football games.
+- It writes a fresh line about once a minute while play is moving. Each one is its own card among the plays and stays where it was written.
+- It makes a call more often (points on this drive, the next 3rd down comes up short), and touchdown calls now wait until the ball is inside the 5. Each call is marked right or wrong on its own card, and the newest card keeps the count.
+- Basketball has it too, as a preview on DJ's account only for now.
+- The app tour's Full matchup stop mentions it.
+
 ## 3.315.4 (Dec 27, 2026)
 TestFlight: 3.296.0, no new build (web only)
 - Morning email: the one-line notes and the recaps of your teams' games use the full injury list too, so a star who has been out for weeks isn't left out. It covers the NBA, WNBA, NFL, NHL and MLB.

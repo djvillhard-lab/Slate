@@ -1,4 +1,4 @@
-// Slate's analysis (called "Slate's read" until 3.317.0; DJ, Dec 27, 2026): short lines in a live game's feed, about one a minute while play is
+// Slate's analysis (called "Slate's read" until 3.316.0; DJ, Dec 27, 2026): short lines in a live game's feed, about one a minute while play is
 // moving. Each says what to watch for or what just changed, and it may make a call ("points on this drive") that Slate then marks right or wrong.
 // The numbers and the marks are worked out here, from ESPN's own plays. Claude only picks which of those numbers is worth
 // a sentence, picks one of the calls offered (or none), and writes the sentence. Nothing here is a projection or a made-up stat.
@@ -253,7 +253,7 @@ text: ONE idea, in one or two short sentences, 120 characters at most.
 - Pick the fact that tells a fan something they may not have noticed, then say what it means for the next few plays. A line is not a list: one number is best, two at most.
 - Use only the facts you listed in from (and where things stand), with their numbers and names exactly as given and about the same thing. No other stats, no season talk, no injuries, no guesses at why something is so.
 - Never just repeat the score, the clock or the last play: they can see those.
-- Vary how the lines are built: no "Watch if" or "Watch for" when one of the last three lines had it. Say what a player or team did, never what they are trying to do or looking for.
+- Vary how the lines are built: no "Watch if" or "Watch for" when one of the last three lines had it. Say what a player or team did, never what they are trying to do or looking for, and no verdicts on a player ("not the man to trust").
 ${W.tips}
 - Look ahead with care: "watch for", "could", "look for" are fine. Never state the future as a fact or say how likely something is.
 - Players by last name, teams by nickname. Everyday words, not coach talk. No exclamation marks, no dashes between clauses, no emoji, no "I", "we" or "you", nothing about data or how things are counted.

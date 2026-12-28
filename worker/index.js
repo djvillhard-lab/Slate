@@ -16,7 +16,7 @@ import { raceOf, raceText } from "./stakes.js";
 import { injuryFacts } from "./injuries.js";
 import { withOut } from "./eplout.js";
 import { xcV, XC_SCHEMA, explainFind, explainPrompt, explainCheck, explainText, XC_REVIEW, explainReview } from "./explain.js";  // Explain this call: what Claude is told, and the check before anyone sees it
-import { readRoute } from "./read.js";  // Slate's analysis: short lines in a live football or basketball feed (3.314.0, 3.317.0)
+import { readRoute } from "./read.js";  // Slate's analysis: short lines in a live football or basketball feed (3.314.0, 3.316.0)
 import { usageRoute } from "./usage.js";
 import { photosRoute } from "./photos.js";
 import { weatherRoute } from "./weather.js";
@@ -505,7 +505,7 @@ export default {
       await mergeDoc(env, docPath, { plays: { [pid]: play }, updatedAt: play.at });
       return json({ ok: true, play });
     }
-    // 3.314.0 (DJ, Dec 27, 2026): Slate's read, written without a tap but only while someone has that game's Live feed open (worker/read.js)
+    // 3.314.0 (DJ, Dec 27, 2026): Slate's analysis, written without a tap but only while someone has that game's Live feed open (worker/read.js)
     if (url.pathname === "/api/read" && req.method === "POST") {
       let p; try { p = await req.json(); } catch { return json({ error: "bad request" }, 400); }
       if (!apiKey(env) || !env.SUPABASE_SECRET) return json({ error: "not set up" }, 503);
