@@ -43,35 +43,6 @@ html[data-look="light"] .scn-lights { --c: 255,190,60; --rest: .2; }
   background: radial-gradient(75% 150% at 0 0, rgba(var(--c),.17), rgba(var(--c),0) 70%), radial-gradient(75% 150% at 100% 0, rgba(var(--c),.17), rgba(var(--c),0) 70%);
   box-shadow: inset 0 0 0 1px rgba(var(--c),.3), inset 0 1px 0 rgba(255,255,255,.55); }
 html[data-look="light"] .scn-lit { --c: 255,184,40; }
-
-/* Through the uprights: gold posts on the card, turf below it, and the kick */
-.scn-kick .scn-hole { box-shadow: 0 0 0 200vmax rgba(3,8,14,.86), 0 0 30px 3px rgba(255,205,60,.4), inset 0 0 0 1.5px rgba(255,220,120,.8); }
-.scn-kick .scn-cap { box-sizing: border-box; padding: 0 16px; animation-delay: 1.75s; }  /* the words fit between the posts */
-.scn-kick .scn-cap b { font-size: 24px; }
-.scn-kick .scn-cap span { color: #f3e6bd; }
-.scn-goal { position: absolute; animation: scnGoal .6s cubic-bezier(.2,.9,.3,1.15) .1s both, scnGood .9s ease-out 1.65s; transform-origin: 50% 100%; }
-@keyframes scnGoal { from { opacity: 0; transform: scaleY(.2); } }
-@keyframes scnGood { 0%, 100% { filter: none; } 22% { filter: brightness(1.7) drop-shadow(0 0 14px rgba(255,214,80,.95)); } }
-.scn-post { border-radius: 4px; background: linear-gradient(90deg, #a87400, #ffd84d 38%, #fff0a8 52%, #f0b400 70%, #966500); }
-.scn-post.l, .scn-post.r { top: 0; bottom: 0; width: 7px; } .scn-post.l { left: 0; } .scn-post.r { right: 0; }
-.scn-post.b { left: 0; right: 0; bottom: 0; height: 8px; background: linear-gradient(#fff0a8, #f7c21c 45%, #966500); }
-.scn-post.l::after, .scn-post.r::after { content: ""; position: absolute; left: 3px; top: -1px; width: 15px; height: 5px; border-radius: 1px; background: #ff5a36; transform-origin: 0 50%; animation: scnFlag .5s ease-in-out infinite alternate; }
-@keyframes scnFlag { from { transform: rotate(10deg) scaleX(.85); } to { transform: rotate(-9deg); } }
-.scn-turf { left: 0; right: 0; bottom: 0; overflow: hidden; perspective: 260px; perspective-origin: 50% 0; animation: scnFade .6s ease-out both; -webkit-mask-image: linear-gradient(transparent, #000 40%); mask-image: linear-gradient(transparent, #000 40%); }
-.scn-turf > i { left: -60%; right: -60%; top: 0; height: 200%; transform-origin: 50% 0; transform: rotateX(58deg); background: repeating-linear-gradient(rgba(255,255,255,.5) 0 5px, transparent 5px 90px), repeating-linear-gradient(#15522c 0 90px, #1b6236 90px 180px); }
-.scn-flash { width: var(--s); height: var(--s); border-radius: 50%; background: #fff; box-shadow: 0 0 10px 4px rgba(214,230,255,.75); opacity: 0; animation: scnFlash .32s ease-out both; }
-@keyframes scnFlash { 0%, 100% { opacity: 0; transform: scale(.4); } 25% { opacity: 1; transform: scale(1.3); } }
-/* up off the tee, over the bar and away: big and near at first, small as it goes through */
-.scn-ball { position: absolute; width: 0; height: 0; animation: scnBall 1.55s linear .55s both; }
-@keyframes scnBall {
-  0% { opacity: 1; transform: translate(0, var(--from)) scale(1.25); animation-timing-function: cubic-bezier(.12,.6,.4,1); }
-  62% { opacity: 1; transform: translate(0, var(--over)) scale(.46); animation-timing-function: cubic-bezier(.5,0,.8,.6); }
-  90% { opacity: 1; } 100% { opacity: 0; transform: translate(0, 0) scale(.2); } }
-.scn-ball > i { left: -30px; top: -48px; width: 60px; height: 96px; animation: scnTumble .3s linear .55s 6; }
-.scn-ball svg { display: block; width: 60px; height: 96px; }
-@keyframes scnTumble { 0%, 100% { transform: scaleY(1) rotate(0); } 50% { transform: scaleY(.62) rotate(14deg); } }
-.scn-gold { inset: 0; z-index: 1; border-radius: inherit; pointer-events: none; background: linear-gradient(rgba(255,205,60,.12), rgba(255,205,60,0) 60%); box-shadow: inset 0 0 0 1px rgba(255,205,60,.45), inset 0 2px 0 #f7c21c; }
-html[data-design="marquee"] .scn-gold { inset: -8px; }
 @keyframes scnFade { from { opacity: 0; } }
 /* Reduce Motion never plays it (292-scenes.js); the still picture just appears */
 @media (prefers-reduced-motion: reduce) { .scn .scn-ray.stay { animation: none; } }
@@ -83,7 +54,6 @@ html[data-design="marquee"] .scn-lit { inset: -8px; }
 #lineup-body .scn-tag svg { width: 12px; height: 12px; }
 #lineup-body .scn-tag::after { content: ""; position: absolute; inset: -10px 0; }
 html #lineup-body .g.panel:has(> .scn-tag):not(#_):not(#_):not(#_) { overflow: visible !important; }
-#lineup-body .scn-tag-kick:not(#_):not(#_) { background: #ffd84d; color: #1c1400; box-shadow: 0 0 12px rgba(255,205,60,.35); }
 html[data-design="marquee"] #lineup-body .scn-tag:not(#_):not(#_) { bottom: calc(100% - 1px); }
 
 /* the preview's own controls, for the admin account */

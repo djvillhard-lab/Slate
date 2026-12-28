@@ -3,8 +3,8 @@
   // seen in the app and approved by him before they're added to the slate. So each scene below has ok: false until he says
   // yes; until then only the admin account can see it, with Preview in Settings > Look and text size > Slate Labs.
   // A scene finds its own reason in the day's games: find(games) answers { score, g, why } or null, and the highest score is
-  // the day's scene. What a scene is picked for must be the same for everyone, so choose it once on the server (see gotd below)
-  // or by a fact about all the day's games that can't change during the day (scnNightGame), never from one person's slate. To approve one: ok: true. No scene while it snows (021-snow.js), in Simple mode, or on another day.
+  // the day's scene. What a scene is picked for must be the same for everyone, so choose it once on the server (see gotd below),
+  // never from one person's slate. To approve one: ok: true. No scene while it snows (021-snow.js), in Simple mode, or on another day.
   // 3.310.0 (DJ, same day: "should play when the user scrolls to have the chiefs game shown on their slate. It freezes, the
   // visual plays, and highlights the game and says something like game of the day ... whatever reasoning Slate had for
   // choosing it"): a scene plays the first time its game's card is in view, once a day. The page glides that card into place
@@ -13,9 +13,7 @@
   // Drawing is CSS animation (styles/140-scenes.css); the only script while it plays keeps the page and the light on the card.
   var SCENES = {
     lights: { name: "Stadium lights", ok: true, find: scnBigGame, draw: scnLights, still: scnLightsStill, ms: 5200, card: "scn-lit",
-      art: "M5 3h14v8H5zM9.7 3v8M14.3 3v8M5 7h14M12 11v10M8.5 21h7" },
-    kick: { name: "Through the uprights", ok: false, find: scnNightGame, draw: scnKick, still: function () {}, ms: 5200, card: "scn-gold",
-      art: "M6 3v11h12V3M12 14v7M9 21h6" }
+      art: "M5 3h14v8H5zM9.7 3v8M14.3 3v8M5 7h14M12 11v10M8.5 21h7" }
   };
   var SCN = { id: "", pick: null, played: false, seen: false, play: null, late: false, down: false, moved: false, upAt: 0, since: 0, io: null, wait: 0 };
   function scnGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -31,16 +29,6 @@
     var rec = function (sd) { return p[sd + "Record"] || ""; };
     return { score: 1, g: g, why: pairText(g, function (sd) { return short(g, sd) + " (" + rec(sd) + ")"; }, " at ") + ", " + timeText(g.start), title: "Game of the day",
       say: (SCN_WHY[p.why] || SCN_WHY.winning)(g) + "\n" + (status(g).kind === "over" ? "Coming in: " : "") + pairText(g, function (sd) { return short(g, sd) + " " + rec(sd); }, ", ").replace(" vs ", ", ") };
-  }
-  // Monday or Thursday night with one NFL game all day (Dec 28, 2026: Giants at Lions). Counted from every game that day, so it's
-  // the same for everyone; a night with two, or Thanksgiving, has none. 7 PM Eastern or later is 0:00 to 3:59 UTC, summer or winter
-  function scnNightGame(gs) {
-    var all = games().filter(function (g) { return g.league === "nfl" && !g.custom; }), one = all.length === 1 ? all[0] : null, dow = new Date(state.date + "T12:00:00Z").getUTCDay();
-    var g = one && gs.filter(function (x) { return x.id === one.id; })[0];
-    if (!g || (dow !== 1 && dow !== 4) || !(new Date(g.start).getUTCHours() < 4)) return null;
-    var recs = g.awayRecord && g.homeRecord && status(g).kind !== "over";  // a final's record already counts tonight
-    return { score: .5, g: g, why: timeText(g.start), title: (dow === 1 ? "Monday" : "Thursday") + " Night Football", tag: (dow === 1 ? "Monday" : "Thursday") + " night",
-      say: "The only NFL game today" + (recs ? "\n" + pairText(g, function (sd) { return short(g, sd) + " " + g[sd + "Record"]; }, " at ") : "") };
   }
   // the scene to show now: the one being previewed, or the best approved one with a reason today
   function scnPick() {
@@ -143,7 +131,7 @@
       var i = el("i", "scn-card " + SCENES[SCN.id].card); i.setAttribute("aria-hidden", "true"); c.appendChild(i);
       // DJ: "Plays once in a day, but ... they should be able to trigger it again": its label on the card plays it again
       if (REDUCED) return;
-      var b = el("button", "scn-card scn-tag scn-tag-" + SCN.id); b.type = "button"; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l12-7.5z"/></svg>'; b.appendChild(el("span", null, SCN.pick.r.tag || SCN.pick.r.title));
+      var b = el("button", "scn-card scn-tag"); b.type = "button"; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l12-7.5z"/></svg>'; b.appendChild(el("span", null, SCN.pick.r.title));
       b.setAttribute("aria-label", SCN.pick.r.title + ". Play " + SCENES[SCN.id].name + " again");
       b.addEventListener("click", function (e) { e.stopPropagation(); scnAgain(); }); c.appendChild(b);
     });
@@ -173,24 +161,6 @@
       for (var q in v) m.style.setProperty("--" + q, String(v[q]));
       box.appendChild(m);
     }
-  }
-
-  // ---- Through the uprights: the goalposts stand on the game's card, and a kick tumbles up from the turf and splits them ----
-  var SCN_BALL = '<svg viewBox="0 0 60 96" aria-hidden="true"><defs><radialGradient id="scnb" cx=".36" cy=".34" r=".8"><stop offset="0" stop-color="#c97a45"/><stop offset=".55" stop-color="#8a4522"/><stop offset="1" stop-color="#4b210e"/></radialGradient></defs><path d="M30 1C52 18 59 34 59 48S52 78 30 95C8 78 1 62 1 48S8 18 30 1z" fill="url(#scnb)"/><path d="M13.5 19.5q16.5 7 33 0M13.5 76.5q16.5-7 33 0" fill="none" stroke="#fff" stroke-width="4.5"/><path d="M30 33v30M24 37h12M24 44.3h12M24 51.7h12M24 59h12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>';
-  function scnKick(box, cx, cy) {
-    var rnd = function (a, b) { return a + Math.random() * (b - a); }, hole = box.firstChild, cap = box.querySelector(".scn-cap"), H = window.innerHeight;
-    var h = parseFloat(hole.style.height) || 0, w = parseFloat(hole.style.width) || Math.min(window.innerWidth - 32, 420), half = Math.min(w / 2 - 4, 260);
-    var mid = (parseFloat(hole.style.left) || (window.innerWidth - w) / 2) + w / 2, bar = cy - h / 2 - 7, top = Math.max(40, Math.min(96, bar - 200)), capY = parseFloat(cap.style.top), aim = (top + (capY < bar ? capY : bar)) / 2;
-    if (h && w < window.innerWidth - 60) { cap.style.left = mid - w / 2 + "px"; cap.style.right = window.innerWidth - mid - w / 2 + "px"; }
-    if (capY < bar) { cap.style.top = (capY = Math.max(44, bar - 13 - cap.offsetHeight)) + "px"; aim = (top + capY) / 2; }  // the words clear the crossbar  // two panes, two columns: the words stay over their card
-    var turf = el("i", "scn-turf"); turf.style.top = cy + h / 2 + 18 + "px"; turf.appendChild(el("i")); box.insertBefore(turf, cap);
-    for (var i = 0; i < 34; i++) {  // cameras going off in the dark behind the posts, most of them as the ball goes through
-      var f = el("i", "scn-flash"); f.style.left = rnd(2, 98) + "%"; f.style.top = rnd(18, Math.max(60, Math.min(capY, bar) - 6)) + "px"; f.style.setProperty("--s", rnd(3, 8) + "px"); f.style.animationDelay = (i < 12 ? rnd(.2, 1.6) : rnd(1.65, 2.9)) + "s"; box.insertBefore(f, cap);
-    }
-    var goal = el("div", "scn-goal"); goal.style.left = mid - half + "px"; goal.style.width = half * 2 + "px"; goal.style.top = top + "px"; goal.style.height = bar - top + "px";
-    ["l", "r", "b"].forEach(function (k) { goal.appendChild(el("i", "scn-post " + k)); }); box.insertBefore(goal, cap);
-    var ball = el("div", "scn-ball"), spin = el("i"); spin.innerHTML = SCN_BALL; ball.appendChild(spin);
-    ball.style.left = mid + "px"; ball.style.top = aim + "px"; ball.style.setProperty("--from", H - 76 - aim + "px"); ball.style.setProperty("--over", Math.max(-aim + 26, -46) + "px"); box.appendChild(ball);
   }
 
   // ---- the preview, for the admin account only ----
