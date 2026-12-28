@@ -34,7 +34,7 @@ notes in docs/pages/security.md and docs/pages/data-use.md). Budgets sit a littl
 - Anything that calls Claude: only on a tap (DJ's rule), behind a passcode, counted with `logUsage`, and stopped by
   both caps before the call: the person's 10 a day (`me.cap`) and everyone's daily budget (`CLAUDE_DAY_USD`).
   One exception (DJ, Dec 27, 2026): Slate's analysis writes without a tap, only for a football or basketball game whose Live feed someone has
-  open, once for everyone, about one a minute while play is moving, at most 140 a game and 400 a day, inside the daily budget (`worker/read.js`).
+  open, once for everyone, two lines a drive or three a quarter at most, 90 tries a game and 400 a day, inside the daily budget (`worker/read.js`).
   One write-up is shared by everyone who asks within its window (`SHARE_MIN`). No uncounted Claude calls.
 - Job triggers (`/api/alerts/run`, `/api/morning-email/run`) accept only the worker's own secret header.
 - A new address that needs no login must be read only, check every input against a pattern, cache its answer at

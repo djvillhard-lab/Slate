@@ -328,6 +328,7 @@ export function readCheck(ans, F) {
   if ((t.replace(/\b\d(st|nd|rd|th)\b/g, "").match(/\d+/g) || []).length > 4) return "it was a list of numbers";
   if (/[{}<>*#_`!—–]|\p{Extended_Pictographic}/u.test(t)) return "it had an exclamation mark, a dash or stray symbols";
   if (/(^|[^\w'’])(I|I['’]\w+|me|my|we|we['’]\w+|our|us|you|your)(?![\w'’])/i.test(t)) return "it used I, we or you";
+  if (/\b(never|career|ever)\b/i.test(t) && !/this season|today/i.test((t.match(/[^.?]*\b(never|career|ever)\b[^.?]*/i) || [""])[0])) return "it said never or ever, and the numbers only cover this season";
   if (/\btonight\b/i.test(t)) return "it said tonight, which may be wrong for the time of day: say today, or so far";
   if (/\b(play-?action|trick play|flea flicker|screen)\b/i.test(t)) return "it guessed at a kind of play the facts don't cover";
   if (/\b(ESPN|data|facts?|stats? (say|show)|according|likely|probab\w*|guarantee\w*|will (score|punt|win|run|throw|convert))\b/i.test(t)) return "it said how likely something is, stated the future as a fact, or talked about its source";
