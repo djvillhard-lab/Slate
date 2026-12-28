@@ -278,10 +278,12 @@ const FOOT_WORDS = {
   why: (F, m) => (m.why === "new" ? "the " + F.off.name + " have the ball" + (F.fresh ? " and this drive is just starting" : "") : m.why === "long drive" ? "this drive is getting long. Say what is keeping it going or what could stop it" : "the last play mattered (" + m.why + ")"),
   tips: `- After a sack, a flag or a long gain, say what it changed.
 - A habit means more of the same: when a team keeps running on 1st down, never tell a fan to expect a pass, or the other way round.`,
-  feel: `- "Harlan averages 48 yards a game this season. He has 71 already, and it is only the 3rd quarter."
+  feel: `- "Harlan has already blown past his usual 48 yards, and there is still a half to play."
 - "The Comets make 46% of their 3rd downs this season. Today they are 1 for 7."
 - "Harlan sees the ball when it matters: 4 of his 6 targets have come on 3rd down."
 - "The Comets have run on 9 of 11 1st downs, so the first snap here is no mystery until they throw one."
+- "Nobody has slowed the Comets on the ground: 5 runs on this drive, 41 yards."
+- "Reed has gone cold: 2 of his last 8, after hitting his first six."
 - "That sack hurts: a 41-yard field goal is now about 50."
 - "Three straight Comets drives have ended without a 1st down, after scoring on their first three."`,
 };
@@ -300,11 +302,12 @@ ${F.calls.length ? F.calls.map((c) => `- ${c.id} = "${c.say}" (${c.why}; from a 
 from: the numbers of the one or two facts your line is built on, and no more.
 text: ONE idea, in one or two short sentences, 120 characters at most.
 - Best of all is this game set against the season: a player far above or below their usual, a team strength that has gone missing. Say "this season" or "today" so it is clear which is which. Never "tonight": it may be an afternoon game.
-${F.sport === "hoops" ? "" : "- 3rd down numbers are the easy way out: use them only when they are startling and no line has yet.\n"}- Pick the fact that tells a fan something they may not have noticed, then say what it means for the next few plays. A line is not a list: compare two things at most ("36% this season, 0 for 6 today" is one comparison and is already plenty). Never add a third number after it.
+${F.sport === "hoops" ? "" : "- 3rd down numbers are the easy way out: use them only when they are startling and no line has yet.\n"}- Pick the fact that tells a fan something they may not have noticed, then say what it means for the next few plays. A line is not a list: compare two things at most ("36% this season, 0 for 6 today" is one comparison and is already plenty). Four numbers in the whole line at most, counting both halves of "3 for 11".
 - Use only the facts you listed in from (and where things stand), with their numbers and names exactly as given and about the same thing. No other stats, no injuries, no guesses at why something is so.
 - Never just repeat the score, the clock or the last play: they can see those.
+- Lead with the point, then the number that proves it. "X averages 48 a game. He has 71 today" is one way to build a line and gets old fast: never build it that way when one of the last three lines did, and then look at the flow instead (how the drives have gone, runs of points, what a team keeps doing, who has the ball lately).
 - Vary how the lines are built: no "Watch if" or "Watch for" when one of the last three lines had it. Say what a player or team did, never what they are trying to do or looking for, and no verdicts on a player ("not the man to trust").
-${W.tips}
+${W.tips}${F.women ? "\n- The players are women: she and her, never he or his." : ""}
 - Look ahead with care: "watch for", "could", "look for" are fine. Never state the future as a fact or say how likely something is.
 - Players by last name, teams by nickname. Everyday words, not coach talk. No exclamation marks, no dashes between clauses, no emoji, no "I", "we" or "you", nothing about data or how things are counted.
 call: the id of one prediction exactly as written, or "none". Predictions are the fun of it: a fan should want to argue with it and then watch to see if it comes in. Make one when the flow of this game or the season numbers give a real reason to think it beats its usual rate, and make that reason the line. The boldest one with a good reason is the best one. When predictions are offered, look there first: pick the one this game argues for best, then write the line as the case for it, from the flow of the drives, a player running hot or cold, or the season. Aim for a prediction on about two lines in three. If nothing known points toward any of them, answer "none". Never a line that leans one way with a prediction that leans the other, and don't repeat the prediction's words or its usual rate in the line.
@@ -394,7 +397,7 @@ export async function readWrite(ask, F, moment, reads) {
 
 // the two sports: how each reads ESPN's summary, picks its moments, counts its facts and marks its calls
 const FOOT = { game: (sum) => readGame(sum), cut: readCut, moment: readMoment, facts: readFacts, mark: markCall, say: (G, r) => callSay(r.call, G), stars: footStars, max: 4 };
-const HOOPS = { game: (sum, path) => Object.assign(hoopsGame(sum, path), { nba: /\/nba$/.test(path) }), cut: hoopsCut, moment: hoopsMoment, facts: hoopsFacts, mark: hoopsMark, say: hoopsSay, stars: hoopsStars, max: 2 };
+const HOOPS = { game: (sum, path) => Object.assign(hoopsGame(sum, path), { nba: /\/nba$/.test(path), women: /wnba|womens/.test(path) }), cut: hoopsCut, moment: hoopsMoment, facts: hoopsFacts, mark: hoopsMark, say: hoopsSay, stars: hoopsStars, max: 2 };
 export const kitOf = (path) => (/^football\//.test(path) ? FOOT : HOOPS);
 // what the page gets: every line so far, oldest first, with its call's words and mark
 const shown = (K, G, reads) => reads.filter((x) => x.text).map((x) => { const m = x.call ? K.mark(G, x) : null; return { pid: x.pid, text: x.text, at: x.at, say: x.call ? K.say(G, x) : "", r: m ? m.r : null, gpid: m ? m.pid : "" }; });

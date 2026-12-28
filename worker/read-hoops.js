@@ -186,7 +186,7 @@ export function hoopsFacts(G, reads, last, past) {
     if (n.reb >= 5 && n.reb < 10) offer(`reb:${s.id}:10`, ch("reb", 10), `${n.reb} rebounds now, ${Math.round(A("reb") || 0)} a game lately`);
     if (n.reb >= 4 && n.ast >= 4 && n.pts >= 8) offer(`tri:${s.id}`, ch("pts", 10) * ch("reb", 10) * ch("ast", 10), `${n.pts} points, ${n.reb} rebounds, ${n.ast} assists now`);
   });
-  return { sport: "hoops", facts: f, base, calls, teams: T, pid: L.id };
+  return { sport: "hoops", women: G.women, facts: f, base, calls, teams: T, pid: L.id };
 }
 // the basketball half of the instructions (readPrompt in read.js)
 export const HOOPS_WORDS = {
@@ -194,7 +194,7 @@ export const HOOPS_WORDS = {
   why: (F, m) => (m.why === "a long stretch" ? "a few minutes have gone by since the last line" : m.why === "a timeout" ? "a team called a timeout: say what led to it or what to watch when play starts again" : m.why),
   tips: `- After a run, say who is behind it or what stopped working for the other team, only from the facts.
 - A player on the bench right now can't be the one to watch, unless the line is about being without that player.`,
-  feel: `- "Harlan averages 17 a game this season. He has 21 already, and it is only halftime."
+  feel: `- "Harlan is already past a usual night of 17, with a whole half to go."
 - "The Foxes make 37% of their threes this season. Today they are 4 for 22."
 - "Harlan has 9 of the Comets' last 14 points, and nobody has slowed that down yet."
 - "Seven turnovers this quarter have the Comets chasing a game they led by 11."`,
