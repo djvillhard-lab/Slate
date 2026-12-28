@@ -253,6 +253,7 @@ text: ONE idea, in one or two short sentences, 120 characters at most.
 - Pick the fact that tells a fan something they may not have noticed, then say what it means for the next few plays. A line is not a list: one number is best, two at most.
 - Use only the facts you listed in from (and where things stand), with their numbers and names exactly as given and about the same thing. No other stats, no season talk, no injuries, no guesses at why something is so.
 - Never just repeat the score, the clock or the last play: they can see those.
+- Vary how the lines are built: no "Watch if" or "Watch for" when one of the last three lines had it. Say what a player or team did, never what they are trying to do or looking for.
 ${W.tips}
 - Look ahead with care: "watch for", "could", "look for" are fine. Never state the future as a fact or say how likely something is.
 - Players by last name, teams by nickname. Everyday words, not coach talk. No exclamation marks, no dashes between clauses, no emoji, no "I", "we" or "you", nothing about data or how things are counted.
@@ -296,6 +297,7 @@ check: go through the line one claim at a time, next to what is known, in 60 wor
 ok: false only when something in it is really wrong:
 - a number is put on the wrong player, team${F.sport === "hoops" ? "" : ", down"} or part of the game;
 - it says something happened, or is true of this game, that isn't above or doesn't follow from it;
+- it says what a player or team is trying to do, wants or is looking for, when the numbers can't show that;
 - it mixes up the teams${F.sport === "hoops" ? "" : " or which one has the ball"}, or gives a cause the numbers don't show;
 - a sentence makes no sense to a fan of the sport.${c ? `
 - it leads a fan to expect the opposite of the prediction shown under it: "${c.say}".` : ""}
