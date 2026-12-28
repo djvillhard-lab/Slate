@@ -114,7 +114,7 @@ export function hoopsFacts(G, reads, last) {
   const by = (t, k) => P.filter((x) => x.tid === t.id && x.kind === k), can = {};
   for (const t of T) {
     const fg = by(t, "fg"), th = fg.filter((x) => x.three), th1 = th.filter((x) => x.made).length, l8 = fg.slice(-8), to = by(t, "to"), ft = by(t, "ft"), lastFg = fg.filter((x) => x.made).pop(); can[t.id] = { th: th.length, made: th1 };
-    if (th.length >= 5) add(`${t.name} threes: ${th1} for ${th.length}${here.length && th.filter((x) => x.per === L.per).length >= 3 && L.per > 1 ? `, ${th.filter((x) => x.per === L.per && x.made).length} for ${th.filter((x) => x.per === L.per).length} this ${G.men ? "half" : "quarter"}` : ""}.`);
+    if (th.length >= 5) add(`${t.name} threes: ${th1} for ${th.length}${here.length && th.filter((x) => x.per === L.per).length >= 3 && L.per > 1 ? `, ${th.filter((x) => x.per === L.per && x.made).length} for ${th.filter((x) => x.per === L.per).length} this ${G.men ? "half" : "quarter"}` : ""}.${th.length >= 10 ? (th1 / th.length >= .4 ? " That is good shooting from three." : th1 / th.length <= .28 ? " That is cold shooting from three." : " That is ordinary shooting from three.") : ""}`);
     if (l8.length === 8) { const m = l8.filter((x) => x.made).length; if (m <= 2 || m >= 6) add(`The ${t.name} have made ${m} of their last 8 shots.`); }
     if (lastFg && lastFg.per === L.per && lastFg.left - L.left >= 150) add(`The ${poss(t.name)} last made shot from the field came ${mmss(lastFg.left - L.left)} of game time ago.`);
     if (to.length >= 8 || to.filter((x) => x.per === L.per).length >= 4) add(`${t.name} turnovers: ${to.length}, ${to.filter((x) => x.per === L.per).length} of them this ${G.men ? "half" : "quarter"}.`);
