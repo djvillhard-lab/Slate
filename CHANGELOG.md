@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.316.3 (Dec 27, 2026)
+TestFlight: 3.296.0, no new build (web only)
+- When a video can't play inside Slate, a popup says why, with an Open on YouTube button. NFL full-game highlights show it right away instead of jumping to YouTube.
+- Any other video YouTube refuses to play here shows the same popup. Slate tries it again the next time you tap it.
+
 ## 3.316.2 (Dec 27, 2026)
 TestFlight: 3.296.0, no new build (web only)
 - NFL full-game highlights open straight in YouTube. The NFL doesn't let its videos play inside other apps, so tapping one showed "Video unavailable". The video's label now says "NFL on YouTube".

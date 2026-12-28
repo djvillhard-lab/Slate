@@ -586,7 +586,7 @@
   // 3.284.2 (DJ: "I only want it to show if the clip can be watched within slate"): some leagues block their YouTube clips from playing
   // in other apps ("Video unavailable"). Before a YouTube clip gets a tag, it is loaded once in a hidden, silent player (YouTube's
   // own embed, nothing plays); the tag shows only when the player is ready without an error. The answer is kept on the phone per
-  // video, and one video is checked at a time. If one still fails when tapped, the sheet closes and the tag goes away for good.
+  // video, and one video is checked at a time. If one still fails when tapped, the sheet says why (3.316.3, lpCant) and the tag goes away for good.
   FX.ytOk = (function () { try { return JSON.parse(localStorage.getItem("slate-yt-ok") || "{}") || {}; } catch (e) { return {}; } })();
   FX.ytQ = []; FX.ytBusy = false;
   function fxYtSave(v, ok) {
@@ -635,7 +635,7 @@
     var cl = el("button", "dv-btn main"); cl.type = "button"; cl.appendChild(el("span", null, "Close")); cl.addEventListener("click", function () { bg.remove(); }); row.appendChild(cl); box.appendChild(row);
     bg.addEventListener("click", function (e) { if (e.target === bg) bg.remove(); });
     bg.appendChild(box); document.body.appendChild(bg);
-    if (c.yt) fxYtListen(fr, function (d, stop) { if (d.event === "onError") { stop(); bg.remove(); fxYtSave(c.yt, 0); } });
+    if (c.yt) fxYtListen(fr, function (d, stop) { if (d.event === "onError") { stop(); lpCant(box, c.by === "YouTube" ? "" : c.by); fxYtSave(c.yt, 0); } });
   }
   // 3.285.0 (DJ: "Would be cool if in the live feed it gave an option to see the college overtime rules", then "Yes, every sport"):
   // once a game goes past regulation, an "Overtime rules" button sits above the plays and opens a short sheet with that league's
