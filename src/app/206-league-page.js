@@ -110,12 +110,18 @@
   function lpChName(x) { if ((LEAGUES[x.lg] || {}).college && !x.conf) return ""; return x.v.ch ? vidCh(x.v.ch) : "YouTube"; }
   function lpYtThumb(id) { return "https://i.ytimg.com/vi/" + encodeURIComponent(id) + "/mqdefault.jpg"; }
   // the player: a sheet over the page (outside the page's own redraws, so a score update never restarts the video)
+  // 3.316.2 (DJ's screenshot: "Video unavailable ... NFL, who has blocked it from display on this website or application"): the NFL
+  // never lets its videos play outside YouTube, so those open there straight from the tap. Any other video YouTube refuses to play
+  // here (its player says so: 101 or 150) goes to YouTube too, and the phone remembers it (FX.ytOk, shared with the feed's clips).
+  function lpYtOnly(v) { return v.ch === "NFL" || FX.ytOk[v.v] === 0; }
+  function lpYtOpen(url) { if (inApp()) nativePost({ t: "open", url: url }); else window.open(url, "_blank", "noopener"); }
   function lpPlay(x) {
     lpPlayClose();
     var id = String(x.v.v || ""); if (!/^[\w-]{6,20}$/.test(id)) return;
+    if (lpYtOnly(x.v)) { lpYtOpen("https://www.youtube.com/watch?v=" + id); return; }
     var bg = el("div", "lp-pl"); bg.id = "lp-pl"; bg.setAttribute("role", "dialog"); bg.setAttribute("aria-label", "Full-game highlights");
     var box = el("div", "lp-plb"), fr = document.createElement("iframe");
-    fr.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&playsinline=1&rel=0&modestbranding=1";
+    fr.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=" + encodeURIComponent(location.origin);
     fr.title = "Full-game highlights"; fr.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen"); fr.setAttribute("allowfullscreen", ""); fr.referrerPolicy = "strict-origin-when-cross-origin";
     var fw = el("div", "lp-plf"); fw.appendChild(fr); box.appendChild(fw);
     var meta = el("div", "lp-plm"), t = el("div"); t.appendChild(el("b", null, lpVidTitle(x))); t.appendChild(el("span", null, "Full-game highlights" + (lpChName(x) ? " · " + lpChName(x) : ""))); meta.appendChild(t); box.appendChild(meta);
@@ -125,6 +131,13 @@
     row.appendChild(yt); row.appendChild(cl); box.appendChild(row);
     bg.addEventListener("click", function (e) { if (e.target === bg) lpPlayClose(); });
     bg.appendChild(box); document.body.appendChild(bg);
+    fxYtListen(fr, function (d, stop) {
+      if (d.event !== "onError") return;
+      stop(); var no = Number(d.info); if (no === 101 || no === 150) fxYtSave(id, 0);
+      if (inApp()) { lpPlayClose(); lpYtOpen(url); return; }
+      // a browser won't open a new tab by itself, so the sheet says where the video is
+      fr.remove(); fw.appendChild(el("p", "lp-plx", "This video only plays on YouTube.")); yt.classList.add("main"); cl.classList.remove("main");
+    });
     LP.esc = function (e) { if (e.key === "Escape") lpPlayClose(); }; document.addEventListener("keydown", LP.esc);
   }
   function lpPlayClose() { var b = document.getElementById("lp-pl"); if (b) b.remove(); if (LP.esc) { document.removeEventListener("keydown", LP.esc); LP.esc = null; } }
@@ -142,8 +155,8 @@
       var ph = el("span", "lp-vth"), im = document.createElement("img"); im.alt = ""; im.loading = "lazy"; im.decoding = "async"; im.src = lpYtThumb(x.v.v); im.addEventListener("error", function () { im.remove(); }); ph.appendChild(im); ph.appendChild(el("i", "lp-play")); if (x.v.len) ph.appendChild(el("em", null, x.v.len)); b.appendChild(ph);
       var m = el("span", "lp-vm"), sides = dvSoc(x.lg) ? [x.h, x.a] : [x.a, x.h];
       sides.forEach(function (t) { var r = el("span", "lp-vs" + (t.score != null && t.score !== "" && sides.every(function (o) { return o === t || Number(t.score) >= Number(o.score); }) ? " w" : "")); r.appendChild(el("b", null, (t.rank && t.rank <= 25 ? t.rank + " " : "") + (t.short || t.name))); r.appendChild(el("strong", null, t.score != null ? String(t.score) : "")); m.appendChild(r); });
-      var sub = el("span", "lp-vc"); if (lgs.length > 1) sub.appendChild(dvLg(x.lg)); var chn = lpChName(x); if (chn) sub.appendChild(el("span", null, chn)); if (sub.childNodes.length) m.appendChild(sub);
-      b.appendChild(m); b.setAttribute("aria-label", "Play full-game highlights: " + lpVidTitle(x));
+      var sub = el("span", "lp-vc"); if (lgs.length > 1) sub.appendChild(dvLg(x.lg)); var chn = lpChName(x); if (chn && lpYtOnly(x.v)) chn += " on YouTube"; if (chn) sub.appendChild(el("span", null, chn)); if (sub.childNodes.length) m.appendChild(sub);
+      b.appendChild(m); b.setAttribute("aria-label", (lpYtOnly(x.v) ? "Watch full-game highlights on YouTube: " : "Play full-game highlights: ") + lpVidTitle(x));
       b.addEventListener("click", function () { lpPlay(x); });
       pg.appendChild(b);
     });

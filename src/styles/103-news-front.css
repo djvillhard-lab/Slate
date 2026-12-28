@@ -524,6 +524,7 @@ button.dv-lb.sel { background: color-mix(in srgb, var(--accent) 12%, transparent
 .lp-plb { width: 100%; max-width: 720px; display: flex; flex-direction: column; gap: 10px; padding: 10px; border-radius: 24px; background: var(--card); border: 1px solid var(--line); }
 .lp-plf { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #000; }
 .lp-plf iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.lp-plx { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; padding: 16px; text-align: center; font-size: 16px; font-weight: 700; color: #fff; }
 .lp-plm b { display: block; font-size: 16px; font-weight: 800; color: var(--ink); }
 .lp-plm span { display: block; margin-top: 2px; font-size: 13px; font-weight: 700; color: var(--muted); }
 .lp-plr { display: flex; justify-content: flex-end; gap: 8px; }

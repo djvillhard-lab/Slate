@@ -124,7 +124,7 @@
     var t = function (n, r) { return { name: n, short: dvShort(n), rank: Number(r) || 99 }; };
     var x = { v: v, lg: g.league, game: g, conf: !!(g.awayConf && g.awayConf === g.homeConf), a: t(g.away, g.awayRank), h: t(g.home, g.homeRank) };
     var ch = lpChName(x);
-    return { yt: x, th: lpYtThumb(v.v), h: "Full-game highlights" + (ch ? " · " + ch : "") };
+    return { yt: x, th: lpYtThumb(v.v), h: "Full-game highlights" + (ch ? " · " + ch : "") + (lpYtOnly(v) ? " on YouTube" : "") };
   }
   // the Videos / Key plays card (matchup page) or block (quick look); null when it can't apply, empty and hidden until clips arrive
   function kpSlot(g, tray) {
