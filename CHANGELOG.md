@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.332.0 (Dec 29, 2026)
+TestFlight: 3.307.4 (76), no new build (web only)
+What's new: the Arena intro is on for everyone.
+- Today's Slate: when the Game of the day is basketball, scroll to it and the lights drop, spotlights in the two teams' colors sweep in, and their logos meet over a hardwood floor. Other sports keep the stadium lights.
+- It plays once a day, only if that game is on your slate. A tap skips it, and the "Game of the day" label on the card plays it again.
+
 ## 3.331.2 (Dec 29, 2026)
 TestFlight: 3.307.4 (76), no new build (web only)
 - New people (DJ: "If other users join slate can you inform me and see what version they are on and ensure it's the newest?"): when someone new joins, DJ's phone gets a notification with their iPhone app version and whether it's the newest one.

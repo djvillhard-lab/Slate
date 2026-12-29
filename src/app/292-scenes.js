@@ -14,8 +14,8 @@
   var SCENES = {
     lights: { name: "Stadium lights", ok: true, find: scnBigGame, draw: scnLights, still: scnLightsStill, ms: 5200, card: "scn-lit",
       art: "M5 3h14v8H5zM9.7 3v8M14.3 3v8M5 7h14M12 11v10M8.5 21h7" },
-    // the same Game of the day, in basketball's own look; it goes ahead of the lights once DJ says yes
-    intro: { name: "Arena intro", ok: false, find: function (gs, any) { var r = scnBigGame(gs); if (!r || (!any && BX_SPORT[r.g.league] !== "basketball")) return null; r.score = 2; return r; }, draw: scnIntro, still: scnIntroStill, ms: 5200, card: "scn-duel",
+    // the same Game of the day, in basketball's own look; it goes ahead of the lights (DJ said yes Dec 29)
+    intro: { name: "Arena intro", ok: true, find: function (gs, any) { var r = scnBigGame(gs); if (!r || (!any && BX_SPORT[r.g.league] !== "bball")) return null; r.score = 2; return r; }, draw: scnIntro, still: scnIntroStill, ms: 5200, card: "scn-duel",
       art: "M4 21L9 7h6l5 14M12 3v4M9 7L5 4M15 7l4-3" }
   };
   var SCN = { id: "", pick: null, played: false, seen: false, play: null, late: false, down: false, moved: false, upAt: 0, since: 0, io: null, wait: 0 };
