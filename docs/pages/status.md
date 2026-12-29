@@ -78,3 +78,13 @@ Last updated: Nov 16, 2026 (no app version: it is not part of the app)
 ## Decisions
 - Not a Claude artifact: those can't call Slate's server, so they can't be live (an hourly copy exists in DJ's project).
 - Not inside the app (DJ, Nov 16): no view, no menu row, no version bump. Lots of quick looks, little text (DJ).
+
+## New people and their version (3.331.2, Dec 29, 2026)
+DJ: "If other users join slate can you inform me and see what version they are on and ensure it's the newest?"
+- `worker/usage.js` `joinNews`: the first `/api/usage` count from someone whose `users/registry` date is Dec 29, 2026 or later
+  pushes DJ's phones: newest app, older app (tap Update in TestFlight), or browser only. Behind → one more push when they
+  catch up. `doc.told` in `stats/use/<id>` holds what DJ was told ("-" = joined before this). No schedule: it rides on the count.
+- "Newest" = the highest build any phone is running, or a higher version Xcode Cloud has finished (`stats/app-build`). A build
+  nobody has installed yet that isn't from an `ios/` commit (e.g. the weekly build) isn't known until someone runs it.
+- `python3 scripts/people.py [--new days]` lists everyone's versions for Claude (reader key, `/api/usage/versions`: names,
+  dates and versions only).

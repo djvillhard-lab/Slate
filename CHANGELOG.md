@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.331.2 (Dec 29, 2026)
+TestFlight: 3.307.4 (76), no new build (web only)
+- New people (DJ: "If other users join slate can you inform me and see what version they are on and ensure it's the newest?"): when someone new joins, DJ's phone gets a notification with their iPhone app version and whether it's the newest one.
+- If they're on an older app, it says to have them tap Update in TestFlight, and a second notification comes once they're on the newest.
+- Someone who joins in a browser is announced too, and again when they first open the iPhone app.
+
 ## 3.331.1 (Dec 29, 2026)
 TestFlight: 3.307.4 (76), no new build (web only)
 - Make Picks (DJ: "Unless there truly isn't 5 games for picks, let's do 5"): the day's list now fills up to five games. When a game is left off as a mismatch, the next biggest close game takes its place. Today had stopped at three.

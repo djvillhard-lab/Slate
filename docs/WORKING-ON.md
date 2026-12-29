@@ -6,4 +6,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
-| DJ | Project status: new people and their app version | worker/usage.js, docs/pages/status.md, docs/pages/app-signup.md, scripts/people.py | Dec 29, 16:07 |

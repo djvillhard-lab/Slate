@@ -13,12 +13,19 @@
 //   The app's "New app version is ready" notice uses it (src/app/280-ios-bridge.js, 3.66.2): a build counts as ready only
 //   once a phone has really installed it from TestFlight, not when it's pushed (it can sit in Apple's processing or
 //   review for hours). Kept in stats/app-build, raised by the counts below.
+// POST /api/usage/versions {pass | key}  → {people: [{id, name, joined, last, where, app, web, behind}], build, ver}: who is on
+//   which version, for an admin or the reader key (scripts/people.py). Names, dates and versions only, no usage counts (3.331.2).
+//
+// New people (DJ, Dec 29, 2026: "If other users join slate can you inform me and see what version they are on and ensure
+// it's the newest?"): the first count from someone who joined since NEW_FROM pushes DJ's phones with their version. If they
+// were behind, one more push says when they're on the newest. doc.told remembers what DJ was told; see joinNews below.
 //
 // The app sends a small count every couple of minutes while it's open (src/app/296-usage.js): how many times it was
 // opened, seconds on screen, and how many times each page was shown. Nothing about what was looked at.
 // Storage: the existing docs table, one document per person, stats/use/<id>. That table can be read with the app's
 // public key, so each document is encrypted (AES-GCM, key made from the worker's SUPABASE_SECRET), like feedback.
 import { slateKey } from "./key.js";
+import { tellDJ } from "./signup.js";
 const SB = "https://xpkzcdaawaqiqgwkkwst.supabase.co";
 const b64 = (u8) => { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
 const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
@@ -42,6 +49,25 @@ export const TEST_IDS = ["tester"];
 const READER_HASH = "c67723111b4760fef693da748e542a933145f2ee29eae1dfe5fb551e478b0c58";   // the same reader key as worker/feedback.js
 const shaHex = async (s) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(s || ""))))].map((x) => x.toString(16).padStart(2, "0")).join("");
 const num = (v, max) => Math.max(0, Math.min(max, Math.round(Number(v) || 0)));
+
+const NEW_FROM = "2026-12-29";   // people who joined before this are never announced
+const newer = (a, b) => { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
+// app: "3.307.4 (76)". Behind when a phone is already running a higher build, or Xcode Cloud has finished a higher version.
+export function isBehind(app, top) {
+  const m = /^(\d+\.\d+(?:\.\d+)?)\s*\((\d+)\)/.exec(app || ""); if (!m || !top) return null;
+  return Number(m[2]) < (Number((top || {}).build) || 0) || (/^\d+\.\d+\.\d+$/.test(String((top || {}).ver || "")) && newer(top.ver, m[1]));
+}
+// What to tell DJ about a new person, or null. told: "" (nothing yet), "web", "behind", "ok". The tag matches the sign-up
+// push (worker/signup.js), so on the phone this one takes the place of "<name> joined Slate".
+export function joinNews(told, doc, top) {
+  const slate = doc.web ? " Slate " + doc.web + "." : "", tag = "join-" + doc.id, thread = "people";
+  if (doc.where !== "app") return told ? null : { told: "web", msg: { title: doc.name + " joined Slate", body: "They're using it in a browser, not the iPhone app yet." + slate, tag, thread } };
+  const b = isBehind(doc.app, top); if (b === null) return null;   // no build number yet: wait for the next count
+  if (told === "behind") return b ? null : { told: "ok", msg: { title: doc.name + " is up to date", body: "Now on the newest iPhone app, " + doc.app + "." + slate, tag, thread } };
+  const title = told === "web" ? doc.name + " has the iPhone app" : doc.name + " joined Slate";
+  return b ? { told: "behind", msg: { title, body: "On an older iPhone app, " + doc.app + ". Ask them to open TestFlight and tap Update." + slate, tag, thread } }
+    : { told: "ok", msg: { title, body: "On the newest iPhone app, " + doc.app + "." + slate, tag, thread } };
+}
 
 export async function usageRoute(req, env, url, h) {
   const { whoIs, getDoc, putDoc, json } = h;
@@ -86,6 +112,19 @@ export async function usageRoute(req, env, url, h) {
     return json({ ok: true, build: Number(cur.build) || 0, ver });
   }
 
+  if (url.pathname === "/api/usage/versions") {
+    const okd = (p && p.pass && ((await whoIs(env, p.pass)) || {}).admin === true) || (p && p.key && (await shaHex(p.key)) === READER_HASH);
+    if (!okd) return json({ error: "Not allowed" }, 403);
+    const [reg, top0, r] = await Promise.all([getDoc(env, "users/registry"), getDoc(env, "stats/app-build"),
+      fetch(`${SB}/rest/v1/docs?select=path,data&path=like.${encodeURIComponent("stats/use/")}*&limit=100`, { headers: { apikey: env.SUPABASE_SECRET, Authorization: "Bearer " + env.SUPABASE_SECRET } })]);
+    if (!r.ok) return json({ error: "Couldn't read" }, 502);
+    const top = top0 || null, use = {};
+    for (const row of await r.json()) { try { const d = await open(env, row.data.enc); use[d.id] = d; } catch (e) { /* an unreadable one is skipped */ } }
+    const who = [{ id: "dj", name: "DJ" }].concat(Object.values((reg || {}).users || {}).filter((u) => u && u.id && !TEST_IDS.includes(u.id)));
+    const people = who.map((u) => { const d = use[u.id] || {}; return { id: u.id, name: u.name || u.id, joined: u.at || "", last: d.last || "", where: d.where || "", app: d.app || "", web: d.web || "", behind: isBehind(d.app, top) }; });
+    return json({ ok: true, people, build: Number((top || {}).build) || 0, ver: (top || {}).ver || "" });
+  }
+
   const me = await whoIs(env, p && p.pass);
   if (!me) return json({ error: "Not allowed" }, 403);
 
@@ -109,7 +148,19 @@ export async function usageRoute(req, env, url, h) {
     if (appV) doc.app = appV.trim() + (/^[0-9]{1,5}$/.test(String(p.build || "")) ? " (" + p.build + ")" : "");                       // the build they last used, shown beside "iPhone app"
     if (/^\d+\.\d+\.\d+$/.test(String(p.ver || ""))) doc.web = p.ver;   // the Slate version their copy is running (a saved copy can be older than the newest)
     doc.seen = doc.seen || {}; if (doc.where) doc.seen[doc.where] = doc.last;   // last time in each place
+    // someone new: tell DJ which version they're on. "-" = not new, so their joining date is looked up only once
+    let news = null, fresh = !!doc.told;
+    if (!doc.told) {
+      const u = me.id === "dj" ? {} : Object.values(((await getDoc(env, "users/registry")) || {}).users || {}).find((x) => x && x.id === me.id);
+      if (u && !(String(u.at || "") >= NEW_FROM)) doc.told = "-";
+      else fresh = !!u;   // the list couldn't be read: ask again next time, announce nobody by mistake
+    }
+    if (fresh && doc.told !== "-" && doc.told !== "ok") {
+      news = joinNews(doc.told || "", doc, doc.where === "app" ? await getDoc(env, "stats/app-build") : null);
+      if (news) doc.told = news.told;
+    }
     const r = await putDoc(env, path, { enc: await seal(env, doc) });
+    if (news && r.ok) await tellDJ(env, getDoc, news.msg);
     // the newest build anyone's phone is running: proof that build is out in TestFlight (see /api/usage/app-build)
     const bn = appV && /^[0-9]{1,5}$/.test(String(p.build || "")) ? Number(p.build) : 0;
     if (bn) {

@@ -13,6 +13,9 @@ Claude summaries a day, right away).
   sign-up (`users/registry`, cap 10) with `via: "app"`, and pushes DJ's phones ("Name joined Slate", from `prefs/push`).
 - The walkthrough runs after, as for any new person. Its "Get the iPhone app" step doesn't show in the app.
 
+- 3.331.2 (DJ, Dec 29): within a couple of minutes of opening Slate, a new person's first usage count sends DJ a second push with
+  their app version and whether it's the newest. Same tag as the sign-up push, so it replaces it. See docs/pages/status.md.
+
 ## Why / limits
 - The "in the app" check can be faked from the public site (the repo is public), so app sign-ups are capped for
   everyone together: 10 accounts a day and 30 passcode misses a day (`users/appjoin`, APP_DAY / APP_MISS).
