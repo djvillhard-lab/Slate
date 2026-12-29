@@ -17,7 +17,7 @@ const YT_LG = { nba: ["nba"], nhl: ["nhl"], nfl: ["nfl"], mlb: ["mlb"], ncaaf: [
 // Premier League's own channel posts no goals in the US. A Saturday's goals push each other out of NBC's 15-video feed, so the
 // worker keeps the league's clips from the last 36 hours (KEEP), merged on every look.
 const KEEP = { epl: 1 };
-const NHL_AB = { TB: "TBL", LA: "LAK", NJ: "NJD", SJ: "SJS", WAS: "WSH", MON: "MTL", UTAH: "UTA" };  // ESPN's short names where the NHL's differ
+export const NHL_AB = { TB: "TBL", LA: "LAK", NJ: "NJD", SJ: "SJS", WAS: "WSH", MON: "MTL", UTAH: "UTA" };  // ESPN's short names where the NHL's differ
 
 const unesc = (s) => String(s || "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
 

@@ -23,6 +23,7 @@ upcoming games), --full (the whole page, not just the first screen), --wait seco
 --scene lights (the admin preview of a daily visual on the slate; use with --readonly),
 --snow (as if it's snowing where the person is: falling snow, and the page is dark whatever --look says),
 --readonly (with a passcode: log in but block every save), --golf-demo over|live|pre (a past golf Sunday and a TGL match on the day shown, golf rules on; use with --readonly), --wx-demo (made-up weather on football, soccer and baseball games, every icon in turn), --cw-demo (made-up "watching too" names on every slate game), --frd-demo (made-up friends, an ask and a friend's slate in the Friends sheet), --gate [invite] (no passcode: show the log-in page, or the sign-up page with a pretend invite),
+--ice 1451 (the hockey Live feed's power play line as if the NHL sent that: away goalie, away skaters, home skaters, home goalie),
 --safari (the website in Safari on an iPhone, not the app; invites get a pretend TestFlight link).
 
 Pages: any view SlateApp.go() opens (lineup, games, tv, teams, moments, best, news, settings, notify, rules),
@@ -170,6 +171,7 @@ def main():
         if a == "--frd-demo": frddemo = True; i += 1; continue  # 3.257.0: /api/friends answers with made-up friends
         if a == "--cw-demo": cwdemo = True; i += 1; continue  # 3.255.0: made-up "watching too" names on every game of the day (/api/cowatch)
         if a == "--golf-demo": golfdemo = args[i + 1]; i += 2; continue  # 3.307.0: over|live|pre, a past golf Sunday and a TGL match moved to the day shown, with every golf rule on
+        if a == "--ice": i += 2; continue
         if a == "--wx-demo": wxdemo = True; i += 1; continue  # 3.241.0: made-up weather from /api/wx (every kind of icon, in turn), since Open-Meteo can't be reached from a sandbox
         if a == "--doc": k, f = args[i + 1].split("=", 1); fake_docs[k] = json.load(open(f)); i += 2; continue  # a shared document as this file has it, for this run only
         if a == "--font": font = args[i + 1]; i += 2; continue
@@ -321,6 +323,12 @@ def main():
             try: lead_cache[lg] = subprocess.run(["node", os.path.join(ROOT, "scripts", "leaders_local.mjs"), *lg.split(" ")], capture_output=True, text=True, timeout=60).stdout or '{"error":"none"}'
             except Exception as e: lead_cache[lg] = json.dumps({"error": str(e)})
         route.fulfill(body=lead_cache[lg], content_type="application/json")
+    def ice_local(route):  # /api/ice (who is on the power play) from this copy of the worker; --ice 1451 answers that instead
+        if "--ice" in sys.argv: return route.fulfill(body=json.dumps({"sk": sys.argv[sys.argv.index("--ice") + 1]}), content_type="application/json")
+        import subprocess
+        try: out = subprocess.run(["node", os.path.join(ROOT, "scripts", "ice_local.mjs"), route.request.url.split("?", 1)[1]], capture_output=True, text=True, timeout=20, env=dict(os.environ, NODE_USE_ENV_PROXY="1")).stdout or '{"error":"none"}'
+        except Exception as e: out = json.dumps({"error": str(e)})
+        route.fulfill(body=out, content_type="application/json")
     mvd_cache = {}
     def moved_local(route):  # /api/moved (worker/moved.js, 3.313.0) from this copy of the worker, before it's deployed
         q = dict(x.split("=", 1) for x in route.request.url.split("?", 1)[1].split("&") if "=" in x); k = q.get("lg", "") + " " + q.get("team", "")
@@ -369,6 +377,7 @@ def main():
             if cwdemo: page.route(re.compile(r".*/api/cowatch$"), cw_demo)
             if frddemo: page.route(re.compile(r".*/api/friends$"), frd_demo)
             page.route(re.compile(r".*/api/depth\?.*"), depth_local)
+            page.route(re.compile(r".*/api/ice\?.*"), ice_local)
             page.route(re.compile(r".*/api/leaders\?lg=\w+$"), leaders_local)
             page.route(re.compile(r".*/api/leaders\?lg=\w+&p=\w+$"), leaders_local)  # the Stats page (worker/lgstats.js, 3.311.0)
             page.route(re.compile(r".*/api/tranks\?.*"), tranks_local)
