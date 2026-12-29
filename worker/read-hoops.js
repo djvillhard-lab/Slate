@@ -103,30 +103,41 @@ function runNow(P) {
   for (let k = P.length - 1; k > 0; k--) { const da = P[k].away - P[k - 1].away, dh = P[k].home - P[k - 1].home; if (da <= 0 && dh <= 0) continue; const w = dh > 0 ? "home" : "away"; if (s && w !== s) break; s = w; n += Math.max(da, dh); at = P[k]; }
   return { side: s, n, at };
 }
+// why play is stopped, or "": a break between periods, a timeout, or nothing new from ESPN for STILL (a review, an injury)
+const STILL = 100000;
+function hoopsStop(G, L, now) {
+  const q = G.plays.filter((x) => !/^(sub|other)$/.test(x.kind)).pop() || L;
+  if (q.kind === "end") return L.per === G.reg / 2 ? "halftime" : L.per === G.reg ? "the end of regulation, with overtime to come" : L.per > G.reg ? "the end of an overtime period" : "the end of the " + ORD[L.per] + " quarter";
+  return /^(time|tv)$/.test(q.kind) ? "a timeout" : L.wall > 0 && now - L.wall >= STILL && now - L.wall < 25 * 60000 ? "a long stoppage" : "";
+}
 // ---- is there something to say? ----
 // DJ (Dec 27, 2026): "Ensure basketball is following a similar rule", like football's couple a drive: at most 3 lines a quarter (6 a half in men's college, 2 an
 // overtime), and only at a turn in the game: a new quarter, a big run, a late lead change, a timeout after a while, or a long stretch with nothing said
 export function hoopsMoment(G, reads, now) {
-  const P = G.plays, L = P[P.length - 1], last = reads[reads.length - 1]; if (!G.live || G.brk || !L || L.kind === "end") return null;
+  const P = G.plays, L = P[P.length - 1], last = reads[reads.length - 1], said = reads.filter((x) => x.text).pop(); if (!G.live || !L) return null;
+  // long stoppages, on top of the lines below (DJ, Dec 29, 2026): one line each, never soon after another
+  const stop = hoopsStop(G, L, now), gap = Math.abs(L.lead), had = reads.filter((x) => x.stop).pop(), moved = (x) => P.slice(P.findIndex((y) => y.id === x.pid) + 1).some((y) => !/^(sub|other|time|tv|end)$/.test(y.kind));
+  if (stop && P.length >= 30 && !(L.per >= G.reg && (gap >= 25 || (L.left < 240 && gap >= 16) || (L.left < 30 && gap > 0))) && !(had && !moved(had)) && !reads.some((x) => x.pid === L.id && x.text) && !(said && now - Date.parse(said.at) < (/^(halftime|the end of)/.test(stop) ? 45000 : 210000))) return { why: stop, stop: 1, poss: "p" + L.per, pid: L.id };
+  if (G.brk || L.kind === "end") return null;
   const lead = Math.abs(L.lead); if (L.per >= G.reg && (L.left < 20 || lead >= 25 || (L.left < 240 && lead >= 16))) return null;   // the result is settled, or no time left to say anything
   const len = L.per > G.reg ? 300 : G.men ? 1200 : G.nba ? 720 : 600, max = L.per > G.reg ? 2 : G.men ? 6 : 3, yes = (why) => ({ why, poss: "p" + L.per, pid: L.id });
-  const mine = reads.filter((x) => x.poss === "p" + L.per); if (mine.filter((x) => x.text).length >= max || mine.length >= max * 2) return null;
+  const mine = reads.filter((x) => x.poss === "p" + L.per && !x.stop); if (mine.filter((x) => x.text).length >= max || mine.length >= max * 2) return null;
   const from = last ? P.findIndex((x) => x.id === last.pid) : -1, was = P[from], news = P.slice(from + 1).filter((x) => !/^(sub|other)$/.test(x.kind)); if (!news.length || (last && now - Date.parse(last.at) < 60000)) return null;
   const gone = was && was.per === L.per ? was.left - L.left : len - L.left, run = runNow(P), old = runNow(P.slice(0, from + 1));   // game time since the last line, or since this quarter began
-  if (L.per > 1 && !mine.length && gone >= 60 && gone < 240) return yes("a new period is under way");
+  if (L.per > 1 && !mine.length && !(said && said.stop && was === P.find((x) => x.id === said.pid)) && gone >= 60 && gone < 240) return yes("a new period is under way");
   if (last && gone >= 60 && run.n >= 8 && (old.side !== run.side || old.n < 8)) return yes("a run of " + run.n + " points in a row");
   if (was && gone >= 45 && L.per >= G.reg && L.left <= 300 && lead <= 6 && Math.sign(was.lead) !== Math.sign(L.lead)) return yes("the lead changed hands or the game is tied, late");
-  if (gone >= 120 && news.slice(-3).some((x) => x.kind === "time" || x.kind === "tv")) return yes("a timeout");
   return gone >= 210 ? yes("a long stretch") : null;
 }
 
 // ---- what Claude is given ----
-export function hoopsFacts(G, reads, last, past) {
+export function hoopsFacts(G, reads, last, past, stop) {
   const PT = (past || {}).teams || {}, PP = (past || {}).players || {};
   const P = G.plays, L = P[P.length - 1], A = G.teams[G.sides.away], H = G.teams[G.sides.home]; if (!A || !H || !L) return null;
   const f = [], calls = [], add = (s) => f.push(s), perN = (n) => (n > G.reg ? "overtime" : ORD[n] + (G.men ? " half" : " quarter")), per = perN(L.per), here = P.filter((x) => x.per === L.per), T = [A, H], len = L.per > G.reg ? 300 : G.men ? 1200 : (G.nba ? 720 : 600);
   const lead = Math.abs(L.lead), up = L.lead > 0 ? H : A, down = L.lead > 0 ? A : H, us = up.home ? "home" : "away", them = up.home ? "away" : "home";
   add(`Score: ${A.name} ${L.away}, ${H.name} ${L.home}. ${L.clock} left in the ${per}.${lead ? ` The ${up.name} lead by ${lead}.` : " The game is tied."}`);
+  if (stop) add(`Play is stopped: ${stop}.`);
   const talk = P.filter((x) => !/^(sub|other|tv)$/.test(x.kind)).slice(-4); add(`The latest plays, oldest first: ${talk.map((x) => x.t.replace(/\.$/, "")).join("; ")}.`);
   if (last) { const w = P.find((x) => x.id === last.pid); if (w && w.per === L.per && w.left - L.left >= 20) add(`Since the last line, ${mmss(w.left - L.left)} of game time ago: ${A.name} ${L.away - w.away}, ${H.name} ${L.home - w.home}.`); }
   const base = f.length;
@@ -186,12 +197,12 @@ export function hoopsFacts(G, reads, last, past) {
     if (n.reb >= 5 && n.reb < 10) offer(`reb:${s.id}:10`, ch("reb", 10), `${n.reb} rebounds now, ${Math.round(A("reb") || 0)} a game lately`);
     if (n.reb >= 4 && n.ast >= 4 && n.pts >= 8) offer(`tri:${s.id}`, ch("pts", 10) * ch("reb", 10) * ch("ast", 10), `${n.pts} points, ${n.reb} rebounds, ${n.ast} assists now`);
   });
-  return { sport: "hoops", women: G.women, facts: f, base, calls, teams: T, pid: L.id };
+  return { sport: "hoops", women: G.women, facts: f, base, calls, stop, teams: T, pid: L.id };
 }
 // the basketball half of the instructions (readPrompt in read.js)
 export const HOOPS_WORDS = {
   game: "basketball",
-  why: (F, m) => (m.why === "a long stretch" ? "a few minutes have gone by since the last line" : m.why === "a timeout" ? "a team called a timeout: say what led to it or what to watch when play starts again" : m.why),
+  why: (F, m) => (m.why === "a long stretch" ? "a few minutes have gone by since the last line" : m.why),
   tips: `- After a run, say who is behind it or what stopped working for the other team, only from the facts.
 - A player on the bench right now can't be the one to watch, unless the line is about being without that player.
 - Never guess who will be rested, sit or play how long.`,

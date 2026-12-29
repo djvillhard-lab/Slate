@@ -171,13 +171,29 @@ export function markCall(G, rd) {
 // ---- when there is something to say ----
 // Football (DJ, Dec 27, 2026: "maybe a couple times per drive ... value than quantity"): one try as a drive starts, then one more after a play that changed it
 // (a long gain, a sack or big loss, a long flag, into the red zone, a 4th down made), or on a long drive that has had nothing yet
+// Long stoppages (DJ, Dec 29, 2026: "try to write analysis of some sort during longer stoppages of play"): breaks between quarters, halftime, the two-minute
+// warning, timeouts, and anything else that holds up play for STILL. One line a stoppage, on top of the drive's own two, never soon after another line
+export const STILL = 100000, stopGap = (why) => (/^(halftime|the end of)/.test(why) ? 45000 : 210000);
+export const stalled = (L, now) => L.wall > 0 && now - L.wall >= STILL && now - L.wall < 25 * 60000;
+function footStop(G, L, now) {
+  if (/^End of Half/i.test(L.ty) || (G.brk && L.per === 2 && !secs(L.clock))) return L.per === 2 ? "halftime" : "the end of regulation, with overtime to come";
+  if (/^End /i.test(L.ty)) return L.per === 4 ? "the end of regulation, with overtime to come" : "the end of the " + (L.per > 4 ? "overtime period" : ord(L.per) + " quarter");
+  return /warning/i.test(L.ty) ? "the two-minute warning" : /timeout/i.test(L.ty) ? "a timeout" : stalled(L, now) ? "a long stoppage" : "";
+}
 export function readMoment(G, reads, now) {
   const L = G.plays[G.plays.length - 1], d = G.poss[G.poss.length - 1], last = reads[reads.length - 1];
+  const said = reads.filter((x) => x.text).pop(), since = (x) => { const i = G.plays.findIndex((y) => y.id === x.pid); return G.plays.filter((y) => y.i > i && y.snap).length; };
+  const why0 = G.live && L && d && G.plays.filter((x) => x.snap).length >= 8 ? footStop(G, L, now) : "", gap = L ? Math.abs(L.home - L.away) : 0;
+  if (why0) {
+    const over = L.per >= 4 && (gap >= 25 || (!secs(L.clock) && gap > 0) || (L.per === 4 && secs(L.clock) <= 120 && gap > 8)), had = reads.filter((x) => x.stop).pop();
+    if (!over && !(had && !since(had)) && !reads.some((x) => x.pid === L.id && x.text) && !(said && now - Date.parse(said.at) < stopGap(why0))) return { why: why0, stop: 1, poss: d.start, pid: L.id };
+  }
+  if (said && said.stop && since(said) < 3) return null;   // the stoppage's line covers the start of what comes next
   if (!G.live || G.brk || !L || !d || d.done || !L.eOff && !d.plays.length) return null;
   const lead = Math.abs(L.home - L.away), left = secs(L.clock), yes = (why) => ({ why, poss: d.start, pid: L.id });
   if (L.per === 4 && ((left <= 120 && lead > 0 && score(G, d.off, L) > 0) || lead >= 25)) return null;   // running out the clock
   if (last && (last.pid === L.id || now - Date.parse(last.at) < 25000)) return null;
-  const mine = reads.filter((x) => x.poss === d.start), snaps = d.plays.filter((x) => x.snap);
+  const mine = reads.filter((x) => x.poss === d.start && !x.stop), snaps = d.plays.filter((x) => x.snap);
   if (!mine.length && snaps.length < 3) return yes("new");
   if (mine.filter((x) => x.text).length >= PER_DRIVE || mine.length >= TRIES || !L.snap && L.kind !== "flag" || L.eOff !== d.off) return null;
   const from = mine.length ? G.plays.findIndex((x) => x.id === mine[mine.length - 1].pid) : -1; if (snaps.filter((x) => x.i > from).length < GAP_SNAPS) return null;
@@ -208,23 +224,26 @@ export function footStars(G) {
   for (const t of [d && d.off, ...Object.keys(G.teams).filter((x) => !d || x !== d.off)]) for (const [k, n] of [["rec", 2], ["rush", 1], ["pass", 1]]) Object.values(sum).filter((o) => o.t === t && o.k === k && o.y >= 15).sort((a, b) => b.y - a.y).slice(0, n).forEach((o) => { const id = G.ids[t + "|" + o.n]; if (id && !out.includes(id)) out.push(id); });
   return out;
 }
-export function readFacts(G, reads, last, past) {
+export function readFacts(G, reads, last, past, stop) {
   const PT = (past || {}).teams || {}, PP = (past || {}).players || {}, pOf = (tid, n) => PP[G.ids[tid + "|" + n]], up = (y, all) => all.find((t) => t > y), RY = [50, 75, 100, 125, 150, 200], QY = [200, 250, 300, 350, 400];
   const L = G.plays[G.plays.length - 1], d = G.poss[G.poss.length - 1], O = G.teams[d.off], D = Object.values(G.teams).find((t) => t.id !== d.off); if (!O || !D) return null;
   const f = [], calls = [], o = O.name, df = D.name, snaps = G.plays.filter((x) => x.snap), mine = snaps.filter((x) => x.off === O.id), sc = score(G, O.id, L), A = G.teams[G.sides.away], H = G.teams[G.sides.home];
-  const add = (s) => f.push(s), old = G.poss.filter((x) => x.off === O.id && x.done && x.plays.length), y2e = d.plays.length || L.eOff === O.id ? L.eY2e : d.from;
+  const add = (s) => f.push(s), old = G.poss.filter((x) => x.off === O.id && x.done && x.plays.length), S = stop ? G.plays.filter((x) => x.eOff === O.id && x.i >= d.at).pop() || { eDown: 0, eY2e: d.from } : L, y2e = d.plays.length || S.eOff === O.id ? S.eY2e : d.from, idle = !!stop && !!d.done;   // S: the last play that says where the ball is. idle: nobody has it (halftime, after a score)
   add(`Score: ${A.name} ${L.away}, ${H.name} ${L.home}. ${L.per > 4 ? "Overtime" : ord(L.per) + " quarter"}, ${L.clock} left in it.`);
-  add(`The ${o} have the ball${L.eDown ? ": " + ord(L.eDown) + " and " + (L.eY2e <= L.eDist ? "goal" : L.eDist) + ", " : ", "}${y2e} yards from the end zone (${y2e > 50 ? "their own " + (100 - y2e) : y2e === 50 ? "midfield" : "the " + df + " " + y2e}).${y2e <= 45 ? " A field goal from here would be about " + (y2e + 18) + " yards." : ""}`);
-  if (d.plays.length) {
-    const s = d.plays.filter((x) => x.snap), rn = s.filter((x) => x.kind === "run"), P = d.plays[d.plays.length - 1], mv = P.y2e - P.eY2e;
-    add(`This drive: started ${d.from} yards from the end zone, ${count(s.length, "play")}, ${count(rn.length, "run")} and ${count(s.length - rn.length, "pass play")}.`);
-    if (s.length >= 3) add(`This drive's plays before the last one: ${s.filter((x) => x !== P).slice(-3).map((x) => `${ord(x.down)} and ${x.dist}, ${x.kind === "run" ? "a run" : x.kind === "sack" ? "a sack" : x.kind === "scramble" ? "a scramble" : x.caught ? "a catch" : "an incomplete pass"}${x.kind === "pass" && !x.caught ? "" : ` for ${x.yds} yards`}`).join("; ")}.`);
-    add(`The last play: ${P.t.slice(0, 260)}${P.eOff === O.id && Math.abs(mv) < 100 ? ` It moved the ball ${mv >= 0 ? "forward " + mv : "back " + -mv} yards.` : ""}${mv < 0 && P.y2e <= 45 ? ` Before it, a field goal would have been about ${P.y2e + 18} yards.` : ""}`);
-  } else {
-    add(`This drive is just starting. How they got the ball: ${L.t.slice(0, 260)}`);
-    if (old.length >= 3 && y2e < Math.min(...old.map((x) => x.from)) - 4) add(`This is the ${o}' best starting spot of the game.`);
+  if (stop) add(`Play is stopped: ${stop}.${idle ? ` The last drive, by the ${o}, ended with ${/^t|^m|^f/.test(d.done) ? "a " + d.done : d.done}.` : ""}`);
+  if (!idle) {
+    add(`The ${o} have the ball${S.eDown ? ": " + ord(S.eDown) + " and " + (S.eY2e <= S.eDist ? "goal" : S.eDist) + ", " : ", "}${y2e} yards from the end zone (${y2e > 50 ? "their own " + (100 - y2e) : y2e === 50 ? "midfield" : "the " + df + " " + y2e}).${y2e <= 45 ? " A field goal from here would be about " + (y2e + 18) + " yards." : ""}`);
+    if (d.plays.length) {
+      const s = d.plays.filter((x) => x.snap), rn = s.filter((x) => x.kind === "run"), P = d.plays[d.plays.length - 1], mv = P.y2e - P.eY2e;
+      add(`This drive: started ${d.from} yards from the end zone, ${count(s.length, "play")}, ${count(rn.length, "run")} and ${count(s.length - rn.length, "pass play")}.`);
+      if (s.length >= 3) add(`This drive's plays before the last one: ${s.filter((x) => x !== P).slice(-3).map((x) => `${ord(x.down)} and ${x.dist}, ${x.kind === "run" ? "a run" : x.kind === "sack" ? "a sack" : x.kind === "scramble" ? "a scramble" : x.caught ? "a catch" : "an incomplete pass"}${x.kind === "pass" && !x.caught ? "" : ` for ${x.yds} yards`}`).join("; ")}.`);
+      add(`The last play: ${P.t.slice(0, 260)}${P.eOff === O.id && Math.abs(mv) < 100 ? ` It moved the ball ${mv >= 0 ? "forward " + mv : "back " + -mv} yards.` : ""}${mv < 0 && P.y2e <= 45 ? ` Before it, a field goal would have been about ${P.y2e + 18} yards.` : ""}`);
+    } else {
+      add(`This drive is just starting. How they got the ball: ${L.t.slice(0, 260)}`);
+      if (old.length >= 3 && y2e < Math.min(...old.map((x) => x.from)) - 4) add(`This is the ${o}' best starting spot of the game.`);
+    }
+    if (!d.plays.length) add(y2e >= 60 ? "That is an ordinary starting spot or a long field, not a head start." : y2e <= 45 ? "That is a short field." : "That is a slightly better starting spot than usual.");
   }
-  if (!d.plays.length) add(y2e >= 60 ? "That is an ordinary starting spot or a long field, not a head start." : y2e <= 45 ? "That is a short field." : "That is a slightly better starting spot than usual.");
   const base = f.length;   // where things stand: always known, whatever the line is built on
   if (old.length) add(`${o} drives so far, first to latest: ${old.map((x) => x.done).join(", ")}.`);
   const theirs = G.poss.filter((x) => x.off === D.id && x.done && x.plays.length); if (theirs.length) add(`${df} drives so far, first to latest: ${theirs.map((x) => x.done).join(", ")}.`);
@@ -233,34 +252,40 @@ export function readFacts(G, reads, last, past) {
   // points in a row by one team
   let run = 0, who = ""; for (let k = G.plays.length - 1; k > 0; k--) { const a = G.plays[k], b = G.plays[k - 1], da = a.away - b.away, dh = a.home - b.home; if (da > 0 || dh > 0) { const w = da > 0 ? A.name : H.name; if (who && w !== who) break; who = w; run += Math.max(da, dh); } }
   if (run >= 10) add(`The ${who} have scored the last ${run} points.`);
-  // how they open each new set of downs
-  const f1 = mine.filter((x) => x.down === 1 && x.kind !== "scramble"), r1 = f1.filter((x) => x.kind === "run").length, h1 = f1.slice(-6);
-  if (f1.length >= 6) add(`${o} on 1st down in this game: runs on ${r1} of ${f1.length}, passes on ${f1.length - r1}. Of the latest ${h1.length}: runs on ${h1.filter((x) => x.kind === "run").length}, passes on ${h1.filter((x) => x.kind !== "run").length}.`);
-  const t3 = mine.filter((x) => x.down === 3), c3 = t3.filter((x) => x.first).length; if (t3.length >= 3) add(`${o} on 3rd down: ${c3} for ${t3.length}.${(PT[O.id] || {}).third ? ` This season they make ${Math.round(PT[O.id].third)}% of them.` : ""}`);
-  const t7 = t3.filter((x) => x.dist >= 7); if (t7.length >= 3 && t7.length < t3.length) add(`${o} on 3rd down with 7 yards or more to go: ${t7.filter((x) => x.first).length} for ${t7.length}.`);
-  // receivers and runners, counted from the plays
-  const rec = {}; mine.forEach((x) => { if (x.kind !== "pass" || !x.to) return; const r = rec[x.to] = rec[x.to] || { n: x.to, tgt: 0, c: 0, y: 0, half: 0, t3: 0 }; r.tgt++; if (x.down === 3) r.t3++; if (x.per > 2) r.half++; if (x.caught) { r.c++; r.y += x.yds; } });
-  const B = (k, n) => G.box[k + "|" + O.id + "|" + n] || {}, own = (a, b) => (a >= 0 ? a : b);
-  Object.values(rec).forEach((r) => { const b = B("receiving", r.n); r.c = own(b.receptions, r.c); r.y = own(b.receivingYards, r.y); r.tgt = Math.max(r.c, own(b.receivingTargets, r.tgt)); });
-  const top = Object.values(rec).sort((a, b) => b.tgt - a.tgt || b.y - a.y).slice(0, 3).filter((r) => r.tgt >= 3);
-  top.forEach((r) => add(`${r.n} (${o}): ${count(r.c, "catch", "catches")} for ${r.y} yards on ${count(r.tgt, "target")}${L.per > 2 && r.half ? ", " + count(r.half, "target") + " since halftime" : ""}${r.t3 >= 2 ? ", " + r.t3 + " of the targets on 3rd down" : ""}.${pastSay(pOf(O.id, r.n), "rec", "receiving yards", up(r.y, RY))}`));
-  const car = {}; mine.forEach((x) => { if (x.kind !== "run" || !x.by) return; const r = car[x.by] = car[x.by] || { n: x.by, c: 0, y: 0 }; r.c++; r.y += x.yds; });
-  Object.values(car).forEach((r) => { const b = B("rushing", r.n); r.c = own(b.rushingAttempts, r.c); r.y = own(b.rushingYards, r.y); });
-  Object.values(car).sort((a, b) => b.c - a.c).slice(0, 2).filter((r) => r.c >= 4).forEach((r) => add(`${r.n} (${o}): ${r.c} carries for ${r.y} yards.${pastSay(pOf(O.id, r.n), "rush", "rushing yards", up(r.y, RY))}`));
-  const qb = (mine.filter((x) => x.qb).slice(-1)[0] || {}).qb; if (qb) { const q = mine.filter((x) => x.kind === "pass" && x.qb === qb), c = q.filter((x) => x.caught), l5 = q.slice(-6), b = B("passing", qb); if (q.length >= 5) add(`${qb}, ${o} quarterback: ${own(b.completions, c.length)} for ${own(b.passingAttempts, q.length)}, ${own(b.passingYards, c.reduce((s, x) => s + x.yds, 0))} yards, ${count(own(b.passingTouchdowns, q.filter((x) => x.td).length), "touchdown")}, ${count(own(b.interceptions, q.filter((x) => x.pick).length), "interception")}. ${l5.filter((x) => x.caught).length} for the latest ${l5.length}.${pastSay(pOf(O.id, qb), "pass", "passing yards")}`); }
-  const sk = mine.filter((x) => x.kind === "sack"); if (sk.length >= 2) add(`The ${df} have ${sk.length} sacks in this game${sk.filter((x) => x.p === G.poss.length - 1).length ? ", " + sk.filter((x) => x.p === G.poss.length - 1).length + " on this drive" : ""}.${(PT[D.id] || {}).sacks ? ` They average ${PT[D.id].sacks} a game.` : ""}`);
-  const big = mine.filter((x) => /pass|run|scramble/.test(x.kind) && !x.lost && x.yds >= 20 && (x.kind !== "pass" || x.caught)); if (big.length >= 2) add(`${o} gains of 20 yards or more: ${big.length}, the longest ${Math.max(...big.map((x) => x.yds))} yards.`);
-  const rz = old.filter((x) => x.plays.some((y) => y.y2e <= 20)); if (rz.length >= 2) add(`${o} drives that reached the ${df} 20 in this game: ${rz.length}, with ${count(rz.filter((x) => x.done === "touchdown").length, "touchdown")} and ${count(rz.filter((x) => x.done === "field goal").length, "field goal")}.${(PT[O.id] || {}).rz ? ` This season ${Math.round(PT[O.id].rz)}% of their trips there end in a touchdown.` : ""}`);
+  // one team's side of it: habits, receivers and runners, the quarterback, sacks taken, big gains, trips near the end zone
+  const about = (O, D) => {
+    const o = O.name, df = D.name, mine = snaps.filter((x) => x.off === O.id), old = G.poss.filter((x) => x.off === O.id && x.done && x.plays.length);
+    // how they open each new set of downs
+    const f1 = mine.filter((x) => x.down === 1 && x.kind !== "scramble"), r1 = f1.filter((x) => x.kind === "run").length, h1 = f1.slice(-6);
+    if (f1.length >= 6) add(`${o} on 1st down in this game: runs on ${r1} of ${f1.length}, passes on ${f1.length - r1}. Of the latest ${h1.length}: runs on ${h1.filter((x) => x.kind === "run").length}, passes on ${h1.filter((x) => x.kind !== "run").length}.`);
+    const t3 = mine.filter((x) => x.down === 3), c3 = t3.filter((x) => x.first).length; if (t3.length >= 3) add(`${o} on 3rd down: ${c3} for ${t3.length}.${(PT[O.id] || {}).third ? ` This season they make ${Math.round(PT[O.id].third)}% of them.` : ""}`);
+    const t7 = t3.filter((x) => x.dist >= 7); if (t7.length >= 3 && t7.length < t3.length) add(`${o} on 3rd down with 7 yards or more to go: ${t7.filter((x) => x.first).length} for ${t7.length}.`);
+    // receivers and runners, counted from the plays
+    const rec = {}; mine.forEach((x) => { if (x.kind !== "pass" || !x.to) return; const r = rec[x.to] = rec[x.to] || { n: x.to, tgt: 0, c: 0, y: 0, half: 0, t3: 0 }; r.tgt++; if (x.down === 3) r.t3++; if (x.per > 2) r.half++; if (x.caught) { r.c++; r.y += x.yds; } });
+    const B = (k, n) => G.box[k + "|" + O.id + "|" + n] || {}, own = (a, b) => (a >= 0 ? a : b);
+    Object.values(rec).forEach((r) => { const b = B("receiving", r.n); r.c = own(b.receptions, r.c); r.y = own(b.receivingYards, r.y); r.tgt = Math.max(r.c, own(b.receivingTargets, r.tgt)); });
+    const top = Object.values(rec).sort((a, b) => b.tgt - a.tgt || b.y - a.y).slice(0, 3).filter((r) => r.tgt >= 3);
+    top.forEach((r) => add(`${r.n} (${o}): ${count(r.c, "catch", "catches")} for ${r.y} yards on ${count(r.tgt, "target")}${L.per > 2 && r.half ? ", " + count(r.half, "target") + " since halftime" : ""}${r.t3 >= 2 ? ", " + r.t3 + " of the targets on 3rd down" : ""}.${pastSay(pOf(O.id, r.n), "rec", "receiving yards", up(r.y, RY))}`));
+    const car = {}; mine.forEach((x) => { if (x.kind !== "run" || !x.by) return; const r = car[x.by] = car[x.by] || { n: x.by, c: 0, y: 0 }; r.c++; r.y += x.yds; });
+    Object.values(car).forEach((r) => { const b = B("rushing", r.n); r.c = own(b.rushingAttempts, r.c); r.y = own(b.rushingYards, r.y); });
+    Object.values(car).sort((a, b) => b.c - a.c).slice(0, 2).filter((r) => r.c >= 4).forEach((r) => add(`${r.n} (${o}): ${r.c} carries for ${r.y} yards.${pastSay(pOf(O.id, r.n), "rush", "rushing yards", up(r.y, RY))}`));
+    const qb = (mine.filter((x) => x.qb).slice(-1)[0] || {}).qb; if (qb) { const q = mine.filter((x) => x.kind === "pass" && x.qb === qb), c = q.filter((x) => x.caught), l5 = q.slice(-6), b = B("passing", qb); if (q.length >= 5) add(`${qb}, ${o} quarterback: ${own(b.completions, c.length)} for ${own(b.passingAttempts, q.length)}, ${own(b.passingYards, c.reduce((s, x) => s + x.yds, 0))} yards, ${count(own(b.passingTouchdowns, q.filter((x) => x.td).length), "touchdown")}, ${count(own(b.interceptions, q.filter((x) => x.pick).length), "interception")}. ${l5.filter((x) => x.caught).length} for the latest ${l5.length}.${pastSay(pOf(O.id, qb), "pass", "passing yards")}`); }
+    const sk = mine.filter((x) => x.kind === "sack"); if (sk.length >= 2) add(`The ${df} have ${sk.length} sacks in this game${sk.filter((x) => x.p === G.poss.length - 1).length ? ", " + sk.filter((x) => x.p === G.poss.length - 1).length + " on this drive" : ""}.${(PT[D.id] || {}).sacks ? ` They average ${PT[D.id].sacks} a game.` : ""}`);
+    const big = mine.filter((x) => /pass|run|scramble/.test(x.kind) && !x.lost && x.yds >= 20 && (x.kind !== "pass" || x.caught)); if (big.length >= 2) add(`${o} gains of 20 yards or more: ${big.length}, the longest ${Math.max(...big.map((x) => x.yds))} yards.`);
+    const rz = old.filter((x) => x.plays.some((y) => y.y2e <= 20)); if (rz.length >= 2) add(`${o} drives that reached the ${df} 20 in this game: ${rz.length}, with ${count(rz.filter((x) => x.done === "touchdown").length, "touchdown")} and ${count(rz.filter((x) => x.done === "field goal").length, "field goal")}.${(PT[O.id] || {}).rz ? ` This season ${Math.round(PT[O.id].rz)}% of their trips there end in a touchdown.` : ""}`);
+    return { top, car, qb, big };
+  };
+  const { top, car, qb, big } = about(O, D); if (stop) about(D, O);   // a stoppage is time to look at both teams
   if (L.per === 2 || L.per >= 4) { const s = secs(L.clock); if (s <= 240) add(L.per === 2 ? `Halftime is ${L.clock} away.` : `${L.clock} left in the ${L.per > 4 ? "overtime" : "game"}; the ${o} ${sc > 0 ? "lead by " + sc : sc < 0 ? "trail by " + -sc : "are tied"}.`); }
   // the predictions on offer (DJ, Dec 28, 2026: "the predictions can't be obvious"): only ones that came true between about 3 and 6 times in 10 from
   // this kind of spot on finished games (`p`, never shown). Claude takes one only when tonight or the season gives a reason
   const all = (reads || []).filter((x) => x.call), open = new Set(all.filter((x) => !x.res).map((x) => x.call)), done = new Set(all.filter((x) => x.poss === d.start || LONG.test(x.call)).map((x) => x.call)), left = secs(L.clock), game = L.per > 4 ? 0 : (4 - L.per) * 900 + left;
   const can = (id, p, why) => { if (open.size < 4 && open2(p) && !open.has(id) && !done.has(id)) calls.push({ id, say: callSay(id, G), why, p }); };
-  if (!((L.per === 2 || L.per >= 4) && left < 100)) {   // too little time left for a drive to play out
-    const down = L.eDown >= 3 ? .7 : 1; can("td", usual(TD_FROM, y2e) * down, y2e + " yards from the end zone"); can("points", usual(POINTS_FROM, y2e) * down, y2e + " yards from the end zone");
+  if (!idle && !((L.per === 2 || L.per >= 4) && left < 100)) {   // too little time left for a drive to play out
+    const down = S.eDown >= 3 ? .7 : 1; can("td", usual(TD_FROM, y2e) * down, y2e + " yards from the end zone"); can("points", usual(POINTS_FROM, y2e) * down, y2e + " yards from the end zone");
     if (big.length >= 2 && y2e > 40) can("big", .33, big.length + " gains of 20 or more already");
   }
-  if (L.per >= 3 && L.per <= 4 && game >= 240) {
+  if ((L.per >= 3 || stop === "halftime") && L.per <= 4 && game >= 240) {
     if (sc < 0 && sc >= -3) can("win:" + O.id, .45, "they trail by " + -sc); if (sc > 0 && sc <= 3) can("win:" + D.id, .42, `the ${df} trail by ${sc}`);
     const ahead = sc > 0 ? O : D, m = Math.abs(sc); if (m >= 4 && m <= 9) can("by10:" + ahead.id, game > 1200 ? .45 : .38, `the ${ahead.name} lead by ${m}`);
   }
@@ -269,10 +294,11 @@ export function readFacts(G, reads, last, past) {
     // the most eye-catching target that is still a real question
     const t = (k === "pass" ? QY.slice(1) : RY).filter((v) => v > y && v >= (k === "pass" ? 250 : 75) && open2(chance(k, y, av, game / 3600, v))).pop(); if (t) can(`yds:${k}:${id}:${t}`, chance(k, y, av, game / 3600, t), `${y} now, ${Math.round(av)} a game lately`);
   }
-  return { sport: "football", teams: [O, D], facts: f, base, calls, fresh: !d.plays.length, off: O, def: D, pid: L.id, poss: d.start };
+  return { sport: "football", teams: [O, D], facts: f, base, calls, stop, fresh: !d.plays.length, off: O, def: D, pid: L.id, poss: d.start };
 }
 
 export const RD_SCHEMA = { type: "object", additionalProperties: false, required: ["from", "text", "call", "worth"], properties: { from: { type: "array", items: { type: "integer" } }, text: { type: "string" }, call: { type: "string" }, worth: { type: "boolean" } } };
+const STOP_WHY = (w) => `play is stopped (${w}), so there is time to read. Take a step back: ${/^(halftime|the end of)/.test(w) ? "what has decided the game so far, or the one thing to watch when play starts again" : "one thing about how this game is going, for either team, that is easy to miss while the ball is moving"}. ${w === "a long stoppage" ? "Why play is stopped is not known: never mention or guess the reason" : "Don't mention the stoppage itself"}`;
 const FOOT_WORDS = {
   game: "football",
   why: (F, m) => (m.why === "new" ? "the " + F.off.name + " have the ball" + (F.fresh ? " and this drive is just starting" : "") : m.why === "long drive" ? "this drive is getting long. Say what is keeping it going or what could stop it" : "the last play mattered (" + m.why + ")"),
@@ -294,7 +320,7 @@ export function readPrompt(F, moment, reads) {
 What is known, counted from this game's plays:
 ${F.facts.map((x, i) => i + 1 + ". " + x).join("\n")}
 
-Why now: ${W.why(F, moment)}.
+Why now: ${F.stop ? STOP_WHY(F.stop) : W.why(F, moment)}.
 ${past.length ? "\nThe latest lines already shown, oldest first. Never the same player, stat or idea again:\n" + past.join("\n") + "\n" : ""}
 Predictions you may make. The app prints it under your line and keeps score of how many come true. Each could really go either way:
 ${F.calls.length ? F.calls.map((c) => `- ${c.id} = "${c.say}" (${c.why}; from a spot like this it comes true about ${Math.round(c.p * 10)} times in 10)`).join("\n") : "- none this time"}
@@ -314,7 +340,7 @@ call: the id of one prediction exactly as written, or "none". Predictions are th
 The right feel (made-up teams and numbers; never borrow their phrases):
 ${W.feel}
 worth: true only if a fan who is watching closely would still say "huh, I didn't know that" or would watch the next plays differently because of it. A line that says again where the ball is, what down it is, what the last play did or that a down is important is not worth it.
-A good case for a prediction that could go either way is worth it. When there is neither, answer with an empty from, an empty text, "none" and worth false. Staying quiet is better than filler.`;
+A good case for a prediction that could go either way is worth it. When there is neither, answer with an empty from, an empty text, "none" and worth false. Staying quiet is better than filler.${F.stop ? " But play is stopped now and a fan is waiting, so try harder: unless every fact here is dull or already used, there is a line in one of them." : ""}`;
 }
 
 const WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
@@ -361,7 +387,7 @@ ok: false only when something in it is really wrong:
 - it leads a fan to expect the opposite of the prediction shown under it: "${c.say}".` : ""}
 Otherwise ok is true. Looking ahead ("watch for", "could", "look for") is an opinion and always fine, and so is leaving things out, rounding down to the point, or a wording you would have put differently.${c ? " The prediction itself is a guess on purpose: don't judge whether it will come true." : ""}
 problem: when ok is false, what is wrong in one short sentence; otherwise an empty string.
-worth: is it worth interrupting someone who is watching? true when it points out something about this game they likely hadn't put together (a pattern, a player taking over or going quiet, what one play changed for both teams). false when it mostly says again what is on the screen (score, down, spot, last play), only says that a moment matters, strings unrelated numbers together, or repeats an idea from the lines already shown.${c ? " With a prediction under it, a line that gives a real reason for that prediction is worth it." : ""} Already shown:
+worth: is it worth interrupting someone who is watching? true when it points out something about this game they likely hadn't put together (a pattern, a player taking over or going quiet, what one play changed for both teams).${F.stop ? " Play is stopped right now and the fan has time, so a line that sums up something true and specific about how this game has gone is worth it too." : ""} false when it mostly says again what is on the screen (score, down, spot, last play), only says that a moment matters, strings unrelated numbers together, or repeats an idea from the lines already shown.${c ? " With a prediction under it, a line that gives a real reason for that prediction is worth it." : ""} Already shown:
 ${(F.past || []).map((x) => "- " + x).join("\n") || "- none yet"}`;
 }
 
@@ -403,7 +429,7 @@ export const kitOf = (path) => (/^football\//.test(path) ? FOOT : HOOPS);
 // what the page gets: every line so far, oldest first, with its call's words and mark
 const shown = (K, G, reads) => reads.filter((x) => x.text).map((x) => { const m = x.call ? K.mark(G, x) : null; return { pid: x.pid, text: x.text, at: x.at, say: x.call ? K.say(G, x) : "", r: m ? m.r : null, gpid: m ? m.pid : "" }; });
 // a tuning run may bring the lines a replay has shown so far
-const prevOf = (p) => (Array.isArray(p) ? p : []).slice(-RD_GAME).map((x) => ({ pid: String(x.pid || ""), poss: String(x.poss || ""), text: clean(x.text).slice(0, 200), call: String(x.call || "").slice(0, 40), at: String(x.at || "").slice(0, 30), quiet: x.quiet ? 1 : 0, on: (Array.isArray(x.on) ? x.on : []).slice(0, 3).map((t) => String(t).slice(0, 80)) }));
+const prevOf = (p) => (Array.isArray(p) ? p : []).slice(-RD_GAME).map((x) => ({ pid: String(x.pid || ""), poss: String(x.poss || ""), text: clean(x.text).slice(0, 200), call: String(x.call || "").slice(0, 40), at: String(x.at || "").slice(0, 30), quiet: x.quiet ? 1 : 0, stop: x.stop ? 1 : 0, on: (Array.isArray(x.on) ? x.on : []).slice(0, 3).map((t) => String(t).slice(0, 80)) }));
 
 export async function readRoute(env, me, p, x) {   // x: { json, ctx, getDoc, mergeDoc, ask, logUsage, ctDay }
   const ev = String(p.ev || ""), path = String(p.path || "");
@@ -413,7 +439,7 @@ export async function readRoute(env, me, p, x) {   // x: { json, ctx, getDoc, me
   const espn = fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/summary?event=${ev}`, { cf: { cacheTtl: 5 } }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const K = kitOf(path), doc = tune ? {} : (await x.getDoc(env, docPath)) || {}, reads = (tune ? prevOf(p.prev) : Object.values(doc.reads || {})).sort((a, b) => (a.at < b.at ? -1 : 1));
   const sum = await espn; if (!sum) return x.json({ error: "Couldn't reach ESPN" }, 502);
-  const G = K.game(tune ? K.cut(sum, Math.min(900, Number(p.at))) : sum, path), last = reads[reads.length - 1], now = tune ? (G.plays[G.plays.length - 1] || {}).wall || 0 : Date.now();
+  const G = K.game(tune ? K.cut(sum, Math.min(900, Number(p.at))) : sum, path), last = reads[reads.length - 1], now = tune ? (G.plays[G.plays.length - 1] || {}).wall + (p.late ? STILL : 0) || 0 : Date.now();   // late: as if nothing had happened since that play
   const moment = reads.length >= RD_GAME ? null : K.moment(G, reads, now);
   const done = (more) => x.json(Object.assign({ ok: true, reads: shown(K, G, reads) }, more));
   if (!moment) return done();
@@ -423,7 +449,7 @@ export async function readRoute(env, me, p, x) {   // x: { json, ctx, getDoc, me
   const facts = async () => {
     const add = await pastFill(path, ev, Object.keys(G.teams), K.stars(G), past, tune ? 8 : K.max).catch(() => null);
     if (add) { past = { teams: Object.assign({}, past.teams, add.teams), players: Object.assign({}, past.players, add.players) }; if (!tune) await x.mergeDoc(env, docPath, { past: add }); }
-    const F = K.facts(G, marked, last, past); if (F) { F.why = moment.why; freshFacts(F, G, reads); } return F;
+    const F = K.facts(G, marked, last, past, moment.stop ? moment.why : ""); if (F) { F.why = moment.why; freshFacts(F, G, reads); } return F;
   };
   const day = (((await x.getDoc(env, "stats/usage")) || {}).days || {})[x.ctDay()] || {};
   if ((Number(day.usd) || 0) >= (Number(env.CLAUDE_DAY_USD) || 15) || ((day.by || {}).read || 0) >= RD_DAY) return done({ paused: true });
@@ -442,7 +468,7 @@ export async function readRoute(env, me, p, x) {   // x: { json, ctx, getDoc, me
     if (w.spent.output_tokens) await x.logUsage(env, "read", w.spent).catch(() => {});
     if (w.err) { console.log("read failed", ev, w.err); return null; }
     if (w.quiet) console.log("read quiet", ev, moment.pid, w.why, JSON.stringify(w.tries).slice(0, 500));
-    const rd = Object.assign({ v: RD_V, poss: moment.poss, pid: moment.pid, at: new Date().toISOString() }, w.ans || { quiet: 1 });
+    const rd = Object.assign({ v: RD_V, poss: moment.poss, pid: moment.pid, at: new Date().toISOString() }, moment.stop ? { stop: 1 } : {}, w.ans || { quiet: 1 });
     await x.mergeDoc(env, docPath, { reads: { [moment.pid]: rd } }); return rd;
   })();
   x.ctx.waitUntil(job.catch(() => {}));   // finishes and is saved for everyone even if this phone closes the page
