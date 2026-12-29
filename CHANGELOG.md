@@ -6,6 +6,11 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.0.5 (Dec 29, 2026)
+TestFlight: 3.307.4 (76), no new build (web only)
+- Today's Slate: no more spotlights left on the page. After the Game of the day's visual plays, the slate looks normal again, with only the "Game of the day" label on the card. Tap the label to play it again.
+- With Reduce Motion on, only the label shows.
+
 ## 4.0.4 (Dec 29, 2026)
 TestFlight: 4.0.3, no new build (web only)
 - Basketball Live feed: Big plays now catches big second-half shots before the last 5 minutes, like Chance Mallory's three that tied Virginia-Clemson at 56. The shot has to tie the game or take the lead, and have two of these: it's a three, it's the shooter's third straight make, the shooter has his team's last 8 points, or it swings the win chance 10% or more.

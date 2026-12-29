@@ -8,14 +8,15 @@
   // 3.310.0 (DJ, same day: "should play when the user scrolls to have the chiefs game shown on their slate. It freezes, the
   // visual plays, and highlights the game and says something like game of the day ... whatever reasoning Slate had for
   // choosing it"): a scene plays the first time its game's card is in view, once a day. The page glides that card into place
-  // and holds still for about 5 seconds; a tap anywhere skips. Then a quiet picture stays for the day.
+  // and holds still for about 5 seconds; a tap anywhere skips. Then the slate is back to normal, with only the
+  // "Game of the day" label on the card (DJ, Dec 29: "remove the spotlights lighting on my slate page"; two soft beams used to stay).
   // It never starts under a finger. While it plays, redraws wait (render, renderLineup) and one follows it.
   // Drawing is CSS animation (styles/140-scenes.css); the only script while it plays keeps the page and the light on the card.
   var SCENES = {
-    lights: { name: "Stadium lights", ok: true, find: scnBigGame, draw: scnLights, still: scnLightsStill, ms: 5200, card: "scn-lit",
+    lights: { name: "Stadium lights", ok: true, find: scnBigGame, draw: scnLights, ms: 5200,
       art: "M5 3h14v8H5zM9.7 3v8M14.3 3v8M5 7h14M12 11v10M8.5 21h7" },
     // the same Game of the day, in basketball's own look; it goes ahead of the lights (DJ said yes Dec 29)
-    intro: { name: "Arena intro", ok: true, find: function (gs, any) { var r = scnBigGame(gs); if (!r || (!any && BX_SPORT[r.g.league] !== "bball")) return null; r.score = 2; return r; }, draw: scnIntro, still: scnIntroStill, ms: 5200, card: "scn-duel",
+    intro: { name: "Arena intro", ok: true, find: function (gs, any) { var r = scnBigGame(gs); if (!r || (!any && BX_SPORT[r.g.league] !== "bball")) return null; r.score = 2; return r; }, draw: scnIntro, ms: 5200,
       art: "M4 21L9 7h6l5 14M12 3v4M9 7L5 4M15 7l4-3" }
   };
   var SCN = { id: "", pick: null, played: false, seen: false, play: null, late: false, down: false, moved: false, upAt: 0, since: 0, io: null, wait: 0 };
@@ -50,20 +51,16 @@
   function scnKey() { return state.date + "|" + SCN.pick.id + "|" + (SCN.pick.r ? SCN.pick.r.g.id : ""); }
   function scnPlayed() { return SCN.played || (!scnTry() && scnGet("slate-scene-played") === scnKey()); }
   function scnDraw() {
-    var p = SCN.pick, on = !!p, box = $("scene"), k = on ? p.id : "";
-    var still = on && (REDUCED || scnPlayed());  // the quiet picture, once it has played (Reduce Motion: from the start)
-    if (box && (!still || SCN.id !== k)) { box.remove(); box = null; }
-    SCN.id = k;
-    document.documentElement.toggleAttribute("data-scene", on);
-    if (still && !box) { box = el("div", "scn scn-" + k); box.id = "scene"; box.setAttribute("aria-hidden", "true"); SCENES[k].still(box); document.body.appendChild(box); }
-    scnCard(still && p.r ? p.r.g : null); scnRoom(); scnWatch(on && !still); scnBar();
+    var p = SCN.pick, on = !!p, done = on && (REDUCED || scnPlayed());  // Reduce Motion: never plays, only the label
+    SCN.id = on ? p.id : "";
+    scnCard(done && p.r ? p.r.g : null); scnRoom(); scnWatch(on && !done); scnBar();
   }
   function scnRow1() { var g = SCN.pick && SCN.pick.r && SCN.pick.r.g; return g ? [].filter.call(document.querySelectorAll("#lineup-body .g.panel"), function (c) { return c.scnId === g.id; })[0] : null; }
   // DJ, Dec 28: "Game of the day slightly covers top buttons". The label sits on the card's top edge; when that card comes first,
   // under Friends, Suggestions and View, it moves down until the label clears them. From the start, so nothing jumps after the scene
   function scnRoom() {
     var c = scnRow1(), row = document.querySelector("#lineup-body .sl-sort-row"), b = row && row.querySelector(".sl-sort");
-    if (!c || !b || REDUCED || !b.getClientRects().length || getComputedStyle(row).position === "fixed") return;
+    if (!c || !b || !b.getClientRects().length || getComputedStyle(row).position === "fixed") return;
     var short = b.getBoundingClientRect().bottom + 6 - (c.getBoundingClientRect().top - (DESIGN === "marquee" ? 23 : c.closest(".sl2") ? 17 : 12)); if (short <= 0) return;
     var m = c.closest("#lineup-body.sl2") ? c.closest(".tgroups") : row.classList.contains("ride") ? null : c.closest(".tgroup"); m = m || c.parentElement;
     m.style.setProperty("padding-top", Math.ceil((parseFloat(getComputedStyle(m).paddingTop) || 0) + short) + "px", "important");
@@ -131,21 +128,20 @@
   }
   function scnEnd(me, now) {
     if (SCN.play !== me) return;
-    clearTimeout(me.end); SCN.play = null; document.documentElement.setAttribute("data-scene", "");
+    clearTimeout(me.end); SCN.play = null; document.documentElement.removeAttribute("data-scene");
     me.box.id = ""; me.box.classList.add("gone"); if (now) me.box.remove(); else setTimeout(function () { me.box.remove(); }, 500);
     if (SCN.late) { SCN.late = false; render(); } else scnDraw();
   }
   // a redraw waits for the end; leaving the slate ends it
   var renderScn = render; render = function () { if (SCN.play) { if (state.view === "lineup") { SCN.late = true; return; } scnEnd(SCN.play, true); } return renderScn.apply(this, arguments); };
-  // the game that gave the day its scene: its card on the slate wears the scene too
+  // the game that gave the day its scene: a label on its card
   function scnCard(g) {
     document.querySelectorAll("#lineup-body .scn-card").forEach(function (x) { x.remove(); });
     if (!g) return;
     document.querySelectorAll("#lineup-body .g.panel").forEach(function (c) {
       if (c.scnId !== g.id) return;
-      var i = el("i", "scn-card " + SCENES[SCN.id].card); i.setAttribute("aria-hidden", "true"); c.appendChild(i);
       // DJ: "Plays once in a day, but ... they should be able to trigger it again": its label on the card plays it again
-      if (REDUCED) return;
+      if (REDUCED) { c.appendChild(el("span", "scn-card scn-tag plain", SCN.pick.r.title)); return; }
       var b = el("button", "scn-card scn-tag"); b.type = "button"; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l12-7.5z"/></svg>'; b.appendChild(el("span", null, SCN.pick.r.title));
       b.setAttribute("aria-label", SCN.pick.r.title + ". Play " + SCENES[SCN.id].name + " again");
       b.addEventListener("click", function (e) { e.stopPropagation(); scnAgain(); }); c.appendChild(b);
@@ -157,8 +153,6 @@
 
   // ---- Stadium lights: night falls on all but the big game's card, the lamps strike and stutter on, and the beams find it ----
   function scnRay(x, y, a, cls) { var r = el("i", "scn-ray " + cls); r.style.setProperty("--x", x); r.style.setProperty("--y", y + "px"); r.style.setProperty("--a", a - 24 + "deg"); return r; }
-  // what stays for the day: soft light from two lamps up out of sight
-  function scnLightsStill(box) { box.appendChild(scnRay("8%", -70, 149, "stay")); box.appendChild(scnRay("92%", -70, 211, "stay")); }
   function scnLights(box, cx, cy) {  // cx, cy: the middle of the card
     var rnd = function (a, b) { return a + Math.random() * (b - a); }, W = window.innerWidth, hole = box.firstChild;
     var banks = W >= 620 ? [[11, 84, 1, .35], [89, 84, 1, .7], [35, 50, .62, 1], [65, 50, .62, 1.2]] : [[19, 84, .92, .35], [81, 84, .92, .8]];
@@ -179,7 +173,7 @@
   }
 
   // ---- Arena intro: the house lights drop, a spotlight in each team's color sweeps in, and the two logos meet over the hardwood ----
-  function scnDuel(g) {  // [left team, right team]: side and color. The colors also dress the card (.scn-duel)
+  function scnDuel(g) {  // [left team, right team]: side and color. The floor and the light around the card use them too
     var pc = {}; try { pc = pairColors(g); } catch (e) {}
     var d = sideOrder(g).map(function (sd, i) { var gray = function (x) { var v = parseInt(x.slice(1), 16), m = [v >> 16, v >> 8 & 255, v & 255]; return Math.max.apply(0, m) - Math.min.apply(0, m) < 40; }, h = hexOk(pc[sd]) ? pc[sd] : i ? "#7fa8ff" : "#ffd27f", alt = g[sd + "Alt"];
       if (gray(h) && hexOk(alt) && !gray(alt) && lum(alt) > .12) h = alt;  // black and gold Iowa gets a gold light, not a gray one
@@ -187,7 +181,6 @@
     document.documentElement.style.setProperty("--scn-l", d[0].c); document.documentElement.style.setProperty("--scn-r", d[1].c);
     return d;
   }
-  function scnIntroStill(box) { scnDuel(SCN.pick.r.g).forEach(function (t, i) { var r = scnRay(i ? "92%" : "8%", -70, i ? 211 : 149, "stay"); r.style.setProperty("--c", t.c); box.appendChild(r); }); }
   function scnCrest(g, sd) {  // the logo made for dark backgrounds; the regular one if that fails; the team's letters if neither loads
     var c = el("div", "scn-crest"), look = teamLook(g[sd]), seg = logoSeg(g[sd + "Logo"]) || (look && look[0]) || "", big = function (dark) { return logoUrl(seg, dark).replace("w=96&h=96", "w=240&h=240"); };
     var letters = function () { c.textContent = ""; c.appendChild(el("b", null, abbr(g, sd))); };
@@ -256,7 +249,7 @@
       document.body.appendChild(b);
     }
     b.querySelector("b").textContent = (t ? "Preview: " : "New visual: ") + SCENES[k].name;
-    b.querySelector("span").textContent = !t ? "Only you see this" : scnWhy(SCN.pick) + (REDUCED ? ". Reduce Motion is on, so only the still picture shows" : "");
+    b.querySelector("span").textContent = !t ? "Only you see this" : scnWhy(SCN.pick) + (REDUCED ? ". Reduce Motion is on, so only the label shows" : "");
   }
   var scnSettings0 = renderSettings;
   renderSettings = function () { scnSettings0(); scnRow(); };
