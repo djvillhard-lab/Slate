@@ -6,6 +6,14 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.2.0 (Dec 29, 2026)
+TestFlight: 4.0.3, no new build (web only)
+- What's new: ESPN opens the exact game, for everyone (DJ tried it on his phone and the game page worked).
+- Tap a game's channel (ESPN, ABC, SEC Network, ESPN+ and the rest of ESPN's channels), then "Open this game in ESPN". That game's page opens in the ESPN app, and you tap Watch there. Without the app, it opens on ESPN's website.
+- It works from game cards, My TVs, Simple mode and the Lock Screen's Watch button when that asks which app. If Slate can't match the game for sure, the button stays "Open ESPN" and works as before.
+- The extra popup DJ got before ESPN opened should be gone: Slate now uses a link the ESPN app opens by itself.
+- The trial's stream button is gone. ESPN's app didn't open the game from it.
+
 ## 4.1.0 (Dec 29, 2026)
 TestFlight: 4.0.3, no new build (web only)
 - What's new: a trial that opens the exact game in the ESPN app. DJ's account only for now.

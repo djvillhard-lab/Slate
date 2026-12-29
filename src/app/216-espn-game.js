@@ -1,11 +1,9 @@
-  // 4.1.0 The exact game in ESPN's app (DJ, Dec 29: "If you have a dependable way or want me try one, set it up now"). A trial in the
-  // Watch sheet that only the admin account sees until it's proven on a phone; "Open ESPN" stays as it was. Both addresses are the ones ESPN's own
-  // public game feed lists for each game: sportscenter://...showGame (the game's page in the ESPN app) and watchespn://showEvent (its stream;
-  // from the old WatchESPN app, so it may do nothing). No private schedule or key is used. A wrong game is worse than none: exactly one game that
-  // day must have both teams, and not be over, or there's no link.
+  // The exact game in ESPN's app, from the Watch sheet. Tried on DJ's phone (4.1.0, Dec 29): the game page opened the right game, the stream
+  // link (watchespn://showEvent) didn't, so it's gone. For everyone since 4.2.0. The game's number
+  // comes from ESPN's public scoreboard. A wrong game is worse than none: exactly one game that day must have both teams, and not be
+  // over; otherwise the button stays "Open ESPN" and opens the app as before.
   function egOn(g, opts) {
-    var own = false; try { own = isAdmin() || localStorage.getItem("slate-user") === "tester"; } catch (e) {}
-    return !!(own && window.SLATE_SELF && g && !g.custom && g.league !== "intl" && bxBase(g.league) && opts.indexOf(APPS.espn) !== -1 && status(g).kind !== "over");
+    return !!(window.SLATE_SELF && g && !g.custom && g.league !== "intl" && bxBase(g.league) && opts.indexOf(APPS.espn) !== -1 && status(g).kind !== "over");
   }
   function egFind(g) {
     var norm = function (x) { return String(x || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }, t = new Date(g.start).getTime(), away = norm(g.away), home = norm(g.home);
@@ -22,33 +20,18 @@
       var e = hit[ids[0]]; return (((e.status || {}).type) || {}).state === "post" ? null : e.id;
     });
   }
-  // [name, web address, app address]: the web address is a game page ESPN's app claims, so iOS can open the app from it too
-  function egGame(g, id) {
-    var p = bxBase(g.league).split("/"), soc = p[0] === "soccer";
-    return ["ESPN", "https://www.espn.com/" + (soc ? "soccer/match" : p[1] + "/game") + "/_/gameId/" + id,
-      "sportscenter://x-callback-url/showGame?sportName=" + p[0] + "&leagueAbbrev=" + p[1] + "&gameId=" + id];
+  // A plain web address, on purpose: ESPN's app claims */game/_/gameId/* and soccer/*/gameId/*, so iOS opens the app straight from it. The app
+  // address (sportscenter://) made iOS ask "Slate wants to open ESPN" first (DJ, Dec 29: "it had an additional popup"). No app: ESPN's website.
+  function egUrl(g, id) {
+    var p = bxBase(g.league).split("/");
+    return "https://www.espn.com/" + (p[0] === "soccer" ? "soccer/match" : p[1] + "/game") + "/_/gameId/" + id;
   }
+  // the sheet's own ESPN button turns into this game's once it's matched: same button, same place, so nothing moves under a thumb
   function egOffer(g, opts, box) {
     if (!egOn(g, opts)) return;
-    var note = el("div", "eg-note", "Trying out: only you see these"), page = el("a", "outline watchopt", "This game's page in ESPN"), live = status(g).kind === "live" && inApp();
-    note.style.cssText = "color:var(--muted);font-size:13px;line-height:18px;margin-top:4px";
-    var strm = live ? el("a", "outline watchopt", "This game's stream in ESPN") : null, bs = strm ? [page, strm] : [page];
-    var shut = function () { setTimeout(function () { $("sheet-watch").classList.remove("open"); }, 300); };
-    box.appendChild(note); bs.forEach(function (b) { b.style.opacity = ".45"; b.setAttribute("aria-disabled", "true"); box.appendChild(b); });   // in place from the start, so nothing moves under a thumb
-    var no = function () { note.textContent = "Couldn't match this game on ESPN for sure. Use Open ESPN."; };
+    var a = box.children[opts.indexOf(APPS.espn)]; if (!a) return;
     egFind(g).then(function (id) {
-      if (!id) return no();
-      var o = egGame(g, id);
-      page.href = o[1]; page.target = "_blank"; page.rel = "noopener"; appFirst(page, o); page.addEventListener("click", shut);
-      if (strm) {
-        strm.href = o[1];
-        // nothing opened within 1.5 s: say so here, rather than opening something else that looks like it worked
-        strm.addEventListener("click", function (e) {
-          e.preventDefault(); note.textContent = "Opening the stream…";
-          location.href = "watchespn://showEvent?gameId=" + id + "&sourceLang=en";
-          setTimeout(function () { note.textContent = document.visibilityState === "hidden" ? "Trying out: only you see these" : "ESPN's app didn't take the stream link."; }, 1500);
-        });
-      }
-      bs.forEach(function (b) { b.style.opacity = ""; b.removeAttribute("aria-disabled"); });
-    }).catch(no);
+      if (!id) return;
+      a.textContent = "Open this game in ESPN"; a.href = egUrl(g, id);
+    }).catch(function () {});
   }

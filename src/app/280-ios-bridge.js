@@ -68,7 +68,7 @@
     watch: function (n, id) {
       n = String(n || ""); var opts = watchOptions(n);
       if (opts.length === 1) { if (opts[0][2] && inApp()) openApp(opts[0]); else if (NATIVE) nativePost({ t: "open", url: opts[0][1] }); else window.open(opts[0][1], "_blank"); }
-      else if (opts.length > 1) openWatch(n, opts);
+      else if (opts.length > 1) openWatch(n, opts, id && games().filter(function (x) { return String(x.id) === String(id); })[0]);
       else if (id) window.SlateApp.openGame(id);
     },
     day: function (n) {

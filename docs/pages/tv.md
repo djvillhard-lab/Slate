@@ -1,5 +1,5 @@
 # On TV
-Last updated: Dec 29, 2026, 4.1.0
+Last updated: Dec 29, 2026, 4.2.0
 Code: `src/app/210-tv.js` (its new styles are injected from the file as `#tv-css`); TV watch setups in `src/app/215-tv-setups.js` (`#tvs-css`). Filter tabs (All, National TV, Streaming, My TVs) are in `070-navigation.js` and `240-chrome.js`.
 
 ## Done
@@ -37,8 +37,10 @@ Code: `src/app/210-tv.js` (its new styles are injected from the file as `#tv-css
 
 - 4.1.0 (DJ, Dec 29): **exact game in ESPN's app**, a trial for the admin account (and `tester`) in the Watch sheet: `src/app/216-espn-game.js`, called from `openWatch(n, opts, g)`. Works from game cards and My TVs. Both addresses are ones ESPN's public game feed lists per game (`header` / summary `links`): `sportscenter://x-callback-url/showGame?sportName=&leagueAbbrev=&gameId=` (game page; falls back to the espn.com game page, which ESPN's app claims) and `watchespn://showEvent?gameId=` (stream, live games in the iPhone app only; from the retired WatchESPN app, unproven). `egFind` needs both full team names and exactly one unfinished game that day. Not used: `showWatchStream?playID=`, whose id comes only from ESPN's private schedule.
 
+- 4.2.0 (DJ, Dec 29, after trying both on his phone): the game page link worked, the stream link didn't and is removed. For everyone now: `egOffer` turns the sheet's own ESPN button into "Open this game in ESPN" once the game is matched; no match keeps "Open ESPN". The link is the plain espn.com game page (`egUrl`), which ESPN's app claims in its apple-app-site-association file; the `sportscenter://` address gave DJ an extra popup (most likely iOS asking to open ESPN), so it isn't used. Also in Simple mode and the Lock Screen Watch button's sheet.
+
 ## Open
-- ESPN trial (4.1.0): DJ tests both buttons on his phone. If the page one works, give it to everyone and drop the stream one unless it works too. Then add the game to the Live feed's channel button (`fdWatch`, 145), Simple mode (287) and the Lock Screen Watch button (`SlateApp.watch`, 280).
+- This game in ESPN: the Live feed's channel button (`fdWatch`, 145) still needs `g` as `watchLink`'s 4th argument (that file was taken on Dec 29). The Lock Screen Watch button opens ESPN's app directly for ESPN+ only games (one app, no sheet).
 - Second release (DJ picked it): learning from swaps (which leagues/teams land on which TV), and a red "Close game: put it on the main TV?" note.
 - Hidden channels are per phone. Saving them with the profile needs `260-persistence.js` (shared file).
 - Hidden channels still appear on game cards and in the slate; only the On TV page leaves them out.

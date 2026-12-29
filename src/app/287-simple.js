@@ -230,7 +230,7 @@
     if (sc) { if (st.kind === "live") card.appendChild(el("div", "sm-stat live", smLiveText(g, sc))); card.appendChild(el("div", "sm-say", smSay(g, sc))); }
     body.appendChild(card);
     var ch = smChan(g);
-    if (ch && st.kind !== "over") { var wl = watchLink(ch, "sm-btn main wide", "Watch on " + ch); body.appendChild(wl || el("div", "sm-stat", "On " + ch)); }
+    if (ch && st.kind !== "over") { var wl = watchLink(ch, "sm-btn main wide", "Watch on " + ch, g); body.appendChild(wl || el("div", "sm-stat", "On " + ch)); }
     var d = sc ? smSum(g, st.kind === "live") : null;
     if (d) {
       var n = Math.max((d.line.away || []).length, (d.line.home || []).length), sp = BX_SPORT[g.league];
