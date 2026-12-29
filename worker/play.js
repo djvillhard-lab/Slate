@@ -7,7 +7,7 @@ import { friendsOf } from "./friends.js";
 // only their friends): they live under users/, which the public key can't read, and a phone gets its own cut of them from
 // {action: "board"} (boardFor): itself and its accepted friends, with a friend's pick on an unfinished game reduced to a count.
 //   newsdeep/play-day-<day>     the day's list, the same for everyone: up to DAY_MAX games from that day's News write-up (Claude's "picks" first, 3.208.0, then the
-//       day's theme games, then Claude's previews), each with ESPN's spread, total and what each side pays to win (wa, wh, wd) as they stood when the game went on the
+//       day's theme games, then Claude's previews, then ESPN's next biggest close games until there are five, 3.331.1), each with ESPN's spread, total and what each side pays to win (wa, wh, wd) as they stood when the game went on the
 //       list. A line is never changed once it is on the list, so everyone picks against the same number.
 //       { v, day, at, games: [{ ev, lg, away, home, aa, ha, ac, hc, ak, hk, ar, hr, start, tv, soc, fav?, pts?, tot?, tag? }], mu }
 //       A Manchester United game is always on the list, over and above DAY_MAX, with tag "Biggest club in the world" (mu = its event, or "none").
@@ -110,7 +110,8 @@ async function unitedGame(day) {
 
 // 3.268.6: a pick 'em game should be one people can argue about. Outside the day's theme, a game whose spread is bigger than a
 // close game's is left off: more than 10.5 points in football, 9.5 in basketball (no spread in soccer or hockey, so never skipped there)
-const PICK_TIGHT = "2026-12-20";
+// 3.331.1: unless the day has too few close games to make five
+const PICK_TIGHT = "2026-12-20", LOOKS = 12;
 function mismatch(lg, line) {
   const p = Number(line && line.pts) || 0, path = PATHS[lg] || "";
   return /football/.test(path) ? p > 10.5 : /basketball/.test(path) ? p > 9.5 : false;
@@ -146,30 +147,56 @@ export async function daySlate(env, day, now, { getDoc, putDoc }) {
   // from Dec 20 on, the theme's games (the big games Explore leads with) come first, then Claude's picks, then the previews, and a game
   // that is not one of the theme's is skipped when its spread says it is a mismatch (mismatch). Days before keep the old order.
   const feat = ((wire.page || {}).feature || {}).games || [], tight = day >= PICK_TIGHT, themed = {}; feat.forEach((g) => { if (g && g.ev) themed[String(g.ev)] = 1; });
-  let cands = [].concat(tight ? feat : [], wire.picks || [], tight ? [] : feat, wire.previews || []).filter((g) => g && /^\d{5,12}$/.test(String(g.ev || "")) && PATHS[g.lg]);
-  // 3.220.0 (DJ, Dec 9: "Where are the picks for today?"): the write-up failed all morning and the list stayed empty. From 9 AM
-  // Central, a day whose write-up has named no picks fills from ESPN's own biggest games (bigGames), so the list never waits on Claude
+  const cands = [].concat(tight ? feat : [], wire.picks || [], tight ? [] : feat, wire.previews || []).filter((g) => g && /^\d{5,12}$/.test(String(g.ev || "")) && PATHS[g.lg]);
   const ctHour = Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", hour: "2-digit", hourCycle: "h23" }).format(new Date(now)));
-  if (!(wire.picks || []).length && ctHour >= 9 && doc.games.filter((g) => !g.tag).length < DAY_MAX) cands = cands.concat(await bigGames(day, now).catch(() => []));
-  let changed = false;
+  let looks = 0;   // one outside request each: at most LOOKS a run, so the whole ask stays under the worker's limit
   for (const g of doc.games) {   // a game that went on the list before its line was posted gets the line once, while it is still to be played
     if (g.lined || Date.parse(g.start) <= now) continue;
-    const e = await espnGame(g.lg, g.ev); if (!e || e.state !== "pre") continue;
-    if (e.line.pts && !g.pts) { g.fav = e.line.fav; g.pts = e.line.pts; changed = true; } if (e.line.tot && !g.tot) { g.tot = e.line.tot; changed = true; }
-    if (e.line.wa && !g.wa) { g.wa = e.line.wa; g.wh = e.line.wh; if (e.line.wd) g.wd = e.line.wd; changed = true; }
+    looks++; const e = await espnGame(g.lg, g.ev); if (!e || e.state !== "pre") continue;
+    if (e.line.pts && !g.pts) { g.fav = e.line.fav; g.pts = e.line.pts; } if (e.line.tot && !g.tot) { g.tot = e.line.tot; }
+    if (e.line.wa && !g.wa) { g.wa = e.line.wa; g.wh = e.line.wh; if (e.line.wd) g.wd = e.line.wd; }
     if ((g.pts || SOCCER(g.lg)) && g.tot && g.wa) g.lined = 1;
   }
-  for (const c of cands) {
-    if (doc.games.filter((g) => !g.tag).length >= DAY_MAX) break; if (have[c.ev]) continue; have[c.ev] = 1;
-    const e = await espnGame(c.lg, c.ev); if (!e || e.state !== "pre") continue;
-    const st = Date.parse(e.start) || 0; if (!st || st <= now || dayOf(st) !== day) continue;
-    if (tight && !themed[String(c.ev)] && mismatch(c.lg, e.line)) continue;
+  const short = () => doc.games.filter((g) => !g.tag).length < DAY_MAX, last = [];
+  // the spread that keeps a game for last: a mismatch's, or 99 for football and basketball with no spread posted yet. 0: fine now
+  const wait = (lg, line) => (!tight ? 0 : mismatch(lg, line) ? Number(line.pts) : /football|basketball/.test(PATHS[lg]) && !(line && line.pts != null) ? 99 : 0);
+  // one candidate: checked with ESPN and put on the list. how: "named" (the write-up's), "fill" (the next biggest close game), "last" (whatever is left)
+  const add = async (c, how, known) => {
+    if (!known && looks >= LOOKS) return;
+    if (!known) looks++; const e = known || await espnGame(c.lg, c.ev); if (!e || e.state !== "pre") return;
+    const st = Date.parse(e.start) || 0; if (!st || st <= now || dayOf(st) !== day) return;
+    const hold = wait(c.lg, e.line);
+    if (how === "named" ? tight && !themed[String(c.ev)] && mismatch(c.lg, e.line) : how === "fill" && hold) { last.push({ c, e, sp: hold }); return; }
     const S = (v, n) => String(v == null ? "" : v).slice(0, n), g = { ev: String(c.ev), lg: c.lg, away: S(c.away, 60), home: S(c.home, 60), aa: S(c.aa || e.aa, 8), ha: S(c.ha || e.ha, 8), ac: S(c.ac, 7), hc: S(c.hc, 7),
       ak: Number(c.ak) || 0, hk: Number(c.hk) || 0, ar: S(c.ar, 12), hr: S(c.hr, 12), start: e.start, tv: (Array.isArray(c.tv) ? c.tv : []).slice(0, 2).map((x) => S(x, 24)) };
     if (SOCCER(c.lg)) g.soc = 1; if (e.line.pts) { g.fav = e.line.fav; g.pts = e.line.pts; } if (e.line.tot) g.tot = e.line.tot;
     if (e.line.wa) { g.wa = e.line.wa; g.wh = e.line.wh; if (e.line.wd) g.wd = e.line.wd; }
     if ((g.pts || g.soc) && g.tot && g.wa) g.lined = 1;
-    doc.games.push(g); changed = true;
+    doc.games.push(g);
+  };
+  for (const c of cands) {
+    if (!short() || looks >= LOOKS - DAY_MAX) break;   // keeps enough looks for the games that fill in below
+    if (have[c.ev]) continue; have[c.ev] = 1; await add(c, "named");
+  }
+  // 3.331.1 (DJ, Dec 29: "Unless there truly isn't 5 games for picks, let's do 5"): two of the write-up's five were mismatches, and nothing took
+  // their place. A short list now fills with ESPN's next biggest close games (bigGames), once the write-up has named its picks or from 9 AM Central
+  // (3.220.0: the list never waits on Claude). Only when no close game is left, and from 9 AM so the day's spreads are up, do the games
+  // held back go on, smallest spread first. If ESPN failed on any league they wait for the next ask, as a closer game may be there.
+  if (short() && ((wire.picks || []).length || ctHour >= 9)) {
+    const big = await bigGames(day, now).catch(() => Object.assign([], { failed: true }));
+    const pool = big.filter((c) => {
+      if (have[c.ev] || dayOf(Date.parse(c.start)) !== day) return false;
+      const hold = wait(c.lg, { pts: c.sp }); if (hold) last.push({ c, sp: hold }); return !hold;
+    });
+    // the biggest first, but each game a league already has on the list counts 3 against its next one, so five picks aren't all one league, and every 5
+    // points of spread count 1, so of two games about the same size the closer one goes on
+    const size = (c) => c.w - (SOCCER(c.lg) ? 0 : (c.sp || 0) / 5) - 3 * doc.games.filter((g) => g.lg === c.lg).length;
+    while (short() && pool.length) {
+      if (looks >= LOOKS) { big.failed = true; break; }   // out of looks: the next ask carries on
+      let i = 0; pool.forEach((c, j) => { if (size(c) > size(pool[i])) i = j; });
+      await add(pool.splice(i, 1)[0], "fill");
+    }
+    if (ctHour >= 9 && !big.failed) for (const x of last.sort((a, b) => a.sp - b.sp)) { if (!short()) break; await add(x.c, "last", x.e); }
   }
   doc.games.sort((x, y) => Date.parse(x.start) - Date.parse(y.start));
   doc.at = new Date(now).toISOString(); await putDoc(env, path, doc);   // saved even when nothing changed, so the next ask within four minutes is answered from the copy

@@ -72,7 +72,7 @@ async function apPoll(lg, path) {
 // one league's games on one ESPN (Eastern) date, as plain facts
 async function board(lg, path, weight, ymd) {
   const [d, ap] = await Promise.all([fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/scoreboard?dates=${ymd}`, { cf: { cacheTtl: 60 } }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})), apPoll(lg, path)]);
-  return ((d || {}).events || []).map((ev) => {
+  const list = ((d || {}).events || []).map((ev) => {
     const c = (ev.competitions || [])[0] || {}, cs = c.competitors || [], A = cs.find((x) => x.homeAway === "away"), H = cs.find((x) => x.homeAway === "home");
     if (!A || !H || !A.team || !H.team) return null;
     const st = ((ev.status || {}).type || {}), state = st.state === "post" ? "final" : st.state === "in" ? "live" : "not started";
@@ -89,8 +89,11 @@ async function board(lg, path, weight, ymd) {
     if (state === "final") { const hd = []; [A, H].forEach((x) => (x.leaders || []).forEach((l) => { const q = (l.leaders || [])[0], at = q && q.athlete; if (at && at.headshot && at.displayName && !hd.some((y) => y[0] === at.displayName)) hd.push([at.displayName, String(at.headshot.href || at.headshot).replace("https://a.espncdn.com/i/headshots/", "")]); })); if (hd.length) g.heads = hd.slice(0, 6); }
     const note = ((c.notes || [])[0] || {}).headline, hl = ((c.headlines || [])[0] || {}).shortLinkText; if (note) g.note = String(note).slice(0, 90); if (hl) g.headline = String(hl).slice(0, 140);
     g.w = weight + (g.ak && g.hk ? 4 : g.ak || g.hk ? 2 : 0) + (tv.some((n) => NATIONAL.test(n)) ? 2 : 0) + (note ? 1 : 0);
+    const od = state === "not started" ? (c.odds || []).find(Boolean) : null, sp = od && od.spread != null ? Math.abs(Number(od.spread)) : NaN; if (sp >= 0) Object.defineProperty(g, "sp", { value: sp });   // the point spread, for bigGames only: hidden, so it never goes into Claude's facts
     return g;
   }).filter(Boolean);
+  if (!Array.isArray((d || {}).events)) list.failed = true;   // ESPN couldn't be read, which is not the same as no games
+  return list;
 }
 
 // has today's page been written in the current format (or is it being written right now)?
@@ -154,17 +157,19 @@ export async function wireDue(env, getDoc, nowMs) {
 
 // 3.220.0 (DJ, Dec 9: "Where are the picks for today?"): the day's best games straight from ESPN, for Make Picks when no
 // write-up has named its picks (worker/play.js daySlate). Not started, biggest first by the same weight as the write-up's
-// facts (league, ranked teams, national TV, a named event), at most two from one league when three or more have games.
+// facts (league, ranked teams, national TV, a named event), a tie going to the bigger league. All of them (3.331.1: it stopped at ten, two a
+// league, so a list could run dry with good games still to play); daySlate mixes the leagues. Each may carry sp, the scoreboard's spread.
+// failed on the list: a league couldn't be read, so more games may exist.
 export async function bigGames(day, now) {
   const ymd = day.replace(/-/g, "");
   const lgs0 = LGS.concat([["ucl", "soccer/uefa.champions", "", 6], ["uel", "soccer/uefa.europa", "", 1]]);   // Europe's midweek nights too
-  const all = [].concat(...(await Promise.all(lgs0.map(([lg, path, , w]) => board(lg, path, w, ymd).catch(() => [])))))
-    .filter((g) => g.status === "not started" && Date.parse(g.start) > now);
+  const boards = await Promise.all(lgs0.map(([lg, path, , w]) => board(lg, path, w, ymd).catch(() => Object.assign([], { failed: true }))));
+  const all = [].concat(...boards).filter((g) => g.status === "not started" && Date.parse(g.start) > now);
   // soccer has no rankings: the two sides' points a game from their records (W-D-L) stand in, so a meeting of two strong sides ranks first
   const ppg = (r) => { const m = /^(\d+)-(\d+)-(\d+)$/.exec(String(r || "")); if (!m) return 0; const n = +m[1] + +m[2] + +m[3]; return n ? (3 * m[1] + +m[2]) / n : 0; };
-  all.forEach((g) => { if (/^(ucl|uel|epl)$/.test(g.lg)) g.w += Math.round(ppg(g.ar) + ppg(g.hr)); });
-  all.sort((a, b) => b.w - a.w || String(a.start).localeCompare(String(b.start)));
-  const lgs = new Set(all.map((g) => g.lg)).size, per = {}, out = [];
-  for (const g of all) { if (lgs >= 3 && (per[g.lg] || 0) >= 2) continue; per[g.lg] = (per[g.lg] || 0) + 1; delete g.loc; out.push(g); if (out.length >= 10) break; }
-  return out;
+  all.forEach((g) => { if (/^(ucl|uel|epl)$/.test(g.lg)) g.w += ppg(g.ar) + ppg(g.hr); });
+  const big = {}; lgs0.forEach(([lg, , , w]) => { big[lg] = w; });
+  all.sort((a, b) => b.w - a.w || big[b.lg] - big[a.lg] || String(a.start).localeCompare(String(b.start)));
+  all.forEach((g) => { delete g.loc; }); if (boards.some((x) => x.failed)) all.failed = true;
+  return all;
 }

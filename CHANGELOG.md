@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.331.1 (Dec 29, 2026)
+TestFlight: 3.307.4 (76), no new build (web only)
+- Make Picks (DJ: "Unless there truly isn't 5 games for picks, let's do 5"): the day's list now fills up to five games. When a game is left off as a mismatch, the next biggest close game takes its place. Today had stopped at three.
+- The added games come from a mix of leagues when they're about the same size, and the closer game wins a near tie. A lopsided game only goes on when there aren't five close ones left that day.
+- Games already on the list, their lines and any picks you've made stay as they are.
+
 ## 3.331.0 (Dec 29, 2026)
 TestFlight: 3.307.4 (76), no new build (web only)
 What's new: a new look for the Game of the day, waiting for DJ's yes. Nobody else sees it yet.
