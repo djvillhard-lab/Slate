@@ -4,10 +4,12 @@
   // with a small panel that says what it is. New people get it right after the welcome walkthrough; everyone else gets a
   // "A quick tour of Slate" card at the top of the slate. Closing the card asks once more; finishing the tour
   // removes the card. Settings > Help and about > Take the app tour runs it again any time.
-  // DRAFT: only an admin (DJ) sees the card, the Settings row and the tour after the welcome until TOUR_ALL is true.
+  // Was DJ-only until 3.322.0 (TOUR_ALL); now everyone gets the card, the Settings row and the tour after the welcome.
   // Notes: docs/pages/tour.md. The tour only reads other pages' elements and state (dv.tab for Explore, N3.row for the
   // hammer row); it changes nothing in their files.
-  var TOUR_ALL = false;
+  // 3.324.0 (DJ, Dec 29: "Add the app tour for all users"): on for everyone. The banner on the slate goes away once the
+  // tour is started, or for good after its X (with a note pointing to Settings > Help and about).
+  var TOUR_ALL = true;
   // 3.258.0 (DJ, Dec 16): the tour became a walkthrough of what Slate does today, for people already using it. TOUR_REV
   // goes up when the tour gets a real round of new stops: a "done" or "skip" from an older tour no longer counts, so the
   // card comes back once for everyone.
@@ -37,6 +39,8 @@
       }, function () {});
     }, 500);
   })();
+  // the open Duo's two panes are two pages: hiding or starting the tour in one takes the banner off the other too
+  window.addEventListener("storage", function (e) { if (e.key === "slate-tour" && state.view === "lineup" && !tour.open) keepScroll(renderLineup); });
   function tourNav3() { return typeof n3On === "function" && n3On(); }
   function tourGo(v) {
     if (state.view === v) return;
@@ -139,6 +143,7 @@
     if (typeof wl === "object" && wl.open) return;
     if ($("app-wait")) return;  // Safari waiting for the app to open: the app runs the tour on its first open
     tour.open = true; tour.i = 0; tour.preview = !!preview; tour.steps = tourSteps(); tour.ask = false;
+    if (!tour.preview && !tourSeen()) tourMark("taken");   // DJ: "Once taken, remove the banner"
     if (state.menuOpen) { state.menuOpen = false; render(); }
     var o = el("div", "tour"); o.id = "tour"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "App tour");
     // the page stays live under the tour: only the lit thing takes taps (tourGuard), so the shade lets them through
@@ -168,7 +173,6 @@
     tourGo("lineup"); tourTop();
     if (state.view === "lineup") keepScroll(renderLineup);
     if (finished) toast(tour.preview ? "That's the tour a new person gets. Nothing was saved." : "Tour done. Settings > Help and about has it any time.", null, 5000);
-    else if (!tour.preview && tourFor() && !tourSeen()) toast("The tour card stays on your slate until you finish it.", null, 4000);
   }
   // what may be tapped right now: the panel, and the lit button (or, once it has opened, what it opened)
   function tourOk(t) {
@@ -283,10 +287,10 @@
     }
     var go = el("button", "au-go"); go.type = "button";
     go.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>';
-    var sp = el("span"); sp.appendChild(el("b", null, "A quick tour of Slate")); sp.appendChild(el("em", null, "A quick walk through the app.")); go.appendChild(sp);
+    var sp = el("span"); sp.appendChild(el("b", null, "A quick tour of Slate")); sp.appendChild(el("em", null, "A quick walk through the app. Tap to start.")); go.appendChild(sp);
     go.addEventListener("click", function () { tourStart(false); });
-    var x = el("button", "au-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Close the tour card");
-    x.addEventListener("click", function () { tour.ask = true; keepScroll(renderLineup); });
+    var x = el("button", "au-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Hide the tour banner");
+    x.addEventListener("click", function () { tourMark("skip"); keepScroll(renderLineup); toast("Tour hidden. Take it any time from Settings > Help and about > Take the app tour.", null, 6000); });
     c.appendChild(go); c.appendChild(x);
     return c;
   }

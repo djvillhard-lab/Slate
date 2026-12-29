@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.324.0 (Dec 29, 2026)
+TestFlight: 3.296.0, no new build (web only)
+What's new:
+- The app tour is now for everyone. A "A quick tour of Slate" banner sits at the top of the slate; tap it to start.
+- The banner goes away once you start the tour. New people who go through the new user setup never see it, or the one-time "New designs" bubble on View.
+- Tap ✕ to hide it for good. The app says where to find it again: Settings > Help and about > Take the app tour.
 ## 3.323.2 (Dec 28, 2026)
 TestFlight: 3.296.0, no new build (web only)
 - New user setup (DJ): the men's and women's college hoops pages now have a March Madness choice. It covers the NCAA Tournament and the rest of the postseason only. Holiday events and conference tournaments stay in Settings > Slate rules > Events.

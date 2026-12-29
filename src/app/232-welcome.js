@@ -144,6 +144,10 @@
     }
     // 3.253.6 (app review, change 3): when this phone finished the welcome, so tips meant for people who already know Slate wait a few days
     try { localStorage.removeItem("slate-welcome"); localStorage.setItem("slate-joined", String(Date.now())); } catch (e) {}
+    // 3.324.0 (DJ, Dec 29: "The banner should not show for new users that go through the welcome. Same for the old popup
+    // we had for the view button"): the tour banner and the "New designs" bubble on View are for people from before
+    if (typeof tourMark === "function" && typeof tourSeen === "function" && !tourSeen()) tourMark("setup");
+    try { if (typeof VH_DONE !== "undefined") localStorage.setItem("slate-view-hint", VH_DONE); } catch (e) {}
   }
   function wlMarkDone(extra) {
     if (!db || !uid || !slatePass()) return;

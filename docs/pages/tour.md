@@ -1,5 +1,12 @@
 # App tour: back to a guided tour, 8 stops (3.265.0, DJ Dec 16, 2026)
 
+## 3.324.0 (DJ, Dec 29): "Add the app tour for all users"
+- TOUR_ALL is true: everyone gets the "A quick tour of Slate" banner on the slate, the Settings row and the tour at the end of setup.
+- Starting the tour marks it taken ("taken:8"), so the banner goes. ✕ hides it for good ("skip:8", no second question) with a toast pointing to Settings > Help and about > Take the app tour.
+- Anyone who goes through the new user setup (finished or skipped) never gets the banner ("setup:8") or the "New designs" bubble on View (wlClose in 232-welcome.js).
+- Open Duo: a storage listener redraws the other pane so the banner leaves both.
+- 3.321.7: dropped the stadium lights sentence from stop 1.
+
 ## 3.298.0 (DJ, Dec 22): "Not enough steps", "finicky" View, "less highlighting ... a banner at the bottom"
 - No dimming or outlines any more. One small banner at the bottom (just above the bar) says the stop's name and one line; the pulsing finger sits on what to tap.
 - If what to tap is in the bar, the banner moves to the top of the screen so it never covers it.
