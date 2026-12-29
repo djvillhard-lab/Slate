@@ -517,12 +517,12 @@
     if (!rows.length) { c.appendChild(el("p", "dv-tx mu", "No picks from you or your friends yet.")); return c; }
     rows.forEach(function (r, i) {
       if (rows.length > 12 && i >= 10 && !dv.rowsAll && r.u !== me && r.u !== who) return;
-      var sel = who === r.u, d = el(pick ? "button" : "div", "dv-lb" + (r.u === me ? " me" : "") + (sel ? " sel" : ""));
+      var sel = who === r.u, d = el(pick ? "button" : "div", "dv-lb" + (r.u === me ? " me" : "") + (sel ? " dv-on" : ""));
       if (pick) { d.type = "button"; d.addEventListener("click", function () { dv.who = r.u === me ? "" : r.u; dv.pv = "week"; dv.bw = ""; dv.day = {}; renderNews(true); window.scrollTo(0, 0); }); }
-      d.appendChild(el("b", "rk", String(i + 1))); d.appendChild(el("i", null, String(r.n).slice(0, 2))); var n = el("span", "nm"); n.appendChild(el("b", null, r.n + (r.u === me ? " (you)" : ""))); n.appendChild(el("em", null, r.right + "-" + r.wrong + (r.open ? " \u00b7 " + r.open + " open" : "") + (r.nights ? " \u00b7 " + r.nights + " perfect night" + (r.nights > 1 ? "s" : "") : ""))); d.appendChild(n); var bar = el("span", "bar"); bar.style.width = Math.round(8 + 52 * Math.max(0, r.pts) / Math.max(1, rows[0].pts)) + "px"; d.appendChild(bar); var pt = el("strong", null, String(r.pts)); pt.appendChild(el("small", null, "pts")); d.appendChild(pt); c.appendChild(d); });
+      d.appendChild(el("b", "rk", String(i + 1))); d.appendChild(el("i", null, String(r.n).slice(0, 2))); var n = el("span", "nm"); n.appendChild(el("b", null, r.n + (r.u === me ? " (you)" : ""))); n.appendChild(el("em", null, r.right + "-" + r.wrong + (r.open ? " \u00b7 " + r.open + " open" : "") + (r.nights ? " \u00b7 " + r.nights + " \u2605" : ""))); d.appendChild(n); var bar = el("span", "bar"); bar.style.width = Math.round(8 + 52 * Math.max(0, r.pts) / Math.max(1, rows[0].pts)) + "px"; d.appendChild(bar); var pt = el("strong", null, String(r.pts)); pt.appendChild(el("small", null, "pts")); d.appendChild(pt); c.appendChild(d); });
     if (rows.length > 12) { var mr = dvRow(); mr.appendChild(dvBtn(dv.rowsAll ? "Show fewer" : "Show all " + rows.length, "", false, function () { dv.rowsAll = !dv.rowsAll; keepScroll(renderNews); })); c.appendChild(mr); }
     // 3.224.0 (DJ, Dec 11: "Think it says based on percentage when that's not true"): the board ranks by points only (3.219.0)
-    c.appendChild(el("p", "dv-note", "Ranked by points. Underdogs pay more than favorites, so the most right picks doesn't always lead." + (pick && rows.length > 1 ? " Tap a person to see their weeks." : "")));
+    c.appendChild(el("p", "dv-note", "Ranked by points. Underdogs pay more than favorites, so the most right picks doesn't always lead." + (rows.some(function (r) { return r.nights; }) ? " \u2605 counts perfect nights." : "") + (pick && rows.length > 1 ? " Tap a person to see their weeks." : "")));
     if (rows.length === 1 && rows[0].u === me) c.appendChild(el("p", "dv-note", "Only your friends show here. To add someone, tap the two-people button on Today's Slate. They'll show up once they say yes and make a pick."));
     return c;
   }

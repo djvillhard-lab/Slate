@@ -246,6 +246,8 @@
 .dv-me3 b { font-size: 26px; line-height: 1; font-weight: 900; font-stretch: 80%; color: var(--ink); }
 .dv-me3 span { font-size: 11px; font-weight: 700; color: var(--muted); }
 .dv-lb, .dv-rs { display: flex; align-items: center; gap: 10px; min-height: 44px; padding-top: 8px; border-top: 1px solid var(--line); min-width: 0; }
+/* 3.331.3 (Drew's feedback, Dec 29): the lit row was class "sel", which the app's dropdown style also uses (42px tall, with a border), so a two-line row kept 42px and its stats ran into the next row. It is "dv-on" now */
+.dv-lb, .dv-rs { flex: none; padding-bottom: 8px; }
 .dv-lb .rk { flex: none; width: 16px; font-size: 14px; font-weight: 900; color: var(--muted); text-align: center; }
 .dv-lb.me .rk { color: var(--accent); }
 .dv-lb .nm, .dv-rs .nm { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -320,7 +322,7 @@
 .dv-mlr { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
 /* 3.207.0: a leaderboard row is a button on Make Picks (tap a person to see their record) */
 button.dv-lb { width: 100%; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; color: inherit; font: inherit; text-align: left; padding-left: 0; padding-right: 0; padding-bottom: 8px; }
-.dv-lb.sel { background: color-mix(in srgb, var(--accent) 12%, transparent); box-shadow: inset 3px 0 0 var(--accent); padding-left: 8px; }
+.dv-lb.dv-on { background: color-mix(in srgb, var(--accent) 12%, transparent); box-shadow: inset 3px 0 0 var(--accent); margin: 0 -8px; padding-left: 8px; padding-right: 8px; }  /* the highlight reaches past the row, so its rank, name and points line up with the rows around it */
 #dv-rec { scroll-margin-top: 130px; }
 /* 3.207.1: the tag on a Manchester United game in Make Picks ("Biggest club in the world") */
 .dv-crown { align-self: flex-start; padding: 4px 9px; border-radius: 4px; background: #DA291C; color: #FBE122; font-size: 11px; font-weight: 900; letter-spacing: .07em; text-transform: uppercase; line-height: 1.2; }
@@ -360,7 +362,7 @@ button.dv-lb { width: 100%; border: 0; border-top: 1px solid var(--line); border
 .dv-lb.nq > strong, .dv-lb.nq .nm b { color: var(--muted); }
 .dv-lb.nq .bar { background: var(--dim); }
 
-.dv-lb > strong { min-width: 44px; }
+.dv-lb > strong { min-width: 3.8em; }  /* room for "687 pts", so every bar ends in the same place */
 /* 3.217.0: Make Picks, how each team comes in (the write-up's pnotes), between the matchup read and the picks */
 .dv-tp { display: flex; flex-direction: column; gap: 8px; }
 .dv-tp > b { font-size: 11px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }

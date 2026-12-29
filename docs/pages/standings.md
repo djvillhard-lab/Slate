@@ -48,3 +48,8 @@ DJ: "From a team page, should see their standings in their league". `sdgTeamCard
 ## 3.307.0 (Dec 26): golf leagues
 PGA Tour, LPGA, TGL, DP World, Champs Tour and LIV are league tiles after the others, drawn by `glfRender` (166-golf-leagues.js) with their own
 `.seg` switch (standings or money, then schedule). What each has and why: `docs/pages/events.md`, 3.307.0.
+
+## NHL playoff picture (3.331.3, Dec 29, 2026)
+- Nate's feedback: the NHL's Playoff picture showed the top 8 by points per conference. ESPN's `playoffSeed` for the NHL is points-only, so it is not the real format.
+- Now (`sdgNhlWild` in 132-standings.js): per conference, each division's top 3 (from the `level=3` read), then "Wild card" for everyone else with the playoff line after 2. The division holding the conference's top seed goes first.
+- If the two ESPN tables don't match up, or the divisions haven't loaded yet, the plain conference tables show with no line, so the page never shows a wrong line.

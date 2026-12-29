@@ -166,3 +166,7 @@ DJ first tapped "Friends and family only", then: "All are users, there can be fr
 - The move (`moveOld`): copy and check, 5 minutes later bring over late picks, then empty the old `newsdeep/play-...` documents; `users/play-move` {at, n, done}. Any failure refuses the request (503). Once `done` is set everywhere, `moveOld` can be deleted. Backup of Dec 29: project files, `make-picks/backup-dec29/picks.json`.
 - Phone: `dvDoc` asks on demand (5 minutes; 30 for older weeks; again after a lock or a final), no listener. `dvStatDoc` comes with it. Never put picks back in a shared document.
 - Names row: over 4 friends = top 3 + the picked one + More (`dv.whoAll`). Board: over 12 = top 10 + Show all (`dv.rowsAll`). Alone: no rank, no weeks won, and a note on how to add friends.
+
+## Leaderboard row fix (3.331.3, Dec 29, 2026)
+- Drew's feedback: the lit row's stats spilled into the next row. The lit row was class `sel`, and `.sel` is the app's dropdown style (42px tall, with a border, in 020-base.css). It is `dv-on` now. Never reuse `sel` for anything else.
+- The stat line reads "194-159 · 14 open · 2 ★", and the note under the board says what ★ means. Points get a fixed width so the bars end in the same place.

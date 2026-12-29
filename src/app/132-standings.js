@@ -26,6 +26,7 @@
     ".sdg-c.b { font-weight: 800; color: var(--ink); }" +
     ".sdg-line { display: flex; align-items: center; gap: 8px; margin: 2px 0; font-size: 11px; font-weight: 700; color: var(--dim); }" +
     ".sdg-line::before, .sdg-line::after { content: ''; flex: 1; border-top: 1px dashed var(--line); }" +
+    ".sdg-conf { margin: 22px 0 0; font-size: 17px; font-weight: 900; color: var(--ink); }" +
     ".sdg-zone { margin: 8px 0 2px 8px; font-size: 11px; font-weight: 700; color: var(--dim); }" +
     ".tm-stl { display: block; text-align: left; padding: 4px 0; min-height: 28px; }" +
     ".sdg-src { margin: 16px 0 0; font-size: 12px; color: var(--dim); }" +
@@ -66,6 +67,22 @@
       groups.push({ name: String(n.name || "").replace(/^\d{4}(-\d{2})? /, ""), seeded: key === "playoffSeed", rows: rows });
     })(d, "");
     return groups;
+  }
+  // the NHL's playoff format (league rules, not a stat): per conference, each division's top 3 in ESPN's order, then every other
+  // team as the wild card race, in ESPN's conference order. The division with the conference's top seed goes first. null when
+  // ESPN's two tables don't match up (a team missing), so the page shows the plain tables instead of a wrong picture
+  function sdgNhlWild(confs, divs) {
+    var out = [], ok = true;
+    confs.forEach(function (cf) {
+      var ids = {}; cf.rows.forEach(function (r, i) { ids[r.id] = i; });
+      var ds = divs.filter(function (d) { return d.rows.length && d.rows.every(function (r) { return r.id in ids; }); });
+      if (ds.length !== 2 || ds[0].rows.length + ds[1].rows.length !== cf.rows.length) { ok = false; return; }
+      var top = {}, parts = ds.map(function (d) { var rows = d.rows.slice().sort(function (a, b) { return ids[a.id] - ids[b.id]; }).slice(0, 3); rows.forEach(function (r) { top[r.id] = 1; }); return { name: d.name, rows: rows, seeded: true, first: ids[rows[0].id] }; });
+      parts.sort(function (a, b) { return a.first - b.first; });
+      parts.push({ name: "Wild card", rows: cf.rows.filter(function (r) { return !top[r.id]; }), seeded: true, wild: true });
+      out.push({ name: cf.name, parts: parts });
+    });
+    return ok && out.length ? out : null;
   }
   // the columns each sport's table shows: [label, value(row), bold]
   function sdgCols(lg, full) {
@@ -211,6 +228,16 @@
       groups = [pick];
     }
     var soc = BX_SPORT[lg] === "soccer", lines = !div && SDG_LINES[lg] || [], zones = [];
+    // 3.331.3 (Nate's feedback, Dec 29: "it's actually the top 3 teams in each division, plus 2 wildcards"): the NHL playoff
+    // picture is each division's top 3, then the conference's wild card race with the line after the second team, like ESPN's.
+    // ESPN's conference seed ranks by points only, so the 8th by points is not always in. Until the divisions load, no line.
+    if (lg === "nhl" && !div) {
+      var wd = sdgLoad(lg, true).data, wg = wd && sdgNhlWild(groups, wd);
+      if (!wg) groups.forEach(function (gr) { body.appendChild(sdgBox(gr, lg, isMine, [], zones)); });
+      else wg.forEach(function (cf) { body.appendChild(el("h2", "sdg-conf", cf.name)); cf.parts.forEach(function (gr) { body.appendChild(sdgBox(gr, lg, isMine, gr.wild ? [[2, "Playoff line"]] : [], zones)); }); });
+      body.appendChild(el("p", "sdg-src", "The top 3 in each division make the playoffs, plus 2 wild cards in each conference. Standings from ESPN. Tap a team for its page."));
+      return;
+    }
     groups.forEach(function (gr) { body.appendChild(sdgBox(gr, lg, isMine, lines, zones)); });
     if (zones.length) body.appendChild(sdgKey(zones));
     body.appendChild(el("p", "sdg-src", "Standings from ESPN. Tap a team for its page."));

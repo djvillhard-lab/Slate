@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.332.1 (Dec 29, 2026)
+TestFlight: 3.307.4 (76), no new build (web only)
+- Make Picks leaderboard (Drew's feedback, "The text is a bit off in the leader board"): your own row no longer squeezes its stats so they spill into the row below. It grows to fit, and its rank, name and points line up with the other rows.
+- The stats under each name are shorter now: "194-159 · 14 open · 2 ★". A note under the board says ★ counts perfect nights.
+- NHL standings (Nate's feedback): Playoff picture now follows the NHL's real format, like ESPN's. Each division's top 3 are listed first, then a Wild card table with the playoff line after the second team. Before, it showed the top 8 by points in each conference, so the Sharks, third in the Pacific, showed as out.
+
 ## 3.332.0 (Dec 29, 2026)
 TestFlight: 3.307.4 (76), no new build (web only)
 What's new: the Arena intro is on for everyone.
