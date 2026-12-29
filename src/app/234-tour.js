@@ -35,7 +35,7 @@
       if (tourSeen() || !slatePass()) return;
       db.collection("data/users/" + uid).doc("tour").get().then(function (s) {
         var d = s.exists ? s.data() || {} : null;
-        if (d && d.state) { try { localStorage.setItem("slate-tour", d.state); } catch (e) {} if (state.view === "lineup") keepScroll(renderLineup); }
+        if (d && d.state && !(Date.now() - (+localStorage.getItem("slate-tour-dj2") || 0) < 60000)) { try { localStorage.setItem("slate-tour", d.state); } catch (e) {} if (state.view === "lineup") keepScroll(renderLineup); }
       }, function () {});
     }, 500);
   })();
@@ -273,7 +273,10 @@
   // ---------- the card at the top of the slate ----------
   function tourCard() {
     // 3.324.2 (DJ, Dec 29: "Show the banner for me"): DJ's phone gets the banner back once, then it works as for everyone
-    try { if (isAdmin() && !localStorage.getItem("slate-tour-dj1")) { localStorage.setItem("slate-tour-dj1", "1"); localStorage.removeItem("slate-tour"); } } catch (e) {}
+    // 3.324.3: the saved copy in DJ's documents said "done", so it came back a second later and hid the banner again
+    // (DJ: "showed for me for a second and then went away"): clear that copy too, and the other Duo pane doesn't load the old copy for a minute
+    try { if (isAdmin() && !localStorage.getItem("slate-tour-dj2")) { localStorage.setItem("slate-tour-dj2", String(Date.now())); localStorage.removeItem("slate-tour");
+      if (db && uid && slatePass()) db.collection("data/users/" + uid).doc("tour").set({ state: "show:0", at: new Date().toISOString(), v: SLATE_VERSION }).then(function () {}, function () {}); } } catch (e) {}
     if (!tourFor() || !slatePass() || tourSeen() || tour.open) return null;
     if (typeof smOn === "function" && smOn()) return null;
     var c = el("div", "app-upd tour-card"); c.id = "tour-card";

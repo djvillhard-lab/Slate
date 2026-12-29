@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.324.3 (Dec 29, 2026)
+TestFlight: 3.296.0, no new build (web only)
+- App tour (DJ): the banner on DJ's slate showed for a second and then went away, because DJ's saved "tour done" from before loaded right after and hid it. That saved copy is cleared now too, so the banner stays. Other people's banners weren't affected: they had no saved mark.
+
 ## 3.324.2 (Dec 29, 2026)
 TestFlight: 3.296.0, no new build (web only)
 - App tour (DJ): the tour banner comes back once on DJ's phone so DJ can see it. Tapping it or ✕ works the same as for everyone. Nobody else gets it back.
