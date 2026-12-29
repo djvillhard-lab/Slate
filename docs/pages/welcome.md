@@ -173,7 +173,7 @@ app" > TestFlight public link > log in to the app with the new passcode (their s
   `wlMyIn`), then golf (every tour in `EV_ORDER` and F1, always shown), max, after, wal. The leagues page is gone, and
   `a.leagues` is now worked out from the answers (`wlSyncLgs`).
 - Each league page (`wlAnsList`): Every game first, the league's kinds, then Only my teams (with a team there) or
-  No <league> games (without). Every game and Only my teams / No games move on by themselves (unless they came from the
+  No <league> games (without). Only my teams / No games moves on by itself; Every game stays on the page (DJ, Dec 28, 3.320.1) (unless they came from the
   rules page to change one answer). "Skip the rest of the leagues" jumps to the golf page; skipped leagues stay off.
 - Titles shortened to "<League>: which games?" so the folded Duo shows the choices without the heading taking three lines.
 - DJ tries it from Settings > Account > Try the new user setup: it starts blank and saves nothing unless he taps Use these

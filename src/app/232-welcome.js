@@ -397,10 +397,9 @@
             // "Every game" already has everything
             if (o[0] === "all" && ans.all) Object.keys(ans).forEach(function (x) { if (x !== "all") delete ans[x]; });
             if (o[0] !== "all" && ans[o[0]]) delete ans.all;
-            jump = o[0] === "all" && ans.all;
           }
           wlSyncLgs(a); wlKeepScroll();
-          // Every game and Only my teams / No games are whole answers: on to the next league, like a one-answer story page
+          // Only my teams / No games is a whole answer: on to the next league. Every game stays put (DJ, Dec 28: "Don't move to next page if every game is selected")
           if (jump && !wl.ret) setTimeout(function () { if (wl.open) wlGo(1); }, 260);
         }));
       });
