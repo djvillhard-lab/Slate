@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.321.6 (Dec 28, 2026)
+TestFlight: 3.296.0, no new build (web only)
+- Derbies (DJ): each soccer league now names its own derbies in the new user setup and on the Slate rules page. MLS lists El Tráfico, Cascadia, Hell Is Real and the Hudson River derby, not Manchester and El Clásico.
+- The MLS derby rule now knows the real MLS rivalries (Cascadia, Hell Is Real, the Florida and Texas derbies, the Rocky Mountain Cup and more). The Hudson River derby never matched before because ESPN calls the team Red Bull New York. That's fixed.
+- La Liga, Bundesliga and Ligue 1 get a few more derbies too, like the Seville derby, the Nordderby and the Paris derby.
+
 ## 3.321.5 (Dec 28, 2026)
 TestFlight: 3.296.0, no new build (web only)
 - New user setup, favorite teams (DJ): tapping a league no longer scrolls the page down by itself. Its teams open in place.

@@ -50,3 +50,5 @@ turn on for current users."
 - Copies to keep in step: `followed_in` in scripts/tick.py, and worker/slate-kit.js (run scripts/email_kit.py).
 - Simple mode leaves the rule out of its list until the person follows someone.
 - Golfers are separate: they're part of the golf rules (`rules.golfers`).
+
+- 3.321.6 (DJ: "MLS shows derbies and those derbies aren't relevant to MLS"): the Derbies wording is per soccer league (optInfo rival). RIVALS.soccer got real MLS pairs plus a few Ligue 1/Bundesliga/La Liga ones; ESPN names: "Red Bull New York", "CF Montréal" (matched as "cf montr"), "FC Cologne". Keep tick.py RIVALS in step.
