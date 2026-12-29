@@ -395,9 +395,33 @@ button.dv-lb.sel { background: color-mix(in srgb, var(--accent) 12%, transparent
 .dv-wk > span { flex: 1; text-align: center; font-size: 13px; font-weight: 800; color: var(--ink); }
 .dv-wkb { flex: none; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 6px; background: var(--raise); color: var(--ink); font: inherit; font-size: 22px; font-weight: 900; line-height: 1; }
 .dv-wkb:disabled { opacity: .35; }
-.dv-bdd { margin-top: 12px; padding-bottom: 4px; font-size: 11px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.dv-bds { padding: 6px 0 2px; border-top: 1px solid var(--line); text-align: right; font-size: 12px; font-weight: 800; color: var(--muted); }
-.dv-bdt { margin-top: 10px; padding: 10px 0 4px; border-top: 2px solid var(--line); text-align: right; font-size: 15px; font-weight: 900; color: var(--ink); }
+/* Make Picks by week (3.325.0): a bar a week, then a row a day that opens to its games */
+.dv-wbs { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 4px; }
+.dv-wb { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 8px 0; border: 0; border-radius: 8px; background: none; color: var(--muted); font: inherit; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dv-wb[aria-current] { background: var(--raise); box-shadow: inset 0 0 0 1px var(--line); }
+.dv-wb .t { height: 92px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; }
+.dv-wb .t b { font-size: 18px; line-height: 1; font-weight: 900; font-stretch: 80%; color: var(--ink); }
+.dv-wb .t i { width: 28px; border-radius: 4px 4px 0 0; background: var(--dim); opacity: .6; }
+.dv-wb[aria-current] .t i { background: var(--accent); opacity: 1; }
+.dv-wb strong { font-size: 12px; font-weight: 800; font-stretch: 85%; color: var(--ink); }
+.dv-wb em { min-height: 1.2em; font-style: normal; font-size: 12px; font-weight: 700; font-stretch: 85%; }
+.dv-me3.sm b { font-size: 18px; }
+.dv-dy { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 8px 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; color: var(--ink); font: inherit; text-align: left; font-variant-numeric: tabular-nums; }
+.dv-dy .nm { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.dv-dy .nm b { font-size: 15px; font-weight: 800; }
+.dv-mks { display: flex; flex-wrap: wrap; gap: 3px; }
+.dv-mks i { width: 8px; height: 8px; border-radius: 2px; background: var(--dim); } .dv-mks i.ok { background: #2BB673; } .dv-mks i.no { background: var(--live); }
+.dv-dy .rc { flex: none; font-size: 15px; font-weight: 800; color: var(--muted); }
+.dv-dy strong { flex: none; min-width: 52px; text-align: right; font-size: 18px; font-weight: 900; } .dv-dy small { margin-left: 2px; font-size: 11px; font-weight: 700; color: var(--muted); }
+.dv-dy svg { flex: none; width: 16px; height: 16px; color: var(--dim); transform: rotate(90deg); } .dv-dy.open svg { transform: rotate(-90deg); }
+.dv-dyb { display: flex; flex-direction: column; gap: 8px; padding-bottom: 12px; }
+.dv-dg { padding: 8px 10px; border-radius: 6px; background: var(--raise); }
+.dv-dg .gh, .dv-dg .dp { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.dv-dg .gh b { flex: 1; min-width: 0; font-size: 14px; font-weight: 800; color: var(--ink); } .dv-dg .gh em { flex: none; font-style: normal; font-size: 11px; font-weight: 800; color: var(--accent); }
+.dv-dg .dp { padding-top: 6px; font-size: 14px; } .dv-dg .dp > i { flex: none; width: 18px; text-align: center; font-style: normal; font-weight: 900; color: var(--muted); }
+.dv-dg .dp.ok > i, .dv-dg .dp.ok .p { color: color-mix(in srgb, #2BB673 70%, var(--ink)); } .dv-dg .dp.no > i { color: var(--live); }
+.dv-dg .nm { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; } .dv-dg .nm b { font-weight: 800; color: var(--ink); } .dv-dg .nm em { font-style: normal; font-size: 12px; font-weight: 600; color: var(--muted); }
+.dv-dg .p { flex: none; font-weight: 900; color: var(--muted); font-variant-numeric: tabular-nums; }
 /* the rundown's second part (Happening today) starts under a rule with room above it, so its heading reads as a heading */
 .dv .dv-run h4.dv-runsec { margin-top: 8px; padding-top: 16px; border-top: 2px solid color-mix(in srgb, var(--accent) 45%, var(--line)); }
 /* 3.243.4 (DJ: on the unfolded Duo sideways the tiles and pictures were too big): a wide page, 700 points and up.

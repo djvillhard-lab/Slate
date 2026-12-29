@@ -147,3 +147,12 @@ DJ: "What is game of the day today for slate? It should be shown/tagged in the e
 - Picking: an NFL tie is half a win (`pct`); hockey's third number is overtime losses, so it stays as is. A day left empty is judged once more when `GOTD_RULE` is raised; a day with a pick never changes.
 - Check before a pick is in: `shots.py news --readonly --doc "slates/<day>=file.json"`.
 - 3.319.1 (DJ, Dec 28: "Slate should always have a game of the day every day"): `best_game` keeps its bar; when nothing clears it, `next_best` takes the best pair by record from every league, soccer included (its record reads W-D-L). College needs a ranked team to come before other leagues, or an ordinary bowl would have beaten Boxing Day soccer. The reason must be true of that pick; add a new `why` to `SCN_WHY` (292-scenes.js) too. Run over every saved day from Nov 12 to Dec 31, 2026: each had a pick, 8 of 50 from `next_best`.
+
+## Make Picks results by week (3.325.0, Dec 29)
+DJ: "It's difficult to view how I did on my picks over the week and by week and such. Rework that part of the app."
+- Before: results sat under the day's games, a week was one list of up to 90 picks, and only arrows moved between weeks.
+- `dv.pv` = today | week | all (the `.dv-seg` row at the top of Make Picks; it replaces `dv.brd`). Today keeps the day's card, games, this week's board and rules. A tap on a board person opens By week for them. `dv.jump` always goes to Today.
+- By week: `dvWeekBars` (last 5 weeks, 8 on a wide page; the arrows reach older ones; numbers from `play-stats`, so only the chosen week's picks are fetched), `dvBreakdown` (cells, then a row a day, `dv.day` = open days), then that week's board. All time: board, then `dvStats` with Weeks won (ties count for both).
+- The chosen bar uses `aria-current`, not `aria-pressed`: Marquee paints pressed buttons solid accent, which hid the bar.
+- A day's perfect night waits for every winner picked that day to be final, same as `dvScore`.
+- Other people's picks on unfinished games are still only a count.

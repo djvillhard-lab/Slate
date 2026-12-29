@@ -5,6 +5,16 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.325.0 (Dec 29, 2026)
+TestFlight: 3.307.4 (76), no new build (web only)
+What's new:
+- Make Picks has three views at the top: Today, By week and All time. Your results no longer sit at the bottom of the page under the day's games.
+- By week shows every week side by side as bars, with your points, right-wrong record and finish. Tap a week to see its totals, winners, spread and over/under records, and leaderboard.
+- Each day of the week is one row with a green or red mark for every pick. Tap the day to see each game, what you picked and what it paid. Tap someone on the leaderboard to see their weeks the same way.
+- All time adds how many weeks you've won.
+- Fixed: a day could count the perfect night bonus before all of that day's games were final, so it didn't match the week's points.
+- App tour: the Make Picks stop mentions By week.
+
 ## 3.324.3 (Dec 29, 2026)
 TestFlight: 3.307.4 (76), no new build (web only)
 - App tour (DJ): the banner on DJ's slate showed for a second and then went away, because DJ's saved "tour done" from before loaded right after and hid it. That saved copy is cleared now too, so the banner stays. Other people's banners weren't affected: they had no saved mark.

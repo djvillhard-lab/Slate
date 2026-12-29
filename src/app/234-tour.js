@@ -123,7 +123,7 @@
         tap: ['#n3-dr .n3-dra[aria-label="Next day"]'], done: function () { return state.date !== todayInHome(); }, when: function () { return nav3; }, go: slate },
       { title: "Explore", ask: "Tap Explore, on the left of the bar.", text: "The day in sports: headlines, live games, the big games and the finals.",
         tap: ['#n3-bar [data-p="news"]'], done: function () { return state.view === "news"; }, when: function () { return nav3; }, go: slate },
-      { title: "Make Picks", ask: "Tap Make Picks.", text: "Call the winners on the day's best games and climb the leaderboard.",
+      { title: "Make Picks", ask: "Tap Make Picks.", text: "Call the winners on the day's best games. By week shows how you did.",
         tap: [".dv-tabs button:nth-child(2)"], done: function () { return typeof dv === "object" && dv.tab === "play"; }, when: function () { return nav3; },
         go: function () { tourRow(false); tourGo("news"); tourExplore("home"); tourTop(); } },
       { title: "All games", ask: "Tap All games, on the right of the bar.", text: "Every game today, league by league. You can swipe between the three pages too.",
