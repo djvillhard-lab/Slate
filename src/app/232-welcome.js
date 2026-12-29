@@ -272,9 +272,8 @@
     tl.forEach(function (L) {
       var on = wl.tlg === L[0], b = el("button", "wl-chip" + (on ? " on" : ""), L[1]); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", on ? "true" : "false");
       b.addEventListener("click", function () {
-        wl.tlg = on ? "" : L[0]; wl.tlgShut = on; wl.cf = ""; wl.q = ""; wlRender();
-        // bring its teams up, with the league row's last line still in view
-        var bd = document.querySelector("#wl .wl-body"), cd = document.querySelector("#wl .wl-tcard"); if (bd && cd && wl.tlg) bd.scrollTop = Math.max(0, cd.offsetTop - bd.offsetTop - 64);
+        wl.tlg = on ? "" : L[0]; wl.tlgShut = on; wl.cf = ""; wl.q = "";
+        wlKeepScroll();  // 3.321.5 (DJ): picking a league stays put, no scrolling down by itself
       });
       chips.appendChild(b);
     });

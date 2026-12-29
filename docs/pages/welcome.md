@@ -192,3 +192,4 @@ app" > TestFlight public link > log in to the app with the new passcode (their s
   outside `CHOICES` so All games and Worth a look filters don't grow a chip; MATCH.ranked in 050 and tick.py; Slate rules
   page shows it as a fourth ranked choice.
 - Busy nights and earliest start still move on after a tap (not leagues); revisit if DJ says so.
+- 3.321.5: favorite teams page, tapping a league chip keeps the scroll where it is (DJ: "shouldn't auto scroll down the page").
