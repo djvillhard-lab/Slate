@@ -2,6 +2,9 @@
 Last updated: Nov 17, 2026, 3.77.0
 
 ## Done
+- 3.328.0 (DJ, Dec 29: "add links to the bottom of Slate page"): **Daily games**, `dailyGames()` in `178-daily-games.js`, last section on today's slate
+  only (not past or future days, not Simple mode). Five fixed links in `DAILY_GAMES`, same for everyone, open by default, fold saved as `__dgShut`.
+  Links only: no scores or streaks from those sites. Betting lines was removed in the same release (`docs/pages/best-bets.md`).
 - 3.325.2 (DJ, Dec 28: "Some football games on my slate tomorrow don't have a tag showing why they were added"): 3.253.6 hid the "Event"
   corner tag, so a game on only by the Events rule had none. When Event is the only reason, `evTag(g)` (050-slate-engine.js) now names the
   kind of event ("Bowl game", "Playoff", "Tournament"…, from `evGroup`); with another reason, that one shows and Event stays hidden.

@@ -8,7 +8,7 @@ Live at https://slate.djvillhard.workers.dev (Cloudflare Workers, deploys every 
 
 | Page or area | Files in `src/app/` |
 |---|---|
-| The slate (Today's Slate) | `170-slate-page.js` (page), `175-best-bets.js` (Best bets), `050-slate-engine.js` (which games), `180-worth-a-look.js` (Worth a look, learning, rule wording), `190-rules.js` (Slate rules page) |
+| The slate (Today's Slate) | `170-slate-page.js` (page), `178-daily-games.js` (Daily games links), `050-slate-engine.js` (which games), `180-worth-a-look.js` (Worth a look, learning, rule wording), `190-rules.js` (Slate rules page) |
 | A game: quick look and matchup | `140-game.js` (matchup), `145-live-feed.js` (football Live feed), `150-game-row.js` (card and quick look; its box is `trayBlock` in `110-box-score.js`), `100-highlights.js` (live highlight, preview line), `090-box-data.js` + `110-box-score.js` (box scores, soccer lineups) |
 | All games (and the ticker) | `160-all-games.js` |
 | Teams and team pages | `130-teams.js` |

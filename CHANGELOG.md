@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.328.0 (Dec 29, 2026)
+TestFlight: 3.307.4 (76), no new build (web only)
+What's new:
+- Today's Slate has a Daily games section at the bottom, with links to five popular daily sports games: Connections: Sports Edition, Poeltl, Immaculate Grid, Missing 11 and QB Dimes, where you read the defense and make the throw. Each has a line on how it's played and opens the game's own site. Tap the heading to fold it.
+- The Betting lines section is gone from the slate. My bets stays, and you still add a bet with + Add bet on a game's matchup page.
+
 ## 3.327.1 (Dec 28, 2026)
 TestFlight: 3.307.4 (76), no new build (web only)
 - Basketball Live feed: Big plays no longer sits empty until the last 5 minutes. It now also counts big runs like 16-4, a team's first 20-point lead, a deficit of 12 or more cut to 3 or fewer, and a player scoring 12 in a quarter (16 in a men's college half).

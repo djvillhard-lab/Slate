@@ -357,9 +357,9 @@
     if (!slSortPlace.q) { slSortPlace.q = 1; requestAnimationFrame(function () { slSortPlace.q = 0; slSortPlace(); }); setTimeout(slSortPlace, 400); }
     if (loading) return;
     var sg = suggestionBlock("slate"); if (sg) body.appendChild(sg);
-    var bts = betsBlock(lgAll); if (bts) body.appendChild(bts);  // the whole slate: finished games (in their own group) and the Live-only filter must not take picks away (3.45.1)
-    var myb = mybBlock(); if (myb) body.appendChild(myb);  // My bets: the ones you added yourself, under Betting lines (3.86.0)
-    var nlb = newsletterBlock(); if (nlb) body.appendChild(slNlFold(nlb));  // under Betting lines (DJ, 3.65.3)
+    var myb = mybBlock(); if (myb) body.appendChild(myb);  // My bets: the ones you added yourself (3.86.0)
+    var nlb = newsletterBlock(); if (nlb) body.appendChild(slNlFold(nlb));
+    var dgs = dailyGames(); if (dgs) body.appendChild(dgs);  // links to daily sports games (178-daily-games.js)
     // two actions in one panel, like the rest of the slate; Share lives in the header, Clear is a quiet link
     var acts = el("div", "slate-acts"), row = el("div", "sa-row");
     function act(label, path, fn) {
@@ -441,7 +441,7 @@
     });
   }
 
-  // ---- The Athletic Newsletters fold up like Betting lines (DJ, 3.77.0) ----
+  // ---- The Athletic Newsletters fold up (DJ, 3.77.0) ----
   // open until you close it; closed stays closed for you (saved with your settings, like the other slate sections)
   function slNlFold(box) {
     var rows = box.querySelectorAll(".nl-row"), shut = !!(state.slateFold || {}).__nlShut;

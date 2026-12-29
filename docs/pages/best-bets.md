@@ -1,4 +1,7 @@
-# Betting lines (was Best bets)
+# Betting lines (was Best bets): REMOVED in 3.328.0
+**DJ, Dec 29, 2026: "Remove best bets", then "Betting lines, remove it".** The slate section, its picks and its styles are gone. `175-best-bets.js` keeps
+only what My bets uses (`betLines`, `betBoxLine`, `BET_DEF`). Saved days (`data/users/<uid>/betlines`) are untouched but nothing reads them. Everything below is history.
+
 Last updated: Nov 16, 2026, 3.65.3
 Code: `src/app/175-best-bets.js`, styles under "Best bets" in `src/styles/040-components.css`. Its own section on Tonight's Slate, at the bottom of the slate, below Finished. (3.49.0 moved it above Finished; DJ had it moved back in 3.51.2. Don't move it up again.) Since 3.65.3 The Athletic newsletters sit under it (DJ).
 

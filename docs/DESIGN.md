@@ -132,7 +132,7 @@ and some rules use `!important`. Don't trust one rule you read: check the comput
 New styles go at the end of `040-components.css` under a comment naming the feature and version.
 
 ## Known drift (bring in line when you next touch these)
-- Live feed and Best bets use plain-width big numbers; the rest of the app uses condensed numerals. (Their corners and
+- Live feed uses plain-width big numbers; the rest of the app uses condensed numerals. (Its corners and
   the Hit color were brought in line in 3.50.0.)
 
 ## Emojis

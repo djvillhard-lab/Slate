@@ -244,7 +244,7 @@
     bxFetch(g);
   }
   function bxRedraw(g) {
-    var cur = bx.live[g.id], hl = !!(cur && cur.hlNew), bt = inLineup(g.id) && betTouch(g); if (hl) cur.hlNew = false;
+    var cur = bx.live[g.id], hl = !!(cur && cur.hlNew), bt = false; if (hl) cur.hlNew = false;
     // 3.188.0: a soccer game's lineups just came out: its slate card gets the "📋 Lineups" tag (socLuTag in 090-box-data.js)
     var lu = !!(cur && cur.data && cur.data.state === "pre" && (cur.data.teams || []).some(function (t) { return t.xi && t.xi.length; }));
     if (lu && !cur.luSeen) { cur.luSeen = true; bt = bt || inLineup(g.id); }

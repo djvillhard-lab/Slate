@@ -1294,54 +1294,6 @@ html.duo .toast { left: calc(50% + var(--hinge, 0px) / 2) !important; max-width:
 .tm-dd em { font-style: normal; margin-left: auto; font-size: 13px; font-weight: 700; color: var(--dim); }
 .tm-dd svg { width: 16px; height: 16px; color: var(--dim); transition: transform .15s; transform: rotate(-90deg); }
 .tm-dd.shut svg { transform: rotate(90deg); }
-/* Best bets (3.31.0): its own section at the bottom of the slate */
-.sl-bets { margin-top: 18px; }
-.bets-sub, .bets-none { margin: 8px 2px 0; font-size: 13px; line-height: 1.35; color: var(--dim); }
-.bets-none { font-size: 15px; color: var(--muted); padding: 8px 0; }
-.bets { display: grid; gap: 8px; margin-top: 10px; }
-.bet { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 10px; align-items: center; padding: 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--hair); }
-.bet-pair { display: grid; gap: 4px; align-self: center; }
-.bet-m { min-width: 0; display: grid; gap: 2px; }
-.bet-p { font-size: 16px; font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bet-p i { font-style: normal; font-weight: 700; font-size: 12px; color: var(--dim); margin-left: 6px; }
-.bet-l { font-size: 14px; font-weight: 800; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bet-l span { color: var(--muted); font-weight: 600; }
-
-.bet-why { grid-column: 1 / -1; margin: 0; font-size: 14px; line-height: 1.4; color: var(--muted); }
-/* settled picks (3.40.0): a hit gets a green edge and a green "Hit"; a miss steps back */
-.bet.won { border-color: color-mix(in srgb, #2BB673 60%, transparent); background: color-mix(in srgb, #2BB673 8%, var(--card)); }
-.bet.lost { border-color: color-mix(in srgb, var(--live, #E5484D) 45%, transparent); }
-.bet.lost .bet-m, .bet.lost .bet-r, .bet.lost .bet-why, .bet.lost > .badge, .bet.lost > .bet-pair { opacity: .6; }
-.bet.on { border-color: color-mix(in srgb, var(--live, #E5484D) 55%, transparent); }
-.bets-tally { margin: 8px 2px 0; font-size: 15px; font-weight: 800; color: var(--ink); }
-.bets-tally .bt-lv { color: var(--live, #E5484D); }
-.bets-tally .bt-hit { color: #2BB673; }
-.bets-tally .bt-miss { color: var(--muted); }
-.bets-undo { margin: 8px 2px 0; font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
-.bets-undo button { min-height: 36px; padding: 0 14px; border-radius: 999px; background: var(--raise); color: var(--ink); font-weight: 800; font-size: 14px; }
-/* 3.41.0: each pick's top line says where its game is, the result, and has a remove button */
-.bet-top { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; min-height: 28px; margin: -4px -6px -2px 0; }
-.bet-st { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 800; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.bet-st.lv { color: var(--live, #E5484D); }
-.bet-st.lv i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--live, #E5484D); }
-.bet-st.fin { color: var(--ink); }
-.bet-tag { flex: none; margin-left: auto; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 800; white-space: nowrap; }
-.bet-tag.hit { background: #2BB673; color: #fff; }
-.bet-tag.miss { background: color-mix(in srgb, var(--live, #E5484D) 18%, transparent); color: var(--live, #E5484D); }
-.bet-tag.void { background: var(--raise); color: var(--muted); }
-.bet-tag.lean { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }  /* 3.54.0: which way the numbers lean */
-.bet-why { display: grid; gap: 4px; }
-.bet-why p { margin: 0; }
-.bet-why p:first-child { color: var(--ink); }
-.bet-fx { position: relative; padding-left: 14px; }
-.bet-fx::before { content: ""; position: absolute; left: 2px; top: .55em; width: 5px; height: 5px; border-radius: 1px; background: var(--accent); }
-.bet-src { grid-column: 1 / -1; margin: -4px 0 0; font-size: 13px; color: var(--dim); }
-.bet-x { flex: none; margin-left: auto; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; color: var(--dim); background: none; }
-.bet-top .bet-tag { margin-left: 0; }  /* 3.54.1: the tag leads on the left, the status follows it */
-.bet-now { grid-column: 1 / -1; margin: 0; font-size: 15px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
-.bet-x svg { width: 18px; height: 18px; }
-.bet-x:active { background: var(--raise); }
-
 /* Live feed (3.31.0): one live football game, play by play */
 .feed-go, .tray .feed-go { width: 100%; height: auto; font-size: inherit; font-weight: inherit; display: flex; align-items: center; gap: 12px; min-height: 56px; margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--live, #E5484D) 10%, var(--card)); border: 1px solid color-mix(in srgb, var(--live, #E5484D) 35%, transparent); color: var(--ink); text-align: left; }
 .feed-go .lo-dot { flex: none; margin: 0 2px; width: 10px; height: 10px; border-radius: 50%; background: var(--live, #E5484D); box-shadow: 0 0 0 0 color-mix(in srgb, var(--live, #E5484D) 60%, transparent); animation: fdPulse 1.8s ease-out infinite; }
@@ -1675,3 +1627,7 @@ html.pn-right #view-feed.fd-isl #feed-body .fd-strip.fd-filt { margin-right: cal
 .fd-bar .fd-ago { flex: 1 1 52px; margin-left: 0; min-width: 52px; margin-right: 0; white-space: normal; overflow: visible; text-overflow: clip; }
 .fd-bar .fd-scf { padding: 0 9px; }
 .fd-bar .fd-scf.fd-dlx { padding: 0; }
+/* Daily games links at the bottom of today's slate (Dec 29, 2026): the newsletters' rows, with the game's name leading */
+.dg-row .nl-top b { font-size: 16px; color: var(--ink); }
+.dg-row .nl-top span { flex: none; white-space: nowrap; }
+.dg-row .nlr-t { font-size: 14px; font-weight: 500; color: var(--muted); }
