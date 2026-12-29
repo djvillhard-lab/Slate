@@ -120,7 +120,7 @@
   }
   // tags (right side of a card), all from ESPN's plays: lead change, tie, a scoring run, and-one, buzzer-beater, clutch, win probability swing
   function hpTags(plays, sum, g, sideOf, ix) {
-    var out = {}, bigM = {}, PP = {}, wpBy = {}, prevWp = null, pa = 0, ph = 0, run = { sd: "", n: 0 }, reg = hpHalves(g.league) ? 2 : 4, ft1 = {};
+    var out = {}, bigM = {}, PP = {}, wpBy = {}, prevWp = null, pa = 0, ph = 0, run = { sd: "", n: 0 }, reg = hpHalves(g.league) ? 2 : 4, ft1 = {}, down = { away: 0, home: 0 }, lead1Of = function (a, h) { return a > h ? "away" : h > a ? "home" : ""; };
     (sum.winprobability || []).forEach(function (w) { if (w && w.playId != null && w.homeWinPercentage != null) wpBy[String(w.playId)] = w.homeWinPercentage; });
     plays.forEach(function (pl) { if (hpFT(pl) && /1 of 1/i.test(String((pl.type || {}).text || "") + " " + String(pl.text || "")) && !/technical|flagrant/i.test(String(pl.text || ""))) { var a = ((pl.participants || [])[0] || {}).athlete || {}; ft1[((pl.period || {}).number) + "|" + ((pl.clock || {}).displayValue) + "|" + a.id] = 1; } });
     plays.forEach(function (pl) {
@@ -131,33 +131,36 @@
         if (lead0 && lead1 && lead0 !== lead1) add(1, "Lead change", "hot"); else if (lead0 && !lead1) add(1, "Tie game", "hot");
         var who = aS !== pa ? "away" : "home", run0 = run.sd === who ? run.n : 0; if (run.sd === who) run.n += pts; else run = { sd: who, n: pts };
         if (run.n >= 8) add(2, abbr(g, who) + " " + run.n + "-0 run", "good");
-        // 3.147.1 (DJ: "big plays has too many plays"): Big plays keeps only a lead change or tie in the last 5 minutes (or overtime), the basket that
-        // first makes a run 10-0, a buzzer-beater, and a win-probability swing of 15% or more
-        var per0 = Number((pl.period || {}).number) || 0, late = per0 > reg || (per0 === reg && hpSecs((pl.clock || {}).displayValue) <= 300);
-        // 3.285.1 (DJ: "not enough of them being created", picked "Highlight reel, about 25-35 a game"): a lead change or tie at any point,
-        // every made dunk or alley-oop, and a player reaching 20, 30 or 40 points; blocks, steals and and-ones are added below
-        if (lead1 !== lead0 && (lead1 || lead0)) bigM[pid] = 1;  // 3.290.5 (DJ: "Too many big plays"): back to lead changes, ties, dunks, 30/40/50-point marks and late steals in a close game; blocks, and-ones and 20 points no longer count
-        var ptx = String((pl.type || {}).text || "") + " " + String(pl.text || "");
-        if (pl.shootingPlay && !hpFT(pl) && /dunk|alley[- ]?oop/i.test(ptx)) bigM[pid] = 1;
-        var sid = String((((pl.participants || [])[0] || {}).athlete || {}).id || ""); if (sid && pl.scoringPlay) { var q0 = PP[sid] || 0, q1 = q0 + (Number(pl.scoreValue) || pts); PP[sid] = q1; if ([30, 40, 50].some(function (n) { return q0 < n && q1 >= n; })) bigM[pid] = 1; }
-        if (run.n >= 10 && run0 < 10) bigM[pid] = 1;
+        // 3.326.0 (DJ picked "Only plays that mattered" on a card): Big plays = a tie or go-ahead basket in the last 5 minutes or OT, a basket in the last
+        // 2 minutes of a game within 3, the basket that makes a run 10-0, the one that erases a 10-point deficit, a buzzer-beater, a player reaching
+        // 30, 40 or 50, a block or steal in the last 2 minutes within 4, and a miss for the tie or win in the last 10 seconds. Dunks and early lead
+        // changes don't count by themselves. bigM holds the reason, which hpStory's banner says in words.
+        var per0 = Number((pl.period || {}).number) || 0, s0 = hpSecs((pl.clock || {}).displayValue), late = per0 > reg || (per0 === reg && s0 <= 300), m0 = Math.abs(pa - ph), m1 = Math.abs(aS - hS);
+        var sid = String((((pl.participants || [])[0] || {}).athlete || {}).id || ""); if (sid && pl.scoringPlay) { var q0 = PP[sid] || 0, q1 = q0 + (Number(pl.scoreValue) || pts); PP[sid] = q1; if ([30, 40, 50].some(function (n) { return q0 < n && q1 >= n; })) bigM[pid] = { k: "pts" }; }
+        if (per0 >= reg && s0 <= 120 && Math.min(m0, m1) <= 3 && m1 <= 6) bigM[pid] = { k: "clutch" };
+        if (run.n >= 10 && run0 < 10) bigM[pid] = { k: "run" };
+        if (lead1 !== lead0) { if (down[who] >= 10) bigM[pid] = { k: "back", n: down[who] }; else if (late) bigM[pid] = { k: "lead" }; down[who] = 0; }
+        if (lead1) { var beh = lead1 === "away" ? "home" : "away"; down[beh] = Math.max(down[beh], m1); }
         var a1 = ((pl.participants || [])[0] || {}).athlete || {};
         if (pl.shootingPlay && !hpFT(pl) && ft1[((pl.period || {}).number) + "|" + ((pl.clock || {}).displayValue) + "|" + a1.id]) add(3, "And-one", "hot");
-        if (pl.shootingPlay && !hpFT(pl) && hpSecs((pl.clock || {}).displayValue) <= 1 && /\./.test(String((pl.clock || {}).displayValue || "")) ) { add(2, "Buzzer-beater", "hot"); bigM[pid] = 1; }
+        if (pl.shootingPlay && !hpFT(pl) && hpSecs((pl.clock || {}).displayValue) <= 1 && /\./.test(String((pl.clock || {}).displayValue || "")) ) { add(2, "Buzzer-beater", "hot"); bigM[pid] = { k: "buzz" }; }
       }
       pa = aS; ph = hS;
-      var lateX = (Number((pl.period || {}).number) || 0) > reg || ((Number((pl.period || {}).number) || 0) === reg && hpSecs((pl.clock || {}).displayValue) <= 300);
-      if (lateX && /\bsteals?\)/i.test(String(pl.text || "")) && Math.abs(aS - hS) <= 5) bigM[pid] = 1;  // a steal in the last 5 minutes of a close game
+      if (!(pts > 0) && (Number((pl.period || {}).number) || 0) >= reg) {
+        var sL = hpSecs((pl.clock || {}).displayValue), mL = Math.abs(aS - hS), txL = String(pl.text || "") + " " + String((pl.type || {}).text || "");
+        if (sL <= 120 && mL <= 4 && /\bblocks\b|\bsteals?\)/i.test(txL)) bigM[pid] = { k: "stop" };
+        else if (sL <= 10 && pl.shootingPlay && !pl.scoringPlay && !hpFT(pl) && lead1Of(aS, hS) && sd && lead1Of(aS, hS) !== sd) { var v3 = /three point|heave/i.test(txL) || Number(pl.pointsAttempted) === 3 ? 3 : 2; if (mL <= v3) bigM[pid] = { k: "miss", win: mL < v3 }; }
+      }
       var per = Number((pl.period || {}).number) || 0, big = pts > 0 || /turnover|blocks|steals/i.test(String(pl.text || "") + String((pl.type || {}).text || ""));
       if (big && per >= reg && hpSecs((pl.clock || {}).displayValue) <= 300 && Math.abs(aS - hS) <= 5) add(4, "Clutch", "rz");
-      var w = wpBy[pid]; if (w != null) { if (prevWp != null && Math.abs(w - prevWp) >= 0.08) { var up = w > prevWp ? "home" : "away"; add(5, "+" + Math.round(Math.abs(w - prevWp) * 100) + "% " + abbr(g, up), "swing"); if (Math.abs(w - prevWp) >= 0.15) bigM[pid] = 1; } prevWp = w; }
+      var w = wpBy[pid]; if (w != null) { if (prevWp != null && Math.abs(w - prevWp) >= 0.08) { var up = w > prevWp ? "home" : "away"; add(5, "+" + Math.round(Math.abs(w - prevWp) * 100) + "% " + abbr(g, up), "swing"); } prevWp = w; }
       if (pid && t.length) out[pid] = t.sort(function (a, b) { return a.p - b.p; }).slice(0, 3);
     });
     return { tags: out, run: run, big: bigM };
   }
   // ---- the story of each play (DJ, Nov 26: "more creativity and flair to live plays ... more than the basic sentence") ----
   // Basketball first (DJ's pick). All of it is counted from ESPN's own plays, nothing estimated. Per play: a banner in the team's color on the
-  // big moments (the same ones as Big plays, plus a player reaching 30, 40 or 50 points), a points stamp on made baskets, hot and cold streak tags, and one line
+  // big moments (exactly the Big plays, each banner saying why it counts), a points stamp on made baskets, hot and cold streak tags, and one line
   // of what it means: "First CLEM points in 4:12", "Thompson has scored CLEM's last 8", "That's 20 for Thompson", "4th three of the game",
   // "First double-digit lead of the game", "One-possession game".
   function hpStory(plays, g, sideOf, ix, TG) {
@@ -202,13 +205,16 @@
       if (rd && rd.k === "stl" && rd.P) { var ns = ++who(rd.P.id).stl; if (ns >= 3) st.lines.push(fdPoss(last(rd.P)) + " " + ordN(ns) + " steal of the game"); }
       if (rd && rd.kind === "turn" && /^(to|tofoul|stl)$/.test(rd.k)) { var tsd = sideOf[String((pl.team || {}).id || "")] || ""; if (tsd) { var nt = ++TM[tsd].to; if (nt % 5 === 0 && nt >= 10) st.lines.push(fdPoss(abbr(g, tsd)) + " " + ordN(nt) + " turnover"); } }
       // the banner: the Big plays moments, said in a word
+      var psd0 = sideOf[String((pl.team || {}).id || "")] || "";
       if (TG.big[pid] && !st.ban) {
-        var tg = TG.tags[pid] || [], has = function (re) { return tg.filter(function (x) { return re.test(x.t); })[0] || null; }, x;
-        var late = per > reg || (per === reg && hpSecs((pl.clock || {}).displayValue) <= 300);
-        if (has(/Buzzer-beater/) && sc) st.ban = { sd: sc, word: "Buzzer-beater", big: "+" + pts };
-        else if (late && sc && l1 !== l0) st.ban = { sd: sc, word: l1 ? "Takes the lead" : "Ties it", big: Math.max(aS, hS) + "-" + Math.min(aS, hS) };
-        else if ((x = has(/-0 run$/)) && sc) st.ban = { sd: sc, word: x.t.replace(/^\S+\s+/, "") };
-        else if ((x = has(/^\+\d+% /))) { var ab = x.t.replace(/^\+\d+% /, ""), ssd = abbr(g, "away") === ab ? "away" : "home"; st.ban = { sd: ssd, word: "Big swing", big: x.t.split(" ")[0] }; }
+        var B = TG.big[pid], bw = hpRead(pl, ix), bsd = bw.P ? sideOf[String(bw.P.tid || "")] || "" : "", hi = Math.max(aS, hS) + "-" + Math.min(aS, hS);
+        if (B.k === "buzz" && sc) st.ban = { sd: sc, word: "Buzzer-beater", big: "+" + pts };
+        else if (B.k === "back" && sc) st.ban = { sd: sc, word: "Back from " + B.n + " down", big: hi };
+        else if (B.k === "lead" && sc) st.ban = { sd: sc, word: l1 ? "Takes the lead" : "Ties it", big: hi };
+        else if (B.k === "run" && sc) { var rn = (TG.tags[pid] || []).filter(function (x) { return /-0 run$/.test(x.t); })[0]; st.ban = { sd: sc, word: rn ? rn.t.replace(/^\S+\s+/, "") : "10-0 run" }; }
+        else if (B.k === "clutch" && sc) st.ban = { sd: sc, word: l1 === sc ? "Goes up " + m1 : "Cuts it to " + m1, big: hi };
+        else if (B.k === "stop" && bsd) st.ban = { sd: bsd, word: bw.k === "blk" ? "Late block" : "Late steal" };
+        else if (B.k === "miss" && psd0) st.ban = { sd: psd0, word: B.win ? "Misses for the win" : "Misses for the tie" };
       }
       // what came just before, for the next basket: an offensive rebound (second chance) or a turnover (points off it)
       var ty0 = String((pl.type || {}).text || ""), psd = sideOf[String((pl.team || {}).id || "")] || "";
@@ -244,24 +250,8 @@
     });
     body.appendChild(bug);
     var hdr = document.querySelector("#pane-r > header.top"); $("view-feed").style.setProperty("--fd-top", (hdr ? hdr.offsetHeight : 0) + "px");
-    // each team's top-rated player so far (3.66.7): ESPN's own player rating from the live scoreboard, the same one the live
-    // notifications use, so a big all-round game counts, not just points. A team ESPN hasn't rated yet shows its leading scorer.
-    var card = null, lead = {}, rated = {}, raw = scoreRaw(g.id) || {}, sdAb = {};
-    (comp.competitors || []).forEach(function (k) { var ab = (k.team || {}).abbreviation; if (ab) sdAb[ab] = k.homeAway === "home" ? "home" : "away"; });
-    if (raw.state === "in" || raw.state === "post") (raw.ld || []).forEach(function (L) { if (L.c !== "rating" || !L.full) return; var sd = sdAb[L.t]; if (!sd || rated[sd]) return;
-      Object.keys(ix).forEach(function (id) { var P = ix[id]; if (!rated[sd] && sideOf[P.tid] === sd && P.name === L.full && (P.st || {}).PTS != null) rated[sd] = P; }); });
-    Object.keys(ix).forEach(function (id) { var P = ix[id], sd = sideOf[P.tid], pts = parseFloat((P.st || {}).PTS) || 0; if (sd && (!lead[sd] || pts > (parseFloat(lead[sd].st.PTS) || 0))) lead[sd] = P; });
-    var nR = (rated.away ? 1 : 0) + (rated.home ? 1 : 0); ["away", "home"].forEach(function (sd) { if (rated[sd]) lead[sd] = rated[sd]; });
-    // 3.161.1 (DJ: "Don't need top rated so far here anymore because of the leaders button"): the card is off; the win probability keeps a card of its own
-    if (false && (lead.away || lead.home)) {
-      var nL = (lead.away ? 1 : 0) + (lead.home ? 1 : 0), ttl = nR === nL ? "Top rated" : nR ? "Top players" : "Top scorers";
-      card = el("div", "fd-field hp-top"); card.appendChild(el("p", "fd-wpl hp-tl", ttl + (over ? "" : " so far")));
-      // 3.67.3 (DJ: the card wasn't using its space): the two players sit side by side, name over stats, and the win probability is one row
-      var two = el("div", "hp-two");
-      ["away", "home"].forEach(function (sd) { var P = lead[sd]; if (!P) return; var row = el("div", "fd-pl"); row.appendChild(hpJersey(g, sd, P)); var nmw = el("span", "fd-pn"); nmw.appendChild(el("b", null, fdShort(P))); nmw.appendChild(el("em", "fd-pos", abbr(g, sd))); var lnx = hpLine(P, "all"); if (lnx) nmw.appendChild(el("i", null, lnx)); row.appendChild(nmw); two.appendChild(row); });
-      card.appendChild(two);
-      body.appendChild(card);
-    }
+    // the win probability gets a card of its own (the Top rated card came off in 3.161.1, DJ: Leaders covers it)
+    var card = null;
     var wp = (sum.winprobability || [])[(sum.winprobability || []).length - 1];
     if (!over && wp && wp.homeWinPercentage != null) {
       if (!card) { card = el("div", "fd-field hp-top hp-wponly"); body.appendChild(card); }
@@ -310,7 +300,7 @@
           tg = tm2.length ? tm2.slice(0, 3) : null;
         }
         if (rd.minor === "Sub" || rebSkip[pid]) continue;  // subs are left out; a rebound that follows a miss is on the miss's box
-        // 3.146.0 Big plays (football's Scoring, for basketball); 3.147.1 (DJ: too many): only the moments hpTags marks big
+        // 3.146.0 Big plays (football's Scoring, for basketball); only the moments hpTags marks big (its rules: 3.326.0)
         if (bigOnly && !(TG.big[pid] || (T && T.some(function (x) { return TG.big[hpPid(x)]; })))) continue;
         if (bigOnly) nBig++;
         flush(); items++;
@@ -343,7 +333,7 @@
       flush();
     }
     if (!plays.length) list.appendChild(el("p", "pv-none", st.state === "pre" ? "Plays show up here once the game tips off." : "No plays yet."));
-    if (bigOnly && plays.length && !nBig) list.appendChild(el("p", "pv-none", "No big plays yet."));
+    if (bigOnly && plays.length && !nBig) list.appendChild(el("p", "pv-none", over ? "No big plays in this one." : "No big plays yet."));
     fdAgo(list, sum, st.state === "in", g);
     if (plays.length) { var fb = list.querySelector(".fd-bar"); if (!fb) { fb = el("div", "fd-bar"); fb.appendChild(el("p", "fd-ago", "")); list.insertBefore(fb, list.firstChild); }
       var kb = el("button", "fd-scf" + (bigOnly ? " on" : ""), "Big plays"); kb.type = "button"; kb.setAttribute("aria-pressed", bigOnly ? "true" : "false");

@@ -5,6 +5,13 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.326.0 (Dec 28, 2026)
+TestFlight: 3.307.4 (76), no new build (web only)
+- Basketball Live feed: Big plays now keeps only the plays that mattered, about 7 in a typical NBA game instead of about 26, and more when the finish is close. A blowout may have one or none.
+- What counts: a tie or go-ahead basket in the last 5 minutes or overtime, a basket in the last 2 minutes of a one-possession game, a late block or steal, a miss for the tie or win in the last 10 seconds, the start of a 10-0 run, coming all the way back from 10 or more down, a buzzer-beater, and a player reaching 30, 40 or 50.
+- Dunks and early lead changes no longer count by themselves.
+- Every big play has a banner saying why it's there, like "Goes up 4", "Cuts it to 1", "Late block" or "Back from 20 down". The old "Big swing" banner is gone.
+
 ## 3.325.3 (Dec 29, 2026)
 TestFlight: 3.307.4 (76), no new build (web only)
 - App tour (DJ): the More pages stop now makes the hammer's second tap obvious. It puts you on your slate first, then asks you to tap the hammer again, and the finger carries a "Tap again" tag. Once the row opens, the banner names the pages in it.
