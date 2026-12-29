@@ -33,6 +33,45 @@
     return /off (the )?crossbar/i.test(tx) ? "Off the crossbar" : /(hit|off) (the )?(left |right )?(goal ?)?post/i.test(tx) ? "Off the post" : /bank attempt/i.test(tx) ? "Bank shot missed" : /high and wide/i.test(tx) ? "Shot high and wide"
       : /above (the )?crossbar/i.test(tx) ? "Shot over the net" : /\bshort$/i.test(tx) ? "Shot came up short" : /\bwide\b/i.test(tx) ? "Shot wide" : "Shot missed";
   }
+  // How the shot was taken and from how far (DJ, Dec 29, 2026: "how the player shot or where they were on the ice"). ESPN gives every shot a
+  // spot in feet from center ice (the same numbers as the NHL's own feed on all 7,947 shots compared); the net is 89 feet out, and the teams trade
+  // ends every period. hkEnds works out which end from the shots so far: a clear majority was right in all 95 games checked. 1 = the home
+  // team shoots at the right-hand net in even periods, -1 = in odd ones, 0 = too early to say (then it's the net nearer the shot).
+  function hkEnds(plays, sideOf) {
+    var v = 0;
+    plays.forEach(function (pl) { var ty = String((pl.type || {}).text || ""), c = pl.coordinate || {}, per = Number((pl.period || {}).number) || 0, sd = sideOf[String((pl.team || {}).id || "")];
+      if (!/^(shot|missed|goal|blocked)$/i.test(ty) || !sd || !per || per > 4 || !(Math.abs(c.x) > 25)) return;
+      v += (c.x > 0 ? 1 : -1) * (sd === "home" ? 1 : -1) * (/^blocked$/i.test(ty) ? -1 : 1) * (per % 2 ? -1 : 1); });  // ESPN files a block under the blocker's team
+    return v >= 2 ? 1 : v <= -2 ? -1 : 0;
+  }
+  // the shot's spot with the net it's aimed at at the top: up = feet toward that net from center ice, right = feet to the shooter's right
+  function hkSpot(pl, sideOf, ends, playoffs) {
+    var c = pl.coordinate || {}, per = Number((pl.period || {}).number) || 0, sd = sideOf[String((pl.team || {}).id || "")];
+    if (typeof c.x !== "number" || typeof c.y !== "number" || Math.abs(c.x) > 100 || Math.abs(c.y) > 43 || !sd || !per || per > 4 && !playoffs) return null;  // shootout attempts have no spot worth showing
+    var s = ends ? ends * (sd === "home" ? 1 : -1) * (per % 2 ? -1 : 1) : Math.abs(c.x) > 25 ? (c.x > 0 ? 1 : -1) : 0; if (!s) return null;
+    var up = c.x * s, rt = -c.y * s; return { up: up, rt: rt, ft: Math.max(1, Math.round(Math.sqrt((89 - up) * (89 - up) + rt * rt))) };
+  }
+  var HK_HOW = [[/\bwrist shot\b/i, "Wrist shot"], [/\bsnap shot\b/i, "Snap shot"], [/\bslap shot\b/i, "Slap shot"], [/\bbackhand\b/i, "Backhand"], [/\btip-in\b/i, "Tip-in", 1], [/\bdeflected\b/i, "Deflection", 1],
+    [/\bwrap-around\b/i, "Wraparound", 1], [/\bpoke\b/i, "Poked at the net", 1], [/\bbatted\b/i, "Batted at the net", 1], [/\bbetween legs\b/i, "Shot between the legs"]];
+  // "Wrist shot from 35 feet, saved by Carter Hart". "" = ESPN named no kind of shot: its own sentence stays
+  function hkShot(tx, sp) {
+    var how = null; HK_HOW.some(function (h) { if (h[0].test(tx)) { how = h; return true; } return false; }); if (!how) return "";
+    var w = how[1]; if (sp && how[1] !== "Wraparound") w += sp.up > 89 ? " from behind the net" : how[2] && sp.ft > 60 ? "" : " from " + sp.ft + (sp.ft === 1 ? " foot" : " feet");
+    var by = /\bsaved by (.+)$/i.exec(tx), side = /\bwide (left|right)$/i.exec(tx), post = /\b(left|right) (?:goal ?)?post$/i.exec(tx);
+    return w + (by ? ", saved by " + by[1] : side ? ", wide " + side[1].toLowerCase() : post ? ", " + post[1].toLowerCase() + " post" : "");
+  }
+  // The small rink on a goal (DJ picked "a small rink on goals"): the end the goal went in, net at the top, a line from where the shot was
+  // taken to the net. A goal from outside that zone (most empty-netters) gets the whole rink, net on the right.
+  function hkRink(sp, col, label) {
+    var far = sp.up < 25, NS = "http://www.w3.org/2000/svg", mk = function (n, a, p) { var e = document.createElementNS(NS, n); Object.keys(a).forEach(function (k) { e.setAttribute(k, a[k]); }); (p || v).appendChild(e); return e; };
+    var v = document.createElementNS(NS, "svg"); v.setAttribute("viewBox", far ? "-101 -43.5 202 87" : "-43.5 -1 87 78"); v.setAttribute("class", "hk-rink" + (far ? " hk-far" : "")); v.setAttribute("role", "img"); v.setAttribute("aria-label", label);
+    var x = far ? sp.up : sp.rt, y = far ? sp.rt : 100 - sp.up, nx = far ? 89 : 0, ny = far ? 0 : 11;
+    if (far) { mk("rect", { x: -100, y: -42.5, width: 200, height: 85, rx: 28, "class": "hk-ice" }); mk("path", { d: "M-89-37V37M89-37V37M0-42.5V42.5", "class": "hk-red" }); mk("path", { d: "M-25-42.5V42.5M25-42.5V42.5", "class": "hk-blue" }); mk("path", { d: "M89-6A6 6 0 0 0 89 6", "class": "hk-red" }); }
+    else { mk("path", { d: "M-42.5 76V28A28 28 0 0 1-14.5 0H14.5A28 28 0 0 1 42.5 28V76", "class": "hk-ice" }); mk("path", { d: "M-37 11H37M-6 11A6 6 0 0 0 6 11", "class": "hk-red" }); mk("path", { d: "M-42.5 75H42.5", "class": "hk-blue" });
+      [-22, 22].forEach(function (cx) { mk("circle", { cx: cx, cy: 31, r: 15, "class": "hk-red hk-thin" }); }); }
+    mk("path", { d: "M" + x + " " + y + "L" + nx + " " + ny, "class": "hk-puck", stroke: col }); mk("rect", far ? { x: 89, y: -6, width: 7, height: 12, "class": "hk-net" } : { x: -4, y: 6, width: 8, height: 5, "class": "hk-net" });
+    mk("circle", { cx: x, cy: y, r: far ? 7 : 4, fill: col, "class": "hk-dot" }); return v;
+  }
   function hkRead(pl) {
     var ty = String((pl.type || {}).text || ""), tx = String(pl.text || "").replace(/\s+/g, " ").trim(), ps = pl.participants || [], nm = function (i) { return ((ps[i] || {}).athlete || {}).displayName || ""; };
     var last = function (i) { var w = nm(i).split(" "); return w.length > 1 ? w.slice(1).join(" ") : w[0] || ""; }, str = String((pl.strength || {}).text || "");
@@ -43,7 +82,7 @@
       var g0 = ps[0] || {}; o.title = "Goal, " + (last(0) || "") + (g0.ytdGoals != null ? " (" + g0.ytdGoals + ")" : "");
       if (/power play/i.test(str)) o.tags.push("Power play goal"); else if (/short/i.test(str)) o.tags.push("Shorthanded goal");
       if (/empty net/i.test(tx)) o.tags.push("Empty net");
-      ps.forEach(function (p, i) { if (i < 3 && (p.athlete || {}).id) o.rows.push({ id: String(p.athlete.id), name: nm(i), role: i ? "assist" : "goal" }); }); return o; }
+      ps.forEach(function (p, i) { if (i < 3 && (p.athlete || {}).id) o.rows.push({ id: String(p.athlete.id), name: nm(i), role: i ? "assist" + (p.ytdAssists != null ? " (" + p.ytdAssists + ")" : "") : "goal" }); }); return o; }
     if ((pl.type || {}).penaltyMinutes != null || (pl.type || {}).penaltyType) { o.kind = "turn"; o.emoji = "⛔"; o.key = true; o.pen = true;
       var mins = String((pl.type || {}).penaltyMinutes || ""); o.title = "Penalty: " + ty + (mins ? ", " + mins + " min" : "") + ((pl.type || {}).penaltyType && !/minor/i.test(pl.type.penaltyType) ? " (" + String(pl.type.penaltyType).toLowerCase() + ")" : "");
       if ((ps[0] || {}).athlete && ps[0].athlete.id) o.rows.push({ id: String(ps[0].athlete.id), name: nm(0), role: "penalty" }); return o; }
@@ -77,6 +116,28 @@
     });
     return out;
   }
+  // The power play (DJ, Dec 29, 2026), under the score like football's down and distance: "WSH power play · 5 on 4". From the NHL's own feed
+  // through Slate's worker (worker/ice.js), asked every 8 seconds while a live game is on screen. A goalie pulled for an extra skater isn't a
+  // power play. Held back by the same delay as the plays, so it never gives a penalty away early.
+  function hkPP(code) {
+    var m = /^([01])(\d)(\d)([01])$/.exec(String(code || "")); if (!m) return null;
+    var a = +m[2], h = +m[3], ea = a - (m[1] === "0" ? 1 : 0), eh = h - (m[4] === "0" ? 1 : 0);
+    return ea === eh ? null : { sd: ea > eh ? "away" : "home", n: ea > eh ? a + " on " + h : h + " on " + a };
+  }
+  var HK_ICE = { id: "", at: 0, log: [] };
+  function hkIceAsk(g, sum) {
+    if (g.custom || g.league !== "nhl" || !window.SLATE_SELF) return;
+    if (HK_ICE.id !== g.id) HK_ICE = { id: g.id, at: 0, log: [] };
+    var I = HK_ICE, ab = fxAbbrs(sum), d = fxEtDay(g); if (I.busy || Date.now() - I.at < 7500 || document.hidden || !ab.a || !ab.h || !d) return;
+    I.busy = true; I.at = Date.now();
+    rkFetch("/api/ice?d=" + d + "&a=" + encodeURIComponent(ab.a) + "&h=" + encodeURIComponent(ab.h)).then(function (j) { return j && typeof j.sk === "string" ? j.sk : null; }, function () { return null; }).then(function (sk) {
+      I.busy = false; if (sk != null) I.ok = Date.now(); else if (Date.now() - (I.ok || 0) < 30000) return; else sk = "";  // one missed answer keeps what is showing; half a minute of them takes it down
+      var L = I.log, was = L.length ? L[L.length - 1].sk : ""; if (sk === was) return;
+      L.push({ t: Date.now(), sk: sk }); if (L.length > 40) L.shift();
+      setTimeout(function () { var f = feedGame(); if (state.view === "feed" && f && f.id === I.id) renderFeed(true); }, fdDelay(g.id) * 1000 + 50);
+    });
+  }
+  function hkIceNow(g) { var hit = null, cut = Date.now() - fdDelay(g.id) * 1000; if (HK_ICE.id === g.id) HK_ICE.log.forEach(function (e) { if (e.t <= cut) hit = e; }); return hit ? hkPP(hit.sk) : null; }
   function hkFeed(body, g, sum, anchor, aTop, sc) {
     var comp = ((sum.header || {}).competitions || [])[0] || {}, cst = comp.status || {}, st = cst.type || {}, sideOf = {}, scoreOf = {}, recOf = {};
     (comp.competitors || []).forEach(function (k) { var sd = k.homeAway === "home" ? "home" : "away"; sideOf[String((k.team || {}).id || "")] = sd; scoreOf[sd] = k.score; recOf[sd] = ((k.record || [])[0] || {}).summary || ""; });
@@ -96,6 +157,8 @@
       var scn = el("b", "fd-sc" + (over && (sd === "away" ? aS < hS : hS < aS) ? " trail" : ""), pre ? "–" : String(scoreOf[sd] != null ? scoreOf[sd] : "–"));
       if (sd === "away") { bug.appendChild(tm); bug.appendChild(scn); } else { bug.appendChild(scn); bug.appendChild(tm); }
     });
+    var pp = live && !brk && (per < 5 || playoffs) ? hkIceNow(g) : null;
+    if (pp) { var sit = el("div", "fd-sit"), sb0 = el("b", "fd-sit-t", abbr(g, pp.sd)); sb0.style.color = fdTint(g, pp.sd); sit.style.setProperty("--fd-team", fdTint(g, pp.sd)); sit.appendChild(sb0); sit.appendChild(el("span", "fd-sit-d", "Power play, " + pp.n)); bug.appendChild(sit); }
     body.appendChild(bug);
     var hdr = document.querySelector("#pane-r > header.top"); $("view-feed").style.setProperty("--fd-top", (hdr ? hdr.offsetHeight : 0) + "px");
     var tmOf = function (pl) { return sideOf[String((pl.team || {}).id || "")] || ""; };
@@ -115,7 +178,7 @@
     if (top.firstChild) body.appendChild(top);
     // the plays, newest first
     var keyOnly = !!FD.scOnly, list = el("div", "fd-list"), cap = keyOnly ? 1e9 : 14 * (1 + (+FD.more || 0)), shown = 0, total = 0, fresh = FD.seen || null, seenNow = {};
-    var story = {}; try { story = hkStory(plays, g, sideOf, playoffs); } catch (e) { story = {}; }
+    var ends = hkEnds(plays, sideOf), story = {}; try { story = hkStory(plays, g, sideOf, playoffs); } catch (e) { story = {}; }
     fdFzStart(g);
     for (var i = plays.length - 1; i >= 0; i--) {
       var pl = plays[i], rd = hkRead(pl), pid = hpPid(pl); seenNow[pid] = 1;
@@ -130,6 +193,9 @@
       if (pl.awayScore != null && pl.homeScore != null) ph.appendChild(el("span", "fd-psc", abbr(g, "away") + " " + pl.awayScore + "  " + abbr(g, "home") + " " + pl.homeScore)); card.appendChild(ph);
       if (rd.tags.length) { var tw = el("div", "fd-tags"); rd.tags.forEach(function (t) { tw.appendChild(el("span", "fd-tag", t)); }); card.appendChild(tw); }
       card.appendChild(el("p", "fd-pt", (rd.emoji ? rd.emoji + " " : "") + rd.title));
+      var isSh = rd.goal || /^(shot|missed)$/i.test(rd.ty), sp = isSh ? hkSpot(pl, sideOf, ends, playoffs) : null, shT = isSh ? hkShot(rd.tx, sp) : "";
+      if (shT) rd.tx = shT + (rd.goal && rd.rows.length === 1 ? ", unassisted" : "");
+      if (rd.goal && sp && sd) { card.classList.add("hk-goal"); card.appendChild(hkRink(sp, fdTint(g, sd), "Where the goal was scored from: " + sp.ft + " feet out")); }
       if (rd.tx && rd.tx !== rd.title) card.appendChild(el("p", "fd-px", rd.tx));
       rd.rows.forEach(function (r) { var P = ix[r.id] || { id: r.id, name: r.name, jer: "", st: {} }, psd = sideOf[P.tid] || sd || "away", row = el("div", "fd-pl"); row.appendChild(fdFace(g, psd, P, fdJerseyOnly(g, psd, P)));
         var w = el("span", "fd-pn"); w.appendChild(el("b", null, fdShort({ name: r.name }))); w.appendChild(el("em", "fd-pos", r.role)); var ln = fdFzLine(pid, String(r.id || r.name || ""), hkLine(P)); if (ln) w.appendChild(el("i", null, ln)); row.appendChild(w); card.appendChild(row); });

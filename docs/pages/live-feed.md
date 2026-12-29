@@ -484,3 +484,12 @@ The feed's clock, score and newest plays (football, basketball, hockey) also com
 
 ## 4.0.11: hockey misses say how they missed
 - ESPN's play type "Missed" covers posts, crossbars, high, short and bank shots; `hkMiss` (148) reads which from the sentence. Counted on 95 games (Dec 14-28): 2,669 misses, none left as "Shot missed", about 2 posts or crossbars a game.
+
+## 4.4.0: hockey shot type, distance, power play line, rink on goals (DJ, Dec 29, picked on a card)
+- Data: ESPN's `coordinate` equals the NHL feed's on all 7,947 shots compared (95 games, Dec 14-28). Feet from center ice, net at x = 89; teams swap ends every period. `hkEnds` works out the direction by majority of the shots so far (2+ ahead; else the nearer net): right in 95 of 95 games by the 4th shot.
+- `hkShot` rewrites ESPN's sentence. No kind of shot named: ESPN's sentence stays. Tips and deflections from over 60 feet, wraparounds and shootout attempts give no distance. Blocked shots keep ESPN's sentence: it names no shot type, and the spot is where the block was.
+- `hkRink`: goals only (DJ rejected a rink on every shot: too tall). It floats beside the players, so the card keeps its height. Net at the top; outside that zone it draws the whole rink. Left and right checked by which side right- and left-handed defensemen shoot from.
+- Power play: `/api/ice` (`worker/ice.js`) reads `situation.situationCode` for the day's live games from api-web.nhle.com/v1/score/<day>, kept 5 s at the edge. The page asks every 8 s at most. A goalie pulled for an extra skater isn't a power play (`hkPP`). Drawn in football's `.fd-sit` line; held by the delay. No answer: no line.
+- shots.py: `--ice 1451` fakes the NHL's answer (the page still needs a live game to ask).
+- Open: the power play line hasn't been seen in a live game yet (first games Dec 29, 6 PM CT).
+- Not picked by DJ: who's on the ice, faceoffs, who drew a penalty, three stars.

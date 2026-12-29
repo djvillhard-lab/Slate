@@ -107,7 +107,7 @@
       return Promise.all([fdGet(bxSummaryUrl(g.league, ev)), status(g).kind === "live" ? fastPull(g.league, ev, cur.rawN && FAST_N[ev] ? Math.min(cur.rawN, FAST_N[ev]) : cur.rawN || FAST_N[ev] || 0, !(sp === "bball" || sp === "hockey" || sp === "football")) : null]).then(function (r) { if (r[0]) cur.rawN = fdPlayCount(r[0]); if (r[0] && r[1]) { try { fastMerge(sp, r[0], r[1]); } catch (e) {} } return r[0]; }); }).then(function (sum) {
       FD.busy = false; if (state.feedId !== g.id) return feedPoll();
       var changed = true;
-      if (sum) { FD.err = 0; FD.at = Date.now(); cur.sum = sum; cur.sumAt = Date.now(); changed = fdTake(g, sum); try { rdAsk(g, cur.ev, cur.rawN); } catch (e) {} /* 3.314.0: Slate's analysis */ }
+      if (sum) { FD.err = 0; FD.at = Date.now(); cur.sum = sum; cur.sumAt = Date.now(); changed = fdTake(g, sum); try { if (BX_SPORT[g.league] === "hockey" && status(g).kind === "live") hkIceAsk(g, sum); } catch (e) {} try { rdAsk(g, cur.ev, cur.rawN); } catch (e) {} /* 3.314.0: Slate's analysis */ }
       else FD.err = (FD.err || 0) + 1;
       if (state.view === "feed" && changed) renderFeed(true);  // nothing new: leave the page alone
       var st = ((((sum || {}).header || {}).competitions || [])[0] || {}).status || {}, k = (st.type || {}).state, det = String((st.type || {}).shortDetail || st.type && st.type.detail || "");
@@ -496,7 +496,7 @@
   function fdWatch(g, over) {
     if (over) return null; var tv = (g.tv || []).filter(Boolean); if (!tv.length) return null;
     var n = tv.filter(function (x) { return watchOptions(x).length; })[0], lbl = NET_SHORT[n || tv[0]] || n || tv[0];
-    var a = n ? watchLink(n, "fd-mw", "\u25B6 " + lbl) : null; if (a) a.addEventListener("click", function (e) { e.stopPropagation(); });
+    var a = n ? watchLink(n, "fd-mw", "\u25B6 " + lbl, g) : null; if (a) a.addEventListener("click", function (e) { e.stopPropagation(); });
     return a || el("span", "fd-mw fd-mw-x", lbl);
   }
   // halftime (3.70.0, DJ): a red dot and "HT", on the score bar and on the game's box in the switcher. ESPN says "End of 2nd Quarter" for a moment

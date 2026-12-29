@@ -6,6 +6,14 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.4.0 (Dec 29, 2026)
+TestFlight: 4.0.3, no new build (web only)
+- What's new: the hockey Live feed shows how each shot was taken and from how far, like "Wrist shot from 35 feet, saved by Carter Hart". (DJ asked how the player shot and where they were on the ice.)
+- Goals get a small rink beside the players, with a line from where the shot was taken to the net. A goal from beyond that end of the ice, like most empty-netters, shows the whole rink.
+- During a power play, a line under the score says who has it and the skaters on each side, like "BUF Power play, 5 on 4". It comes from the NHL's own feed and waits for your Delay like the plays do. Tested on finished games so far, not yet in a live one.
+- Assists show the player's season total beside "assist".
+- Live feed: tapping an ESPN channel in the score bar now offers "Open this game in ESPN", like the game cards.
+
 ## 4.3.1 (Dec 29, 2026)
 TestFlight: 4.0.3, no new build (web only)
 - Quick look (DJ: "Still taking a second to load the betting lines and top player info"): before a game starts, the stadium, betting line and players to watch are there the moment it opens, on every game, not just your slate's. Slate now keeps them from the scoreboards it already reads.
