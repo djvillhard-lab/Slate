@@ -6,6 +6,12 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.3.1 (Dec 29, 2026)
+TestFlight: 4.0.3, no new build (web only)
+- Quick look (DJ: "Still taking a second to load the betting lines and top player info"): before a game starts, the stadium, betting line and players to watch are there the moment it opens, on every game, not just your slate's. Slate now keeps them from the scoreboards it already reads.
+- Hockey and soccer: each team's last five results still take a moment. Their space is held, so nothing moves.
+- Player photos no longer flash their initials each time the quick look updates. Photos for your slate's games load ahead of time.
+
 ## 4.3.0 (Dec 29, 2026)
 TestFlight: 4.0.3, no new build (web only)
 - Live feed: Slate's analysis is now on for everyone in live NBA, WNBA and college basketball games. A few lines a quarter, with predictions Slate marks right or wrong.

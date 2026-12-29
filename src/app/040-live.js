@@ -141,6 +141,7 @@
   function recKey(lg, name) { return lg + "|" + String(name || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
   function recLearn(lg, evs) {
     var changed = false;
+    try { qlLearn(lg, evs); } catch (e) {}   // 4.3.1: stadium, line and players to watch, ready before a quick look opens (143-quick-final.js)
     try { if (wxLearn(lg, evs)) changed = true; } catch (e) {}   // 3.241.0: each game's stadium, for the weather icon (046-weather.js)
     (evs || []).forEach(function (e) { ((e.competitions && e.competitions[0] || {}).competitors || []).forEach(function (k) {
       var tm = k.team || {}, r = ((k.records || [])[0] || {}).summary;   // the same record the slate is built from (slates.py)
@@ -159,7 +160,7 @@
   function recSweep() {
     if (recSweeping || document.hidden || !state.date) return;
     var now = Date.now(), want = {};
-    games().forEach(function (g) {
+    var sl = state.slateSet || {}; games().slice().sort(function (a, b) { return (sl[b.id] ? 1 : 0) - (sl[a.id] ? 1 : 0); }).forEach(function (g) {   // the slate's leagues first: their quick looks open soonest
       if (g.custom || !ESPN_URLS[g.league]) return; var t = new Date(g.moved || g.start).getTime(); if (isNaN(t)) return;
       var k = g.league + "|" + etDate(t); if (now - (REC_AT[k] || 0) > 30 * 60000) want[k] = 1;
     });

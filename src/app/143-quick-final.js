@@ -237,6 +237,67 @@
     QLK[g.id] = { at: Date.now(), v: cur.venue, w: w }; clearTimeout(qlKeep.t);
     qlKeep.t = setTimeout(function () { try { localStorage.setItem("slate-ql", JSON.stringify(QLK)); } catch (e) {} }, 500);
   }
+  // 4.3.1 (DJ, Dec 29: "still taking a second to load the betting lines and top player info"): every scoreboard Slate reads (live
+  // scores, and one light check per league and day right after opening) already carries each upcoming game's stadium, line and
+  // season leaders. Keep them for every game, in memory and on the phone, so the quick look has them before the tap, with no
+  // extra request. The game's own summary still comes after the tap and fills in what a scoreboard doesn't have.
+  var QLS = {}; try { QLS = JSON.parse(localStorage.getItem("slate-qs") || "{}") || {}; } catch (e) {}
+  var QLS_NM = { passingLeader: "passingYards", rushingLeader: "rushingYards", receivingLeader: "receivingYards" };
+  function qlNorm(x) { return String(x || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
+  function qlLearn(lg, evs) {
+    var now = Date.now(), n = 0;
+    (evs || []).forEach(function (e) {
+      var cp = (e.competitions || [])[0], key = lg + "|" + e.id, was = QLS[key]; if (!cp || (was && now - was.at < 300000)) return;
+      if (((((cp.status || e.status || {}).type) || {}).state) !== "pre") return;
+      var tm = {}; (cp.competitors || []).forEach(function (k) { tm[k.homeAway === "home" ? "home" : "away"] = k; }); if (!tm.home || !tm.away) return;
+      var j = { header: { competitions: [{ date: e.date, competitors: cp.competitors }] }, leaders: [], lastFiveGames: [] };
+      cp.competitors.forEach(function (k) {
+        j.leaders.push({ team: k.team, leaders: (k.leaders || []).map(function (c) {
+          var l = (c.leaders || [])[0]; if (!l || !l.athlete) return { name: c.name };
+          var a = l.athlete, dv = String(l.displayValue || ""), hd = a.headshot;
+          if (BX_SPORT[lg] === "football") dv = dv.replace(/\b(\d{4,})(?= YDS)/, function (m) { return Number(m).toLocaleString("en-US"); });
+          return { name: QLS_NM[c.name] || c.name, leaders: [{ displayValue: dv, value: l.value, athlete: { id: a.id, displayName: a.displayName, position: a.position, headshot: typeof hd === "string" ? { href: hd } : hd } }] };
+        }) });
+      });
+      var w = null; try { w = QL_PRE[BX_SPORT[lg]] ? qlWatchParse({ league: lg, start: e.date }, j) : null; } catch (x) {}
+      if (BX_SPORT[lg] === "soccer") cp.competitors.forEach(function (k) {
+        var sd = k.homeAway === "home" ? "home" : "away", o, l = ((k.leaders || []).filter(function (c) { return c.name === "goalsLeaders" || c.name === "goals"; })[0] || {}).leaders, a = l && l[0] && l[0].athlete, v = a && parseInt(l[0].displayValue, 10);
+        if (!v) return;   // not ESPN's "form" letters here: they can differ from the last five in the game's own data (Fulham, Dec 30)
+        w = w || {}; o = w[sd] = { sd: sd, form: [] };
+        o.id = String(a.id || ""); o.full = a.displayName; o.pos = (a.position || {}).abbreviation || ""; o.head = typeof a.headshot === "string" ? a.headshot : ((a.headshot || {}).href) || ""; o.stat = v + (v === 1 ? " goal" : " goals");
+      });
+      var vn = cp.venue, ad = (vn && vn.address) || {}, ln = null; try { ln = sbLine(cp); } catch (x) {}
+      var nm = function (k) { return [qlNorm((k.team || {}).displayName), qlNorm((k.team || {}).abbreviation)]; };
+      QLS[key] = { at: now, t: new Date(e.date).getTime(), h: nm(tm.home), a: nm(tm.away), v: vn && vn.fullName ? { name: vn.fullName, place: [ad.city, ad.state || ad.country].filter(Boolean).join(", ") } : null, o: ln, w: w }; n++;
+    });
+    if (!n) return;
+    clearTimeout(qlLearn.t); qlLearn.t = setTimeout(function () {
+      Object.keys(QLS).forEach(function (k) { if (!(QLS[k].t > Date.now() - 6 * 3600000)) delete QLS[k]; });
+      try { localStorage.setItem("slate-qs", JSON.stringify(QLS)); } catch (e) {}
+      // the slate's own games (8 at most): their players' photos too, a few KB each, so a card opens with faces instead of initials
+      if (!document.hidden) games().filter(function (g) { return (state.slateSet || {})[g.id] && status(g).kind === "upcoming"; }).slice(0, 8).forEach(function (g) {
+        var w = (QLW[g.id] || {}).data || (qlSb(g) || {}).w; if (!w) return;
+        Object.keys(w).forEach(function (k) { var u = pdFaceUrl(w[k] && w[k].head); if (!u || PD_FACE_OK[u] != null) return; PD_FACE_OK[u] = 0; var im = new Image(); im.onload = function () { PD_FACE_OK[u] = 1; }; im.src = u; });
+      });
+    }, 3000);
+    var og = state.openId && games().filter(function (g) { return g.id === state.openId; })[0];
+    if (og && og.league === lg && status(og).kind === "upcoming" && !(bx.live[og.id] || {}).at) trayFresh(og);   // opened before the scoreboard was in
+  }
+  // what the scoreboard said about one game, in the game's own home and away order
+  function qlSb(g) {
+    if (!g || g.custom) return null;
+    var t = new Date(g.moved || g.start).getTime(), hit = null, flip = false, nh = qlNorm(g.home), na = qlNorm(g.away), ah = qlNorm(g.homeAbbr), aa = qlNorm(g.awayAbbr), pre = g.league + "|";
+    var is = function (x, n, ab) { return (!!n && x[0] === n) || (!!ab && x[1] === ab); };
+    Object.keys(QLS).some(function (k) {
+      var x = QLS[k]; if (k.indexOf(pre) !== 0 || !(Math.abs(x.t - t) <= 3 * 3600000)) return false;
+      if (is(x.h, nh, ah) && is(x.a, na, aa)) hit = x; else if (is(x.a, nh, ah) && is(x.h, na, aa)) { hit = x; flip = true; }
+      return !!hit;
+    });
+    if (!hit || !flip) return hit;
+    var sw = function (o) { if (!o) return o; var r = {}; Object.keys(o).forEach(function (k) { var n = k.replace(/^(home|away)/, function (s) { return s === "home" ? "away" : "home"; }), v = o[k]; if (v && v.sd) { v = Object.assign({}, v); v.sd = v.sd === "home" ? "away" : "home"; } r[n] = v; }); return r; };
+    var o = hit.o && Object.assign({}, hit.o, { ml: hit.o.ml && { away: hit.o.ml.home, home: hit.o.ml.away } });
+    return { at: hit.at, t: hit.t, v: hit.v, o: o, w: sw(hit.w) };
+  }
   function qlWatchData(g) {
     var c = QLW[g.id];
     if (c && (c.busy || Date.now() - c.at < 1800000)) return c.data;
@@ -272,7 +333,8 @@
   }
   function qlWatch(g) {
     if (!QL_PRE[BX_SPORT[g.league]] || g.custom) return null;
-    var d = qlWatchData(g);
+    var d = qlWatchData(g), qs = d ? null : qlSb(g), soc = BX_SPORT[g.league] === "soccer" || BX_SPORT[g.league] === "hockey";
+    if (!d && qs && (QLW[g.id] || {}).busy) { d = qs.w; if (!d && !soc) return null; }   // from the scoreboard, until the game's own data is in
     if (!d) { if (!(QLW[g.id] || {}).busy) return null; var hw = el("div", "ql-slim ql-watch ql-hold"); hw.appendChild(el("div")); hw.appendChild(el("div")); return hw; }   // on its way: two empty rows keep its place
     if (BX_SPORT[g.league] === "soccer" || BX_SPORT[g.league] === "hockey") return qlSocWatchBox(g, d);
     var list = []; sideOrder(g).forEach(function (sd) { if (d[sd + "Qb"]) list.push({ p: d[sd + "Qb"], stat: d[sd + "Qb"].stat }); if (d[sd]) list.push({ p: d[sd], stat: d[sd].stat }); });
@@ -445,7 +507,7 @@
   function qlSocWatchBox(g, d) {
     var box = el("div", "ql-watch"), so = sideOrder(g), fm = el("div", "ql-form");
     so.forEach(function (sd) {
-      var f = d[sd] && d[sd].form; if (!f || !f.length) return;
+      var f = d[sd] && d[sd].form; if (!f || !f.length) { if ((QLW[g.id] || {}).busy && d[sd]) { var hr = el("div", "ql-fr ql-hold"); hr.appendChild(pdBadge(g, sd)); hr.appendChild(el("span", null, abbr(g, sd) + " last 5")); fm.appendChild(hr); } return; }   // the last five come with the game's own data
       var row = el("div", "ql-fr"); row.appendChild(pdBadge(g, sd)); row.appendChild(el("span", null, abbr(g, sd) + " last " + f.length));
       var dots = el("span", "ql-dots"); f.forEach(function (r) { dots.appendChild(el("i", "ql-" + r, r)); }); row.appendChild(dots); fm.appendChild(row);
     });

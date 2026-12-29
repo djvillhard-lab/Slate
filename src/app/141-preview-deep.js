@@ -104,11 +104,14 @@
     if (/Yards$/.test(name || "")) { var y = parts.filter(function (x) { return / YDS$/.test(x); })[0]; if (y) return y.replace(/ YDS$/, ""); }
     var v = pdVal(parts.length > 1 ? parts[0] : dv); return v.length > 9 ? v.split(/[, ]/)[0] : v;
   }
+  var PD_FACE_OK = {};
+  function pdFaceUrl(h) { var m = /^https:\/\/a\.espncdn\.com(\/i\/headshots\/[\w/.-]+\.png)$/.exec(h || ""); return m ? "https://a.espncdn.com/combiner/i?img=" + m[1] + "&w=96&h=70" : ""; }
   function pdFace(x, sd, g) {
     var f = el("span", "pd-face"); var c1 = pdColors(g)[sd]; if (hexOk(c1)) { f.style.background = c1; if (lum(c1) > 0.6) f.style.setProperty("--pf", "#111"); }
     var ini = String(x.name || "").split(" ").filter(Boolean); f.appendChild(el("i", null, ((ini[0] || "")[0] || "") + ((ini[ini.length - 1] || "")[0] || "")));
     var m = /^https:\/\/a\.espncdn\.com(\/i\/headshots\/[\w/.-]+\.png)$/.exec(x.head || "");
-    if (m) { var im = document.createElement("img"); im.alt = ""; im.decoding = "async"; im.onload = function () { f.classList.add("ok"); }; im.onerror = function () { im.remove(); }; im.src = "https://a.espncdn.com/combiner/i?img=" + m[1] + "&w=96&h=70"; f.appendChild(im); }
+    if (m) { var im = document.createElement("img"); im.alt = ""; var u = pdFaceUrl(x.head), had = PD_FACE_OK[u]; im.decoding = had ? "sync" : "async"; if (had) f.classList.add("ok");   // seen since Slate opened: the photo at once, no initials flashing first
+      im.onload = function () { PD_FACE_OK[u] = 1; f.classList.add("ok"); }; im.onerror = function () { delete PD_FACE_OK[u]; f.classList.remove("ok"); im.remove(); }; im.src = u; f.appendChild(im); }
     return f;
   }
   function pdParse(g, j) {

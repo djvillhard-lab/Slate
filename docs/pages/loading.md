@@ -9,6 +9,13 @@ DJ: "Opening a quick preview of a game has a small glitch with the data not alre
 - Empty cards (`.sk`) stand in for "Loading your slate" and for Explore until the day's page is read.
 - Requests are shared or reused (`rkFetch`, `pdLoad`); nothing is fetched "in case" (docs/STANDARDS.md).
 
+## Lines and players before the tap (4.3.1, Dec 29, 2026)
+DJ: "Still taking a second to load the betting lines and top player info in a short game preview". Holding the space wasn't enough.
+- ESPN's scoreboards already carry the stadium, the DraftKings line and each team's leaders. `qlLearn` (143-quick-final.js) keeps them from every scoreboard read (`recLearn` in 040-live.js, `bxDayEvents` in 110), in memory and in `slate-qs` on the phone; `qlSb(g)` looks a game up. No extra data requests. The slate's leagues are read first (`recSweep`).
+- The game's own summary still loads after the tap and wins. Not on the scoreboard: hockey and soccer last five (space held), soccer games played, football's expected starting QB. ESPN's soccer `form` letters aren't used: they differed from the summary's last five (Fulham, Dec 30).
+- Photos: `PD_FACE_OK` shows a photo already seen at once; up to 8 upcoming slate games' photos load 3 seconds after opening.
+- Measured on a slow connection (NBA game off the slate): line at 4.0 s and players at 4.7 s before, both in the first frame after.
+
 ## Checked
 Filmed on a slow connection, before and after: reopening, quick look (upcoming, live, never seen), Explore, All games, matchup, coming back to the app. All three designs at XS and XL.
 

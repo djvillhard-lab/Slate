@@ -122,7 +122,7 @@
     bx.sbP = bx.sbP || {};
     return c && Date.now() - c.at < 600000 ? Promise.resolve(c.events) : bx.sbP[key] || (bx.sbP[key] = Promise.all((ESPN_URLS[lg] || []).map(function (u) {
       var parts = u.split("&"); return rkFetch("https://site.api.espn.com/apis/site/v2/sports/" + parts[0] + "/scoreboard?dates=" + d + (parts.length > 1 ? "&" + parts.slice(1).join("&") : ""));
-    })).then(function (rs) { var evs = []; rs.forEach(function (j) { evs = evs.concat((j && j.events) || []); }); bx.sb[key] = { at: Date.now(), events: evs }; delete bx.sbP[key]; return evs; }, function (e) { delete bx.sbP[key]; throw e; }));
+    })).then(function (rs) { var evs = []; rs.forEach(function (j) { evs = evs.concat((j && j.events) || []); }); bx.sb[key] = { at: Date.now(), events: evs }; delete bx.sbP[key]; try { qlLearn(lg, evs); } catch (e) {} return evs; }, function (e) { delete bx.sbP[key]; throw e; }));
   }
   function bxFindEvent(g) {
     var t = new Date(g.start).getTime(), d = etDate(t);
@@ -552,6 +552,12 @@
   // the betting line straight from ESPN's scoreboard (one request per league and day, shared by every game),
   // so every game has its line even before its own game data loads, and without any Claude preview
   var SB_ODDS_T = null;
+  function sbLine(cp) {
+    var pk = (cp.odds || [])[0]; if (!pk || !(pk.details || pk.overUnder != null)) return null;
+    var ml = { away: (pk.awayTeamOdds || {}).moneyLine, home: (pk.homeTeamOdds || {}).moneyLine };
+    if ((ml.away == null || ml.home == null) && pk.moneyline) { var mm = pk.moneyline; ml = { away: Number(((mm.away || {}).close || {}).odds || ((mm.away || {}).open || {}).odds) || null, home: Number(((mm.home || {}).close || {}).odds || ((mm.home || {}).open || {}).odds) || null }; }
+    return { provider: (pk.provider || {}).name || "", spread: pk.details || "", total: pk.overUnder != null ? pk.overUnder : "", ml: ml };
+  }
   function sbOdds(g) {
     if (g.custom || !ESPN_URLS[g.league]) return null;
     var t = new Date(g.start).getTime(), key = g.league + "|" + etDate(t), c = bx.sb[key];
@@ -570,10 +576,7 @@
       var A = null, H = null; (cp.competitors || []).forEach(function (k) { if (k.homeAway === "home") H = k; else A = k; });
       var ok = function (k, side) { var tm = (k && k.team) || {}; return norm(tm.displayName) === norm(g[side]) || (!!g[side + "Abbr"] && norm(tm.abbreviation) === norm(g[side + "Abbr"])); };
       if (!(A && H && ((ok(A, "away") && ok(H, "home")) || (ok(H, "away") && ok(A, "home"))))) continue;
-      var pk = (cp.odds || [])[0]; if (!pk || !(pk.details || pk.overUnder != null)) return null;
-      var ml = { away: (pk.awayTeamOdds || {}).moneyLine, home: (pk.homeTeamOdds || {}).moneyLine };
-      if ((ml.away == null || ml.home == null) && pk.moneyline) { var mm = pk.moneyline; ml = { away: Number(((mm.away || {}).close || {}).odds || ((mm.away || {}).open || {}).odds) || null, home: Number(((mm.home || {}).close || {}).odds || ((mm.home || {}).open || {}).odds) || null }; }
-      return { provider: (pk.provider || {}).name || "", spread: pk.details || "", total: pk.overUnder != null ? pk.overUnder : "", ml: ml };
+      return sbLine(cp);
     }
     return null;
   }
@@ -581,7 +584,8 @@
     // before kickoff the game's own data (fetched from ESPN when it's opened, again every 20 minutes) has the newest line, so it wins;
     // once the game starts, the saved line (refreshed every 10 minutes up to kickoff) is the closing one (DJ, Nov 30, 2026: an old Oklahoma at Missouri line)
     var pv = (state.previews || {})[g.id] || {}, has = function (x) { return !!(x && (x.spread || x.total)); }, bo = b && b.odds;
-    var o = (b && b.state === "pre" && has(bo)) ? bo : has(pv.odds) ? pv.odds : has(bo) ? bo : sbOdds(g);
+    var qs = qlSb(g), up = status(g).kind === "upcoming";   // the line the last scoreboard carried
+    var o = (b && b.state === "pre" && has(bo)) ? bo : up && qs && has(qs.o) && Date.now() - qs.at < 1200000 ? qs.o : has(pv.odds) ? pv.odds : has(bo) ? bo : up && qs ? qs.o : sbOdds(g) || (qs && qs.o);
     var wp = b && b.state === "in" && typeof b.wp === "number" ? b.wp : null;
     if (!o && wp == null) return null;
     var w = el("div", "odds-strip");
@@ -619,7 +623,7 @@
   }
   // where the game is played, once ESPN's game details have loaded; until then, before the start, an empty line keeps its place
   function venueLine(g, cls) {
-    var cu = bx.live[g.id], vn = !g.custom && cu && cu.venue;
+    var cu = bx.live[g.id], vn = !g.custom && ((cu && cu.venue) || (qlSb(g) || {}).v);
     if (!vn) return !g.custom && window.SLATE_SELF && BX_SPORT[g.league] && bxBase(g.league) && status(g).kind === "upcoming" && !(cu && cu.at) ? el("p", (cls || "gv-meta gv-loc") + " ql-hold", "\u00a0") : null;
     var lc = el("p", cls || "gv-meta gv-loc"); lc.appendChild(icon("pin"));
     lc.appendChild(document.createTextNode(vn.name + (vn.place ? ", " + vn.place : "") + (g.neutral ? " (neutral site)" : "")));
@@ -663,7 +667,7 @@
       // soccer before the start: no lineups or season stats in the quick look (DJ, Nov 28, 2026, 3.189.4: "only full page matchup", its Lineups section)
       var pvo = ((state.previews || {})[g.id] || {}).odds;
       // the line shows whether or not Claude has written a preview (the preview only carries it once it's written)
-      if (!pvb.querySelector(".pv-odds")) { var os0 = oddsStrip(g, b); if (!os0 && !started && !(bxc && bxc.at) && window.SLATE_SELF && bxBase(g.league)) os0 = el("div", "odds-strip ql-hold ql-hodds"); if (os0) pvb.insertBefore(os0, pvb.firstChild); }
+      if (!pvb.querySelector(".pv-odds")) { var os0 = oddsStrip(g, b); if (!os0 && !started && !qlSb(g) && !(bxc && bxc.at) && window.SLATE_SELF && bxBase(g.league)) os0 = el("div", "odds-strip ql-hold ql-hodds"); if (os0) pvb.insertBefore(os0, pvb.firstChild); }
       if (started && BX_SPORT[g.league]) pvb.insertBefore(el("p", "pv-none bx-wait", window.SLATE_SELF ? "Loading the box score…" : "The box score arrives with the next hourly refresh."), pvb.firstChild);
       return pvb;
     }
