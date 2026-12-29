@@ -71,7 +71,7 @@ private struct Destination: Identifiable {
     var id: String { target }
     static let all = [
         Destination(title: "Settings", symbol: "gearshape", target: "settings"),
-        Destination(title: "Discover", symbol: "safari", target: "news"),   // 3.203.1 (DJ): Discover took the place of News; the compass matches the web bar
+        Destination(title: "Explore", symbol: "safari", target: "news"),   // the page's name since Web 3.204.5 (was Discover); the compass matches the web bar
         Destination(title: "On TV", symbol: "tv", target: "tv"),
         Destination(title: "Teams", symbol: "tshirt", target: "teams"),
         Destination(title: "Box Office", symbol: "ticket", target: "moments"),
@@ -265,7 +265,7 @@ extension Color {
     // the page's own background colors, so there's no flash around the edges
     static func slateBackground(_ look: String) -> Color {
         switch look {
-        case "light": return Color(red: 0xF2 / 255, green: 0xF4 / 255, blue: 0xF7 / 255)
+        case "light": return Color(red: 0xF1 / 255, green: 0xEB / 255, blue: 0xDD / 255)   // Sunday Paper's cream, the one light theme
         case "black": return .black
         default: return Color(red: 0x12 / 255, green: 0x18 / 255, blue: 0x21 / 255)
         }

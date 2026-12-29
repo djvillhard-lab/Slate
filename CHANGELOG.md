@@ -6,6 +6,13 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.0.2 (Dec 29, 2026)
+TestFlight: 4.0.2, new build (DJ said yes, Dec 29: "I want the iPhone version to be 4 as well")
+- iPhone app: TestFlight now says version 4 too, matching the rest of Slate.
+- iPhone app: a phone restart can no longer make the app forget your log-in. If iOS started Slate before the phone was first unlocked, the app could take itself for a new install and delete the saved passcode. This may be what logged DJ out in December; that isn't proven.
+- iPhone app: the menu button in the Duo's side strip says Explore instead of Discover.
+- iPhone app: with Sunday Paper, the area behind the page is the same cream as the page instead of a cool gray.
+
 ## 4.0.1 (Dec 29, 2026)
 TestFlight: 3.307.4 (76), no new build (web only)
 - Suggestions on Today's Slate (DJ: "a few more suggestions listed would be nice"): the list goes on past the day's biggest games, to 14 on most days and up to 18 on a busy one. Today it had stopped at 8.
