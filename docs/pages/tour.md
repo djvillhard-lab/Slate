@@ -5,6 +5,7 @@
 - Starting the tour marks it taken ("taken:8"), so the banner goes. ✕ hides it for good ("skip:8", no second question) with a toast pointing to Settings > Help and about > Take the app tour.
 - Anyone who goes through the new user setup (finished or skipped) never gets the banner ("setup:8") or the "New designs" bubble on View (wlClose in 232-welcome.js).
 - Open Duo: a storage listener redraws the other pane so the banner leaves both.
+- 3.324.2 (DJ: "Show the banner for me"): an admin phone clears its tour mark once (flag slate-tour-dj1), so DJ sees the banner again; then it behaves as for everyone. Each of DJ's phones/browsers gets it once.
 - 3.321.7: dropped the stadium lights sentence from stop 1.
 
 ## 3.298.0 (DJ, Dec 22): "Not enough steps", "finicky" View, "less highlighting ... a banner at the bottom"

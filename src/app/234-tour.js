@@ -272,6 +272,8 @@
   }
   // ---------- the card at the top of the slate ----------
   function tourCard() {
+    // 3.324.2 (DJ, Dec 29: "Show the banner for me"): DJ's phone gets the banner back once, then it works as for everyone
+    try { if (isAdmin() && !localStorage.getItem("slate-tour-dj1")) { localStorage.setItem("slate-tour-dj1", "1"); localStorage.removeItem("slate-tour"); } } catch (e) {}
     if (!tourFor() || !slatePass() || tourSeen() || tour.open) return null;
     if (typeof smOn === "function" && smOn()) return null;
     var c = el("div", "app-upd tour-card"); c.id = "tour-card";
