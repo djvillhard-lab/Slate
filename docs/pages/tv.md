@@ -1,5 +1,5 @@
 # On TV
-Last updated: Nov 26, 2026, 3.135.1
+Last updated: Dec 29, 2026, 4.1.0
 Code: `src/app/210-tv.js` (its new styles are injected from the file as `#tv-css`); TV watch setups in `src/app/215-tv-setups.js` (`#tvs-css`). Filter tabs (All, National TV, Streaming, My TVs) are in `070-navigation.js` and `240-chrome.js`.
 
 ## Done
@@ -35,7 +35,10 @@ Code: `src/app/210-tv.js` (its new styles are injected from the file as `#tv-css
 
 - 3.236.2 (DJ, Dec 12: "I can't drag or resize the TVs"): finger drags in the editor (move, corner resize) and the league grip in Rules run on touch events with preventDefault (`tvsFinger` in `215-tv-setups.js`), not pointer events. On the iPhone the pointer version got cancelled as the page took the touch as a scroll; Chromium never showed it. Mouse and pencil still use pointer events. Check a drag with `scripts/shots.py tv --click ".tvs-acts .rlink:last-child" --drag ".tvs-ed .tvs-tv@60,40"` (new `--drag` option: a real finger drag, prints where the box ended up).
 
+- 4.1.0 (DJ, Dec 29): **exact game in ESPN's app**, a trial for the admin account (and `tester`) in the Watch sheet: `src/app/216-espn-game.js`, called from `openWatch(n, opts, g)`. Works from game cards and My TVs. Both addresses are ones ESPN's public game feed lists per game (`header` / summary `links`): `sportscenter://x-callback-url/showGame?sportName=&leagueAbbrev=&gameId=` (game page; falls back to the espn.com game page, which ESPN's app claims) and `watchespn://showEvent?gameId=` (stream, live games in the iPhone app only; from the retired WatchESPN app, unproven). `egFind` needs both full team names and exactly one unfinished game that day. Not used: `showWatchStream?playID=`, whose id comes only from ESPN's private schedule.
+
 ## Open
+- ESPN trial (4.1.0): DJ tests both buttons on his phone. If the page one works, give it to everyone and drop the stream one unless it works too. Then add the game to the Live feed's channel button (`fdWatch`, 145), Simple mode (287) and the Lock Screen Watch button (`SlateApp.watch`, 280).
 - Second release (DJ picked it): learning from swaps (which leagues/teams land on which TV), and a red "Close game: put it on the main TV?" note.
 - Hidden channels are per phone. Saving them with the profile needs `260-persistence.js` (shared file).
 - Hidden channels still appear on game cards and in the slate; only the On TV page leaves them out.

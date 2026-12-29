@@ -6,6 +6,12 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.1.0 (Dec 29, 2026)
+TestFlight: 4.0.3, no new build (web only)
+- What's new: a trial that opens the exact game in the ESPN app. DJ's account only for now.
+- Tap the channel on a game card (ESPN, ABC, SEC Network, ESPN+ and the rest of ESPN's channels). The Watch sheet has a new button, "This game's page in ESPN". During a live game there's also "This game's stream in ESPN", which may or may not work with today's ESPN app.
+- Open YouTube TV and Open ESPN work as before. If Slate can't match the game for sure, the new buttons stay off and the sheet says so.
+
 ## 4.0.12 (Dec 29, 2026)
 TestFlight: 4.0.3, no new build (web only)
 - Friends (DJ: "Move add a friend to be a button at top of friends menu"): Add a friend is now a button at the top of the Friends sheet. Tap it and the name box, the people you know and your username open right under it. It used to be at the bottom, under your friend's whole slate.

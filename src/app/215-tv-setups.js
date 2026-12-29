@@ -674,7 +674,7 @@
       sw.addEventListener("click", function () { TVS.swap = TVS.swap === key ? "" : key; keepScroll(renderTV); });
       row.appendChild(sw);
     }
-    if (ch) { var wl = watchLink(ch, "chwatch", "Watch"); if (wl) row.appendChild(wl); }
+    if (ch) { var wl = watchLink(ch, "chwatch", "Watch", g); if (wl) row.appendChild(wl); }
     box.appendChild(row);
     if (g) { var card = gameRow(g, "lineup"); card.classList.add("tvs-card"); box.appendChild(card); }
     if (TVS.swap === key) {

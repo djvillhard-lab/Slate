@@ -84,7 +84,7 @@
       tv = tv.filter(function (n) { return !!watchOptions(n).length; }).slice(0, 2);
       tv.forEach(function (n) {
         var lbl = NET_SHORT[n] || n;
-        var a = watchLink(n, "net", lbl);
+        var a = watchLink(n, "net", lbl, g);
         a.addEventListener("click", function (e) { e.stopPropagation(); });
         side.appendChild(a);
       });

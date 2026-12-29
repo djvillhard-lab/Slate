@@ -1,7 +1,7 @@
   "use strict";
   // Slate's version, shown in Settings. Every change DJ asks for bumps it: fixes and tweaks 2.0.1, new features 2.1.0.
   // It must match the newest entry in CHANGELOG.md (build.py checks), and the iPhone app's builds read it from index.html.
-  var SLATE_VERSION = "4.0.12";
+  var SLATE_VERSION = "4.1.0";
 
   var HOME_TZ = "America/Chicago";
   var DEFAULT_TEAMS = ["St. Louis Blues", "St. Louis Cardinals", "Manchester United", "St. Louis City SC"];
@@ -88,17 +88,17 @@
   }
   // card labels short enough to stay on one line next to the play arrow
   var NET_SHORT = { "NBA League Pass": "League Pass", "NHL Network": "NHL Net", "MLB Network": "MLB Net", "NFL Network": "NFL Net", "SEC Network": "SECN", "ACC Network": "ACCN", "Prime Video": "Prime", "Golf Channel": "Golf", "ESPN Deportes": "ESPN Dep." };
-  function watchLink(n, cls, label) {
+  function watchLink(n, cls, label, g) {
     var opts = watchOptions(n);
     if (!opts.length) return null;
     // every channel button opens the Watch sheet, even with one app, so a tap never leaves Slate by surprise (3.134.4)
     var a = el("button", cls); a.type = "button";
     a.setAttribute("aria-label", "Watch " + n + ": " + (opts.length === 1 ? "open " + opts[0][0] : "choose " + opts.map(function (o) { return o[0]; }).join(" or ")));
-    a.addEventListener("click", function (e) { e.preventDefault(); openWatch(n, opts); });
+    a.addEventListener("click", function (e) { e.preventDefault(); openWatch(n, opts, g); });
     if (label) a.textContent = typeof label === "function" ? label(opts) : label;
     return a;
   }
-  function openWatch(n, opts) {
+  function openWatch(n, opts, g) {
     $("watch-title").textContent = "Watch " + n;
     var box = $("watch-opts"); box.textContent = "";
     opts.forEach(function (o) {
@@ -107,6 +107,7 @@
       a.addEventListener("click", function () { setTimeout(function () { $("sheet-watch").classList.remove("open"); }, 300); });
       box.appendChild(a);
     });
+    if (g) egOffer(g, opts, box);  // the exact game in ESPN's app (216-espn-game.js)
     $("sheet-watch").classList.add("open");
   }
   var NOTIFY_DEFAULTS = { enabled: true, brief: { on: true, hour: 9, myTeams: true, lineup: true, topGames: true }, reminders: { lineup: true, myTeams: true },
