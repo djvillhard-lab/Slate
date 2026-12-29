@@ -8,3 +8,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 |---|---|---|---|
 | DJ | The slate: missing reason tags | `050-slate-engine.js`, `150-game-row.js` | 2026-12-29 05:14 |
 | DJ | App tour (hammer second tap) | src/app/234-tour.js, src/styles/115-tour.css | 2026-12-29 05:13 |
+| DJ | Live feed: basketball Big plays | `146-live-feed-hoops.js` | 2026-12-29 05:12 |
