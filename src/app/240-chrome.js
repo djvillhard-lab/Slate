@@ -62,6 +62,7 @@
     // every page gets the same header: the Slate mark and the page's name (the slate adds its date and two buttons)
     $("title").hidden = false;
     document.documentElement.setAttribute("data-view", v);
+    if (v !== "feed") { try { fxLeave(); } catch (e) {} }  // 4.0.9: the feed's floating buttons live on the page itself, and a hidden feed is never redrawn (3.95.1), so they are cleared here
     // Today, yesterday and tomorrow get a name; any other day is titled with its date
     var dl = dayLabel(state.date), named = /^(today|yesterday|tomorrow)$/.test(dl);
     var shortDate = fmtDate(state.date, { weekday: "short" }) + ", " + fmtDate(state.date, { month: "short", day: "numeric" });

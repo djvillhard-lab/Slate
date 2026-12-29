@@ -401,6 +401,8 @@ DJ picked all nine ideas from the Live feed ideas page (https://claude.ai/artifa
   header score and status; hockey/baseball team stats emptied). `.fx-stepping` hides chips, box score, stat lines, timer, watch link,
   Explain. `slate-feed-step` keeps n per game. Entry: "From the start" in the Delay row (live) or "Step through" in the bar (finished).
   Not soccer (commentary isn't a clean play list). Controls are fixed on document.body; `fxLeave` (called when leaving the page) removes them.
+  4.0.9: `renderTop` calls `fxLeave` on every other page. It used to rely on renderFeed noticing you had left, but `render()` skips hidden pages
+  (3.95.1), so the buttons stayed on the slate. Anything new the feed puts on document.body goes in `fxLeave`.
 - 3.277.0 Your bet, live (`fxBet`): `mybFor(g)` rows under the score bar; spread/ml/total from the feed's own (possibly delayed) score.
 - 3.278.0 Close-game nudge (`fxNudge`): slate games' `LIVE` period/clock/score on each redraw; thresholds in `fxTight`; one pill, 8 s, 10 min
   per game; `slate-feed-nudge=off` ("Stop these"). Not in Focus view (`html.fd-cmp`) or step-through.
