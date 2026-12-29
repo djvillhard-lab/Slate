@@ -506,12 +506,14 @@ export default {
       return json({ ok: true, play });
     }
     // 3.314.0 (DJ, Dec 27, 2026): Slate's analysis, written without a tap but only while someone has that game's Live feed open (worker/read.js)
-    if (url.pathname === "/api/read" && req.method === "POST") {
+    // /api/read/run: the alert pass asking for a game someone had open in the last half hour (3.321.0); only from this worker
+    if ((url.pathname === "/api/read" || url.pathname === "/api/read/run") && req.method === "POST") {
+      const keep = url.pathname === "/api/read/run"; if (keep && (!env.SUPABASE_SECRET || req.headers.get("x-slate-run") !== slateKey(env))) return json({ error: "no" }, 403);
       let p; try { p = await req.json(); } catch { return json({ error: "bad request" }, 400); }
       if (!apiKey(env) || !env.SUPABASE_SECRET) return json({ error: "not set up" }, 503);
-      const me = await whoIs(env, p && p.pass); if (!me) return json({ error: "Wrong passcode" }, 403);
+      const me = keep ? { id: "", admin: true } : await whoIs(env, p && p.pass); if (!me) return json({ error: "Wrong passcode" }, 403);
       const ask = (schema, words) => claudeStream(env, { model: MODEL, max_tokens: 1500, output_config: { effort: "low", format: { type: "json_schema", schema } }, messages: [{ role: "user", content: words }] }).catch((e) => { console.log("read", String(e).slice(0, 160)); return null; });
-      return readRoute(env, me, p, { json, ctx, getDoc, mergeDoc, ask, logUsage, ctDay });
+      return readRoute(env, me, p, { json, ctx, getDoc, putDoc, mergeDoc, ask, logUsage, ctDay, keep });
     }
     // Learn more on an Explore story (Web 3.262.0, DJ, Dec 16, 2026): on a tap, Claude reads up on the story (web search) and
     // writes the background, why it matters and what's next. One write-up per story, shared by everyone (live/learn-<key>,

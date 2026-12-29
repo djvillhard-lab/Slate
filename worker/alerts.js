@@ -4,6 +4,7 @@
 // The VAPID key is derived from SLATE_KEY (or, until that is set, SUPABASE_SECRET); its public half is in the app.
 
 import { slateKey } from "./key.js";
+import { keepList } from "./read.js";
 const SB = "https://xpkzcdaawaqiqgwkkwst.supabase.co";
 const VAPID_PUBLIC = "BGOiSg4w33W5Lui867BMvNq2fDnRLjdoOADhr5Vx_C2gOaibYV8joMK8K6ibx9o8sZFByk_K107NupNiJNORWNY";
 const LA_LINGER = 30 * 60;  // a finished game's live notification stays this many seconds after the final (3.112.0: 20 minutes; 3.113.0, DJ: 30)
@@ -1028,13 +1029,19 @@ export async function runAlerts(env, half) {
   if (!env.SUPABASE_SECRET) return;
   if (ALERTS_BUSY && Date.now() - ALERTS_BUSY < 25000) return;
   ALERTS_BUSY = Date.now();
-  try { await runAlerts0(env, half); } finally { ALERTS_BUSY = 0; }
+  const hold = {}; try { await runAlerts0(env, half, hold); } finally { ALERTS_BUSY = 0; await hold.keep; }   // the alerts never wait for Slate's analysis
 }
-async function runAlerts0(env, half) {
+// Slate's analysis keeps going for a game someone had open in the last half hour (worker/read.js, 3.321.0): each game is its own request to this worker
+async function readKeep(env, on) {
+  const l = env.SELF ? keepList(on, Date.now()) : [];
+  await Promise.all(l.map(([ev, g]) => env.SELF.fetch("https://slate.internal/api/read/run", { method: "POST", headers: { "content-type": "application/json", "x-slate-run": slateKey(env) }, body: JSON.stringify({ ev, path: g.path }) }).then((r) => r.text())));
+}
+async function runAlerts0(env, half, hold) {
   const now = new Date(), D = ctParts(new Date(now.getTime() - 4 * 3600000)).date, ct = ctParts(now);
   if (!half && now.getUTCMinutes() % 10 === 0) await putDoc(env, "stats/cron", { at: now.toISOString() });  // heartbeat: shows the minute job is running
   if (!half && now.getUTCMinutes() % 10 === 5) await feedsAlert(env).catch((e) => console.log("feeds alert error", String(e)));
-  const base = await getDocsFresh(env, [`alertsets/${D}`]);
+  const base = await getDocsFresh(env, [`alertsets/${D}`, "live/read-on"]);
+  if (hold) hold.keep = readKeep(env, base["live/read-on"]).catch((e) => console.log("read keep error", String(e)));
   const aset = base[`alertsets/${D}`]; if (!aset || !aset.people) return;
   const people = aset.people, games = aset.games || {};
   const paths = []; for (const w of people) paths.push(w.prefix + "prefs/notify", w.prefix + "prefs/push", `${w.prefix}prefs/sent-${D}`, w.prefix + "prefs/liveacts", w.prefix + "prefs/pvlines", w.prefix + "prefs/livebets");

@@ -7,12 +7,12 @@
   // account only until he says so (RD_OPEN there and here).
   var RD = {}, RD_OPEN = { football: true, bball: false };
   function rdOn(g) { return RD_OPEN[BX_SPORT[g.league]] != null && !g.custom && (RD_OPEN[BX_SPORT[g.league]] || isAdmin() || localStorage.getItem("slate-user") === "tester") && !!slatePass(); }
-  // called with every fresh summary (feedPoll in 145): n = how many plays ESPN's summary has. Asks when that number moved (basketball at most every 10 seconds), or when another phone's line was still being written
+  // called with every fresh summary (feedPoll in 145): n = how many plays ESPN's summary has. Asks when that number moved (basketball at most every 10 seconds), when another phone's line was still being written, or once when nothing has happened for 100 seconds (a long stoppage)
   function rdAsk(g, ev, n) {
     if (!rdOn(g) || !ev || !n) return;
-    var R = RD[g.id] || (RD[g.id] = { n: 0, at: 0, reads: [] }), now = Date.now(), over = !feedLive(g);
-    if (R.off || R.busy || (R.n === n && !(R.again && now >= R.again)) || now - R.at < (BX_SPORT[g.league] === "bball" ? 10000 : 6000)) return;
-    R.busy = true; R.n = n; R.at = now; R.again = 0; R.over = over;
+    var R = RD[g.id] || (RD[g.id] = { n: 0, at: 0, reads: [] }), now = Date.now(), over = !feedLive(g), still = false; if (R.n !== n) R.moved = now;
+    if (R.off || R.busy || (R.n === n && !(R.again && now >= R.again) && !(still = !over && now - (R.moved || now) >= 100000 && R.stood !== n)) || now - R.at < (BX_SPORT[g.league] === "bball" ? 10000 : 6000)) return;
+    R.busy = true; R.n = n; if (still) R.stood = n; R.at = now; R.again = 0; R.over = over;
     fetch("/api/read", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pass: slatePass(), ev: String(ev), path: xcPath(g, ev) }) })
       .then(function (r) { return r.json(); }).then(function (j) {
         R.busy = false; if (!j || !j.ok) return; if (j.off) { R.off = true; return; }

@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.321.0 (Dec 28, 2026)
+TestFlight: 3.296.0, no new build (web only)
+- Live feed: Slate's analysis now uses long stoppages too: halftime, breaks between quarters, the two-minute warning, timeouts, and any other long pause. These lines step back and look at both teams.
+- Leave the Live feed or the app and the analysis keeps going for that game for 30 minutes, so the lines are there when you come back. A game nobody has opened gets none.
+- It no longer predicts something a player is one step away from, and it compares players with their season less often.
+
 ## 3.320.0 (Dec 28, 2026)
 TestFlight: 3.296.0, no new build (web only)
 - New user setup: it now starts with your favorite teams, then goes through every league Slate has, one page each, asking how you want that league on your slate: Every game, the kinds of games that fit the league (big games, ranked vs ranked for college, national TV or prime time, rivalries, playoffs and tournaments), or No games (Only my teams when you picked a team there). Leagues with your teams come first. Every game and No games move on by themselves, and Skip the rest of the leagues jumps ahead to golf and F1 (the leagues you skip stay off). The old first page that asked which leagues you follow is gone. Busy nights, earliest start and Worth a look are the same.

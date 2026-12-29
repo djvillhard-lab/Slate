@@ -355,6 +355,7 @@ export function readCheck(ans, F) {
   if (/[{}<>*#_`!—–]|\p{Extended_Pictographic}/u.test(t)) return "it had an exclamation mark, a dash or stray symbols";
   if (/(^|[^\w'’])(I|I['’]\w+|me|my|we|we['’]\w+|our|us|you|your)(?![\w'’])/i.test(t)) return "it used I, we or you";
   if (/\b(never|career|ever)\b/i.test(t) && !/this season|today/i.test((t.match(/[^.?]*\b(never|career|ever)\b[^.?]*/i) || [""])[0])) return "it said never or ever, and the numbers only cover this season";
+  const yr = /this season|usual|average|norm\b/i; if (yr.test(t) && (F.past || []).length > 1 && F.past.slice(-2).every((x) => yr.test(x))) return "the last two lines set someone against their season too: build this one on how the game itself has gone";
   if (/\btonight\b/i.test(t)) return "it said tonight, which may be wrong for the time of day: say today, or so far";
   if (/\b(play-?action|trick play|flea flicker|screen)\b/i.test(t)) return "it guessed at a kind of play the facts don't cover";
   if (/\b(ESPN|data|facts?|stats? (say|show)|according|likely|probab\w*|guarantee\w*|will (score|punt|win|run|throw|convert))\b/i.test(t)) return "it said how likely something is, stated the future as a fact, or talked about its source";
@@ -431,7 +432,17 @@ const shown = (K, G, reads) => reads.filter((x) => x.text).map((x) => { const m 
 // a tuning run may bring the lines a replay has shown so far
 const prevOf = (p) => (Array.isArray(p) ? p : []).slice(-RD_GAME).map((x) => ({ pid: String(x.pid || ""), poss: String(x.poss || ""), text: clean(x.text).slice(0, 200), call: String(x.call || "").slice(0, 40), at: String(x.at || "").slice(0, 30), quiet: x.quiet ? 1 : 0, stop: x.stop ? 1 : 0, on: (Array.isArray(x.on) ? x.on : []).slice(0, 3).map((t) => String(t).slice(0, 80)) }));
 
-export async function readRoute(env, me, p, x) {   // x: { json, ctx, getDoc, mergeDoc, ask, logUsage, ctDay }
+// Followed games (DJ, Dec 29, 2026: "only write for live feeds being followed, but I find myself leaving the Slate app for short periods"): an open Live feed
+// puts its game on live/read-on { games: { <ESPN event>: { path, at } } }, refreshed every few minutes. The twice-a-minute alert pass (worker/alerts.js) reads
+// that list with its own documents and keeps asking for each game until KEEP after the last time anyone had it open
+export const KEEP = 30 * 60000, KEEP_MAX = 4; const KEEP_MARK = 3 * 60000;
+export const keepList = (doc, now) => Object.entries((doc || {}).games || {}).filter(([ev, g]) => /^\d+$/.test(ev) && g && now - Date.parse(g.at) < KEEP).sort((a, b) => (a[1].at < b[1].at ? 1 : -1)).slice(0, KEEP_MAX);
+async function follow(env, x, ev, path, docPath) {
+  const now = Date.now(), at = new Date(now).toISOString(), on = Object.fromEntries(keepList(await x.getDoc(env, "live/read-on"), now)); on[ev] = { path, at };
+  await Promise.all([x.putDoc(env, "live/read-on", { games: on }), x.mergeDoc(env, docPath, { followed: at })]);
+}
+
+export async function readRoute(env, me, p, x) {   // x: { json, ctx, getDoc, putDoc, mergeDoc, ask, logUsage, ctDay, keep: asked by the alert pass, not a phone }
   const ev = String(p.ev || ""), path = String(p.path || "");
   if (!/^\d{3,14}$/.test(ev) || !/^(football\/(nfl|college-football)|basketball\/(nba|wnba|mens-college-basketball|womens-college-basketball))$/.test(path)) return x.json({ error: "bad target" }, 400);
   if (!RD_OPEN[path.split("/")[0]] && !me.admin && me.id !== "tester") return x.json({ ok: true, off: true, reads: [] });
@@ -440,6 +451,7 @@ export async function readRoute(env, me, p, x) {   // x: { json, ctx, getDoc, me
   const K = kitOf(path), doc = tune ? {} : (await x.getDoc(env, docPath)) || {}, reads = (tune ? prevOf(p.prev) : Object.values(doc.reads || {})).sort((a, b) => (a.at < b.at ? -1 : 1));
   const sum = await espn; if (!sum) return x.json({ error: "Couldn't reach ESPN" }, 502);
   const G = K.game(tune ? K.cut(sum, Math.min(900, Number(p.at))) : sum, path), last = reads[reads.length - 1], now = tune ? (G.plays[G.plays.length - 1] || {}).wall + (p.late ? STILL : 0) || 0 : Date.now();   // late: as if nothing had happened since that play
+  if (!tune && !x.keep && G.live && !(Date.now() - Date.parse(doc.followed) < KEEP_MARK)) x.ctx.waitUntil(follow(env, x, ev, path, docPath).catch(() => {}));
   const moment = reads.length >= RD_GAME ? null : K.moment(G, reads, now);
   const done = (more) => x.json(Object.assign({ ok: true, reads: shown(K, G, reads) }, more));
   if (!moment) return done();
