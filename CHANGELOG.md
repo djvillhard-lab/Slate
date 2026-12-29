@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.324.1 (Dec 29, 2026)
+TestFlight: 3.296.0, no new build (web only)
+- New user setup (DJ): March Madness on the college hoops pages now means only the NCAA Tournament. The NIT, the College Basketball Crown, the CBI, the WBIT and the WNIT aren't included.
+- Settings > Slate rules > Events: college hoops now shows those other postseason tournaments as their own group, next to NCAA Tournament. If you already had the NCAA group on, they stay on until you change them.
+
 ## 3.324.0 (Dec 29, 2026)
 TestFlight: 3.296.0, no new build (web only)
 What's new:

@@ -10,8 +10,8 @@
   var EV_SPORT = { ncaaf: "College football", ncaam: "Men's college hoops", ncaaw: "Women's college hoops", nfl: "NFL", nba: "NBA", nhl: "NHL", mlb: "MLB", wnba: "WNBA", soccer: "Soccer" };
   var EV_CAT = {
     "ncaaf:cfp": "College Football Playoff", "ncaaf:bowls": "Bowl games", "ncaaf:confchamp": "Conference championships", "ncaaf:classics": "Rivalries and classics",
-    "ncaam:ncaa": "NCAA Tournament and postseason", "ncaam:conftourn": "Conference tournaments", "ncaam:challenges": "Conference challenges", "ncaam:mte": "Holiday tournaments and classics",
-    "ncaaw:ncaa": "NCAA Tournament and postseason", "ncaaw:conftourn": "Conference tournaments", "ncaaw:challenges": "Conference challenges", "ncaaw:mte": "Holiday tournaments and classics",
+    "ncaam:ncaa": "NCAA Tournament", "ncaam:post": "NIT, Crown and other postseason", "ncaam:conftourn": "Conference tournaments", "ncaam:challenges": "Conference challenges", "ncaam:mte": "Holiday tournaments and classics",
+    "ncaaw:ncaa": "NCAA Tournament", "ncaaw:post": "WBIT, WNIT and other postseason", "ncaaw:conftourn": "Conference tournaments", "ncaaw:challenges": "Conference challenges", "ncaaw:mte": "Holiday tournaments and classics",
     "nfl:sb": "Super Bowl", "nfl:playoffs": "Playoffs", "nfl:other": "Special games", "nba:cup": "NBA Cup", "nba:playoffs": "Play-in and playoffs", "nba:other": "Special games",
     "nhl:outdoor": "Outdoor and special games", "nhl:playoffs": "Playoffs", "nhl:other": "Special games", "mlb:playoffs": "Postseason", "mlb:other": "Special games",
     "wnba:playoffs": "Playoffs", "wnba:other": "Special games", "soccer:finals": "Finals", "soccer:cups": "Cup ties and derbies"
@@ -20,7 +20,7 @@
   function evGroup(name, lg) {
     var n = String(name || "").toLowerCase(), sp = evSport(lg), c = "other";
     if (sp === "ncaaf") c = /playoff|national championship/.test(n) ? "cfp" : /bowl/.test(n) ? "bowls" : /championship/.test(n) ? "confchamp" : "classics";
-    else if (sp === "ncaam" || sp === "ncaaw") c = /ncaa|march madness|final four|basketball championship|\bnit\b|crown/.test(n) ? "ncaa" : CONF_RX.test(n) ? "conftourn" : /challenge|battle|series|showdown/.test(n) && /(acc|sec|big|pac|east|ten|12|american|mountain|west)/.test(n) ? "challenges" : "mte";
+    else if (sp === "ncaam" || sp === "ncaaw") c = /\bw?nit\b|\bcbi\b|\bwbit\b|crown|invitation/.test(n) ? "post" : /ncaa|march madness|final four|basketball championship/.test(n) ? "ncaa" : CONF_RX.test(n) ? "conftourn" : /challenge|battle|series|showdown/.test(n) && /(acc|sec|big|pac|east|ten|12|american|mountain|west)/.test(n) ? "challenges" : "mte";
     else if (sp === "nfl") c = /super bowl/.test(n) ? "sb" : /playoff|wild card|divisional|championship/.test(n) ? "playoffs" : "other";
     else if (sp === "nba") c = /cup/.test(n) ? "cup" : /play-in|playoff|finals|conference/.test(n) ? "playoffs" : "other";
     else if (sp === "nhl") c = /winter classic|stadium series|heritage|global series|outdoor/.test(n) ? "outdoor" : /playoff|stanley cup|final/.test(n) ? "playoffs" : "other";
@@ -28,7 +28,12 @@
     else if (sp === "soccer") c = /final/.test(n) ? "finals" : "cups";
     return sp + ":" + c;
   }
-  function evGroupOn(gid) { var r = state.rules || RULE_DEFAULTS, m = r.eventGroups || {}; return gid in m ? !!m[gid] : r.eventMode !== "pick"; }
+  function evGroupOn(gid) {
+    var r = state.rules || RULE_DEFAULTS, m = r.eventGroups || {};
+    // 3.324.1: NIT and friends left "ncaa" (DJ: setup's March Madness is the NCAA Tournament only); unset, they follow it
+    if (!(gid in m) && /:post$/.test(gid)) gid = gid.replace(/:post$/, ":ncaa");
+    return gid in m ? !!m[gid] : r.eventMode !== "pick";
+  }
   function evNameOn(name, gid) {
     var r = state.rules || RULE_DEFAULTS, k = String(name).toLowerCase();
     if ((r.eventsOn || []).some(function (x) { return x.toLowerCase() === k; })) return true;

@@ -56,7 +56,7 @@
     // 3.323.1 (DJ: college hoops tournaments add "too many games for a typical user"): no tournaments choice in setup for
     // men's or women's college hoops; people pick the ones they want later in Settings > Slate rules
     // DJ picked "Yes, March Madness only" (Dec 28): just the NCAA Tournament group, not holiday events or conference ones
-    tour.ncaam = tour.ncaaw = ["March Madness", "The NCAA Tournament, from the First Four to the title game, and the rest of the postseason."];
+    tour.ncaam = tour.ncaaw = ["March Madness", "The NCAA Tournament, from the First Four to the title game."];
     var t = tour[k] || (soc ? ["Cups and finals", "Cup ties, derbies and finals."] : null);
     if (t) out.push(["tour", t[0], t[1]]);
     out.push(["mine", "Only my teams", ""]);
@@ -100,6 +100,8 @@
   function wlRules(a) {
     var by = {}, sp = {}, groups = {};
     a.leagues.forEach(function (k) { var x = wlLgRules(k, a.ans[k]), b = normLg(k, x.by); if (b) by[k] = b; x.evg.forEach(function (gid) { groups[gid] = true; }); });
+    // March Madness is the NCAA Tournament only (DJ: "Don't add those other ones"): NIT, Crown, WBIT and WNIT stay off
+    ["ncaam", "ncaaw"].forEach(function (k) { if (groups[k + ":ncaa"] && !groups[k + ":post"]) groups[k + ":post"] = false; });
     EV_ORDER.map(function (k) { return [k, k === "f1" ? "f1" : "golf"]; }).forEach(function (x) { var b = a.sp[x[0]]; if (b && Object.keys(b).length) sp[x[0]] = clone(b); });
     // events your teams play in still come along (wlFavEvents), so "events" stays on even with no groups picked
     var r = { v: 2, tvg: 1, favorites: true, events: true, eventMode: "pick", eventGroups: groups, eventsOn: [], eventsOff: [], after: a.after, max: a.max, by: by, sports: sp };

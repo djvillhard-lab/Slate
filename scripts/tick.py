@@ -133,7 +133,7 @@ def ev_group(name, lg):  # same groups as the app's Big events picker
     c = "other"
     if sp == "ncaaf": c = "cfp" if re.search(r"playoff|national championship", n) else "bowls" if "bowl" in n else "confchamp" if "championship" in n else "classics"
     elif sp in ("ncaam", "ncaaw"):
-        c = "ncaa" if re.search(r"ncaa|march madness|final four|basketball championship|\bnit\b|crown", n) else "conftourn" if CONF_RX.search(n) else \
+        c = "post" if re.search(r"\bw?nit\b|\bcbi\b|\bwbit\b|crown|invitation", n) else "ncaa" if re.search(r"ncaa|march madness|final four|basketball championship", n) else "conftourn" if CONF_RX.search(n) else \
             "challenges" if re.search(r"challenge|battle|series|showdown", n) and re.search(r"(acc|sec|big|pac|east|ten|12|american|mountain|west)", n) else "mte"
     elif sp == "nfl": c = "sb" if "super bowl" in n else "playoffs" if re.search(r"playoff|wild card|divisional|championship", n) else "other"
     elif sp == "nba": c = "cup" if "cup" in n else "playoffs" if re.search(r"play-in|playoff|finals|conference", n) else "other"
@@ -146,6 +146,7 @@ def event_on(r, g):
     if k in r["eventsOn"]: return True
     if k in r["eventsOff"]: return False
     gid = ev_group(k, g.get("league"))
+    if gid not in r["eventGroups"] and gid.endswith(":post"): gid = gid[:-5] + ":ncaa"  # 3.324.1: unset, NIT and friends follow the NCAA group
     return r["eventGroups"][gid] if gid in r["eventGroups"] else r["eventMode"] != "pick"
 TOP_N = {"nba": 4, "nhl": 4, "wnba": 4, "epl": 6, "mls": 4, "laliga": 4, "seriea": 4, "bundesliga": 4, "ligue1": 4}
 BIG_SIX = ["arsenal", "chelsea", "liverpool", "manchester city", "manchester united", "tottenham"]
