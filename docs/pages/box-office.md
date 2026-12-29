@@ -1,6 +1,7 @@
 # Box Office (and Player rankings)
 Last updated: Dec 17, 2026, 3.266.5
 
+**4.0.8:** the Player rankings page (`best` view), which nothing opened any more, is out of the app and saved in `docs/retired/player-rankings.js`. Mentions of it below are history.
 Code: `src/app/120-box-office.js` (Box Office = the `moments` view, `renderMoments`; Player rankings = the `best` view, `renderBest`, not in the menu). Styles: `src/styles/095-box-office.css` (plus older `rk-`/`mm-` rules in 040-components.css).
 
 ## Done

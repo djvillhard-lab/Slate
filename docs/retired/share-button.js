@@ -1,3 +1,10 @@
+// The "Send" button on the matchup page (share a game). Off since 3.109.1: DJ wants it back later.
+// Moved out of the app on Dec 29, 2026 (Web 4.0.8) to make room for new features. Nothing here is loaded by the page.
+// The app as it was just before: git show e241762:src/app/<file>. 
+// To bring it back: put this in src/app/142-share.js (without SHARE_ON), and in 140-game.js, after `acts.appendChild(sb);`, add
+//   var shb = shareBtn(g); if (shb) acts.appendChild(shb);
+// and in 137-past-game.js, above `var rgMc0`, add
+//   var rgSh0 = shareBtn; shareBtn = function (g) { return g && g.rg ? null : rgSh0.apply(null, arguments); };
   // ---- Send a game (3.107.0): a "Send" button on the matchup page opens the phone's share sheet (Messages, Mail, AirDrop) ----
   // with one line about the game and a link that opens it in Slate (?game=<id>, the same link a tapped alert uses).
   // Never includes the score, so it can't spoil a game for the person getting it. No share sheet: the line is copied instead.

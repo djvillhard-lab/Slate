@@ -1,6 +1,6 @@
 /* ---------- two panes on the unfolded Duo (3.80.0, 288-panes.js) ----------
    The host page holds two frames, one per side of the fold, and a grip on the fold to move a page across. */
-html.panes, html.panes body { height: 100%; overflow: hidden; }
+html.panes, html.panes body { height: 100%; }
 html.panes body { background: var(--bg); }
 html.panes body > :not(#panes) { display: none !important; }
 .pn { position: fixed; inset: 0; z-index: 100; display: grid; grid-template-columns: calc(50% - var(--hinge) / 2 + var(--fold-shift)) var(--hinge) minmax(0, 1fr); grid-template-rows: 100%; background: var(--bg); }
@@ -9,7 +9,7 @@ html.panes body > :not(#panes) { display: none !important; }
 .pn-hinge { grid-column: 2; grid-row: 1; position: relative; }
 .pn-hinge::after { content: ""; position: absolute; top: 18px; bottom: 18px; left: 50%; width: 1px; margin-left: -.5px; background: var(--line); }
 /* 44 x 88 to grab, drawn as a small upright bar on the fold line */
-.pn-grip { position: absolute; z-index: 4; top: 50%; left: 50%; width: 44px; height: 88px; margin: -44px 0 0 -22px; padding: 0; border: 0; background: none; display: grid; place-items: center; touch-action: none; cursor: grab; -webkit-tap-highlight-color: transparent; }
+.pn-grip { position: absolute; z-index: 4; top: 50%; left: 50%; height: 88px; margin: -44px 0 0 -22px; padding: 0; border: 0; background: none; display: grid; place-items: center; touch-action: none; cursor: grab; -webkit-tap-highlight-color: transparent; }
 .pn-grip i { display: block; width: 8px; height: 48px; border-radius: 4px; background: var(--raise); box-shadow: inset 0 0 0 1px var(--line); transition: background .15s ease; }
 .pn-grip:active i, .pn-dragging .pn-grip i { background: var(--accent-fill); box-shadow: none; }
 .pn-grip:focus-visible i { box-shadow: 0 0 0 2px var(--accent); }
@@ -18,7 +18,6 @@ html.panes body > :not(#panes) { display: none !important; }
 
 /* 3.81.2 hid the left side's menu and Back ("one menu"). DJ, Dec 28: each page has its own again (288-panes.js). */
 /* the lock (3.81.5): hold the bar; a small lock sits on it while the two sides work on their own */
-.pn-grip { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .pn-lock { display: none; position: absolute; left: 50%; top: 0; width: 16px; height: 16px; margin-left: -8px; color: var(--accent); }
 .pn-locked .pn-lock { display: block; }
 /* 3.81.6: holding the bar never selects or highlights anything around it (the frames keep their own selection) */

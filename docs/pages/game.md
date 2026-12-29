@@ -52,7 +52,7 @@ DJ (Nov 17, 2026): Top performers tag "🔒 Lockdown" needs STL + BLK >= 5 (was 
 Recaps are written by Claude (Haiku 5.5, low effort) when someone taps Write/Regenerate on a finished game, from trimEspn facts (score, game leaders, team stats, quick box recap, ESPN article) plus one web search; shared by everyone and locked 12 hours (SHARE_MIN) unless the stored recap.v is older than RECAP_V (worker). tick.py marks it final 50 minutes after writing. recapStandouts(sum) in 080-claude.js lists big box-score games; the recap prompt must lead with them.
 
 ## 3.107.0 (Nov 18): Send a game
-Code: `src/app/142-share.js` (`shareBtn(g)`, `shareText`, `shareUrl`), one line in `140-game.js` (the `gv-acts` row).
+**Out of the app since 4.0.8, saved in `docs/retired/share-button.js` (DJ wants it back later).** Code was: `src/app/142-share.js` (`shareBtn(g)`, `shareText`, `shareUrl`), one line in `140-game.js` (the `gv-acts` row).
 - "Send" opens the phone's share sheet (`navigator.share`) with the matchup, start time, channel and a `?game=<id>` link
   (the link a tapped alert uses). No score, ever, so it can't spoil a game. No share sheet: copies the line (`toast`).
 - Like "Add to slate", it isn't shown on past days or custom games.
@@ -70,7 +70,7 @@ Code: `src/app/146-game-graphics.js` (styles inside, `GFX_CSS`), two `section("g
 - Open: seen on a finished NBA game (iPhone, folded Duo). Not seen: a football game, a live game, the unfolded Duo.
   Hockey shot map not built. `shots.py game:<team>` still finds 0 games; open a card and tap Full matchup instead.
 - 3.109.1 (DJ, Nov 18: "Keep the share a game option for the future, remove for now"): the Send button is off behind
-  `SHARE_ON = false` in `142-share.js`. Don't switch it back on unless DJ asks.
+  `SHARE_ON = false` in `142-share.js` (since 4.0.8 the code is in `docs/retired/share-button.js`). Don't switch it back on unless DJ asks.
 
 ## 3.121.6 (Nov 20, 2026)
 - Players to watch (pwNote, 080-claude.js): "Leads Dayton in…" for college/soccer, "Leads the Nuggets in…" for pro.

@@ -2,6 +2,11 @@
 Last updated: Nov 17, 2026, 3.77.0
 
 ## Done
+- 4.0.8 (DJ, Dec 29: "Do both", raise the size limit for now and clear out unused code, then lower it again): app-wide cleanup, limit back at
+  728 / 2,430 KB. How it was found: functions nothing can reach, pages nothing opens (Player rankings), style rules for classes nothing makes, and
+  style settings the same selector always overrides later. Paused features live in `docs/retired/` now, each with how to bring it back.
+  `pvStatAlts` is gone (only `scripts/lines_check.js` ran it). Looked dead but isn't: the old split layout (`isDuo`, 030-duo.css) still shows
+  on the unfolded Duo while someone isn't logged in or is in the welcome. Next candidates: that layout, the Classic menu, designs (DJ decides in January).
 - 3.328.1 (DJ: "After selecting a daily game, fade it out"): a tapped Daily game gets `.read` (half strength) until the day turns over. Kept on this
   phone only (localStorage `slate-dg`, `{d: day, k: {url: 1}}`). It marks opened, not finished: the sites tell Slate nothing.
 - 3.328.0 (DJ, Dec 29: "add links to the bottom of Slate page"): **Daily games**, `dailyGames()` in `178-daily-games.js`, last section on today's slate

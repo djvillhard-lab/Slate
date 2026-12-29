@@ -198,7 +198,7 @@
     return shown;
   }
   // every reason a game is worth adding ({sc, tag, text}, best first not guaranteed), and whether your habits veto it.
-  // Shared by Suggested for you (gameSuggestions) and the slate's Suggestions sheet (173-slate-suggest.js, 3.235.0).
+  // Shared by Suggested for you (docs/retired/suggested-for-you.js) and the slate's Suggestions sheet (173-slate-suggest.js, 3.235.0).
   // cx = { adds, opens, rems, aff } from the activity log
   function suggReasons(g, cx) {
     var adds = cx.adds, opens = cx.opens, rems = cx.rems, aff = cx.aff;
@@ -233,42 +233,6 @@
     var lk = fbLikedTeam(g); if (lk) add(40 + Math.min(8, Math.round(lk.w * 2)), "For you", "You gave " + nm(lk.side) + " a thumbs up");
     if (friendly) why = why.filter(function (x) { return x.tag === "For you" || x.tag === "Your player"; });
     return { why: why, veto: veto, friendly: friendly };
-  }
-  // coming up: the big games of the day the rules didn't pick, and the ones DJ's habits point to
-  function gameSuggestions() {
-    if (!ACT.loaded || isPastDay()) return [];
-    var rec = actRecent(60), adds = uniq(rec.filter(function (e) { return e.a === "add"; })), opens = rec.filter(function (e) { return e.a === "open"; });
-    var rems = uniq(rec.filter(function (e) { return e.a === "remove"; })), sk = suggestSkipped(), aff = leagueAffinity();
-    var removed = {}; (state.lineup.removed || []).forEach(function (id) { removed[id] = 1; });
-    var out = [], cx = { adds: adds, opens: opens, rems: rems, aff: aff };
-    games().forEach(function (g) {
-      if (g.custom || inLineup(g.id) || removed[g.id] || sk[state.date + "|" + g.id]) return;
-      if (status(g).kind !== "upcoming") return;
-      var rw = suggReasons(g, cx), why = rw.why, veto = rw.veto, nm = function (sd) { return short(g, sd); };
-      if (veto || !why.length) return;
-      why.sort(function (a, b) { return b.sc - a.sc; });
-      // a league DJ watches a lot lifts its big games; late starts he usually drops sink
-      var score = why[0].sc + (why[1] ? why[1].sc / 3 : 0) + Math.min(12, (aff[g.league] || 0));
-      var late = hourCT(g.start) >= 21, nLate = rems.filter(function (e) { return e.league === g.league && hourCT(e.start) >= 21; }).length;
-      if (late && nLate >= 3) score -= 10;
-      if ((aff[g.league] || 0) <= 0 && why[0].tag === "Spotlight") return;
-      // your thumbs: liked teams, leagues and kinds of games rise (at most +15), disliked ones sink (down to -40)
-      var fa = fbAdj(g, why[0].tag); if (fa.veto) return;
-      score += fa.adj;
-      if (score < 45) return;
-      // the best reason, plus the personal one (or the media one) when both kinds apply
-      var mine = function (x) { return x.tag === "For you" || x.tag === "Your player"; }, other = why.filter(function (x) { return mine(x) !== mine(why[0]); })[0];
-      var fw = fa.adj >= 6 && !other && !mine(why[0]) ? fbTopWords(fa.top) : "";
-      var text = why[0].text + (other ? " · " + other.text : fw ? " · " + fw : "");
-      out.push({ g: g, score: score, tag: why[0].tag, why: text });
-    });
-    out.sort(function (a, b) { return b.score - a.score; });
-    // some variety: at most two from one league while others qualify
-    var pick = [], perLg = {};
-    var nMax = 3;
-    out.forEach(function (s2) { if (pick.length < nMax && (perLg[s2.g.league] || 0) < 2) { pick.push(s2); perLg[s2.g.league] = (perLg[s2.g.league] || 0) + 1; } });
-    out.forEach(function (s2) { if (pick.length < nMax && pick.indexOf(s2) === -1) pick.push(s2); });
-    return pick;
   }
   // a rule that would have picked most of the games DJ keeps adding by hand
   function ruleSuggestions() {
@@ -342,25 +306,13 @@
     sec.appendChild(list);
     return sec;
   }
-  // Suggested for you under the slate is hidden while DJ thinks it over (DJ, Nov 26, 2026). The code stays; set to true to bring it back.
-  var SUGG_SLATE_ON = false;
+  // Suggested for you under the slate has been off since Nov 26, 2026 (DJ is thinking it over). Its code is kept in docs/retired/suggested-for-you.js.
   function suggestionBlock(where) {
     if (where === "live") return walBlock();
-    if (where === "slate" && !SUGG_SLATE_ON) return null;
-    var gs = where === "slate" ? gameSuggestions() : [], rs = ruleSuggestions();
-    if (!gs.length && !rs.length) return null;
-    var w = el("div", "sugg" + (where === "live" ? " sugg-live" : ""));
-    var h = el("div", "sec"); h.appendChild(el("h2", null, where === "live" ? "Worth a look right now" : where === "slate" ? "Suggested for you" : "Suggested rules")); w.appendChild(h);
-    gs.forEach(function (s2) {
-      var c = el("div", "sugg-g");
-      var wy = el("div", "sugg-why"), lgl = el("span", "sugg-lg"); var lic = sportIcon(s2.g.league); if (lic) lgl.appendChild(lic); lgl.appendChild(document.createTextNode(info(s2.g).tag || ((LEAGUES[s2.g.league] || {}).name) || ""));
-      var hd = el("div", "sugg-hd"); hd.appendChild(lgl); hd.appendChild(el("span", "sugg-tag" + (s2.live ? " live" : ""), s2.tag)); c.appendChild(hd);
-      wy.appendChild(el("span", "sugg-tx", s2.why)); c.appendChild(wy);
-      c.appendChild(gameRow(s2.g, "games"));
-      var bt = el("div", "sugg-bt");
-      // 👍 adds it to your slate and counts as a like; 👎 hides it and counts as a dislike (3.60.1)
-      bt.appendChild(thumbPair(s2.g, "sugg", s2.tag)); c.appendChild(bt); w.appendChild(c);
-    });
+    var rs = where === "slate" ? [] : ruleSuggestions();
+    if (!rs.length) return null;
+    var w = el("div", "sugg");
+    var h = el("div", "sec"); h.appendChild(el("h2", null, "Suggested rules")); w.appendChild(h);
     rs.forEach(function (s2) {
       var c = el("div", "sugg-r");
       var tx = el("div", "sugg-rt"); tx.appendChild(el("b", null, s2.title)); var wy = el("span", "sugg-why"); wy.appendChild(icon("sparkle")); wy.appendChild(el("span", null, s2.why)); tx.appendChild(wy); c.appendChild(tx);

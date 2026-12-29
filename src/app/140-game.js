@@ -44,7 +44,6 @@
       sb.setAttribute("aria-label", onS ? "Remove from your slate" : "Add to your slate");
       sb.addEventListener("click", function () { toggle(g.id); keepScroll(renderGame); });
       acts.appendChild(sb);
-      var shb = shareBtn(g); if (shb) acts.appendChild(shb);   // 3.107.0: Send this game to someone
       hd.appendChild(acts);
     }
     // a finished game's full-game highlights on YouTube, beside Add to slate (144-game-video.js; past days too)

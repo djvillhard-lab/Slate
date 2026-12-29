@@ -74,7 +74,6 @@
     day: function (n) {
       var v = state.view, today = todayInHome(), step = n > 0 ? 1 : -1;
       if (v === "moments") mmSetDate(shiftDate(mm.date || today, step));
-      else if (v === "best") rkSetDate(shiftDate(rk.date || today, step));
       else { slideDir = step > 0 ? "l" : "r"; setDate(shiftDate(state.date, step)); }
       nativeSync();
     },
@@ -170,7 +169,6 @@
       if (n3SwipeOk()) return "page";  // 3.128.0 (DJ): on News, the slate and All games a swipe only ever changes page
       if (isDuo && target.closest("#pane-l")) return "day";
       if (state.view === "games" && !target.closest(".tray, nav.dock, .menu-pop") && (belowStrip("#strip", t) || target.closest("#view-games"))) return "league";
-      if (state.view === "best" && !target.closest(".rk-day, nav.dock, .menu-pop") && (belowStrip(".rk-strip", t) || target.closest("#view-best"))) return "rk";
       if (state.view === "moments" && !target.closest("nav.dock, .menu-pop") && (belowStrip(".mm-strip", t) || target.closest("#view-moments"))) return "mm";
       if (state.view === "tv" && !target.closest(".tray, nav.dock, .menu-pop") && (belowStrip("#substrip", t) || target.closest("#view-tv"))) return "tv";
       if (state.view === "feed") return "feed";
@@ -197,7 +195,7 @@
       // games. The finger scrolls the stat columns; swipes anywhere else on the feed still move to the next game.
       if (mode === "feed" && e.target.closest(".fd-box, .fd-strip, .fd-filt")) { x0 = null; return; }  // Dec 2026 (DJ: "difficult to scroll on the row of live games ... it tends to switch games"): the live games row and the league row above it only scroll
       // a wide box score scrolls sideways first; the swipe only counts if the table didn't move (it was already at its edge)
-      scroller = e.target.closest(".bxp-sc, .bx-scroll, .bxp-cells, .tm-tbl-w, #strip, #substrip, .rk-strip, .rk-sub, .mm-strip, .fd-strip"); sx0 = scroller ? scroller.scrollLeft : 0;
+      scroller = e.target.closest(".bxp-sc, .bx-scroll, .bxp-cells, .tm-tbl-w, #strip, #substrip, .mm-strip, .fd-strip"); sx0 = scroller ? scroller.scrollLeft : 0;
       // inside a box score or stats table that scrolls sideways, the finger scrolls the table, never the page
       var wide = e.target.closest(".bxp-sc, .bx-scroll, .bxp-cells, .tm-tbl-w, .bx-ts, .bxp, .bx");
       if (mode !== "feed" && (wide || e.target.closest(".bx-pl, .gv-box"))) { x0 = null; return; }  // never change pages from inside a box score. Except the live feed (DJ, Nov 17): there a swipe anywhere moves to the next game; a table that scrolls sideways still scrolls first
@@ -208,7 +206,6 @@
     function dragTarget() {
       if (mode === "day") return slideKids($("lineup-body"));
       if (mode === "league") return slideKids($("games-body"));
-      if (mode === "rk") return slideKids($("best-body"));
       if (mode === "mm") return slideKids($("mm-body"));
       if (mode === "tv") return slideKids($("tv-body"));
       if (mode === "feed") return fdKids();
@@ -223,7 +220,7 @@
       each(list, function (el2) { el2.style.transition = "transform .18s cubic-bezier(.2,.8,.2,1), opacity .18s"; el2.style.transform = ""; el2.style.opacity = ""; });
       setTimeout(function () { clearDrag(list); }, 200);
     }
-    function where() { return [state.view, state.date, state.league, state.bestLeague, state.tvFilter, mm.lg, mm.date, state.feedId, nw.lg].join("|"); }
+    function where() { return [state.view, state.date, state.league, state.tvFilter, mm.lg, mm.date, state.feedId, nw.lg].join("|"); }
     document.addEventListener("touchmove", function (e) {
       if (x0 === null || REDUCED) return;
       var t = e.touches[0], dx = t.clientX - x0, dy = t.clientY - y0;
@@ -257,7 +254,6 @@
         if (mode === "back") goBack();
         else if (mode === "page") n3Page(dx < 0 ? 1 : -1);
         else if (mode === "league") swipeFilter(dx < 0 ? 1 : -1);
-        else if (mode === "rk") rkSwipe(dx < 0 ? 1 : -1);
         else if (mode === "mm") mmSwipe(dx < 0 ? 1 : -1);
         else if (mode === "tv") tvSwipe(dx < 0 ? 1 : -1);
         else if (mode === "news") nwSwipe(dx < 0 ? 1 : -1);

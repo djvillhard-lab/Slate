@@ -8,7 +8,7 @@
 // Run it before shipping any change to 100-highlights.js or 105-pv-notes.js; it exits 1 when a line is flagged.
 // Checks: a streak longer than the team's wins (or losses), "five of its last five", "100% chance", a second fact joined onto
 // the wrong team ("X has lost four and is 5-0 at home" when the 5-0 belongs to the other side), a spread on the wrong team,
-// a shorter version (for narrow screens) that ends on a fragment ("…Eastern Michigan, looks"), and lines that only restate a record.
+// and lines that only restate a record.
 const fs = require("fs"), path = require("path"), R = path.join(__dirname, "..", "src", "app") + path.sep;
 const read = (f) => fs.readFileSync(R + f, "utf8");
 function grab(file, name) {
@@ -19,8 +19,8 @@ const vline = (file, name, opt) => { const m = new RegExp("var " + name + " = (.
 globalThis.window = globalThis; new Function(fs.readFileSync(path.join(__dirname, "../src/data/teams.js"), "utf8"))();
 const LGP = { nba: "basketball/nba", nhl: "hockey/nhl", nfl: "football/nfl", wnba: "basketball/wnba", mlb: "baseball/mlb" }; globalThis.LGP = LGP;
 const app = new Function([vline("090-box-data.js", "BX_SPORT"), "var LEAGUES = {};", grab("080-claude.js", "l5Season"), grab("100-highlights.js", "pvCompute"), grab("100-highlights.js", "pvBlandHead"), grab("100-highlights.js", "pvMatchOpen"), grab("100-highlights.js", "pvHeadNews"), grab("100-highlights.js", "pvMeet"), "var pvRaceC = {};", grab("100-highlights.js", "pvRace"), "var rkFetch = function (u) { return fetch(u).then(function (r) { return r.ok ? r.json() : null; }); }, bxApi = function (lg, p) { return \"https://site.api.espn.com/apis/site/v2/sports/\" + LGP[lg] + \"/\" + p; };", grab("100-highlights.js", "hlStage"), grab("100-highlights.js", "hlStageOff"), grab("100-highlights.js", "pvAllHome"), "var REC_NOW = {};", grab("040-live.js", "recKey"), grab("040-live.js", "recApply"), grab("100-highlights.js", "pvRecOff"), grab("100-highlights.js", "pvRecNewer"),
-  vline("105-pv-notes.js", "PVN_BRK"), vline("105-pv-notes.js", "PVN_DANGLE", true), grab("105-pv-notes.js", "pvCuts"), grab("105-pv-notes.js", "pvStatAlts"),
-  "return { pvRace: pvRace, pvRecOff: pvRecOff, pvRecNewer: pvRecNewer, pvMeet: pvMeet, hlStageOff: hlStageOff, pvCompute: pvCompute, pvStatAlts: pvStatAlts, l5Season: l5Season, pvBlandHead: pvBlandHead };"].join("\n"))();
+  
+  "return { pvRace: pvRace, pvRecOff: pvRecOff, pvRecNewer: pvRecNewer, pvMeet: pvMeet, hlStageOff: hlStageOff, pvCompute: pvCompute, l5Season: l5Season, pvBlandHead: pvBlandHead };"].join("\n"))();
 
 const LG = { nba: "basketball/nba", nhl: "hockey/nhl", nfl: "football/nfl", ncaaf: "football/college-football", ncaam: "basketball/mens-college-basketball",
   ncaaw: "basketball/womens-college-basketball", epl: "soccer/eng.1", mls: "soccer/usa.1", ucl: "soccer/uefa.champions" };
@@ -30,7 +30,7 @@ const args = process.argv.slice(2), all = args.includes("--all"), missing = args
 let days = args.filter((a) => /^\d{8}$/.test(a)); if (!days.length) days = [etDay(Date.now()), etDay(Date.now() + 864e5)];
 const J = (u) => fetch(u).then((r) => r.json());
 
-function check(lg, sum, line, alts) {
+function check(lg, sum, line) {
   const out = [], comp = sum.header.competitions[0], T = comp.competitors.map((c) => {
     const tm = c.team || {}, rs = String(((c.record || []).find((r) => r.type === "total") || {}).summary || ""), rec = rs ? rs.split("-").map(Number) : [NaN, NaN];   // no record (MLS playoffs): unknown, not 0-0
     return { names: [tm.nickname, tm.shortDisplayName, tm.location, tm.name].filter(Boolean), abbr: tm.abbreviation, w: rec[0], l: rec.length === 3 ? (/^soccer/.test(LG[lg]) ? rec[2] : rec[1] + rec[2]) : rec[1], gp: rec.reduce((a, b) => a + b, 0) || 0 };
@@ -54,8 +54,6 @@ function check(lg, sum, line, alts) {
   const sp = /^(.*?) (?:is|are) (?:only )?an? ([\d.]+)-point favorites?/.exec(line) || /(\S+(?: \S+)?) (?:is|are) (?:only )?([\d.]+)-point favorites/.exec(line);
   const pk = (sum.pickcenter || [])[0], dm = pk && /^([A-Z&]{2,6})\s+-([\d.]+)$/.exec(String(pk.details || "").trim());
   if (sp && dm) { const t = who(sp[1] + " "); if (t.length === 1 && t[0].abbr !== dm[1]) out.push("favorite is " + dm[1] + ", line names " + t[0].abbr); }
-  // 3.131.1: the app no longer shows shorter versions (the full line wraps on every phone), so they are not checked
-  if (false) alts.forEach((a) => { if (a !== line && /(, \S+( \S+)?|\b(takes?|visits?|faces?|hosts?|plays?|leads?|meets?|looks?|is|are|has|have))$/i.test(a)) out.push("short version ends on a fragment: \"" + a + "\""); });
   return out;
 }
 
@@ -87,10 +85,10 @@ async function slateRun() {
     let sb; try { sb = await J(`https://site.api.espn.com/apis/site/v2/sports/${LG[lg]}/scoreboard?dates=${d}&limit=400${/ncaa[mw]/.test(lg) ? "&groups=50" : ""}`); } catch (e) { continue; }
     for (const e of (sb.events || []).filter((e) => e.status.type.state === "pre")) {
       let sum; try { sum = await J(`https://site.api.espn.com/apis/site/v2/sports/${LG[lg]}/summary?event=${e.id}`); } catch (x) { continue; }
-      let line = null, alts = [];
-      try { try { await app.pvMeet(lg, sum); await app.pvRace(lg, sum); } catch (x) {} const note = ((((e.competitions || [])[0] || {}).notes || [])[0] || {}).headline || ""; line = app.pvCompute(lg, sum, [], note ? { note: note } : null); if (line) alts = app.pvStatAlts({ text: line, f: app.pvCompute.f }); } catch (x) { line = "ERROR " + x.message; }
+      let line = null;
+      try { try { await app.pvMeet(lg, sum); await app.pvRace(lg, sum); } catch (x) {} const note = ((((e.competitions || [])[0] || {}).notes || [])[0] || {}).headline || ""; line = app.pvCompute(lg, sum, [], note ? { note: note } : null); } catch (x) { line = "ERROR " + x.message; }
       if (!line || app.pvCompute.fb || (app.pvBlandHead && app.pvBlandHead(line, []))) { nl++; if (missing) console.log("○ " + lg + " " + e.shortName + ": no line" + (line ? " (" + line + ")" : "")); continue; }
-      n++; const probs = /^ERROR/.test(line) ? ["crashed"] : check(lg, sum, line, alts);
+      n++; const probs = /^ERROR/.test(line) ? ["crashed"] : check(lg, sum, line);
       { const nt = ((((e.competitions || [])[0] || {}).notes || [])[0] || {}).headline || ""; line.split("; ").forEach((x) => { if (app.hlStageOff({ note: nt }, x)) probs.push("names a round the card's header (" + nt + ") doesn't: " + x); }); }
       if (probs.length) bad++;
       if (probs.length || all) console.log((probs.length ? "✗ " : "  ") + lg + " " + e.shortName + ": " + line + (probs.length ? "\n    " + probs.join("\n    ") : ""));

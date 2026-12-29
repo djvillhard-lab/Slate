@@ -325,7 +325,7 @@
     if (v === "feed" && state.feedId) return "feed:" + state.feedId;
     if (v === "game" && state.gameId) return "game:" + state.gameId;
     if (v === "team" && state.team && state.team.name) return "team:" + JSON.stringify([state.team.name, state.team.lg || ""]);
-    if (v === "best" || PN_PAGES.some(function (p) { return p[0] === v; })) return v;
+    if (PN_PAGES.some(function (p) { return p[0] === v; })) return v;
     return "lineup";
   }
   // open a page by its short name (a game waits a few seconds for the day's games to load)
@@ -341,7 +341,6 @@
       })();
       return;
     }
-    if (r === "best") { menuGo("best"); return; }
     if (r && r !== "lineup" && PN_PAGES.some(function (p) { return p[0] === r; })) window.SlateApp.go(r);
   }
   // the host's own page waits behind the panes: don't spend the phone's time drawing it

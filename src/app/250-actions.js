@@ -60,7 +60,7 @@
     if (!document.hidden) { repinDock(); setTimeout(repinDock, 400); }
   });
   var repinT = null; window.addEventListener("scroll", function () { clearTimeout(repinT); repinT = setTimeout(repinDock, 120); }, { passive: true });
-  function setView(v) { if (v === "best" && state.view !== "best") rk.picked = false; state.backTo = null; if (isDuo && v === "lineup") v = "games"; if (v === "rules" && state.view !== "rules") state.rulesMain = null; state.view = v; state.menuOpen = false; render(); repinDock(); if (isDuo) $("pane-r").scrollTop = 0; else window.scrollTo(0, 0);  topAgain(v); }
+  function setView(v) { state.backTo = null; if (isDuo && v === "lineup") v = "games"; if (v === "rules" && state.view !== "rules") state.rulesMain = null; state.view = v; state.menuOpen = false; render(); repinDock(); if (isDuo) $("pane-r").scrollTop = 0; else window.scrollTo(0, 0);  topAgain(v); }
   // a newly opened page starts at the top. iPhone Safari sometimes keeps the old page's scroll (toolbar animation,
   // a late redraw), so check again over the next half second, unless you've started scrolling it yourself
   var viewTok = 0;
@@ -84,7 +84,7 @@
     if (document.fonts && document.fonts.ready && !fitTitle.fw) { fitTitle.fw = 1; document.fonts.ready.then(function () { fitTitle($("title-t")); fitTitle($("l-title-t")); }); }
   }
   // swipes move only what changes: pickers, day switchers, Live buttons and the ticker stay put
-  var SW_STATIC = ".mm-strip, .mm-when, .rk-strip, .rk-sub, .rk-day, .lo-row, .ticker, .strip, .substrip, .tb-pills";
+  var SW_STATIC = ".mm-strip, .mm-when, .lo-row, .ticker, .strip, .substrip, .tb-pills";
   function slideKids(body) { return body ? Array.prototype.filter.call(body.children, function (c) { return !(c.matches && c.matches(SW_STATIC)); }) : []; }
   function slideIn(body, dir) {
     if (!body || REDUCED) return;

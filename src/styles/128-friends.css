@@ -1,7 +1,6 @@
 /* Friends (3.257.0, DJ Dec 16; 174-friends.js): a round button left of Suggestions (it carries .ssg-btn, so every design
    draws it the same way) and a bottom sheet built like the Suggestions sheet. */
 #lineup-body .frd-btn svg { color: var(--ink); }
-#lineup-body .frd-btn + .ssg-btn { margin-left: 8px; }
 #lineup-body .frd-btn.dot::before { content: ""; position: absolute; top: 2px; right: 2px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--bg); }
 #sheet-frd { overscroll-behavior: contain; }
 #sheet-frd .ssg-sheet { display: flex; flex-direction: column; gap: 8px; overflow: hidden; max-height: min(90%, 90dvh); }

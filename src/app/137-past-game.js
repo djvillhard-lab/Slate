@@ -12,7 +12,6 @@
   var rgFind0 = bxFindEvent;
   bxFindEvent = function (g) { return g && g.rgEv ? Promise.resolve(g.rgEv) : rgFind0(g); };
   var rgCl0 = gameClaudeCtl; gameClaudeCtl = function (g) { return g && g.rg ? null : rgCl0.apply(null, arguments); };
-  var rgSh0 = shareBtn; shareBtn = function (g) { return g && g.rg ? null : rgSh0.apply(null, arguments); };
   var rgMc0 = mybChip; mybChip = function (g) { return g && g.rg ? null : rgMc0.apply(null, arguments); };
   var rgMb0 = mybCard; mybCard = function (g) { return g && g.rg ? null : rgMb0.apply(null, arguments); };
   // Back from a game opened from another game's Recent results goes to that game first

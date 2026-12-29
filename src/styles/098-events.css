@@ -64,8 +64,6 @@ a.ev-more { display: inline-flex; align-items: center; text-decoration: none; }
 .ev-gchips .csp-c { display: inline-flex; align-items: center; gap: 4px; }
 .ev-gchips .csp-c svg { width: 12px; height: 12px; }
 /* 3.215.0 golf as a game card on the slate (evGameCard): the position sits in the team chip's box */
-.g.ev-g .ev-chip { background: var(--raise) !important; color: var(--ink) !important; --ring: transparent; font-size: 13px; font-weight: 800; font-stretch: 88%; display: inline-flex; align-items: center; justify-content: center; }
-.g.ev-g .ev-tm .rec { white-space: nowrap; }
 .g.ev-g .ev-tray .ev-card { padding: 0; background: none; }
 .g.ev-g .ev-tray .ev-card.over > * { opacity: 1; }
 .g.ev-g .ev-tray .ev-info { margin-top: 0; }
@@ -78,15 +76,14 @@ a.ev-more { display: inline-flex; align-items: center; text-decoration: none; }
 .g.ev-g > .g-main { grid-column: 1; }
 .g.ev-g > .g-side { position: absolute; top: 12px; right: 12px; display: flex !important; flex-direction: row; align-items: center; gap: 8px; width: auto !important; min-width: 0; margin: 0 !important; }
 .g.ev-g .g-main > .g-lg { padding-right: 150px; }
-.ev-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; margin-top: 6px; }
-.ev-col + .ev-col { border-left: 1px solid var(--hair); padding-left: 16px; }
-.ev-ch { font-size: 11px; font-weight: 800; font-stretch: 88%; color: var(--dim); margin-bottom: 2px; }
-.ev-mr { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto 32px; column-gap: 6px; align-items: baseline; min-height: 22px; }
+.ev-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ev-col + .ev-col { border-left: 1px solid var(--hair); }
+.ev-mr { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto 32px; align-items: baseline; }
 .ev-mp { font-size: 12px; font-weight: 800; font-stretch: 88%; color: var(--muted); }
-.ev-mn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 800; }
+.ev-mn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; }
 .ev-mt { font-size: 11px; font-weight: 700; font-stretch: 88%; color: var(--dim); white-space: nowrap; }
 .ev-mt.on { color: var(--live); }
-.ev-mv { text-align: right; font-size: 17px; font-weight: 800; font-stretch: 66%; }
+.ev-mv { text-align: right; font-weight: 800; font-stretch: 66%; }
 .ev-mr.fav .ev-mn { color: var(--accent); }
 .ev-cempty { font-size: 12px; font-weight: 700; color: var(--dim); line-height: 1.35; }
 .ev-line { margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--ink); }

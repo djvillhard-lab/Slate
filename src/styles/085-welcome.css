@@ -49,7 +49,6 @@ html.wl-on .toast { z-index: 45; }
 
 .wl-x { width: 44px; height: 44px; display: grid; place-items: center; color: var(--muted); }
 .wl-x svg { width: 16px; height: 16px; }
-.wl-lgs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
 .wl-opt-c { flex: none; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 4px; border: 1.5px solid var(--line); }
 .wl-opt-c svg { width: 14px; height: 14px; }
@@ -81,12 +80,12 @@ html.side-col:not(.duo) .sheet.inv { padding-right: calc(16px + var(--strip-w, 0
 .acct-tag { flex: none; padding: 4px 8px; border-radius: 4px; background: var(--raise); font-size: 13px; font-weight: 800; font-stretch: 88%; color: var(--muted); }
 
 /* One-link invites (3.155.0): the trip shown on the sign-up page, and "Get the app" at the end of the walkthrough */
-.gate-steps, .wl-app-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
-.gate-steps li, .wl-app-steps li { display: grid; grid-template-columns: 28px 1fr; gap: 8px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--hair); }
-.gate-steps li:last-child, .wl-app-steps li:last-child { border-bottom: 1px solid var(--hair); }
-.gate-steps i, .wl-app-steps i { font-style: normal; font-weight: 800; font-size: 20px; font-stretch: 66%; line-height: 1.1; color: var(--dim); }
+.wl-app-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.wl-app-steps li { display: grid; grid-template-columns: 28px 1fr; gap: 8px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--hair); }
+.wl-app-steps li:last-child { border-bottom: 1px solid var(--hair); }
+.wl-app-steps i { font-style: normal; font-weight: 800; font-size: 20px; font-stretch: 66%; line-height: 1.1; }
 .wl-app { display: grid; gap: 8px; margin-top: 16px; padding: 12px; border-radius: 8px; border: 1.5px solid var(--accent-fill); background: color-mix(in srgb, var(--accent) 8%, var(--card)); }
-.wl-app h2 { margin: 0; font-size: 18px; font-weight: 800; font-stretch: 100%; color: var(--ink); }
+.wl-app h2 { color: var(--ink); }
 .wl-app-steps i { color: var(--accent); }
 .wl-app-steps span { font-size: 15px; line-height: 1.35; color: var(--ink); }
 .inv-row span { overflow-wrap: anywhere; }
@@ -181,10 +180,6 @@ html.side-col:not(.duo) .sheet.inv { padding-right: calc(16px + var(--strip-w, 0
 @keyframes wl-in { from { opacity: 0; transform: translateX(18px); } }
 @keyframes wl-back { from { opacity: 0; transform: translateX(-18px); } }
 @media (prefers-reduced-motion: reduce) { .wl-in { animation: none; } }
-.wl-lgs { display: flex; flex-wrap: wrap; gap: 8px; }
-.wl-lgc { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 15px; font-weight: 800; }
-.wl-lgc svg { width: 15px; height: 15px; color: var(--accent); }
-.wl-lgc.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--card)); }
 .wl-use { display: grid; gap: 10px; border: 1.5px solid var(--accent); }
 .wl-use h2 { margin: 0; font-size: 18px; font-weight: 900; font-stretch: 90%; text-transform: uppercase; }
 .wl-use-n { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

@@ -33,8 +33,8 @@
 /* 3.151.1 (DJ: "trying to fit too much"): a small card is the two teams with their scores and ONE bottom line, nothing else.
    Live: the clock in red. Upcoming: the start time. Finished: the best-player line with an F at its end (or just "Final").
    No channel, no divider, no start time on a final; all of that is on the full card one tap away. */
-#lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) > .g-side { width: auto !important; min-width: 0; margin: 0 !important; display: block; text-align: left; order: 2; }
-#lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) > .g-side > * { display: block; min-width: 0; font-size: 13px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+#lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) > .g-side { width: auto !important; min-width: 0; margin: 0 !important; display: block; order: 2; }
+#lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) > .g-side > * { display: block; min-width: 0; font-size: 13px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) > .g-side .net,
 #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) > .g-side .s-ftime,
 #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) > .g-side .s-moved,

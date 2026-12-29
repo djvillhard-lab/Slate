@@ -20,7 +20,6 @@
 /* 10: red means live only; losses and underachievers are gray */
 .rk-wl.l { color: var(--muted); }
 .form .fl { background: color-mix(in srgb, var(--muted) 18%, transparent); color: var(--muted); }
-.mm-p.under .mm-mark, .rk-row.mm-under > .rk-rank { color: var(--muted); }
 /* 7: text on accent-filled buttons follows the accent */
 .full-mu, .full-mu b, .full-mu i { color: var(--on-accent) !important; }
 /* 6: the slate header: two 44-point buttons, Settings and More */
@@ -85,23 +84,9 @@ html.duo .toast { max-width: min(340px, calc(50vw - 32px)) !important; }
 /* Box Office: no dead space on the right. Wider player rows put the game (clock, opponent, score) in a right-hand
    column instead of a third line; two columns of players once there's room for two of those rows. */
 #mm-body .mm-top, #mm-body .mm-list.bs-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)) !important; column-gap: 16px !important; }
-#mm-body .rk-row { container-type: inline-size; }
-#mm-body .mm-top .rk-row, #mm-body .mm-list .rk-row { grid-template-columns: 18px 44px minmax(0, 1fr) auto !important; column-gap: 8px !important; }
 @container (min-width: 300px) {
-  #mm-body .rk-mid { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: center; }
-  #mm-body .rk-mid > .rk-top, #mm-body .rk-mid > .rk-stats { grid-column: 1; }
-  #mm-body .rk-mid > .rk-foot { grid-column: 2; grid-row: 1 / span 2; display: grid !important; justify-items: end; align-content: center; gap: 2px !important; text-align: right; font-size: 13px !important; white-space: nowrap; }
-  #mm-body .rk-mid > .rk-foot { grid-template-columns: auto auto; column-gap: 4px; }
-  #mm-body .rk-mid > .rk-foot > .rk-opp { order: 2; grid-column: 1 / -1; }
-  #mm-body .rk-mid > .rk-foot > .rk-live { grid-column: 1 / -1; }
   /* live: the clock, then the score and opponent on one line; final: W/L and score, then the opponent. Two lines
      either way, same size. */
-  #mm-body .rk-mid > .rk-foot > .rk-sc { order: 1; }
-  #mm-body .rk-mid > .rk-foot:has(> .rk-live) > .rk-opp { grid-column: auto; order: 2; }
-  #mm-body .rk-mid > .rk-foot > .rk-live { font-weight: 800; }
-  #mm-body .rk-mid > .rk-foot > .rk-sep { display: none; }
-  #mm-body .rk-mid > .rk-foot > .rk-dot { display: none; }
-  #mm-body .rk-mid > .mm-why { grid-column: 1 / -1; }
 }
 /* open phone held upright: use the whole width instead of a 640px column with empty sides */
 @media (min-width: 600px) and (max-width: 1000px) and (orientation: portrait) {
@@ -121,7 +106,7 @@ html.duo .toast { max-width: min(340px, calc(50vw - 32px)) !important; }
 }
 /* the menu, everywhere: like the app's strip, the page buttons sit as icons in one capsule right above the menu
    button, the open page lit; picking one closes it. */
-#menu-pop { padding: 4px !important; gap: 2px !important; border: 1px solid var(--line) !important; background: var(--card) !important; border-radius: 27px !important; box-shadow: 0 10px 30px var(--shadow) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; display: flex; flex-direction: column; align-items: center; width: auto !important; right: -4px !important; transform-origin: 50% 100%; }
+#menu-pop { padding: 4px !important; gap: 2px !important; border: 1px solid var(--line) !important; border-radius: 27px !important; display: flex; flex-direction: column; align-items: center; width: auto !important; right: -4px !important; transform-origin: 50% 100%; }
 #menu-pop:not([hidden]) { animation: capsIn .22s cubic-bezier(.2, .9, .3, 1.15); }
 @keyframes capsIn { from { opacity: 0; transform: scaleY(.6) translateY(16px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { #menu-pop { animation: none; } }
@@ -143,7 +128,7 @@ html[data-float] nav.dock { right: calc(var(--strip-w, 0px) + 12px + 60px) !impo
 /* newer app builds draw Back in the strip themselves */
 html[data-strip][data-nback] #dock-back { display: none !important; }
 /* the iPhone app: a note on the slate when TestFlight has a newer app build than the one installed */
-.app-upd { display: flex; align-items: center; gap: 4px; margin: 4px 0 14px; padding: 4px 4px 4px 12px; border-radius: 12px; background: color-mix(in srgb, var(--accent-fill) 14%, var(--card)); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+.app-upd { display: flex; align-items: center; gap: 4px; margin: 4px 0 14px; padding: 4px 4px 4px 12px; background: color-mix(in srgb, var(--accent-fill) 14%, var(--card)); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); }
 /* one banner at a time: only the first shows (order in renderLineup, 170-slate-page.js) */
 .app-upd[hidden], #app-upd:not([hidden]) ~ #lineup-body > :is(.app-upd, .frd-card), #lineup-body > :is(.app-upd, .frd-card) ~ :is(.app-upd, .frd-card) { display: none; }
 .app-upd .au-go { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 44px; text-align: left; color: var(--ink); }
@@ -153,7 +138,6 @@ html[data-strip][data-nback] #dock-back { display: none !important; }
 .app-upd .au-go em { font-style: normal; font-size: 13px; color: var(--muted); }
 .app-upd .au-x { width: 44px; height: 44px; flex: none; color: var(--dim); font-size: 16px; }
 /* one header for every page: the Slate mark, the page's name in the slate title's type, and a line under it */
-header.top { border-bottom: 1px solid var(--line); }
 html[data-view="games"] header.top #strip { margin-bottom: 0; }
 
 /* Settings: the actions that used to sit behind the header's buttons, as rows with round icons like the menu's */
@@ -165,7 +149,7 @@ html[data-view="games"] header.top #strip { margin-bottom: 0; }
 .set-acts .sa-ic { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--raise); border: 1px solid var(--line); color: var(--accent); }
 .set-acts .sa-ic svg { width: 20px; height: 20px; }
 /* the day picker: a capsule like the menu's, round arrows, the same quick grow-in */
-html .dock-day { height: 46px !important; padding: 0 4px !important; border-radius: 23px !important; background: var(--glass-clear) !important; -webkit-backdrop-filter: blur(6px) saturate(180%) !important; backdrop-filter: blur(6px) saturate(180%) !important; border: 1px solid var(--glass-edge) !important; box-shadow: 0 10px 30px var(--shadow) !important; transform-origin: 100% 50%; }
+html .dock-day { height: 46px !important; padding: 0 4px !important; border-radius: 23px !important; background: var(--glass-clear) !important; -webkit-backdrop-filter: blur(6px) saturate(180%) !important; backdrop-filter: blur(6px) saturate(180%) !important; border: 1px solid var(--glass-edge) !important; transform-origin: 100% 50%; }
 html .dock-day.dd-in { animation: dayIn .22s cubic-bezier(.2, .9, .3, 1.15); }
 html .dock-day[hidden] { display: none !important; }
 @keyframes dayIn { from { opacity: 0; transform: scaleX(.7); } to { opacity: 1; transform: none; } }
@@ -207,7 +191,6 @@ html .dock-day, html nav.dock .fab, html nav.dock .dock-back, #menu-pop { box-sh
 .sl-fin-h .count { font-size: 13px; color: var(--muted); }
 .sl-fin-h svg { width: 15px; height: 15px; margin-left: -2px; color: var(--dim); transform: rotate(90deg); transition: transform .15s ease; }
 .sl-fin-lg.shut .sl-fin-h svg { transform: rotate(0deg); }
-.sl-fin .g.panel .g-lg.g-lg { display: flex !important; }
 .sl-fin .fin-t { font-weight: 700; color: var(--muted); }
 .sl-fin .g.panel .ctag { display: none !important; }
 .sl-fin .g.panel.tagged .g-side { margin-top: 0 !important; }
@@ -216,7 +199,7 @@ html .dock-day, html nav.dock .fab, html nav.dock .dock-back, #menu-pop { box-sh
 /* 3.21.0: an opened slate game's controls in one clean row: team stars on the left; Remove and the live-score bell on the right */
 .tray-acts { display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 2px; }
 .tray-acts .ta-sp { flex: 1; }
-.tray-acts button { height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: none; color: var(--ink); font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+.tray-acts button { height: 38px; padding: 0 12px; color: var(--ink); font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
 .tray-acts button svg { width: 16px; height: 16px; color: var(--muted); }
 .tray-acts button.on { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
 .tray-acts button.on svg { color: var(--accent); }
@@ -224,7 +207,6 @@ html .dock-day, html nav.dock .fab, html nav.dock .dock-back, #menu-pop { box-sh
 .tray-acts .ta-ic svg { width: 14px; height: 14px; }
 /* 3.22.0: Remove asks first; while it does, the row is just Keep and "Remove from slate?" */
 /* 3.23.0: a game's two notification switches, their own row in the tray */
-.tray-nt .ta-nt:not(.on) { color: var(--muted); }
 /* the slate's Board button, beside Live; lit in the accent while the scoreboard is on */
 .lo-row .lo-board { margin-right: 8px; gap: 6px; }
 .lo-row .lo-board svg { width: 13px; height: 13px; }
@@ -263,7 +245,6 @@ html:has(#sheet-board.open), html:has(#sheet-board.open) body, html:has(#sheet-b
 .g-bell svg { width: 13px; height: 13px; }
 .g.panel > .g-bell { position: absolute; right: 6px; bottom: 4px; margin: 0; padding: 8px; z-index: 1; }
 .g.panel > .g-bell svg { width: 15px; height: 15px; }
-.g.panel.has-bell:has(> .tray) > .g-bell { display: none; }
 /* 3.77.0: the card's corner button to the live feed (in place of the bell): a small pill, red dot while live; a 44-point tap area */
 .g.panel > .g-feed { position: absolute; right: 8px; bottom: 8px; z-index: 1; display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; border-radius: 6px; border: 1px solid var(--hair); background: var(--raise); color: var(--head); font: inherit; font-size: 12px; font-weight: 800; letter-spacing: .02em; }
 .g.panel > .g-feed::after { content: ""; position: absolute; left: -4px; right: -4px; top: 50%; height: 44px; transform: translateY(-50%); }
@@ -293,11 +274,8 @@ html:has(#sheet-board.open), html:has(#sheet-board.open) body, html:has(#sheet-b
 .g.panel.has-feed > .myb-bar > span { white-space: normal; min-width: 0; }
 /* one header on every page (3.31.0): the mark, the page name and a second line in the same spots; the line under the
    header sits right under them everywhere, with a page's tabs below it */
-header.top { border-bottom: 0 !important; }
 header.top .toprow { border-bottom: 1px solid var(--line); }
-.title .d-sub { grid-column: 2; display: flex; align-items: center; height: calc(44px / var(--z, 1)); box-sizing: border-box; margin-top: 3px; font-size: 15px; font-weight: 700; color: var(--muted); white-space: nowrap; }  /* as tall as the slate's date row (its buttons are 44 points at any text size) */
-.title.has-brand > svg.brand { grid-row: 1 / span 2 !important; align-self: center !important; }
-.title.has-brand > .t { align-self: end !important; }
+.title .d-sub { grid-column: 2; display: flex; align-items: center; box-sizing: border-box; margin-top: 3px; font-size: 15px; font-weight: 700; color: var(--muted); white-space: nowrap; }  /* as tall as the slate's date row (its buttons are 44 points at any text size) */
 
 /* Top performers in the live feed's look (3.74.0): team edge, jersey, name + position + team, stats under, standout number on the right */
 .gv-watch > .tp { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 10px; padding: 8px 10px; border-radius: 8px; background: var(--card); border: 1px solid var(--hair); border-left: 4px solid var(--tp-team, var(--hair)); }
