@@ -281,7 +281,8 @@ DJ: "Need to ensure college rankings are updated as AP poll comes out."
 
 ## The day turning over (3.245.2, Dec 13)
 - DJ: "It should switch to Today at midnight if no in progress games are going on the previous days slate". `todayInHome()` (030-helpers) is now the Central calendar day; it used to be 4 AM.
-- Between midnight and 4 AM the day before stays "today" only while a game on that day's slate is live or past its start and delayed (`dayHold`, kept in localStorage `slate.dayHold`). `dayTurn()` in 047-day-turn.js decides it on every render (every minute and every score) and when the app comes back, and moves the slate to the new day when the hold ends. It never moves back, and it only moves you if you were on the day that ended.
+- 3.329.1 (DJ, Dec 29, 12:05 AM CT, with Wolves at Nuggets in the 4th: "Don't move the slate page to the next days slate if previous matchups from the day before are still live. Barring delays"): between midnight and 4 AM the day before now stays "today" until `dayTurn()` (047-day-turn.js) has checked that whole slate and nothing on it is live; it then marks the day ended (localStorage `slate.dayEnd`, shared by both Duo pages) and moves. The first version only held if the app was already open on the old day at midnight, and lost the hold on a reload, on looking at another day, or when settings or scores loaded late.
+- Doesn't hold: delayed, suspended, or 30+ minutes late to start. A game that has started but has no score on the phone yet holds (up to 4 hours after its start) until the score arrives. It never moves back, and only moves you if you were on the day that ended. Cost: the first open after midnight briefly shows the old slate when nothing on it is live, once a night.
 - The title stays "Tonight's Slate" while held. The server (worker/alerts.js Board and alerts) still turns its day at 4 AM; that's separate.
 
 ## League line uses the room beside it (Web 3.247.3, DJ Dec 13, 2026)

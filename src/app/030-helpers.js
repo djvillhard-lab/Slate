@@ -23,20 +23,18 @@
   // 3.95.1 (speed): date formatters are made once and reused; making one is slow and these run for every card
   var homeFmt = null, homeFmtTz = "", timeFmt = null;
   // 3.245.2 (DJ, Dec 13: "It should switch to Today at midnight if no in progress games are going on the previous days slate"):
-  // the app's day turns over at midnight at home. Until 4 AM, the day before stays "today" only while a game on that day's
-  // slate is still going (dayHold, set by dayTurn() in 047-day-turn.js). It used to turn over at 4 AM for everyone.
-  var dayHold, homeHrFmt, todayMemo;   // no starting values: 010-core asks for today before this line runs
+  // the app's day turns over at midnight at home, but until 4 AM the day before stays "today" while a game on its slate is live.
+  // 3.329.1: it stays "today" until dayTurn() (047-day-turn.js) has looked at that slate and marked the day ended, so opening
+  // the app fresh, a reload or looking at another day can't skip the check. The mark is on this phone, shared by both Duo pages.
+  var dayEnd, homeHrFmt, todayMemo;   // no starting values: 010-core asks for today before this line runs
   function homeFmts() { if (!homeFmt || homeFmtTz !== HOME_TZ) { homeFmt = new Intl.DateTimeFormat("en-CA", { timeZone: HOME_TZ, year: "numeric", month: "2-digit", day: "2-digit" }); homeHrFmt = new Intl.DateTimeFormat("en-US", { timeZone: HOME_TZ, hour: "numeric", hourCycle: "h23" }); homeFmtTz = HOME_TZ; todayMemo = null; } }
   function calInHome() { homeFmts(); return homeFmt.format(new Date()); }
   function hourInHome() { homeFmts(); return Number(homeHrFmt.format(new Date())) % 24; }
-  function dayHeld() {
-    if (dayHold == null) { dayHold = ""; try { dayHold = localStorage.getItem("slate.dayHold") || ""; } catch (e) {} }
-    return dayHold;
-  }
+  function dayEnded() { try { return localStorage.getItem("slate.dayEnd") || dayEnd || ""; } catch (e) { return dayEnd || ""; } }
   function todayInHome() {
     var now = Date.now(); if (todayMemo && now - todayMemo.at < 5000) return todayMemo.v;
     var cal = calInHome(), v = cal;
-    if (hourInHome() < 4 && dayHeld() === shiftDate(cal, -1)) v = dayHold;
+    if (hourInHome() < 4 && dayEnded() < shiftDate(cal, -1)) v = shiftDate(cal, -1);
     todayMemo = { at: now, v: v }; return v;
   }
   function shiftDate(iso, n) { var p = iso.split("-").map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2] + n, 12)).toISOString().slice(0, 10); }

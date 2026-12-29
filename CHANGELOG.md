@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.329.1 (Dec 29, 2026)
+TestFlight: 3.307.4 (76), no new build (web only)
+- Today's Slate (DJ): after midnight the slate stays on last night's games while any of them is still being played, then moves to the new day by itself. It used to jump ahead if you opened Slate fresh after midnight, if the page reloaded, or if you looked at another day.
+- A game that's delayed, suspended or more than 30 minutes late to start doesn't hold the slate. It still moves on by 4 AM Central no matter what.
+
 ## 3.329.0 (Dec 29, 2026)
 TestFlight: 3.307.4 (76), no new build (web only)
 What's new:
