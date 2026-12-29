@@ -29,7 +29,7 @@
   }
   function dvFav(name, lg) { return isFav(name, lg); }
   function dvStar() { var s = el("span", "dv-star"); s.appendChild(icon("star")); s.setAttribute("aria-label", "One of your teams"); return s; }
-  function dvLg(lg) { var t = LEAGUES[lg] ? LEAGUES[lg].tag || LEAGUES[lg].name : String(lg || "").toUpperCase(); return el("span", "dv-lg", t || "ALL"); }
+  function dvLg(lg) { return el("span", "dv-lg", dvLgName(lg) || "ALL"); }
   function dvKind(label, cls) { var k = el("span", "dv-kind" + (cls ? " " + cls : "")); k.appendChild(el("i")); k.appendChild(document.createTextNode(label)); return k; }
   // the one header every card starts with: league, then (unless it is a game card) the team, then what kind of post it is
   function dvHead(lg, t, name, kind, kcls, note) {
@@ -518,7 +518,7 @@
     rows.forEach(function (r, i) {
       if (rows.length > 12 && i >= 10 && !dv.rowsAll && r.u !== me && r.u !== who) return;
       var sel = who === r.u, d = el(pick ? "button" : "div", "dv-lb" + (r.u === me ? " me" : "") + (sel ? " dv-on" : ""));
-      if (pick) { d.type = "button"; d.addEventListener("click", function () { dv.who = r.u === me ? "" : r.u; dv.pv = "week"; dv.bw = ""; dv.day = {}; renderNews(true); window.scrollTo(0, 0); }); }
+      if (pick) { d.type = "button"; d.addEventListener("click", function () { dv.who = r.u === me ? "" : r.u; dv.pv = "week"; dv.bw = ""; renderNews(true); window.scrollTo(0, 0); }); }
       d.appendChild(el("b", "rk", String(i + 1))); d.appendChild(el("i", null, String(r.n).slice(0, 2))); var n = el("span", "nm"); n.appendChild(el("b", null, r.n + (r.u === me ? " (you)" : ""))); n.appendChild(el("em", null, r.right + "-" + r.wrong + (r.open ? " \u00b7 " + r.open + " open" : "") + (r.nights ? " \u00b7 " + r.nights + " \u2605" : ""))); d.appendChild(n); var bar = el("span", "bar"); bar.style.width = Math.round(8 + 52 * Math.max(0, r.pts) / Math.max(1, rows[0].pts)) + "px"; d.appendChild(bar); var pt = el("strong", null, String(r.pts)); pt.appendChild(el("small", null, "pts")); d.appendChild(pt); c.appendChild(d); });
     if (rows.length > 12) { var mr = dvRow(); mr.appendChild(dvBtn(dv.rowsAll ? "Show fewer" : "Show all " + rows.length, "", false, function () { dv.rowsAll = !dv.rowsAll; keepScroll(renderNews); })); c.appendChild(mr); }
     // 3.224.0 (DJ, Dec 11: "Think it says based on percentage when that's not true"): the board ranks by points only (3.219.0)
@@ -555,7 +555,7 @@
   function dvWeekBars(who, name, wk, rows) {
     var own = who === dvMe(), ws = dvWeeks(), wi = Math.max(0, ws.indexOf(wk)), n = dvWide() ? 8 : 5, from = Math.min(wi, Math.max(0, ws.length - n)), top = 1;
     var c = dvCard(); c.appendChild(dvWhoHead(own ? "Your weeks" : name + "'s weeks", "Points each week", own, name));
-    var go = function (to) { dv.bw = to; dv.day = {}; keepScroll(renderNews); };
+    var go = function (to) { dv.bw = to; keepScroll(renderNews); };
     var list = ws.slice(from, from + n).map(function (w) { var b = dvWeekRows(w, rows), i = -1; b.forEach(function (r, k) { if (r.u === who) i = k; }); var r = i < 0 ? null : b[i]; if (r && r.pts > top) top = r.pts; return { wk: w, r: r, i: i, n: b.length }; });
     var g = el("div", "dv-wbs"); g.style.setProperty("--n", Math.max(4, list.length));
     list.forEach(function (x) {
@@ -576,6 +576,27 @@
     var w = Number(p.w) || DV_PTS.win; return p.s === "d" ? "a draw" : w <= 2 ? "big favorite" : w === 3 ? "favorite or toss-up" : w === 4 ? "underdog" : "big underdog";
   }
   function dvPickWhat(p) { return p.k === "cov" ? (p.s === "y" ? (p.f === "a" ? p.aa : p.ha) + " -" + p.pts : (p.f === "a" ? p.ha : p.aa) + " +" + p.pts) : p.k === "ou" ? (p.s === "o" ? "Over " : "Under ") + p.t : p.k === "live" ? "Live call, " + (p.s === "a" ? p.aa : p.ha) : p.s === "d" ? "Draw" : (p.s === "a" ? p.aa : p.ha) + " to win"; }
+  // a finished game for the past picks cards: league, both teams' logos and the final score, the winner bold; soccer home first
+  function dvScoreLine(p, r, lk) {
+    var g = el("div", "dv-psl"), soc = dvSoc(p.lg), sides = soc ? ["h", "a"] : ["a", "h"], ra = Number(r.a), rh = Number(r.h);
+    g.appendChild(dvLg(p.lg));
+    sides.forEach(function (sd, i) {
+      var ab = sd === "a" ? p.aa : p.ha, sc = sd === "a" ? r.a : r.h, won = sd === "a" ? ra > rh : rh > ra, t = el("span", "tm" + (won ? " w" : ra === rh ? "" : " l"));
+      var bd = badgeFor(ab, dvTeamName(p.lg, ab, sd === "a" ? p.an : p.hn)); bd.setAttribute("aria-hidden", "true");
+      if (i) { t.appendChild(el("b", "sc", String(sc))); t.appendChild(el("span", "ab", ab)); t.appendChild(bd); } else { t.appendChild(bd); t.appendChild(el("span", "ab", ab)); t.appendChild(el("b", "sc", String(sc))); }
+      g.appendChild(t); if (!i) g.appendChild(el("span", "dash", "\u2013"));
+    });
+    if (lk) g.appendChild(el("span", "lk", "Lock x2"));
+    return g;
+  }
+  // a team's full name from its abbreviation, for its logo: the pick's own name (saved since 3.333.0), else the app's team
+  // list for that league, else the abbreviation, which draws the plain colored chip
+  var DV_TL = { nfl: "NFL", nba: "NBA", mlb: "MLB", nhl: "NHL", wnba: "WNBA", epl: "Premier League", mls: "MLS", laliga: "La Liga", seriea: "Serie A", bundesliga: "Bundesliga", ligue1: "Ligue 1", ncaaf: "College", ncaam: "College", ncaaw: "College" };  // the team list's league names
+  function dvTeamName(lg, ab, nm) {
+    if (nm) return nm; var tl = DV_TL[lg] || "", u = String(ab || "").toUpperCase(), hit = u && tl && typeof teamIndex === "function" ? teamIndex().filter(function (t) { return t.lg === tl && String(t.abbr || "").toUpperCase() === u; }) : [];
+    return hit.length === 1 ? hit[0].name : ab;  // two teams with one abbreviation: no guess, the plain chip
+  }
+  function dvLgName(lg) { return LEAGUES[lg] ? LEAGUES[lg].tag || LEAGUES[lg].name : String(lg || "").toUpperCase(); }
   // the chosen week: totals, by kind, then a row a day; a day opens to its games, each pick with what it paid and why
   function dvBreakdown(doc, me, name, wk) {
     var own = me === dvMe(), res = (doc && doc.res) || {}, locks = dvLocks(doc), all = dvPicks(doc).filter(function (p) { return p.u === me; }), KO = ["win", "live", "cov", "ou"];
@@ -588,28 +609,37 @@
     c.appendChild(dvCells([[dvRec(row.win), "Winners"], [dvRec(row.cov), "Spread"], [dvRec(row.ou), "Over/under"]])).classList.add("sm");
     var done = all.filter(function (p) { return res[p.ev]; }).sort(function (a, b) { return String(a.st).localeCompare(String(b.st)) || String(a.ev).localeCompare(String(b.ev)) || KO.indexOf(a.k) - KO.indexOf(b.k); });
     if (!done.length) c.appendChild(el("p", "dv-tx mu", "No finished games yet this week."));
-    var days = {}; done.forEach(function (p) { var dk = dvDayOf(p.st || p.at); (days[dk] = days[dk] || []).push(p); });
-    Object.keys(days).sort().forEach(function (dk) {
-      var list = days[dk], wn = 0, wok = 0, ok = 0, no = 0, sum = 0, open = !!dv.day[dk], ms = el("span", "dv-mks"), body = el("div", "dv-dyb"), ev = "", box = null; ms.setAttribute("aria-hidden", "true");
+    // 3.333.0 (Drew's feedback, Dec 29: "I would like a better picture way to look back at my old picks and see how they did"):
+    // a card a day, newest first, always open: each game with both logos and the final score, then each pick as a green or red
+    // chip with what it paid. Two or more leagues in the week get a league row on top (dv.blg); it only hides games, so a
+    // day's record and points then count the games shown, and a perfect night shows on All only.
+    var lgs = []; done.forEach(function (p) { if (lgs.indexOf(p.lg) < 0) lgs.push(p.lg); });
+    var blg = lgs.indexOf(dv.blg) >= 0 ? dv.blg : "";
+    if (lgs.length > 1) {
+      var lr = el("div", "dv-lgrow dv-whos dv-pls"); lr.setAttribute("role", "group"); lr.setAttribute("aria-label", "League");  // the same chips as the names row above
+      [""].concat(lgs).forEach(function (lg) { var b = el("button", "csp-c dv-lgc" + (lg === blg ? " on" : "")); b.type = "button"; b.appendChild(el("span", null, lg ? dvLgName(lg) : "All")); b.setAttribute("aria-pressed", lg === blg ? "true" : "false"); b.addEventListener("click", function () { dv.blg = lg; keepScroll(renderNews); }); lr.appendChild(b); });
+      c.appendChild(lr);
+    }
+    var days = {}; done.forEach(function (p) { if (blg && p.lg !== blg) return; var dk = dvDayOf(p.st || p.at); (days[dk] = days[dk] || []).push(p); });
+    Object.keys(days).sort().reverse().forEach(function (dk) {
+      var list = days[dk], wn = 0, wok = 0, ok = 0, no = 0, sum = 0, ms = el("span", "dv-mks"), body = el("div", "dv-pdb"), ev = "", tile = null, chips = null; ms.setAttribute("aria-hidden", "true");
       list.forEach(function (p) {
         var rt = dvRight(p, res), r = res[p.ev], lk = !!locks[p.u + "|" + p.ev], pts = rt === true ? dvWorth(p, locks) : 0; sum += pts; if (rt === true) ok++; else if (rt === false) no++;
         if (p.k === "win" && rt === true) wok++;
-        ms.appendChild(el("i", rt === true ? "ok" : rt === false ? "no" : "")); if (!open) return;
-        if (p.ev !== ev) { ev = p.ev; box = el("div", "dv-dg"); var gh = el("div", "gh"); gh.appendChild(dvLg(p.lg)); gh.appendChild(el("b", null, dvSoc(p.lg) ? p.ha + " " + r.h + ", " + p.aa + " " + r.a : p.aa + " " + r.a + ", " + p.ha + " " + r.h)); if (lk) gh.appendChild(el("em", null, "Lock x2")); box.appendChild(gh); body.appendChild(box); }
-        var d = el("div", "dp " + (rt === true ? "ok" : rt === false ? "no" : "")), n = el("span", "nm"); d.appendChild(el("i", null, rt === true ? "\u2713" : rt === false ? "\u2717" : "\u2013"));
-        n.appendChild(el("b", null, dvPickWhat(p))); n.appendChild(el("em", null, rt === null ? (p.k !== "live" && p.st && Date.parse(p.at) >= Date.parse(p.st) ? "made after the start, no points" : "push, no points") : dvWhyPays(p) + ", pays " + dvWorth(p, null) + (lk ? " x2" : ""))); d.appendChild(n);
-        d.appendChild(el("span", "p", rt === true ? "+" + pts : "0")); box.appendChild(d);
+        ms.appendChild(el("i", rt === true ? "ok" : rt === false ? "no" : ""));
+        if (p.ev !== ev) { ev = p.ev; tile = el("div", "dv-pg" + (lk ? " lk" : "")); tile.appendChild(dvScoreLine(p, r, lk)); chips = el("div", "dv-pcs"); tile.appendChild(chips); body.appendChild(tile); }
+        var cp = el("span", "dv-pc " + (rt === true ? "ok" : rt === false ? "no" : "px")); cp.appendChild(el("i", null, rt === true ? "\u2713" : rt === false ? "\u2717" : "\u2013"));
+        cp.appendChild(el("b", null, dvPickWhat(p))); cp.appendChild(el("em", null, rt === true ? "+" + pts : rt === null ? (p.k !== "live" && p.st && Date.parse(p.at) >= Date.parse(p.st) ? "too late" : "push") : "0"));
+        cp.setAttribute("aria-label", dvPickWhat(p) + ", " + (rt === true ? "right, " + pts + " points" : rt === false ? "wrong" : "no points")); chips.appendChild(cp);
       });
-      // every winner picked that day counts, also on games still to finish, as on the board (dvScore)
       all.forEach(function (p) { if (p.k === "win" && dvDayOf(p.st || p.at) === dk) wn++; });
-      var pn = wn >= DV_NIGHT && wok === wn; if (pn) sum += DV_PTS.night;
-      if (pn && open) { box = el("div", "dv-dg"); var pd = el("div", "dp ok"), pm = el("span", "nm"); pd.appendChild(el("i", null, "\u2605")); pm.appendChild(el("b", null, "Perfect night")); pm.appendChild(el("em", null, wok + " of " + wn + " winners right")); pd.appendChild(pm); pd.appendChild(el("span", "p", "+" + DV_PTS.night)); box.appendChild(pd); body.appendChild(box); }
-      var h = el("button", "dv-dy" + (open ? " open" : "")), nm = el("span", "nm"); h.type = "button"; h.setAttribute("aria-expanded", open ? "true" : "false");
+      var pn = !blg && wn >= DV_NIGHT && wok === wn; if (pn) { sum += DV_PTS.night; var pnc = el("div", "dv-pg pn"); pnc.appendChild(el("b", null, "\u2605 Perfect night")); pnc.appendChild(el("span", null, wok + " of " + wn + " winners right")); pnc.appendChild(el("em", null, "+" + DV_PTS.night)); body.appendChild(pnc); }
+      var day = el("div", "dv-pd"), h = el("div", "dv-pdh"), nm = el("span", "nm");
       nm.appendChild(el("b", null, fmtDate(dk, { weekday: "short", month: "short", day: "numeric" }))); nm.appendChild(ms); h.appendChild(nm);
-      h.appendChild(el("span", "rc", ok + "-" + no + (pn ? " \u2605" : ""))); var pt = el("strong", null, String(sum)); pt.appendChild(el("small", null, "pts")); h.appendChild(pt); h.appendChild(icon("more"));
-      h.addEventListener("click", function () { dv.day[dk] = !open; keepScroll(renderNews); }); c.appendChild(h); if (open) c.appendChild(body);
+      h.appendChild(el("span", "rc", ok + "-" + no + (pn ? " \u2605" : ""))); var pt = el("strong", null, String(sum)); pt.appendChild(el("small", null, "pts")); h.appendChild(pt);
+      day.appendChild(h); day.appendChild(body); c.appendChild(day);
     });
-    var left = all.length - done.length, note = []; if (done.length) note.push("Tap a day to see every pick." + (row.nights ? " \u2605 is a perfect night, +" + DV_PTS.night + "." : "")); if (left) note.push(left + (left === 1 ? " pick" : " picks") + " on games still to finish" + (own ? "." : ", shown once each game is final."));
+    var left = all.length - done.length, note = []; if (done.length) note.push("Newest day first. Green picks were right, red were wrong." + (row.nights ? " \u2605 is a perfect night, +" + DV_PTS.night + "." : "")); if (left) note.push(left + (left === 1 ? " pick" : " picks") + " on games still to finish" + (own ? "." : ", shown once each game is final."));
     if (note.length) c.appendChild(el("p", "dv-note", note.join(" ")));
     return c;
   }

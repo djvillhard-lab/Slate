@@ -294,7 +294,7 @@ export async function playRoute(req, env, { json, whoIs, getDoc, putDoc, patchDo
     const g = await espnGame(lg, ev); if (!g) return json({ error: "Couldn't check that game. Try again." }, 502);
     const st = Date.parse(g.start) || 0;
     if (g.state !== "pre" || (st && now >= st)) return json({ error: "That game has started, so picks are closed" }, 409);
-    const e = { u: me.id, n: String(me.name || me.id).split(" ")[0].slice(0, 20), ev, lg, k: kind, s: side, at: new Date(now).toISOString(), st: g.start, aa: g.aa, ha: g.ha };
+    const e = { u: me.id, n: String(me.name || me.id).split(" ")[0].slice(0, 20), ev, lg, k: kind, s: side, at: new Date(now).toISOString(), st: g.start, aa: g.aa, ha: g.ha, an: g.an, hn: g.hn };  // names since 3.333.0: the past picks cards draw each team's logo
     if (kind === "cov") { e.f = sg.fav; e.pts = sg.pts; } if (kind === "ou") e.t = sg.tot;   // the list's line, never the phone's
     if (kind === "win") e.w = (side === "a" ? sg.wa : side === "h" ? sg.wh : sg.wd || 5) || PLAY_PTS.win;
     const wk = weekKey(now), path = pathOf(wk); await ready(path, { v: 1, wk, picks: {}, res: {} });

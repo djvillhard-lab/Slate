@@ -170,3 +170,10 @@ DJ first tapped "Friends and family only", then: "All are users, there can be fr
 ## Leaderboard row fix (3.331.3, Dec 29, 2026)
 - Drew's feedback: the lit row's stats spilled into the next row. The lit row was class `sel`, and `.sel` is the app's dropdown style (42px tall, with a border, in 020-base.css). It is `dv-on` now. Never reuse `sel` for anything else.
 - The stat line reads "194-159 · 14 open · 2 ★", and the note under the board says what ★ means. Points get a fixed width so the bars end in the same place.
+
+## Past picks cards on By week (3.333.0, Dec 29, 2026)
+- Drew's feedback ("a better picture way to look back at my old picks"). DJ chose to build it inside By week, not as a second place for old picks.
+- `dvBreakdown` now draws a card a day, newest first, always open. These replaced the tap-to-open day rows, and `dv.day` and the `.dv-dy` / `.dv-dg` styles are gone. Each game uses `dvScoreLine`: both logos, the final score, the winner bold, soccer home first. Then a chip per pick (`.dv-pc ok/no/px`) with what it paid. The lock game is outlined.
+- League row (`dv.blg`): shows only when the week has 2+ leagues. It only hides games, so the day's numbers count what's shown, and a perfect night shows on All only.
+- Logos: picks only saved abbreviations, so `dvTeamName` finds the name in the app's team list by league and abbreviation, and falls back to the colored chip when two teams share an abbreviation. From 3.333.0 the server saves `an` / `hn` (full names) on each new pick (worker/play.js).
+- index.html is at its gzip budget (728 KB, under 100 bytes to spare after this release). The next feature will need a trim or DJ raising the budget.

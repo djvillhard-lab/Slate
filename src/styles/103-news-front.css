@@ -410,22 +410,8 @@ button.dv-lb { width: 100%; border: 0; border-top: 1px solid var(--line); border
 .dv-whos { align-items: center; } .dv-whos em { font-style: normal; font-size: 13px; font-weight: 700; color: var(--muted); } .dv .dv-whos .dv-lgc { min-width: 56px; }
 html .dv-whos .dv-lgc.on:not(#_):not(#_):not(#_) { background: var(--accent-fill) !important; color: var(--on-accent, #fff); }
 .dv-me3.sm b { font-size: 18px; }
-.dv-dy { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 8px 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; color: var(--ink); font: inherit; text-align: left; font-variant-numeric: tabular-nums; }
-.dv-dy .nm { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
-.dv-dy .nm b { font-size: 15px; font-weight: 800; }
 .dv-mks { display: flex; flex-wrap: wrap; gap: 3px; }
 .dv-mks i { width: 8px; height: 8px; border-radius: 2px; background: var(--dim); } .dv-mks i.ok { background: #2BB673; } .dv-mks i.no { background: var(--live); }
-.dv-dy .rc { flex: none; font-size: 15px; font-weight: 800; color: var(--muted); }
-.dv-dy strong { flex: none; min-width: 52px; text-align: right; font-size: 18px; font-weight: 900; } .dv-dy small { margin-left: 2px; font-size: 11px; font-weight: 700; color: var(--muted); }
-.dv-dy svg { flex: none; width: 16px; height: 16px; color: var(--dim); transform: rotate(90deg); } .dv-dy.open svg { transform: rotate(-90deg); }
-.dv-dyb { display: flex; flex-direction: column; gap: 8px; padding-bottom: 12px; }
-.dv-dg { padding: 8px 10px; border-radius: 6px; background: var(--raise); }
-.dv-dg .gh, .dv-dg .dp { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.dv-dg .gh b { flex: 1; min-width: 0; font-size: 14px; font-weight: 800; color: var(--ink); } .dv-dg .gh em { flex: none; font-style: normal; font-size: 11px; font-weight: 800; color: var(--accent); }
-.dv-dg .dp { padding-top: 6px; font-size: 14px; } .dv-dg .dp > i { flex: none; width: 18px; text-align: center; font-style: normal; font-weight: 900; color: var(--muted); }
-.dv-dg .dp.ok > i, .dv-dg .dp.ok .p { color: color-mix(in srgb, #2BB673 70%, var(--ink)); } .dv-dg .dp.no > i { color: var(--live); }
-.dv-dg .nm { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; } .dv-dg .nm b { font-weight: 800; color: var(--ink); } .dv-dg .nm em { font-style: normal; font-size: 12px; font-weight: 600; color: var(--muted); }
-.dv-dg .p { flex: none; font-weight: 900; color: var(--muted); font-variant-numeric: tabular-nums; }
 /* the rundown's second part (Happening today) starts under a rule with room above it, so its heading reads as a heading */
 .dv .dv-run h4.dv-runsec { margin-top: 8px; padding-top: 16px; border-top: 2px solid color-mix(in srgb, var(--accent) 45%, var(--line)); }
 /* 3.243.4 (DJ: on the unfolded Duo sideways the tiles and pictures were too big): a wide page, 700 points and up.
@@ -624,3 +610,25 @@ html .dv-whos .dv-lgc.on:not(#_):not(#_):not(#_) { background: var(--accent-fill
 .dv-gotd > span { padding: 4px 8px; border-radius: 4px; background: #ffd84d; color: #1c1400; font-size: 12px; font-weight: 800; font-stretch: 84%; line-height: 1.2; white-space: nowrap; }
 .dv-gotd > em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--muted); }
 #view-news .g.panel.dv-sg > .dv-gotd { grid-column: 1 / -1; justify-self: start; margin-bottom: 6px; }
+.dv-pls { margin-top: 12px; }
+.dv-pd { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+.dv-pdh { display: flex; align-items: center; gap: 10px; min-height: 36px; font-variant-numeric: tabular-nums; }
+.dv-pdh .nm { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; } .dv-pdh .nm b { font-size: 15px; font-weight: 800; color: var(--ink); }
+.dv-pdh .rc { flex: none; font-size: 15px; font-weight: 800; color: var(--muted); }
+.dv-pdh strong { flex: none; min-width: 3.4em; text-align: right; font-size: 18px; font-weight: 900; color: var(--ink); } .dv-pdh small { margin-left: 2px; font-size: 11px; font-weight: 700; color: var(--muted); }
+.dv-pdb { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; }
+.dv-pg { padding: 10px; border-radius: 8px; background: var(--raise); }
+.dv-pg.lk { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 55%, transparent); }
+.dv-psl { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
+.dv-psl .tm { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); }
+.dv-psl .tm .badge { flex: none; width: 28px; height: 28px; min-width: 0; font-size: 10px; }
+.dv-psl .ab { font-size: 14px; font-weight: 800; } .dv-psl .sc { font-size: 18px; font-weight: 900; }
+.dv-psl .tm.l .ab, .dv-psl .tm.l .sc { color: var(--muted); } .dv-psl .dash { color: var(--dim); }
+.dv-psl .lk { margin-left: auto; font-size: 11px; font-weight: 900; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
+.dv-pcs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.dv-pc { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 10px; border-radius: 999px; font-size: 13px; border: 1px solid var(--line); color: var(--muted); }
+.dv-pc i { font-style: normal; font-weight: 900; } .dv-pc b { font-weight: 800; color: var(--ink); } .dv-pc em { font-style: normal; font-weight: 900; }
+.dv-pc.ok { border-color: color-mix(in srgb, #2BB673 55%, transparent); background: color-mix(in srgb, #2BB673 14%, transparent); color: color-mix(in srgb, #2BB673 75%, var(--ink)); }
+.dv-pc.no { border-color: color-mix(in srgb, var(--live) 50%, transparent); background: color-mix(in srgb, var(--live) 10%, transparent); color: var(--live); }
+.dv-pc.no b { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+.dv-pg.pn { display: flex; align-items: center; gap: 8px; } .dv-pg.pn b { font-weight: 900; color: var(--ink); } .dv-pg.pn span { flex: 1; min-width: 0; font-size: 12px; font-weight: 600; color: var(--muted); } .dv-pg.pn em { font-style: normal; font-weight: 900; color: color-mix(in srgb, #2BB673 75%, var(--ink)); }

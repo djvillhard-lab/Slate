@@ -6,4 +6,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
-| DJ | Explore (Make Picks leaderboard, past picks) + Standings (NHL wild card) | src/app/204-discover.js, src/app/132-standings.js | 2026-12-29 16:33 |
