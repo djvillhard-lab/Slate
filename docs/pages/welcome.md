@@ -201,3 +201,4 @@ app" > TestFlight public link > log in to the app with the new passcode (their s
 - New people: max 0, after 0 (no limit). Running it again keeps the saved max/after. Morning email row gone; the save
   only runs if it changed (it can't now). Settings keeps all three.
 - 3.323.1 (DJ: college hoops tournaments add too many games; "For new users, don't let them select that"): no Tournaments choice on ncaam/ncaaw pages. March Madness is off for new people too unless their team plays or Settings turns it on.
+- 3.323.2: DJ picked "Yes, March Madness only": ncaam/ncaaw pages have "March Madness" (event group <lg>:ncaa only).

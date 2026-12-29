@@ -55,7 +55,8 @@
     tour.uel = tour.ucl;
     // 3.323.1 (DJ: college hoops tournaments add "too many games for a typical user"): no tournaments choice in setup for
     // men's or women's college hoops; people pick the ones they want later in Settings > Slate rules
-    delete tour.ncaam;
+    // DJ picked "Yes, March Madness only" (Dec 28): just the NCAA Tournament group, not holiday events or conference ones
+    tour.ncaam = tour.ncaaw = ["March Madness", "The NCAA Tournament, from the First Four to the title game, and the rest of the postseason."];
     var t = tour[k] || (soc ? ["Cups and finals", "Cup ties, derbies and finals."] : null);
     if (t) out.push(["tour", t[0], t[1]]);
     out.push(["mine", "Only my teams", ""]);
@@ -74,7 +75,7 @@
     if (ans.tv) on(k === "nfl" ? "prime" : "national");
     if (ans.riv) { on("rival"); if (k === "nfl") on("division"); if (k === "ncaaf") evg.push("ncaaf:classics"); }
     if (ans.tour) {
-      var G = { ncaaf: ["cfp", "bowls", "confchamp"], ncaam: ["ncaa", "conftourn", "mte", "challenges"], ncaaw: ["ncaa", "conftourn", "mte", "challenges"], nfl: ["sb", "playoffs"], nba: ["cup", "playoffs"], nhl: ["playoffs", "outdoor"], wnba: ["playoffs"], mlb: ["playoffs"] };
+      var G = { ncaaf: ["cfp", "bowls", "confchamp"], ncaam: ["ncaa"], ncaaw: ["ncaa"], nfl: ["sb", "playoffs"], nba: ["cup", "playoffs"], nhl: ["playoffs", "outdoor"], wnba: ["playoffs"], mlb: ["playoffs"] };
       if (k === "nba") on("cup");
       if (k === "ucl" || k === "uel") on("knockout");
       if (k === "intl") on("competitive");
