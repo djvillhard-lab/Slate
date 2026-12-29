@@ -212,8 +212,10 @@
       var ws = mode === "games" ? agTags(g) : state.why[g.id] || [];
       var wst = st.kind === "live" ? walSlateTag(g) : null;  // Close finish, Upset watch, Big night: like Worth a look
       if (wst) ws = [wst.tag].concat(ws);
-      // 3.253.6 (app review, change 3): "Event" said nothing the league line doesn't: it already names the event ("Frisco Football Classic")
-      ws = ws.filter(function (x) { return x !== "Event" || !eventKey(g); });
+      // 3.253.6 (app review, change 3): plain "Event" is dropped when there's another reason. When it's the only one (DJ, Dec 29:
+      // bowls had no tag at all), the tag says what kind of event it is ("Bowl game")
+      var why1 = ws.filter(function (x) { return x !== "Event"; });
+      ws = why1.length ? why1 : ws.length ? [evTag(g)] : ws;
       if (ws.length) {
         row.classList.add("tagged");
         var tg = el("span", "ctag" + (ws[0] === "Your team" || ws[0] === "Your player" ? " fav" : ws[0] === "Added" ? " manual" : /^(Upset watch|Close finish|Big night)$/.test(ws[0]) ? " upset" : ""), ws[0]);

@@ -5,6 +5,10 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.325.2 (Dec 28, 2026)
+TestFlight: 3.307.4 (76), no new build (web only)
+- Game cards (DJ): every game your Slate rules add shows why again. Bowl games that were on only because of the Events rule had an empty corner, because 3.253.6 took the plain "Event" tag off. They now say "Bowl game". Other events get their own words too, like Playoff, Tournament or Conf. tournament. If a game has another reason, like Ranked or Your team, that one still shows instead.
+
 ## 3.325.1 (Dec 28, 2026)
 TestFlight: 3.307.4 (76), no new build (web only)
 - Open Duo with Slate beside another app: the iPhone's clock and Wi-Fi no longer cover the edge of the Search button. Settings and Search sit a little further left in that view, on every page. Nothing else moves, and the folded Duo is unchanged.

@@ -2,6 +2,10 @@
 Last updated: Nov 17, 2026, 3.77.0
 
 ## Done
+- 3.325.2 (DJ, Dec 28: "Some football games on my slate tomorrow don't have a tag showing why they were added"): 3.253.6 hid the "Event"
+  corner tag, so a game on only by the Events rule had none. When Event is the only reason, `evTag(g)` (050-slate-engine.js) now names the
+  kind of event ("Bowl game", "Playoff", "Tournament"…, from `evGroup`); with another reason, that one shows and Event stays hidden.
+  Every game the rules add must show a reason. Same tags on All games (150-game-row.js draws both).
 - 3.310.1: eight empty style rules removed (040, 131, 132, 133) to stay under the page size limit, which was 10 bytes away.
 - 3.310.1 (DJ, Dec 27: "A finished game on slate page should remain in its spot for 10 mins after the game is completed"): `finHeld(g)`
   (040-live.js) keeps a final in its time group (Time sort) or its place in its league (League sort) for `FIN_HOLD`, 10 minutes, then the

@@ -41,6 +41,15 @@
     return evGroupOn(gid);
   }
   function eventOn(g) { return isEvent(g) && evNameOn(eventKey(g), evGroup(eventKey(g), g.league)); }
+  // the corner tag for a game that's on only because of the Events rule: the kind of event (the league line has its name)
+  function evTag(g) {
+    var n = eventKey(g), k = evGroup(n, g.league);
+    if (k === "soccer:finals") return /semi/i.test(n) ? "Semifinal" : /quarter/i.test(n) ? "Quarterfinal" : "Final";
+    if (k === "soccer:cups") return /derby/i.test(n) ? "Derby" : /cup/i.test(n) ? "Cup game" : "Special event";
+    if (/:mte$/.test(k)) return /tournament|invitational/i.test(n) ? "Tournament" : "Special event";
+    return { cfp: "Playoff", bowls: "Bowl game", confchamp: "Title game", ncaa: "NCAA Tournament", post: "Postseason", conftourn: "Conf. tournament",
+      challenges: "Challenge", sb: "Super Bowl", playoffs: "Playoffs", cup: "NBA Cup" }[k.split(":")[1]] || "Special event";
+  }
   var SOCCER = { mls: 1, epl: 1, ucl: 1, uel: 1, facup: 1, laliga: 1, seriea: 1, bundesliga: 1, ligue1: 1, intl: 1 };
   var LG_OPTS = {
     ncaaf: ["ranked", "national", "rival", "all"], ncaam: ["ranked", "national", "rival", "all"], ncaaw: ["ranked", "national", "rival", "all"],
