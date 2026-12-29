@@ -53,9 +53,18 @@
     SCN.id = k;
     document.documentElement.toggleAttribute("data-scene", on);
     if (still && !box) { box = el("div", "scn scn-" + k); box.id = "scene"; box.setAttribute("aria-hidden", "true"); SCENES[k].still(box); document.body.appendChild(box); }
-    scnCard(still && p.r ? p.r.g : null); scnWatch(on && !still); scnBar();
+    scnCard(still && p.r ? p.r.g : null); scnRoom(); scnWatch(on && !still); scnBar();
   }
   function scnRow1() { var g = SCN.pick && SCN.pick.r && SCN.pick.r.g; return g ? [].filter.call(document.querySelectorAll("#lineup-body .g.panel"), function (c) { return c.scnId === g.id; })[0] : null; }
+  // DJ, Dec 28: "Game of the day slightly covers top buttons". The label sits on the card's top edge; when that card comes first,
+  // under Friends, Suggestions and View, it moves down until the label clears them. From the start, so nothing jumps after the scene
+  function scnRoom() {
+    var c = scnRow1(), row = document.querySelector("#lineup-body .sl-sort-row"), b = row && row.querySelector(".sl-sort");
+    if (!c || !b || REDUCED || !b.getClientRects().length || getComputedStyle(row).position === "fixed") return;
+    var short = b.getBoundingClientRect().bottom + 6 - (c.getBoundingClientRect().top - (DESIGN === "marquee" ? 23 : c.closest(".sl2") ? 17 : 12)); if (short <= 0) return;
+    var m = c.closest("#lineup-body.sl2") ? c.closest(".tgroups") : row.classList.contains("ride") ? null : c.closest(".tgroup"); m = m || c.parentElement;
+    m.style.setProperty("padding-top", Math.ceil((parseFloat(getComputedStyle(m).paddingTop) || 0) + short) + "px", "important");
+  }
   // watch the game's card until most of it is on screen, between the header and the bottom bar
   function scnWatch(on) {
     if (SCN.io) { SCN.io.disconnect(); SCN.io = null; } SCN.seen = false; clearTimeout(SCN.wait);

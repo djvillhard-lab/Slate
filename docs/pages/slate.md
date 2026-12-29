@@ -345,6 +345,7 @@ DJ: "Would like one liners to stick to one line as much as possible" (folded Duo
 - Check: `scripts/shots.py lineup --readonly --scene lights --teams "San Francisco 49ers"`.
 - Approved: Stadium lights (DJ, Dec 27, 12:26 PM CT, "Add it for everyone"; live for everyone in Web 3.312.0). An approved scene drops out of the preview strip and Slate Labs. Each approval also gets a mention in the tour if it adds something to tap.
 - Rejected: Through the uprights (3.318.0, removed 3.318.1, Dec 28; a kick through goalposts on the only NFL game of a Monday or Thursday night). DJ: "Remove it. Don't like it"; he also asked if it was the Game of the day. A second special game beside the Game of the day confuses, so don't add one without asking.
+- 3.321.2 (DJ, Dec 28: "Game of the day slightly covers top buttons"): `scnRoom` moves the card down until its label is 6px clear of the Friends, Suggestions and View row, only when it comes right under them. Test with the View hint off (`slate-view-hint` = VH_DONE): the hint pushes the cards down and hides the problem.
 - Next: one scene a day, each previewed by DJ first.
 
 ## One format for every one-liner (Dec 27, 2026)
