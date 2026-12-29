@@ -6,4 +6,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
-| DJ | Slate: Watching too (friends) | `src/app/172-cowatch.js`, `worker/cowatch.js`, `src/app/174-friends.js` (one line), `src/styles/128-friends.css`, `src/body.html` (the Watching too row), `scripts/shots.py` | 2026-12-29 06:03 |

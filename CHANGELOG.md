@@ -5,6 +5,13 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.330.1 (Dec 29, 2026)
+TestFlight: 3.307.4 (76), no new build (web only)
+- Watching too (DJ: "All are users, there can be friends in the app"): the 👀 line on your slate's games now shows your friends in Slate, meaning people who said yes to each other. There's no separate family list anymore, and you never see a friend's friends.
+- Anyone you aren't friends with yet drops off the line until one of you asks and the other says yes. A new friend shows up right away.
+- Four or more names shorten to two and a count, like "Chris, Dad and 4 others are watching too". Tap the line to see everyone. Long names go to a second line instead of being cut off.
+- Settings, My slate: the Watching too switch shows for anyone with a friend.
+
 ## 3.330.0 (Dec 29, 2026)
 TestFlight: 3.307.4 (76), no new build (web only)
 What's new:

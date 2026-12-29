@@ -22,7 +22,8 @@ for a new request that's easy to accept, and showing them how to see a friend's 
   "See X's slate" and "Got it" (seen friends in localStorage `slate-frd-seen`; first run on a phone marks all seen).
 - The list is asked once when the slate draws, at most every 10 minutes, no timer; the sheet asks again when opened.
 - Tour stop "Friends" after Suggestions (234-tour.js). Check with `scripts/shots.py lineup --readonly --frd-demo`.
+- 3.330.1: Watching too shows friends (`friendsOf(registry, owner, friendsDoc, meId)` → id: first name, last initial when two share one).
 
 ## Open
-- "Watching too" (172-cowatch.js) still uses the family, not friends. DJ may want friends there too.
+- Live feed reactions (worker/reacts.js) still use the old family list; DJ hasn't been asked.
 - Tapping the push opens the app, not the Friends sheet.

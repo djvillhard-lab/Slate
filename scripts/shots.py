@@ -126,7 +126,7 @@ def main():
     inits = []  # --init "js": run before the page loads, every load (e.g. localStorage.setItem('slate-welcome','1') opens the new-person welcome)
     fake_docs = {}  # --doc "path=file.json": show a shared document (e.g. newsdeep/play-day-2026-12-02) with this file's contents
     swaps = []  # --espn-swap "a=>b,c=>d": change ESPN request URLs (e.g. show last season's playoffs: "dates=202611=>dates=202511")
-    video, cwnames = False, []
+    video, cwnames, cwall = False, [], False
     i = 0
     while i < len(args):
         a = args[i]
@@ -161,6 +161,7 @@ def main():
         if a == "--init": inits.append(args[i + 1]); i += 2; continue
         if a == "--name": name = args[i + 1]; i += 2; continue
         if a == "--video": video = True; i += 1; continue  # record the run as a video (the Slate video, 3.259.0); prints where it is and when --eval started
+        if a == "--cw-all": cwall = True; i += 1; continue
         if a == "--cw-names": cwnames = [t.strip() for t in args[i + 1].split(",") if t.strip()]; i += 2; continue
         if a == "--espn-swap": swaps += [x.split("=>", 1) for x in args[i + 1].split(",") if "=>" in x]; i += 2; continue
         if a == "--readonly": readonly = True; i += 1; continue
@@ -217,9 +218,10 @@ def main():
             req = urllib.request.Request(f"https://xpkzcdaawaqiqgwkkwst.supabase.co/rest/v1/docs?select=games:data->games&path=in.({paths})", headers={"apikey": key, "Authorization": "Bearer " + key})
             for row in json.load(urllib.request.urlopen(req, timeout=20)): ids += [str(g.get("id")) for g in (row.get("games") or []) if isinstance(g, dict) and g.get("id")]
         except Exception as e: print("cw-demo: couldn't read the day's games:", e)
-        names = [["Drew"], ["Dad"], ["Dad", "Drew"], ["Dad", "DJ", "Drew"]]
+        names = [["Drew"], ["Dad"], ["Dad", "Drew"], ["Chris", "Dad", "Drew", "Olivia", "Pat", "Sam R."]]
         if cwnames: names = [[cwnames[n % len(cwnames)]] if n % 3 else cwnames[:2] for n in range(4)]  # --cw-names "Sam,Jordan" (a video for everyone)
-        route.fulfill(body=json.dumps({"ok": True, "off": False, "family": True, "games": {g: names[n % len(names)] for n, g in enumerate(ids)}}), content_type="application/json")
+        if cwall: names = [cwnames]  # --cw-all: every name on every game (four or more shorten to two and a count)
+        route.fulfill(body=json.dumps({"ok": True, "off": False, "family": True, "friends": True, "games": {g: names[n % len(names)] for n, g in enumerate(ids)}}), content_type="application/json")
     def wx_demo(route):  # --wx-demo: a different made-up forecast for each game, cycling through snow, rain, storms, wind, cold and the sky
         from urllib.parse import urlparse, parse_qs
         items = (parse_qs(urlparse(route.request.url).query).get("v") or [""])[0].split(";")

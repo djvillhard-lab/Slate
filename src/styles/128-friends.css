@@ -24,6 +24,10 @@ html:has(#sheet-frd.open), html:has(#sheet-frd.open) body { overflow: hidden !im
 .frd-link { display: block; min-height: 44px; margin: 6px 0 0; padding: 0 2px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 14px; font-weight: 700; text-align: left; text-decoration: underline; cursor: pointer; }
 .frd-hits { margin: 0 0 4px; }
 .frd-state { flex: none; color: var(--muted); font-size: 14px; font-weight: 700; padding: 0 6px; }
+/* "Watching too" (172-cowatch.js): one line when it fits, a second line rather than cut-off names. With four or more friends
+   the line is a button that opens to every name; its padding makes a 44-point tap area without making the card taller */
+.g .g-lu.g-cw { overflow: visible; white-space: normal; overflow-wrap: anywhere; }
+.g .g-cw .cw-more { display: inline-block; vertical-align: top; box-sizing: border-box; max-width: 100%; margin: -15px 0; padding: 15px 0; border: 0; background: none; color: inherit; font: inherit; line-height: inherit; text-align: left; cursor: pointer; }
 /* the card on top of Today's Slate: someone asking, or a new friend */
 #lineup-body .frd-card { margin: 8px 0 10px; padding: 12px 14px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 10%, var(--card)); border: 1px solid var(--line); }
 .frd-card-t { margin: 0; font-size: 16px; font-weight: 800; color: var(--head); line-height: 1.25; }

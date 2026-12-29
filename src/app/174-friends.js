@@ -21,7 +21,7 @@
       FRD.busy = false;
       if (j.ok) { if (body && body.action) FRD.hits = {}; FRD.data = { friends: j.friends || [], asks: j.asks || [], sent: j.sent || [], me: j.me || "" }; FRD.msg = j.note || ""; }
       else FRD.msg = j.error || "Couldn't save.";
-      if (j.ok) frdNew();
+      if (j.ok) { frdNew(); cwFriends(FRD.data.friends); }
       if (FRD.open) frdFill();
       if ((FRD.data && FRD.data.asks.length) !== had) frdDot();
       frdCardDraw();
