@@ -2,6 +2,8 @@
 Last updated: Nov 17, 2026, 3.77.0
 
 ## Done
+- 3.328.1 (DJ: "After selecting a daily game, fade it out"): a tapped Daily game gets `.read` (half strength) until the day turns over. Kept on this
+  phone only (localStorage `slate-dg`, `{d: day, k: {url: 1}}`). It marks opened, not finished: the sites tell Slate nothing.
 - 3.328.0 (DJ, Dec 29: "add links to the bottom of Slate page"): **Daily games**, `dailyGames()` in `178-daily-games.js`, last section on today's slate
   only (not past or future days, not Simple mode). Five fixed links in `DAILY_GAMES`, same for everyone, open by default, fold saved as `__dgShut`.
   Links only: no scores or streaks from those sites. Betting lines was removed in the same release (`docs/pages/best-bets.md`).
