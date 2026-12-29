@@ -13,7 +13,10 @@
   // Drawing is CSS animation (styles/140-scenes.css); the only script while it plays keeps the page and the light on the card.
   var SCENES = {
     lights: { name: "Stadium lights", ok: true, find: scnBigGame, draw: scnLights, still: scnLightsStill, ms: 5200, card: "scn-lit",
-      art: "M5 3h14v8H5zM9.7 3v8M14.3 3v8M5 7h14M12 11v10M8.5 21h7" }
+      art: "M5 3h14v8H5zM9.7 3v8M14.3 3v8M5 7h14M12 11v10M8.5 21h7" },
+    // the same Game of the day, in basketball's own look; it goes ahead of the lights once DJ says yes
+    intro: { name: "Arena intro", ok: false, find: function (gs, any) { var r = scnBigGame(gs); if (!r || (!any && BX_SPORT[r.g.league] !== "basketball")) return null; r.score = 2; return r; }, draw: scnIntro, still: scnIntroStill, ms: 5200, card: "scn-duel",
+      art: "M4 21L9 7h6l5 14M12 3v4M9 7L5 4M15 7l4-3" }
   };
   var SCN = { id: "", pick: null, played: false, seen: false, play: null, late: false, down: false, moved: false, upAt: 0, since: 0, io: null, wait: 0 };
   function scnGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -36,7 +39,7 @@
     if (state.date !== todayInHome() || !state.settingsLoaded || state.slateStatus !== "ready" || smOn()) return null;
     var t = scnTry(), mine = lineupGames(), r;
     // a preview still shows when the game isn't on your slate: it uses the day's best game, and says so
-    if (t) { r = SCENES[t].find(mine); return { id: t, r: r || SCENES[t].find(games()), mine: !!r }; }
+    if (t) { r = SCENES[t].find(mine, true); return { id: t, r: r || SCENES[t].find(games(), true), mine: !!r }; }  // true: a preview takes the day's game in any sport
     if (SNOW) return null;
     var top = null;
     Object.keys(SCENES).forEach(function (k) { if (!SCENES[k].ok) return; r = SCENES[k].find(mine); if (r && (!top || r.score > top.r.score)) top = { id: k, r: r, mine: true }; });
@@ -101,7 +104,9 @@
     box.id = "scene"; cap.setAttribute("role", "status"); cap.appendChild(el("b", null, p.r.title)); p.r.say.split("\n").forEach(function (x) { cap.appendChild(el("span", null, x)); });
     box.appendChild(hole); box.appendChild(cap); document.body.appendChild(box); document.documentElement.setAttribute("data-scene", "play");
     // where the card should stop: under the lamps and the words, and still clear of the bottom of the screen
-    var from = window.scrollY, H = window.innerHeight, r = card ? card.getBoundingClientRect() : null, capH = cap.offsetHeight, top = 138 + capH + 14;
+    var from = window.scrollY, H = window.innerHeight, r = card ? card.getBoundingClientRect() : null;
+    if (r && r.width < window.innerWidth - 60) { cap.style.left = r.left + "px"; cap.style.right = window.innerWidth - r.right + "px"; }  // two pages or two columns: the words stay over their card
+    var capH = cap.offsetHeight, top = 138 + capH + 14;
     if (r) top = Math.max(80, Math.min(top, H - 24 - r.height));
     var max = Math.max(0, document.documentElement.scrollHeight - H), to = r ? Math.max(0, Math.min(max, from + r.top - top)) : from, at = r ? r.top + from - to : H * .55, pad = DESIGN === "marquee" ? 8 : 0,  /* its cards have no box of their own */
        h = r ? r.height : 0;
@@ -170,6 +175,45 @@
       var m = el("i", "scn-dust"), v = { x: rnd(4, 96) + "%", y: rnd(12, 78) + "%", s: rnd(1.5, 3.5) + "px", dx: rnd(-20, 20) + "px", dy: rnd(-34, -10) + "px", o: rnd(.25, .7), at: rnd(1.2, 2.2) + "s" };
       for (var q in v) m.style.setProperty("--" + q, String(v[q]));
       box.appendChild(m);
+    }
+  }
+
+  // ---- Arena intro: the house lights drop, a spotlight in each team's color sweeps in, and the two logos meet over the hardwood ----
+  function scnDuel(g) {  // [left team, right team]: side and color. The colors also dress the card (.scn-duel)
+    var pc = {}; try { pc = pairColors(g); } catch (e) {}
+    var d = sideOrder(g).map(function (sd, i) { var gray = function (x) { var v = parseInt(x.slice(1), 16), m = [v >> 16, v >> 8 & 255, v & 255]; return Math.max.apply(0, m) - Math.min.apply(0, m) < 40; }, h = hexOk(pc[sd]) ? pc[sd] : i ? "#7fa8ff" : "#ffd27f", alt = g[sd + "Alt"];
+      if (gray(h) && hexOk(alt) && !gray(alt) && lum(alt) > .12) h = alt;  // black and gold Iowa gets a gold light, not a gray one
+      var n = parseInt(h.slice(1), 16); return { sd: sd, c: [n >> 16, n >> 8 & 255, n & 255].map(function (v) { return Math.round(v + (255 - v) * .18); }).join(",") }; });
+    document.documentElement.style.setProperty("--scn-l", d[0].c); document.documentElement.style.setProperty("--scn-r", d[1].c);
+    return d;
+  }
+  function scnIntroStill(box) { scnDuel(SCN.pick.r.g).forEach(function (t, i) { var r = scnRay(i ? "92%" : "8%", -70, i ? 211 : 149, "stay"); r.style.setProperty("--c", t.c); box.appendChild(r); }); }
+  function scnCrest(g, sd) {  // the logo made for dark backgrounds; the regular one if that fails; the team's letters if neither loads
+    var c = el("div", "scn-crest"), look = teamLook(g[sd]), seg = logoSeg(g[sd + "Logo"]) || (look && look[0]) || "", big = function (dark) { return logoUrl(seg, dark).replace("w=96&h=96", "w=240&h=240"); };
+    var letters = function () { c.textContent = ""; c.appendChild(el("b", null, abbr(g, sd))); };
+    if (!seg) { letters(); return c; }
+    var im = document.createElement("img"), dark = LOGO_PICK[seg] !== "l"; im.alt = ""; im.draggable = false;
+    im.onerror = function () { if (dark) { dark = false; im.src = big(false); } else letters(); };
+    im.src = big(dark); c.appendChild(im); return c;
+  }
+  function scnIntro(box, cx, cy) {
+    var rnd = function (a, b) { return a + Math.random() * (b - a); }, g = SCN.pick.r.g, duel = scnDuel(g), hole = box.firstChild, cap = box.querySelector(".scn-cap"), W = window.innerWidth, H = window.innerHeight;
+    var h = parseFloat(hole.style.height) || 0, w = parseFloat(hole.style.width) || Math.min(W - 32, 420), mid = h ? parseFloat(hole.style.left) + w / 2 : W / 2, capY = parseFloat(cap.style.top), above = !h || capY < cy;
+    if (h && above) { capY = Math.max(108, cy - h / 2 - 14 - cap.offsetHeight); cap.style.top = capY + "px"; }
+    var y = above ? Math.max(56, capY - 56) : Math.min(H - 60, capY + cap.offsetHeight + 56), add = function (n) { box.insertBefore(n, cap); return n; };
+    var floor = add(el("i", "scn-floor")); floor.style.top = (h ? cy + h / 2 : capY + cap.offsetHeight) + 18 + "px"; floor.appendChild(el("i"));
+    for (var i = 0; i < 36; i++) { var f = add(el("i", "scn-phone")); f.style.left = rnd(1, 99) + "%"; f.style.top = rnd(8, Math.max(40, y + 40)) + "px"; f.style.animationDelay = rnd(0, 1.6) + "s"; }
+    [[-.04, 0], [1.04, 1], [.3, 1], [.7, 0]].forEach(function (b, k) {  // four spotlights: they search the dark, then settle on the logos
+      var s = add(el("i", "scn-spot")), x = W * b[0], a = Math.atan2(x - (mid + (b[1] ? 48 : -48)), y + 46) * 180 / Math.PI;
+      s.style.left = x + "px"; s.style.setProperty("--c", duel[b[1]].c); s.style.setProperty("--a", a + "deg"); s.style.setProperty("--b", a + (k % 2 ? -1 : 1) * rnd(38, 60) + "deg"); s.style.setProperty("--d", a + (k % 2 ? 1 : -1) * rnd(18, 30) + "deg");
+    });
+    duel.forEach(function (t, k) {
+      var c = add(scnCrest(g, t.sd)); c.style.left = mid + (k ? 50 : -50) + "px"; c.style.top = y + "px"; c.style.setProperty("--c", t.c); c.style.setProperty("--in", (k ? 1 : -1) * (W / 2 + 120) + "px"); c.style.setProperty("--hit", (k ? 1 : -1) * -14 + "px");
+    });
+    var hit = add(el("i", "scn-hit")); hit.style.left = mid + "px"; hit.style.top = y + "px";
+    for (var j = 0; j < 44; j++) {  // sparks: a burst where the logos meet, then a fountain from each side of the card
+      var sp = add(el("i", "scn-spark")), burst = j < 20, side = j % 2, v = burst ? { x: 0, y: 0, dx: rnd(-150, 150), dy: rnd(-90, 60), at: 1.42 } : { x: (side ? 1 : -1) * (w / 2 - 14), y: 0, dx: rnd(-34, 34), dy: rnd(-190, -80), at: rnd(1.5, 2.6) };
+      sp.style.left = mid + v.x + "px"; sp.style.top = (burst || !h ? y : cy - h / 2) + "px"; sp.style.setProperty("--dx", v.dx + "px"); sp.style.setProperty("--dy", v.dy + "px"); sp.style.setProperty("--c", rnd(0, 1) < .4 ? "255,255,255" : duel[side].c); sp.style.animationDelay = v.at + "s";
     }
   }
 

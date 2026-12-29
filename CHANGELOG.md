@@ -5,6 +5,13 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.331.0 (Dec 29, 2026)
+TestFlight: 3.307.4 (76), no new build (web only)
+What's new: a new look for the Game of the day, waiting for DJ's yes. Nobody else sees it yet.
+- Arena intro, for days the Game of the day is basketball: the lights drop, spotlights in the two teams' colors sweep in, and their logos meet over a hardwood floor. It would play in place of the stadium lights on those days.
+- It works the same way: once a day when you scroll to the game, a tap skips it, and the label on the card plays it again.
+- Stadium lights: with two pages side by side, the words sit over the game's card.
+
 ## 3.330.2 (Dec 29, 2026)
 TestFlight: 3.307.4 (76), no new build (web only)
 - Search (DJ): when you ask about a game that isn't on that day, or a day whose games haven't loaded yet, Slate says that instead of "can't answer".
