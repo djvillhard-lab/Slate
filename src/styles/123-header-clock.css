@@ -47,3 +47,10 @@ html.open-duo:not(.pn-left) #games-body .ag-top:not(#_) { padding-right: calc(ma
   html.open-duo:not(.pn-left) #games-body .ag-top:not(#_):not(#_) { padding-right: 0; }
   html[data-design="glass"].open-duo:not(.pn-left) #lineup-body .sl-sort-row:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { padding-right: 0 !important; }  /* it gives the row its own line with no right padding (131) */
 }
+/* Open Duo sideways with Slate on one half beside another app (html.duo-split, 286-duo-clock.js; DJ, Dec 28, 2026: "Fix
+   just the WiFi covering buttons"): the page is laid out as on the folded Duo, but iOS's clock, location and Wi-Fi sit
+   over the top right from about 391 points across, a little further in than the folded camera. Only the top bar's
+   buttons move: they stop 92 points from the edge (Search ends about 376). Rows below are not changed (DJ's ask). */
+html.duo-split[data-native]:not(.duo):not(.open-duo) .toprow:not(#pane-l .toprow):not(#_):not(#_),
+html.duo-split[data-native]:not(.duo):not(.open-duo) .toprow.lineup-top:not(#pane-l .toprow):not(#_):not(#_) { padding-right: calc(92px / var(--z, 1)) !important; }
+html.duo-split[data-native]:not(.duo):not(.open-duo) .toprow.lineup-top > .pillgroup:not(#_) { right: calc(92px / var(--z, 1)) !important; }
