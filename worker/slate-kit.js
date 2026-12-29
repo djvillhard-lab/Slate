@@ -82,7 +82,8 @@ export function slateKit(opts) {
     var ok = LG_OPTS[k], o = {}, any = false; if (!ok || !b || typeof b !== "object") return null;
     ok.forEach(function (key) {
       var v = b[key];
-      if (CHOICES[key]) { if (CHOICES[key].indexOf(v) !== -1) { o[key] = v; any = true; } }
+      // "big" (3.321.3): a top-10 team OR two ranked, the setup's Big games + Ranked vs ranked together
+      if (CHOICES[key]) { if (CHOICES[key].indexOf(v) !== -1 || (key === "ranked" && v === "big")) { o[key] = v; any = true; } }
       else if (v === true) { o[key] = true; any = true; }
     });
     return any ? o : null;
@@ -158,9 +159,9 @@ export function slateKit(opts) {
   var MATCH = {
     ranked: function (g, v) {
       var ra = Number(g.awayRank) || 0, rh = Number(g.homeRank) || 0, both = ra && rh;
-      var ok = v === "both" ? both : v === "top10" ? (ra && ra <= 10) || (rh && rh <= 10) : v === "any" ? ra || rh : false;
+      var t10 = (ra && ra <= 10) || (rh && rh <= 10), ok = v === "both" ? both : v === "top10" ? t10 : v === "big" ? both || t10 : v === "any" ? ra || rh : false;
       if (!ok) return null;
-      return both ? ["Ranked", 80 - (ra + rh) / 4] : v === "top10" ? ["Top 10", 62] : ["Ranked", 35];
+      return both ? ["Ranked", 80 - (ra + rh) / 4] : v === "top10" || v === "big" ? ["Top 10", 62] : ["Ranked", 35];
     },
     bigsix: function (g, v) { var a = bigSix(g.away), h = bigSix(g.home); return v === "both" ? (a && h ? ["Big Six", 76] : null) : v === "any" && (a || h) ? ["Big Six", 46] : null; },
     bigclubs: function (g, v) { var a = inList(BIG_CLUBS, g.away), h = inList(BIG_CLUBS, g.home); return v === "both" ? (a && h ? ["Giants", 78] : null) : v === "any" && (a || h) ? ["Big club", 48] : null; },

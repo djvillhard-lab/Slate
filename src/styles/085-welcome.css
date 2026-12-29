@@ -205,3 +205,8 @@ html.side-col:not(.duo) .sheet.inv { padding-right: calc(16px + var(--strip-w, 0
 .wl-use-b button { min-height: 44px; padding: 0 16px; }
 /* 3.320.0: every league gets a page, so a way out of the rest */
 .wl-rest { justify-self: start; }
+/* 3.321.3: a league page says which league (big) and asks one plain question under it; Every game fades the rest */
+.wl-eyebrow { margin: 0; font-size: 13px; font-weight: 800; color: var(--muted); }
+.wl-ask { margin: 0; font-size: 20px; line-height: 1.25; font-weight: 800; color: var(--ink); }
+.wl-ck.wl-off { opacity: .4; }
+.wl-ck.wl-off:disabled { cursor: default; }

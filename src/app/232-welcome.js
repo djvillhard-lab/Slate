@@ -31,7 +31,7 @@
   }
   // the leagues with something picked (Only my teams / No games leaves a league out of the rules)
   function wlSyncLgs(a) {
-    a.leagues = ORDER.filter(function (k) { var x = a.ans[k] || {}; return Object.keys(x).some(function (y) { return y !== "mine" && x[y]; }); });
+    a.leagues = ORDER.filter(function (k) { var x = a.ans[k] || {}; return !!x.all || (!x.mine && Object.keys(x).some(function (y) { return x[y]; })); });
     WL_SPORTS.forEach(function (sp) { if (WL_SP_LG[sp[0]]) a.sports[sp[0]] = WL_SP_LG[sp[0]].some(function (y) { return a.leagues.indexOf(y[0]) !== -1; }); });
   }
   // a league's answers: [id, title, line]
@@ -52,10 +52,13 @@
   // a league's answers → its slate rules (by) and the big-event groups they switch on
   function wlLgRules(k, ans) {
     var by = {}, evg = [], on = function (key, v) { if ((LG_OPTS[k] || []).indexOf(key) !== -1) by[key] = v === undefined ? true : v; }, sp = evSport(k);
-    if (!ans || ans.mine) return { by: by, evg: evg };
-    if (ans.all) on("all");
+    // 3.321.3 (DJ: "Every game fades out the other choices", nothing checked or unchecked for you): Every game wins,
+    // then Only my teams / No games, then whatever kinds are ticked
+    if (!ans) return { by: by, evg: evg };
+    if (ans.all) { on("all"); return { by: by, evg: evg }; }
+    if (ans.mine) return { by: by, evg: evg };
     if (ans.big) { var L = LEAGUES[k] || {}; if (L.college) on("ranked", "top10"); else if (k === "nfl" || k === "mlb") on("winning"); else if (k === "epl") { on("bigsix", "both"); on("top"); } else if (k === "ucl" || k === "uel") on("bigclubs", "both"); else if (k === "facup") on("bigsix", "any"); else if (k === "intl") on("bignations", "both"); else on("top"); }
-    if (ans.rr) on("ranked", "both");
+    if (ans.rr) on("ranked", ans.big ? "big" : "both");  // both ticked: a top-10 team OR two ranked teams
     if (ans.tv) on(k === "nfl" ? "prime" : "national");
     if (ans.riv) { on("rival"); if (k === "nfl") on("division"); if (k === "ncaaf") evg.push("ncaaf:classics"); }
     if (ans.tour) {
@@ -72,7 +75,7 @@
   function wlAnsFrom(k, b, groups) {
     var a = {}, g = function (x) { return !!groups[x]; };
     if (b.all) a.all = true;
-    if (b.ranked === "both") a.rr = true; else if (b.ranked || b.winning || b.top || b.bigclubs || b.bignations || b.bigsix) a.big = true;
+    if (b.ranked === "big") { a.rr = true; a.big = true; } else if (b.ranked === "both") a.rr = true; else if (b.ranked || b.winning || b.top || b.bigclubs || b.bignations || b.bigsix) a.big = true;
     if (b.national || b.prime) a.tv = true;
     if (b.rival || b.division) a.riv = true;
     if (b.cup || b.knockout || b.competitive || Object.keys(groups).some(function (x) { return groups[x] && x.split(":")[0] === k && x !== "ncaaf:classics"; })) a.tour = true;
@@ -342,7 +345,7 @@
 
   // ---------- the story pages ----------
   function wlQTitle(id, a) {
-    if (id.indexOf("lg:") === 0) { var k = id.slice(3); return wlLgName(k) + ": which " + (SOCCER[k] ? "matches?" : "games?"); }
+    if (id.indexOf("lg:") === 0) return wlLgName(id.slice(3));  // the league, big; the question sits under it
     return { teams: "Your favorite teams", golf: "Golf and F1", max: "How many games on a busy night?", after: "Earliest start time", wal: "Worth a look: live games that get good" }[id] || "";
   }
   // your teams in one league ("Bulls and Pacers"), for the "Only my teams" line
@@ -370,39 +373,33 @@
     });
   }
   function wlQuestion(body, a, id) {
+    if (id.indexOf("lg:") === 0) { var lq = wlQs(a).filter(function (q) { return q.indexOf("lg:") === 0; }); body.appendChild(el("p", "wl-eyebrow", "League " + (lq.indexOf(id) + 1) + " of " + lq.length)); }
     body.appendChild(el("h1", "wl-h", wlQTitle(id, a)));
     if (id === "teams") {
       wlTeamsStep(body, a);
     } else if (id.indexOf("lg:") === 0) {
-      var k = id.slice(3), ans = a.ans[k] = a.ans[k] || {}, mine = wlMyIn(k), none = !Object.keys(ans).some(function (x) { return ans[x]; });
-      body.appendChild(el("p", "wl-p", "Tap Every game or " + (mine.length ? "Only my teams" : "No games") + ", or pick any of the others: a game needs just one to make your slate." + (mine.length ? " Your teams' games always count." : "")));
-      // 3.320.0: every league has a page, so a way past the rest (they stay off; Settings > Slate rules adds them later)
+      // 3.321.3 (DJ: never move on by itself, pick as many as make sense, no ticking or unticking for you, and make it
+      // obvious which league and what the question is): the league big, the question under it, then the choices
+      var k = id.slice(3), ans = a.ans[k] = a.ans[k] || {}, mine = wlMyIn(k), word = SOCCER[k] ? "matches" : "games";
+      var ask = el("p", "wl-ask", "Which " + wlLgName(k) + " " + word + " do you want on your slate?"); body.appendChild(ask);
+      body.appendChild(el("p", "wl-p", "Pick as many as you like. A game needs just one of them." + (mine.length ? " " + joinList(mine) + " games are always on." : "")));
+      var card = wlCard(body), list = wlAnsList(k), whole = ans.all ? "all" : ans.mine ? "mine" : "";
+      list.forEach(function (o) {
+        if (o[0] === "mine" && !mine.length) o = ["mine", "No " + wlLgName(k) + " " + word, "Leave this league off your slate. You can add it any time in Settings > Slate rules."];
+        var line = o[0] === "mine" && mine.length ? "Just " + joinList(mine) + ", nothing else." : o[2];
+        var b = wlCk(o[1], line, !!ans[o[0]], function () { ans[o[0]] = !ans[o[0]]; if (!ans[o[0]]) delete ans[o[0]]; wlSyncLgs(a); wlKeepScroll(); });
+        // Every game (or No games) on: the rest fade and can't be tapped, keeping their ticks for when it's turned off
+        if (whole && o[0] !== whole && !(whole === "mine" && o[0] === "all")) { b.disabled = true; b.classList.add("wl-off"); }
+        if (whole === "mine" && o[0] === "all") { b.disabled = true; b.classList.add("wl-off"); }
+        card.appendChild(b);
+      });
+      if (whole) body.appendChild(el("p", "wl-p dim", whole === "all" ? "Untick Every game to pick others." : "Untick " + (mine.length ? "Only my teams" : "No " + word) + " to pick others."));
+      // every league has a page, so a way past the rest (they stay off; Settings > Slate rules adds them later)
       if (!wl.ret) {
         var sk = el("button", "wl-skip wl-rest", "Skip the rest of the leagues"); sk.type = "button";
         sk.addEventListener("click", function () { wl.qi = wlQs(a).indexOf("golf"); wl.dir = 1; wlDraw(); });
         body.appendChild(sk);
       }
-      var card = wlCard(body);
-      wlAnsList(k).forEach(function (o) {
-        if (o[0] === "mine" && !mine.length) o = ["mine", "No " + wlLgName(k) + " " + (SOCCER[k] ? "matches" : "games"), "Leave this league off your slate. You can add it any time in Settings > Slate rules."];
-        var line = o[0] === "mine" && mine.length ? joinList(mine) + " games, nothing else." : o[2];
-        var on = o[0] === "mine" ? (!!ans.mine || none) : !!ans[o[0]];
-        card.appendChild(wlCk(o[1], line, on, function () {
-          var jump = false;
-          if (o[0] === "mine") { Object.keys(ans).forEach(function (x) { delete ans[x]; }); ans.mine = true; jump = true; }
-          else {
-            delete ans.mine; ans[o[0]] = !ans[o[0]];
-            // college: "Big games" (a top-10 team) and "Ranked vs ranked" are one rule, so one of the two
-            if (ans[o[0]] && o[0] === "big") delete ans.rr; if (ans[o[0]] && o[0] === "rr") delete ans.big;
-            // "Every game" already has everything
-            if (o[0] === "all" && ans.all) Object.keys(ans).forEach(function (x) { if (x !== "all") delete ans[x]; });
-            if (o[0] !== "all" && ans[o[0]]) delete ans.all;
-          }
-          wlSyncLgs(a); wlKeepScroll();
-          // Only my teams / No games is a whole answer: on to the next league. Every game stays put (DJ, Dec 28: "Don't move to next page if every game is selected")
-          if (jump && !wl.ret) setTimeout(function () { if (wl.open) wlGo(1); }, 260);
-        }));
-      });
     } else if (id === "golf") {
       body.appendChild(el("p", "wl-p", "Pick any, or none. A tournament or race weekend goes on your slate on the days it's on."));
       EV_ORDER.map(function (k) { return [k, k === "f1" ? "f1" : "golf", EV_SPORTS[k].name]; }).forEach(function (x) {
@@ -427,7 +424,9 @@
   }
   // the answers on one league, in a few words ("Big games · National TV · Rivalries")
   function wlAnsText(k, ans) {
-    var on = wlAnsList(k).filter(function (o) { return o[0] !== "mine" && ans && ans[o[0]]; }).map(function (o) { return o[0] === "big" && (LEAGUES[k] || {}).college ? "Top-10 teams" : o[1]; });
+    if (ans && ans.all) return "Every game";
+    if (!ans || ans.mine) return "Only your teams' games";
+    var on = wlAnsList(k).filter(function (o) { return o[0] !== "mine" && o[0] !== "all" && ans[o[0]]; }).map(function (o) { return o[0] === "big" && (LEAGUES[k] || {}).college ? "Top-10 teams" : o[1]; });
     return on.length ? on.join(" · ") : "Only your teams' games";
   }
   // tonight's count from a set of rules, with a given set of teams (the preview counts the admin's own rules with his own teams)

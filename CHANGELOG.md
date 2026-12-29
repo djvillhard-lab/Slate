@@ -5,6 +5,12 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.321.3 (Dec 28, 2026)
+TestFlight: 3.296.0, no new build (web only)
+- New user setup, league pages (DJ): nothing moves on by itself anymore, and nothing gets ticked or unticked for you. Pick as many choices as make sense, then tap Next.
+- Each page now says which league it is in big type ("League 3 of 18" above it), with the question under it in plain words: "Which NFL games do you want on your slate?"
+- Ticking Every game (or No games / Only my teams) fades the other choices, which keep their ticks for when you untick it. College Big games and Ranked vs ranked can both be ticked: that's a top-10 team or two ranked teams, a new choice on the Slate rules page too.
+
 ## 3.321.2 (Dec 28, 2026)
 TestFlight: 3.296.0, no new build (web only)
 - Today's Slate: the "Game of the day" label no longer covers the Friends and Suggestions buttons. When that game comes first, its card sits a little lower so the label clears them.

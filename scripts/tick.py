@@ -175,7 +175,7 @@ def norm_rules(r):
         for k, b in (r.get("by") or {}).items():
             for key in LG_OPTS.get(k, []):
                 v = (b or {}).get(key)
-                if key in CHOICES and v in CHOICES[key]: put(k, key, v)
+                if key in CHOICES and (v in CHOICES[key] or (key == "ranked" and v == "big")): put(k, key, v)
                 elif key not in CHOICES and v is True: put(k, key, True)
     elif any(x in r for x in ("ranked", "leagues", "natLeagues", "national")):
         if r.get("ranked") in CHOICES["ranked"]: put("ncaaf", "ranked", r["ranked"]); put("ncaam", "ranked", r["ranked"])
@@ -230,9 +230,10 @@ def rival_of(g):
 def match(key, g, v):
     if key == "ranked":
         ra, rh = int(g.get("awayRank") or 0), int(g.get("homeRank") or 0); both = ra and rh
-        ok = both if v == "both" else ((ra and ra <= 10) or (rh and rh <= 10)) if v == "top10" else (ra or rh) if v == "any" else False
+        t10 = (ra and ra <= 10) or (rh and rh <= 10)
+        ok = both if v == "both" else t10 if v == "top10" else (both or t10) if v == "big" else (ra or rh) if v == "any" else False
         if not ok: return None
-        return 80 - (ra + rh) / 4 if both else 62 if v == "top10" else 35
+        return 80 - (ra + rh) / 4 if both else 62 if v in ("top10", "big") else 35
     if key == "bigsix":
         a = any(c in str(g.get("away", "")).lower() for c in BIG_SIX); h = any(c in str(g.get("home", "")).lower() for c in BIG_SIX)
         return 76 if v == "both" and a and h else 46 if v == "any" and (a or h) else None

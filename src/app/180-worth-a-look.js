@@ -390,7 +390,7 @@
   function optInfo(k, key) {
     var L = LEAGUES[k] || {}, n = TOP_N[k] || 4, soc = SOCCER[k];
     switch (key) {
-      case "ranked": return { t: "Ranked matchups", p: "AP Top 25 teams.", c: [["both", "Both teams ranked"], ["top10", "A top-10 team"], ["any", "Any ranked team"]] };
+      case "ranked": return { t: "Ranked matchups", p: "AP Top 25 teams.", c: [["both", "Both teams ranked"], ["top10", "A top-10 team"], ["big", "Top-10 team or both ranked"], ["any", "Any ranked team"]] };
       case "bigsix": return { t: "Big Six", p: k === "epl" ? "Arsenal, Chelsea, Liverpool, Man City, Man United and Spurs." : "Premier League Big Six clubs: Arsenal, Chelsea, Liverpool, Man City, Man United, Spurs.", c: [["both", "Big Six clash"], ["any", "Any Big Six club"]] };
       case "bigclubs": return { t: "Europe's giants", p: "Real Madrid, Barcelona, Bayern, PSG, Man City, Liverpool, Arsenal, Inter, Juventus and the like.", c: [["both", "Giants meet"], ["any", "Any giant"]] };
       case "english": return { t: "English clubs", p: "Any game with a Premier League club." };
@@ -410,7 +410,7 @@
     return { t: key, p: "" };
   }
   function optShort(k, key, v) {
-    if (key === "ranked") return v === "both" ? "Both ranked" : v === "top10" ? "Top-10 team" : "Any ranked team";
+    if (key === "ranked") return v === "both" ? "Both ranked" : v === "top10" ? "Top-10 team" : v === "big" ? "Top-10 team or both ranked" : "Any ranked team";
     if (key === "bigsix") return v === "both" ? "Big Six clash" : "Any Big Six club";
     if (key === "bigclubs") return v === "both" ? "Giants meet" : "Any giant";
     if (key === "bignations") return v === "both" ? "Heavyweight clash" : "Any big nation";
@@ -419,7 +419,7 @@
     return { cup: "NBA Cup", prime: "Prime time", division: "Division games", winning: "Winning teams", national: "National TV", all: "Every game", english: "English clubs", knockout: "Knockouts", usa: "USA", competitive: "Games that count" }[key] || key;
   }
   function optPhrase(k, key, v) {
-    if (key === "ranked") return v === "both" ? "with two ranked teams" : v === "top10" ? "with a top-10 team" : "with a ranked team";
+    if (key === "ranked") return v === "both" ? "with two ranked teams" : v === "top10" ? "with a top-10 team" : v === "big" ? "with a top-10 team or two ranked teams" : "with a ranked team";
     if (key === "bigsix") return v === "both" ? "between Big Six clubs" : "with a Big Six club";
     if (key === "bigclubs") return v === "both" ? "between Europe's giants" : "with one of Europe's giants";
     if (key === "bignations") return v === "both" ? "between big nations" : "with a big nation";

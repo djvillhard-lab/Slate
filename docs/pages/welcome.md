@@ -179,3 +179,16 @@ app" > TestFlight public link > log in to the app with the new passcode (their s
 - DJ tries it from Settings > Account > Try the new user setup: it starts blank and saves nothing unless he taps Use these
   as my rules on the rules page (then it saves when the preview closes, with his own teams).
 - Open: 18 leagues plus golf is a long run; if new people find it long, the next step is grouping the smaller soccer leagues.
+
+## League pages, no automatic moves (3.321.3, DJ Dec 28, 2026)
+- DJ trying it: "It should never automatically move to the next league. Every game fades out the other choices. Allow
+  selection of as many choices if make sense. Automatically checking or unchecking choices is confusing. Make it easy for
+  the user and obvious which league is being asked about and what the question is."
+- League page: "League n of N" eyebrow, the league name as the heading, "Which <league> games do you want on your slate?"
+  (`.wl-ask`), then the choices. Taps only toggle their own row. Every game on fades and disables the rest (ticks kept);
+  No games / Only my teams on does the same. `wlLgRules`: all wins, then mine, then the kinds. Read as: Every game fading
+  the rest is what DJ wants (it could also have been a description of something he disliked; check if he says so).
+- College Big games + Ranked vs ranked together = ranked "big" (a top-10 team or two ranked teams): `normLg` accepts it
+  outside `CHOICES` so All games and Worth a look filters don't grow a chip; MATCH.ranked in 050 and tick.py; Slate rules
+  page shows it as a fourth ranked choice.
+- Busy nights and earliest start still move on after a tap (not leagues); revisit if DJ says so.
