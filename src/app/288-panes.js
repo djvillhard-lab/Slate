@@ -7,6 +7,11 @@
   // left opens on the right; the left side stays put. The grip on the fold: drag it either way (or tap it) and the
   // two sides swap places. Drag it right for the other way round. Each side's page is remembered while the
   // app is open, so a quick fold and unfold puts both back.
+  // 3.320.x (DJ, Dec 28: "It gets stuck constantly and I can't control the two pages or navigate easily"): with two pages
+  // up, EACH page now has its own bar, Back and layout button and works like the folded phone, and what you tap opens on
+  // the page you tapped. The old rules above (one menu for the right side, left taps open on the right, hold to lock)
+  // only remain for a page with something opened beside it (PN.beside: the list on the left still opens on the right).
+  // Buttons that are not on a page (the iPhone app's own, the Labs sidebar) work the page touched last: pnAct().
   var PN = { on: false, el: null, frames: {}, left: "a", drag: null, routes: {} };
   var PN_KEY = "slate-panes";
   var PN_PAGES = [["lineup", "Tonight's Slate"], ["games", "All games"], ["moments", "Box Office"], ["tv", "On TV"], ["news", "News"], ["teams", "Teams"], ["settings", "Settings"]];
@@ -38,7 +43,7 @@
   // menu works the right side, the grip swaps, a hold locks), until the layout button is tapped again. Kept under "all".
   function pnWant(r) { return pnPrefs().all === "two" ? "two" : "full"; }
   function pnRemember(r, lay) { if (pnDetail(r)) return; try { localStorage.setItem(PN_LAY_KEY, JSON.stringify(lay === "two" ? { all: "two" } : {})); } catch (e) {} }
-  function pnAfter() { pnPlace(); pnSave(); pnAlign(); setTimeout(pnAlign, 300); if (typeof nativeSync === "function") nativeSync(); }
+  function pnAfter() { if (PN.full) PN.touched = null; pnPlace(); pnSave(); pnAlign(); setTimeout(pnAlign, 300); if (typeof nativeSync === "function") nativeSync(); }
   // full screen: the frame `id` takes both halves
   function pnFull(id) { PN.full = true; PN.beside = false; PN.story = false; PN.left = pnOther(id); pnAfter(); }
   // two pages: the right side stays where the bar is; the left side shows its last page, never the same page twice
@@ -78,7 +83,7 @@
   // ---- the host: builds the two frames and the grip ----
   function enterPanes() {
     if (PN.on) return;
-    var sv = pnLoad(); PN.on = true; PN.lock = !!sv.lock; PN.beside = false; PN.story = false; PN.at = Date.now();
+    var sv = pnLoad(); PN.on = true; PN.lock = false; PN.touched = null; PN.beside = false; PN.story = false; PN.at = Date.now();
     PN.left = sv.left === "b" ? "b" : "a";
     PN.routes = sv.routes && typeof sv.routes === "object" ? sv.routes : {};
     // DJ (Nov 17): the left side opens on whatever the front screen showed; the right side keeps its last page, but
@@ -141,6 +146,10 @@
   // DJ (Nov 17): one menu. The menu and Back (the app's own capsule, or the right side's buttons in a browser) always
   // work the right side; the left side keeps no menu or Back of its own and stays put until a page is slid over.
   function pnRight() { return pnOther(PN.left); }
+  // the page that buttons outside the pages work: the one touched last, or the right one (always the page in view when
+  // one page has the whole screen)
+  function pnAct() { return !PN.full && (PN.touched === "a" || PN.touched === "b") ? PN.touched : pnRight(); }
+  function pnActMark() { if (PN.el) { var act = pnAct(); ["a", "b"].forEach(function (id) { if (PN.frames[id]) PN.frames[id].classList.toggle("pn-act", id === act); }); PN.el.classList.toggle("pn-act-l", !PN.full && act === PN.left); } }
   function pnMark() {
     if (!PN.on) return;
     var nm = !!(NATIVE && (NATIVE.float || NATIVE.strip));
@@ -151,7 +160,7 @@
       // locked: the left side keeps its own menu and Back and opens things on its own side
       // the left side never has its own menu or Back (DJ). Unlocked, it also opens things on the right side.
       var was = d.className;
-      d.classList.toggle("pn-left", left); d.classList.toggle("pn-fwd", left && !PN.lock && !PN.full); d.classList.toggle("pn-right", !left);
+      d.classList.toggle("pn-left", left); d.classList.toggle("pn-fwd", left && !!PN.beside); d.classList.toggle("pn-right", !left);
       d.classList.toggle("pn-full", !!PN.full && !left); d.classList.toggle("pn-beside", !!PN.beside && !left);
       // DJ (Nov 28): "Buttons in top corner are covered in this view". The clock and Wi-Fi sit over the top right of the
       // right side (and of a full-screen page). This page knows how wide they are (--strip-w, from the app); the side
@@ -161,8 +170,8 @@
       if (was !== d.className) { var mw = pnWin(id); try { if (mw && mw.SlateApp.paneMark) mw.SlateApp.paneMark(); } catch (e) {} }
       // the app draws the menu capsule over the right side: that side hides its own, like the app's floating menu does
       if (!left && nm) d.setAttribute("data-float", ""); else d.removeAttribute("data-float");
-      var w = pnWin(id); if (left && w && w.SlateApp.paneMenu) w.SlateApp.paneMenu(false);
     });
+    pnActMark();
   }
   // the grip on the fold: drag a page across, or tap to bring the right page left
   function pnGrip(grip) {
@@ -176,7 +185,6 @@
       if (!PN.on || PN.drag) return;
       PN.drag = { x: e.clientX, dx: 0, moved: false, id: e.pointerId, held: false };
       var d0 = PN.drag;
-      d0.t = setTimeout(function () { if (PN.drag === d0 && !d0.moved) { d0.held = true; pnLock(!PN.lock); } }, 550);
       try { grip.setPointerCapture(e.pointerId); } catch (er) {}
       e.preventDefault();
     });
@@ -236,12 +244,9 @@
   }
   // what the active side reports to the iPhone app's strip (its Back and menu work that side)
   function paneSyncMsg() {
-    var w = pnWin(pnRight()); if (!w || !w.SlateApp.paneState) return null;
+    var w = pnWin(pnAct()); if (!w || !w.SlateApp.paneState) return null;
     try {
       var m = JSON.parse(w.SlateApp.paneState()); m.duo = true;
-      // locked: the app's Back shows for the side touched last
-      var tw = PN.lock && PN.touched && PN.touched !== pnRight() ? pnWin(PN.touched) : null;
-      if (tw && tw.SlateApp.paneState) m.back = JSON.parse(tw.SlateApp.paneState()).back;
       return m;
     } catch (e) { return null; }
   }
@@ -256,12 +261,13 @@
         // that page comes up the way it was left, full screen unless it was left in two pages
         if (id === pnRight() && !PN.beside && !pnDetail(r) && pnKind(r) !== pnKind(r0) && Date.now() - (PN.at || 0) > 4000) {
           var want = pnWant(r);
-          if (want === "two" && PN.full) pnTwo(); else if (want === "full" && !PN.full && !pnDetail(r0)) pnFull(id);
+          // (two pages never turn into full screen by themselves any more: only the layout button or Back from a game opened beside does that)
+          if (want === "two" && PN.full) pnTwo();
         }
       }
     }
     pnMark(); pnAlign(); setTimeout(pnAlign, 400);
-    if ((id === pnRight() || (PN.lock && id === PN.touched)) && typeof nativeSync === "function") nativeSync();
+    if (id === pnAct() && typeof nativeSync === "function") nativeSync();
   };
   // the left side opened a game, Live feed or team from its list: it opens on the right side instead
   window.slatePaneOpen = function (route) {
@@ -293,12 +299,11 @@
   }
   // the iPhone app's menu and Back reach the right side. Locked, Back works whichever side was touched last, since the
   // left side has no Back of its own.
-  window.slatePaneTouch = function (id) { if (PN.touched === id) return; PN.touched = id; if (PN.lock && typeof nativeSync === "function") nativeSync(); };
+  window.slatePaneTouch = function (id) { if (PN.touched === id) return; PN.touched = id; pnActMark(); if (typeof nativeSync === "function") nativeSync(); };
   ["go", "today", "back", "openGame", "day", "toggleMenu", "watch"].forEach(function (k) {
     var f0 = window.SlateApp[k];
     window.SlateApp[k] = function () {
-      var side = pnRight();
-      if (PN.lock && (k === "back" || k === "today") && (PN.touched === "a" || PN.touched === "b")) side = PN.touched;
+      var side = pnAct();
       var w = PN.on ? pnWin(side) : null;
       if (w) return w.SlateApp[k].apply(w.SlateApp, arguments);
       return f0.apply(window.SlateApp, arguments);
@@ -390,6 +395,10 @@
     // 3.141.0: on a full-screen page, a game, Live feed or team tapped in a list opens beside the page
     var pnDet = function () { return state.view === "feed" || state.view === "game" || state.view === "team"; };
     var pnSolo = function () { return document.documentElement.classList.contains("pn-full") && !pnDet(); };
+    // Explore and News send a tapped story or game to the other page (203-news-front.js, 204-discover.js). With two pages
+    // up that would replace whatever the other page shows, so it only happens for a full-screen page (opens beside) and
+    // for the page with something already open beside it; otherwise the tap opens on this page, as on the folded phone.
+    if (typeof nlOther === "function") { var pnOther0 = nlOther; nlOther = function () { var c = document.documentElement.classList; return c.contains("pn-full") || c.contains("pn-fwd") ? pnOther0() : null; }; }
     var pnBeside = function (r) { try { return !!window.parent.slatePaneBeside(PANE, r); } catch (e) { return false; } };
     // Back out of the game that was opened beside a page: the page gets the whole screen again
     var pnBack0 = goBack;

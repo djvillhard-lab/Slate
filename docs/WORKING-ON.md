@@ -6,4 +6,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
-| DJ | Unfolded Duo: two pages get stuck (each page its own bar and Back) | `288-panes.js`, `097-panes.css`, `283-three-pages.js`, `289-nav-labs.js`, `291-duo-sidebar.js`, `136-duo-sidebar.css`, `101-three-pages.css` | 2026-12-29 04:40 |

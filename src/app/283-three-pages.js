@@ -16,10 +16,9 @@
   // iPhone app only when its build says so
   function n3Can() { var n = n3HostNative(); return !n || n.platform === "preview" || !!n.webNav; }
   function n3On() { return n3Pref() === "three" && n3Can() && !isDuo; }
-  function n3Left() { return document.documentElement.classList.contains("pn-left"); }
   // the bar shows on the three pages and on the menu's own pages (nothing lit there); a page you open shows Back instead
   function n3BarOn() {
-    if (!n3On() || n3Left() || (typeof panesOn === "function" && panesOn())) return false;
+    if (!n3On() || (typeof panesOn === "function" && panesOn())) return false;
     var v = state.view;
     if (v === "news") return !(typeof nw !== "undefined" && nw.deep) && !(typeof nlOpen === "function" && nlOpen());   // an opened News story or section is a page you opened: Back instead of the bar
     if (v === "settings") return !state.setPage;
@@ -42,7 +41,8 @@
   // 3.160.0 (DJ: "swiping on this page changes day, not controlling the menu"): a page shown full screen on the unfolded Duo
   // is one page in view, so a swipe changes page there too. Later the same day (DJ: "in split screen, swiping in right
   // page changes day"): with two pages the RIGHT side, the one the bar works, swipes between pages as well; the left stays put
-  function n3SwipeOk() { return n3BarOn() && (!PANE || document.documentElement.classList.contains("pn-right")) && N3_PAGES.indexOf(state.view) !== -1 && !N3.row && !N3.filt; }
+  // DJ (Dec 28, 2026): with two pages up each page has its own bar, so each one swipes between pages too (288-panes.js)
+  function n3SwipeOk() { return n3BarOn() && N3_PAGES.indexOf(state.view) !== -1 && !N3.row && !N3.filt; }
   function n3Next(step) { var i = N3_PAGES.indexOf(state.view); return i === -1 ? null : N3_PAGES[i + step] || null; }
   function n3Go(v) {
     N3.row = false; N3.filt = false;
@@ -197,7 +197,7 @@
     var dNow = dayb ? n3DayOf() : "";
     var offDay = dayb && dNow !== todayInHome() ? fmtDate(dNow, { weekday: "short" }) + " " + fmtDate(dNow, { month: "short", day: "numeric" }) : "";
     // the layout button: only on the side of the unfolded Duo the bar works ("full" or "two")
-    var lay = PANE && on && h.classList.contains("pn-right") ? (h.classList.contains("pn-full") ? "full" : "two") : "";
+    var lay = PANE && on && (h.classList.contains("pn-right") || h.classList.contains("pn-left")) ? (h.classList.contains("pn-full") ? "full" : "two") : "";
     var bds = n3BoardHere() ? boardIds().length + (boardIsOn() ? "on" : "") : "";
     var sig = [on, bar, filt, dayb, offDay, bds, state.view, N3.row, N3.filt, liveAny, lgTag, lay, filt && state.view === "news" ? nlTabs().some(function (o) { return o[3]; }) : ""].join("|");
     if (sig !== N3.sig) {

@@ -8,7 +8,7 @@
   // Who decides: the page asks (sdWant), the app answers with SlateApp.setSidebar(true/false), because only the app knows
   // whether iOS has a side column right now (open and upright it has none). Only when the app says true does the page put
   // its own bottom bar, day arrows, Board, Back, Search and Settings away. An older app build never answers, so nothing
-  // changes there. On the open Duo with two pages, the sidebar works the right page; the left page keeps its own row.
+  // changes there. On the open Duo with two pages, the sidebar works the page touched last (pnAct in 288-panes.js; a thin line marks it).
   // Notes: docs/pages/navigation.md ("Slate Labs: Duo sidebar").
   var SD = { on: false, last: "" };
   // [page, name, Apple's symbol]; "slate.axe" is Slate's own hammer, drawn by the app
@@ -31,7 +31,7 @@
     }
     if (v === "feed") { var fc = h.classList.contains("fd-cmp"); tools.push({ id: "focus", title: fc ? "Full Live feed" : "Focus view", icon: fc ? "arrow.up.left.and.arrow.down.right" : "arrow.down.right.and.arrow.up.left" }); }
     tools.push({ id: "search", title: "Search", icon: "magnifyingglass" });
-    if (PANE && h.classList.contains("pn-right")) { var full = h.classList.contains("pn-full"); tools.push({ id: "layout", title: full ? "Two pages" : "Full screen", icon: full ? "rectangle.split.2x1" : "rectangle" }); }
+    if (PANE && (h.classList.contains("pn-right") || h.classList.contains("pn-left"))) { var full = h.classList.contains("pn-full"); tools.push({ id: "layout", title: full ? "Two pages" : "Full screen", icon: full ? "rectangle.split.2x1" : "rectangle" }); }
     if (v === "lineup" && bar) {
       if (typeof boardCtl === "function" && boardCtl() && state.date === todayInHome()) menu.push({ id: "board", title: boardIsOn() ? "Board: on" : "Board", icon: "rectangle.grid.2x2" });
       if (!sideFolded()) {   // folded, the page is a regular iPhone's and has these itself
@@ -55,7 +55,7 @@
     var m = { t: "side", on: false };
     if (sdWant()) {
       var s = null;
-      if (panesOn()) { var w = pnWin(pnRight()); try { s = w && w.SlateApp.sideState ? JSON.parse(w.SlateApp.sideState()) : null; } catch (e) {} if (!s) return; }   // the page is still loading: keep what the sidebar shows
+      if (panesOn()) { var w = pnWin(pnAct()); try { s = w && w.SlateApp.sideState ? JSON.parse(w.SlateApp.sideState()) : null; } catch (e) {} if (!s) return; }   // the page is still loading: keep what the sidebar shows
       else s = sdLocal();
       m = Object.assign({ t: "side", on: true, tabs: SD_TABS.map(sdItem), more: SD_MORE.map(sdItem) }, s);
     }
@@ -109,7 +109,7 @@
     sdSync();
   }
   window.SlateApp.side = function (a) {
-    var w = !PANE && panesOn() ? pnWin(pnRight()) : null;
+    var w = !PANE && panesOn() ? pnWin(pnAct()) : null;
     if (w && w.SlateApp.side) w.SlateApp.side(a); else sdDo(a);
   };
 

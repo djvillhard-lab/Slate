@@ -16,8 +16,7 @@ html.panes body > :not(#panes) { display: none !important; }
 .pn-shield { display: none; position: absolute; inset: 0; z-index: 3; cursor: grabbing; }
 .pn-dragging .pn-shield { display: block; }
 
-/* one menu (3.81.2): the left side has no menu or Back of its own; the menu and Back work the right side */
-html.in-pane.pn-left #menu-fab, html.in-pane.pn-left #menu-pop, html.in-pane.pn-left #menu-scrim, html.in-pane.pn-left #dock-back { display: none !important; }
+/* 3.81.2 hid the left side's menu and Back ("one menu"). DJ, Dec 28: each page has its own again (288-panes.js). */
 /* the lock (3.81.5): hold the bar; a small lock sits on it while the two sides work on their own */
 .pn-grip { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .pn-lock { display: none; position: absolute; left: 50%; top: 0; width: 16px; height: 16px; margin-left: -8px; color: var(--accent); }
@@ -190,3 +189,9 @@ html.in-pane.pn-right .toprow.lineup-top > .pillgroup { right: calc(10px + var(-
    Settings sub-page) had no Back and no bar at all. Whenever Three pages is on and the bar is not showing, the
    page's own Back shows, whatever the app reports. */
 html.in-pane.pn-right[data-nav3]:not([data-n3bar]) nav.dock #dock-back:not([hidden]) { display: flex !important; }  /* the right side only: the left side never has its own Back */
+
+/* DJ, Dec 28, 2026: two pages, each with its own bar and Back (288-panes.js). Buttons that are not on a page (the Labs
+   sidebar, an older app's own menu) work the page touched last: a thin accent line across the top of that half says which. */
+.pn::before { content: ""; display: none; grid-row: 1; grid-column: 3; align-self: start; justify-self: stretch; height: 3px; margin: 0 16px; border-radius: 0 0 3px 3px; background: var(--accent); position: relative; z-index: 3; pointer-events: none; }
+.pn.pn-act-l::before { grid-column: 1; }
+html[data-side].panes .pn:not(.pn-one)::before { display: block; }

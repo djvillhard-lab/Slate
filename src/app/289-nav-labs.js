@@ -41,7 +41,7 @@
   var l5SwipeOk0 = n3SwipeOk;
   n3SwipeOk = function () {
     if (!l5On()) return l5SwipeOk0();
-    return n3BarOn() && (!PANE || document.documentElement.classList.contains("pn-right")) && l5Swipes().indexOf(state.view) !== -1 && !L5.more;
+    return n3BarOn() && l5Swipes().indexOf(state.view) !== -1 && !L5.more;
   };
   var l5Next0 = n3Next;
   n3Next = function (step) { if (!l5On()) return l5Next0(step); var o = l5Swipes(), i = o.indexOf(state.view); return i === -1 ? null : o[i + step] || null; };
@@ -121,7 +121,7 @@
     g.appendChild(l5Tile("settings", "Settings", n3Icon("nav-settings2"), function () { l5Go("settings"); }, v === "settings"));
     // the open Duo: one page across the screen, or two side by side (the bar's own layout button in Three pages)
     var h = document.documentElement;
-    if (PANE && h.classList.contains("pn-right")) {
+    if (PANE && (h.classList.contains("pn-right") || h.classList.contains("pn-left"))) {
       var full = h.classList.contains("pn-full");
       g.appendChild(l5Tile("layout", full ? "Two pages" : "Full screen", l5Svg(full ? '<rect x="2" y="3" width="10.5" height="16" rx="2.5"/><rect x="15.5" y="3" width="10.5" height="16" rx="2.5"/>' : '<rect x="2" y="3" width="24" height="16" rx="2.5"/>', "0 0 28 22"),
         function () { l5Close(); try { window.parent.slatePaneLayout(PANE); } catch (e) {} }, false));
