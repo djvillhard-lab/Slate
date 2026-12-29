@@ -14,9 +14,12 @@ const phi = (z) => { const t = 1 / (1 + .2316419 * Math.abs(z)), d = .3989423 * 
 // a player's number so far, what they usually get and the share of the game left → how often players in that spot reached the target on finished games.
 // The curve is a plain estimate; [slope, floor] pull it to what really happened. Used only to choose which predictions to offer, never shown
 const SHAPE = { rec: [16, .5, 0], rush: [9, .62, .1], pass: [18, .72, 0], pts: [2.1, .64, 0], reb: [1.2, .5, 0], ast: [1.2, .5, 0] };
+const NEAR = { rec: 15, rush: 15, pass: 30, pts: 4, reb: 2, ast: 2 };
 export function chance(kind, cur, avg, left, target) {
   const [v, k, c] = SHAPE[kind], done = 1 - left, rate = avg * .65 + (done > .1 ? cur / done : avg) * .35, mu = rate * left; if (mu <= 0) return 0;
-  return Math.min(.95, (1 - phi((target - (v > 5 ? 0 : .5) - cur - mu) / Math.sqrt(mu * v + 1))) * k + c);
+  const raw = 1 - phi((target - (v > 5 ? 0 : .5) - cur - mu) / Math.sqrt(mu * v + 1));
+  // a step away, or as good as there: too easy to be a prediction (Dec 28, 2026: "reaches 25" for a player on 24)
+  return raw > .8 || target - cur < NEAR[kind] ? .95 : raw * k + c;
 }
 
 const num = (s) => { const n = parseFloat(String(s == null ? "" : s).replace(/,/g, "")); return isNaN(n) ? null : n; };

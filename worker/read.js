@@ -267,7 +267,7 @@ export function readFacts(G, reads, last, past) {
   if (L.per >= 2 && game >= 480 && [...open].filter((x) => /^yds/.test(x)).length < 2) for (const [k, list] of [["rec", top.map((r) => r.n)], ["rush", Object.keys(car)], ["pass", qb ? [qb] : []]]) for (const n of list) {
     const id = G.ids[O.id + "|" + n], av = avgOf(PP[id], k), y = id ? ydsNow(G, k, G.names[id]) : 0; if (av == null || (k !== "pass" && y < 20) || all.some((x) => x.call.startsWith(`yds:${k}:${id}:`))) continue;
     // the most eye-catching target that is still a real question
-    const t = (k === "pass" ? QY.slice(1) : RY).filter((v) => v > y && v >= (k === "pass" ? 250 : 75) && chance(k, y, av, game / 3600, v) >= .32).pop(); if (t) can(`yds:${k}:${id}:${t}`, chance(k, y, av, game / 3600, t), `${y} now, ${Math.round(av)} a game lately`);
+    const t = (k === "pass" ? QY.slice(1) : RY).filter((v) => v > y && v >= (k === "pass" ? 250 : 75) && open2(chance(k, y, av, game / 3600, v))).pop(); if (t) can(`yds:${k}:${id}:${t}`, chance(k, y, av, game / 3600, t), `${y} now, ${Math.round(av)} a game lately`);
   }
   return { sport: "football", teams: [O, D], facts: f, base, calls, fresh: !d.plays.length, off: O, def: D, pid: L.id, poss: d.start };
 }
@@ -281,7 +281,7 @@ const FOOT_WORDS = {
   feel: `- "Harlan has already blown past his usual 48 yards, and there is still a half to play."
 - "The Comets make 46% of their 3rd downs this season. Today they are 1 for 7."
 - "Harlan sees the ball when it matters: 4 of his 6 targets have come on 3rd down."
-- "The Comets have run on 9 of 11 1st downs, so the first snap here is no mystery until they throw one."
+- "The Comets have run on 9 of 11 1st downs. One throw there would catch everybody leaning."
 - "Nobody has slowed the Comets on the ground: 5 runs on this drive, 41 yards."
 - "Reed has gone cold: 2 of his last 8, after hitting his first six."
 - "That sack hurts: a 41-yard field goal is now about 50."
@@ -311,7 +311,7 @@ ${W.tips}${F.women ? "\n- The players are women: she and her, never he or his." 
 - Look ahead with care: "watch for", "could", "look for" are fine. Never state the future as a fact or say how likely something is.
 - Players by last name, teams by nickname. Everyday words, not coach talk. No exclamation marks, no dashes between clauses, no emoji, no "I", "we" or "you", nothing about data or how things are counted.
 call: the id of one prediction exactly as written, or "none". Predictions are the fun of it: a fan should want to argue with it and then watch to see if it comes in. Make one when the flow of this game or the season numbers give a real reason to think it beats its usual rate, and make that reason the line. The boldest one with a good reason is the best one. When predictions are offered, look there first: pick the one this game argues for best, then write the line as the case for it, from the flow of the drives, a player running hot or cold, or the season. Aim for a prediction on about two lines in three. If nothing known points toward any of them, answer "none". Never a line that leans one way with a prediction that leans the other, and don't repeat the prediction's words or its usual rate in the line.
-The right feel (made-up teams and numbers):
+The right feel (made-up teams and numbers; never borrow their phrases):
 ${W.feel}
 worth: true only if a fan who is watching closely would still say "huh, I didn't know that" or would watch the next plays differently because of it. A line that says again where the ball is, what down it is, what the last play did or that a down is important is not worth it.
 A good case for a prediction that could go either way is worth it. When there is neither, answer with an empty from, an empty text, "none" and worth false. Staying quiet is better than filler.`;

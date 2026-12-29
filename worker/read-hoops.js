@@ -182,7 +182,7 @@ export function hoopsFacts(G, reads, last, past) {
   }
   if (rest >= .1 && rest <= .8 && !(L.per === G.reg && lead >= 15) && [...open].filter((x) => /^(pts|reb|tri):/.test(x)).length < 2) all.slice(0, 5).forEach((s) => {
     const q = PP[s.id], n = lineOf(G, s.id), A = (k) => avgOf(q, k), ch = (k, t) => (n[k] >= t ? 1 : A(k) == null ? 0 : chance(k, n[k], A(k), rest, t)); if (!q || off[s.id] && L.per === G.reg && rest < .15 || was.some((x) => x.call.split(":")[1] === s.id)) return;
-    const t = [20, 25, 30, 35, 40, 50].filter((v) => v > n.pts && ch("pts", v) >= .32).pop(); if (n.pts >= 8 && t) offer(`pts:${s.id}:${t}`, ch("pts", t), `${n.pts} now, ${Math.round(A("pts"))} a game lately`);
+    const t = [20, 25, 30, 35, 40, 50].filter((v) => v > n.pts && open2(ch("pts", v))).pop(); if (n.pts >= 8 && t) offer(`pts:${s.id}:${t}`, ch("pts", t), `${n.pts} now, ${Math.round(A("pts"))} a game lately`);
     if (n.reb >= 5 && n.reb < 10) offer(`reb:${s.id}:10`, ch("reb", 10), `${n.reb} rebounds now, ${Math.round(A("reb") || 0)} a game lately`);
     if (n.reb >= 4 && n.ast >= 4 && n.pts >= 8) offer(`tri:${s.id}`, ch("pts", 10) * ch("reb", 10) * ch("ast", 10), `${n.pts} points, ${n.reb} rebounds, ${n.ast} assists now`);
   });
