@@ -7,3 +7,5 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
 | DJ | Live feed (hockey) | 148-live-feed-hockey.js, 145-live-feed.js, worker/ (new NHL route), live feed styles in 040-components.css | Dec 29, 20:10 |
+| DJ | Watch sheet: this game in ESPN for everyone | `src/app/216-espn-game.js`, `src/app/287-simple.js` (one word), `docs/pages/tv.md` | Dec 29, 21:36 |
+| DJ | shared: 280-ios-bridge.js (Lock Screen Watch button passes its game) | `src/app/280-ios-bridge.js` | Dec 29, 21:36 |
