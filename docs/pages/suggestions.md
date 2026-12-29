@@ -87,7 +87,10 @@ good story, each tagged with why, only when tapped, easy to add, closing goes ba
   national TV, Spotlight, an early cup round) fill the list to 14 after the strong ones.
 - No score bar. Up to 18 strong games, filled to 14 with quiet ones, at most 3 per league while others qualify, at most 4 live.
   (DJ, Dec 29: "a few more suggestions listed"; before, 6 strong games hid every quiet one, so Dec 29 stopped at 8, now 14.)
-  Big clubs and Heavyweights are soccer only: "New Mexico" had matched Mexico. "On now" and "Coming up" headings.
+  Big clubs and Heavyweights are soccer only: "New Mexico" had matched Mexico.
+- 4.0.2 (DJ, Dec 29: "Expected to see Illinois basketball game today in suggestions"): the Game of the day (`gotd` on slates/<day>)
+  always leads the sheet, past habits, thumbs and league limits, unless it's on the slate or was removed or ✕'d that day. A top 5
+  team is never a quiet game. Opened before the college parts load, the sheet refills when they arrive (`ssgWait`). "On now" and "Coming up" headings.
   Skips games on the slate, games DJ took off it, games ✕'d in Worth a look today, and thumbs-down vetoes (fbAdj).
 - The + on each card is the normal `toggle()`; a capture listener remembers the id (`SSG.kept`) and redraws so it stays, ticked,
   until the sheet closes. Feed buttons are hidden on these cards (they covered the TV line and the +). Close, tap outside or Esc.

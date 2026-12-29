@@ -1,13 +1,11 @@
 /* Today's Slate: the Suggestions button and sheet (3.235.0, DJ Dec 12; 173-slate-suggest.js). The button is a glass
    capsule like Sort, just left of it on the first heading's line; the sheet is the usual bottom sheet with reason tags. */
-#lineup-body .ssg-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; min-width: 44px; padding: 0 14px 0 11px;
+#lineup-body .ssg-btn { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; min-width: 36px; padding: 0;
   border-radius: 999px; background: var(--lg-fill); border: 1px solid var(--lg-edge); box-shadow: var(--lg-hi); color: var(--ink);
-  font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; position: relative; margin-left: auto; flex: none; }
-#lineup-body .ssg-btn::after { content: ""; position: absolute; inset: -4px 0; }  /* 44-point tap height */
+  font: inherit; cursor: pointer; position: relative; margin-left: auto; flex: none; }
 #lineup-body .ssg-btn svg { width: 18px; height: 18px; flex: none; color: var(--accent); }
 /* 3.236.1 (DJ): icon only, a round 36-point button; ::after makes the tap area 44 points */
-#lineup-body .ssg-btn { width: 36px; padding: 0; min-width: 36px; }
-#lineup-body .ssg-btn::after { inset: -4px; }
+#lineup-body .ssg-btn::after { content: ""; position: absolute; inset: -4px; }
 #lineup-body .ssg-btn + .sl-sort { margin-left: 8px !important; }
 #lineup-body .sl-sort-row.ride .ssg-btn { transform: translateY(var(--sl-ride, 0px)); }
 #lineup-body .ssg-row { display: flex; justify-content: flex-end; margin: 8px 0 10px; }

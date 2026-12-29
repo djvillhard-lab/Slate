@@ -6,11 +6,16 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.0.2 (Dec 29, 2026)
+TestFlight: 3.307.4 (76), no new build (web only)
+- Suggestions (DJ: "Expected to see Illinois basketball game today in suggestions"): the Game of the day always leads the list, unless it's on your slate or you took it off. Today that's Iowa at Illinois.
+- Games with a top 5 team count as big games, like No. 1 Illinois tonight.
+- College games still loading when you open the list now appear when they're in.
+
 ## 4.0.1 (Dec 29, 2026)
 TestFlight: 3.307.4 (76), no new build (web only)
-- Suggestions on Today's Slate (DJ: "a few more suggestions listed would be nice"): the list goes on past the day's biggest games, to 14 on most days and up to 18 on a busy one. Today it had stopped at 8.
-- The added games have a ranked team, a top team in its league, two winning teams or a national TV spot, from a mix of leagues.
-- Northern New Mexico at New Mexico no longer shows as "Heavyweights". Slate had read it as the country Mexico.
+- Suggestions on Today's Slate (DJ: "a few more suggestions listed would be nice"): the list now runs to 14 games on most days, 18 on a busy one. Today it had stopped at 8.
+- Northern New Mexico at New Mexico no longer shows as "Heavyweights" (read as the country Mexico).
 
 ## 4.0.0 (Dec 29, 2026)
 TestFlight: 3.307.4 (76), no new build (web only)

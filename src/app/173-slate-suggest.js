@@ -25,12 +25,15 @@
     var rec = actRecent(60), cx = { adds: uniq(rec.filter(function (e) { return e.a === "add"; })), opens: rec.filter(function (e) { return e.a === "open"; }),
       rems: uniq(rec.filter(function (e) { return e.a === "remove"; })), aff: leagueAffinity() };
     var sk = suggestSkipped(), removed = {}, wr = walRules(), out = [];
+    // 4.0.2 (DJ, Dec 29: "Expected to see Illinois basketball game today in suggestions"): the Game of the day always leads the
+    // list, whatever your habits, thumbs or the league limits say, unless it's on your slate or you took it off or ✕'d it that day
+    var gotd = (state.slate && state.slate.gotd) || {};
     (state.lineup.removed || []).forEach(function (id) { removed[id] = 1; });
     games().forEach(function (g) {
       if (g.custom || removed[g.id] || sk[state.date + "|" + g.id]) return;
       if (inLineup(g.id) && !SSG.kept[g.id]) return;
       var kind = status(g).kind; if (kind !== "upcoming" && kind !== "live") return;
-      var rw = suggReasons(g, cx); if (rw.veto) return;
+      var top = !!gotd.id && g.id === gotd.id, rw = suggReasons(g, cx); if (rw.veto && !top) return;
       var why = rw.why.slice(), add = function (sc, tag, text) { why.push({ sc: sc, tag: tag, text: text || "" }); };
       // DJ's rule (Dec 2): a Manchester United game is always flagged, for fun
       if (SOCCER[g.league] && (SSG_UNITED.test(g.away || "") || SSG_UNITED.test(g.home || ""))) add(90, "Biggest club in the world", "");
@@ -42,7 +45,7 @@
       var quiet = !why.length;
       if (!why.length && !rw.friendly) {
         var ra = Number(g.awayRank) || 0, rh = Number(g.homeRank) || 0, rk = ra && rh ? Math.min(ra, rh) : ra || rh;
-        if (rk) { add(30 + (25 - rk), rk <= 10 ? "Top 10" : "Ranked", ""); }
+        if (rk) { if (rk <= 5) quiet = false; add(30 + (25 - rk), rk <= 10 ? "Top 10" : "Ranked", ""); }
         var tn = TOP_N[g.league] || 0, sa = standNo(g, "away"), sh = standNo(g, "home");
         if (tn && ((sa && sa <= tn) || (sh && sh <= tn))) { var ts = sa && sa <= tn && (!sh || sh > tn || sa <= sh) ? "away" : "home"; add(30, "Top team", short(g, ts) + ", " + (g[ts + "Standing"] || ordN(standNo(g, ts)))); }
         var pa = recPct(g, "away"), ph = recPct(g, "home");
@@ -51,20 +54,21 @@
       }
       // an early cup round (Coupe de France, Coppa Italia…) is a knockout but rarely a big game: it counts as a quiet reason
       why.forEach(function (x) { if (x.tag === "Knockout" && !/final|semi|quarter|round of (16|8)\b/i.test(String(g.note || "") + " " + String(g.stage || ""))) x.sc = 30; });
+      if (top) add(200, "Game of the day", why.length ? "" : (SCN_WHY[gotd.why] || SCN_WHY.pick)(g));
       if (!why.length) return;
       why.sort(function (a, b) { return b.sc - a.sc; });
-      var fa = { adj: 0 }; try { fa = fbAdj(g, why[0].tag); } catch (e) {} if (fa.veto) return;
+      var fa = { adj: 0 }; try { fa = fbAdj(g, why[0].tag); } catch (e) {} if (fa.veto && !top) return;
       var score = why[0].sc + (why[1] ? why[1].sc / 3 : 0) + Math.min(12, cx.aff[g.league] || 0) + (fa.adj || 0) + (kind === "live" ? 4 : 0);
       var tags = [why[0].tag]; why.forEach(function (x) { if (tags.length < 2 && tags.indexOf(x.tag) === -1 && x.tag !== "Spotlight") tags.push(x.tag); });
       tags = tags.map(function (t) { return t === "Spotlight" ? "National TV" : t; });
       var text = why[0].text || (why[1] && why[1].text) || "";
-      out.push({ g: g, score: score, tags: tags, text: text, live: kind === "live", quiet: quiet || why[0].sc <= 30 || why[0].tag === "Spotlight" });
+      out.push({ g: g, score: score, tags: tags, text: text, live: kind === "live", quiet: !top && (quiet || why[0].sc <= 30 || why[0].tag === "Spotlight") });
     });
     out.sort(function (a, b) { return b.score - a.score; });
     // at most four live games, so the day's big games still lead the sheet
-    var nLive = 0; out = out.filter(function (s) { return !s.live || ++nLive <= 4; });
+    var nLive = 0; out = out.filter(function (s) { return !s.live || s.g.id === gotd.id || ++nLive <= 4; });
     // DJ (Dec 29): "a few more suggestions listed". Up to 18 big games; when a day has fewer, the quiet ones (a ranked team,
-    // winning records, national TV, an early cup round) fill the list to 14. Some variety: at most three from one league
+    // winning records, national TV, an early cup round; a top 5 team is never quiet) fill the list to 14. Some variety: at most three from one league
     // (big or quiet) while others qualify.
     var pick = [], per = {};
     var take = function (list, nMax) {
@@ -137,6 +141,9 @@
     SSG.kept = {}; actLoad();
     bd.querySelector(".ssg-sub").textContent = "Big games and good stories " + ssgWhen() + " that your slate rules didn't pick. Tap + to add one.";
     bd.querySelector(".ssg-list").scrollTop = 0;
-    ssgFill(); bd.classList.add("open"); SSG.open = true;
+    ssgFill(); bd.classList.add("open"); SSG.open = true; ssgWait(0);
   }
+  // college games load a moment after the rest: opened before they're in, the list fills in when they arrive (gives up after 15 s)
+  function ssgLoaded() { return ACT.loaded && SLATE_PARTS.every(function (k) { return k in (state.slateParts || {}); }); }
+  function ssgWait(n) { if (ssgLoaded()) { if (n && SSG.open) ssgFill(); } else if (n < 30) setTimeout(function () { ssgWait(n + 1); }, 500); }
   function ssgClose() { var bd = $("sheet-ssg"); if (bd) bd.classList.remove("open"); SSG.open = false; SSG.kept = {}; }
