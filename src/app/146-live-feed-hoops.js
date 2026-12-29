@@ -120,13 +120,14 @@
   }
   // tags (right side of a card), all from ESPN's plays: lead change, tie, a scoring run, and-one, buzzer-beater, clutch, win probability swing
   function hpTags(plays, sum, g, sideOf, ix) {
-    var out = {}, bigM = {}, PP = {}, wpBy = {}, prevWp = null, pa = 0, ph = 0, run = { sd: "", n: 0 }, reg = hpHalves(g.league) ? 2 : 4, ft1 = {}, down = { away: 0, home: 0 }, sc = [], ranAt = { away: -1e9, home: -1e9 }, cut = {}, up20 = {}, PQ = {}, len = hpHalves(g.league) ? 1200 : g.league === "nba" ? 720 : 600, lead1Of = function (a, h) { return a > h ? "away" : h > a ? "home" : ""; };
+    var out = {}, bigM = {}, PP = {}, wpBy = {}, prevWp = null, pa = 0, ph = 0, run = { sd: "", n: 0 }, reg = hpHalves(g.league) ? 2 : 4, ft1 = {}, down = { away: 0, home: 0 }, sc = [], ranAt = { away: -1e9, home: -1e9 }, cut = {}, up20 = {}, PQ = {}, mk = {}, solo = {}, len = hpHalves(g.league) ? 1200 : g.league === "nba" ? 720 : 600, lead1Of = function (a, h) { return a > h ? "away" : h > a ? "home" : ""; };
     (sum.winprobability || []).forEach(function (w) { if (w && w.playId != null && w.homeWinPercentage != null) wpBy[String(w.playId)] = w.homeWinPercentage; });
     plays.forEach(function (pl) { if (hpFT(pl) && /1 of 1/i.test(String((pl.type || {}).text || "") + " " + String(pl.text || "")) && !/technical|flagrant/i.test(String(pl.text || ""))) { var a = ((pl.participants || [])[0] || {}).athlete || {}; ft1[((pl.period || {}).number) + "|" + ((pl.clock || {}).displayValue) + "|" + a.id] = 1; } });
     plays.forEach(function (pl) {
-      var pid = hpPid(pl), t = [], add = function (p, x, c) { t.push({ p: p, t: x, c: c || "" }); };
+      var pid = hpPid(pl), t = [], shId = String((((pl.participants || [])[0] || {}).athlete || {}).id || ""), shot = pl.shootingPlay && !hpFT(pl), add = function (p, x, c) { t.push({ p: p, t: x, c: c || "" }); };
       var aS = pl.awayScore != null ? Number(pl.awayScore) : pa, hS = pl.homeScore != null ? Number(pl.homeScore) : ph, sd = sideOf[String((pl.team || {}).id || "")] || "";
       var lead0 = pa > ph ? "away" : ph > pa ? "home" : "", lead1 = aS > hS ? "away" : hS > aS ? "home" : "", pts = (aS - pa) + (hS - ph);
+      if (shot && shId) mk[shId] = pl.scoringPlay ? (mk[shId] || 0) + 1 : 0;
       if (pts > 0) {
         if (lead0 && lead1 && lead0 !== lead1) add(1, "Lead change", "hot"); else if (lead0 && !lead1) add(1, "Tie game", "hot");
         var who = aS !== pa ? "away" : "home", run0 = run.sd === who ? run.n : 0; if (run.sd === who) run.n += pts; else run = { sd: who, n: pts };
@@ -152,6 +153,10 @@
         if (mine >= 20) up20[who] = 1; if (mine >= 0) cut[who] = 0;
         if (best) { ranAt[who] = t0; if (!bigM[pid] || !/^(pts|clutch|cut)$/.test(bigM[pid].k)) bigM[pid] = { k: "run", w: best[0] + "-" + best[1] }; }
         if (lead1 !== lead0) { if (down[who] >= 10) bigM[pid] = { k: "back", n: down[who] }; else if (late) bigM[pid] = { k: "lead" }; down[who] = 0; }
+        // 4.0.4 (DJ: "this three ball could've been a big play", Mallory's tying three, UVA-CLEM): a second-half shot that ties it or takes the lead
+        // before the last 5 minutes counts when two of these are true: a three, the shooter's 3rd straight make, his team's last 8 points, a 10% win-chance swing
+        var L8 = solo[who], wN = wpBy[pid], wUp = wN != null && prevWp != null ? (who === "home" ? wN - prevWp : prevWp - wN) : 0; solo[who] = L8 && L8.id === shId ? { id: shId, n: L8.n + pts } : { id: shId, n: pts };
+        if (!bigM[pid] && shot && shId && lead1 !== lead0 && per0 > reg / 2 && (pts >= 3) + (mk[shId] >= 3) + (solo[who].n >= 8) + (wUp >= 0.1) >= 2) bigM[pid] = { k: "lead" };
         if (lead1) { var beh = lead1 === "away" ? "home" : "away"; down[beh] = Math.max(down[beh], m1); }
         var a1 = ((pl.participants || [])[0] || {}).athlete || {};
         if (pl.shootingPlay && !hpFT(pl) && ft1[((pl.period || {}).number) + "|" + ((pl.clock || {}).displayValue) + "|" + a1.id]) add(3, "And-one", "hot");
@@ -298,8 +303,6 @@
     fdFzStart(g);
     for (var oi = order.length - 1; oi >= 0 && items < cap2; oi--) {
       var pn = order[oi], ps = byP[pn].slice().reverse(), isCur = !over && pn === per && !brk;
-      var grp = null;
-      var flush = function () {};  // 3.38.1: minor plays are plain one-line rows, nothing folded
       for (var pi = 0; pi < ps.length && items < cap2; pi++) {
         var pl = ps[pi], rd = hpRead(pl, ix), pid = hpPid(pl), isNew = !!(fresh && !fresh[pid]), ck = String((pl.clock || {}).displayValue || ""); seenNow[pid] = 1; total++;
         if (rd.P) fdFzMark(String(rd.P.id || rd.P.name || ""), pid); if (rd.P2) fdFzMark(String(rd.P2.id || rd.P2.name || ""), pid);
@@ -317,7 +320,7 @@
         // 3.146.0 Big plays (football's Scoring, for basketball); only the moments hpTags marks big (its rules: 3.326.0)
         if (bigOnly && !(TG.big[pid] || (T && T.some(function (x) { return TG.big[hpPid(x)]; })))) continue;
         if (bigOnly) nBig++;
-        flush(); items++;
+        items++;
         var gray = /^(miss|foul|to|end)$/.test(rd.kind), rb = rebOf[pid], rbR = rb ? hpRead(rb, ix) : null;
         if ((rd.kind === "foul" || rd.k === "tofoul") && rd.P && lastFoul[rd.P.id] === pid) { var pf = parseFloat((rd.P.st || {}).PF) || 0, ft0 = pf >= foulLimit ? "Fouled out" : pf === foulLimit - 1 ? "Foul trouble" : ""; if (ft0) tg = (tg || []).concat([{ t: ft0, c: "" }]); }
         var sd2 = sideOf[String((pl.team || {}).id || "")] || "";
@@ -344,7 +347,6 @@
         if (rbR) { if (rbR.P) c2.appendChild(plRow(rbR.P, "reb", "", rbR.off ? "offensive rebound" : "rebound", hpPid(rb))); else { var rsd = sideOf[String((rb.team || {}).id || "")] || ""; c2.appendChild(el("p", "fd-px hp-treb", "Team rebound" + (rsd ? ", " + abbr(g, rsd) : ""))); } }
         list.appendChild(c2);
       }
-      flush();
     }
     if (!plays.length) list.appendChild(el("p", "pv-none", st.state === "pre" ? "Plays show up here once the game tips off." : "No plays yet."));
     if (bigOnly && plays.length && !nBig) list.appendChild(el("p", "pv-none", over ? "No big plays in this one." : "No big plays yet."));

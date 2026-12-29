@@ -336,38 +336,10 @@
   // "Cuts it to 3", "Caps an 8-play, 75-yard drive in 4:12", "Allen's 2nd TD pass today", "Longest play of the game".
   var FD_FLAIR_FOOT = true;  // DJ chose basketball first (Nov 26), then "Every sport" the same day (3.165.0): football's banner, field tracer and story line are on
   function fdPoss(n) { n = String(n || ""); return n + (/s$/i.test(n) ? "'" : "'s"); }
-  // ---- the fun line (DJ, Nov 26: "spruce them up with fun sayings and some flare ... a few seconds after the current play comes through";
-  // "Built in sayings, but do a lot and make them fun but accurate") ----
-  // Football first. Free and built in: no Claude. Each kind of play has its own list, and a line is only used for the kind of play it is true of
-  // (a "punched in" line needs a rushing touchdown of 1 or 2 yards; "three and out" needs exactly three plays, no first down, then a punt).
-  // Numbers and names in a line come from the play itself. Ordinary plays get no line. A game works through each list in order from its own
-  // starting point, so lines don't repeat until a list runs out. {p} the player, {q} the quarterback, {t} the offense, {d} the defense,
-  // {y} the yards, {n} the distance to go.
-  var FD_SAY = {};  // the lists are kept in docs/retired/feed-sayings.js, out of the page while the sayings are off
-  function fdSayPick(S, cat, v) {
-    var L = FD_SAY[cat]; if (!L) return "";
-    var n = S.n[cat] = (S.n[cat] || 0) + 1;
-    for (var k = 0; k < L.length; k++) { var t = L[(S.seed + n - 1 + k) % L.length], ok = true;
-      var o = t.replace(/\{(\w)\}/g, function (_, c) { if (v[c] == null || v[c] === "") ok = false; return v[c]; });
-      if (ok) return o; }
-    return "";
-  }
-  // 3.177.1 (DJ: "Remove the flare lines completely"): the fun sayings are off. The lines and the code stay so they can come back: set this to true.
-  var FD_SAY_ON = false;
-  var FD_SAY_AT = {};
-  // the line comes in about 3 seconds after its play first shows, so the play itself is never held up. Its space is kept, so nothing jumps.
-  function fdSayEl(pid, txt, isNew) {
-    var p = el("span", "fd-say", txt); p.style.cssText = "font-weight:750;color:var(--ink);transition:opacity .5s ease";
-    if (isNew && !FD_SAY_AT[pid]) FD_SAY_AT[pid] = Date.now();
-    var left = FD_SAY_AT[pid] ? 3000 - (Date.now() - FD_SAY_AT[pid]) : 0;
-    if (left > 0) { p.style.opacity = "0"; setTimeout(function () { p.style.opacity = "1"; }, left); }
-    return p;
-  }
   function fdStory(drives, g, sideOf, ix) {
     var out = {}, pa = 0, ph = 0, cnt = {}, best = 0, bump = function (k) { cnt[k] = (cnt[k] || 0) + 1; return cnt[k]; };
     var ln = function (P) { return P ? String(P.name).split(" ").slice(1).join(" ").replace(/\s+(Jr|Sr|II|III|IV|V)\.?$/, "") || P.name : ""; };
     var other = function (sd) { return sd === "away" ? "home" : sd === "home" ? "away" : ""; };
-    var seed0 = 0; String(g.id || "").split("").forEach(function (c) { seed0 = (seed0 * 31 + c.charCodeAt(0)) >>> 0; }); var SAY = { seed: seed0 % 997, n: {} };
     var snap = function (p) { return /^Rush|^Pass|Sack|Interception|Fumble/i.test(String((p.type || {}).text || "")) && !/no play/i.test(String(p.text || "")); };
     drives.forEach(function (d) {
       var dp = d.plays || [], lastSc = -1; dp.forEach(function (pl, k) { if (pl.scoringPlay) lastSc = k; });
@@ -384,7 +356,7 @@
           if (!pa && !ph) st.lines.push("First points of the game");
           else if (l0 && l0 === l1) st.lines.push(l1 === scSd ? "Lead grows to " + mg : "Cuts it to " + mg);  // a lead change or a tie is already a tag
           var dm = /(\d+) plays?, (-?\d+) yards?, (\d+:\d\d)/.exec(String(d.description || ""));
-          if (false && dm && k === lastSc && d.team && sideOf[String(d.team.id || "")] === scSd && +dm[1] > 1 && +dm[2] > 0) st.lines.push(  /* 3.177.0: off, the drive's own header just above the play says "13 plays, 90 yards, 7:12" */ "Caps " + (/^(8|11|18)\b/.test(dm[1]) ? "an " : "a ") + dm[1] + "-play, " + dm[2] + "-yard drive in " + dm[3]);
+
           var P0 = (rd.ps[0] || {}).P, P1 = (rd.ps[1] || {}).P, n;
           if (/Passing Touchdown/i.test(ty) && P0) { n = bump("ptd" + P0.id); if (n >= 2) st.lines.push(fdPoss(ln(P0)) + " " + ordN(n) + " TD pass today"); }
           if (/Passing Touchdown/i.test(ty) && P1) { n = bump("rtd" + P1.id); if (n >= 2) st.lines.push(fdPoss(ln(P1)) + " " + ordN(n) + " TD catch today"); }
@@ -401,27 +373,7 @@
         if (/^Rush|Pass Reception|Sack|Passing Touchdown|Rushing Touchdown/i.test(ty) && !noPlay && offSd && S.yardsToEndzone != null && yte >= 0 && yte <= 100)
           st.tr = { x0: offSd === "away" ? 100 - yte : yte, dir: offSd === "away" ? 1 : -1, y: y, sd: offSd, from: String(S.possessionText || "") };
         // the fun line: which kind of play this is, worked out from the play's own type, down, distance and yards
-        if (!noPlay) { var cat = "", P0s = (rd.ps[0] || {}).P, P1s = (rd.ps[1] || {}).P, dn = Number(S.down) || 0, togo = Number(S.distance) || 0, ay = Math.abs(y), dfSd = other(offSd);
-          var v = { y: ay, n: togo || null, t: offSd ? short(g, offSd) : "", d: dfSd ? short(g, dfSd) : "", p: "", q: "" }, m2;
-          if (/Passing Touchdown/i.test(ty)) { cat = ay >= 30 ? "tdLong" : "tdPass"; v.q = ln(P0s); v.p = ln(P1s); }
-          else if (/Rushing Touchdown/i.test(ty)) { cat = ay >= 30 ? "tdLong" : ay <= 2 ? "tdShort" : "tdRun"; v.p = ln(P0s); }
-          else if (/Touchdown/i.test(ty)) cat = "tdDef";
-          else if (/Safety/i.test(ty)) cat = "safety";
-          else if (/Field Goal Good/i.test(ty) && (m2 = /(\d+) yard field goal/i.exec(tx))) { v.y = +m2[1]; v.p = ln(P0s); cat = v.y >= 50 ? "fgLong" : "fg"; }
-          else if (/Field Goal|Blocked/i.test(ty) && /block/i.test(ty + tx) && !/punt/i.test(ty + tx)) cat = "fgBlock";
-          else if (/Field Goal/i.test(ty) && /miss|no good/i.test(ty + tx) && (m2 = /(\d+) yard field goal/i.exec(tx))) { v.y = +m2[1]; v.p = ln(P0s); cat = "fgMiss"; }
-          else if (/Interception/i.test(ty)) { cat = "int"; v.q = ln(P0s); v.p = ln(P1s); }
-          else if (/Fumble/i.test(ty) && rd.kind === "turn") cat = "fum";
-          else if (/Sack/i.test(ty) && y < 0) { cat = "sack"; v.q = ln(P0s); v.p = ln(P1s); }
-          else if (dn === 4 && togo > 0 && /^Rush|Pass Reception|Pass Incompletion|Sack/i.test(ty)) { cat = /^Rush|Pass Reception/i.test(ty) && y >= togo ? "fourth" : "downs"; }
-          else if (/^Rush|Pass Reception/i.test(ty) && ay >= 40 && y > 0) { cat = "bomb"; v.p = ln(/Pass/i.test(ty) ? P1s : P0s); }
-          else if (/^Rush|Pass Reception/i.test(ty) && y >= 20) { cat = "big"; v.p = ln(/Pass/i.test(ty) ? P1s : P0s); }
-          else if (dn === 3 && togo >= 8 && /^Rush|Pass Reception/i.test(ty) && y >= togo) cat = "thirdLong";
-          else if (/^Rush/i.test(ty) && y <= -3) { cat = "tfl"; v.p = ln(P0s); }
-          else if (/^Punt/i.test(ty)) { var sn = dp.slice(0, k).filter(snap); if (sn.length === 3 && sn.every(function (p3) { var s3 = p3.start || {}; return (Number(p3.statYardage) || 0) < (Number(s3.distance) || 99); }) && dp.slice(0, k).every(function (p3) { return !/penalty/i.test(String((p3.type || {}).text || "") + String(p3.text || "")); })) cat = "threeOut"; }
-          else if (/Kickoff Return|Punt Return/i.test(ty) && y >= 35) { cat = "ret"; }
-          if (cat) { var sy = fdSayPick(SAY, cat, v); if (sy) st.say = sy; } }
-        if (st.ban || st.tr || st.lines.length || st.say) out[pid] = st;
+        if (st.ban || st.tr || st.lines.length) out[pid] = st;
         pa = aS; ph = hS;
       });
     });
@@ -490,8 +442,7 @@
     if (pxT) { var px = el("div", "fd-px"), pxp = el("p", null, pxT); px.appendChild(pxp); card.appendChild(px);
       if (sw && pxT !== sw) { pxp.style.transition = "opacity .25s ease"; setTimeout(function () { pxp.style.opacity = "0"; setTimeout(function () { pxp.textContent = sw; pxp.style.opacity = "1"; }, 260); }, swLeft); } }  /* 3.177.0 (DJ: "too many lines of text on each play"): the extra point, the fumble and the rest follow on the same line */
     // 3.177.0 (DJ: compact them slightly): what the play meant and the fun line share one line. The fun line still comes in 3 seconds later, at the end.
-    if (sty && !FD_SAY_ON) sty.say = null;
-    if (sty && (sty.lines.length || sty.say)) { var fl = el("p", "fd-story", sty.lines.join(" · ")); if (sty.say) { if (sty.lines.length) fl.appendChild(document.createTextNode(" · ")); fl.appendChild(fdSayEl(pid, sty.say, isNew)); } card.appendChild(fl); }
+    if (sty && sty.lines.length) card.appendChild(el("p", "fd-story", sty.lines.join(" · ")));
     var plw = el("div", "fd-pls"); rd.ps.forEach(function (o) { var psd = sideOf[o.P.tid] || "away", row = el("div", "fd-pl"); row.appendChild(fdJersey(g, psd, o.P)); var nmw = el("span", "fd-pn"); nmw.appendChild(el("b", null, fdShort(o.P))); var pos = fdPos(o.P, g.league); if (pos) nmw.appendChild(el("em", "fd-pos", pos)); var lnx = fdFzLine(pid, String(o.P.id || o.P.name || ""), fdLine(o.P, o.k)); if (lnx) nmw.appendChild(el("i", null, lnx)); row.appendChild(nmw); plw.appendChild(row); }); if (plw.firstChild) card.appendChild(plw);
     return card;
   }

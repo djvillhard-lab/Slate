@@ -473,3 +473,8 @@ The feed's clock, score and newest plays (football, basketball, hockey) also com
 - MIN-DEN was live in Q3 with none: most 3.326.0 rules start in the last 5:00. Added to `bigM`: run (now 10-0, or 12+ to 4 or fewer, within 5 minutes; each basket belongs to one run), up (first 20-point lead, not in the last 5:00), cut (12+ down, now within 3), hot (12 in a quarter, 16 in a men's college half).
 - Same 39 finals: NBA about 10 a game (3-25), men's college about 5 (1-7).
 - To fit the page budget, the switched-off fun sayings moved to `docs/retired/feed-sayings.js` (how to restore is in the file) and the unused full-screen takeover's styles were deleted.
+
+## 4.0.4: big second-half shots (DJ: "this three ball could've been a big play candidate", Mallory's three, UVA-CLEM 56-56)
+- `hpTags`: a second-half field goal (NBA Q3 on) that ties or takes the lead before the last 5:00 counts with two of four signals: three-pointer, 3rd straight make, team's last 8 points by the shooter, 10%+ ESPN win-chance swing his way. Banner: "Ties it" / "Takes the lead".
+- Replayed on 106 games: under one extra a game on average. Any tie or lead change in the second half would have added about 3 (college) to 5 (NBA) in close games.
+- Page budget: the code behind the switched-off football sayings followed the lists into `docs/retired/feed-sayings.js`. Football's cards are the same (96 of 96 play stories matched on NYG-DET).

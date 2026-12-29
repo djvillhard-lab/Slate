@@ -1,5 +1,5 @@
 // The football feed's fun sayings, off since 3.177.1 (DJ: "Remove the flare lines completely"). Moved out of the page to save space.
-// To bring them back: paste this over the empty FD_SAY in src/app/145-live-feed.js and set FD_SAY_ON to true.
+// To bring them back: the lists are here; the code that picked and showed them (it sat in src/app/145-live-feed.js, in fdStory and the play card) is below, in a comment.
   var FD_SAY = {
     tdShort: ["🚂 Punched in.", "🚂 Goal-line push, and {p} is in.", "🚂 Bully ball at the goal line.", "🚂 {p} would not be denied.", "🚂 Short, ugly and worth six.", "🚂 Shoved across the stripe.", "🚂 Trench warfare pays off for the {t}.", "🚂 The big fellas up front get an assist on that one.", "🚂 Knock, knock. {p} lets himself in.", "🚂 Nothing fancy, just six points.", "🚂 Heavy lifting at the goal line, and the {t} cash in.", "🚂 That's a grown-man touchdown for {p}."],
     tdRun: ["🏠 {p} finds paydirt.", "🏠 Six on the ground for the {t}.", "🏠 {p} takes it to the house from {y} out.", "🏠 {p} cashes it in.", "🏠 The ground game delivers six.", "🏠 Into the paint goes {p}.", "🏠 Call the band, the {t} just scored.", "🏠 {y} yards and six points for {p}.", "🏠 {p} punches the {t}' ticket to the end zone.", "🏠 Feed {p}, get points.", "🏠 {p} runs it in and the {d} can only watch.", "🏠 That's six the hard way, on the ground."],
@@ -23,3 +23,61 @@
     safety: ["✌️ Safety! Two points and the ball.", "✌️ Trapped in the end zone. Two for the {d}.", "✌️ The rarest two points in football."],
     ret: ["⚡ {y}-yard return. Short field coming.", "⚡ Special teams with a spark: {y} yards.", "⚡ {p} brings it back {y}.", "⚡ Hidden yards. {y} of them.", "⚡ {p} gives the offense a head start, {y} yards."]
   };
+
+/* ---- the code, moved out after the lists (Dec 29, 2026) ----
+  // ---- the fun line (DJ, Nov 26: "spruce them up with fun sayings and some flare ... a few seconds after the current play comes through";
+  // "Built in sayings, but do a lot and make them fun but accurate") ----
+  // Football first. Free and built in: no Claude. Each kind of play has its own list, and a line is only used for the kind of play it is true of
+  // (a "punched in" line needs a rushing touchdown of 1 or 2 yards; "three and out" needs exactly three plays, no first down, then a punt).
+  // Numbers and names in a line come from the play itself. Ordinary plays get no line. A game works through each list in order from its own
+  // starting point, so lines don't repeat until a list runs out. {p} the player, {q} the quarterback, {t} the offense, {d} the defense,
+  // {y} the yards, {n} the distance to go.
+  var FD_SAY = {};  // the lists are kept in docs/retired/feed-sayings.js, out of the page while the sayings are off
+  function fdSayPick(S, cat, v) {
+    var L = FD_SAY[cat]; if (!L) return "";
+    var n = S.n[cat] = (S.n[cat] || 0) + 1;
+    for (var k = 0; k < L.length; k++) { var t = L[(S.seed + n - 1 + k) % L.length], ok = true;
+      var o = t.replace(/\{(\w)\}/g, function (_, c) { if (v[c] == null || v[c] === "") ok = false; return v[c]; });
+      if (ok) return o; }
+    return "";
+  }
+  // 3.177.1 (DJ: "Remove the flare lines completely"): the fun sayings are off. The lines and the code stay so they can come back: set this to true.
+  var FD_SAY_ON = false;
+  var FD_SAY_AT = {};
+  // the line comes in about 3 seconds after its play first shows, so the play itself is never held up. Its space is kept, so nothing jumps.
+  function fdSayEl(pid, txt, isNew) {
+    var p = el("span", "fd-say", txt); p.style.cssText = "font-weight:750;color:var(--ink);transition:opacity .5s ease";
+    if (isNew && !FD_SAY_AT[pid]) FD_SAY_AT[pid] = Date.now();
+    var left = FD_SAY_AT[pid] ? 3000 - (Date.now() - FD_SAY_AT[pid]) : 0;
+    if (left > 0) { p.style.opacity = "0"; setTimeout(function () { p.style.opacity = "1"; }, left); }
+    return p;
+  }
+
+          if (false && dm && k === lastSc && d.team && sideOf[String(d.team.id || "")] === scSd && +dm[1] > 1 && +dm[2] > 0) st.lines.push(  /* 3.177.0: off, the drive's own header just above the play says "13 plays, 90 yards, 7:12" * / "Caps " + (/^(8|11|18)\b/.test(dm[1]) ? "an " : "a ") + dm[1] + "-play, " + dm[2] + "-yard drive in " + dm[3]);
+        if (!noPlay) { var cat = "", P0s = (rd.ps[0] || {}).P, P1s = (rd.ps[1] || {}).P, dn = Number(S.down) || 0, togo = Number(S.distance) || 0, ay = Math.abs(y), dfSd = other(offSd);
+          var v = { y: ay, n: togo || null, t: offSd ? short(g, offSd) : "", d: dfSd ? short(g, dfSd) : "", p: "", q: "" }, m2;
+          if (/Passing Touchdown/i.test(ty)) { cat = ay >= 30 ? "tdLong" : "tdPass"; v.q = ln(P0s); v.p = ln(P1s); }
+          else if (/Rushing Touchdown/i.test(ty)) { cat = ay >= 30 ? "tdLong" : ay <= 2 ? "tdShort" : "tdRun"; v.p = ln(P0s); }
+          else if (/Touchdown/i.test(ty)) cat = "tdDef";
+          else if (/Safety/i.test(ty)) cat = "safety";
+          else if (/Field Goal Good/i.test(ty) && (m2 = /(\d+) yard field goal/i.exec(tx))) { v.y = +m2[1]; v.p = ln(P0s); cat = v.y >= 50 ? "fgLong" : "fg"; }
+          else if (/Field Goal|Blocked/i.test(ty) && /block/i.test(ty + tx) && !/punt/i.test(ty + tx)) cat = "fgBlock";
+          else if (/Field Goal/i.test(ty) && /miss|no good/i.test(ty + tx) && (m2 = /(\d+) yard field goal/i.exec(tx))) { v.y = +m2[1]; v.p = ln(P0s); cat = "fgMiss"; }
+          else if (/Interception/i.test(ty)) { cat = "int"; v.q = ln(P0s); v.p = ln(P1s); }
+          else if (/Fumble/i.test(ty) && rd.kind === "turn") cat = "fum";
+          else if (/Sack/i.test(ty) && y < 0) { cat = "sack"; v.q = ln(P0s); v.p = ln(P1s); }
+          else if (dn === 4 && togo > 0 && /^Rush|Pass Reception|Pass Incompletion|Sack/i.test(ty)) { cat = /^Rush|Pass Reception/i.test(ty) && y >= togo ? "fourth" : "downs"; }
+          else if (/^Rush|Pass Reception/i.test(ty) && ay >= 40 && y > 0) { cat = "bomb"; v.p = ln(/Pass/i.test(ty) ? P1s : P0s); }
+          else if (/^Rush|Pass Reception/i.test(ty) && y >= 20) { cat = "big"; v.p = ln(/Pass/i.test(ty) ? P1s : P0s); }
+          else if (dn === 3 && togo >= 8 && /^Rush|Pass Reception/i.test(ty) && y >= togo) cat = "thirdLong";
+          else if (/^Rush/i.test(ty) && y <= -3) { cat = "tfl"; v.p = ln(P0s); }
+          else if (/^Punt/i.test(ty)) { var sn = dp.slice(0, k).filter(snap); if (sn.length === 3 && sn.every(function (p3) { var s3 = p3.start || {}; return (Number(p3.statYardage) || 0) < (Number(s3.distance) || 99); }) && dp.slice(0, k).every(function (p3) { return !/penalty/i.test(String((p3.type || {}).text || "") + String(p3.text || "")); })) cat = "threeOut"; }
+          else if (/Kickoff Return|Punt Return/i.test(ty) && y >= 35) { cat = "ret"; }
+          if (cat) { var sy = fdSayPick(SAY, cat, v); if (sy) st.say = sy; } }
+
+    if (sty && !FD_SAY_ON) sty.say = null;
+
+    if (sty && (sty.lines.length || sty.say)) { var fl = el("p", "fd-story", sty.lines.join(" · ")); if (sty.say) { if (sty.lines.length) fl.appendChild(document.createTextNode(" · ")); fl.appendChild(fdSayEl(pid, sty.say, isNew)); } card.appendChild(fl); }
+    var seed0 = 0; String(g.id || "").split("").forEach(function (c) { seed0 = (seed0 * 31 + c.charCodeAt(0)) >>> 0; }); var SAY = { seed: seed0 % 997, n: {} };
+
+*/
