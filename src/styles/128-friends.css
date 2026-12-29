@@ -17,6 +17,10 @@ html:has(#sheet-frd.open), html:has(#sheet-frd.open) body { overflow: hidden !im
 .frd-act { flex: none; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--lg-edge); background: var(--lg-fill); box-shadow: var(--lg-hi); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .frd-act.on { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
 .frd-act:disabled { opacity: .5; }
+/* the Add a friend button on top; the name box opens under it */
+.frd-open { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin: 2px 0 6px; font-size: 15px; font-weight: 800; }
+.frd-open svg { width: 18px; height: 18px; flex: none; }
+.frd-top [hidden], .frd-top[hidden] { display: none; }
 .frd-add { display: flex; gap: 8px; margin: 2px 0 4px; }
 .frd-add input { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 16px; }
 .frd-msg { margin: 6px 2px; color: var(--muted); font-size: 14px; line-height: 1.35; }

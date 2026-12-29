@@ -6,6 +6,11 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.0.12 (Dec 29, 2026)
+TestFlight: 4.0.3, no new build (web only)
+- Friends (DJ: "Move add a friend to be a button at top of friends menu"): Add a friend is now a button at the top of the Friends sheet. Tap it and the name box, the people you know and your username open right under it. It used to be at the bottom, under your friend's whole slate.
+- What you're typing there no longer gets cut off when a friend's slate finishes loading.
+
 ## 4.0.11 (Dec 29, 2026)
 TestFlight: 4.0.3, no new build (web only)
 - Hockey Live feed: a shot off the post or crossbar now says "Off the post" or "Off the crossbar". Slate used to call every miss "Shot wide", so Matt Boldy's crossbar 32 seconds into Golden Knights-Wild was wrong.

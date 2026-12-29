@@ -1,10 +1,10 @@
   // ---------- Friends (Web 3.257.0, DJ, Dec 16, 2026: "If you're friends with someone, you can view their slate for the day") ----------
   // A round button left of Suggestions on Today's Slate opens the Friends sheet: your friends across the top, the picked
   // friend's slate for the day the slate page shows (their game cards, + adds one to yours), people asking to be your friend
-  // (Accept / No thanks), and Add a friend by username. Both people say yes before either sees the other's slate.
+  // (Accept / No thanks), and an Add a friend button on top (by username). Both people say yes before either sees the other's slate.
   // The server keeps the list (worker/friends.js, POST /api/friends). Asked when the sheet opens, and once when the slate
   // draws (at most every 10 minutes, no timer) so the button can show a dot when someone is asking.
-  var FRD = { at: 0, busy: false, data: null, pick: "", slates: {}, msg: "", open: false, q: "", fresh: "", seen: null, hits: {} };
+  var FRD = { at: 0, busy: false, data: null, pick: "", slates: {}, msg: "", open: false, q: "", fresh: "", adding: false, seen: null, hits: {} };
   var FRD_EVERY = 10 * 60000;
   try { FRD.pick = localStorage.getItem("slate-frd-pick") || ""; FRD.seen = JSON.parse(localStorage.getItem("slate-frd-seen") || "null"); } catch (e) {}
   function frdAsk(body, then) {
@@ -91,14 +91,68 @@
     });
     return r;
   }
+  // DJ (Dec 29): "Move add a friend to be a button at top of friends menu". The button opens the name box right under it.
+  // Built once per phone session; frdSync redraws what depends on the list.
+  function frdAddBox(list) {
+    var top = el("div", "frd-top"), btn = el("button", "frd-act frd-open"), box = el("div", "frd-box"), note = el("p", "frd-msg"), mine = el("p", "frd-msg");
+    btn.type = "button"; btn.setAttribute("aria-controls", "frd-box"); box.id = "frd-box"; note.setAttribute("role", "status");
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+    btn.appendChild(document.createTextNode("Add a friend"));
+    btn.addEventListener("click", function () { FRD.adding = !FRD.adding; sync(); });
+    var fm = el("form", "frd-add"), inp = el("input"); inp.type = "text"; inp.placeholder = "Name or username";
+    inp.setAttribute("autocapitalize", "none"); inp.setAttribute("autocorrect", "off"); inp.setAttribute("spellcheck", "false"); inp.setAttribute("aria-label", "Name or username"); inp.maxLength = 40;
+    var go = el("button", "frd-act on", "Ask"); go.type = "submit";
+    fm.appendChild(inp); fm.appendChild(go);
+    fm.addEventListener("submit", function (e) { e.preventDefault(); var u = inp.value.trim(); if (!u) return; go.disabled = true; FRD.msg = ""; FRD.q = ""; frdList({ action: "ask", user: u }); });
+    // DJ (Dec 16): "Show other users as a list when searching by username": matches as you type (2+ letters), tap Ask
+    var hits = el("div", "frd-hits"), qt = 0;
+    function look() {
+      clearTimeout(qt);
+      var q = inp.value.trim(), got = FRD.hits[q.toLowerCase()];
+      function show(j) {
+        if (j.ok) FRD.hits[q.toLowerCase()] = j;   // kept until the sheet closes or the list changes: one ask per search
+        if (inp.value.trim() !== q) return;
+        hits.textContent = "";
+        if (!j.ok) { hits.appendChild(el("p", "frd-msg", j.error || "Couldn't search.")); return; }
+        if (!j.people.length) { if (q) hits.appendChild(el("p", "frd-msg", "No one by that name yet.")); return; }
+        // 3.257.1 (DJ: "I don't see Drew and Doug listed"): before anything is typed, the family is listed to tap
+        if (!q) hits.appendChild(el("p", "frd-msg", "People you know"));
+        j.people.forEach(function (p) {
+          var lab = { friend: "Friends", sent: "Asked" }[p.is];
+          if (lab) { var r = el("div", "frd-row"); r.appendChild(el("span", "frd-who", frdName(p))); r.appendChild(el("span", "frd-state", lab)); hits.appendChild(r); }
+          else hits.appendChild(frdPerson(p, [p.is === "asks" ? ["Accept", "accept", 1] : ["Ask", "ask", 1]]));
+        });
+      }
+      if (got) show(got);
+      else qt = setTimeout(function () { frdAsk({ action: "search", q: q }, show); }, q ? 300 : 0);
+    }
+    inp.addEventListener("input", function () { FRD.q = inp.value; look(); });
+    function sync() {
+      var on = !!FRD.adding;
+      btn.classList.toggle("on", !on); btn.setAttribute("aria-expanded", on ? "true" : "false");
+      box.hidden = !on; go.disabled = false;
+      note.textContent = FRD.msg; note.hidden = !FRD.msg;
+      mine.textContent = FRD.data && FRD.data.me ? "Your username is @" + FRD.data.me + "." : ""; mine.hidden = !mine.textContent;
+      if (inp.value !== FRD.q) inp.value = FRD.q;
+      if (on) look();   // the typed search, or the people you know when nothing is typed
+    }
+    top.frdSync = sync;
+    box.appendChild(fm); box.appendChild(hits); box.appendChild(mine);
+    top.appendChild(btn); top.appendChild(note); top.appendChild(box); list.appendChild(top);
+    return top;
+  }
   function frdFill() {
     var bd = $("sheet-frd"); if (!bd) return;
     var list = bd.querySelector(".ssg-list"), y = list.scrollTop, d = FRD.data;
-    list.textContent = "";
+    // the Add a friend box stays put while the rest is redrawn, so typing in it is never cut off
+    var add = list.querySelector(".frd-top") || frdAddBox(list);
+    while (add.nextSibling) add.nextSibling.remove();
+    add.hidden = !d;
     if (!d) { list.appendChild(el("p", "ssg-empty", FRD.msg || "Loading…")); return; }
     if (FRD.pick && !d.friends.some(function (x) { return x.id === FRD.pick; })) FRD.pick = "";
     if (!FRD.pick && d.friends.length) FRD.pick = d.friends[0].id;
-    bd.querySelector(".ssg-sub").textContent = d.friends.length ? "See what your friends are watching " + frdWhen() + ". Tap + to add a game to your slate." : "Add a friend by their username. Once they say yes, you can each see the other's slate for the day.";
+    bd.querySelector(".ssg-sub").textContent = d.friends.length ? "See what your friends are watching " + frdWhen() + ". Tap + to add a game to your slate." : "Tap Add a friend and find them by name or username. Once they say yes, you can each see the other's slate for the day.";
+    add.frdSync();
     if (d.asks.length) {
       list.appendChild(el("h4", "ssg-sec", "Asking to be your friend"));
       d.asks.forEach(function (p) { list.appendChild(frdPerson(p, [["Accept", "accept", 1], ["No thanks", "no"]])); });
@@ -114,41 +168,6 @@
       list.appendChild(chips);
       frdSlate(list);
     }
-    // add a friend by username
-    list.appendChild(el("h4", "ssg-sec", "Add a friend"));
-    var fm = el("form", "frd-add"), inp = el("input"); inp.type = "text"; inp.placeholder = "Name or username";
-    inp.setAttribute("autocapitalize", "none"); inp.setAttribute("autocorrect", "off"); inp.setAttribute("spellcheck", "false"); inp.setAttribute("aria-label", "Name or username"); inp.maxLength = 40;
-    var go = el("button", "frd-act on", "Ask"); go.type = "submit";
-    fm.appendChild(inp); fm.appendChild(go);
-    fm.addEventListener("submit", function (e) { e.preventDefault(); var u = inp.value.trim(); if (!u) return; go.disabled = true; FRD.msg = ""; FRD.q = ""; frdList({ action: "ask", user: u }); });
-    // DJ (Dec 16): "Show other users as a list when searching by username": matches as you type (2+ letters), tap Ask
-    var hits = el("div", "frd-hits"), qt = 0;
-    inp.value = FRD.q || "";
-    inp.addEventListener("input", function () {
-      FRD.q = inp.value; clearTimeout(qt);
-      var q = inp.value.trim();
-      var got = FRD.hits[q.toLowerCase()];
-      qt = setTimeout(function () {
-        (got ? function (q2, fn) { fn(got); } : function (q2, fn) { frdAsk({ action: "search", q: q2 }, fn); })(q, function (j) {
-          if (j.ok) FRD.hits[q.toLowerCase()] = j;   // kept until the sheet closes or the list changes: one ask per search
-          if (inp.value.trim() !== q) return;
-          hits.textContent = "";
-          if (!j.ok) { hits.appendChild(el("p", "frd-msg", j.error || "Couldn't search.")); return; }
-          if (!j.people.length) { if (q) hits.appendChild(el("p", "frd-msg", "No one by that name yet.")); return; }
-          // 3.257.1 (DJ: "I don't see Drew and Doug listed"): before anything is typed, the family is listed to tap
-          if (!q) hits.appendChild(el("p", "frd-msg", "People you know"));
-          j.people.forEach(function (p) {
-            var lab = { friend: "Friends", sent: "Asked" }[p.is];
-            if (lab) { var r = el("div", "frd-row"); r.appendChild(el("span", "frd-who", frdName(p))); r.appendChild(el("span", "frd-state", lab)); hits.appendChild(r); }
-            else hits.appendChild(frdPerson(p, [p.is === "asks" ? ["Accept", "accept", 1] : ["Ask", "ask", 1]]));
-          });
-        });
-      }, q && !got ? 300 : 0);
-    });
-    list.appendChild(fm); list.appendChild(hits);
-    setTimeout(function () { inp.dispatchEvent(new Event("input")); }, 0);   // the typed search, or the family when nothing is typed
-    if (FRD.msg) list.appendChild(el("p", "frd-msg", FRD.msg));
-    if (d.me) list.appendChild(el("p", "frd-msg", "Your username is @" + d.me + "."));
     if (d.sent.length) {
       list.appendChild(el("h4", "ssg-sec", "Waiting for a yes"));
       d.sent.forEach(function (p) { list.appendChild(frdPerson(p, [["Cancel", "cancel"]])); });
@@ -176,7 +195,7 @@
     frdFill(); bd.classList.add("open"); FRD.open = true;
     frdList();
   }
-  function frdClose() { var bd = $("sheet-frd"); if (bd) bd.classList.remove("open"); FRD.open = false; FRD.slates = {}; FRD.q = ""; }
+  function frdClose() { var bd = $("sheet-frd"); if (bd) bd.classList.remove("open"); FRD.open = false; FRD.slates = {}; FRD.q = ""; FRD.adding = false; }
 
   // ---- the card on top of Today's Slate (DJ, Dec 16: "Should be intuitive for them to notice and accept. And then show them
   // how to view other players and see their slates"): someone asking → Accept / No thanks right there; a new friend (you said

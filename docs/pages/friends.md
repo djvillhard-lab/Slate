@@ -1,5 +1,5 @@
 # Friends (see a friend's slate)
-Last updated: Dec 16, 2026, 3.257.1
+Last updated: Dec 29, 2026, 4.0.12
 
 DJ (Dec 16): "If you're friends with someone, you can view their slate for the day." He picked "Username, and they say yes"
 (both people say yes before either sees the other's slate), and asked for a list of people while typing, an in-app notice
@@ -24,6 +24,11 @@ for a new request that's easy to accept, and showing them how to see a friend's 
 - Tour stop "Friends" after Suggestions (234-tour.js). Check with `scripts/shots.py lineup --readonly --frd-demo`.
 - 3.330.1: Watching too shows friends (`friendsOf(registry, owner, friendsDoc, meId)` → id: first name, last initial when two share one).
 - 4.0.10: Live feed reactions too. Nothing uses a family list now except the "People you know" list in Add a friend.
+- 4.0.12 (DJ, Dec 29: "Move add a friend to be a button at top of friends menu"): Add a friend is a full-width button on top
+  of the sheet; it opens the name box, the people you know and your username right under it, and shuts when the sheet closes.
+  `frdAddBox` builds it once and `frdFill` redraws only what's below, so typing keeps its focus. People are looked up only
+  once it's open. The keyboard doesn't open by itself, so the people you know can be tapped.
 
 ## Open
+- Marquee, light look: quiet buttons in the sheet (Close, No thanks, friend chips) have no outline, so the picked friend doesn't show.
 - Tapping the push opens the app, not the Friends sheet.
