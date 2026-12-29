@@ -7,3 +7,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
 | DJ | Slate: Game of the day label covers the buttons | `292-scenes.js`, `140-scenes.css` | 2026-12-29 04:12 |
+| DJ | New user setup (Every game stays on the page) | src/app/232-welcome.js | 2026-12-29 04:20 |
