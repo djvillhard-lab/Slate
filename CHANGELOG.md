@@ -6,6 +6,12 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.0.3 (Dec 29, 2026)
+TestFlight: 4.0.3, new build (DJ said yes, Dec 29: "I want the iPhone version to be 4 as well")
+- iPhone app: TestFlight now says version 4 too.
+- iPhone app: a phone restart can't make the app forget your log-in. If iOS started Slate before the first unlock, it could take itself for a new install and delete the saved passcode.
+- iPhone app: the Duo's side strip says Explore instead of Discover, and the area behind the page matches Sunday Paper's cream.
+
 ## 4.0.2 (Dec 29, 2026)
 TestFlight: 3.307.4 (76), no new build (web only)
 - Suggestions (DJ: "Expected to see Illinois basketball game today in suggestions"): the Game of the day always leads the list, unless it's on your slate or you took it off. Today that's Iowa at Illinois.
