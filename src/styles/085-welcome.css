@@ -210,3 +210,7 @@ html.side-col:not(.duo) .sheet.inv { padding-right: calc(16px + var(--strip-w, 0
 .wl-ask { margin: 0; font-size: 20px; line-height: 1.25; font-weight: 800; color: var(--ink); }
 .wl-ck.wl-off { opacity: .4; }
 .wl-ck.wl-off:disabled { cursor: default; }
+/* 3.322.0: the leagues you follow, chips under each sport */
+.wl-lgsp { margin-top: 14px; }
+/* the one-time "New designs" hint never sits over the setup (it showed over the preview when already up) */
+html.wl-on .vh, html.wl-on .vh-side { display: none; }

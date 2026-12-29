@@ -5,6 +5,13 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.322.0 (Dec 28, 2026)
+TestFlight: 3.296.0, no new build (web only)
+What's new: the new user setup asks which leagues you follow first, then asks about only those.
+- New user setup (DJ): after your favorite teams comes one page of leagues, grouped by sport. Leagues where you picked a team come ticked. Only the leagues you tick get a question page, so nobody has to go through nine soccer leagues. Leagues you don't tick stay off, but your teams' games always count.
+- The "How many games on a busy night?" and "Earliest start time" pages are gone. New people start with no game limit and no start time. Settings > Slate rules still has both.
+- The notifications page no longer asks about the morning email. It's still in Settings > Alerts and email.
+
 ## 3.321.7 (Dec 29, 2026)
 TestFlight: 3.296.0, no new build (web only)
 - App tour (DJ): the first stop no longer mentions the stadium lights on big days. The lights on the slate are unchanged.

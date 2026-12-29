@@ -24,10 +24,19 @@
   // 3.320.0 (DJ, Dec 28: "have the user add their favorite teams, and then go through every league asking users how they
   // want to set up their slate rules for that league"): teams first, then a page for EVERY league (the leagues with
   // their teams first), each from Every game to No games, then golf and F1, busy nights, earliest start, Worth a look.
+  // 3.322.0 (DJ: "Too many soccer leagues, need a way for users to select the leagues they care about first"; busy nights
+  // and earliest start removed): teams, then the leagues you follow, then one page for each of those only
   function wlQs(a) {
-    var out = ["teams"], mine = ORDER.filter(function (k) { return LG_OPTS[k] && wlMyIn(k).length; });
-    mine.concat(ORDER.filter(function (k) { return LG_OPTS[k] && mine.indexOf(k) === -1; })).forEach(function (k) { out.push("lg:" + k); });
-    return out.concat(["golf", "max", "after", "wal"]);
+    var out = ["teams", "leagues"], mine = wlPicked(a).filter(function (k) { return wlMyIn(k).length; });
+    mine.concat(wlPicked(a).filter(function (k) { return mine.indexOf(k) === -1; })).forEach(function (k) { out.push("lg:" + k); });
+    return out.concat(["golf", "wal"]);
+  }
+  function wlPickLgs() { return ORDER.filter(function (k) { return LG_OPTS[k] && wlSportOf(k); }); }
+  // leagues with one of your teams come ticked the first time they show up; after that only your taps change them
+  function wlPicked(a) {
+    a.pick = a.pick || {}; a.pickAuto = a.pickAuto || {};
+    wlPickLgs().forEach(function (k) { if (!a.pickAuto[k] && wlMyIn(k).length) { a.pickAuto[k] = true; a.pick[k] = true; } });
+    return wlPickLgs().filter(function (k) { return a.pick[k]; });
   }
   // the leagues with something picked (Only my teams / No games leaves a league out of the rules)
   function wlSyncLgs(a) {
@@ -101,14 +110,15 @@
   // with every save switched off (the wrappers below) and DJ's own teams put back when it closes
   function wlStart(fresh, preview, name) {
     wl.preview = !!preview; wl.name = name || ""; wl.applied = false; wl.keep = preview ? { teams: state.teams.slice(), wal: state.walRules, rules: clone(state.rules || normRules()) } : null;
-    var a = { sports: {}, leagues: [], ans: {}, sp: {}, max: 8, after: 0, wal: { close: false, upset: false, big: false }, touched: {}, notify: { teams: true, slate: true, brief: true } };
+    var a = { sports: {}, leagues: [], ans: {}, sp: {}, max: 0, after: 0, wal: { close: false, upset: false, big: false }, touched: {}, notify: { teams: true, slate: true, brief: true } };
     if (fresh) state.teams = [];  // a new person starts with no teams, not DJ's
     else {
       // running it again: start from what they have now
       var r = state.rules || normRules(), by = r.by || {};
       Object.keys(by).forEach(function (k) { if (wlSportOf(k)) { a.leagues.push(k); a.ans[k] = wlAnsFrom(k, by[k], r.eventGroups || {}); a.sports[wlSportOf(k)] = true; } });
       a.sp = clone(r.sports || {}); if (Object.keys(a.sp).some(function (k) { return k !== "f1"; })) a.sports.golf = true; if (a.sp.f1) a.sports.f1 = true;
-      a.max = r.max; a.after = r.after;
+      a.max = r.max; a.after = r.after;  // not asked anymore: running it again keeps what they had
+      a.pick = {}; a.pickAuto = {}; a.leagues.forEach(function (k) { a.pick[k] = true; });
       var wr = typeof walRules === "function" ? walRules() : null; if (wr && wr.on) a.wal = { close: wr.close, upset: wr.upset, big: wr.big };
       a.touched = { sports: true, leagues: true };
       var mp = (typeof meInfo === "object" && meInfo.p) || {};
@@ -157,7 +167,7 @@
     }
     wlFavEvents(true);
     saveSettings(); saveNotify(); maybeAutoAdd();
-    if (typeof meCall === "function" && (a.notify.email || a.notify.emailWas)) {
+    if (typeof meCall === "function" && a.notify.email !== a.notify.emailWas) {
       var patch = a.notify.email ? { action: "save", on: true, email: String(a.notify.addr || "").trim(), tz: meTz() } : { action: "save", on: false, tz: meTz() };
       if (a.notify.email && !a.notify.emailWas) patch.time = "07:00";
       meCall(patch).then(function (j) { meInfo.loaded = true; meInfo.p = j.prefs; meDraw(); }, function (e) { toast("Morning email wasn't saved: " + e.message, null, 6000); });
@@ -179,8 +189,8 @@
   }
   function wlGo(d) {
     var a = wl.a, s = WL_STEPS[wl.step];
-    if (s === "notify" && d > 0 && a.notify.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(a.notify.addr || "").trim())) { toast("Type your email address, or turn Morning email off."); var f = document.querySelector("#wl .wl-email"); if (f) f.focus(); return; }
     // came here from the rules page to change one answer: Next goes straight back
+    if (wl.ret && s === "q" && wlQs(a)[wl.qi] === "leagues") wl.ret = false;  // new leagues picked from the summary still get their pages
     if (wl.ret) { wl.ret = false; if (d > 0) { wl.step = WL_STEPS.indexOf("rules"); wlDraw(); return; } }
     if (s === "q") { var qs = wlQs(a); if (wl.qi + d >= 0 && wl.qi + d < qs.length) { wl.qi += d; wl.dir = d; wl.q = ""; wlDraw(); return; } }
     wl.step = Math.max(0, Math.min(WL_STEPS.length - 1, wl.step + d)); wl.q = "";
@@ -345,7 +355,7 @@
   // ---------- the story pages ----------
   function wlQTitle(id, a) {
     if (id.indexOf("lg:") === 0) return wlLgName(id.slice(3));  // the league, big; the question sits under it
-    return { teams: "Your favorite teams", golf: "Golf and F1", max: "How many games on a busy night?", after: "Earliest start time", wal: "Worth a look: live games that get good" }[id] || "";
+    return { teams: "Your favorite teams", leagues: "Which leagues do you follow?", golf: "Golf and F1", wal: "Worth a look: live games that get good" }[id] || "";
   }
   // your teams in one league ("Bulls and Pacers"), for the "Only my teams" line
   function wlMyIn(k) {
@@ -376,6 +386,20 @@
     body.appendChild(el("h1", "wl-h", wlQTitle(id, a)));
     if (id === "teams") {
       wlTeamsStep(body, a);
+    } else if (id === "leagues") {
+      body.appendChild(el("p", "wl-p", "Pick every league you want on your slate. Next, a quick question for each one. Leagues you leave off stay off, and your teams' games always count."));
+      var pk = wlPicked(a);
+      WL_SPORTS.forEach(function (sp) {
+        var ls = (WL_SP_LG[sp[0]] || []).filter(function (x) { return wlPickLgs().indexOf(x[0]) !== -1; }); if (!ls.length) return;
+        body.appendChild(el("p", "wl-eyebrow wl-lgsp", sp[1]));
+        var row = el("div", "wl-chips"); body.appendChild(row);
+        ls.forEach(function (x) {
+          var on = pk.indexOf(x[0]) !== -1, b = el("button", "wl-chip" + (on ? " on" : ""), x[1]); b.type = "button"; b.setAttribute("aria-pressed", on ? "true" : "false");
+          b.addEventListener("click", function () { if (a.pick[x[0]]) { delete a.pick[x[0]]; delete a.ans[x[0]]; } else a.pick[x[0]] = true; wlSyncLgs(a); wlKeepScroll(); });
+          row.appendChild(b);
+        });
+      });
+      body.appendChild(el("p", "wl-p dim", pk.length ? pk.length + (pk.length === 1 ? " league picked." : " leagues picked.") : "None picked yet: only your teams' games will be on your slate."));
     } else if (id.indexOf("lg:") === 0) {
       // 3.321.3 (DJ: never move on by itself, pick as many as make sense, no ticking or unticking for you, and make it
       // obvious which league and what the question is): the league big, the question under it, then the choices
@@ -405,14 +429,6 @@
         var b = a.sp[x[0]] = a.sp[x[0]] || {}, c = wlCard(body, x[2]);
         EV_RULES[x[0]].forEach(function (o) { c.appendChild(wlCk(o[1], o[2], !!b[o[0]], function () { if (b[o[0]]) delete b[o[0]]; else b[o[0]] = true; wlKeepScroll(); })); });
       });
-    } else if (id === "max") {
-      body.appendChild(el("p", "wl-p", "The most games your slate shows on a busy night. Your teams' games never count against it. Tap one."));
-      var cm = el("div", "wl-bigs"); body.appendChild(cm);
-      wlBig(cm, [[4, "4", "Just the best"], [6, "6", ""], [8, "8", "A good mix"], [10, "10", ""], [0, "No limit", ""]], a.max, function (v) { a.max = v; });
-    } else if (id === "after") {
-      body.appendChild(el("p", "wl-p", "Skip games that start before this. Your teams' games always count, whenever they start. Tap one."));
-      var ca = el("div", "wl-bigs"); body.appendChild(ca);
-      wlBig(ca, [[0, "Any time", "Afternoons too"], [17, "5 PM", ""], [18, "6 PM", ""], [19, "7 PM", ""], [20, "8 PM", ""]], a.after, function (v) { a.after = v; });
     } else if (id === "wal") {
       body.appendChild(el("p", "wl-p", "A section under your slate that points out live games worth switching to, even ones that aren't on your slate. Pick any, or leave them all off."));
       var cw = wlCard(body);
@@ -455,15 +471,13 @@
     line("Your teams", names.length ? joinList(names) + ". Every game they play, and any bowl or tournament they're in." : "None yet.", "teams");
     var lgs = ORDER.filter(function (k) { return a.leagues.indexOf(k) !== -1; }).map(wlLgName);
     EV_ORDER.forEach(function (k) { if (Object.keys(a.sp[k] || {}).length) lgs.push(EV_SPORTS[k].name); });
-    line("Leagues", lgs.length ? joinList(lgs) : "Only your teams' games.", "lg:" + ORDER[0]);
+    line("Leagues", lgs.length ? joinList(lgs) : "Only your teams' games.", "leagues");
     ORDER.forEach(function (k) { if (a.leagues.indexOf(k) !== -1 && LG_OPTS[k]) line(wlLgName(k), wlAnsText(k, a.ans[k]), "lg:" + k); });
     {
       var gl = [];
       EV_ORDER.map(function (k) { return [k, EV_SPORTS[k].name]; }).forEach(function (x) { var b = a.sp[x[0]] || {}, on = (EV_RULES[x[0]] || []).filter(function (o) { return b[o[0]]; }).map(function (o) { return o[1].toLowerCase(); }); if (on.length) gl.push(x[1] + ": " + joinList(on)); });
       line("Golf and F1", gl.length ? gl.join(". ") + "." : "None.", "golf");
     }
-    line("Busy nights", a.max ? "Up to " + a.max + " games, plus your teams." : "No limit.", "max");
-    line("Earliest start", a.after ? fmtHour(a.after) + ", except your teams." : "Any time.", "after");
     var wo = [["close", "close finishes"], ["upset", "upsets"], ["big", "big nights"]].filter(function (o) { return a.wal[o[0]]; }).map(function (o) { return o[1]; });
     line("Worth a look", wo.length ? "On: " + joinList(wo) + "." : "Off.", "wal");
     if (wl.preview) wlUseCard(body, a, pv.n);
@@ -537,7 +551,7 @@
       // DJ Dec 15: picked 1, 5 and 12 from a list of 12 Slate features (only things other sports apps don't do)
       [["Tonight's games, picked for you", "Every morning Slate builds your slate from every league you follow, by your own rules: your teams, big games, rivalries, prime time. No scrolling through scores.", ""],
        ["The story on tap", "Tap any game for a quick read before it starts, a recap after it ends, or the stakes while it's on.", ""],
-       ["Yours, top to bottom", "Every rule, alert and setting can be changed later. Next, pick your favorite teams, then a quick tap or two for each league sets your Slate rules.", "theme"]].forEach(function (p, i) {
+       ["Yours, top to bottom", "Every rule, alert and setting can be changed later. Next, pick your favorite teams and the leagues you follow, then a quick tap or two for each league sets your Slate rules.", "theme"]].forEach(function (p, i) {
         var c = el("div", "dv-card wl-why" + (p[2] ? " " + p[2] : "")); var h = el("div", "wl-why-h"); h.appendChild(el("i", null, String(i + 1))); h.appendChild(el("b", null, p[0])); c.appendChild(h); c.appendChild(el("p", null, p[1])); body.appendChild(c);
       });
       next.textContent = "Start"; foot.appendChild(next);
@@ -557,16 +571,7 @@
       nr.appendChild(wlRow("My teams", "When a game starts, gets close late or goes to overtime, and the final.", switchEl(a.notify.teams, "My teams alerts", function (v) { a.notify.teams = v; wlRender(); })));
       nr.appendChild(wlRow("Games on my slate", "When a slate game starts, gets close late or goes to overtime.", switchEl(a.notify.slate, "Slate game alerts", function (v) { a.notify.slate = v; wlRender(); })));
       nr.appendChild(wlRow("Morning brief", "One notification each morning with the day's games.", switchEl(a.notify.brief, "Morning brief", function (v) { a.notify.brief = v; wlRender(); })));
-      // the morning email (Settings > Email me my slate): the same switch, with the address asked for here
-      if (typeof meCall === "function") {
-        nr.appendChild(wlRow("Morning email", "Your slate by email every morning at 7: games, channels and last night's results.", switchEl(a.notify.email, "Morning email", function (v) { a.notify.email = v; wlRender(); if (v) { var f = document.querySelector("#wl .wl-email"); if (f) f.focus(); } })));
-        if (a.notify.email) {
-          var em = el("input", "field wl-email"); em.type = "email"; em.placeholder = "Your email address"; em.value = a.notify.addr || ""; em.setAttribute("autocomplete", "email"); em.setAttribute("autocapitalize", "off"); em.setAttribute("aria-label", "Your email address");
-          em.addEventListener("input", function () { a.notify.addr = em.value; });
-          nr.appendChild(em);
-          nr.appendChild(el("p", "wl-p dim", "Only used for this email. Change the time or turn it off in Settings."));
-        }
-      }
+      // 3.322.0 (DJ): no morning email here; it stays in Settings > Alerts and email
       body.appendChild(nr);
       // this phone: the same switch as Settings > Notifications > This phone
       var ph = el("div", "wl-phone"), txt = el("p", "wl-p"), pb = el("button", "outline wl-phone-b", "Turn on notifications for this phone"); pb.type = "button";

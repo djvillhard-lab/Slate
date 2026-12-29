@@ -191,5 +191,12 @@ app" > TestFlight public link > log in to the app with the new passcode (their s
 - College Big games + Ranked vs ranked together = ranked "big" (a top-10 team or two ranked teams): `normLg` accepts it
   outside `CHOICES` so All games and Worth a look filters don't grow a chip; MATCH.ranked in 050 and tick.py; Slate rules
   page shows it as a fourth ranked choice.
-- Busy nights and earliest start still move on after a tap (not leagues); revisit if DJ says so.
 - 3.321.5: favorite teams page, tapping a league chip keeps the scroll where it is (DJ: "shouldn't auto scroll down the page").
+
+## Leagues first, fewer pages (3.322.0, DJ Dec 28, 2026)
+- DJ: "Remove max number of games on slate. Remove earliest start time. Too many soccer leagues, need a way for users to
+  select the leagues they care about first." and "Remove morning email from notifications for new user setup".
+- Order: teams, "leagues" (chips by sport; `wlPicked`: leagues with a team come ticked once via `a.pickAuto`, then only
+  taps change them; unticking deletes that league's answers), one page per picked league, golf+F1, Worth a look.
+- New people: max 0, after 0 (no limit). Running it again keeps the saved max/after. Morning email row gone; the save
+  only runs if it changed (it can't now). Settings keeps all three.
