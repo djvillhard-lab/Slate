@@ -6,6 +6,7 @@
 - Anyone who goes through the new user setup (finished or skipped) never gets the banner ("setup:8") or the "New designs" bubble on View (wlClose in 232-welcome.js).
 - Open Duo: a storage listener redraws the other pane so the banner leaves both.
 - 3.324.2 (DJ: "Show the banner for me"): an admin phone clears its tour mark once (flag slate-tour-dj1), so DJ sees the banner again; then it behaves as for everyone. Each of DJ's phones/browsers gets it once.
+- 3.325.3 (DJ: "make sure it's obvious showing the second touch of the hammer icon"): More pages stop goes to the slate first, asks for the hammer again, finger carries a "Tap again" tag (step.again), then explains the row (at #n3-row). No TOUR_REV bump: people who took or hid the tour don't get the banner again.
 - 3.324.3: 3.324.2 only cleared the phone copy; the saved copy in data/users/<id>/tour ("done:8") loaded right after and hid it again. Now the admin reset (flag slate-tour-dj2, a time) also writes "show:0" there, and the loader ignores the saved copy for a minute after the reset (other Duo pane).
 - 3.321.7: dropped the stadium lights sentence from stop 1.
 

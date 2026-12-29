@@ -129,9 +129,11 @@
       { title: "All games", ask: "Tap All games, on the right of the bar.", text: "Every game today, league by league. You can swipe between the three pages too.",
         tap: ['#n3-bar [data-p="games"]'], done: function () { return state.view === "games"; }, when: function () { return nav3; },
         go: function () { tourRow(false); tourGo("news"); tourExplore("home"); tourTop(); } },
-      { title: "More pages", ask: "Tap the hammer to go back to your slate, then tap it again.", text: "Box Office, On TV, Teams, Standings and Stats.",
-        tap: ['#n3-bar [data-p="lineup"]'], done: function () { return state.view === "lineup" && typeof N3 === "object" && N3.row; }, when: function () { return nav3; },
-        go: function () { tourRow(false); tourGo("games"); tourTop(); } },
+      // 3.325.3 (DJ, Dec 29: "make sure it's obvious showing the second touch of the hammer icon to open more menu
+      // options"): the tour puts you on your slate first, then asks for the hammer AGAIN with a "Tap again" tag on the finger
+      { title: "More pages", ask: "You're on your slate. Tap the hammer again: a second tap opens more pages.", text: "Box Office, On TV, Teams, Standings and Stats. Tap the hammer twice from your slate any time.",
+        again: true, tap: ['#n3-bar [data-p="lineup"]'], done: function () { return state.view === "lineup" && typeof N3 === "object" && N3.row; }, at: ["#n3-row"], plus: ['#n3-bar [data-p="lineup"]'], when: function () { return nav3; },
+        go: function () { tourRow(false); tourGo("lineup"); tourTop(); } },
       { title: "Search", ask: "Tap the magnifier.", text: "Find any team or player. Follow a player and their games go on your slate.",
         tap: ["#btn-find"], done: function () { return sheet("sheet-find"); }, at: ["#sheet-find"], go: slate },
       { title: "Settings", ask: "Tap the gear.", text: "My slate holds your slate rules: teams, players and leagues. This tour lives under Help and about.", end: true,
@@ -151,7 +153,7 @@
     var ring = el("div", "tour-ring"); ring.hidden = true; o.appendChild(ring);
     // 3.266.2 (DJ: "show an icon of sorts of where the user should tap on the screen"): a pulsing finger on the spot to tap
     var hand = el("div", "tour-tap"); hand.hidden = true; hand.setAttribute("aria-hidden", "true");
-    hand.innerHTML = '<i></i><svg viewBox="0 0 24 24" fill="currentColor" stroke="#000" stroke-width="1" stroke-linejoin="round"><path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10l.1-.1a1.5 1.5 0 0 1 2.9.6v.6a1.5 1.5 0 0 1 2.9.5v.5a1.5 1.5 0 0 1 2.6 1V17a5 5 0 0 1-5 5h-1.8a5 5 0 0 1-4-2l-3.4-4.6a1.5 1.5 0 0 1 2.3-1.9L9 15z"/></svg>';
+    hand.innerHTML = '<i></i><svg viewBox="0 0 24 24" fill="currentColor" stroke="#000" stroke-width="1" stroke-linejoin="round"><path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10l.1-.1a1.5 1.5 0 0 1 2.9.6v.6a1.5 1.5 0 0 1 2.9.5v.5a1.5 1.5 0 0 1 2.6 1V17a5 5 0 0 1-5 5h-1.8a5 5 0 0 1-4-2l-3.4-4.6a1.5 1.5 0 0 1 2.3-1.9L9 15z"/></svg><b class="tour-again">Tap again</b>';
     o.appendChild(hand); tour.hand = hand;
     var box = el("div", "tour-box"); box.setAttribute("aria-live", "polite"); o.appendChild(box);
     document.body.appendChild(o); document.documentElement.classList.add("tour-on");
@@ -255,7 +257,7 @@
     tour.raf = requestAnimationFrame(function () {
       var box = tour.box, hd = tour.hand, st = tour.steps[tour.i], vh = window.innerHeight;
       var t = !tour.see && !tour.asking && st ? tourFind(st.tap) : null;
-      hd.hidden = !t;
+      hd.hidden = !t; hd.classList.toggle("again", !!(st && st.again && !tour.see));
       var r = t ? t.getBoundingClientRect() : null;
       if (r) { hd.style.left = (r.left + r.width / 2) + "px"; hd.style.top = (r.top + r.height / 2) + "px"; }
       var bar = tourFind(["#n3-bar", "#n3-dr", "#n3-bd"]), barTop = vh;
