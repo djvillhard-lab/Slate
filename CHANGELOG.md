@@ -6,63 +6,63 @@ From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last nu
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
 ## 3.324.3 (Dec 29, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - App tour (DJ): the banner on DJ's slate showed for a second and then went away, because DJ's saved "tour done" from before loaded right after and hid it. That saved copy is cleared now too, so the banner stays. Other people's banners weren't affected: they had no saved mark.
 
 ## 3.324.2 (Dec 29, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - App tour (DJ): the tour banner comes back once on DJ's phone so DJ can see it. Tapping it or ✕ works the same as for everyone. Nobody else gets it back.
 
 ## 3.324.1 (Dec 29, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - New user setup (DJ): March Madness on the college hoops pages now means only the NCAA Tournament. The NIT, the College Basketball Crown, the CBI, the WBIT and the WNIT aren't included.
 - Settings > Slate rules > Events: college hoops now shows those other postseason tournaments as their own group, next to NCAA Tournament. If you already had the NCAA group on, they stay on until you change them.
 
 ## 3.324.0 (Dec 29, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 What's new:
 - The app tour is now for everyone. A "A quick tour of Slate" banner sits at the top of the slate; tap it to start.
 - The banner goes away once you start the tour. New people who go through the new user setup never see it, or the one-time "New designs" bubble on View.
 - Tap ✕ to hide it for good. The app says where to find it again: Settings > Help and about > Take the app tour.
 ## 3.323.2 (Dec 28, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - New user setup (DJ): the men's and women's college hoops pages now have a March Madness choice. It covers the NCAA Tournament and the rest of the postseason only. Holiday events and conference tournaments stay in Settings > Slate rules > Events.
 
 ## 3.323.1 (Dec 28, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - New user setup (DJ): the men's and women's college hoops pages no longer offer Tournaments. Holiday events, conference challenges and conference tournaments add too many games for most people. They can turn on the ones they want, or all of them, in Settings > Slate rules > Events. Your teams' tournament games still come along.
 - College hoops Rivalries now names basketball rivalries (Duke–North Carolina, Kentucky–Louisville, Indiana–Purdue), not the Iron Bowl. College football keeps its own.
 
 ## 3.323.0 (Dec 28, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 What's new: on the unfolded Duo with two pages, each page's bar stands upright on its outside edge.
 - The left page's bar runs down the far left and the right page's down the far right, under each thumb. From the bottom up: the day arrows, then Explore, Slate, All games and the layout button, then Board.
 - The page moves over to make room, so the bar never covers a card and no longer hides while you read down. The hammer's other pages open as a column beside the bar.
 - On a game or Live feed, the left page's Back, layout and Focus buttons sit in its bottom left corner. One page full screen, the folded Duo and regular iPhones are unchanged.
 
 ## 3.322.0 (Dec 28, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 What's new: the new user setup asks which leagues you follow first, then asks about only those.
 - New user setup (DJ): after your favorite teams comes one page of leagues, grouped by sport. Leagues where you picked a team come ticked. Only the leagues you tick get a question page, so nobody has to go through nine soccer leagues. Leagues you don't tick stay off, but your teams' games always count.
 - The "How many games on a busy night?" and "Earliest start time" pages are gone. New people start with no game limit and no start time. Settings > Slate rules still has both.
 - The notifications page no longer asks about the morning email. It's still in Settings > Alerts and email.
 
 ## 3.321.7 (Dec 29, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - App tour (DJ): the first stop no longer mentions the stadium lights on big days. The lights on the slate are unchanged.
 
 ## 3.321.6 (Dec 28, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - Derbies (DJ): each soccer league now names its own derbies in the new user setup and on the Slate rules page. MLS lists El Tráfico, Cascadia, Hell Is Real and the Hudson River derby, not Manchester and El Clásico.
 - The MLS derby rule now knows the real MLS rivalries (Cascadia, Hell Is Real, the Florida and Texas derbies, the Rocky Mountain Cup and more). The Hudson River derby never matched before because ESPN calls the team Red Bull New York. That's fixed.
 - La Liga, Bundesliga and Ligue 1 get a few more derbies too, like the Seville derby, the Nordderby and the Paris derby.
 
 ## 3.321.5 (Dec 28, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - New user setup, favorite teams (DJ): tapping a league no longer scrolls the page down by itself. Its teams open in place.
 
 ## 3.321.4 (Dec 28, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - Unfolded Duo, two pages: each page now has its own bar, its own Back and its own layout button, so neither page can get stuck. Before, only the right page had them, and a game or Live feed that ended up on the left had no way out.
 - What you tap opens on the page you tapped. A tap on the left page no longer replaces the right page. With one page full screen, a tap still opens beside it.
 - Each page swipes between its own pages, and two pages no longer jump to full screen by themselves. Only the layout button, or Back from something opened beside a page, changes that.
@@ -70,55 +70,55 @@ TestFlight: 3.296.0, no new build (web only)
 - Buttons that are not on a page (the Slate Labs Duo sidebar) work the page you touched last, and a thin line across its top shows which.
 
 ## 3.321.3 (Dec 28, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - New user setup, league pages (DJ): nothing moves on by itself anymore, and nothing gets ticked or unticked for you. Pick as many choices as make sense, then tap Next.
 - Each page now says which league it is in big type ("League 3 of 18" above it), with the question under it in plain words: "Which NFL games do you want on your slate?"
 - Ticking Every game (or No games / Only my teams) fades the other choices, which keep their ticks for when you untick it. College Big games and Ranked vs ranked can both be ticked: that's a top-10 team or two ranked teams, a new choice on the Slate rules page too.
 
 ## 3.321.2 (Dec 28, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - Today's Slate: the "Game of the day" label no longer covers the Friends and Suggestions buttons. When that game comes first, its card sits a little lower so the label clears them.
 - In two columns, the label no longer touches the team's name.
 
 ## 3.321.1 (Dec 28, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - New user setup: tapping Every game on a league's page no longer jumps to the next league, so you can see it's picked and tap Next yourself. No games (or Only my teams) still moves on by itself.
 
 ## 3.321.0 (Dec 28, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - Live feed: Slate's analysis now uses long stoppages too: halftime, breaks between quarters, the two-minute warning, timeouts, and any other long pause. These lines step back and look at both teams.
 - Leave the Live feed or the app and the analysis keeps going for that game for 30 minutes, so the lines are there when you come back. A game nobody has opened gets none.
 - It no longer predicts something a player is one step away from, and it compares players with their season less often.
 
 ## 3.320.0 (Dec 28, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - New user setup: it now starts with your favorite teams, then goes through every league Slate has, one page each, asking how you want that league on your slate: Every game, the kinds of games that fit the league (big games, ranked vs ranked for college, national TV or prime time, rivalries, playoffs and tournaments), or No games (Only my teams when you picked a team there). Leagues with your teams come first. Every game and No games move on by themselves, and Skip the rest of the leagues jumps ahead to golf and F1 (the leagues you skip stay off). The old first page that asked which leagues you follow is gone. Busy nights, earliest start and Worth a look are the same.
 - Settings > Account > Try the new user setup (DJ only) runs the new pages from blank and saves nothing unless you tap Use these as my rules on the last page.
 
 ## 3.319.1 (Dec 28, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - There's a Game of the day every day now. When no game has two strong teams, Slate takes the best one there is, from every league, soccer included. Before, those days had none.
 - The reason under the tag stays true on those days: "Two winning teams" only when both are, otherwise "Postseason game", "A top 25 team plays" or "Slate's pick of today's games".
 
 ## 3.319.0 (Dec 28, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 What's new: Explore tags the Game of the day.
 - It's the same pick the slate uses, chosen once a day for everyone. A gold "Game of the day" tag, with the reason, marks it wherever Explore shows it: the day's games, live games, big games, league pages and Make Picks. It also leads Live now and the big games list.
 - An NFL tie now counts as half a win when the game is picked. It was counting as a loss, so the 8-5-1 Giants fell short and today had no Game of the day. It's Giants at Lions.
 - When the pick is its league's only game that day, the reason no longer says it has the best records in the league.
 
 ## 3.318.1 (Dec 28, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - Today's Slate: the football kick visual for Monday night is gone. DJ previewed it and said no, so nobody else ever saw it. The stadium lights for the Game of the day stay.
 
 ## 3.318.0 (Dec 28, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 What's new: a second daily visual, waiting for DJ's yes. Nobody else sees it yet.
 - Through the uprights, for a Monday or Thursday with one NFL game all day: scroll to it and goalposts stand up on its card, a kick tumbles up from the turf and splits them, and it says "Monday Night Football" and why. Tonight that's Giants at Lions.
 - Like the stadium lights, it plays once a day, a tap skips it, and the label on the card plays it again.
 
 ## 3.317.0 (Dec 28, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - Live feed: Slate's analysis shows up far less often: at most two lines a drive in football, and often none. It only speaks up when it has something worth saying, and it doesn't come back to the same player or idea.
 - Its predictions are bolder. Anything close to certain is gone. It now goes for things like a player reaching 75 yards, a big play on this drive, or a team winning by 10.
 - It knows the season now: how a player or team usually does, set against how today is going.
@@ -126,21 +126,21 @@ TestFlight: 3.296.0, no new build (web only)
 - The basketball preview (DJ's account only) follows the same rules: a few lines a quarter at most.
 
 ## 3.316.3 (Dec 27, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - When a video can't play inside Slate, a popup says why, with an Open on YouTube button. NFL full-game highlights show it right away instead of jumping to YouTube.
 - Any other video YouTube refuses to play here shows the same popup. Slate tries it again the next time you tap it.
 
 ## 3.316.2 (Dec 27, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - NFL full-game highlights open straight in YouTube. The NFL doesn't let its videos play inside other apps, so tapping one showed "Video unavailable". The video's label now says "NFL on YouTube".
 - If YouTube refuses to play any other full-game video inside Slate, it opens in YouTube too, and Slate remembers that for next time.
 
 ## 3.316.1 (Dec 27, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - Football matchup page: plays in the Scoring list have the same Clip button as the Live feed, whenever there's an official clip of the play. Tap it to watch without leaving the page.
 
 ## 3.316.0 (Dec 27, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - Live feed: Slate's read is now called Slate's analysis, and it's on for everyone in live football games.
 - It writes a fresh line about once a minute while play is moving. Each one is its own card among the plays and stays where it was written.
 - It makes a call more often (points on this drive, the next 3rd down comes up short), and touchdown calls now wait until the ball is inside the 5. Each call is marked right or wrong on its own card, and the newest card keeps the count.
@@ -148,38 +148,38 @@ TestFlight: 3.296.0, no new build (web only)
 - The app tour's Full matchup stop mentions it.
 
 ## 3.315.4 (Dec 27, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - Morning email: the one-line notes and the recaps of your teams' games use the full injury list too, so a star who has been out for weeks isn't left out. It covers the NBA, WNBA, NFL, NHL and MLB.
 
 ## 3.315.3 (Dec 27, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - Football Live feed: many more scoring plays have their Clip button. Both Raiders-Titans touchdowns had an official clip, but Slate only tagged one when the title began with the scorer's name and it was posted within 15 minutes. Now it finds the player anywhere in the title and waits as long as it takes. In this week's NFL games, 37 of 56 touchdowns have a clip, up from 11.
 - Field goals still mostly go without one in the NFL: ESPN rarely posts them.
 
 ## 3.315.2 (Dec 27, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - Injury lists show everyone who's hurt. ESPN's game page stops at five players a team, newest report first, so the Timberwolves' list left out Anthony Edwards. Slate now fills in the rest from ESPN's full injury report, in the matchup's Form and health and under the box score.
 - It covers the NBA, WNBA, NFL, NHL and MLB. The slate's one-line notes about who's out and Slate's previews use the full list too.
 
 ## 3.315.1 (Dec 27, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - Today's Slate: there's one Game of the day, the same for everyone. It's picked once each morning from every game that day and doesn't change. Before, each person's own slate had its own pick, and it could change as records updated or games ended.
 - The stadium lights play only if that game is on your slate. After it ends, the lights and the "Game of the day" label stay for the rest of the day.
 - In college, both teams have to be ranked to be picked. On a day with no big game, there isn't one.
 
 ## 3.315.0 (Dec 27, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 What's new: Slate's read, on trial on DJ's account.
 - Football Live feed: one short line above the newest play says what to watch for or what just changed, about once a drive and after some big plays. Some come with a call, like "No points on this drive", and Slate marks it right or wrong and keeps count.
 - Tap it to see the game's earlier calls. With a delay on, a line waits for its play.
 - It's written only while someone has that game's Live feed open. Everyone else gets it once DJ says it's ready.
 
 ## 3.314.1 (Dec 27, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - Football Live feed: the end of a quarter, with its Game totals, stands on its own between drives. It used to sit under a drive's heading as if it were one of its plays. When a drive carries over into the next quarter, its earlier plays get their own heading below the break.
 
 ## 3.314.0 (Dec 27, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 What's new: players who left a team are marked in every sport but soccer.
 - The asterisk and the line under the table now cover the NBA, WNBA, NHL, MLB and college football and basketball, on team pages and in a matchup's Player stats before the game: "traded to the Clippers on Dec 17", "signed with the Red Sox on Nov 17", "claimed off waivers by the Capitals on Nov 21".
 - A player sent to the minors is still with the team, so he isn't marked. College has no list of moves, so the line only says where he is now.
@@ -187,34 +187,34 @@ What's new: players who left a team are marked in every sport but soccer.
 - NFL: signings with a new team show their date too.
 
 ## 3.313.2 (Dec 27, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - Football box scores: each stat is one table again, with one player per line. On the open Duo, Rushing was split into two tables side by side, with the last column cut off.
 - On a phone, a football table that's wider than the screen now scrolls sideways, so Long and Targets can be reached.
 - Stat names in every box score no longer run into each other ("SACKS RTG"), and the columns widen with your text size.
 
 ## 3.313.1 (Dec 27, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - Team pages: NFL players who left the team are marked in Player stats too, the same way as on the matchup page: an asterisk by the name, and a line under the table saying where he went and when.
 
 ## 3.313.0 (Dec 27, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 What's new: NFL players who left a team are marked in Player stats.
 - Before an NFL game, a player who put up numbers for a team but isn't there anymore keeps his row, with an asterisk by his name. A line under the table says what happened: "K. Cousins: traded to the Vikings on Nov 10".
 - It covers trades, waivers and releases for every NFL team. When ESPN doesn't say how he left, the line only says who he plays for now. Injured, suspended and practice squad players are never marked.
 
 ## 3.312.6 (Dec 27, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - Marquee: matchups at the same start time are easier to tell apart. Each game sits on its own block with a gap before the next one, on Today's Slate and All games, in light and dark.
 - Marquee: the losing team's bar on a finished game is a little lighter in dark and a little darker in light, so it stands out from the block.
 
 ## 3.312.5 (Dec 27, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 What's new: the Press Box design is gone.
 - Pick from Classic, Glass and Marquee, in the slate's View menu or in Settings, Look and text.
 - Anyone who was on Press Box is on Classic now. Light or dark, text size and everything else stay as they were.
 
 ## 3.312.4 (Dec 27, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - One-liners: every matchup card now follows the football format on Today's Slate, All games and Explore. The line about both teams is on top in italics, and each team's line sits below it in that team's color, in the same order as the teams on the card.
 - TGL: "Motor City won hole 3" is that top line, with each team's players below it. In singles it also names the next pairing, and a finished match says who won the triples and singles.
 - Live basketball, hockey and soccer get a top line comparing the two teams: shooting, shots on goal, or shots and who has the ball. Football shows total yards when no one has the ball.
@@ -222,19 +222,19 @@ TestFlight: 3.296.0, no new build (web only)
 - Explore: more space between the team logos and the one-liner.
 
 ## 3.312.3 (Dec 27, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - Behind the scenes: the last leftovers of the old News page, mostly its styles, are gone, which makes room for new features. Nothing you see changes.
 
 ## 3.312.2 (Dec 27, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - Stadium lights: the round lights button left of Friends is gone. The lights play once a day, then the "Game of the day" tag on the card plays them again.
 
 ## 3.312.1 (Dec 27, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - College basketball team pages, men's and women's, show where the team ranks on each stat, like "35th of 365". Only Division I teams count.
 
 ## 3.312.0 (Dec 27, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 What's new: Stadium lights, for everyone. When two winning teams meet on your slate, scroll to that game and the lights come on.
 - The page holds still for about 5 seconds, the game lights up, and it says why it's the game of the day. Tap anywhere to skip.
 - It plays once a day. Tap "Game of the day" on the card to see it again.
@@ -242,11 +242,11 @@ What's new: Stadium lights, for everyone. When two winning teams meet on your sl
 - The app tour mentions it.
 
 ## 3.311.1 (Dec 27, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - Live TGL matches keep both teams' players on the card. Under them: who won the last hole, then in singles who plays the next one.
 
 ## 3.311.0 (Dec 27, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 What's new: a Stats page. Tap the hammer on your slate, then Stats.
 - Players: the top 10 in each stat for the NFL, NBA, NHL, MLB, WNBA, college football, men's and women's college basketball, the Champions League and six soccer leagues. Tap a player for their page.
 - Teams: every team ranked on offense and defense. Your teams are lit and always listed, wherever they rank. Tap a team for its page.
@@ -256,43 +256,43 @@ What's new: a Stats page. Tap the hammer on your slate, then Stats.
 - Slate is a slightly smaller download than before, even with the new page.
 
 ## 3.310.1 (Dec 27, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 What's new: a game that just finished stays in its spot on Today's Slate for 10 minutes, then moves down to Finished.
 - Sorted by league, it stays in its spot for the same 10 minutes, then drops to the bottom of its league.
 - The 10 minutes count from when the game ended, also if you open Slate after the final whistle.
 - Postponed and canceled games still move down right away.
 
 ## 3.310.0 (Dec 27, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 What's new: Stadium lights now plays when you scroll to the game it was picked for. Still a preview only DJ can see.
 - The page stops, everything but that game goes dark, and the lights come on over it with "Game of the day" and the reason. Today: best pair of records in the NFL, 49ers 13-1 and Chiefs 9-5.
 - It takes about 5 seconds. Tap anywhere to skip.
 - It plays by itself once a day. After that the card keeps a "Game of the day" label: tap it to play it again.
 
 ## 3.309.4 (Dec 27, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - Live feed, soccer: a VAR explanation can only use the score as listed. A goal ruled out for Newcastle was explained as their score going "back to 3", when it had stayed 4-1.
 - When no reason is listed for a penalty or card decision, it says so instead of pointing at nearby plays.
 
 ## 3.309.3 (Dec 27, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - Live feed, soccer: "Explain this call" on a VAR decision now explains that decision: what was called first, what it is now, who was involved, why (the offside, handball, foul or red card), and what it changes. It no longer explains what VAR is. When no reason is listed, it says so instead of guessing.
 - Old soccer explanations are cleared, so any of them can be asked for again. The one on Coventry's goal against Chelsea said the goal "stands"; it had first been ruled out, then given.
 - VAR cards are titled by the decision: "VAR: Goal given", "VAR: No goal", "VAR: Penalty given", "VAR: Card upgraded", instead of "VAR: Referee decision cancelled".
 - Soccer plays no longer run two sentences together ("following a fast break.Goal awarded").
 
 ## 3.309.2 (Dec 27, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - Soccer previews: a true line about the last meeting is no longer dropped when a team also had the same score in a recent game.
 
 ## 3.309.1 (Dec 27, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - Soccer previews: what a win or a draw does for a team in the drop zone is now worked out from the table, not by the writer, who got it wrong for Manchester United. The writer also can't add up past meetings on its own.
 - A preview written after the lineups come out uses the real starting teams.
 - "Unbeaten in their last five" is no longer thrown out as wrong when it's true.
 
 ## 3.309.0 (Dec 27, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 What's new: the Premier League matchup preview is rebuilt, and the wrong facts in it are fixed. Other soccer leagues get the new layout too.
 - Team news: who is out, suspended or doubtful, why, and when he's expected back, from the Premier League's official player list. The page used to say "No injuries reported" for every soccer game because ESPN has no soccer injury list. Premier League only for now; other soccer leagues show no injury line instead of a wrong one.
 - Records read right: Manchester United showed 2-9-5, which had losses and draws swapped. It's now 2 W, 5 D, 9 L.
@@ -305,32 +305,32 @@ What's new: the Premier League matchup preview is rebuilt, and the wrong facts i
 - Long club names wrap in the top card instead of being cut off ("Nottm Fo..."), and a soccer betting line no longer lists the favorite's price twice.
 
 ## 3.308.1 (Dec 27, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - A new visual waiting for DJ's yes now shows a "New visual" strip at the bottom of Today's Slate, with a Preview button. Only DJ sees it. Before, the only way in was Slate Labs in Settings.
 - The preview says so when the phone's Reduce Motion setting is on, because then only the still picture shows.
 
 ## 3.308.0 (Dec 27, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 What's new: daily visuals for Today's Slate, like the Christmas snow. Only DJ can see them until he approves each one.
 - Stadium lights is the first: the page goes dark, the lamps stutter on tower by tower, and the day's biggest game gets a lit card. After about 10 seconds it stands still.
 - It's picked when two winning teams meet on your slate. Today that's the 49ers (13-1) at the Chiefs (9-5).
 - To see it: Settings > Look and text > Slate Labs > Daily visuals > Preview. The button left of Friends turns it off and on.
 
 ## 3.307.7 (Dec 27, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - Team colors: when both teams wear the same color (Manchester United and Nottingham Forest, both red), the away team now switches to its second color, like a visiting kit. Before, the home team switched, so United showed up blue at Old Trafford.
 - Manchester United's second color is now gold instead of ESPN's blue, for games where United is the away side against another red team. Nottingham Forest's second color is white instead of ESPN's near-black green, which barely showed on the dark look.
 
 ## 3.307.6 (Dec 27, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - Explore: the Your leagues button is gone, along with its More, Normal and Hide choices. Home shows every league for everyone, and the league buttons on top open one league. Anything you had hidden is back.
 
 ## 3.307.5 (Dec 27, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), no new build (web only)
 - TGL matches, golf tournaments and F1 have the + on All games, like every game, so you can add one to your slate without a rule. Tap the check to take it off.
 
 ## 3.307.4 (Dec 26, 2026)
-TestFlight: 3.296.0, no new build (web only)
+TestFlight: 3.307.4 (76), built in Xcode Cloud (DJ confirmed Dec 29: TestFlight shows 3.307.4 (76))
 - A finished game's videos no longer include clips from before the game, like pregame press conferences and previews. Highlights, plays and postgame interviews stay.
 
 ## 3.307.3 (Dec 26, 2026)
