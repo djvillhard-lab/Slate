@@ -3,9 +3,9 @@
   // with a call Slate then marks right or wrong. worker/read.js works out the numbers, the moments and the marks, and has Claude write the
   // sentence, once for everyone. This page only asks after a new play while it is open and on screen. Each line is its own card in the feed,
   // above the play it was written on, and stays there (DJ: "Keep the analysis in the feed as if it's its own card"). A card shows
-  // once its play is on the page, so a delayed feed never gives anything away. Football is open to everyone; basketball is DJ's
-  // account only until he says so (RD_OPEN there and here).
-  var RD = {}, RD_OPEN = { football: true, bball: false };
+  // once its play is on the page, so a delayed feed never gives anything away. Football and basketball are
+  // open to everyone (RD_OPEN there and here).
+  var RD = {}, RD_OPEN = { football: true, bball: true };
   function rdOn(g) { return RD_OPEN[BX_SPORT[g.league]] != null && !g.custom && (RD_OPEN[BX_SPORT[g.league]] || isAdmin() || localStorage.getItem("slate-user") === "tester") && !!slatePass(); }
   // called with every fresh summary (feedPoll in 145): n = how many plays ESPN's summary has. Asks when that number moved (basketball at most every 10 seconds), when another phone's line was still being written, or once when nothing has happened for 100 seconds (a long stoppage)
   function rdAsk(g, ev, n) {
