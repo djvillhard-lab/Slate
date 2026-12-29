@@ -320,7 +320,7 @@
 .dv-mlr { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
 /* 3.207.0: a leaderboard row is a button on Make Picks (tap a person to see their record) */
 button.dv-lb { width: 100%; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; color: inherit; font: inherit; text-align: left; padding-left: 0; padding-right: 0; padding-bottom: 8px; }
-button.dv-lb.sel { background: color-mix(in srgb, var(--accent) 12%, transparent); box-shadow: inset 3px 0 0 var(--accent); padding-left: 8px; }
+.dv-lb.sel { background: color-mix(in srgb, var(--accent) 12%, transparent); box-shadow: inset 3px 0 0 var(--accent); padding-left: 8px; }
 #dv-rec { scroll-margin-top: 130px; }
 /* 3.207.1: the tag on a Manchester United game in Make Picks ("Biggest club in the world") */
 .dv-crown { align-self: flex-start; padding: 4px 9px; border-radius: 4px; background: #DA291C; color: #FBE122; font-size: 11px; font-weight: 900; letter-spacing: .07em; text-transform: uppercase; line-height: 1.2; }
@@ -405,6 +405,8 @@ button.dv-lb.sel { background: color-mix(in srgb, var(--accent) 12%, transparent
 .dv-wb[aria-current] .t i { background: var(--accent); opacity: 1; }
 .dv-wb strong { font-size: 12px; font-weight: 800; font-stretch: 85%; color: var(--ink); }
 .dv-wb em { min-height: 1.2em; font-style: normal; font-size: 12px; font-weight: 700; font-stretch: 85%; }
+.dv-whos { align-items: center; } .dv-whos em { font-style: normal; font-size: 13px; font-weight: 700; color: var(--muted); } .dv .dv-whos .dv-lgc { min-width: 56px; }
+html .dv-whos .dv-lgc.on:not(#_):not(#_):not(#_) { background: var(--accent-fill) !important; color: var(--on-accent, #fff); }
 .dv-me3.sm b { font-size: 18px; }
 .dv-dy { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 8px 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; color: var(--ink); font: inherit; text-align: left; font-variant-numeric: tabular-nums; }
 .dv-dy .nm { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }

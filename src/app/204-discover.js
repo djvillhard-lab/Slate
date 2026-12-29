@@ -497,16 +497,17 @@
     [["Winners", dvRec(r.win)], ["Against the spread", dvRec(r.cov)], ["Over/under", dvRec(r.ou)], ["Perfect nights", String(r.nights)], ["Best week", r.best + " points"], ["Weeks won", r.won + " of " + r.done + " finished"]].forEach(function (x) { var d = el("div", "dv-rs"); var n = el("span", "nm"); n.appendChild(el("b", null, x[0])); d.appendChild(n); d.appendChild(el("strong", "dv-sv", x[1])); c.appendChild(d); });
     return c;
   }
-  // the leaderboard for one week or all time; pick: tapping a person shows their results on By week / All time
-  function dvBoard(rows, sub, pick) {
+  // the leaderboard. pick (Today only): tapping a person opens their By week. who: the person whose results are on screen, lit;
+  // on By week and All time the names row on top (dvWhoRow) is the one place to switch, so rows there are not buttons
+  function dvBoard(rows, sub, pick, who) {
     var me = dvMe(), c = dvCard(), h = el("div", "dv-h"); h.appendChild(el("span", "dv-lg", "ALL")); var nm = el("span", "dv-hn"); nm.appendChild(el("b", null, "Leaderboard")); nm.appendChild(el("em", null, sub)); h.appendChild(nm); h.appendChild(dvKind("Games", "gold")); c.appendChild(h);
     if (!rows.length) { c.appendChild(el("p", "dv-tx mu", "Nobody has picked yet.")); return c; }
     rows.forEach(function (r, i) {
-      var sel = pick && dv.pv !== "today" && (dv.who || me) === r.u, d = el(pick ? "button" : "div", "dv-lb" + (r.u === me ? " me" : "") + (sel ? " sel" : ""));
-      if (pick) { d.type = "button"; d.setAttribute("aria-pressed", sel ? "true" : "false"); d.addEventListener("click", function () { dv.who = r.u === me ? "" : r.u; if (dv.pv === "today") { dv.pv = "week"; dv.bw = ""; } renderNews(true); window.scrollTo(0, 0); }); }
+      var sel = who === r.u, d = el(pick ? "button" : "div", "dv-lb" + (r.u === me ? " me" : "") + (sel ? " sel" : ""));
+      if (pick) { d.type = "button"; d.addEventListener("click", function () { dv.who = r.u === me ? "" : r.u; dv.pv = "week"; dv.bw = ""; dv.day = {}; renderNews(true); window.scrollTo(0, 0); }); }
       d.appendChild(el("b", "rk", String(i + 1))); d.appendChild(el("i", null, String(r.n).slice(0, 2))); var n = el("span", "nm"); n.appendChild(el("b", null, r.n + (r.u === me ? " (you)" : ""))); n.appendChild(el("em", null, r.right + "-" + r.wrong + (r.open ? " \u00b7 " + r.open + " open" : "") + (r.nights ? " \u00b7 " + r.nights + " perfect night" + (r.nights > 1 ? "s" : "") : ""))); d.appendChild(n); var bar = el("span", "bar"); bar.style.width = Math.round(8 + 52 * Math.max(0, r.pts) / Math.max(1, rows[0].pts)) + "px"; d.appendChild(bar); var pt = el("strong", null, String(r.pts)); pt.appendChild(el("small", null, "pts")); d.appendChild(pt); c.appendChild(d); });
     // 3.224.0 (DJ, Dec 11: "Think it says based on percentage when that's not true"): the board ranks by points only (3.219.0)
-    c.appendChild(el("p", "dv-note", "Ranked by points. Underdogs pay more than favorites, so the most right picks doesn't always lead." + (pick && rows.length > 1 ? " Tap a person to see their results." : "")));
+    c.appendChild(el("p", "dv-note", "Ranked by points. Underdogs pay more than favorites, so the most right picks doesn't always lead." + (pick && rows.length > 1 ? " Tap a person to see their weeks." : "")));
     return c;
   }
   // 3.325.0 (DJ, Dec 29: "It's difficult to view how I did on my picks over the week and by week"): results have their own
@@ -524,7 +525,13 @@
   }
   function dvCells(list) { var g = el("div", "dv-me3"); list.forEach(function (x) { var d = el("div"); d.appendChild(el("b", null, x[0])); d.appendChild(el("span", null, x[1])); g.appendChild(d); }); return g; }
   function dvWhoHead(title, sub, own, name) { var h = el("div", "dv-h"); h.appendChild(el("span", "dv-lg", own ? "YOU" : String(name).slice(0, 3))); var nm = el("span", "dv-hn"); nm.appendChild(el("b", null, title)); nm.appendChild(el("em", null, sub)); h.appendChild(nm); return h; }
-  function dvBackMe() { var r = dvRow(); r.appendChild(dvBtn("Back to your results", "", false, function () { dv.who = ""; keepScroll(renderNews); })); return r; }
+  // 3.328.2 (DJ, Dec 29: tapping a person on the leaderboard at the bottom to change the stats above it was confusing): whose
+  // results these are, picked on top; everything under it is that person's. You first, then the all-time order.
+  function dvWhoRow(all, who) {
+    var me = dvMe(), row = el("div", "dv-lgrow dv-whos"); row.setAttribute("role", "group"); row.setAttribute("aria-label", "Whose results"); row.appendChild(el("em", null, "Results for"));
+    [{ u: me, n: "You" }].concat(all.filter(function (r) { return r.u !== me; })).forEach(function (r) { var on = r.u === who, b = el("button", "csp-c dv-lgc" + (on ? " on" : "")); b.type = "button"; b.setAttribute("aria-pressed", on ? "true" : "false"); b.appendChild(el("span", null, r.n)); b.addEventListener("click", function () { if (on) return; dv.who = r.u === me ? "" : r.u; keepScroll(renderNews); }); row.appendChild(b); });
+    return row;
+  }
   function dvWeekBars(who, name, wk, rows) {
     var own = who === dvMe(), ws = dvWeeks(), wi = Math.max(0, ws.indexOf(wk)), n = dvWide() ? 8 : 5, from = Math.min(wi, Math.max(0, ws.length - n)), top = 1;
     var c = dvCard(); c.appendChild(dvWhoHead(own ? "Your weeks" : name + "'s weeks", "Points each week", own, name));
@@ -541,7 +548,6 @@
     c.appendChild(g);
     var nav = el("div", "dv-wk"), mk = function (tx, to, lab) { var b = el("button", "dv-wkb", tx); b.type = "button"; b.setAttribute("aria-label", lab); if (!to) b.disabled = true; else b.addEventListener("click", function () { go(to); }); return b; };
     nav.appendChild(mk("\u2039", ws[wi - 1], "Week before")); nav.appendChild(el("span", null, dvWeekName(wk))); nav.appendChild(mk("\u203a", ws[wi + 1], "Week after")); c.appendChild(nav);
-    if (!own) c.appendChild(dvBackMe());
     return c;
   }
   function dvWhyPays(p) {
@@ -779,14 +785,15 @@
       // top, then one card a game in start order with its three picks and the lock, then the boards and the record
       if (dv.jump) dv.pv = "today";
       var seg = el("div", "dv-seg"), cur = wk, allT = dvAllTime(rows); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Make Picks");
-      [["today", "Today"], ["week", "By week"], ["all", "All time"]].forEach(function (t) { var b = el("button", null, t[1]); b.type = "button"; b.setAttribute("aria-pressed", dv.pv === t[0] ? "true" : "false"); b.addEventListener("click", function () { if (dv.pv === t[0]) return; dv.pv = t[0]; dv.bw = ""; dv.day = {}; dv.who = ""; renderNews(true); window.scrollTo(0, 0); }); seg.appendChild(b); }); wrap.appendChild(seg);
-      // 3.207.0 (DJ: "On leaderboard, allow users to select other users to see their stats")
+      [["today", "Today"], ["week", "By week"], ["all", "All time"]].forEach(function (t) { var b = el("button", null, t[1]); b.type = "button"; b.setAttribute("aria-pressed", dv.pv === t[0] ? "true" : "false"); b.addEventListener("click", function () { if (dv.pv === t[0]) return; dv.pv = t[0]; dv.bw = ""; dv.day = {}; if (t[0] === "today") dv.who = ""; renderNews(true); window.scrollTo(0, 0); }); seg.appendChild(b); }); wrap.appendChild(seg);
+      // 3.207.0 (DJ): anyone's results can be opened
       var whoR = allT.filter(function (r) { return r.u === dv.who; })[0]; if (!whoR) dv.who = ""; var who = dv.who || dvMe(), whoN = whoR ? whoR.n : "You";
+      if (dv.pv !== "today" && allT.some(function (r) { return r.u !== dvMe(); })) wrap.appendChild(dvWhoRow(allT, who));
       if (dv.pv === "week") {
         var bw = dv.bw || cur, bd = bw === cur ? doc : dvDoc(bw); if (bw === dvWeek(Date.now() - 7 * 864e5)) dvSettle(bd, bw);
-        wrap.appendChild(dvWeekBars(who, whoN, bw, rows)); wrap.appendChild(dvBreakdown(bd, who, whoN, bw)); wrap.appendChild(dvBoard(bd ? dvScore(bd) : dvWeekRows(bw, rows), dvWeekName(bw), true));
+        wrap.appendChild(dvWeekBars(who, whoN, bw, rows)); wrap.appendChild(dvBreakdown(bd, who, whoN, bw)); wrap.appendChild(dvBoard(bd ? dvScore(bd) : dvWeekRows(bw, rows), dvWeekName(bw), false, who));
       } else if (dv.pv === "all") {
-        wrap.appendChild(dvBoard(allT, "All time", true)); var sc = dvStats(allT, dv.who); if (sc) { if (dv.who) sc.appendChild(dvBackMe()); wrap.appendChild(sc); }
+        var sc = dvStats(allT, dv.who); if (sc) wrap.appendChild(sc); wrap.appendChild(dvBoard(allT, "All time", false, who));
       } else {
       wrap.appendChild(dvPlayHero(listed, doc, rows));
       if (listed.length) {

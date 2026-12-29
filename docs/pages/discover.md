@@ -156,3 +156,4 @@ DJ: "It's difficult to view how I did on my picks over the week and by week and 
 - The chosen bar uses `aria-current`, not `aria-pressed`: Marquee paints pressed buttons solid accent, which hid the bar.
 - A day's perfect night waits for every winner picked that day to be final, same as `dvScore`.
 - Other people's picks on unfinished games are still only a count.
+- 3.328.2 (DJ: "it's confusing selecting another user at the bottom to then view their stats above that. Find a better way"): `dvWhoRow`, a "Results for" row of names (You first, then all-time order; hidden when nobody else plays) under Today / By week / All time. It is the only switch on those two views; board rows there are plain, with the shown person lit (`who` in `dvBoard`). Kept across By week and All time, reset by Today. On Today a tap on a board person still opens By week for them. The chosen name is accent filled, since the lit glass was too faint to tell.
