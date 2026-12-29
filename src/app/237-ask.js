@@ -216,6 +216,9 @@
         y.to.forEach(function (id) { if (!w.querySelector('[data-r="' + id + '"]')) { var b = rule(id); b.setAttribute("data-r", id); w.appendChild(b); } });
         if (y.add && !isPastDay()) w.appendChild(askBtn(gs.length > 1 ? "Add " + askNames(g) : "Add it to my slate", function () { var ch = askChange({ a: "add", games: [R.ids.indexOf(g.id)] }); p.kind = "do"; p.actions = [{ a: "add", games: [R.ids.indexOf(g.id)] }]; askApply(ch); }));
       }); c.appendChild(w);
+    } else if (p.kind === "why" && !p.games.length) {
+      askP(c, games().length ? "Slate has no game " + askWhen() + " that matches that." : "Slate hasn't loaded that day's games yet. Close this to see the day.", "b");
+      if (p.open.page === "team") { var tb = el("div"); if (askRows(tb, p.open, [])) c.appendChild(tb); }
     } else if (p.kind === "rule" && (p.rule === "all" || !p.rule || [].concat.apply([], rlGroups().map(function (x) { return x[1]; })).indexOf(p.rule) !== -1)) {
       if (p.rule === "all" || !p.rule) { askP(c, rulesSentence()); w.appendChild(rule("all")); }
       else { var inf = rlInfo(p.rule); askP(c, inf.on ? rlName(p.rule) + " is one of your rules." : "You have no " + rlName(p.rule) + " rule.", "b"); if (inf.on) askP(c, "It picks: " + inf.sum + "."); askP(c, inf.on ? (inf.n ? "That's " + inf.n + (inf.n === 1 ? " game " : " games ") + askWhen() + "." : "Nothing fits it " + askWhen() + ".") : "Only games another rule picks, or ones you add, show up."); w.appendChild(rule(p.rule)); }
@@ -230,7 +233,7 @@
       // something in the request didn't match a real game, rule or team: say so instead of doing half of it silently
       var miss = parts.some(function (x) { return !x.length; }) || !parts.length;
       if (!chs.length) {
-        if (p.actions.length && p.actions.every(function (a) { return a.a === "add" || a.a === "remove"; })) { askP(c, "No games " + askWhen() + " fit that.", "b"); askSendRow(c); return c; }
+        if (p.actions.length && p.actions.every(function (a) { return a.a === "add" || a.a === "remove"; })) { askP(c, games().length ? "No games " + askWhen() + " fit that." : "Slate hasn't loaded that day's games yet. Close this to see the day.", "b"); askSendRow(c); return c; }
         askCant(c, p); return c;
       }
       askP(c, todo.length ? "Slate will make " + (todo.length === 1 ? "this change:" : "these changes:") : "Nothing to change.", "b");
@@ -253,7 +256,7 @@
   // another day: open it, wait for its games and the person's slate, then ask again
   function askDay(day) {
     var q = ASK.q, tries = 0; ASK.res = null; if (day !== state.date) setDate(day); toast("Opening that day…");
-    (function wait() { if (normT(FIND.q) !== normT(q) || state.date !== day) return; if (state.slateStatus !== "loading" && state.lineupLoaded) { setTimeout(askGo, 400); return; } if (tries++ < 40) setTimeout(wait, 250); else { ASK.err = "That day didn't load. Try again."; findDraw(); } })();
+    (function wait() { if (normT(FIND.q) !== normT(q) || state.date !== day) return; if (state.slateStatus !== "loading" && state.lineupLoaded && (games().length || tries > 20)) { if (!games().length) { ASK.err = "Slate hasn't loaded that day's games yet. Close this to see the day."; findDraw(); return; } setTimeout(askGo, 400); return; } if (tries++ < 40) setTimeout(wait, 250); else { ASK.err = "That day didn't load. Try again."; findDraw(); } })();
   }
   // what goes above Search's results: the button, the wait, or the answer. Returns true when it stands in for the results
   function askDraw(box, q) {
