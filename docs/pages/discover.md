@@ -157,3 +157,11 @@ DJ: "It's difficult to view how I did on my picks over the week and by week and 
 - A day's perfect night waits for every winner picked that day to be final, same as `dvScore`.
 - Other people's picks on unfinished games are still only a count.
 - 3.328.2 (DJ: "it's confusing selecting another user at the bottom to then view their stats above that. Find a better way"): `dvWhoRow`, a "Results for" row of names (You first, then all-time order; hidden when nobody else plays) under Today / By week / All time. It is the only switch on those two views; board rows there are plain, with the shown person lit (`who` in `dvBoard`). Kept across By week and All time, reset by Today. On Today a tap on a board person still opens By week for them. The chosen name is accent filled, since the lit glass was too faint to tell.
+
+## Make Picks: friends only, private picks (3.329.0, Dec 29)
+DJ first tapped "Friends and family only", then: "All are users, there can be friends in the app", and "No, they add friends themselves" (nobody is made a friend automatically). So: you and your accepted friends, no family list.
+- Who: `friendsOf` in `worker/friends.js`, the one rule, shared with Watching too. `POST /api/play {action: "board", wk}` -> `boardFor`: that person's cut of the week and of the totals. A friend's pick on a game with no final is sent as `{u, n, ev: "hidN", k, st: day, hid: 1}` only (counts and perfect nights still work). `doc.due` = games to mark, never who picked them.
+- Where: `users/play-<Monday>`, `users/play-stats`, `users/play-test-...` (the public key can't read `users/`). The day's list `newsdeep/play-day-<day>` stays public.
+- The move (`moveOld`): copy and check, 5 minutes later bring over late picks, then empty the old `newsdeep/play-...` documents; `users/play-move` {at, n, done}. Any failure refuses the request (503). Once `done` is set everywhere, `moveOld` can be deleted. Backup of Dec 29: project files, `make-picks/backup-dec29/picks.json`.
+- Phone: `dvDoc` asks on demand (5 minutes; 30 for older weeks; again after a lock or a final), no listener. `dvStatDoc` comes with it. Never put picks back in a shared document.
+- Names row: over 4 friends = top 3 + the picked one + More (`dv.whoAll`). Board: over 12 = top 10 + Show all (`dv.rowsAll`). Alone: no rank, no weeks won, and a note on how to add friends.

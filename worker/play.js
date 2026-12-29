@@ -1,19 +1,22 @@
 import { bigGames, teamHex } from "./newswire.js";
+import { friendsOf } from "./friends.js";
 // Discover's pick 'em (Web 3.202.0; reworked in 3.204.0, DJ Dec 2, 2026: "Three selections for each game (if it makes sense for
 // the sport) - and every user should have the same games and picks to choose from - only the best of the day. Rework the
 // scoring as needed, and keep record of user stats and leaderboard").
-// Three shared documents, all readable by every phone without a passcode read of anyone's own data:
+// The day's list is shared (any phone may read it). The picks and the totals are private since 3.329.0 (DJ, Dec 29, 2026: people see
+// only their friends): they live under users/, which the public key can't read, and a phone gets its own cut of them from
+// {action: "board"} (boardFor): itself and its accepted friends, with a friend's pick on an unfinished game reduced to a count.
 //   newsdeep/play-day-<day>     the day's list, the same for everyone: up to DAY_MAX games from that day's News write-up (Claude's "picks" first, 3.208.0, then the
 //       day's theme games, then Claude's previews), each with ESPN's spread, total and what each side pays to win (wa, wh, wd) as they stood when the game went on the
 //       list. A line is never changed once it is on the list, so everyone picks against the same number.
 //       { v, day, at, games: [{ ev, lg, away, home, aa, ha, ac, hc, ak, hk, ar, hr, start, tv, soc, fav?, pts?, tot?, tag? }], mu }
 //       A Manchester United game is always on the list, over and above DAY_MAX, with tag "Biggest club in the world" (mu = its event, or "none").
-//   newsdeep/play-<Monday>      the week's picks and finals
+//   users/play-<Monday>         the week's picks and finals
 //       picks: { "<user>|<event>|<kind>": { u, n, ev, lg, k: win|cov|ou (live = a 3.202.0 live call), s, at, st, aa, ha, f?, pts?, t?, w? } }
 //              { "<user>|lock|<day>": { u, n, k: "lock", ev, lg, day, at, st } }   that person's lock for the day: picks on that game pay double
 //       res:   { "<event>": { a, h, at } }   the final score, read from ESPN here, never taken from the phone
-//   newsdeep/play-stats         every finished week's totals per person, so records outlast the week: w: { "<Monday>": { "<user>": {...} } }
-// The test account's picks and stats go to newsdeep/play-test-..., so checks never show up on the real leaderboard.
+//   users/play-stats            every finished week's totals per person, so records outlast the week: w: { "<Monday>": { "<user>": {...} } }
+// The test account's picks and stats go to users/play-test-..., so checks never show up on the real leaderboard.
 // Points are worked out here (scoreWeek, for the stats) and on the phone (204-discover.js, dvScore, for what is on screen):
 // keep the two in step.
 const PATHS = { nfl: "football/nfl", ncaaf: "football/college-football", nba: "basketball/nba", wnba: "basketball/wnba", ncaam: "basketball/mens-college-basketball",
@@ -173,15 +176,83 @@ export async function daySlate(env, day, now, { getDoc, putDoc }) {
   return doc;
 }
 
+// ---- who sees what (3.329.0) ----
+// one person's cut of a week and of the totals. names: id -> name for the people they may see (themselves included).
+// A friend's pick on a game with no final keeps only its kind and day, so open counts and perfect nights still add up.
+// due: finished-looking games nobody has marked yet, without saying who picked them, so any phone can ask for the final.
+export function boardFor(week, stats, meId, names, now) {
+  const res = (week && week.res) || {}, picks = {}, due = {}, w = {}; let n = 0;
+  Object.entries((week && week.picks) || {}).forEach(([k, x]) => {
+    if (!x || !x.u || !x.ev) return;
+    if (x.k !== "lock" && !res[x.ev] && Date.parse(x.st) < now - 2 * 36e5) due[x.ev] = { ev: x.ev, lg: x.lg, st: x.st };
+    if (!names[x.u]) return;
+    if (x.u === meId || res[x.ev]) { picks[k] = Object.assign({}, x, { n: names[x.u] }); return; }
+    if (x.k === "lock") return;
+    n++; picks[x.u + "|hid" + n + "|" + x.k] = { u: x.u, n: names[x.u], ev: "hid" + n, k: x.k, st: dayOf(Date.parse(x.st || x.at) || 0) + "T18:00:00Z", hid: 1 };
+  });
+  Object.entries((stats && stats.w) || {}).forEach(([wk, by]) => { const o = {}; Object.keys(by || {}).forEach((id) => { if (names[id]) o[id] = Object.assign({}, by[id], { n: names[id] }); }); w[wk] = o; });
+  return { doc: { v: 1, wk: (week && week.wk) || "", res, picks, due: Object.values(due).slice(0, 12) }, stats: { v: 1, w } };
+}
+
+// ---- the documents, and their move from newsdeep/ (readable by anyone) to users/ (3.329.0) ----
+const DB = "https://xpkzcdaawaqiqgwkkwst.supabase.co/rest/v1/", OLD = "newsdeep/play-", NEW = "users/play-", MOVE = "users/play-move";
+const dbH = (env) => ({ apikey: env.SUPABASE_SECRET, Authorization: "Bearer " + env.SUPABASE_SECRET });
+// path -> document; throws when the read itself failed, so "couldn't read" is never taken for "isn't there"
+async function readDocs(env, q) {
+  const r = await fetch(DB + "docs?select=path,data&" + q, { headers: dbH(env) }); if (!r.ok) throw new Error("read " + r.status);
+  const out = {}; (await r.json()).forEach((x) => { out[x.path] = x.data || {}; }); return out;
+}
+const byPath = (paths) => "path=in.(" + paths.map((p) => encodeURIComponent('"' + p + '"')).join(",") + ")";
+// add to a document without ever clearing what is in it (makes it when it isn't there)
+async function mergeIn(env, path, data) {
+  const r = await fetch(DB + "rpc/mirror_doc", { method: "POST", headers: Object.assign({ "content-type": "application/json" }, dbH(env)), body: JSON.stringify({ p_path: path, p_data: data, p_merge: true }) });
+  if (!r.ok) throw new Error("save " + r.status);
+}
+const holds = (o, n) => ["picks", "res", "w"].every((f) => Object.keys((o && o[f]) || {}).every((k) => n && n[f] && n[f][k]));
+let moved = false;
+// Step 1: copy every old document to users/ and check each entry arrived. Step 2, five minutes later (a pick may still have gone
+// to the old place while the new version was going out): bring over anything newer, check again, then empty the old ones.
+// Any failure throws, and the request is refused, so nobody picks into a half-moved week.
+async function moveOld(env, now, putDoc) {
+  if (moved) return;
+  const mv = (await readDocs(env, byPath([MOVE])))[MOVE]; if (mv && mv.done) { moved = true; return; }
+  if (mv && now - Date.parse(mv.at) < 5 * 6e4) return;
+  const old = await readDocs(env, "path=like." + encodeURIComponent(OLD + "*") + "&path=not.like." + encodeURIComponent(OLD + "day-*"));
+  const names = Object.keys(old).filter((p) => !old[p].moved), to = (p) => NEW + p.slice(OLD.length);
+  if (!names.length && mv) { await mergeIn(env, MOVE, { done: new Date(now).toISOString() }); moved = true; return; }
+  const read = async () => (names.length ? readDocs(env, byPath(names.map(to))) : {});
+  if (!mv) for (const p of names) await mergeIn(env, to(p), old[p]);
+  else {
+    const have = await read(), late = Date.parse(mv.at) - 12e4;
+    for (const p of names) {
+      const add = {}; ["picks", "res"].forEach((f) => Object.entries(old[p][f] || {}).forEach(([k, x]) => { if (Date.parse(x && x.at) > late && !((have[to(p)] || {})[f] || {})[k]) (add[f] = add[f] || {})[k] = x; }));
+      if (Object.keys(add).length) await mergeIn(env, to(p), add);
+    }
+  }
+  const got = await read(), bad = names.filter((p) => (mv ? !got[to(p)] : !holds(old[p], got[to(p)]))); if (bad.length) throw new Error("move check " + bad.length);
+  if (!mv) { await mergeIn(env, MOVE, { at: new Date(now).toISOString(), n: names.length }); return; }
+  for (const p of names.slice(0, 10)) { const r = await putDoc(env, p, { v: 1, moved: true }); if (!r.ok) throw new Error("empty " + r.status); }
+}
+
 export async function playRoute(req, env, { json, whoIs, getDoc, putDoc, patchDoc }) {
   let p; try { p = await req.json(); } catch { return json({ error: "bad request" }, 400); }
   const me = await whoIs(env, p && p.pass); if (!me) return json({ error: "Wrong passcode" }, 403);
   if (!env.SUPABASE_SECRET) return json({ error: "not set up" }, 503);
-  const now = Date.now(), test = me.id === "tester", pre = "newsdeep/play-" + (test ? "test-" : ""), pathOf = (wk) => pre + wk;
-  const ready = async (path, body) => { if (!(await getDoc(env, path))) await putDoc(env, path, body); };
+  const now = Date.now(), test = me.id === "tester", pre = NEW + (test ? "test-" : ""), pathOf = (wk) => pre + wk;
+  const ready = async (path, body) => { if (!(await getDoc(env, path))) await mergeIn(env, path, body); };
+  try { await moveOld(env, now, putDoc); } catch (e) { if (p.action !== "slate") return json({ error: "Picks are being moved. Try again in a minute.", why: String((e && e.message) || e).slice(0, 80) }, 503); }
 
   // the day's list of games, the same for everyone
   if (p.action === "slate") { const doc = await daySlate(env, dayOf(now), now, { getDoc, putDoc }); return json({ ok: true, n: doc.games.length }); }
+
+  // what this person may see of a week: themselves and their friends (3.329.0)
+  if (p.action === "board") {
+    const wk = String(p.wk || ""); if (!/^\d{4}-\d{2}-\d{2}$/.test(wk)) return json({ error: "bad week" }, 400);
+    let d; try { d = await readDocs(env, byPath(["users/registry", "users/owner", "users/friends", pathOf(wk), pre + "stats"])); } catch { return json({ error: "Couldn't read the picks" }, 502); }
+    // friendsOf is the one rule for who sees whom, shared with Watching too (worker/friends.js)
+    const names = Object.assign(friendsOf(d["users/registry"], d["users/owner"], d["users/friends"], me.id), { [me.id]: String(me.name || me.id).split(" ")[0].slice(0, 20) });
+    return json(Object.assign({ ok: true, wk }, boardFor(d[pathOf(wk)], d[pre + "stats"], me.id, names, now)));
+  }
 
   const ev = String(p.ev || ""), lg = String(p.lg || "");
   if (!/^\d{5,12}$/.test(ev) || !PATHS[lg]) return json({ error: "That game can't be played yet" }, 400);
