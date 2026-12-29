@@ -740,7 +740,6 @@
       var sm = { ptd: y ? y + "-yard touchdown pass" : "Touchdown pass", rtd: y ? y + "-yard touchdown run" : "Touchdown run", six: "Interception returned for a touchdown", ret: "Return for a touchdown",
         fg: y ? y + "-yard field goal" : "Field goal", fgx: (y ? y + "-yard try" : "The kick") + " is no good", blk: "Kick blocked", saf: "Two points", int: "Interception", fum: "Fumble recovery", downs: "Turnover on downs" }[k];
       var go = function (card, k, sd, big, sm, n) {
-        if (document.querySelector(".fx-take") && n < 20) { setTimeout(function () { go(card, k, sd, big, sm, n + 1); }, 300); return; }
         if (!card.isConnected) return;
         fxTvPlay(card, k === "fgx" ? "#3a3f47" : fxMoodHex(card, g, sd), k === "fgx" ? "#1a1d22" : (function () { var c2 = g[sd + "Alt"]; return typeof c2 === "string" && c2 ? (/^#/.test(c2) ? c2 : "#" + c2) : "#000"; })(), big, (k === "fgx" ? "" : nm[sd] + " \u00b7 ") + sm, sd === "home" ? -1 : 1, k === "fgx", k === "fum");
       };
@@ -763,7 +762,7 @@
     var w = ban.querySelector(".fd-ban-t b"), sb = ban.querySelector(".fd-ban-t span"), n = ban.querySelector(".fd-ban-n");
     var a = ban.style.getPropertyValue("--ban") || "#2a3442", big = String(w ? w.textContent : "").trim().toUpperCase(); if (!big) return;
     var sm = [sb && sb.textContent.trim(), n && n.textContent.trim()].filter(Boolean).join(" \u00b7 ");
-    var go = function (k) { if (document.querySelector(".fx-take") && k < 20) { setTimeout(function () { go(k + 1); }, 300); return; } if (c.isConnected) fxTvPlay(c, a, "#0b0f14", big, sm, 1, false, false); };
+    var go = function (k) { if (c.isConnected) fxTvPlay(c, a, "#0b0f14", big, sm, 1, false, false); };
     go(0);
   }
   function fxTvPlay(card, a, b, big, sm, dir, miss, glitch) {
@@ -792,7 +791,7 @@
     try { fxWinLine(body, g, sum); } catch (e) {}
     try { fxOtBtn(body, g, sum); } catch (e) {}
     // 3.291.1 (DJ: "I no longer want the full screen popup with the tv graphics live"): the full-screen takeover is off in every sport; the
-    // TV-graphics stinger on the card replaces it. fxTakeover stays in the file, unused.
+    // TV-graphics stinger on the card replaces it.
     try { fxTv(body, g, sum); } catch (e) {}
     try { fxTvBan(body, g, sum, warm); } catch (e) {}
     try { fxPlayer(body, g); } catch (e) {}

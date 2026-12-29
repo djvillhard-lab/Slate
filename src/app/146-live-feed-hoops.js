@@ -120,7 +120,7 @@
   }
   // tags (right side of a card), all from ESPN's plays: lead change, tie, a scoring run, and-one, buzzer-beater, clutch, win probability swing
   function hpTags(plays, sum, g, sideOf, ix) {
-    var out = {}, bigM = {}, PP = {}, wpBy = {}, prevWp = null, pa = 0, ph = 0, run = { sd: "", n: 0 }, reg = hpHalves(g.league) ? 2 : 4, ft1 = {}, down = { away: 0, home: 0 }, lead1Of = function (a, h) { return a > h ? "away" : h > a ? "home" : ""; };
+    var out = {}, bigM = {}, PP = {}, wpBy = {}, prevWp = null, pa = 0, ph = 0, run = { sd: "", n: 0 }, reg = hpHalves(g.league) ? 2 : 4, ft1 = {}, down = { away: 0, home: 0 }, sc = [], ranAt = { away: -1e9, home: -1e9 }, cut = {}, up20 = {}, PQ = {}, len = hpHalves(g.league) ? 1200 : g.league === "nba" ? 720 : 600, lead1Of = function (a, h) { return a > h ? "away" : h > a ? "home" : ""; };
     (sum.winprobability || []).forEach(function (w) { if (w && w.playId != null && w.homeWinPercentage != null) wpBy[String(w.playId)] = w.homeWinPercentage; });
     plays.forEach(function (pl) { if (hpFT(pl) && /1 of 1/i.test(String((pl.type || {}).text || "") + " " + String(pl.text || "")) && !/technical|flagrant/i.test(String(pl.text || ""))) { var a = ((pl.participants || [])[0] || {}).athlete || {}; ft1[((pl.period || {}).number) + "|" + ((pl.clock || {}).displayValue) + "|" + a.id] = 1; } });
     plays.forEach(function (pl) {
@@ -138,7 +138,19 @@
         var per0 = Number((pl.period || {}).number) || 0, s0 = hpSecs((pl.clock || {}).displayValue), late = per0 > reg || (per0 === reg && s0 <= 300), m0 = Math.abs(pa - ph), m1 = Math.abs(aS - hS);
         var sid = String((((pl.participants || [])[0] || {}).athlete || {}).id || ""); if (sid && pl.scoringPlay) { var q0 = PP[sid] || 0, q1 = q0 + (Number(pl.scoreValue) || pts); PP[sid] = q1; if ([30, 40, 50].some(function (n) { return q0 < n && q1 >= n; })) bigM[pid] = { k: "pts" }; }
         if (per0 >= reg && s0 <= 120 && Math.min(m0, m1) <= 3 && m1 <= 6) bigM[pid] = { k: "clutch" };
-        if (run.n >= 10 && run0 < 10) bigM[pid] = { k: "run" };
+        // 3.327.1 (DJ: "No big plays for nuggets game right now??"): what counts all game long. A run is 10-0, or 12 or more points to 4 or fewer, inside
+        // 5 minutes (each basket belongs to one run); a first 20-point lead before the last 5 minutes; a deficit of 12 or more cut to 3 or fewer; 12 points in a quarter (16 in a half)
+        var t0 = per0 <= reg ? per0 * len - s0 : reg * len + (per0 - reg) * 300 - s0, f = 0, ag = 0, best = null, mine = who === "away" ? aS - hS : hS - aS;
+        sc.push({ t: t0, w: who, x: pts });
+        for (var ri = sc.length - 1; ri >= 0 && t0 - sc[ri].t <= 300 && sc[ri].t > ranAt[who]; ri--) { if (sc[ri].w === who) f += sc[ri].x; else ag += sc[ri].x; if (ag > 4) break; if (sc[ri].w === who && f - ag >= 10 && (!best || f - ag > best[0] - best[1])) best = [f, ag]; }
+        var pk = sid + "|" + per0, pq0 = PQ[pk] || 0, qn = hpHalves(g.league) ? 16 : 12; if (sid) PQ[pk] = pq0 + pts;
+        if (!bigM[pid]) {
+          if (sid && pq0 < qn && PQ[pk] >= qn) bigM[pid] = { k: "hot", n: PQ[pk], per: per0 };
+          if (mine >= 20 && !up20[who] && !late) bigM[pid] = { k: "up", n: mine };
+          if (mine < 0 && mine >= -3 && down[who] >= 12 && !cut[who]) { bigM[pid] = { k: "cut", n: down[who], m: -mine }; cut[who] = 1; }
+        }
+        if (mine >= 20) up20[who] = 1; if (mine >= 0) cut[who] = 0;
+        if (best) { ranAt[who] = t0; if (!bigM[pid] || !/^(pts|clutch|cut)$/.test(bigM[pid].k)) bigM[pid] = { k: "run", w: best[0] + "-" + best[1] }; }
         if (lead1 !== lead0) { if (down[who] >= 10) bigM[pid] = { k: "back", n: down[who] }; else if (late) bigM[pid] = { k: "lead" }; down[who] = 0; }
         if (lead1) { var beh = lead1 === "away" ? "home" : "away"; down[beh] = Math.max(down[beh], m1); }
         var a1 = ((pl.participants || [])[0] || {}).athlete || {};
@@ -195,7 +207,7 @@
         // 3.162.3 (DJ: "Ice cold 5 straight misses, idk if that's team or player"): the tag names the player and counts the shots; the flame or ice says the rest
         if (A && pl.scoringPlay && k >= 3) st.tag = { t: last(A) + ": " + k + " straight makes", c: "hot" };
         else if (A && !pl.scoringPlay && k >= 4) st.tag = { t: last(A) + ": " + k + " straight misses", c: "" };
-        if (pl.scoringPlay && sc) { st.plus = pts;
+        if (pl.scoringPlay && sc) {
           if (EV && EV.k === "oreb" && EV.sd === sc && t - EV.t <= 12) st.lines.push("Second-chance points");
           else if (EV && EV.k === "to" && EV.sd !== sc && t - EV.t <= 8) st.lines.push("Points off the turnover");
           else if (LS && LS.sd !== sc && t - LS.t <= 10 && t > LS.t) st.lines.push("Answers right back"); }
@@ -211,7 +223,10 @@
         if (B.k === "buzz" && sc) st.ban = { sd: sc, word: "Buzzer-beater", big: "+" + pts };
         else if (B.k === "back" && sc) st.ban = { sd: sc, word: "Back from " + B.n + " down", big: hi };
         else if (B.k === "lead" && sc) st.ban = { sd: sc, word: l1 ? "Takes the lead" : "Ties it", big: hi };
-        else if (B.k === "run" && sc) { var rn = (TG.tags[pid] || []).filter(function (x) { return /-0 run$/.test(x.t); })[0]; st.ban = { sd: sc, word: rn ? rn.t.replace(/^\S+\s+/, "") : "10-0 run" }; }
+        else if (B.k === "run" && sc) st.ban = { sd: sc, word: B.w + " run" };
+        else if (B.k === "up" && sc) { st.ban = { sd: sc, word: "Up " + B.n, big: hi }; st.lines = st.lines.filter(function (l) { return l !== "The lead hits 20"; }); }
+        else if (B.k === "cut" && sc) st.ban = { sd: sc, word: "Down " + B.n + ", now " + B.m, big: hi };
+        else if (B.k === "hot" && sc && A) st.ban = { sd: sc, word: B.n + " in the " + hpPerName(lg, B.per, true), sub: fdShort(A) };
         else if (B.k === "clutch" && sc) st.ban = { sd: sc, word: l1 === sc ? "Goes up " + m1 : "Cuts it to " + m1, big: hi };
         else if (B.k === "stop" && bsd) st.ban = { sd: bsd, word: bw.k === "blk" ? "Late block" : "Late steal" };
         else if (B.k === "miss" && psd0) st.ban = { sd: psd0, word: B.win ? "Misses for the win" : "Misses for the tie" };
@@ -220,8 +235,7 @@
       var ty0 = String((pl.type || {}).text || ""), psd = sideOf[String((pl.team || {}).id || "")] || "";
       if (/offensive.*rebound/i.test(ty0 + " " + tx) && psd) EV = { k: "oreb", sd: psd, t: t }; else if (rd && rd.kind === "turn" && /^(to|tofoul|stl)$/.test(rd.k) && psd) EV = { k: "to", sd: psd, t: t }; else if (shot || isFT || /rebound|timeout|foul/i.test(ty0)) { if (!(isFT && EV && EV.k === "oreb")) EV = null; }
       if (pts > 0 && sc) LS = { sd: sc, t: t };
-      if (isFT && pl.scoringPlay) st.plus = pts;
-      if (st.ban || st.tag || st.plus || st.lines.length) out[pid] = st;
+      if (st.ban || st.tag || st.lines.length) out[pid] = st;
       pa = aS; ph = hS;
     });
     return out;
@@ -309,7 +323,7 @@
         var sd2 = sideOf[String((pl.team || {}).id || "")] || "";
         if ((rd.k === "stl" || (rd.k === "blk" && rd.P2)) && rd.P && sideOf[String(rd.P.tid || "")]) sd2 = sideOf[String(rd.P.tid)];  /* a block too (DJ said yes, Nov 17): with P2 set, P is the blocker */  /* DJ, Nov 17: ESPN files a steal under the team that lost the ball; the box is the stealer's, so it takes that team's color and label */
         // the play's story (hpStory): a trip to the line takes the banner and lines of any of its free throws
-        var sty = story[pid] || null; if (T && T.length > 1) { sty = { lines: [], ban: null, plus: 0 }; T.forEach(function (x) { var s0 = story[hpPid(x)]; if (!s0) return; if (s0.ban) sty.ban = s0.ban; sty.plus += s0.plus || 0; s0.lines.forEach(function (l) { if (/has scored .* last \d+$/.test(l)) sty.lines = sty.lines.filter(function (o) { return !/has scored .* last \d+$/.test(o); }); if (sty.lines.indexOf(l) < 0) sty.lines.push(l); }); }); }
+        var sty = story[pid] || null; if (T && T.length > 1) { sty = { lines: [], ban: null }; T.forEach(function (x) { var s0 = story[hpPid(x)]; if (!s0) return; if (s0.ban) sty.ban = s0.ban; s0.lines.forEach(function (l) { if (/has scored .* last \d+$/.test(l)) sty.lines = sty.lines.filter(function (o) { return !/has scored .* last \d+$/.test(o); }); if (sty.lines.indexOf(l) < 0) sty.lines.push(l); }); }); }
         if (sty && sty.tag) tg = (tg || []).concat([sty.tag]).slice(0, 3);
         if (sty && sty.ban && tg) { tg = tg.filter(function (x) { return !/Lead change|Tie game|-0 run$|Buzzer-beater/.test(x.t) && !(sty.ban.word === "Big swing" && /^\+\d+% /.test(x.t)); }); if (!tg.length) tg = null; }
         var c2 = el("div", "fd-play hp-play" + (rd.kind ? " fd-k-" + rd.kind : "") + (isNew ? " fd-new" : "") + (sty && sty.ban ? " fd-moment" : "")); c2.setAttribute("data-id", pid);

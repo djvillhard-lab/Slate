@@ -467,3 +467,8 @@ The feed's clock, score and newest plays (football, basketball, hockey) also com
 - lead = tie/go-ahead in the last 5:00 or OT; clutch = basket in the last 2:00 with the smaller margin (before/after) within 3 and at most 6 after; stop = block/steal in the last 2:00 within 4; miss = a shot that would tie or win in the last :10; run = first reaches 10-0; back = tie or lead after being 10+ down; buzz; pts = 30/40/50.
 - Dunks and early lead changes don't count alone. Win-probability swings don't either: ESPN's number put "Big swing" banners on fouls and missed free throws.
 - Counted on 39 finals (Dec 26-28): NBA 26 → 7 a game (0-22), men's college 13 → 2-3 (mostly blowouts that week).
+
+## 3.327.1: big plays earlier in a game (DJ: "No big plays for nuggets game right now??", yes on a card)
+- MIN-DEN was live in Q3 with none: most 3.326.0 rules start in the last 5:00. Added to `bigM`: run (now 10-0, or 12+ to 4 or fewer, within 5 minutes; each basket belongs to one run), up (first 20-point lead, not in the last 5:00), cut (12+ down, now within 3), hot (12 in a quarter, 16 in a men's college half).
+- Same 39 finals: NBA about 10 a game (3-25), men's college about 5 (1-7).
+- To fit the page budget, the switched-off fun sayings moved to `docs/retired/feed-sayings.js` (how to restore is in the file) and the unused full-screen takeover's styles were deleted.
