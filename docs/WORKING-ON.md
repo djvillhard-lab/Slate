@@ -6,3 +6,5 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
+| DJ | Search: Ask Slate | `src/app/236-search.js`, `src/app/237-ask.js` (new), `worker/ask.js` (new), `docs/pages/search.md` | 2026-12-29 06:05 |
+| DJ | shared: `worker/index.js` (one route for Ask Slate) | `worker/index.js` | 2026-12-29 06:05 |
