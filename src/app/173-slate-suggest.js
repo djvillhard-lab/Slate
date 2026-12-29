@@ -61,15 +61,18 @@
       out.push({ g: g, score: score, tags: tags, text: text, live: kind === "live", quiet: quiet || why[0].sc <= 30 || why[0].tag === "Spotlight" });
     });
     out.sort(function (a, b) { return b.score - a.score; });
-    // the quiet ones (a ranked team, winning records, national TV, an early cup round) only fill in on a light day
-    var strong = out.filter(function (s) { return !s.quiet; });
-    if (strong.length >= 6) out = strong;
     // at most four live games, so the day's big games still lead the sheet
     var nLive = 0; out = out.filter(function (s) { return !s.live || ++nLive <= 4; });
-    // some variety: at most three from one league while others qualify, twelve in all
-    var pick = [], per = {}, nMax = 12;
-    out.forEach(function (s) { if (pick.length < nMax && (per[s.g.league] || 0) < 3) { pick.push(s); per[s.g.league] = (per[s.g.league] || 0) + 1; } });
-    out.forEach(function (s) { if (pick.length < nMax && pick.indexOf(s) === -1) pick.push(s); });
+    // DJ (Dec 29): "a few more suggestions listed". Up to 18 big games; when a day has fewer, the quiet ones (a ranked team,
+    // winning records, national TV, an early cup round) fill the list to 14. Some variety: at most three from one league
+    // (big or quiet) while others qualify.
+    var pick = [], per = {};
+    var take = function (list, nMax) {
+      list.forEach(function (s) { if (pick.length < nMax && (per[s.g.league] || 0) < 3) { pick.push(s); per[s.g.league] = (per[s.g.league] || 0) + 1; } });
+      list.forEach(function (s) { if (pick.length < nMax && pick.indexOf(s) === -1) pick.push(s); });
+    };
+    take(out.filter(function (s) { return !s.quiet; }), 18);
+    take(out.filter(function (s) { return s.quiet; }), 14);
     pick.sort(function (a, b) { return b.score - a.score; });
     return pick;
   }
