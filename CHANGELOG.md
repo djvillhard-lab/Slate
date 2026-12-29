@@ -6,6 +6,10 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.4.1 (Dec 29, 2026)
+TestFlight: 4.0.3, no new build (web only)
+- Explore (DJ: "Make picks tab doesn't need the filters up top"): Make Picks no longer shows the league buttons (All, the leagues, More) under the tabs. They're still on Home. By week keeps its own league buttons, which only narrow your results.
+
 ## 4.4.0 (Dec 29, 2026)
 TestFlight: 4.0.3, no new build (web only)
 - What's new: the hockey Live feed shows how each shot was taken and from how far, like "Wrist shot from 35 feet, saved by Carter Hart". (DJ asked how the player shot and where they were on the ice.)

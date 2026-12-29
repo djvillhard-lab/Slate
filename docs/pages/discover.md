@@ -185,3 +185,6 @@ DJ, of Santa and a giant egg over "Bowl Tuesday": "What is this picture???"
 - Nothing in the league's feed: `nlTeamPic` reads the ESPN stories of the teams in the first three games (up to six requests, once per visit), last 21 days, and prefers a headline naming the game itself (`note`, e.g. Pop-Tarts Bowl). Still nothing: no photo.
 - The photo's place is held empty while those load. The saved pick's key starts with `2|` so phones dropped the old photo.
 - index.html is at its download budget (727.9 of 728 KB): the next feature needs trimming first or DJ's yes to raise it.
+
+## The league row is Home's only (4.4.1, Dec 29, 2026)
+DJ: "Make picks tab doesn't need the filters up top". `dvRender` adds `dvLgBar` to `.dv-pin` only when `dv.tab` is "home" (league pages count as Home). Make Picks goes tabs, then Today / By week / All time. The league row inside By week (`dv.blg`) stays: it narrows the results, it doesn't leave the tab.

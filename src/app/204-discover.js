@@ -815,7 +815,9 @@
     if (dv.lg && !dvLgsOf(dv.lg)) dv.lg = "";
     var pin = el("div", "dv-pin"), st = el("div", "dv-tabs"); st.setAttribute("role", "group"); st.setAttribute("aria-label", "Explore");
     [["home", "Home"], ["play", "Make Picks"]].forEach(function (t) { var on = dv.tab === t[0], b = el("button", null, t[1]); b.type = "button"; b.setAttribute("aria-pressed", on ? "true" : "false"); b.addEventListener("click", function () { if (on && !dv.lg && !dv.lgMore) return; dv.tab = t[0]; dv.lg = ""; dv.lgMore = false; renderNews(true); window.scrollTo(0, 0); }); st.appendChild(b); });
-    pin.appendChild(st); pin.appendChild(dvLgBar(isl)); wrap.appendChild(pin);
+    pin.appendChild(st);
+    // 4.4.1 (DJ, Dec 29: "Make picks tab doesn't need the filters up top"): the league row is Home's only
+    if (dv.tab === "home") pin.appendChild(dvLgBar(isl)); wrap.appendChild(pin);
     if (dv.lgMore) wrap.appendChild(dvLgSheet());
     // 3.204.2 (DJ: "the filter on explore page should stay top of the page when scrolling"): pinned just under the top bar
     var hd = document.querySelector("#pane-r > header.top") || document.querySelector("header.top"); wrap.style.setProperty("--dv-top", (hd && getComputedStyle(hd).position === "sticky" ? hd.offsetHeight : 0) + "px");
