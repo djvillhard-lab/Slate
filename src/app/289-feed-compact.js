@@ -45,7 +45,9 @@
       if (!bk || !btn.offsetWidth || !bk.offsetWidth || root.classList.contains("dock-away") || (dk && (dk.classList.contains("n3-away") || dk.style.transform))) return;
       var r = bk.getBoundingClientRect(), m = btn.getBoundingClientRect(), k = m.width ? btn.offsetWidth / m.width : 1;  // k: page zoom, if any
       if (r.width < 20 || r.bottom > window.innerHeight + 1) return;
-      var rr = Math.round((window.innerWidth - r.left + 8) * k) + "px", bb = Math.round((window.innerHeight - r.bottom) * k) + "px";
+      // the left page of two (288-panes.js): Back is in the bottom LEFT corner there, so the button goes on its other side, past the layout button
+      var railL = root.classList.contains("pn-rail") && root.classList.contains("pn-left");
+      var rr = Math.round((railL ? window.innerWidth - r.right - 8 - 64 - m.width : window.innerWidth - r.left + 8) * k) + "px", bb = Math.round((window.innerHeight - r.bottom) * k) + "px";
       if (btn.style.getPropertyValue("--fdc-r") !== rr) btn.style.setProperty("--fdc-r", rr);
       if (btn.style.getPropertyValue("--fdc-b") !== bb) btn.style.setProperty("--fdc-b", bb);
     }

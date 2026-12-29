@@ -124,4 +124,11 @@ DJ: "Fix the duo two page unfolded experience. It gets stuck constantly and I ca
 - `slatePaneSync` never turns two pages into full screen by itself any more.
 - `pnAct()` = the page touched last (the right page when one page is full screen). The app's own buttons (`SlateApp.go/back/...`), `paneSyncMsg` and the Labs sidebar (`sdSync`, `SlateApp.side`) use it. With the sidebar up, `.pn::before` draws a 3px accent line over the active half (`.pn-act-l` = left).
 - Check with scripts in git history of this note: drive both frames from `--eval` at `--sizes open --two` (add `SlateApp.setStrip(true); SlateApp.setInset(84)`), `--pane left --tap "#n3-bar [data-p=lineup]"` for a real tap on the left bar, `--sizes sbopen --two` for the sidebar.
-- Open (DJ, same night): "I like the idea of two navigation bars on the outside of the pages". Asked DJ where exactly (card); not built yet.
+
+## Upright bars on the outer edges (3.323.0, DJ Dec 28, 2026)
+DJ: "For duo full screen unfolded horizontal, I like the idea of two navigation bars on the outside of the pages." Built as Claude's reading (a card asking upright edges / bottom outer corners / as shipped was still open at ship time; if DJ picks another, only the block at the end of 097-panes.css changes).
+- `pnMark()` sets `html.pn-rail` on both pages whenever two are in view (`!PN.full`: plain two pages or opens-beside). All styling is the last block of `097-panes.css`: `.n3-bar` becomes a 56px column (4 rows of 54px) at `bottom: 64px` on the outer edge, `.n3-dr` under it, `.n3-bd` above it (`bottom: 298px`), Today beside the day arrows, `.n3-row` a 78px column beside the bar, News' `.n3-fb` in the outer corner.
+- `body` gets a 68px gutter on that edge only while the bar shows (`[data-n3bar]`), and `n3-away` is cancelled there (the bar stays while reading down). The day arrows are 80px wide, so they overlap the page's bottom corner by 18px.
+- Pages with Back have no gutter; on the left page `nav.dock` and `.n3-lay2` move to the bottom left, and `place()` in 289-feed-compact.js puts the Focus button to their right.
+- Not applied with the Labs bar (`data-l5`) or the Labs sidebar (`data-side`). Three pages only (`data-nav3`).
+- Check at the real size: `shots.py lineup --sizes open --two --resize 951x669`. The plain `open` size (765 wide) leaves each page only 291px beside the bar, narrower than the real phone (about 400), and the Glass header crowds there.

@@ -5,6 +5,13 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.323.0 (Dec 28, 2026)
+TestFlight: 3.296.0, no new build (web only)
+What's new: on the unfolded Duo with two pages, each page's bar stands upright on its outside edge.
+- The left page's bar runs down the far left and the right page's down the far right, under each thumb. From the bottom up: the day arrows, then Explore, Slate, All games and the layout button, then Board.
+- The page moves over to make room, so the bar never covers a card and no longer hides while you read down. The hammer's other pages open as a column beside the bar.
+- On a game or Live feed, the left page's Back, layout and Focus buttons sit in its bottom left corner. One page full screen, the folded Duo and regular iPhones are unchanged.
+
 ## 3.322.0 (Dec 28, 2026)
 TestFlight: 3.296.0, no new build (web only)
 What's new: the new user setup asks which leagues you follow first, then asks about only those.

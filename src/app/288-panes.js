@@ -161,6 +161,7 @@
       // the left side never has its own menu or Back (DJ). Unlocked, it also opens things on the right side.
       var was = d.className;
       d.classList.toggle("pn-left", left); d.classList.toggle("pn-fwd", left && !!PN.beside); d.classList.toggle("pn-right", !left);
+      d.classList.toggle("pn-rail", !PN.full);   // two pages in view: each page's bar stands upright on its outer edge (097-panes.css)
       d.classList.toggle("pn-full", !!PN.full && !left); d.classList.toggle("pn-beside", !!PN.beside && !left);
       // DJ (Nov 28): "Buttons in top corner are covered in this view". The clock and Wi-Fi sit over the top right of the
       // right side (and of a full-screen page). This page knows how wide they are (--strip-w, from the app); the side

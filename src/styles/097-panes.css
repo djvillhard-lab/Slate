@@ -195,3 +195,34 @@ html.in-pane.pn-right[data-nav3]:not([data-n3bar]) nav.dock #dock-back:not([hidd
 .pn::before { content: ""; display: none; grid-row: 1; grid-column: 3; align-self: start; justify-self: stretch; height: 3px; margin: 0 16px; border-radius: 0 0 3px 3px; background: var(--accent); position: relative; z-index: 3; pointer-events: none; }
 .pn.pn-act-l::before { grid-column: 1; }
 html[data-side].panes .pn:not(.pn-one)::before { display: block; }
+
+/* ---------- DJ, Dec 28, 2026: "two navigation bars on the outside of the pages" ----------
+   With two pages in view (html.pn-rail, set by pnMark in 288-panes.js: plain two pages, or a page with something opened
+   beside it) each page's bar stands upright on its OUTER edge: the left page's down the far left, the right page's down
+   the far right, under the thumb of the hand holding that side. From the bottom up: the day arrows, the bar (Explore,
+   Slate, All games, layout), Board. The page keeps a 68px gutter there while the bar shows, so the bar never covers a card
+   and never has to hide while reading down. The hammer's other pages open as a column beside the bar. On a page with Back
+   (a game, a Live feed) there is no gutter; the left page's Back and layout button sit in its bottom LEFT corner.
+   Not with the Labs bar (data-l5) or the Labs sidebar (data-side), which draw their own. */
+html.pn-rail.pn-left[data-nav3][data-n3bar]:not([data-l5]):not([data-side]) body { padding-left: 68px; }
+html.pn-rail.pn-right[data-nav3][data-n3bar]:not([data-l5]):not([data-side]) body { padding-right: 68px; }
+html.pn-rail[data-nav3]:not([data-l5]) .n3-bar:not(#_) { left: auto; right: 6px; bottom: 64px; transform: none; width: 56px; height: auto; padding: 5px 0; grid-template-columns: 1fr; grid-template-rows: repeat(4, 54px); }
+html.pn-rail.pn-left[data-nav3]:not([data-l5]) .n3-bar:not(#_) { left: 6px; right: auto; }
+html.pn-rail[data-nav3]:not([data-l5]) .n3-lay::before { left: 9px; right: 9px; top: -5px; bottom: auto; width: auto; height: 1px; }
+html.pn-rail[data-nav3]:not([data-l5]) .n3-dr:not(#_) { right: 6px; }
+html.pn-rail.pn-left[data-nav3]:not([data-l5]) .n3-dr:not(#_) { right: auto; left: 6px; }
+html.pn-rail[data-nav3]:not([data-l5]) .n3 .n3-dt:not(#_) { bottom: 5px; right: 94px; transform-origin: 100% 50%; }
+html.pn-rail.pn-left[data-nav3]:not([data-l5]) .n3 .n3-dt:not(#_) { right: auto; left: 94px; transform-origin: 0 50%; }
+html.pn-rail[data-nav3]:not([data-l5]) .n3-bd:not(#_) { left: auto; right: 6px; bottom: 298px; }
+html.pn-rail.pn-left[data-nav3]:not([data-l5]) .n3-bd:not(#_) { left: 6px; right: auto; }
+html.pn-rail[data-nav3]:not([data-l5]) .n3-row:not(#_) { left: auto; right: 70px; bottom: 64px; transform: none; width: 78px; height: auto; padding: 6px 0; grid-template-columns: 1fr; animation-name: n3Grow; transform-origin: 100% 60%; }
+html.pn-rail.pn-left[data-nav3]:not([data-l5]) .n3-row:not(#_) { left: 70px; right: auto; transform-origin: 0 60%; }
+html.pn-rail[data-nav3]:not([data-l5]) .n3-fb:not(#_) { right: 6px; bottom: 0; }
+html.pn-rail.pn-left[data-nav3]:not([data-l5]) .n3-fb:not(#_) { right: auto; left: 6px; }
+html.pn-rail[data-nav3]:not([data-l5]) .n3-fp:not(#_) { right: 62px; bottom: 0; }
+html.pn-rail.pn-left[data-nav3]:not([data-l5]) .n3-fp:not(#_) { right: auto; left: 141px; }
+/* the gutter is the bar's own: it stays put while reading down */
+html.pn-rail[data-nav3][data-n3bar]:not([data-l5]) .n3.n3-away > :not(.n3-scrim) { translate: none; opacity: 1; pointer-events: auto !important; }
+/* a page with Back: the left page's Back and layout button move to its outer corner */
+html.pn-rail.pn-left[data-nav3]:not([data-side]) nav.dock:not(#_):not(#_) { right: auto !important; left: 12px !important; }
+html.pn-rail.pn-left[data-nav3] .n3-lay2:not(#_) { right: auto; left: 74px; }
