@@ -5,6 +5,11 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.323.1 (Dec 28, 2026)
+TestFlight: 3.296.0, no new build (web only)
+- New user setup (DJ): the men's and women's college hoops pages no longer offer Tournaments. Holiday events, conference challenges and conference tournaments add too many games for most people. They can turn on the ones they want, or all of them, in Settings > Slate rules > Events. Your teams' tournament games still come along.
+- College hoops Rivalries now names basketball rivalries (Duke–North Carolina, Kentucky–Louisville, Indiana–Purdue), not the Iron Bowl. College football keeps its own.
+
 ## 3.323.0 (Dec 28, 2026)
 TestFlight: 3.296.0, no new build (web only)
 What's new: on the unfolded Duo with two pages, each page's bar stands upright on its outside edge.

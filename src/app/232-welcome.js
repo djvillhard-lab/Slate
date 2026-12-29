@@ -52,7 +52,10 @@
     out.push(k === "nfl" ? ["tv", "Prime time", "Thursday, Sunday and Monday nights."] : ["tv", "On national TV", optInfo(k, "national").p]);
     if (has("rival")) out.push(["riv", soc ? "Derbies" : "Rivalries", optInfo(k, "rival").p + (k === "nfl" ? " Division games too." : "")]);
     var tour = { ncaaf: ["Bowls and the Playoff", "Conference title games, bowls and the College Football Playoff."], ncaam: ["Tournaments", "Holiday events, conference challenges, conference tournaments and March Madness."], nfl: ["Playoffs", "The playoffs and the Super Bowl."], nba: ["NBA Cup and playoffs", "Every Cup game, the play-in and the playoffs."], nhl: ["Playoffs and outdoor games", "The Stanley Cup playoffs, the Winter Classic and other special games."], wnba: ["Playoffs", "The WNBA playoffs and Finals."], mlb: ["Postseason", "The Wild Card round through the World Series."], ucl: ["Knockout rounds", "The round of 16 through the final."], intl: ["Games that count", "World Cup and qualifiers, Nations League, Gold Cup, Copa América, the Euros. No friendlies."], mls: ["Playoffs and finals", "MLS Cup playoffs and finals."] };
-    tour.ncaaw = tour.ncaam; tour.uel = tour.ucl;
+    tour.uel = tour.ucl;
+    // 3.323.1 (DJ: college hoops tournaments add "too many games for a typical user"): no tournaments choice in setup for
+    // men's or women's college hoops; people pick the ones they want later in Settings > Slate rules
+    delete tour.ncaam;
     var t = tour[k] || (soc ? ["Cups and finals", "Cup ties, derbies and finals."] : null);
     if (t) out.push(["tour", t[0], t[1]]);
     out.push(["mine", "Only my teams", ""]);
