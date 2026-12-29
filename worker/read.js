@@ -351,7 +351,7 @@ export function readCheck(ans, F) {
   if (!t) return id === "none" ? "" : "a call without a line";
   if (t.length < 25) return "it was too short"; if (t.length > 160) return "it was too long (" + t.length + " characters, 130 at most)";
   if (!/[.?]$/.test(t)) return "the sentence was not finished";
-  if ((t.replace(/\b\d(st|nd|rd|th)\b/g, "").match(/\d+/g) || []).length > 4) return "it was a list of numbers";
+  if ((t.replace(/\b\d(st|nd|rd|th)\b/g, "").match(/\d+/g) || []).length > (F.sport === "hoops" ? 5 : 4)) return "it was a list of numbers";
   if (/[{}<>*#_`!—–]|\p{Extended_Pictographic}/u.test(t)) return "it had an exclamation mark, a dash or stray symbols";
   if (/(^|[^\w'’])(I|I['’]\w+|me|my|we|we['’]\w+|our|us|you|your)(?![\w'’])/i.test(t)) return "it used I, we or you";
   if (/\b(never|career|ever)\b/i.test(t) && !/this season|today/i.test((t.match(/[^.?]*\b(never|career|ever)\b[^.?]*/i) || [""])[0])) return "it said never or ever, and the numbers only cover this season";

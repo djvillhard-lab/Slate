@@ -121,13 +121,15 @@ export function hoopsMoment(G, reads, now) {
   if (G.brk || L.kind === "end") return null;
   const lead = Math.abs(L.lead); if (L.per >= G.reg && (L.left < 20 || lead >= 25 || (L.left < 240 && lead >= 16))) return null;   // the result is settled, or no time left to say anything
   const len = L.per > G.reg ? 300 : G.men ? 1200 : G.nba ? 720 : 600, max = L.per > G.reg ? 2 : G.men ? 6 : 3, yes = (why) => ({ why, poss: "p" + L.per, pid: L.id });
-  const mine = reads.filter((x) => x.poss === "p" + L.per && !x.stop); if (mine.filter((x) => x.text).length >= max || mine.length >= max * 2) return null;
+  const mine = reads.filter((x) => x.poss === "p" + L.per && !x.stop); if (mine.filter((x) => x.text).length >= max || mine.length >= max * 3) return null;
   const from = last ? P.findIndex((x) => x.id === last.pid) : -1, was = P[from], news = P.slice(from + 1).filter((x) => !/^(sub|other)$/.test(x.kind)); if (!news.length || (last && now - Date.parse(last.at) < 60000)) return null;
   const gone = was && was.per === L.per ? was.left - L.left : len - L.left, run = runNow(P), old = runNow(P.slice(0, from + 1));   // game time since the last line, or since this quarter began
   if (L.per > 1 && !mine.length && !(said && said.stop && was === P.find((x) => x.id === said.pid)) && gone >= 60 && gone < 240) return yes("a new period is under way");
   if (last && gone >= 60 && run.n >= 8 && (old.side !== run.side || old.n < 8)) return yes("a run of " + run.n + " points in a row");
   if (was && gone >= 45 && L.per >= G.reg && L.left <= 300 && lead <= 6 && Math.sign(was.lead) !== Math.sign(L.lead)) return yes("the lead changed hands or the game is tied, late");
-  return gone >= 210 ? yes("a long stretch") : null;
+  // a try that ended quiet doesn't start the wait over: ask again 75 seconds of game time later (Dec 29, 2026: two early quiet tries left Virginia at Clemson with nothing for ten minutes)
+  const s = said && P.find((x) => x.id === said.pid), dry = s && s.per === L.per ? s.left - L.left : len - L.left;
+  return dry >= 210 && gone >= (last && last.text ? 210 : 75) ? yes("a long stretch") : null;
 }
 
 // ---- what Claude is given ----
