@@ -1,5 +1,5 @@
 # App-wide search
-Last updated: Nov 19, 2026, 3.119.0
+Last updated: Dec 29, 2026, 3.330.0
 
 Code: `src/app/236-search.js` (its styles are in the same file, `FIND_CSS`, so no shared stylesheet is touched).
 One line each in shared files: `240-chrome.js` (the magnifier `#btn-find` shows on every page), `270-wiring.js`
@@ -18,6 +18,23 @@ One line each in shared files: `240-chrome.js` (the magnifier `#btn-find` shows 
   stops, 3+ letters, cached per query. Only leagues Slate follows (`FIND_LG`; national-team slugs go to `intl`).
   Tap = `openPlayer` sheet on top of the search; its Close or Back returns to the search.
 - Back closes the search; it remembers the last query (selected, so typing replaces it).
+
+## Ask Slate (3.330.0, DJ, Dec 29, 2026)
+Questions and requests typed in the same box. Page: `src/app/237-ask.js`. Server: `worker/ask.js` (`POST /api/ask`).
+- **Who:** DJ's account and `tester` only (`askOn()` on the page, `askOpen()` on the server; change both to open it up). When it
+  opens to everyone: add a step to the app tour (`234-tour.js`) and decide if questions need their own daily limit.
+- **Claude only returns a plan** (structured output: which game numbers, which rule id, which stat key, which page). It never
+  writes a word or number people see, so it can't invent a stat, and feed text can't steer it. `askPlan` drops anything not on the list.
+- **Why:** `askWhy` runs the engine's own tests (`ruleHits`, `MATCH`, `eventOn`, limits, added or taken off by hand).
+- **Do:** every change is listed and waits for a tap; Undo restores rules, teams and the day's added/removed lists. Only the
+  person's own slate, rules and teams. Changes to rules are tried on a copy first to say how many games they add.
+- **Look up:** the Stats page's lists (`lgstats.js`) plus `EXTRA` in `ask.js`. Assist-to-turnover uses ESPN's own ranked order; if
+  ESPN's order and the numbers shown disagree, there's no answer. Left out: college hoops assist-to-turnover (ESPN's list has no
+  minimum), NHL time on ice (goalies come first), college rushing average (values missing). Current season only.
+- **Can't:** says so, shows the closest page, and "Send this to DJ" posts to `/api/feedback` with page "Ask Slate".
+- **Another day:** "tomorrow" offers a button that opens that day and asks again, since games are read from the day showing.
+- **Cost and limit:** runs on a tap or Return only; counts toward the 10-a-day cap (none for DJ) and the daily budget.
+- **Testing without spending:** override `window.fetch` for `/api/ask` with `shots.py --init`.
 
 ## Open
 - No recent searches and nothing shown before typing beyond a one-line hint.

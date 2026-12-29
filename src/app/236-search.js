@@ -70,7 +70,7 @@
     ["autocomplete", "autocorrect", "autocapitalize"].forEach(function (a) { inp.setAttribute(a, "off"); });
     inp.setAttribute("spellcheck", "false"); inp.setAttribute("enterkeyhint", "search");
     inp.addEventListener("input", function () { FIND.q = inp.value; FIND.more = false; findDraw(); findPlayersSoon(); });
-    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") inp.blur(); });
+    inp.addEventListener("keydown", function (e) { if (e.key !== "Enter") return; inp.blur(); if (askOn() && askLooks(FIND.q) && !(askMine() && ASK.res)) askGo(); });  // 3.330.0: Return on a question asks Slate
     sh.appendChild(inp);
     var res = el("div", "find-res"); res.id = "find-res"; res.setAttribute("aria-live", "polite");
     // scrolling the results puts the keyboard away, so the whole list is in reach
@@ -82,6 +82,7 @@
   }
   function openFind() {
     var bd = findSheet(), inp = $("find-in");
+    var ph = askOn() ? "Search, or ask Slate anything" : "Teams, players or games"; if (inp.placeholder !== ph) inp.placeholder = ph;
     bd.classList.add("open"); findDraw();
     // the keyboard comes up with the box ready; it starts with the last search so a second look is one tap
     setTimeout(function () { inp.focus(); try { inp.select(); } catch (e) {} }, 60);
@@ -176,7 +177,7 @@
   // ---- players: ESPN's search, a moment after typing stops ----
   function findPlayersSoon() {
     clearTimeout(FIND.timer);
-    var q = normT(FIND.q); if (q.length < 3 || FIND.cache[q]) return;
+    var q = normT(FIND.q); if (q.length < 3 || FIND.cache[q] || (askOn() && askLooks(FIND.q))) return;
     FIND.timer = setTimeout(function () { findPlayers(q); }, 300);
   }
   function findPlayers(q) {
@@ -225,8 +226,9 @@
     var q = FIND.q.trim();
     if (!normT(q)) {
       box.appendChild(el("p", "find-note", "Find a team, a player, or a game on " + (state.date === todayInHome() ? "today's" : fmtDate(state.date, { weekday: "long" }) + "'s") + " schedule by team, conference or channel."));
-      return;
+      askDraw(box, ""); return;
     }
+    var asked = askDraw(box, q);  // 3.330.0: a question or request (237-ask.js)
     var teams = findTeams(q), gs = findGames(q), pk = normT(q), pc = FIND.cache[pk];
     if (teams.length) { findHead(box, "Teams"); teams.forEach(function (t) { box.appendChild(findTeamRow(t)); }); }
     if (gs.length) {
@@ -240,6 +242,7 @@
         box.appendChild(mb);
       }
     }
+    if (asked && !pc) return;
     if (pk.length >= 3) {
       if (pc && pc.list.length) { findHead(box, "Players"); pc.list.forEach(function (p) { box.appendChild(findPlayerRow(p)); }); }
       else if (!pc || pc.busy) { if (!teams.length && !gs.length) findHead(box, "Players"); box.appendChild(el("p", "find-wait", "Looking up players…")); }

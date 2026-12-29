@@ -7,8 +7,8 @@
 // NFL's own minimum instead), NBA and college PER, MLB opponents' average (position players with one inning).
 import { usLeague, soccerLeague } from "./tranks.js";
 
-const n1 = (v) => v.toFixed(1), n2 = (v) => v.toFixed(2), n0 = (v) => String(Math.round(v)), pc = (v) => (v <= 1 ? v * 100 : v).toFixed(1) + "%", p1 = (v) => v.toFixed(1) + "%";
-const avg = (v) => v.toFixed(3).replace(/^0/, ""), pm = (v) => (v > 0 ? "+" : "") + Math.round(v), pm1 = (v) => (v > 0 ? "+" : "") + v.toFixed(1), th = (v) => String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g, ",");
+export const n1 = (v) => v.toFixed(1), n2 = (v) => v.toFixed(2), n0 = (v) => String(Math.round(v)), pc = (v) => (v <= 1 ? v * 100 : v).toFixed(1) + "%", p1 = (v) => v.toFixed(1) + "%";
+export const avg = (v) => v.toFixed(3).replace(/^0/, ""), pm = (v) => (v > 0 ? "+" : "") + Math.round(v), pm1 = (v) => (v > 0 ? "+" : "") + v.toFixed(1), th = (v) => String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g, ",");
 // player stats: [group, [[ESPN category, label, how it's written, 1 = fewest is best], ...]]
 const HOOPS = [["Per game", [["pointsPerGame", "Points", n1], ["reboundsPerGame", "Rebounds", n1], ["assistsPerGame", "Assists", n1], ["stealsPerGame", "Steals", n1], ["blocksPerGame", "Blocks", n1], ["3PointsMadePerGame", "Threes made", n1], ["minutesPerGame", "Minutes", n1]]],
   ["Shooting", [["fieldGoalPercentage", "Field goal %", pc], ["3PointPct", "3-point %", pc], ["FreeThrowPct", "Free throw %", pc]]], ["Season", [["doubleDouble", "Double-doubles", n0], ["points", "Total points", th]]]];
@@ -16,7 +16,7 @@ const FB_OFF = [["passingYards", "Passing yards", th], ["passingTouchdowns", "Pa
 const FB_DEF = [["sacks", "Sacks", (v) => String(Math.round(v * 2) / 2)], ["interceptions", "Interceptions", n0], ["totalTackles", "Tackles", n0], ["passesDefended", "Passes defended", n0]];
 const FOOT = [["Offense", FB_OFF], ["Defense", FB_DEF], ["Kicking", [["totalPoints", "Points scored", n0]]]];
 const SOC = [["Attack", [["G", "Goals", n0], ["A", "Assists", n0], ["totalShots", "Shots", n0], ["shotsOnTarget", "Shots on target", n0]]], ["Keepers and discipline", [["saves", "Saves", n0], ["yellowCards", "Yellow cards", n0]]]];
-const PLAYERS = {
+export const PLAYERS = {
   nba: HOOPS, wnba: HOOPS, ncaam: HOOPS, ncaaw: HOOPS, nfl: FOOT, ncaaf: FOOT.slice(0, 2),
   nhl: [["Skaters", [["points", "Points", n0], ["goals", "Goals", n0], ["assists", "Assists", n0], ["plusMinus", "Plus-minus", pm], ["penaltyMinutes", "Penalty minutes", n0]]],
     ["Goalies", [["wins", "Wins", n0], ["savePct", "Save %", avg], ["avgGoalsAgainst", "Goals against average", n2, 1], ["shutouts", "Shutouts", n0]]]],
@@ -32,7 +32,7 @@ const T_FOOT = [["Offense", [["passing.totalpointspergame", "Points a game", n1]
   ["Overall", [["miscellaneous.turnoverdifferential", "Turnover difference", pm]]]];
 const T_SOC = [["Attack", [["offensive.totalgoals", "Goals", n0], ["offensive.avgexpectedgoals", "xG a game", n2], ["offensive.totalshots", "Shots", n0], ["offensive.shotsontarget", "Shots on target", n0], ["offensive.possessionpct", "Possession %", p1]]],
   ["Defense", [["goalkeeping.goalsconceded", "Goals against", n0, 1], ["goalkeeping.avgexpectedgoalsconceded", "xG against a game", n2, 1], ["goalkeeping.cleansheet", "Clean sheets", n0]]], ["Overall", [["general.goaldifference", "Goal difference", pm]]]];
-const TEAMS = {
+export const TEAMS = {
   nba: T_HOOPS, wnba: T_HOOPS, ncaam: T_HOOPS, ncaaw: T_HOOPS, nfl: T_FOOT, ncaaf: T_FOOT,
   nhl: [["Offense", [["offensive.avggoals", "Goals a game", n2], ["offensive.powerplaypct", "Power play %", p1], ["offensive.shootingpct", "Shooting %", p1]]],
     ["Defense", [["defensive.avggoalsagainst", "Goals against a game", n2, 1], ["defensive.penaltykillpct", "Penalty kill %", p1], ["defensive.savepct", "Save %", avg], ["defensive.shutouts", "Shutouts", n0], ["penalties.penaltyminutes", "Penalty minutes", n0, 1]]]],
@@ -45,7 +45,7 @@ const get = async (u) => (await get1(u)) || get1(u);   // ESPN drops one of thes
 const key4 = (v) => Math.round(v * 1e4);
 // 1, 2, 2, 4: tied values share a place
 function places(vals) { let at = 0; return vals.map((v, i) => { if (!i || key4(v) !== key4(vals[i - 1])) at = i + 1; return at; }); }
-function seasonText(s, lg) {
+export function seasonText(s, lg) {
   const m = /^\d{4}(-\d{2})?/.exec(String((s || {}).displayName || "")); if (!m) return "This season";
   const over = s.endDate && new Date(s.endDate) < new Date();
   return m[0] + " season" + (over ? ", final" : "") + (lg === "ncaaf" ? ", bowl games included" : "");

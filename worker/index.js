@@ -33,6 +33,7 @@ import { wireRoute } from "./wire.js";
 import { movedRoute } from "./moved.js";  // players who left a team, and where they went (3.313.0)
 import { LW_V, LW_MIN, lastMatches, lineupOuts, lineupPrompt, lineupCheck } from "./lineup-why.js";  // why last match's starters are out of a soccer lineup
 import { playRoute } from "./play.js";
+import { askRoute } from "./ask.js";  // Ask Slate: questions and requests typed in Search (3.330.0)
 import { checkPage } from "./cards.js";  // Discover's games: picks and the weekly leaderboard (3.202.0)
 import { wireDue, wireSoon, WIRE_AUTO, SOC, soccerWord } from "./newswire.js";  // the News wire, written without a tap when there is news (3.138.0)
 
@@ -514,6 +515,10 @@ export default {
       const me = keep ? { id: "", admin: true } : await whoIs(env, p && p.pass); if (!me) return json({ error: "Wrong passcode" }, 403);
       const ask = (schema, words) => claudeStream(env, { model: MODEL, max_tokens: 1500, output_config: { effort: "low", format: { type: "json_schema", schema } }, messages: [{ role: "user", content: words }] }).catch((e) => { console.log("read", String(e).slice(0, 160)); return null; });
       return readRoute(env, me, p, { json, ctx, getDoc, putDoc, mergeDoc, ask, logUsage, ctDay, keep });
+    }
+    if (url.pathname === "/api/ask" && req.method === "POST") {
+      if (!apiKey(env) || !env.SUPABASE_SECRET) return json({ error: "Ask Slate isn't set up yet." }, 503);
+      return askRoute(req, env, { json, ctx, whoIs, getDoc, claude: (b) => claudeStream(env, b), logUsage, ctDay, model: MODEL, sb: { url: SB, key: env.SUPABASE_SECRET } });
     }
     // Learn more on an Explore story (Web 3.262.0, DJ, Dec 16, 2026): on a tap, Claude reads up on the story (web search) and
     // writes the background, why it matters and what's next. One write-up per story, shared by everyone (live/learn-<key>,
