@@ -232,13 +232,51 @@
   // had arrived and picked again after. Now the pick for this card is remembered on the phone and shown at once; the first
   // time a roster is still on its way the photo's place is held empty ({ wait: true }) and only the final pick is drawn.
   function nlFeaturePic(F, M) {
-    var best = nlFeaturePick(F, M), wait = Object.keys(nl.rost).some(function (k) { return nl.rost[k].busy; }), key = String((M.doc || {}).date || "") + "|" + F.title + "|" + (F.lg || ""), sv = null;
+    var best = nlFeaturePick(F, M), wait = Object.keys(nl.rost).some(function (k) { return nl.rost[k].busy; }) || (!best && nl.tfWait), key = "2|" + String((M.doc || {}).date || "") + "|" + F.title + "|" + (F.lg || ""), sv = null;
     try { sv = JSON.parse(localStorage.getItem("slate-fpic") || "null"); } catch (e) {}
     if (wait) return sv && sv.k === key && sv.img ? { img: sv.img } : { img: "", wait: true };
     try { if (best && best.img) localStorage.setItem("slate-fpic", JSON.stringify({ k: key, img: best.img })); } catch (e) {}
     return best;
   }
+  // 4.0.5 (DJ, of Santa and a giant egg over "Bowl Tuesday": "What is this picture???"): the photo came from a story on the
+  // night before's Holiday Bowl, picked because its headline said "Bowl" and the photo was dated today. A card about a whole
+  // day now only wears a photo of a team in one of its games: ESPN's caption names the team, or names a person the story's
+  // headline ties to the team. Off-field news (transfers, the draft, hirings) never counts.
+  var NL_OFF = /transfer|portal|\bdrafts?\b|declar|\bhir(e|es|ed|ing)\b|\bfir(e|es|ed|ing)\b|arrest|lawsuit|suspend|\bdie[sd]\b|death|surgery|out for|ranking|recruit/i;
+  function nlNames(name, lg) {
+    var t = nwTeam(name, lg), i = t && teamIndex().filter(function (x) { return x.name === t.name; })[0], o = [normT(name)]; if (i && i.s) o.push(i.s.replace(/ st$/, " state")); return o;
+  }
+  function nlSays(txt, names) {
+    var x = " " + normT(txt).replace(/ s /g, " ") + " ";
+    return names.some(function (n) { var m = n && new RegExp("(\\S*) " + n + " (?!state|tech|christian|southern|a and m|ohio)").exec(x); return m && !/^(north|south|east|west|.*ern|central|new)$/.test(m[1]); });   // "Virginia" isn't West Virginia or Virginia Tech
+  }
+  function nlShows(a, name, lg) {
+    var names = nlNames(name, lg); if (NL_OFF.test(a.title)) return false; if (nlSays(a.inm, names)) return true;
+    var who = normT(a.inm).split(" "), tt = " " + normT(a.title) + " ";
+    return who.length < 9 && nlSays(a.title, names) && who.some(function (w) { return w.length > 3 && tt.indexOf(" " + w + " ") !== -1 && names.join(" ").indexOf(w) === -1 && !/^(football|basketball|college|game|bowl|season|coach|team)$/.test(w); });
+  }
+  // no such photo in the league's own feed: the teams' own ESPN stories from the last three weeks (first three games, read
+  // once), best one about the very game (its bowl or event is in the headline)
+  nl.tf = {}; nl.tfWait = false;
+  function nlTeamPic(lg, gs, date) {
+    var best = null, top = 0, end = Date.parse(date + "T12:00:00Z"); if (!bxBase(lg)) return null;
+    gs.slice(0, 3).forEach(function (g) { [[g.away, g.aa], [g.home, g.ha]].forEach(function (t) {
+      if (!t[0] || !t[1]) return; var k = lg + "|" + t[1], c = nl.tf[k];
+      if (!c) { c = nl.tf[k] = { busy: true, list: [] }; rkFetch(bxApi(lg, "news?limit=25&team=" + encodeURIComponent(t[1]))).then(function (d) {
+        c.list = ((d || {}).articles || []).map(function (a) { var im = (a.images || []).filter(function (m) { return m && /^https:\/\//.test(m.url || "") && !/stitcher/.test(m.url); })[0] || {}; return { title: String(a.headline || ""), at: a.published || "", img: im.url || "", inm: String(im.name || "").replace(/\[[^\]]*\]/g, " ") + " " + String(im.caption || "") }; });
+        c.busy = false; nwRedraw();
+      }); }
+      if (c.busy) { nl.tfWait = true; return; }
+      c.list.forEach(function (a) {
+        var age = (end - Date.parse(a.at)) / 864e5; if (!a.img || !(age < 21) || /fantasy|betting|\bodds\b/i.test(a.title) || !nlShows(a, t[0], lg)) return;
+        var nt = normT(g.note), sc = 2 + (hasTeam(t[0]) ? 4 : 0) + (nt && normT(a.title).indexOf(nt) !== -1 ? 3 : 0) + (/\/photo\//.test(a.img) ? 1 : 0) - Math.max(0, age) / 30;
+        if (sc > top) { top = sc; best = a; }
+      });
+    }); });
+    return nl.tfWait ? null : best;
+  }
   function nlFeaturePick(F, M) {
+    nl.tfWait = false;
     var fkey = (String(F.title).toLowerCase().match(/[a-z]{6,}/) || [""])[0], fwd = function (t) { return String(t || "").toLowerCase().split(" ").pop(); }, fbest = null, fsc = 0;
     var fesc = function (t) { return String(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }, fin = function (txt, w) { return !!w && new RegExp("(^|[^a-z0-9])" + fesc(w) + "($|[^a-z0-9])").test(txt); };
     // 3.198.1 (DJ: "slate news uses football headline but a basketball picture"): the card said Monday Night in Tampa and
@@ -273,6 +311,8 @@
     // teams is in the game the card is about, a photo that shows that team wins: ESPN's own caption names the team or one of
     // its players (the team's roster from ESPN, read once). Only among photos already about the game (sc > 0), so the sport
     // never changes. A caption that also names the event (NBA Cup Finals) breaks a tie between two such photos.
+    if (fday) { var dg = fmain.filter(function (g) { return g.lg === lg; }), shown = dg.some(function (g) { return nlShows(a, g.away, lg) || nlShows(a, g.home, lg); });
+      if (!shown && !(a.kind === "Recap" && dg.some(function (g) { return [g.away, g.home].some(function (n) { return tg.indexOf(String(n).toLowerCase()) !== -1; }); }))) return; if (shown) sc = Math.max(sc, 2); }
     if (sc > 0 && favs.length) { var cap = " " + normT(a.inm || "") + " ", mine = favs.some(function (f) { return side(f.n) === 2 || f.who.some(function (w) { return cap.indexOf(" " + w + " ") !== -1; }); });
       if (mine) { sc += 4; if (favs.some(function (f) { return f.who.some(function (w) { return cap.indexOf(" " + w + " ") !== -1 && said.indexOf(" " + w + " ") !== -1; }); })) sc += 2;   // the player the write-up itself names (Jayson Tatum's Celtics)
         if (favs.some(function (f) { return f.opp.some(function (w) { return cap.indexOf(" " + w + " ") !== -1; }); })) sc += 2;   // and one that shows a player from each side is the matchup itself
@@ -281,6 +321,10 @@
     if (sc > 0 && fday && a.img.indexOf(ftd) !== -1) sc += a.kind === "Recap" ? 5 : 3;
     if (sc > fsc) { fsc = sc; fbest = a; }
     }); });
+    if (!fbest && fday && fmain.length && !(typeof nwx !== "undefined" && nwx.past)) {
+      var dl = fmain[0].lg; if (!M.per[dl]) nl.tfWait = true;   // the league's own feed is still on its way: hold the photo's place
+      else fbest = nlTeamPic(dl, fmain, String((M.doc || {}).date || ""));
+    }
     return fbest;
   }
   // 3.202.0: with DJ's Discover switch on, the page is Discover (204-discover.js); otherwise News, with the switch under it for DJ

@@ -177,3 +177,11 @@ DJ first tapped "Friends and family only", then: "All are users, there can be fr
 - League row (`dv.blg`): shows only when the week has 2+ leagues. It only hides games, so the day's numbers count what's shown, and a perfect night shows on All only.
 - Logos: picks only saved abbreviations, so `dvTeamName` finds the name in the app's team list by league and abbreviation, and falls back to the colored chip when two teams share an abbreviation. From 3.333.0 the server saves `an` / `hn` (full names) on each new pick (worker/play.js).
 - index.html is at its gzip budget (728 KB, under 100 bytes to spare after this release). The next feature will need a trim or DJ raising the budget.
+
+## The day card's photo shows a team from the card (4.0.6, Dec 29, 2026)
+DJ, of Santa and a giant egg over "Bowl Tuesday": "What is this picture???"
+- Cause: ESPN's story on the night before's Holiday Bowl matched the word "bowl" (the only telling word in the title) and its photo was dated that day.
+- `nlFeaturePick` (203-news-front.js), whole-day cards only: a photo counts only if `nlShows` says it shows a team in the card's games (ESPN's caption names the team, or names a person the headline ties to the team), or it is a recap tagged with one of them. Transfers, the draft, hirings and rankings (`NL_OFF`) never count.
+- Nothing in the league's feed: `nlTeamPic` reads the ESPN stories of the teams in the first three games (up to six requests, once per visit), last 21 days, and prefers a headline naming the game itself (`note`, e.g. Pop-Tarts Bowl). Still nothing: no photo.
+- The photo's place is held empty while those load. The saved pick's key starts with `2|` so phones dropped the old photo.
+- index.html is at its download budget (727.9 of 728 KB): the next feature needs trimming first or DJ's yes to raise it.
