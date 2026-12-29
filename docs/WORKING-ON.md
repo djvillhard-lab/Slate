@@ -8,3 +8,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 |---|---|---|---|
 | DJ | Slate: Game of the day label covers the buttons | `292-scenes.js`, `140-scenes.css` | 2026-12-29 04:12 |
 | DJ | New user setup (Every game stays on the page) | src/app/232-welcome.js | 2026-12-29 04:20 |
+| DJ | Unfolded Duo: two pages get stuck (each page its own bar and Back) | `288-panes.js`, `097-panes.css`, `283-three-pages.js`, `289-nav-labs.js`, `291-duo-sidebar.js`, `136-duo-sidebar.css`, `101-three-pages.css` | 2026-12-29 04:40 |
