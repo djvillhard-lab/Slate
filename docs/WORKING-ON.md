@@ -6,4 +6,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
-| DJ | New user setup (teams first, then every league) | src/app/232-welcome.js, src/styles/085-welcome.css, docs/pages/welcome.md | 2026-12-29 03:53 |

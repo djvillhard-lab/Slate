@@ -164,3 +164,18 @@ app" > TestFlight public link > log in to the app with the new passcode (their s
 - `window.slateWelcomePreview(name)` (admin only) opens the preview without the sign-up page; shots.py runs can drive it
   with `--eval` (override `window.slateIsAdmin` for the test account).
 - Welcome cards (DJ Dec 15, 3.253.11): he picked 1, 5 and 12 from a list of 12: Tonight's games picked for you, The story on tap, Yours top to bottom. Others offered: Worth a look, the Board, one-liners, Suggestions, On TV, morning brief, Box Office, Make Picks, team events.
+
+## Teams first, then every league (3.320.0, DJ Dec 28, 2026)
+- DJ: "have the user add their favorite teams, and then go through every league asking users how they want to set up their
+  slate rules for that league. So choices from all games to no games to only ranked matchups, to only playoffs, etc."
+  He wanted it right before sharing with new TestFlight people.
+- `wlQs`: teams, then `lg:<k>` for every league in `ORDER` that has `LG_OPTS` (leagues with one of their teams first,
+  `wlMyIn`), then golf (every tour in `EV_ORDER` and F1, always shown), max, after, wal. The leagues page is gone, and
+  `a.leagues` is now worked out from the answers (`wlSyncLgs`).
+- Each league page (`wlAnsList`): Every game first, the league's kinds, then Only my teams (with a team there) or
+  No <league> games (without). Every game and Only my teams / No games move on by themselves (unless they came from the
+  rules page to change one answer). "Skip the rest of the leagues" jumps to the golf page; skipped leagues stay off.
+- Titles shortened to "<League>: which games?" so the folded Duo shows the choices without the heading taking three lines.
+- DJ tries it from Settings > Account > Try the new user setup: it starts blank and saves nothing unless he taps Use these
+  as my rules on the rules page (then it saves when the preview closes, with his own teams).
+- Open: 18 leagues plus golf is a long run; if new people find it long, the next step is grouping the smaller soccer leagues.

@@ -203,3 +203,5 @@ html.side-col:not(.duo) .sheet.inv { padding-right: calc(16px + var(--strip-w, 0
 .wl-use .wl-p { margin: 0; }
 .wl-use-b { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
 .wl-use-b button { min-height: 44px; padding: 0 16px; }
+/* 3.320.0: every league gets a page, so a way out of the rest */
+.wl-rest { justify-self: start; }
