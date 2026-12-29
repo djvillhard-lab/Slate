@@ -178,6 +178,24 @@
   }
   function dvListed(ev) { var gs = dvList(); for (var i = 0; i < gs.length; i++) if (gs[i].ev === String(ev)) return gs[i]; return null; }
   function dvMine(ev, kind) { var k = dvMe() + "|" + ev + "|" + kind, doc = dvDoc(), sv = doc && doc.picks && doc.picks[k]; return dv.mine[k] !== undefined ? dv.mine[k] : sv ? sv.s : ""; }
+  // ----- the picks banner on Today's Slate (DJ, Dec 29: "If a user hasn't made their picks for the day yet, add a banner") -----
+  // Up while a game on today's list is still to start and none of today's games has a pick from you. Tapping it, closing it
+  // or making a pick ends it until tomorrow (the day is remembered on this phone). It waits for the saved picks to load, so
+  // it never flashes for someone who already picked, and asks the server for the day's list at most once a visit.
+  function dvNudge() {
+    var day = dvDay(), seen = day; try { seen = localStorage.getItem("slate-picks-hid"); } catch (e) {}
+    if (seen === day || !slatePass() || smOn() || tour.open || (dvDoc(), nw.docs[dvPath(dvWeek(Date.now()))]) === undefined) return null;
+    var gs = dv.ask.list ? (nw.docs["newsdeep/play-day-" + day] || {}).games || [] : dvList(), n = gs.filter(function (g) { return Date.parse(g.start) > Date.now(); }).length;
+    if (!n || gs.some(function (g) { return dvMine(g.ev, "win") || dvMine(g.ev, "cov") || dvMine(g.ev, "ou"); })) return null;
+    var c = el("div", "app-upd"), go = el("button", "au-go"), sp = el("span"), x = el("button", "au-x", "\u2715"); c.id = "picks-card";
+    var off = function () { try { localStorage.setItem("slate-picks-hid", day); } catch (e) {} c.remove(); };
+    go.type = x.type = "button"; go.appendChild(icon("bell")); sp.appendChild(el("b", null, "Make today's picks")); sp.appendChild(el("em", null, n + (n === 1 ? " game" : " games") + " still open. Tap to pick.")); go.appendChild(sp);
+    go.addEventListener("click", function () { off(); dv.pv = "today"; nl.story = null; tourExplore("play"); tourGo("news"); });
+    x.setAttribute("aria-label", "Hide until tomorrow"); x.addEventListener("click", off);
+    c.appendChild(go); c.appendChild(x); return c;
+  }
+  // the open Duo's other page: closing it on one closes it on both
+  window.addEventListener("storage", function (e) { if (e.key === "slate-picks-hid" && $("picks-card")) $("picks-card").remove(); });
   function dvPost(body, done) {
     body.pass = slatePass();
     fetch("/api/play", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })

@@ -221,15 +221,18 @@
       if (wr && sl < wr + 8) { row.classList.remove("ride"); row.style.removeProperty("--sl-ride"); }
     }
   }
+  // is a banner up? The "New designs" bubble and DJ's "New visual" strip wait while one is
+  function slBan() { return document.querySelector("#app-upd:not([hidden]), #lineup-body > .frd-card, #lineup-body > .app-upd"); }
   function renderLineup() {
     var body = $("lineup-body"); body.textContent = "";
     // 3.170.0 (DJ: "Want two columns option on my slate page too"): the same small cards as All games' "2 columns",
     // from a square-grid button after Time | League; remembered on this phone (styles/109-slate-two.css)
     body.classList.toggle("sl2", slTwo());
-    // 3.205.0: "Take a tour of new features" on top until the tour is taken or the card is closed (234-tour.js)
-    var tcard = typeof tourCard === "function" ? tourCard() : null; if (tcard) body.appendChild(tcard);
-    // 3.257.0 (DJ, Dec 16): someone asking to be your friend, or a new friend and how to see their slate (174-friends.js)
-    if (state.date === todayInHome()) { var fcard = frdCard(); if (fcard) body.appendChild(fcard); }
+    // One banner at a time (DJ, Dec 29). In order: a new iPhone version (#app-upd, in body.html), a friend request, the app
+    // tour, today's picks. All that apply are drawn here and 050-ux-review.css shows only the first, so the next one is
+    // there as soon as the one above it goes.
+    var td = state.date === todayInHome();
+    [td && frdCard(), tourCard(), td && dvNudge()].forEach(function (c) { if (c) body.appendChild(c); });
     // until your settings (rules, teams) arrive, show the loading note rather than a slate built from the defaults
     var waitMine = (!state.settingsLoaded || (uid && !state.lineupLoaded)) && state.slateStatus !== "nodb";
     var lg = waitMine ? [] : lineupGames(), lgAll = lg, loading = (state.slateStatus !== "ready" && state.slateStatus !== "empty") || waitMine;

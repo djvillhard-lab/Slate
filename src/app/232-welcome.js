@@ -107,11 +107,6 @@
     var r = { v: 2, tvg: 1, favorites: true, events: true, eventMode: "pick", eventGroups: groups, eventsOn: [], eventsOff: [], after: a.after, max: a.max, by: by, sports: sp };
     return normRules(r);
   }
-  function wlLgSet(a, k, on) {
-    var i = a.leagues.indexOf(k);
-    if (on && i === -1) { a.leagues.push(k); if (!a.ans[k]) a.ans[k] = {}; }
-    if (!on && i !== -1) a.leagues.splice(i, 1);
-  }
   // preview (DJ, Settings > Account > Try the new user setup): the same walkthrough a new person gets, starting blank,
   // with every save switched off (the wrappers below) and DJ's own teams put back when it closes
   function wlStart(fresh, preview, name) {
@@ -380,16 +375,6 @@
   // the league chips on the teams page: only leagues picked on the first page (all of them if none has teams)
   function wlTeamLgs(a) {
     return WL_TLG;  // 3.320.0: teams come first now, so every league
-  }
-  // a big tappable answer for a one-answer page: taps move straight on (stories)
-  function wlBig(card, list, cur, set) {
-    card.setAttribute("role", "radiogroup");
-    list.forEach(function (o) {
-      var b = el("button", "wl-big" + (cur === o[0] ? " on" : "")); b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", cur === o[0] ? "true" : "false");
-      b.appendChild(el("b", null, o[1])); if (o[2]) b.appendChild(el("span", null, o[2]));
-      b.addEventListener("click", function () { set(o[0]); wlKeepScroll(); setTimeout(function () { if (wl.open) wlGo(1); }, 260); });
-      card.appendChild(b);
-    });
   }
   function wlQuestion(body, a, id) {
     if (id.indexOf("lg:") === 0) { var lq = wlQs(a).filter(function (q) { return q.indexOf("lg:") === 0; }); body.appendChild(el("p", "wl-eyebrow", "League " + (lq.indexOf(id) + 1) + " of " + lq.length)); }

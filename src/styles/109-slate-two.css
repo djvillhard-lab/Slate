@@ -4,8 +4,6 @@
    two teams with their scores and one bottom line (the clock in red, the start time or countdown, or Final).
    One-liners, tags, the channel and the Feed button are on the full card: tap a small card for its quick look,
    or tap the button again. Worth a look and Best bets keep their full cards. */
-.lo-row .lo-btn.sl2-btn { padding-left: 8px !important; padding-right: 8px !important; margin-right: auto; flex: none; }
-.lo-row .sl-seg:has(+ .sl2-btn) { margin-right: 0; }
 /* the cards of every start time run on in one grid so both columns fill (a time with one game would leave half the row
    empty); the time rail is hidden because each small card's bottom line already says its time, clock or Final.
    A time group that was folded shut on the full view shows its games here: its header, the only way to open it, is hidden. */
@@ -14,16 +12,6 @@
 #lineup-body.sl2 .tgroup > :not(.tg-games) { display: none !important; }
 #lineup-body.sl2 .tgroup.done { opacity: 1; }
 #lineup-body.sl2 .tgroup .tg-games > .g.panel:not(:has(> .tray)) > .g-side .s-cd::before { content: var(--tg-t, ""); }
-/* the control row stays on one line on the folded Duo and a regular iPhone with the extra button in it */
-#lineup-body .lo-row:has(.sl2-btn) { gap: 6px; }
-#lineup-body .lo-row:has(.sl2-btn) .sl-seg button { padding: 0 9px; }
-#lineup-body .lo-row:has(.sl2-btn) .lo-btn { padding-left: 10px; padding-right: 10px; }
-/* 3.172.1 (DJ, folded Duo: "Button layout is messed up here"): with the Board on ("Board 4") the row was 14 points too
-   wide for the space left of the clock and Wi-Fi, so Board and Live dropped to a second line. Board loses its small
-   grid icon in this row (it also looked like the two columns button beside it) and the buttons sit a little closer. */
-#lineup-body .lo-row:has(.sl2-btn) .lo-board > svg { display: none; }
-#lineup-body .lo-row:has(.sl2-btn) .lo-btn:not(.sl2-btn) { padding-left: 9px; padding-right: 9px; }
-#lineup-body .lo-row:has(.sl2-btn) .lo-end { gap: 6px; }
 #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) .tm { max-width: none !important; }
 #lineup-body.sl2 .tg-games { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; align-items: start; }
 #lineup-body.sl2 .tg-games > .g.panel:has(> .tray) { grid-column: 1 / -1; }

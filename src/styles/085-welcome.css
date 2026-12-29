@@ -44,7 +44,6 @@ html.wl-on .toast { z-index: 45; }
 .wl-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: 1px solid var(--hair); }
 .wl-foot .wl-next { min-width: 150px; height: 48px; margin-left: auto; }
 .wl-foot .wl-back { height: 48px; padding: 0 20px; }
-.wl h1.wl-big { font-size: 32px; }
 
 .wl .field { width: 100%; box-sizing: border-box; height: 48px; font-size: 16px; color: var(--ink); }
 
@@ -86,9 +85,6 @@ html.side-col:not(.duo) .sheet.inv { padding-right: calc(16px + var(--strip-w, 0
 .gate-steps li, .wl-app-steps li { display: grid; grid-template-columns: 28px 1fr; gap: 8px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--hair); }
 .gate-steps li:last-child, .wl-app-steps li:last-child { border-bottom: 1px solid var(--hair); }
 .gate-steps i, .wl-app-steps i { font-style: normal; font-weight: 800; font-size: 20px; font-stretch: 66%; line-height: 1.1; color: var(--dim); }
-.gate-steps span { font-size: 15px; font-weight: 700; color: var(--muted); }
-.gate-steps li.on i { color: var(--accent); }
-.gate-steps li.on span { color: var(--ink); font-weight: 800; }
 .wl-app { display: grid; gap: 8px; margin-top: 16px; padding: 12px; border-radius: 8px; border: 1.5px solid var(--accent-fill); background: color-mix(in srgb, var(--accent) 8%, var(--card)); }
 .wl-app h2 { margin: 0; font-size: 18px; font-weight: 800; font-stretch: 100%; color: var(--ink); }
 .wl-app-steps i { color: var(--accent); }
@@ -189,11 +185,6 @@ html.side-col:not(.duo) .sheet.inv { padding-right: calc(16px + var(--strip-w, 0
 .wl-lgc { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 15px; font-weight: 800; }
 .wl-lgc svg { width: 15px; height: 15px; color: var(--accent); }
 .wl-lgc.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--card)); }
-.wl-bigs { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
-.wl-big { display: grid; place-content: center; gap: 4px; min-height: 76px; padding: 10px 6px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font: inherit; text-align: center; }
-.wl-big b { font-size: 26px; line-height: 1; font-weight: 900; font-stretch: 90%; }
-.wl-big span { font-size: 12px; font-weight: 700; color: var(--muted); }
-.wl-big.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--card)); }
 .wl-use { display: grid; gap: 10px; border: 1.5px solid var(--accent); }
 .wl-use h2 { margin: 0; font-size: 18px; font-weight: 900; font-stretch: 90%; text-transform: uppercase; }
 .wl-use-n { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

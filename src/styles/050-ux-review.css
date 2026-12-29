@@ -144,7 +144,8 @@ html[data-float] nav.dock { right: calc(var(--strip-w, 0px) + 12px + 60px) !impo
 html[data-strip][data-nback] #dock-back { display: none !important; }
 /* the iPhone app: a note on the slate when TestFlight has a newer app build than the one installed */
 .app-upd { display: flex; align-items: center; gap: 4px; margin: 4px 0 14px; padding: 4px 4px 4px 12px; border-radius: 12px; background: color-mix(in srgb, var(--accent-fill) 14%, var(--card)); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); }
-.app-upd[hidden] { display: none; }
+/* one banner at a time: only the first shows (order in renderLineup, 170-slate-page.js) */
+.app-upd[hidden], #app-upd:not([hidden]) ~ #lineup-body > :is(.app-upd, .frd-card), #lineup-body > :is(.app-upd, .frd-card) ~ :is(.app-upd, .frd-card) { display: none; }
 .app-upd .au-go { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 44px; text-align: left; color: var(--ink); }
 .app-upd .au-go svg { width: 20px; height: 20px; flex: none; color: var(--accent); }
 .app-upd .au-go span { display: grid; min-width: 0; }

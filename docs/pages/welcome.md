@@ -151,7 +151,7 @@ app" > TestFlight public link > log in to the app with the new passcode (their s
   F1 as chips; replaces the old sports + leagues pair), `teams` (`wlTeamsStep`, its league chips limited to the leagues
   picked, `wlTeamLgs`), one `lg:<league>` page each in `ORDER`, `golf`, `max`, `after`, `wal`. The old events question and
   `WL_START` are gone. Bars across the top (`.wl-bars`), a slide-in per page (`.wl-in`, off under reduced motion), a tap on the
-  left quarter of the page away from buttons goes back, and `max` / `after` move on by themselves (`wlBig`).
+  left quarter of the page away from buttons goes back, and `max` / `after` moved on by themselves (`wlBig`, removed in 3.327.0).
 - A league's answers live in `a.ans[k]` (mine, big, rr, tv, riv, tour, all). `wlAnsList(k)` gives the rows and wording,
   `wlLgRules(k, ans)` turns them into that league's rules (`by`) plus big-event groups; `wlRules` sets `eventMode: "pick"`
   with only those groups, and events your teams play in still come along (`wlFavEvents`). Running it again reads answers

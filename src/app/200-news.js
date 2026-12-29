@@ -37,7 +37,7 @@
     if (nw.subs[path] || !db) return; nw.subs[path] = true;
     db.doc(path).onSnapshot(function (sn) {
       nw.docs[path] = sn.exists ? sn.data() : null;
-      if (state.view === "news") keepScroll(renderNews);
+      if (state.view === "news") keepScroll(renderNews); else if (state.view === "lineup" && /play-/.test(path)) keepScroll(renderLineup);  // the picks banner (dvNudge)
     }, function () { if (nw.docs[path] === undefined) nw.docs[path] = null; if (state.view === "news") keepScroll(renderNews); });
   }
   // Back (the dock's, a swipe, or the row at the top) returns from a breakdown to the page, where you were

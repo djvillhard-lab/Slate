@@ -13,6 +13,16 @@ Last updated: Nov 17, 2026, 3.77.0
   `ended_at` saves ESPN's time on the last play when a game goes from live to final (one summary request per game, once). Before the tick has
   run, a final whose saved score still says live counts as just ended. Postponed and canceled games don't wait. Golf and F1 have no hold
   (no end time), and Simple mode keeps its own On now / Finished lists.
+- 3.327.0 (DJ, Dec 29: "add a banner for the user reminding them ... Don't show two banners at once"): the picks reminder
+  (`dvNudge`, 204-discover.js). Up on today's slate while a Make Picks game is still to start and you have no pick on any of
+  today's games (one pick counts as made, our reading). Tap, close or pick ends it for that day (`slate-picks-hid` = the day, on
+  this phone only). Off in Simple mode and during the tour. It reads two small documents (the day's list, the week's picks) and
+  asks the server to build the list at most once a visit.
+  **One banner at a time:** order is new iPhone version, friend request, app tour, picks. All that apply are drawn and
+  050-ux-review.css shows the first; the "New designs" bubble and DJ's "New visual" strip check `slBan()`. A new banner on the
+  slate goes in the list in `renderLineup` with class `app-upd`, never beside it.
+  Checked with `shots.py lineup --readonly --doc newsdeep/play-day-<day>=... --doc newsdeep/play-test-<Monday>=...`.
+  Removed for room under the size budget: unused `wlBig`, `wlLgSet`, and unused styles in 085 and 109. About 0.3 KB is left.
 - 3.293.1 (DJ, Dec 21: clean up rather than raise the size limit): unused functions and styles removed app-wide, 727 to 716 KB as sent.
   Anything DJ paused (Suggested for you, the share button, the Live feed sayings) stays. `pvStatAlts` looks unused but
   `scripts/lines_check.js` runs it. Next place to look: the retired news code in 200-news.js (still wired up, never run).

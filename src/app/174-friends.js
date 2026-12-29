@@ -221,5 +221,5 @@
     var body = $("lineup-body"); if (!body) return;
     var old = body.querySelector(":scope > .frd-card"), nw = frdCard();
     if (old && nw) old.replaceWith(nw); else if (old) old.remove();
-    else if (nw && body.childNodes.length) body.insertBefore(nw, body.querySelector(":scope > .tour-card") ? body.querySelector(":scope > .tour-card").nextSibling : body.firstChild);
+    else if (nw && body.childNodes.length) body.insertBefore(nw, body.firstChild);
   }

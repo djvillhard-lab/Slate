@@ -199,7 +199,7 @@
     return k && scnGet("slate-scene-later") !== k ? k : "";
   }
   function scnBar() {
-    var b = $("scn-bar"), t = scnTry(), k = t || scnNew(), mode = t ? "try" : "new";
+    var b = $("scn-bar"), t = scnTry(), k = t || (!slBan() && scnNew()), mode = t ? "try" : "new";
     if (!k || smOn() || state.date !== todayInHome() || !state.settingsLoaded || state.slateStatus !== "ready") { if (b) b.remove(); return; }
     if (b && b.scnMode !== mode + k) { b.remove(); b = null; }
     if (!b) {

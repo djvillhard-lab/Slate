@@ -84,7 +84,7 @@
   // To show both notes to everyone again (DJ asked twice on Dec 15: "reset it for all users"), change this value.
   var VH_DONE = "done-2";
   function vhSeen() { try { return localStorage.getItem("slate-view-hint") === VH_DONE; } catch (e) { return true; } }
-  function vhBtn() { var b = document.querySelector("#lineup-body .sl-sort"); if (!b) return null; var r = b.getBoundingClientRect(); return r.width > 0 && r.height > 0 ? b : null; }
+  function vhBtn() { var b = !slBan() && document.querySelector("#lineup-body .sl-sort"); if (!b) return null; var r = b.getBoundingClientRect(); return r.width > 0 && r.height > 0 ? b : null; }
   function vhPlace() {
     if (!vhEl) return;
     if ($("sl-menu")) { vhDone(); return; }

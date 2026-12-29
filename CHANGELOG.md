@@ -5,6 +5,13 @@ Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): it
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 3.327.0 (Dec 29, 2026)
+TestFlight: 3.307.4 (76), no new build (web only)
+What's new:
+- Today's Slate reminds you when you haven't made any picks for the day. Tap the banner to go to Make Picks, or close it with ✕.
+- It goes away for the day once you tap it, close it or make a pick, and it only shows while there are games left to pick. It's off in Simple mode.
+- Only one banner shows at a time on the slate. The order is a new iPhone version, a friend request, the app tour, then your picks. The "New designs" bubble waits until no banner is up.
+
 ## 3.326.0 (Dec 28, 2026)
 TestFlight: 3.307.4 (76), no new build (web only)
 - Basketball Live feed: Big plays now keeps only the plays that mattered, about 7 in a typical NBA game instead of about 26, and more when the finish is close. A blowout may have one or none.
