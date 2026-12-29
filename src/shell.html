@@ -41,11 +41,12 @@ window.SLATE_PANE = (function () { try { var m = /[?&]pane=([ab])\b/.exec(locati
     try { if (navigator.serviceWorker) p.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.update().catch(function () {}); })); })); } catch (e) {}
     Promise.all(p).then(go, go); setTimeout(go, 2500);
   };
-  setTimeout(check, 1500);
   // the app often stays open for a whole game: look again every 2 minutes, and move to a new version only while
   // Tonight's Slate is showing and the screen hasn't been touched for 20 seconds, so nothing jumps under a finger (3.39.3)
   var touched = Date.now();
   ["touchstart", "scroll", "keydown"].forEach(function (t) { window.addEventListener(t, function () { touched = Date.now(); }, { passive: true, capture: true }); });
+  // 4.0.7: a new version never reloads the app under someone who has already started using it; the check below picks it up later
+  var opened = touched; setTimeout(function () { if (touched === opened) check(); }, 1500);
   setInterval(function () {
     if (document.hidden || Date.now() - touched < 20000 || document.documentElement.getAttribute("data-view") !== "lineup" || document.documentElement.classList.contains("panes")) return;
     last = 0; check();
@@ -115,6 +116,7 @@ window.SLATE_PANE = (function () { try { var m = /[?&]pane=([ab])\b/.exec(locati
 {{styles/140-scenes.css}}
 {{styles/141-slates-read.css}}
 </style>
+<script>try { document.fonts.load("700 16px Archivo"); document.documentElement.style.setProperty("--bg0", localStorage.getItem("slate-bg") || ""); } catch (e) {}</script>
 </head>
 <body>
 {{body.html}}

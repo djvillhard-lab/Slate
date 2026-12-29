@@ -20,12 +20,6 @@
     // 3.91.1 (DJ: "always split 50-50… no matter the size of the card"): exactly half and half of the card's height
   }
   // one team's color the whole way down (a player's line in Betting lines)
-  function teamStripe1(box, g, sd) {
-    if (!box || !g || g.custom) return;
-    var pc = {}; try { pc = pairColors(g) || {}; } catch (e) {}
-    if (!hexOk(pc[sd])) return;
-    box.classList.add("tstripe"); box.style.setProperty("--ts-a", pc[sd]); box.style.setProperty("--ts-h", pc[sd]);
-  }
   // a team color as a bar on black: near-black is lifted so it still reads as a bar, and the bar is darkened until white
   // text passes 4.5 to 1 unless the color is light enough for black text
   function tsLum(h) { var c = [1, 3, 5].map(function (i) { var v = parseInt(h.substr(i, 2), 16) / 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }

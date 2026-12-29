@@ -286,6 +286,8 @@
       else n.textContent = "No games match your rules for this day. Loosen a rule or add games by hand.";
       var evb0 = loading ? null : evSlateBlock();  // golf and F1 (3.116.0)
       if (evb0 && /^No games match/.test((n || {}).textContent || "")) n = null;  // 3.307.0: the rules did pick something
+      // 4.0.7: while it loads, empty cards stand where the games will be, so nothing below jumps
+      if (n && (waitMine || state.slateStatus === "loading")) { n.className = "sk-l"; n.setAttribute("role", "status"); n.setAttribute("aria-label", n.textContent); n.textContent = ""; for (var sk = 0; sk < 4; sk++) n.appendChild(el("div", "sk")); }
       if (n) body.appendChild(n);
       if (evb0) body.appendChild(evb0);
     } else {

@@ -438,6 +438,8 @@
   function doc(p) {
     var path = mapPath(p);
     return {
+      // the copy this phone already has, right now (null when it has none): what a page can draw before the network answers
+      peek: function () { var c = cacheGet(path); return c ? snap(c.none ? null : c) : null; },
       get: function () {
         // the network copy when it's quick; the phone's copy when the network is slow or down
         var c = cacheGet(path), net = fetchRow(path).then(snap);

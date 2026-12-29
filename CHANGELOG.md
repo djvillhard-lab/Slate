@@ -6,6 +6,16 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.0.7 (Dec 29, 2026)
+TestFlight: 4.0.3, no new build (web only)
+- Loading (DJ: "Fix all of those small visual errors during loading times"): opening Slate after it was closed goes straight to your slate, with your buttons and cards in place. The old header, "Loading your slate…" and the late Board button no longer flash by first.
+- Quick look opens at its full size. If Slate has already read the game, the stadium, odds and players to watch are there from the first moment. If not, their space is held and they fill in without a jump.
+- Explore: Live now no longer gets pushed down when the day's story arrives.
+- All games: league logos no longer pop in one by one.
+- Matchup: opens with what the slate already knew, so the page moves less while the rest loads.
+- Coming back to Slate from another app redraws the slate once, not up to ten times.
+- Cleared out some old code nobody uses.
+
 ## 4.0.6 (Dec 29, 2026)
 TestFlight: 4.0.3, no new build (web only)
 - Explore (DJ, of Santa and a giant egg over "Bowl Tuesday": "What is this picture???"): the day card's photo now has to show a team in one of its games. That one was from last night's Holiday Bowl. If the day's headlines have no such photo, Slate looks in those teams' own ESPN stories; if there's still none, the card has no photo.

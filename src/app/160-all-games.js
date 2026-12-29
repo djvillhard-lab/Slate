@@ -344,7 +344,7 @@
     golf: "teamlogos/leagues/500-dark/pgatour", wgolf: "teamlogos/leagues/500-dark/lpga", tgl: "teamlogos/leagues/500-dark/tgl", liv: "teamlogos/leagues/500-dark/livgolf" };
   function agLogo(lg) {
     var w = el("span", "sec-logo"); if (!AG_LOGO[lg]) return w;
-    var im = document.createElement("img"); im.alt = ""; im.decoding = "async"; im.loading = "lazy";
+    var im = document.createElement("img"); im.alt = ""; im.crossOrigin = "anonymous";   // like the team logos: kept on the phone (sw.js), so it's there with the page
     im.addEventListener("error", function () { im.remove(); });
     im.src = "https://a.espncdn.com/combiner/i?img=/i/" + (themeIsDark() && AG_LOGO_DARK[lg] || AG_LOGO[lg]) + ".png&w=64&h=64"; w.appendChild(im); return w;
   }
@@ -412,10 +412,17 @@
   var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function slideOpen(node) {
     if (REDUCED || !node) return;
-    var h = node.scrollHeight; node.style.overflow = "hidden"; node.style.height = "0px"; node.style.opacity = "0";
+    var h = node.offsetHeight; node.style.overflow = "hidden"; node.style.height = "0px"; node.style.opacity = "0";
     node.getBoundingClientRect();
     node.style.transition = "height .24s cubic-bezier(.2,.8,.2,1), opacity .2s ease"; node.style.height = h + "px"; node.style.opacity = "1";
     setTimeout(function () { node.style.height = ""; node.style.overflow = ""; node.style.transition = ""; node.style.opacity = ""; }, 260);
+  }
+  // something on screen just got taller or shorter than h, as its data came in: it moves there instead of jumping
+  function glide(node, h) {
+    var to = node.offsetHeight; if (REDUCED || !h || !to || Math.abs(to - h) < 3) return;
+    node.style.overflow = "hidden"; node.style.height = h + "px"; node.getBoundingClientRect();
+    node.style.transition = "height .22s cubic-bezier(.2,.8,.2,1)"; node.style.height = to + "px";
+    setTimeout(function () { node.style.height = node.style.overflow = node.style.transition = ""; }, 240);
   }
   function slideClose(node, done) {
     if (REDUCED || !node) { done(); return; }

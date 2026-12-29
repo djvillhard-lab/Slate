@@ -112,6 +112,7 @@
         if (acts.querySelector("button")) tray.appendChild(acts);
         return tray;
       }
+      row._tray = g.id; row._mkTray = makeTray;   // trayFresh (110-box-score.js) redraws just this
       // close this game's quick look (Explore's ×)
       var shut = function () {
         state.openId = null; main.setAttribute("aria-expanded", "false");

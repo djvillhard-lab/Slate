@@ -33,7 +33,7 @@ function refresh(req) {
 self.addEventListener("fetch", function (e) {
   var req = e.request, url = new URL(req.url);
   // team logos (ESPN's small resized copies): kept on the phone, so each logo downloads once
-  if (req.method === "GET" && url.hostname === "a.espncdn.com" && /^\/combiner\/i/.test(url.pathname) && url.search.indexOf("/teamlogos/") !== -1) {
+  if (req.method === "GET" && url.hostname === "a.espncdn.com" && /^\/combiner\/i/.test(url.pathname) && /\/(teamlogos|leaguelogos|misc_logos)\//.test(url.search)) {
     e.respondWith(caches.open(LOGOS).then(function (c) { return c.match(req).then(function (hit) {
       return hit || fetch(req).then(function (r) { if (r && r.ok) c.put(req, r.clone()); return r; });
     }); }));

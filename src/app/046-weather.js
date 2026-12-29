@@ -36,6 +36,7 @@
       (c.competitors || []).forEach(function (k) {
         var nm = (k.team || {}).displayName; if (!nm) return;
         var key = wxKey(lg, nm, t), o = WX_VEN[key];
+        if (o && x.ec == null && o.ec != null && o.h === x.h) { x.ec = o.ec; x.et = o.et; }   // 4.0.7: ESPN drops its forecast at kickoff; keep the last one until Slate's arrives, so the weather doesn't blink off
         if (!o || o.in !== x.in || o.p !== x.p || o.h !== x.h || o.ec !== x.ec || o.et !== x.et) { if (!o || o.in !== x.in || o.ec !== x.ec) changed = true; WX_VEN[key] = x; WX_VEN._dirty = 1; }
         else o.at = x.at;
       });

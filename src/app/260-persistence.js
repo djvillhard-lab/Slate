@@ -19,7 +19,7 @@
   function followSoon() {
     clearTimeout(followTimer);
     followTimer = setTimeout(function () {
-      var pass = slatePass(); if (!pass || !uid || state.date !== todayInHome() || !state.lineupLoaded || !state.settingsLoaded || state.slateStatus !== "ready") return;
+      var pass = slatePass(); if (!pass || !uid || state.date !== todayInHome() || !state.lineupLoaded || !state.settingsLoaded || state.settingsOld || state.slateStatus !== "ready") return;
       var body = { date: state.date, slate: (state.slateIds || []).slice(), customs: (state.lineup.custom || []).slice(),
         mine: games().filter(function (g) { return !g.custom && hasFav(g); }).map(function (g) { return g.id; }) };
       var key = JSON.stringify(body); if (key === followSent) return;
@@ -45,13 +45,15 @@
   // how Slate looks (design, light or dark, color, font, text size): a phone that's just looking around keeps it to itself, with
   // no save and no log-in page (Dec 21 review). applyLook, applyFont and designSet have already stored it on the phone
   function saveLook() { if (slatePass()) saveSettings(); }
+  function settingsBody() { return { teams: state.teams.slice(), look: state.look, accent: state.accent, textSize: state.textSize, textSizeWide: state.textSizeWide || "", font: state.font || "archivo", device: state.device || "", navPos: state.navPos, watchVia: state.watchVia, foldNudge: Number(state.foldNudge) || 0, rules: clone(state.rules || RULE_DEFAULTS), tickerLeague: state.tickerLeague || "", showScores: !!state.showScores, hiddenLeagues: (state.hiddenLeagues || []).slice(), gamesOrder: (state.gamesOrder || []).slice(), players: (state.players || []).slice(), teamOrder: (state.teamOrder || []).slice(), pvStyle: state.pvStyle || "para", slateSort: state.slateSort || "time", slateLgOrder: (state.slateLgOrder || []).slice(), slateFold: Object.assign({}, state.slateFold || {}), newsletters: (state.newsletters || []).slice(), walRules: Object.assign({}, state.walRules || {}) }; }
   function saveSettings() {
     if (!uid) { var lo = localGet(); lo.teams = state.teams.slice(); lo.rules = clone(state.rules || RULE_DEFAULTS); lo.tickerLeague = state.tickerLeague || ""; localPut(lo); return; }
     if (state.settingsFail && !state.settingsLoaded) toast("Your settings haven't loaded yet, so that change wasn't saved.");
     if (!db || !state.settingsLoaded) return;
+    if (state.settingsOld) { state.settingsEdited = true; return; }   // still the phone's copy: saved once the server's is in (300-startup.js)
     if (setWriter.busy) { setWriter.dirty = true; return; }
     setWriter.busy = true; setWriter.dirty = false;
-    db.collection("data/users/" + uid).doc("settings").set({ teams: state.teams.slice(), look: state.look, accent: state.accent, textSize: state.textSize, textSizeWide: state.textSizeWide || "", font: state.font || "archivo", device: state.device || "", navPos: state.navPos, watchVia: state.watchVia, foldNudge: Number(state.foldNudge) || 0, rules: clone(state.rules || RULE_DEFAULTS), tickerLeague: state.tickerLeague || "", showScores: !!state.showScores, hiddenLeagues: (state.hiddenLeagues || []).slice(), gamesOrder: (state.gamesOrder || []).slice(), players: (state.players || []).slice(), teamOrder: (state.teamOrder || []).slice(), pvStyle: state.pvStyle || "para", slateSort: state.slateSort || "time", slateLgOrder: (state.slateLgOrder || []).slice(), slateFold: Object.assign({}, state.slateFold || {}), newsletters: (state.newsletters || []).slice(), walRules: Object.assign({}, state.walRules || {}) }).then(function () {
+    db.collection("data/users/" + uid).doc("settings").set(settingsBody()).then(function () {
       setWriter.busy = false; if (setWriter.dirty) saveSettings();
     }, function () { setWriter.busy = false; toast("Couldn't save settings."); });
     saveNotify();
@@ -59,7 +61,7 @@
   }
   // Keep the stored slate (which the alert task reads) in step with the rules.
   function maybeAutoAdd() {
-    if (!state.lineupLoaded || !state.settingsLoaded) return;
+    if (!state.lineupLoaded || !state.settingsLoaded || state.settingsOld) return;
     if (!slatePass()) return;  // a phone that isn't signed in only views
     if (state.slateStatus !== "ready" && state.slateStatus !== "empty") return;
     if (uid && (!lineupFromServer || pendingFor(state.date))) return;
@@ -82,7 +84,7 @@
   document.addEventListener("visibilitychange", function () { if (!document.hidden) pullLiveSwitches(); });
   setInterval(function () { if (!document.hidden) pullLiveSwitches(); }, 60000);
   function saveNotify() {
-    if (!state.isOwner || !db || !uid || !state.notifyLoaded || !state.settingsLoaded) return;
+    if (!state.isOwner || !db || !uid || !state.notifyLoaded || !state.settingsLoaded || state.settingsOld) return;
     if (ntWriter.busy) { ntWriter.dirty = true; return; }
     ntWriter.busy = true; ntWriter.dirty = false;
     var body = clone(state.notify);

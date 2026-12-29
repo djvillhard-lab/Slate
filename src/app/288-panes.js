@@ -216,12 +216,6 @@
   }
   // DJ (Nov 17): hold the bar to lock or unlock. Locked, the two sides are fully separate: each has its own menu and
   // Back (the app's menu still works the right side), and a game or Live feed tapped on the left opens on the left.
-  function pnLock(on) {
-    PN.lock = !!on; pnSave(); pnMark();
-    PN.el.classList.toggle("pn-locked", PN.lock);
-    var g = PN.el.querySelector(".pn-grip"); if (g) g.setAttribute("aria-label", "Swap the two sides" + (PN.lock ? ". Sides locked: hold to unlock" : ". Hold to lock the sides apart"));
-    try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
-  }
   // DJ (Nov 17): the grip swaps the two sides: the right page goes left and the left page goes right (no picker).
   // The menu then sets the new right side.
   function pnMove(dir) {

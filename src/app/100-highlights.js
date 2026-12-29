@@ -1191,7 +1191,7 @@
         return sum ? pvQB(g.league, sum).then(function (q) { qbx = q || []; return sum; }, function () { return sum; }) : sum; }).then(function (sum) {
         return sum ? pvMeet(g.league, sum).then(function () { return sum; }, function () { return sum; }) : sum; }).then(function (sum) {
         return sum ? pvRace(g.league, sum).then(function () { return sum; }, function () { return sum; }) : sum; }).then(function (sum) {
-        if (sum) { cur.sum = sum; cur.sumAt = Date.now(); }
+        if (sum) { cur.sum = sum; cur.sumAt = Date.now(); qlKeep(g, sum); }
         var tx = null; try { tx = sum ? pvCompute(g.league, sum, qbx, g) : null; } catch (e) {}
         // a line built from records that don't match the card's own can't be checked: no line (the card's data is stale, or ESPN's is)
         if (tx && pvRecOff(g, pvCompute.recs) && !(pvRecNewer(g, sum) && !pvRecOff(g, pvCompute.recs))) { tx = null; p.text = ""; p.recs = null; }

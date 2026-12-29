@@ -5,6 +5,8 @@
       (function poll() { if (window.claude && typeof window.claude.use === "function") return resolve(window.claude); if (Date.now() - t0 > ms) return resolve(null); setTimeout(poll, 100); })();
     });
   }
+  // 4.0.7: the first page appears as it is, with nothing fading or sliding into place (020-base.css, data-up)
+  setTimeout(function () { document.documentElement.setAttribute("data-up", ""); }, 700);
   waitForClaude(4000).then(function (c) {
     if (!c) { state.slateStatus = "nodb"; render(); return; }
     return Promise.all([c.use("db"), c.use("user")]).then(function (res) {
@@ -28,36 +30,47 @@
               if (!ps.exists || (tz0 && (ps.data() || {}).tz !== tz0)) saveNotify();
             }, function () { again(loadNotify, n); });
           };
-          var loadSettings = function (n) { db.collection("data/users/" + uid).doc("settings").get().then(function (snap) {
+          var useSettings = function (d) {
+            if (Array.isArray(d.teams)) state.teams = d.teams.slice();
+            if (d.look) state.look = d.look;
+            if (d.accent) state.accent = d.accent;
+            if (d.textSize) state.textSize = d.textSize;
+            if (typeof d.textSizeWide === "string") state.textSizeWide = d.textSizeWide;
+            if (typeof d.font === "string") state.font = d.font;
+            if (d.device === "duo" || d.device === "iphone") state.device = d.device;
+            if (d.navPos) state.navPos = d.navPos;
+            if (d.watchVia === "apps" || d.watchVia === "yttv") state.watchVia = d.watchVia;
+            if (typeof d.foldNudge === "number") state.foldNudge = d.foldNudge;
+            state.rules = normRules(d.rules || (d.autoAdd === false ? { favorites: false } : null));
+            if (typeof d.tickerLeague === "string") state.tickerLeague = d.tickerLeague;
+            if (typeof d.showScores === "boolean") state.showScores = d.showScores;
+            if (Array.isArray(d.hiddenLeagues)) state.hiddenLeagues = d.hiddenLeagues.slice();
+            if (Array.isArray(d.gamesOrder)) state.gamesOrder = d.gamesOrder.slice();
+            if (Array.isArray(d.players)) state.players = d.players.slice();
+            if (Array.isArray(d.teamOrder)) state.teamOrder = d.teamOrder.slice();
+            if (d.pvStyle === "bullets" || d.pvStyle === "para") state.pvStyle = d.pvStyle;
+            if (d.slateSort === "league" || d.slateSort === "time") state.slateSort = d.slateSort;
+            if (Array.isArray(d.slateLgOrder)) state.slateLgOrder = d.slateLgOrder.slice();
+            if (d.slateFold && typeof d.slateFold === "object") state.slateFold = Object.assign({}, d.slateFold);
+            if (d.walRules && typeof d.walRules === "object") state.walRules = Object.assign({}, d.walRules);
+            if (Array.isArray(d.newsletters)) state.newsletters = d.newsletters.filter(function (k) { return NL_LIST.some(function (x) { return x[0] === k; }); });
+            applyLook(); applyLayout();
+          };
+          // 4.0.7 (DJ, Dec 29: loading glitches "when opening the app after it was closed"): every open used to show "Loading your slate…"
+          // until the settings came back (up to 1.2 seconds). The phone's own copy draws the slate at once; nothing is saved from it
+          // (state.settingsOld) until the server's copy is in. A change made in that moment is put on top of the server's copy.
+          var setDoc = db.collection("data/users/" + uid).doc("settings"), old = setDoc.peek && slatePass() ? setDoc.peek() : null, oldD = old && old.exists ? old.data() : null, oldB = "";
+          if (oldD) {
+            useSettings(oldD); oldB = clone(settingsBody()); state.settingsLoaded = state.settingsOld = true;
+            var np = state.isOwner ? db.doc("prefs/notify").peek() : null; if (np && np.exists) { state.notify = mergeDefaults(NOTIFY_DEFAULTS, np.data()); state.notifySeen = true; }
+          }
+          var loadSettings = function (n) { setDoc.get().then(function (snap) {
             state.settingsFail = false;
-            var d = snap.exists ? snap.data() : null;
-            if (d) {
-              if (Array.isArray(d.teams)) state.teams = d.teams.slice();
-              if (d.look) state.look = d.look;
-              if (d.accent) state.accent = d.accent;
-              if (d.textSize) state.textSize = d.textSize;
-              if (typeof d.textSizeWide === "string") state.textSizeWide = d.textSizeWide;
-              if (typeof d.font === "string") state.font = d.font;
-              if (d.device === "duo" || d.device === "iphone") state.device = d.device;
-              if (d.navPos) state.navPos = d.navPos;
-              if (d.watchVia === "apps" || d.watchVia === "yttv") state.watchVia = d.watchVia;
-              if (typeof d.foldNudge === "number") state.foldNudge = d.foldNudge;
-              state.rules = normRules(d.rules || (d.autoAdd === false ? { favorites: false } : null));
-              if (typeof d.tickerLeague === "string") state.tickerLeague = d.tickerLeague;
-              if (typeof d.showScores === "boolean") state.showScores = d.showScores;
-              if (Array.isArray(d.hiddenLeagues)) state.hiddenLeagues = d.hiddenLeagues.slice();
-              if (Array.isArray(d.gamesOrder)) state.gamesOrder = d.gamesOrder.slice();
-              if (Array.isArray(d.players)) state.players = d.players.slice();
-              if (Array.isArray(d.teamOrder)) state.teamOrder = d.teamOrder.slice();
-              if (d.pvStyle === "bullets" || d.pvStyle === "para") state.pvStyle = d.pvStyle;
-              if (d.slateSort === "league" || d.slateSort === "time") state.slateSort = d.slateSort;
-              if (Array.isArray(d.slateLgOrder)) state.slateLgOrder = d.slateLgOrder.slice();
-              if (d.slateFold && typeof d.slateFold === "object") state.slateFold = Object.assign({}, d.slateFold);
-              if (d.walRules && typeof d.walRules === "object") state.walRules = Object.assign({}, d.walRules);
-              if (Array.isArray(d.newsletters)) state.newsletters = d.newsletters.filter(function (k) { return NL_LIST.some(function (x) { return x[0] === k; }); });
-              applyLook(); applyLayout();
-            }
-            state.settingsLoaded = true; maybeAutoAdd(); render(); setTimeout(plrTeamsFresh, 4000);
+            var d = snap.exists ? snap.data() : null, mine = state.settingsOld && state.settingsEdited, same = state.settingsOld && !mine && d && JSON.stringify(d) === JSON.stringify(oldD);
+            if (d && mine) { var nowB = settingsBody(); Object.keys(nowB).forEach(function (k) { if (JSON.stringify(nowB[k]) !== JSON.stringify(oldB[k])) d[k] = nowB[k]; }); }
+            if (d && !same) useSettings(d);
+            state.settingsLoaded = true; state.settingsOld = state.settingsEdited = false; if (mine) saveSettings();
+            maybeAutoAdd(); if (!same) render(); setTimeout(plrTeamsFresh, 4000);
             if (!state.isOwner) { state.notifyLoaded = true; render(); return; }
             loadNotify(0);
           }, function () {

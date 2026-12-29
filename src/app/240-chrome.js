@@ -281,7 +281,20 @@
     if (box.id === "lineup-body") slateFitNames(box);  // 3.68.8: names that still don't fit lose records, then shorten (170-slate-page.js)
   }
   // live score updates redraw the slate on their own: refit the scores each time
-  var renderLineup0 = renderLineup; renderLineup = function () { renderLineup0.apply(this, arguments); try { fitScores($("lineup-body")); } catch (e) {} };
+  var renderLineup0 = renderLineup; renderLineup = function () { slHold(); renderLineup0.apply(this, arguments); try { fitScores($("lineup-body")); } catch (e) {} };
+  // 4.0.7: a card that gets a line (or loses one) as its data comes in grows into it. Heights are read once before the slate is
+  // redrawn and compared once before the phone paints; a card with its quick look open is left to trayFresh
+  function slHold() {
+    var S = slHold, b = $("lineup-body"); if (S.at && Date.now() - S.at < 400 || !b.offsetParent) return;
+    var was = {}, day = state.date; S.at = Date.now();
+    var each = function (fn) { Array.prototype.forEach.call(b.querySelectorAll(".g.panel"), function (r) { if (r._tray && !r.querySelector(".tray")) fn(r, r._tray); }); };
+    each(function (r, id) { was[id] = r.offsetHeight; });
+    requestAnimationFrame(function () {
+      S.at = 0; if (day !== state.date) return; var up = [];
+      each(function (r, id) { var h = was[id], d = h ? Math.abs(r.offsetHeight - h) : 0; if (d > 2 && d < 80 && r.getBoundingClientRect().top < window.innerHeight) up.push([r, h]); });
+      up.forEach(function (x) { glide(x[0], x[1]); });
+    });
+  }
   function alignSides(box) {
     if (!box) return;
     var sides = box.querySelectorAll(".g > .g-side"); box.style.removeProperty("--side-w");

@@ -74,6 +74,7 @@
     root.style.setProperty("--on-accent", a.on);
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", th[3][0]);
+    try { localStorage.setItem("slate-bg", th[3][0]); } catch (e) {}   // the color the next open starts in
     if (state.textSize === "xxs") state.textSize = "xs"; if (state.textSizeWide === "xxs") state.textSizeWide = "xs";
     if (!SIZES[state.textSize] && state.textSize !== "auto") state.textSize = "m";
     if (state.textSizeWide && !SIZES[state.textSizeWide] && state.textSizeWide !== "auto") state.textSizeWide = "";

@@ -579,7 +579,7 @@
     var b = boardPrefs(); if (b.auto) return boardRoll();
     var gs = boardGames(); return b.ids.filter(function (id) { return gs.some(function (g) { return g.id === id; }); }).slice(0, 4);
   }
-  function boardCtl() { return !!NATIVE && state.isOwner && state.notifyLoaded && state.date === todayInHome(); }
+  function boardCtl() { return !!NATIVE && state.isOwner && (state.notifyLoaded || state.notifySeen) && state.date === todayInHome(); }
   function boardGames() {
     var rank = { live: 0, upcoming: 1, tbd: 1, over: 2 };
     return lineupGames().filter(function (g) { return !g.custom; }).sort(function (x, y) { return (rank[status(x).kind] - rank[status(y).kind]) || byStart(x, y); });
@@ -599,7 +599,7 @@
     if (due && typeof state.boardShowing === "boolean" && state.liveShowing) return state.boardShowing;
     return !!b.on;
   }
-  function openBoard() { boardWire(); renderBoard(); $("board-list").scrollTop = 0; $("sheet-board").classList.add("open"); }
+  function openBoard() { if (!state.notifyLoaded) { toast("Loading your notifications…"); return; } boardWire(); renderBoard(); $("board-list").scrollTop = 0; $("sheet-board").classList.add("open"); }
   function closeBoard() { var s = $("sheet-board"), sh = s.querySelector(".sheet"); s.classList.remove("open"); sh.style.transform = ""; sh.style.transition = ""; }
   // DJ (Nov 26): the sheet closes with its X, Done, a tap outside, or a swipe down on its top (the games list scrolls by itself)
   var boardWired = false;

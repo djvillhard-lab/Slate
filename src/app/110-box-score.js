@@ -152,7 +152,7 @@
       cur.ev = ev;
       return rkFetch(bxSummaryUrl(lg, ev)).then(function (sum) {
         if (!sum) throw new Error("no summary");
-        var vn = (sum.gameInfo || {}).venue; if (vn && vn.fullName) { var ad = vn.address || {}; cur.venue = { name: vn.fullName, place: [ad.city, ad.state || ad.country].filter(Boolean).join(", ") }; }
+        var hadV = cur.venue; qlKeep(g, sum); if (!hadV && cur.venue) trayFresh(g);   // the stadium shows now, not after both teams' season stats
         var cp = ((sum.header || {}).competitions || [])[0] || {}, stt = ((cp.status || {}).type || {}).state;
         if (stt !== "pre" || !BX_SEASON[BX_SPORT[lg]]) return [sum, null];
         var ids = (cp.competitors || []).map(function (c) { return String((c.team || {}).id || ""); });
@@ -252,8 +252,7 @@
     if (hl) agRedraw();
     if (hl && dv.end && dv.end[g.id]) nwRedraw();   // Explore's finished lead game was waiting for this line (dvEndLine)
     if (state.view === "game" && state.gameId === g.id) keepScroll(renderGame);
-    if (state.openId === g.id && document.querySelector("#lineup-body .tray") && $("lineup-body").offsetParent) keepScroll(renderLineup);
-    if (state.openId === g.id && document.querySelector("#games-body .tray") && $("games-body").offsetParent) keepScroll(renderGames);  // 3.95.1: not while All games is hidden
+    trayFresh(g);
     if (state.view === "moments" && mm.pick && state.openId === g.id) keepScroll(renderMoments);
   }
   if (window.SLATE_SELF) {
@@ -618,9 +617,10 @@
     b.addEventListener("click", function (e) { e.stopPropagation(); state.boxOpen = state.boxOpen || {}; state.boxOpen[g.id] = true; keepScroll(renderGame); });
     w.appendChild(b); return w;
   }
-  // where the game is played, once ESPN's game details have loaded
+  // where the game is played, once ESPN's game details have loaded; until then, before the start, an empty line keeps its place
   function venueLine(g, cls) {
-    var vn = !g.custom && bx.live[g.id] && bx.live[g.id].venue; if (!vn) return null;
+    var cu = bx.live[g.id], vn = !g.custom && cu && cu.venue;
+    if (!vn) return !g.custom && window.SLATE_SELF && BX_SPORT[g.league] && bxBase(g.league) && status(g).kind === "upcoming" && !(cu && cu.at) ? el("p", (cls || "gv-meta gv-loc") + " ql-hold", "\u00a0") : null;
     var lc = el("p", cls || "gv-meta gv-loc"); lc.appendChild(icon("pin"));
     lc.appendChild(document.createTextNode(vn.name + (vn.place ? ", " + vn.place : "") + (g.neutral ? " (neutral site)" : "")));
     var wl = cls ? wxLine(g) : null; if (wl) { lc.classList.add("wx-loc"); lc.appendChild(el("span", "wx-sep", " · ")); lc.appendChild(wl); }   // 3.242.0: the quick look's weather, on the venue's line (the matchup page has its own Weather report)
@@ -640,6 +640,16 @@
     }
     return tb;
   }
+  // 4.0.7 (DJ, Dec 29: "opening a quick preview of a game has a small glitch with the data not already showing"): new data for the
+  // open quick look swaps only the quick look, not the whole page around it, and any change in its height glides
+  function trayFresh(g) {
+    if (state.openId !== g.id) return;
+    if (!agTapping && agBusy()) { clearTimeout(trayFresh.t); trayFresh.t = setTimeout(function () { trayFresh(g); }, 120); return; }
+    Array.prototype.forEach.call(document.querySelectorAll(".g.panel > .tray"), function (t) {
+      var row = t.parentNode; if (row._tray !== g.id || !row.offsetParent) return;
+      var h = t.offsetHeight, nt = row._mkTray(); row.replaceChild(nt, t); glide(nt, h);
+    });
+  }
   function trayBlock0(g) {
     var kind = status(g).kind, started = kind === "live" || kind === "over", b = boxFor(g);
     if (started) bxNeed(g);
@@ -647,13 +657,13 @@
       if (!started) bxNeed(g);
       // a started game: wait for its box score quietly rather than flashing the Claude button first
       var bxc = bx.live[g.id];
-      if (started && BX_SPORT[g.league] && window.SLATE_SELF && !(bxc && bxc.err)) { var wt = el("div", "pv"); wt.appendChild(el("p", "pv-none bx-wait", "Loading the box score…")); return wt; }
+      if (started && BX_SPORT[g.league] && window.SLATE_SELF && !(bxc && bxc.err)) { var wt = el("div", "pv"); wt.appendChild(el("p", "pv-none bx-wait", "Loading the box score…")); wt.appendChild(el("div", "ql-hold ql-hbox")); return wt; }
       var pvb = previewBlock(g, true);
       if (!started) { try { qlPre(g, pvb); } catch (er) {} }   // football before kickoff: slimmer, with a player to watch per team
       // soccer before the start: no lineups or season stats in the quick look (DJ, Nov 28, 2026, 3.189.4: "only full page matchup", its Lineups section)
       var pvo = ((state.previews || {})[g.id] || {}).odds;
       // the line shows whether or not Claude has written a preview (the preview only carries it once it's written)
-      if (!pvb.querySelector(".pv-odds")) { var os0 = oddsStrip(g, b); if (os0) pvb.insertBefore(os0, pvb.firstChild); }
+      if (!pvb.querySelector(".pv-odds")) { var os0 = oddsStrip(g, b); if (!os0 && !started && !(bxc && bxc.at) && window.SLATE_SELF && bxBase(g.league)) os0 = el("div", "odds-strip ql-hold ql-hodds"); if (os0) pvb.insertBefore(os0, pvb.firstChild); }
       if (started && BX_SPORT[g.league]) pvb.insertBefore(el("p", "pv-none bx-wait", window.SLATE_SELF ? "Loading the box score…" : "The box score arrives with the next hourly refresh."), pvb.firstChild);
       return pvb;
     }

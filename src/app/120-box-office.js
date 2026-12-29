@@ -112,7 +112,15 @@
     });
     return rows;
   }
-  function rkFetch(url) { return fetch(url, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; }).then(function (j) { return /\/summary\?event=/.test(url) ? bxStarterQB(bxGoneLeaders(j), url) : j; }); }  // 3.248.3: pregame leaders the team has released are dropped; 3.249.0: football's passing leader is the likely starting QB
+  // 4.0.7: a game's summary asked for twice at the same moment (its one-liner, its quick look, its box) is one request
+  var RK_BUSY = {};
+  function rkFetch(url) {
+    if (!/\/summary\?event=/.test(url)) return rkFetch0(url);
+    var end = function () { delete RK_BUSY[url]; };
+    if (!RK_BUSY[url]) { RK_BUSY[url] = rkFetch0(url); RK_BUSY[url].then(end, end); }
+    return RK_BUSY[url];
+  }
+  function rkFetch0(url) { return fetch(url, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; }).then(function (j) { return /\/summary\?event=/.test(url) ? bxStarterQB(bxGoneLeaders(j), url) : j; }); }  // 3.248.3: pregame leaders the team has released are dropped; 3.249.0: football's passing leader is the likely starting QB
   function rkEtDay(iso, add) { return shiftDate(iso, add).replace(/-/g, ""); }
   // self-hosted page only: rebuild the chosen day's rankings straight from ESPN (finished games come from the saved list when it has them)
   function rkPoll(force) {

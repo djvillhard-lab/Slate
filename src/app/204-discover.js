@@ -570,11 +570,6 @@
     nav.appendChild(mk("\u2039", ws[wi - 1], "Week before")); nav.appendChild(el("span", null, dvWeekName(wk))); nav.appendChild(mk("\u203a", ws[wi + 1], "Week after")); c.appendChild(nav);
     return c;
   }
-  function dvWhyPays(p) {
-    if (p.k === "cov") return "against the spread"; if (p.k === "ou") return "over/under"; if (p.k === "live") return "live call";
-    if (p.st && p.st < DV_NEW) return "old scale";
-    var w = Number(p.w) || DV_PTS.win; return p.s === "d" ? "a draw" : w <= 2 ? "big favorite" : w === 3 ? "favorite or toss-up" : w === 4 ? "underdog" : "big underdog";
-  }
   function dvPickWhat(p) { return p.k === "cov" ? (p.s === "y" ? (p.f === "a" ? p.aa : p.ha) + " -" + p.pts : (p.f === "a" ? p.ha : p.aa) + " +" + p.pts) : p.k === "ou" ? (p.s === "o" ? "Over " : "Under ") + p.t : p.k === "live" ? "Live call, " + (p.s === "a" ? p.aa : p.ha) : p.s === "d" ? "Draw" : (p.s === "a" ? p.aa : p.ha) + " to win"; }
   // a finished game for the past picks cards: league, both teams' logos and the final score, the winner bold; soccer home first
   function dvScoreLine(p, r, lk) {
@@ -858,6 +853,13 @@
       dvLgPage(wrap, M, listed, none);
     } else {
       // Home: the same for everyone; the league row on top opens one league (the More / Normal / Hide choices went Dec 27, DJ)
+      // 4.0.7: the day's card used to arrive on top of Live now and push it down the page. Until the day's page has been read (3
+      // seconds at most) empty cards hold the spot, then everything is drawn at once
+      if (M.doc === undefined && db && !dv.late) {
+        var sk = el("div", "sk-l"); sk.setAttribute("role", "status"); sk.setAttribute("aria-label", "Loading Explore\u2026"); [320, 180].forEach(function (h) { var s = el("div", "sk"); s.style.height = h + "px"; sk.appendChild(s); }); wrap.appendChild(sk);
+        if (!dv.lateT) dv.lateT = setTimeout(function () { dv.late = true; nwRedraw(); }, 3000);
+        nlSbPoll(); return true;
+      }
       var shown = dvTheme(wrap, M); if (Object.keys(shown).length || wrap.querySelector(".dv-run")) any = true;
       // headlines
       var newsAll = [M.lead].concat(M.items.filter(function (x) { return !((x.kind === "number" || x.kind === "fun") && x.value); })).filter(Boolean), brk = M.brk.filter(function (x) { return x.img; })[0] || M.brk[0] || M.lead, used = {};

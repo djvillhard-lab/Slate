@@ -78,19 +78,6 @@
   // continue it"): every stop has two parts. First the panel says what to tap and lights it (tap); the person taps the
   // real button and the app does what it always does. When that has happened (done), the panel says what they are
   // looking at, lights it (at, plus) and offers Next. A tap anywhere else asks: Keep going or End tour (tourGuard).
-  function tourTrim() {
-    // a short screen can't fit the whole View menu with the panel: only its Design and Light or dark rows (put back
-    // when the stop closes, tourMenuOff), and the menu placed again for its new height the way slMenu places it
-    var m = $("sl-menu"), b = tourFind(["#lineup-body .sl-sort"]); if (!m || !b || m.offsetHeight + 320 <= window.innerHeight) return;
-    Array.prototype.forEach.call(m.querySelectorAll(".sl-menu-h"), function (h) {
-      if (h.textContent === "Design" || h.textContent === "Light or dark") return;
-      [h, h.nextElementSibling].forEach(function (e) { if (e && !e.hidden) { e.hidden = true; e.setAttribute("data-tourhid", ""); } });
-    });
-    var r = b.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight, vh = window.innerHeight;
-    var below = r.bottom + 8 + h < vh - 8, beside = !below && r.left - 8 - w >= 8;
-    m.style.left = (beside ? r.left - 8 - w : Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8))) + "px";
-    m.style.top = (below ? r.bottom + 8 : beside ? Math.max(8, Math.min(r.top, vh - h - 8)) : Math.max(8, Math.min(r.top - 8 - h, vh - h - 8))) + "px";
-  }
   // 3.297.0 (DJ, Dec 22: "Rework the new user guided tour"): written for someone who just finished the setup. Their
   // slate first (a game, then its full matchup), then making it theirs (View, ✦), getting around (Explore, All games)
   // and where their slate rules live. Friends and the hammer's pages are left for later: a new person has no friends

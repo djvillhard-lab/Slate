@@ -139,7 +139,7 @@
     var im = document.createElement("img"); im.className = "badge-logo"; im.alt = ""; im.decoding = "async"; im.draggable = false; im.crossOrigin = "anonymous";
     var done = false;
     if (LOGO_OK[url]) {                                 // loaded on this phone before: show it straight away, no letters flashing first
-      b.classList.add("lg");
+      b.classList.add("lg"); im.decoding = "sync";
       setTimeout(function () { if (!done) b.classList.remove("lg"); }, 4000);   // 3.77.2: a load that hangs no longer leaves an empty box
     }
     im.onload = function () {

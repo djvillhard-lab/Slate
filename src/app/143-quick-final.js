@@ -225,14 +225,26 @@
   // matchup page.
   var QL_PRE = { football: 1, bball: 1, soccer: 1, hockey: 1 };   // sports with the new before and during quick look
   var QLW = {};   // game id -> { at, busy, data: { away, home } } season leaders from ESPN's game summary
+  // 4.0.7: what the quick look shows before the start (the stadium and the players to watch) is taken from every game summary the
+  // slate already reads for its one-liners, and kept on the phone for two days, so it's there the moment a card opens
+  var QLK = {}; try { QLK = JSON.parse(localStorage.getItem("slate-ql") || "{}") || {}; } catch (e) {}
+  Object.keys(QLK).forEach(function (id) { var k = QLK[id]; if (!k || !(Date.now() - k.at < 1728e5)) { delete QLK[id]; return; } if (k.v) (bx.live[id] || (bx.live[id] = {})).venue = k.v; if (k.w) QLW[id] = { at: k.at, data: k.w }; });
+  function qlKeep(g, sum) {
+    var cur = bx.live[g.id] || (bx.live[g.id] = {}), vn = (sum.gameInfo || {}).venue, ad = (vn && vn.address) || {}, st = (((((sum.header || {}).competitions || [])[0] || {}).status || {}).type || {}).state;
+    if (vn && vn.fullName) cur.venue = { name: vn.fullName, place: [ad.city, ad.state || ad.country].filter(Boolean).join(", ") };
+    if (st !== "pre") return;
+    var w = null; if (QL_PRE[BX_SPORT[g.league]]) { try { w = qlWatchParse(g, sum); } catch (e) {} QLW[g.id] = { at: Date.now(), data: w }; }
+    QLK[g.id] = { at: Date.now(), v: cur.venue, w: w }; clearTimeout(qlKeep.t);
+    qlKeep.t = setTimeout(function () { try { localStorage.setItem("slate-ql", JSON.stringify(QLK)); } catch (e) {} }, 500);
+  }
   function qlWatchData(g) {
     var c = QLW[g.id];
     if (c && (c.busy || Date.now() - c.at < 1800000)) return c.data;
     c = QLW[g.id] = { at: Date.now(), busy: true, data: c ? c.data : null };
     bxFindEvent(g).then(function (ev) { return ev ? rkFetch(bxSummaryUrl(g.league, ev)) : null; }).then(null, function () { return null; }).then(function (j) {
       c.busy = false; c.at = Date.now();
-      if (j) { try { c.data = qlWatchParse(g, j); } catch (e) { c.data = null; } }
-      if (c.data && state.openId === g.id) { try { render(); } catch (e) {} }   // one redraw when it arrives, for the open quick look
+      if (j) qlKeep(g, j);
+      trayFresh(g);   // one redraw when it arrives, for the open quick look
     });
     return c.data;
   }
@@ -260,7 +272,8 @@
   }
   function qlWatch(g) {
     if (!QL_PRE[BX_SPORT[g.league]] || g.custom) return null;
-    var d = qlWatchData(g); if (!d) return null;
+    var d = qlWatchData(g);
+    if (!d) { if (!(QLW[g.id] || {}).busy) return null; var hw = el("div", "ql-slim ql-watch ql-hold"); hw.appendChild(el("div")); hw.appendChild(el("div")); return hw; }   // on its way: two empty rows keep its place
     if (BX_SPORT[g.league] === "soccer" || BX_SPORT[g.league] === "hockey") return qlSocWatchBox(g, d);
     var list = []; sideOrder(g).forEach(function (sd) { if (d[sd + "Qb"]) list.push({ p: d[sd + "Qb"], stat: d[sd + "Qb"].stat }); if (d[sd]) list.push({ p: d[sd], stat: d[sd].stat }); });
     return list.length ? qlSlim(g, list) : null;
@@ -296,7 +309,7 @@
   }
   (function () {
     var st = document.createElement("style"); st.id = "ql-css2";
-    st.textContent = ".ql-watch{margin:8px 0}" +
+    st.textContent = ".ql-watch{margin:8px 0}.ql-hold{opacity:.6}.ql-hodds{height:41px}.ql-hbox{height:120px;border-radius:8px;background:var(--bg);margin-top:8px}" +
       ".ql-sit{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--live) 12%,transparent);font-size:15px}" +
       ".ql-sit i{width:8px;height:8px;border-radius:50%;background:var(--live);flex:none}.ql-sit b{font-weight:800}" +
       ".ql-lp{margin:6px 0 0;font-size:14px;line-height:1.35;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ql-lp b{color:var(--head)}";

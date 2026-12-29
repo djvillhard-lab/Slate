@@ -28,17 +28,13 @@ html.duo .slot:first-child { margin-top: 16px; }
    so every button is under the right thumb. Settings stays on the ☰ button at the top. ---------- */
 html.corner nav.dock { left: auto; right: 4px; bottom: 8px; }
 
-html.corner .pillnav { flex: none; height: 56px; padding: 4px; gap: 2px; }
 
 html.corner #nav-settings { display: none; }
-html.corner .searchbtn { width: 56px; height: 56px; }
 html.corner .toast { left: auto; right: 12px; transform: none; bottom: 76px; }
 html.corner main.wrap { padding-bottom: 88px; }
 /* open and upright: the same corner menu, a little bigger and with labels */
 html.corner.roomy nav.dock { right: 10px; bottom: 10px; }
-html.corner.roomy .pillnav { height: 64px; padding: 4px; }
 
-html.corner.roomy .searchbtn { width: 64px; height: 64px; }
 html.corner.roomy .toast { bottom: 88px; }
 html.corner.roomy main.wrap { padding-bottom: 96px; }
 /* narrow cards (cover screen with the side menu): time and channel move under the teams */
@@ -51,7 +47,7 @@ html.corner.roomy main.wrap { padding-bottom: 96px; }
   .card .info .net, .card .info .sub { font-size: 15px; }
   .card .pick { grid-column: 2; grid-row: 1 / span 2; }
   .side { grid-template-columns: 34px minmax(0, 1fr); gap: 8px; }
-  .side.has-score { grid-template-columns: 34px minmax(0, 1fr) auto; }
+  
   .badge { width: 34px; height: 34px; font-size: 11px; }
   .badge.sm { font-size: 11px; }
 
@@ -123,11 +119,7 @@ html.duo .pane-r .title { grid-column: auto; }
 .g { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; column-gap: 12px; align-items: start; width: 100%; padding: 12px 0 12px; border-bottom: 1px solid var(--hair); text-align: left; color: var(--ink); }
 .g.cont { border-top: 0; }
 .g.over { opacity: .5; }
-.g-time { padding-top: 1px; min-height: 1px; }
-.g-time b { display: block; font-size: 22px; font-weight: 800; font-stretch: 66%; line-height: 1; font-variant-numeric: tabular-nums; }
-.g-time i { display: block; margin-top: 3px; font-style: normal; font-size: 13px; font-weight: 700; color: var(--muted); }
 .g-main { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-.g-info { min-width: 0; overflow: hidden; }
 .g-main[role="button"] { cursor: pointer; }
 .tm { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; column-gap: 8px; align-items: center; min-height: 24px; }
 .tm .nmw { min-width: 0; display: flex; align-items: baseline; gap: 4px; }
@@ -137,15 +129,9 @@ html.duo .pane-r .title { grid-column: auto; }
 .tm .fv { flex: none; width: 12px; height: 12px; color: var(--accent); align-self: center; }
 .tm .sc { font-size: 22px; font-weight: 800; font-stretch: 66%; line-height: 1; min-width: 26px; text-align: right; font-variant-numeric: tabular-nums; }
 .tm.lose .sc { color: var(--muted); }
-.g-info { display: flex; align-items: center; flex-wrap: nowrap; gap: 8px; min-height: 26px; padding-left: 48px; font-size: 13px; color: var(--muted); }
-.g-info > * { flex: none; }
-.g-info .note { flex: 0 10 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.g-info .nets { flex: 0 1 auto; min-width: 0; flex-wrap: nowrap; }
 .nets .net { min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
 .bug { flex: none; font-size: 13px; font-weight: 800; font-stretch: 88%; padding: 3px 8px 2px; border-radius: 4px; background: var(--raise); color: var(--ink); }
 .bug.live { background: var(--live); color: #fff; }
-.g-info .det { font-weight: 700; color: var(--ink); }
-.g-info .cd { font-weight: 700; }
 .nets { margin-left: auto; display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
 .net { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 8px; border-radius: 4px; border: 1px solid var(--line); font-size: 13px; font-weight: 800; font-stretch: 92%; color: var(--ink); text-decoration: none; white-space: nowrap; }
 a.net::before, button.net::before { content: ""; border-left: 7px solid var(--accent); border-top: 4.5px solid transparent; border-bottom: 4.5px solid transparent; }

@@ -73,6 +73,9 @@
     // soccer in the 90 minutes before kickoff: every 2 minutes until the lineups are out (3.191.0)
     var luWait = BX_SPORT[g.league] === "soccer" && status(g).kind !== "live" && !ov && new Date(g.start) - Date.now() < 5400000 && !(c && c.data && c.data.xi);
     if (c && (c.busy || (c.done && Date.now() - c.at < (ov && !(c.data && c.data.fin) ? 60000 : luWait ? 120000 : 1800000)))) return c;
+    // 4.0.7: the slate already read this game's summary for its one-liner: the page opens filled in, and the next look is a fresh one
+    var kc = bx.live[g.id] || {};
+    if (!c && kc.sum && !ov && !luWait && status(g).kind === "upcoming" && Date.now() - kc.sumAt < 1200000) { try { return (PD.cache[g.id] = { at: kc.sumAt, done: true, data: pdParse(g, kc.sum), raw: { header: kc.sum.header } }); } catch (e) {} }
     c = PD.cache[g.id] = { at: Date.now(), busy: true, data: c ? c.data : null };
     bxFindEvent(g).then(function (ev) { return ev ? rkFetch(bxSummaryUrl(g.league, ev)) : null; }).then(null, function () { return null; }).then(function (j) {
       c.busy = false; c.done = true; c.at = Date.now();
