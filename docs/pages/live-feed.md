@@ -481,3 +481,6 @@ The feed's clock, score and newest plays (football, basketball, hockey) also com
 - `hpTags`: a second-half field goal (NBA Q3 on) that ties or takes the lead before the last 5:00 counts with two of four signals: three-pointer, 3rd straight make, team's last 8 points by the shooter, 10%+ ESPN win-chance swing his way. Banner: "Ties it" / "Takes the lead".
 - Replayed on 106 games: under one extra a game on average. Any tie or lead change in the second half would have added about 3 (college) to 5 (NBA) in close games.
 - Page budget: the code behind the switched-off football sayings followed the lists into `docs/retired/feed-sayings.js`. Football's cards are the same (96 of 96 play stories matched on NYG-DET).
+
+## 4.0.11: hockey misses say how they missed
+- ESPN's play type "Missed" covers posts, crossbars, high, short and bank shots; `hkMiss` (148) reads which from the sentence. Counted on 95 games (Dec 14-28): 2,669 misses, none left as "Shot missed", about 2 posts or crossbars a game.

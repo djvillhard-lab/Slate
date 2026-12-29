@@ -6,6 +6,11 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.0.11 (Dec 29, 2026)
+TestFlight: 4.0.3, no new build (web only)
+- Hockey Live feed: a shot off the post or crossbar now says "Off the post" or "Off the crossbar". Slate used to call every miss "Shot wide", so Matt Boldy's crossbar 32 seconds into Golden Knights-Wild was wrong.
+- Shots over the net, high and wide, or short of it say so too.
+
 ## 4.0.10 (Dec 29, 2026)
 TestFlight: 4.0.3, no new build (web only)
 - Live feed reactions (DJ): 🔥 😱 😂 👏 on a play now go to your friends in Slate, not a family list. You see reactions from people who are friends with you, and yours go only to them. Anyone with a friend can use them; with no friends yet, they stay off.

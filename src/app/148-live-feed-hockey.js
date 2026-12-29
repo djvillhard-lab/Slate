@@ -28,6 +28,11 @@
     return Math.floor(left / 60) + ":" + ("0" + (left % 60)).slice(-2);
   }
   function hkPer(n) { return n === 4 ? "OT" : n > 4 ? "SO" : n ? ordN(n) : ""; }
+  // 4.0.11: how a shot missed, from ESPN's sentence ("Matt Boldy Wrist Shot Off Crossbar"); everything used to say "Shot wide"
+  function hkMiss(tx) {
+    return /off (the )?crossbar/i.test(tx) ? "Off the crossbar" : /(hit|off) (the )?(left |right )?(goal ?)?post/i.test(tx) ? "Off the post" : /bank attempt/i.test(tx) ? "Bank shot missed" : /high and wide/i.test(tx) ? "Shot high and wide"
+      : /above (the )?crossbar/i.test(tx) ? "Shot over the net" : /\bshort$/i.test(tx) ? "Shot came up short" : /\bwide\b/i.test(tx) ? "Shot wide" : "Shot missed";
+  }
   function hkRead(pl) {
     var ty = String((pl.type || {}).text || ""), tx = String(pl.text || "").replace(/\s+/g, " ").trim(), ps = pl.participants || [], nm = function (i) { return ((ps[i] || {}).athlete || {}).displayName || ""; };
     var last = function (i) { var w = nm(i).split(" "); return w.length > 1 ? w.slice(1).join(" ") : w[0] || ""; }, str = String((pl.strength || {}).text || "");
@@ -43,7 +48,7 @@
       var mins = String((pl.type || {}).penaltyMinutes || ""); o.title = "Penalty: " + ty + (mins ? ", " + mins + " min" : "") + ((pl.type || {}).penaltyType && !/minor/i.test(pl.type.penaltyType) ? " (" + String(pl.type.penaltyType).toLowerCase() + ")" : "");
       if ((ps[0] || {}).athlete && ps[0].athlete.id) o.rows.push({ id: String(ps[0].athlete.id), name: nm(0), role: "penalty" }); return o; }
     if (/^shot$/i.test(ty)) { o.kind = "miss"; o.emoji = "🧤"; o.title = "Shot saved" + (last(0) ? ", " + last(0) : ""); return o; }
-    if (/^missed$/i.test(ty)) { o.kind = "miss"; o.emoji = "❌"; o.title = "Shot wide" + (last(0) ? ", " + last(0) : ""); return o; }
+    if (/^missed$/i.test(ty)) { o.kind = "miss"; o.emoji = "❌"; o.title = hkMiss(tx) + (last(0) ? ", " + last(0) : ""); return o; }
     if (/^blocked$/i.test(ty)) { o.kind = "miss"; o.emoji = "🚫"; var di = -1; ps.forEach(function (p, i) { if (p.type === "defender") di = i; });  // ESPN files a block under the blocker's team
       o.title = di >= 0 && last(di) ? "Blocked shot, " + last(di) : "Shot blocked" + (last(0) ? ", " + last(0) : ""); return o; }
     if (/^hit$/i.test(ty)) { o.kind = "foul"; o.emoji = "💥"; o.title = "Hit" + (last(0) ? ", " + last(0) : ""); return o; }
