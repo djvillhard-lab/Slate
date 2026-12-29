@@ -62,6 +62,16 @@ export function findUser(all, typed) {
   return null;
 }
 export const pairKey = (a, b) => [a, b].sort().join("|");
+// One person's friends (both said yes), id → the name shown to them. The one rule for "whose things can I see": everyone is a
+// user, there's no family list (DJ, Dec 29, 2026). Never a friend's friends. Reads users/registry, users/owner (may be left
+// out: it only holds DJ's username) and users/friends. Two friends with the same first name get their last initial ("Sam R.").
+export function friendsOf(reg, owner, doc, me) {
+  const out = {}, n = {};
+  const w = lists(doc, people(reg, owner), me).friends.map((f) => ({ id: f.id, p: f.name.split(/\s+/) }));
+  for (const f of w) { const k = f.p[0].toLowerCase(); n[k] = (n[k] || 0) + 1; }
+  for (const f of w) out[f.id] = f.p[0].slice(0, 20) + (n[f.p[0].toLowerCase()] > 1 && f.p.length > 1 ? " " + f.p[f.p.length - 1][0].toUpperCase() + "." : "");
+  return out;
+}
 // my friends, the people asking me, the people I asked
 export function lists(doc, all, me) {
   const pairs = (doc && doc.pairs) || {}, asks = (doc && doc.asks) || {};
