@@ -23,7 +23,7 @@ for a new request that's easy to accept, and showing them how to see a friend's 
 - The list is asked once when the slate draws, at most every 10 minutes, no timer; the sheet asks again when opened.
 - Tour stop "Friends" after Suggestions (234-tour.js). Check with `scripts/shots.py lineup --readonly --frd-demo`.
 - 3.330.1: Watching too shows friends (`friendsOf(registry, owner, friendsDoc, meId)` → id: first name, last initial when two share one).
+- 4.0.10: Live feed reactions too. Nothing uses a family list now except the "People you know" list in Add a friend.
 
 ## Open
-- Live feed reactions (worker/reacts.js) still use the old family list; DJ hasn't been asked.
 - Tapping the push opens the app, not the Friends sheet.

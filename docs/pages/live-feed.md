@@ -406,7 +406,8 @@ DJ picked all nine ideas from the Live feed ideas page (https://claude.ai/artifa
 - 3.277.0 Your bet, live (`fxBet`): `mybFor(g)` rows under the score bar; spread/ml/total from the feed's own (possibly delayed) score.
 - 3.278.0 Close-game nudge (`fxNudge`): slate games' `LIVE` period/clock/score on each redraw; thresholds in `fxTight`; one pill, 8 s, 10 min
   per game; `slate-feed-nudge=off` ("Stop these"). Not in Focus view (`html.fd-cmp`) or step-through.
-- 3.279.0 Family reactions (`fxReacts`; tap the emojis on a top line to see names, `FX.rxOpen`, `worker/reacts.js`, POST /api/react): hold a play 0.5 s for 🔥 😱 😂 👏. Stored in
+- **4.0.10 (DJ, Dec 29, on a card): reactions go to accepted friends (`friendsOf`, worker/friends.js), no family list; on when `CW.friends` (172-cowatch.js). `family` in the server's answer now means has any friends.**
+- 3.279.0 Family reactions (history, see the line above; `fxReacts`; tap the emojis on a top line to see names, `FX.rxOpen`, `worker/reacts.js`, POST /api/react): hold a play 0.5 s for 🔥 😱 😂 👏. Stored in
   `reacts/<date>/<game>` {r: {"pid|uid": emoji}} (worker-only, not public). Family = cowatch's `circle` (tester and self-signups get
   `family:false` and nothing shows). Read on open, then at most every 30 s on redraws. Checked with a faked /api/react answer, since
   the test account isn't family: look at it with DJ's or Drew's account at the next live game.

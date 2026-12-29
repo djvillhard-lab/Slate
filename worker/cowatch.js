@@ -1,7 +1,7 @@
 // "Watching too" on slate cards (Web 3.255.0, DJ, Dec 16, 2026: Olivia's idea, on for everyone by default).
 // Dec 29, 2026 (DJ: "All are users, there can be friends in the app"): it shows your accepted friends (friendsOf in
 // friends.js), no family list. Never a friend's friends.
-// POST /api/cowatch {pass, date: "YYYY-MM-DD", off?: true|false} → {ok, off, friends: <has any>, family, games: {gameId: ["Drew", "Doug"]}}
+// POST /api/cowatch {pass, date: "YYYY-MM-DD", off?: true|false} → {ok, off, friends: <has any>, games: {gameId: ["Drew", "Doug"]}}
 // Which of today's games are also on a friend's slate. Anyone can turn it off in Settings > My slate: then they see
 // nothing and nobody sees them (users/cowatch {off: {id: time}}).
 // Where the slates come from: alertsets/<day>.people, the list the alert job already keeps of everyone's slate games
@@ -15,16 +15,6 @@ async function getDocs(env, paths) {
   const r = await fetch(`${SB}/rest/v1/docs?select=path,data&path=in.(${q})`, { headers: sbH(env) });
   const out = {}; if (!r.ok) return out;
   for (const x of await r.json()) out[x.path] = x.data;
-  return out;
-}
-
-// the family, now only for Live feed reactions (reacts.js): DJ plus everyone who didn't sign up alone in the app; id → first name
-export function circle(reg) {
-  const out = { dj: "DJ" };
-  for (const u of Object.values((reg && reg.users) || {})) {
-    if (!u || !u.id || u.id === "dj" || u.id === "tester" || u.via === "app") continue;
-    out[u.id] = String(u.name || u.id).trim().split(/\s+/)[0].slice(0, 20);
-  }
   return out;
 }
 
@@ -56,6 +46,5 @@ export async function cowatchRoute(env, me, p, { patchDoc }) {
   const off = Object.assign({}, (d["users/cowatch"] || {}).off || {});
   if (typeof p.off === "boolean") { if (p.off) off[me.id] = 1; else delete off[me.id]; }  // the read may race the save
   const pals = friendsOf(d["users/registry"], null, d["users/friends"], me.id);
-  // family is still sent because the page's Live feed reactions read it (slate-cw-fam)
-  return { ok: true, off: !!off[me.id], friends: Object.keys(pals).length > 0, family: !!circle(d["users/registry"])[me.id], games: whoElse(aset, pals, off, me.id) };
+  return { ok: true, off: !!off[me.id], friends: Object.keys(pals).length > 0, games: whoElse(aset, pals, off, me.id) };
 }

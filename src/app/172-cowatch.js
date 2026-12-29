@@ -4,8 +4,8 @@
   // "All are users, there can be friends in the app"; it was a family list before). Four or more names shorten to two and a
   // count, and a tap on the line shows everyone. Asked once when the slate draws for today, then at most every 10 minutes while
   // the slate is being drawn again (no timer). Settings > My slate > Watching too turns it off both ways.
-  var CW = { date: "", at: 0, busy: false, games: {}, off: false, family: false, friends: true, ids: null, open: {} };
-  try { CW.off = localStorage.getItem("slate-cw-off") === "1"; CW.family = localStorage.getItem("slate-cw-fam") !== "0"; CW.friends = localStorage.getItem("slate-cw-friends") !== "0"; } catch (e) {}
+  var CW = { date: "", at: 0, busy: false, games: {}, off: false, friends: true, ids: null, open: {} };
+  try { CW.off = localStorage.getItem("slate-cw-off") === "1"; CW.friends = localStorage.getItem("slate-cw-friends") !== "0"; } catch (e) {}
   var CW_EVERY = 10 * 60000;
   function cwAsk(body) {
     var pass = slatePass(); if (!pass) return;
@@ -14,11 +14,11 @@
       .then(function (r) { return r.json(); })
       .then(function (j) {
         CW.busy = false; if (!j || !j.ok) return;
-        var before = JSON.stringify([CW.games, CW.off, CW.family]);
-        CW.date = body.date; CW.at = Date.now(); CW.games = j.games || {}; CW.off = !!j.off; CW.family = !!j.family; CW.friends = !!j.friends;
-        try { localStorage.setItem("slate-cw-off", CW.off ? "1" : "0"); localStorage.setItem("slate-cw-fam", CW.family ? "1" : "0"); localStorage.setItem("slate-cw-friends", CW.friends ? "1" : "0"); } catch (e) {}
+        var before = JSON.stringify([CW.games, CW.off, CW.friends]);
+        CW.date = body.date; CW.at = Date.now(); CW.games = j.games || {}; CW.off = !!j.off; CW.friends = !!j.friends;
+        try { localStorage.setItem("slate-cw-off", CW.off ? "1" : "0"); localStorage.setItem("slate-cw-friends", CW.friends ? "1" : "0"); } catch (e) {}
         cwSeg();
-        if (JSON.stringify([CW.games, CW.off, CW.family]) !== before) render();
+        if (JSON.stringify([CW.games, CW.off, CW.friends]) !== before) render();
       }, function () { CW.busy = false; });
   }
   function cwNeed() {

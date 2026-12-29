@@ -268,17 +268,18 @@
   }
 
 
-  // 9. Family reactions. Hold a play for half a second to send 🔥 😱 😂 👏; the family (the "Watching too" circle: DJ and the people he
-  // added) sees them on that play's top line, with names on a tap. Saved by the server (worker/reacts.js, POST /api/react); read when a
-  // game's feed opens and again at most every 30 seconds while it redraws (no timer of its own). Not for people outside the family.
+  // 9. Friends' reactions. Hold a play for half a second to send 🔥 😱 😂 👏; your accepted friends (DJ, Dec 29: friends only, it was a
+  // family list before) see them on that play's top line, with names on a tap. Saved by the server (worker/reacts.js, POST /api/react);
+  // read when a game's feed opens and again at most every 30 seconds while it redraws (no timer of its own). Off until you have a friend
+  // (CW.friends, 172-cowatch.js).
   var FX_RX = ["\uD83D\uDD25", "\uD83D\uDE31", "\uD83D\uDE02", "\uD83D\uDC4F"];
-  FX.rx = {}; FX.rxAt = {}; FX.rxOpen = {}; FX.rxFam = (function () { try { return localStorage.getItem("slate-cw-fam") !== "0"; } catch (e) { return true; } })();
+  FX.rx = {}; FX.rxAt = {}; FX.rxOpen = {};
   function fxRxAsk(g, pid, emoji) {
-    var pass = slatePass(); if (!pass || !FX.rxFam) return; FX.rxAt[g.id] = Date.now();
+    var pass = slatePass(); if (!pass || !CW.friends) return; FX.rxAt[g.id] = Date.now();
     var body = { pass: pass, date: state.date, game: g.id }; if (pid != null) { body.pid = pid; body.emoji = emoji || ""; }
     fetch("/api/react", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
       .then(function (r) { return r.json(); }).then(function (j) {
-        if (!j || !j.ok) return; if (!j.family) { FX.rxFam = false; return; }
+        if (!j || !j.ok) return; if (!j.family) { CW.friends = false; return; }
         var before = JSON.stringify(FX.rx[g.id] || {}); FX.rx[g.id] = { plays: j.plays || {}, mine: j.mine || {} };
         if (JSON.stringify(FX.rx[g.id]) !== before && state.view === "feed" && state.feedId === g.id) renderFeed(true);
       }, function () {});
@@ -299,7 +300,7 @@
     setTimeout(function () { document.addEventListener("pointerdown", bye, true); window.addEventListener("scroll", bye2, true); }, 0);
   }
   function fxReacts(body, g) {
-    if (!FX.rxFam || g.custom || FX.stepOn(g) || !slatePass() || state.date !== todayInHome()) return;
+    if (!CW.friends || g.custom || FX.stepOn(g) || !slatePass() || state.date !== todayInHome()) return;
     if (Date.now() - (FX.rxAt[g.id] || 0) > 30000 && document.visibilityState !== "hidden") fxRxAsk(g);
     var list = body.querySelector(".fd-list"); if (!list) return; var R = FX.rx[g.id] || { plays: {} };
     Array.prototype.forEach.call(list.querySelectorAll(".fd-play[data-id]"), function (card) {
