@@ -2,8 +2,16 @@
 
 Version 1 is everything built before the first efficiency pass. Version 2 is everything from that pass up to Nov 11, 2026, ending with the build below.
 Version 3 starts with the real iPhone app (the weekend of Nov 14–15, 2026): its first build is 3.0, and the web app moves to 3.0.0 the same day.
+Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number changes with it.
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
+
+## 4.0.0 (Dec 29, 2026)
+TestFlight: 3.307.4 (76), no new build (web only)
+What's new: this is Slate 4, starting as new people join.
+- The version number moves from 3 to 4 (DJ: "Let's make this version 4 of Slate with the new users invited"). Your teams, rules, picks and settings stay exactly as they are.
+- New since Slate 3 began: Explore with daily picks, Friends, three designs to choose from, player and team stats, and a setup and tour for new people.
+- The iPhone app keeps its own number, 3.307.4 (76), until its next TestFlight build. It already shows Slate 4 inside.
 
 ## 3.333.0 (Dec 29, 2026)
 TestFlight: 3.307.4 (76), no new build (web only)
