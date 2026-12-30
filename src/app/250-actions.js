@@ -104,8 +104,9 @@
     var L = state.lineup, before = { added: L.added.slice(), removed: L.removed.slice() };
     // Undo writes to state.lineup as it is now: the save's echo from the server swaps in a new lineup object,
     // so the L captured here is stale by the time Undo is tapped (DJ, Dec 11: Undo did nothing, 3.226.8)
-    function undo() { var L2 = state.lineup; L2.added = before.added.slice(); L2.removed = before.removed.slice(); computeSlate(); render(); saveLineup(); }
-    var gx = games().filter(function (x) { return x.id === id; })[0];
+    function undo() { var L2 = state.lineup; L2.added = before.added.slice(); L2.removed = before.removed.slice(); unlog(); computeSlate(); render(); saveLineup(); }
+    var gx = games().filter(function (x) { return x.id === id; })[0], unlog = actUndo(id);
+    actDrop(actMine(id));   // what you decide now replaces an earlier add or take-off (180-worth-a-look.js)
     if (inLineup(id)) {
       L.added = L.added.filter(function (x) { return x !== id; });
       if (state.ruleMatch[id] && L.removed.indexOf(id) === -1) { L.removed.push(id); logAct("remove", gx); }
@@ -160,10 +161,11 @@
     if (!state.lineupLoaded) { toast("Loading your slate…"); return; }
     var L = state.lineup, before = { added: L.added.slice(), removed: L.removed.slice() };
     L.added = []; L.removed = []; state.openId = null;
+    var unlog = actUndo(); actDrop(actMine());
     computeSlate(); saveLineup();
     if (!isDuo) setView("lineup"); else render();
     var n = lineupGames().length;
-    toast("Slate reset to your rules", function () { var L2 = state.lineup; L2.added = before.added.slice(); L2.removed = before.removed.slice(); computeSlate(); render(); saveLineup(); toast("Edits restored"); }, 7000);
+    toast("Slate reset to your rules", function () { var L2 = state.lineup; L2.added = before.added.slice(); L2.removed = before.removed.slice(); computeSlate(); render(); saveLineup(); unlog(); toast("Edits restored"); }, 7000);
   }
   function slateEdits() {
     var L = state.lineup, set = state.ruleMatch || {}, map = {};

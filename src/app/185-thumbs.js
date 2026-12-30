@@ -40,17 +40,20 @@
     // the same feature twice (both teams in one conference) counts once
     var seen = {}; return out.filter(function (f) { if (seen[f[0]]) return false; seen[f[0]] = 1; return true; });
   }
-  var FB_W = null, FB_WK = "";
+  // 4.23.0 (DJ): what you add to your slate counts like a thumbs up and what you take off like a thumbs down (186-slate-habits.js).
+  // thumbs = true: the thumbs alone, for the line that says you gave a team one
+  var FB_W = {}, FB_WK = {};
   // feature → {w, label}, faded by age; cached until the thumbs change
-  function fbWeights() {
-    var l = fbAll(), key = l.length + "|" + (l.length ? l[l.length - 1].t + l[l.length - 1].v : "") + "|" + todayInHome();
-    if (FB_W && FB_WK === key) return FB_W;
+  function fbWeights(thumbs) {
+    var l = fbAll(), al = ACT.log.length, w0 = thumbs ? "t" : "a", key = l.length + "|" + (l.length ? l[l.length - 1].t + l[l.length - 1].v : "") + "|" + todayInHome() + (thumbs ? "" : "|" + al + "|" + ACT.pending.length + "|" + (al ? ACT.log[al - 1].t : ""));
+    if (FB_W[w0] && FB_WK[w0] === key) return FB_W[w0];
+    if (!thumbs) l = l.concat(habThumbs());
     var w = {}, now = Date.now();
     l.forEach(function (e) {
       var age = Math.max(0, (now - Date.parse(e.t)) / 86400000), k = e.v * Math.pow(0.5, age / FB_HALF);
       fbFeats(e, e.tag).forEach(function (f) { var o = w[f[0]] || (w[f[0]] = { w: 0, label: f[1], n: 0 }); o.w += k; o.n++; o.label = f[1]; });
     });
-    FB_W = w; FB_WK = key; return w;
+    FB_W[w0] = w; FB_WK[w0] = key; return w;
   }
   // how much the thumbs move this game's score, and the biggest liked feature (for the reason line)
   function fbAdj(g, tag) {
@@ -72,7 +75,7 @@
   }
   // a liked team with no other reason to show still gets suggested, with its own reason
   function fbLikedTeam(g) {
-    var w = fbWeights(), best = null;
+    var w = fbWeights(true), best = null;
     ["away", "home"].forEach(function (sd) { var o = w["tm:" + g.league + ":" + g[sd]]; if (o && o.w >= 1.6 && (!best || o.w > best.w)) best = { w: o.w, side: sd }; });
     return best;
   }

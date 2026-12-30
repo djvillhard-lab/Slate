@@ -111,6 +111,9 @@
     var list = bd.querySelector(".ssg-list"), y = list ? list.scrollTop : 0;
     list.textContent = "";
     var all = []; try { all = ssgList(); } catch (e) { all = []; }
+    // 4.23.0 (DJ: "helping them with their perfect slate rules"): the best idea for your rules, one at a time, above the games
+    var idea = null; try { idea = ruleSuggestions()[0]; } catch (e) {}
+    if (idea) list.appendChild(habCard(idea, function () { if (SSG.open) ssgFill(); }));
     var live = all.filter(function (s) { return s.live; }), next = all.filter(function (s) { return !s.live; });
     if (!all.length) { list.appendChild(el("p", "ssg-empty", "Nothing else stands out " + ssgWhen() + ". Your slate already has the big games.")); return; }
     [[live, "On now"], [next, "Coming up"]].forEach(function (gp) {
@@ -146,7 +149,7 @@
       document.addEventListener("keydown", function (e) { if (e.key === "Escape" && SSG.open) ssgClose(); });
     }
     SSG.kept = {}; actLoad();
-    bd.querySelector(".ssg-sub").textContent = "Big games and good stories " + ssgWhen() + " that your slate rules didn't pick. Tap + to add one.";
+    bd.querySelector(".ssg-sub").textContent = "Big games and good stories " + ssgWhen() + " that your slate rules didn't pick. Tap + to add one. They follow what you add and take off.";
     bd.querySelector(".ssg-list").scrollTop = 0;
     ssgFill(); bd.classList.add("open"); SSG.open = true; ssgWait(0);
   }

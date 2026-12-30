@@ -68,3 +68,14 @@ DJ: Drew's Saturday had too many games because of national TV. He tried "nationa
 - Days two and three ahead save only the bigger college games; `big` in slates.py now keeps these too, so games off national TV show early.
 - New user setup, run again: women's `strong` shows as "On national TV" and is kept (232-welcome.js).
 - Copies to keep in step, numbers included: `win_pct` and `strong` in scripts/slates.py (tick.py uses them too), worker/slate-kit.js (email_kit.py), worker/ask.js, the wording in `optInfo`.
+
+## Suggested rules learn from take-offs too (4.23.0, Dec 30, 2026)
+Slate never changes a rule by itself: each idea is a card to accept (with Undo) or wave off for about four months. Up to three on Slate rules, the first
+one on the Suggestions sheet. `ruleSuggestions` (180-worth-a-look.js), `habCuts`, `habTeams`, `habCard` (186-slate-habits.js).
+- Narrow or turn off: at least 4 games taken off, over 3 days, and 60% of what that choice picked in 30 days. Only games one choice alone picked
+  count against it. Any ranked team narrows to Top-10 or both ranked first, then Both ranked. When no single choice is to blame, "Pick fewer NHL games" opens the league's rule.
+- Big events: turns off the group (Bowl games, Holiday tournaments…).
+- Star a team: added by hand 3 times in 30 days. Those adds don't also count toward a league rule.
+- Add or widen a rule: as before (3 adds, 60% of the league's adds fit), now also a wider choice of a rule you have.
+- Cards say what the change does to the day showing ("That's 3 fewer games tonight"), worked out by trying it on a copy (`habEffect`).
+- Open: nothing suggests the Limits (Starts after, Most games) yet.

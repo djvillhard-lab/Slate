@@ -108,3 +108,19 @@ good story, each tagged with why, only when tapped, easy to add, closing goes ba
   cards keep gameRow's own one-liners. Worth a look has no reason line now (the tag says it); `WAL_ON` lists its games so
   110-box-score.js polls and redraws them like slate games. In the sheet the reason is `p.ssg-in` above the one-liners, left out
   for live drama and when a News line already says it; `ssgLines()` redraws the open sheet when a line arrives.
+
+## Learning from adds and take-offs (4.23.0, Dec 30, 2026)
+DJ: "Slate should learn from the user what they add to the slate, but also what they remove! This would be valuable in suggestions to
+the user and helping them with their perfect slate rules." Code: `src/app/186-slate-habits.js`, the log in `180-worth-a-look.js`.
+- The log (`data/users/<uid>/activity`) keeps only what you settled on. Undo, putting a game back, taking off one you had just added and
+  Back to default slate forget the entry (`actUndo`, `actDrop`). Before, a game taken off and put back stayed logged as taken off, and one
+  added then taken off as added. Taking off a finished game isn't logged. Clear slate never was.
+- Suggestions and Worth a look: an add counts like a thumbs up and a take-off like a thumbs down (`habThumbs` into `fbWeights`), with the thumbs' own
+  caps and 45-day fading: teams count from the first one, whole leagues or kinds only past two. A team is held back at two or more take-offs and
+  more take-offs than adds, never one of your teams. The Game of the day still leads whatever you took off.
+- `habKey(g)` = the one rule choice that put a game on; saved on each take-off as `by`. Nothing for your teams and players.
+- `slatekept` (per person): once a day, how many games each rule choice put on that you left on, 30 days, counts only. Without it "6 of the last 8" can't be said.
+  It starts empty on Dec 30, 2026, so ideas from take-offs need at least three days of use.
+- The log also keeps this phone's last two days in localStorage (`slate-act-new`), put back into any older copy read later; the open Duo's sides share it.
+- Room for 400: the oldest opened games go first, never adds and take-offs while there are opens.
+- Ideas for rules: docs/pages/rules.md. The best one also sits at the top of the Suggestions sheet.

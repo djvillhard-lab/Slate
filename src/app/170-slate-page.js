@@ -276,7 +276,7 @@
         if (!loEnd.children.length) loEnd.remove();  // 3.228.0: an empty end would push the Sort button off the right edge
       }
     }
-    if (!loading) { var lsg = suggestionBlock("live"); if (lsg) body.appendChild(lsg); }
+    if (!loading) { habSoon(); var lsg = suggestionBlock("live"); if (lsg) body.appendChild(lsg); }
     if (!lg.length && liveOnly() && state.date === todayInHome() && !loading) {
       // the "none live" note above stands in for the list
     } else if (!lg.length) {

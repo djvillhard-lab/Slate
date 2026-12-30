@@ -109,8 +109,8 @@
     if (a.a === "add" || a.a === "remove") {
       var add = a.a === "add";
       return askGames(a.games).map(function (g) {
-        return { t: (add ? "Add " : "Take off ") + askNames(g), s: [info(g).tag, g.note, timeText(g.start)].filter(Boolean).join(" · "), no: inLineup(g.id) === add ? (add ? "Already on your slate" : "Not on your slate") : add && isPastDay() ? "That day is over" : "", g: 1, run: function () {
-          var L = state.lineup, not = function (x) { return x !== g.id; };
+        return { t: (add ? "Add " : "Take off ") + askNames(g), s: [info(g).tag, g.note, timeText(g.start)].filter(Boolean).join(" · "), no: inLineup(g.id) === add ? (add ? "Already on your slate" : "Not on your slate") : add && isPastDay() ? "That day is over" : "", g: 1, un: function () { return actUndo(g.id); }, run: function () {
+          var L = state.lineup, not = function (x) { return x !== g.id; }; actDrop(actMine(g.id));
           L.added = L.added.filter(not); L.removed = L.removed.filter(not);
           if (add) { computeSlate(); if (!inLineup(g.id)) L.added.push(g.id); logAct("add", g); } else { if (state.ruleMatch[g.id]) L.removed.push(g.id); logAct("remove", g); }
           computeSlate();

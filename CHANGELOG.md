@@ -6,6 +6,12 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.23.0 (Dec 30, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Slate learns from the games you take off your slate, not just the ones you add (DJ: "Slate should learn from the user what they add to the slate, but also what they remove!"). Suggestions show more of what you add and less of what you take off.
+- Slate rules, Suggested rules: ideas to narrow or turn off a rule whose games you keep taking off, star a team you keep adding, or widen a rule. Each says why and how many games it changes tonight. Nothing changes until you tap it, and there's an Undo. The best idea is also at the top of Suggestions.
+- Changing your mind no longer counts: a game you take off and put back, or add and take off, teaches nothing. Neither does clearing away a finished game.
+
 ## 4.22.4 (Dec 30, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Premier League matchup: Team news (injuries and suspensions) moved from the top of the preview down to just above the lineups (DJ: "too high on the page, and maybe should be collapsible").

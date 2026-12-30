@@ -1,22 +1,52 @@
   // ---------- learning: a private log of what DJ adds, removes and checks, and suggestions from it ----------
   var ACT = { log: [], loaded: false, timer: null, pending: [] };
-  var ACT_KEYS = ["id", "league", "start", "away", "home", "awayRank", "homeRank", "awayRecord", "homeRecord", "awayStanding", "homeStanding", "awayConf", "homeConf", "awayAbbr", "homeAbbr", "tv", "note", "stage", "comp", "neutral"];
+  var ACT_KEYS = ["id", "league", "start", "away", "home", "awayRank", "homeRank", "awayRecord", "homeRecord", "awayStanding", "homeStanding", "awayConf", "homeConf", "awayAbbr", "homeAbbr", "tv", "note", "stage", "comp", "neutral", "awayRec0", "homeRec0"];
   function actLoad() {
     if (!db || !uid || ACT.loaded) return;
-    fbLoad();  // thumbs up and down (185-thumbs.js)
+    fbLoad(); habLoad();  // thumbs up and down (185-thumbs.js), games your rules picked that you kept (186-slate-habits.js)
     db.collection("data/users/" + uid).doc("activity").get().then(function (sn) {
-      var d = sn.exists ? sn.data() : null; ACT.log = ((d && d.log) || []).concat(ACT.pending); ACT.pending = []; ACT.loaded = true; keepScroll(render);
-    }, function () { ACT.loaded = true; });
+      var d = sn.exists ? sn.data() : null; ACT.log = actApply(((d && d.log) || []).concat(ACT.pending)); ACT.pending = []; ACT.loaded = true; keepScroll(render);
+    }, function () { ACT.loaded = ACT.bad = true; });   // never save over a log that couldn't be read
   }
   function actSave() {
     clearTimeout(ACT.timer);
     ACT.timer = setTimeout(function () {
-      if (!db || !uid || !ACT.loaded) return;
+      if (!db || !uid || !ACT.loaded || ACT.bad) return;
       var cut = Date.now() - 120 * 86400000;
-      ACT.log = ACT.log.filter(function (e) { return Date.parse(e.t) > cut; }).slice(-400);
+      ACT.log = ACT.log.filter(function (e) { return Date.parse(e.t) > cut; });
+      // room for 400: the oldest opened games go first, so they never push out what you added or took off (4.23.0)
+      var over = ACT.log.length - 400; if (over > 0) ACT.log = ACT.log.filter(function (e) { return !(e.a === "open" && over-- > 0); }).slice(-400);
       db.collection("data/users/" + uid).doc("activity").set({ v: 1, log: ACT.log }).then(null, function () {});
     }, 2500);
   }
+  // 4.23.0: this phone also notes its own last two days of changes, and they're put back into whatever copy of the log it
+  // reads. A slow start can hand over an older copy, and on the open Duo each side keeps its own log; before, the next save
+  // from either one could lose what you had just added or taken off
+  function actKey(e) { return e.t + "|" + (e.id || e.k || ""); }
+  function actWho() { try { return localStorage.getItem("slate-user") || "dj"; } catch (e) { return "dj"; } }
+  function actOps() { try { var o = JSON.parse(localStorage.getItem("slate-act-new") || "{}"), cut = Date.now() - 2 * 86400000; return o.who === actWho() ? (o.ops || []).filter(function (x) { return x.at > cut; }) : []; } catch (e) { return []; } }
+  function actNote(put, gone) {
+    var at = Date.now(), ops = actOps();
+    gone.forEach(function (e) { ops.push({ at: at, x: actKey(e) }); }); put.forEach(function (e) { ops.push({ at: at, e: e }); });
+    try { localStorage.setItem("slate-act-new", JSON.stringify({ who: actWho(), ops: ops.slice(-150) })); } catch (e) {}
+  }
+  function actApply(log) {
+    var last = {}; actOps().forEach(function (o) { last[o.e ? actKey(o.e) : o.x] = o.e || null; });
+    var out = log.filter(function (e) { return !(actKey(e) in last); });
+    Object.keys(last).forEach(function (k) { if (last[k]) out.push(last[k]); });
+    return out.sort(function (a, b) { return a.t < b.t ? -1 : a.t > b.t ? 1 : 0; });
+  }
+  window.addEventListener("storage", function (e) { if (e.key === "slate-act-new" && ACT.loaded) ACT.log = actApply(ACT.log); });
+  function actPush(list) { var k = ACT.loaded ? "log" : "pending"; ACT[k] = ACT[k].concat(list); actNote(list, []); actSave(); }
+  function actDrop(test) {
+    var gone = []; ["log", "pending"].forEach(function (k) { ACT[k] = ACT[k].filter(function (e) { if (!test(e)) return true; gone.push(e); return false; }); });
+    if (gone.length) { actNote([], gone); actSave(); } return gone;
+  }
+  // a game's add or take-off on the day showing. Changing your mind (an Undo, putting it back, taking off a game you had
+  // just added, Back to default slate) forgets it, so only what you settled on teaches anything. No id = the whole day
+  function actMine(id) { var d = state.date; return function (e) { return (e.a === "add" || e.a === "remove") && e.d === d && (id == null || e.id === id); }; }
+  // call before a change; the function it gives back puts the log as it was
+  function actUndo(id) { var mine = actMine(id), was = ACT.log.concat(ACT.pending).filter(mine); return function () { actDrop(mine); if (was.length) actPush(was); }; }
   // a small note at the top center of the page with an Undo, gone after 5 seconds or once used
   var TU_T = null;
   function topUndo(text, fn) {
@@ -32,7 +62,8 @@
     var e = { a: a, t: new Date().toISOString(), d: state.date };
     ACT_KEYS.forEach(function (k) { if (g[k] != null && g[k] !== "") e[k] = Array.isArray(g[k]) ? g[k].slice(0, 3) : g[k]; });
     if (extra) Object.keys(extra).forEach(function (k) { e[k] = extra[k]; });
-    (ACT.loaded ? ACT.log : ACT.pending).push(e); actSave();
+    if (a === "remove") { if (status(g).kind === "over") return; var by = habKey(g); if (by) e.by = by; }   // clearing away a finished game says nothing about your taste
+    actPush([e]);
   }
   function actRecent(days) { var cut = Date.now() - days * 86400000; return ACT.log.filter(function (e) { return Date.parse(e.t) > cut; }); }
   function uniq(list) { var seen = {}; return list.filter(function (e) { var k = e.d + "|" + e.id; if (seen[k]) return false; seen[k] = 1; return true; }); }
@@ -49,6 +80,8 @@
     Object.keys(LEAGUES).forEach(function (lg) { var b = lgRules(lg); if (Object.keys(b).some(function (k) { return b[k]; })) bump(lg, 3); });
     (state.teams || []).forEach(function (t) { if (t && t.lg) bump(t.lg, 4); });
     (state.players || []).forEach(function (pl) { if (pl && pl.lg) bump(pl.lg, 2); });
+    // taking off many games of a league you follow must not bury its big games in Suggestions
+    Object.keys(aff).forEach(function (lg) { aff[lg] = Math.max(-8, aff[lg]); });
     return aff;
   }
   function suggestSkipped() { var sk = {}; actRecent(3).forEach(function (e) { if (e.a === "skip") sk[e.d + "|" + e.id] = 1; }); return sk; }
@@ -222,7 +255,7 @@
       var t = g[sd]; if (!t) return;
       var has = function (e) { return e.league === g.league && (e.away === t || e.home === t); };
       var nA = adds.filter(has).length, nO = opens.filter(has).length, nR = rems.filter(has).length;
-      if (nR >= 2 && nR >= nA) veto = true;
+      if (nR >= 2 && nR > nA && !isFav(t, g.league)) veto = true;
       if (nA >= 2) add(30 + 4 * nA, "For you", "You've added " + nm(sd) + " games " + nA + " times");
       else if (nO >= 3) add(24 + 2 * nO, "For you", "You keep opening " + nm(sd) + " games");
       (state.players || []).forEach(function (pl) { if (pl.lg === g.league && pl.team && String(pl.team).toUpperCase() === String(abbr(g, sd)).toUpperCase()) add(52, "Your player", pl.name + " plays for " + nm(sd)); });
@@ -232,31 +265,34 @@
     if (friendly) why = why.filter(function (x) { return x.tag === "For you" || x.tag === "Your player"; });
     return { why: why, veto: veto, friendly: friendly };
   }
-  // a rule that would have picked most of the games DJ keeps adding by hand
+  // ideas for your rules, most useful first: rules whose games you keep taking off (habCuts), teams you keep adding (habTeams),
+  // then a rule, or a wider choice of one you have, that would have picked most of a league's games you add by hand
   function ruleSuggestions() {
-    if (!ACT.loaded) return [];
-    var rec = actRecent(30), adds = uniq(rec.filter(function (e) { return e.a === "add"; })), skipped = {};
-    rec.concat(actRecent(365).filter(function (e) { return e.a === "skiprule"; })).forEach(function (e) { if (e.a === "skiprule") skipped[e.k] = 1; });
-    var by = {}; adds.forEach(function (e) { (by[e.league] = by[e.league] || []).push(e); });
+    if (!ACT.loaded || !state.rules) return [];
+    var adds = uniq(actRecent(30).filter(function (e) { return e.a === "add"; })), skipped = habSkips(), cuts = habCuts(), stars = habTeams(adds), cutLg = {};
+    cuts.forEach(function (c) { cutLg[c.k.split(":")[1]] = 1; });
+    var by = {}; adds.forEach(function (e) { if (!stars.some(function (x) { return x.lg === e.league && (x.team === e.away || x.team === e.home); })) (by[e.league] = by[e.league] || []).push(e); });
     var out = [];
     Object.keys(by).forEach(function (lg) {
-      var list = by[lg], b = lgRules(lg); if (list.length < 3 || b.all) return;
+      var list = by[lg], b = lgRules(lg); if (list.length < 3 || b.all || cutLg[lg]) return;
       var best = null;
       (LG_OPTS[lg] || []).forEach(function (key) {
-        if (key === "all" || b[key]) return;
-        (CHOICES[key] || [true]).forEach(function (v) {
-          if (skipped[lg + ":" + key]) return;
+        if (key === "all") return;
+        var cur = b[key], tries = !cur ? CHOICES[key] || [true] : !CHOICES[key] || cur === "any" ? [] : key === "ranked" && cur === "both" ? ["big", "any"] : ["any"];
+        tries.forEach(function (v) {
+          if (skipped[lg + ":" + key + (cur ? ":" + v : "")]) return;
           var n = list.filter(function (e) { try { return !!MATCH[key](e, v); } catch (x) { return false; } }).length;
-          if (n >= 3 && n / list.length >= 0.6 && (!best || n > best.n)) best = { lg: lg, key: key, v: v, n: n, m: list.length };
+          if (n >= 3 && n / list.length >= 0.6 && (!best || n > best.n)) best = { lg: lg, key: key, v: v, n: n, m: list.length, cur: cur };
         });
       });
       if (best) out.push(best);
     });
-    return out.map(function (s2) {
-      s2.title = "Add " + (LEAGUES[s2.lg] || {}).name + ": " + optShort(s2.lg, s2.key, s2.v);
-      s2.why = s2.n + " of the " + s2.m + " " + ((LEAGUES[s2.lg] || {}).tag || "") + " games you added by hand were " + (optPhrase(s2.lg, s2.key, s2.v) || "this kind") + ".";
-      return s2;
-    });
+    return cuts.concat(stars, out.map(function (s2) {
+      var nm = (LEAGUES[s2.lg] || {}).name, what = nm + ": " + optShort(s2.lg, s2.key, s2.v);
+      return { k: s2.lg + ":" + s2.key + (s2.cur ? ":" + s2.v : ""), title: s2.cur ? "Widen " + nm + " to: " + optShort(s2.lg, s2.key, s2.v) : "Add " + what, btn: s2.cur ? "Widen it" : "Turn on", no: "No thanks", done: "Rule on: " + what,
+        why: s2.n + " of the " + s2.m + " " + ((LEAGUES[s2.lg] || {}).tag || "") + " games you added by hand were " + (optPhrase(s2.lg, s2.key, s2.v) || "this kind") + ".",
+        run: function () { var y = state.rules.by = state.rules.by || {}; (y[s2.lg] = y[s2.lg] || {})[s2.key] = s2.v; } };
+    }));
   }
   var WAL_ON = {};   // the games in Worth a look now: their one-liners are kept current like the slate's (110-box-score.js)
   function walBlock() {
@@ -277,8 +313,8 @@
         var m = walKeep(), kk = todayInHome() + "|" + s2.g.id, was = m[kk]; delete m[kk]; walKeepSet(m); logAct("skip", s2.g, { why: s2.tag }); keepScroll(render);
         // a small Undo at the top of the page for a few seconds (3.29.3)
         topUndo("Removed from Worth a look", function () {
-          for (var i = ACT.log.length - 1; i >= 0; i--) { var e = ACT.log[i]; if (e.a === "skip" && e.id === s2.g.id && e.d === state.date) { ACT.log.splice(i, 1); break; } }
-          actSave(); if (was) { var m2 = walKeep(); m2[kk] = was; walKeepSet(m2); } keepScroll(render);
+          actDrop(function (e) { return e.a === "skip" && e.id === s2.g.id && e.d === state.date; });
+          if (was) { var m2 = walKeep(); m2[kk] = was; walKeepSet(m2); } keepScroll(render);
         });
       }); wy.appendChild(x); }
       c.appendChild(wy);
@@ -305,14 +341,7 @@
     if (!rs.length) return null;
     var w = el("div", "sugg");
     var h = el("div", "sec"); h.appendChild(el("h2", null, "Suggested rules")); w.appendChild(h);
-    rs.forEach(function (s2) {
-      var c = el("div", "sugg-r");
-      var tx = el("div", "sugg-rt"); tx.appendChild(el("b", null, s2.title)); var wy = el("span", "sugg-why"); wy.appendChild(icon("sparkle")); wy.appendChild(el("span", null, s2.why)); tx.appendChild(wy); c.appendChild(tx);
-      var bt = el("div", "sugg-bt");
-      var on = el("button", "sugg-on", "Turn on"); on.type = "button"; on.addEventListener("click", function () { setLg(s2.lg, s2.key, s2.v); toast("Rule on: " + s2.title.replace(/^Add /, "")); });
-      var no = el("button", "sugg-x", "No thanks"); no.type = "button"; no.addEventListener("click", function () { ACT.log.push({ a: "skiprule", k: s2.lg + ":" + s2.key, t: new Date().toISOString() }); actSave(); keepScroll(render); });
-      bt.appendChild(on); bt.appendChild(no); c.appendChild(bt); w.appendChild(c);
-    });
+    rs.slice(0, 3).forEach(function (s2) { w.appendChild(habCard(s2)); });
     return w;
   }
 

@@ -35,3 +35,6 @@ html:has(#sheet-ssg.open), html:has(#sheet-ssg.open) body { overflow: hidden !im
 /* 3.236.1 (DJ: "On duo, move this content over to the right side"): the folded Duo's right safe area (the old side column)
    padded the sheet's right side; the sheet starts below the camera, so it uses the full width like the left side */
 html body #sheet-ssg .sheet.ssg-sheet { padding-right: 16px !important; padding-left: 16px !important; }
+/* 4.23.0: ideas for your rules, here and on Slate rules (186-slate-habits.js): both buttons get a 44-point tap area */
+.sugg-bt button { position: relative; min-height: 36px; }
+.sugg-bt button::after { content: ""; position: absolute; inset: -4px; }
