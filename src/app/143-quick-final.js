@@ -113,7 +113,23 @@
     });
     return box;
   }
-  // football: the player of the game (the winner's best day by the same score Top performers uses), then the next two
+  // 4.12.3 (DJ, Dec 29, on Celtics 134, Cavaliers 120: "Payton Pritchard had the best game by far ... Should definitely line up with
+  // box office and how those ratings are determined"): the quick look's players are ranked by Box Office itself (rkGameRows,
+  // 120-box-office.js, the same code and ESPN box score), so the two can't disagree. The quick look's own score counted steals,
+  // assists and rebounds heavily and ignored shooting. A player Box Office leaves off (too small a line) comes after everyone it rates.
+  function qlByBo(g, list, sum) {
+    var c = (((sum && sum.header) || {}).competitions || [])[0]; if (!c || !RK_KIND[g.league]) return list;
+    // Box Office reads the scoreboard's game; the summary's header is the same game. conferenceId only tells it to skip non-Division I teams
+    var cs = (c.competitors || []).map(function (k) { return { homeAway: k.homeAway, score: k.score, team: Object.assign({ conferenceId: "1" }, k.team || {}, { id: String((k.team || {}).id || k.id || "") }) }; });
+    var rows = []; try { rows = rkGameRows(g.league, { id: g.id, competitions: [{ status: c.status, competitors: cs }] }, sum); } catch (e) { rows = []; }
+    if (!rows.length) return list;
+    var side = {}; cs.forEach(function (k) { side[k.team.id] = k.homeAway; });
+    var by = {}; rows.forEach(function (x) { by[String(x.id)] = x; });
+    list.forEach(function (p) { var x = by[String(p.id)]; p.score = x ? x.score : -1000 + p.score; if (x) { if (!p.pos) p.pos = x.pos; delete by[String(p.id)]; } });
+    // rated for defense alone (sacks, tackles, interceptions): not in the football list above, so Box Office's own words
+    if (RK_KIND[g.league] === "football") Object.keys(by).forEach(function (id) { var x = by[id], sd = pdSide(g, sum, { id: x.tid }) || side[x.tid]; if (sd) list.push({ sd: sd, id: id, n: x.name, full: x.name, pos: x.pos, score: x.score, bo: x.line.split(" · ") }); });
+    return list.sort(function (a, b) { return b.score - a.score; });
+  }
   // football players' day from the box score: one entry per player, passing, rushing and receiving added up, best first
   function qlFbList(g, b, sum) {
     if (!b || !b.teams) return [];
@@ -138,7 +154,7 @@
       });
     });
     list.sort(function (a, c) { return c.score - a.score; });
-    return list;
+    return qlByBo(g, list, sum);
   }
   function qlHead(g, id) { var dir = BX_HEAD[g.league]; return dir && id ? "https://a.espncdn.com/i/headshots/" + dir + "/players/full/" + id + ".png" : ""; }
   // a small player card: headshot in the team's color, "QB · OU" over the name (DJ, Nov 28: "include player positions"), one stat
@@ -147,10 +163,10 @@
     var s = el("span"); s.appendChild(el("em", null, [p.pos, abbr(g, p.sd)].filter(Boolean).join(" · ")));
     s.appendChild(el("b", null, p.full || p.n)); s.appendChild(el("small", null, stat)); c.appendChild(s); return c;
   }
-  // football: the player of the game (the winner's best day by the same score Top performers uses), then the next two
+  // football: the player of the game (Box Office's top-rated player in the game, either team), then the next two
   function qlPotg(g, b, sum, win) {
     var list = qlFbList(g, b, sum); if (!list.length) return null;
-    var star = list.filter(function (p) { return p.sd === win; })[0] || list[0], rest = list.filter(function (p) { return p !== star; }).slice(0, 2);
+    var star = list[0], rest = list.slice(1, 3);
     var tc = pdColors(g);
     var box = el("div"), hero = el("div", "ql-hero"); hero.style.setProperty("--qc", hexOk(tc[star.sd]) ? tc[star.sd] : "var(--raise)");
     hero.appendChild(pdFace({ name: star.full, head: qlHead(g, star.id) }, star.sd, g)); var tx = el("div");
@@ -160,6 +176,7 @@
     return box;
   }
   function qlFbLine(p) {
+    if (p.bo) return p.bo.slice(0, 3).join(" · ");
     var bits = [], td = p.ptd + p.rtd + p.ctd;
     if (p.py) bits.push(p.py + " pass yds");
     if (p.ry >= 30 || (p.ry && !p.py && p.ry >= p.cy)) bits.push(p.ry + " rush yds");
@@ -170,6 +187,7 @@
     return bits.join(" · ");
   }
   function qlFbShort(p) {
+    if (p.bo) return p.bo.slice(0, 2).join(", ");
     var td = p.ptd + p.rtd + p.ctd, y = [[p.py, " pass yds"], [p.ry, " rush yds"], [p.cy, " rec yds"]].sort(function (a, c) { return c[0] - a[0]; })[0];
     return y[0] + y[1] + (td ? ", " + (td === 1 ? "1 TD" : td + " TDs") : "");
   }
@@ -446,12 +464,13 @@
       });
     });
     list.sort(function (a, c) { return c.score - a.score; });
-    return list;
+    return qlByBo(g, list, sum);
   }
   function qlBbLine(p) {
     var bits = [p.pts + " pts"];
     if (p.reb >= 3) bits.push(p.reb + " reb"); if (p.ast >= 3) bits.push(p.ast + " ast");
     if (p.stl >= 3) bits.push(p.stl + " stl"); if (p.blk >= 3) bits.push(p.blk + " blk");
+    if (bits.length < 4 && p.fg) bits.push(p.fg + " FG");   // the rating counts shooting, so it shows
     return bits.join(" · ");
   }
   function qlBbShort(p) {
@@ -460,7 +479,7 @@
   }
   function qlBbPotg(g, b, sum, win) {
     var list = qlBbList(g, b, sum); if (!list.length) return null;
-    var star = list.filter(function (p) { return p.sd === win; })[0] || list[0], rest = list.filter(function (p) { return p !== star; }).slice(0, 2);
+    var star = list[0], rest = list.slice(1, 3);
     var tc = pdColors(g), box = el("div"), hero = el("div", "ql-hero"); hero.style.setProperty("--qc", hexOk(tc[star.sd]) ? tc[star.sd] : "var(--raise)");
     hero.appendChild(pdFace({ name: star.full, head: qlHead(g, star.id) }, star.sd, g)); var tx = el("div");
     tx.appendChild(el("span", "k", "⭐ Player of the game")); tx.appendChild(el("b", null, star.full));

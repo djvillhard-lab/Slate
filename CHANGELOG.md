@@ -6,6 +6,13 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.12.3 (Dec 29, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Quick look: Player of the game and the two players under it now come from Box Office's ratings, in Box Office's order (DJ, on Celtics 134, Cavaliers 120: "Payton Pritchard had the best game by far"). Before, the quick look had its own score that counted steals and assists heavily and ignored shooting, so Pritchard's 28 points on 10-16 shooting didn't make the three. NBA, WNBA, college hoops, NFL and college football; live games too.
+- Player of the game is the highest-rated player on either team. Before, it was always someone from the winning team.
+- A defender can make the three in football (sacks, tackles, interceptions), as in Box Office.
+- Basketball's Player of the game line shows his shooting when there's room.
+
 ## 4.12.2 (Dec 29, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Finished games' quick look (DJ: "move full matchup button higher up, and move down the live feed button"): Full matchup is near the top, right under the result line and the betting results. Game feed is one slim line at the bottom, where Full matchup was, beside the ×. Games still to come and live games are the same as before.

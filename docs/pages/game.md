@@ -243,3 +243,8 @@ DJ, on a live Raiders game on the upright open Duo: "Confusing stat layout here"
 ## 4.12.2 (Dec 29, 2026): finished games, Full matchup up and Game feed down
 - DJ: "In short game preview, move full matchup button higher up, and move down the live feed button. For finished games." `makeTray` (150-game-row.js): when the game is over, `.tray-fm.tray-top` (Full matchup) goes inside the quick look after `.ql-chips`, else `.ql-line`, else the loading text or odds strip, else first. `.tray-ff` at the foot holds Game feed (44 points, no second line) and the ×. No feed: the × joins the stars' row. Upcoming and live games are unchanged.
 - The unfolded Duo's slate has no quick look buttons (a tap opens the matchup); its All games does.
+
+## 4.12.3 (Dec 29, 2026): quick look players = Box Office's ratings
+- DJ, on Cavaliers at Celtics (Dec 28): "Makes no sense to show these 3 players. Payton Pritchard had the best game by far ... Should definitely line up with box office and how those ratings are determined." `qlByBo` (143-quick-final.js) ranks `qlFbList` / `qlBbList` with Box Office's `rkGameRows`; there is no second formula. Finished: the top three, either team. Live football: top two. Live basketball: each team's best.
+- Hockey's quick look lists goals and soccer's lists scorers, so neither names a best player. Baseball still has the old drop-downs.
+- Still on their own scores, waiting on DJ: matchup page Top performers (`boxStars`, 140-game.js), the card's one-liners (`best` in 100-highlights.js, points first), All games' small two-column cards (`agShortBox`, 160-all-games.js).
