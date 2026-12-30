@@ -6,6 +6,11 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.9.3 (Dec 29, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Picking the Game of the day (DJ: "Show me the order in which slate has picked for game of the day"): each game is numbered in the order Slate ranked it, with Slate's pick as 1. Show all games has the whole day in order. On DJ's account only.
+- Each game now shows Slate's reason, like "Two ranked teams", as well as the bowl or event.
+
 ## 4.9.2 (Dec 30, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Opening Slate (DJ, with a recording: "on first open the rendering is a bit jittery"): the page holds still. It was hopping by a hair three times in the first second, a check meant for after the phone turns or folds. That check now runs only when it's needed.

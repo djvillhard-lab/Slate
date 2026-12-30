@@ -36,6 +36,8 @@
   function gpRow(g) {
     var r = el("button", "gp-row"), on = gp.id === g.id, o = gp.d.days[gp.day], top = el("span", "gp-top"), lk = gpStarted(g) && !on; r.type = "button";
     r.setAttribute("role", "radio"); r.setAttribute("aria-checked", on ? "true" : "false"); r.disabled = lk || (gpLocked() && !on);
+    // DJ (Dec 29): "Show me the order in which slate has picked for game of the day". The server's list is in Slate's order (scripts/gotd.py)
+    var no = o.games.indexOf(g) + 1, nb = el("b", "gp-no", String(no)); nb.setAttribute("aria-label", "Slate's number " + no); top.appendChild(nb);
     top.appendChild(el("span", "gp-lg", info(g).tag));
     if (o.slate === g.id) top.appendChild(el("span", "gp-tag", "Slate's pick"));
     if (gpPicked(gp.day) === g.id) top.appendChild(el("span", "gp-tag you", "Your pick"));
@@ -45,7 +47,7 @@
       var t = el("span", "gp-team"); t.appendChild(badgeFor(g[s + "Abbr"] || "", g[s], g[s + "Color"], g[s + "Alt"]));
       t.appendChild(el("b", null, (g[s + "Rank"] ? g[s + "Rank"] + " " : "") + (g[s + "Short"] || g[s]))); if (g[s + "Record"]) t.appendChild(el("i", null, g[s + "Record"])); r.appendChild(t);
     });
-    r.appendChild(el("span", "gp-why", g.note || (g.why === "pick" ? "" : SCN_WHY[g.why](g).replace(/ today$/, ""))));
+    r.appendChild(el("span", "gp-why", [g.why === "pick" || (g.why === "post" && g.note) ? "" : SCN_WHY[g.why](g).replace(/ today$/, ""), g.note].filter(Boolean).join(" · ")));
     r.addEventListener("click", function () { gp.id = g.id; gp.err = ""; gpFill(); });
     return r;
   }
@@ -59,6 +61,9 @@
     var o = gp.d.days[gp.day], gs = gpGames(), lk = gpLocked(), cur = gpCur(), g = gpFind(gp.id);
     if (lk) list.appendChild(el("p", "gp-msg", "Today's Game of the day has started, so it stays."));
     var ids = o.top.slice(); [cur, gp.id].forEach(function (id) { if (id && ids.indexOf(id) === -1 && gpFind(id)) ids.unshift(id); });
+    // the short list takes three games a league, so a number can be missing from it
+    var gap = !gp.all && o.top.some(function (id, i) { return gs[i] && gs[i].id !== id; });
+    list.appendChild(el("p", "gp-msg gp-ord", "Numbered in Slate's order, mostly by the teams' records." + (gap ? " At most three games a league here, so some numbers are skipped." : "")));
     var rows = el("div", "gp-rows"); rows.setAttribute("role", "radiogroup"); rows.setAttribute("aria-label", "Games");
     var draw = function () { rows.textContent = ""; var q = gp.q.trim().toLowerCase(), sh = gp.all ? gs.filter(function (x) { return !q || (x.away + " " + x.home + " " + info(x).tag + " " + info(x).name).toLowerCase().indexOf(q) !== -1; }) : gs.filter(function (x) { return ids.indexOf(x.id) !== -1; });
       sh.forEach(function (x) { rows.appendChild(gpRow(x)); }); if (!sh.length) rows.appendChild(el("p", "gp-msg", "No game matches that.")); };

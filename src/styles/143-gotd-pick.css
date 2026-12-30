@@ -33,3 +33,5 @@ html:has(#sheet-gotd.open), html:has(#sheet-gotd.open) body { overflow: hidden !
 .gp-save { width: 100%; min-height: 48px; border: 0; border-radius: 8px; background: var(--accent-fill); color: var(--on-accent); font: inherit; font-size: 16px; font-weight: 800; }
 .gp-save:disabled { opacity: .5; }
 .gp-why:empty { display: none; }
+.gp-no { min-width: 24px; padding: 2px 4px; border-radius: 4px; background: var(--raise); color: var(--ink); font-size: 13px; font-weight: 800; text-align: center; }
+.gp-ord { margin: 0 0 8px; }
