@@ -6,3 +6,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
+| DJ | Finished games: quick look buttons | src/app/150-game-row.js, src/app/143-quick-final.js, docs/pages/game.md | 2026-12-30 04:52 |
