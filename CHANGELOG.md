@@ -6,6 +6,14 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.18.2 (Dec 30, 2026)
+
+TestFlight: 4.3.1 (77), no new build (web only)
+
+- Make Picks, By week and All time (DJ: "Tapping a person to see their weeks in picks is not working"): if one part of the page can't be shown, it now says so and why, and the rest of the page still shows. Before, one bad part left everything under it blank.
+- By week: a finished pick saved without a team's short name no longer stops the page.
+- By week: when a week can't be loaded, it says so and has a Try again button. Before, it stayed on "Loading this week" until something else redrew the page.
+
 ## 4.18.1 (Dec 30, 2026)
 
 TestFlight: 4.3.1 (77), no new build (web only)
