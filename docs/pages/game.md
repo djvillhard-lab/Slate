@@ -249,3 +249,11 @@ DJ, on a live Raiders game on the upright open Duo: "Confusing stat layout here"
 - Hockey's quick look lists goals and soccer's lists scorers, so neither names a best player. Baseball still has the old drop-downs.
 - 4.12.4 (DJ: "box office should always be honored when listed a teams 'best' player"; standing rule): `boRows(g, sum)` is the one door to Box Office's ratings for a single game (`rkGameRows`, or `plRows` for the Premier League). Used by the quick look, Top performers (`boxStars`, 140-game.js) and All games' small cards (`agShortBox`, 160-all-games.js). The card's one-liners (`best` in `hlCompute`, 100-highlights.js) take each team's top-rated player, a defender included. Saved finals' lines are dropped once per phone (`slate-lines-bo`). Plain facts stay: "leads all scorers with", "Top scorers:", goal scorers, and the stand-in lines from ESPN's scoreboard before the box score loads (`liveLeadLine`, and the Lock Screen's line, which only has the scoreboard).
 - 4.12.4, recaps: `trimEspn` sends `best` (Box Office's order) and the recap prompt in worker/index.js follows it. A saved recap's own `stars` list gives way to `boStars` on screen. Recaps saved before this keep their words.
+
+## Player cards in the quick look: more numbers (Dec 29, 2026)
+- DJ, on Rockets-Lakers live: "Show more stats here for the players maybe, otherwise it's duplicative of the one liners". `qlCells(g, p)`
+  in 143-quick-final.js adds up to five box score numbers to `qlMini` cards and the Player of the game card. Basketball reads `p.v`
+  (the row by ESPN's column name), football `p.gv` (passing, rushing, receiving rows). A number already on the card (`p.said`) or a
+  shooting line already in the one-liner is left out.
+- Beside the name when the box is 24em or wider, else one row under it (container query on `.ql-mini`; em, because Slate's rem is 10px).
+- Hockey and soccer quick looks list goals and team bars, not player cards, so nothing changed there.

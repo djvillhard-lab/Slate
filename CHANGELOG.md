@@ -6,6 +6,13 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.15.1 (Dec 29, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Quick look: the player cards show more, live and final (DJ, on Rockets-Lakers: "Show more stats here for the players maybe, otherwise it's duplicative of the one liners"). Points, rebounds and assists stay under the name; beside it are up to five more numbers from the box score.
+- Basketball: threes, free throws, steals, blocks, plus/minus where ESPN has it, minutes, turnovers when there are 4 or more, and shooting when the one-liner doesn't say it.
+- Football: a quarterback's completions, interceptions, yards per attempt, times sacked and rushing yards; a runner's or receiver's carries or catches, targets in the NFL, average and longest.
+- Player of the game gets the same numbers in a row under the line. On a regular iPhone the numbers sit in a row under the name. On the folded Duo they fit beside it, so the card is no taller.
+
 ## 4.15.0 (Dec 29, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Finished games (DJ: "should show the channel without the play button, and show highlights with the play button for quick access"): the channel on the card is plain text, and Highlights sits under it with the play arrow. Tap it to watch the full-game video. It appears once the official video is posted; until then the card shows only the channel. On Today's Slate and All games.

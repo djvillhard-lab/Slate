@@ -17,6 +17,10 @@
     ".ql-mini{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:8px}" +
     ".ql-mini>div{display:flex;align-items:center;gap:8px;min-width:0;padding:6px 8px;border-radius:8px;border:1px solid var(--hair);background:var(--bg)}" +
     ".ql-mini .pd-face{width:32px;height:32px}.ql-mini span{min-width:0}" +
+    ".ql-mini>div,.ql-hero{flex-wrap:wrap}.ql-mini>div>.pd-face{flex:none}.ql-mini>div>span:not(.pd-face){flex:1 1 118px}.ql-hero>div:not(.ql-cells):not(.pd-face){flex:1 1 60%}" +
+    ".ql-cells{display:flex;flex-wrap:wrap;gap:4px 12px;margin-left:auto}.ql-cells i{font-style:normal;text-align:center;min-width:24px}.ql-hero .ql-cells{flex:1 1 100%;margin:0;gap:4px 18px}" +
+    ".ql-mini{container-type:inline-size;font-size:14px}@container (max-width:24em){.ql-mini .ql-cells{flex:1 1 100%;margin:0;padding-left:40px;gap:4px 14px}}" +   // no room beside the name: one row under it, lined up with it
+    ".ql-mini .ql-cells b,.ql-hero .ql-cells b{display:block;font-size:14px;font-weight:800;line-height:1.2;white-space:nowrap}.ql-mini .ql-cells small,.ql-hero .ql-cells small{display:block;font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}" +
     ".ql-mini em{display:block;font-style:normal;font-size:10.5px;font-weight:800;color:var(--dim);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}" +
     ".ql-mini b{display:block;font-size:14.5px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}.ql-mini small{display:block;font-size:13px;color:var(--muted)}" +
     ".ql-gs{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}" +
@@ -157,6 +161,7 @@
           var key = t.side + "|" + (r.id || r.n), p = all[key];
           if (!p) { p = all[key] = { sd: t.side, id: r.id, n: r.n, pos: r.p || pos[r.id] || "", full: full[r.id] || r.n, py: 0, ptd: 0, int: 0, ry: 0, rtd: 0, cy: 0, ctd: 0, score: 0 }; list.push(p); }
           if (!p.pos && r.p) p.pos = r.p;
+          (p.gv = p.gv || {})[gr.k] = v;
           if (gr.k === "passing") { p.py += n("YDS"); p.ptd += n("TD"); p.int += n("INT"); } else if (gr.k === "rushing") { p.ry += n("YDS"); p.rtd += n("TD"); } else { p.cy += n("YDS"); p.ctd += n("TD"); }
           p.score += n("YDS") / 10 + n("TD") * 6 - n("INT") * 4;
         });
@@ -167,10 +172,44 @@
   }
   function qlHead(g, id) { var dir = BX_HEAD[g.league]; return dir && id ? "https://a.espncdn.com/i/headshots/" + dir + "/players/full/" + id + ".png" : ""; }
   // a small player card: headshot in the team's color, "QB · OU" over the name (DJ, Nov 28: "include player positions"), one stat
+  // 4.14.2 (DJ, Dec 29, on Sengun and Doncic: "Show more stats here for the players maybe, otherwise it's duplicative of the one
+  // liners"): each card adds up to five numbers the one-liner doesn't have, straight from ESPN's box score, on the right of the name
+  // (under it when there's no room). A zero shows only where it says something (0-6 from three), never "0 blocks"
+  function qlCells(g, p) {
+    var c = [], v = p.v || {}, num = function (x) { var y = parseFloat(String(x == null ? "" : x).replace(/,/g, "")); return isNaN(y) ? 0 : y; };
+    if (p.bo) p.bo.slice(2).forEach(function (x) { var m = /^([\d.]+)\s+(.+)$/.exec(x); if (m) c.push([m[1], m[2]]); });
+    else if (BX_SPORT[g.league] === "bball") {
+      var att = function (x) { return /^\d+-[1-9]/.test(String(x || "")); }, h = (bx.live[g.id] || {}).hl, tx = String((h || HLC[g.id] || {}).text || (HLC[g.id] || {}).t || "");
+      if (p.fg && tx.indexOf(p.fg + " FG") < 0 && (p.said || "").indexOf(p.fg + " FG") < 0) c.push([p.fg, "FG"]);
+      if (att(v["3PT"])) c.push([v["3PT"], "3PT"]);
+      if (att(v.FT)) c.push([v.FT, "FT"]);
+      [["STL", "stl"], ["BLK", "blk"]].forEach(function (k) { if (num(v[k[0]]) && (p.said || "").indexOf(" " + k[1]) < 0) c.push([v[k[0]], k[0]]); });
+      if (/^[+-]?\d+$/.test(String(v["+/-"] || ""))) c.push([v["+/-"], "+/−"]);
+      if (num(v.TO) >= 4) c.push([v.TO, "TO"]);
+      if (num(v.MIN)) c.push([v.MIN, "MIN"]);
+    } else {
+      var P = (p.gv || {}).passing || {}, R = (p.gv || {}).rushing || {}, C = (p.gv || {}).receiving || {}, y = Math.max(p.py, p.ry, p.cy);
+      if (p.py && y === p.py) {
+        if (P["C/ATT"]) c.push([P["C/ATT"], "C/ATT"]); c.push([String(p.int), "INT"]); if (num(P.AVG)) c.push([P.AVG, "YDS/ATT"]);
+        if (num(P.SACKS)) c.push([String(P.SACKS).split("-")[0], "SACKED"]); if (p.ry >= 10 && !/rush/.test(p.said || "")) c.push([String(p.ry), "RUSH YDS"]);
+      } else {
+        var A = y === p.ry ? R : C, B = y === p.ry ? C : R, run = y === p.ry;
+        if (num(run ? A.CAR : A.REC)) c.push([run ? A.CAR : A.REC, run ? "CAR" : "REC"]);
+        if (!run && num(A.TGTS)) c.push([A.TGTS, "TGT"]);
+        if (num(A.AVG)) c.push([A.AVG, "AVG"]); if (num(A.LONG)) c.push([A.LONG, "LONG"]);
+        if (run && p.cy >= 10 && !/rec yds/.test(p.said || "")) c.push([String(p.cy), "REC YDS"]);
+        if (!run && p.ry >= 10 && !/rush/.test(p.said || "")) c.push([String(p.ry), "RUSH YDS"]);
+      }
+    }
+    if (!c.length) return null;
+    var w = el("div", "ql-cells"); c.slice(0, 5).forEach(function (x) { var k = el("i"); k.appendChild(el("b", null, x[0])); k.appendChild(el("small", null, x[1])); w.appendChild(k); });
+    return w;
+  }
   function qlMini(g, p, stat) {
     var c = el("div"); c.appendChild(pdFace({ name: p.full || p.n, head: p.head || qlHead(g, p.id) }, p.sd, g));
     var s = el("span"); s.appendChild(el("em", null, [p.pos, abbr(g, p.sd)].filter(Boolean).join(" · ")));
-    s.appendChild(el("b", null, p.full || p.n)); s.appendChild(el("small", null, stat)); c.appendChild(s); return c;
+    s.appendChild(el("b", null, p.full || p.n)); s.appendChild(el("small", null, stat)); c.appendChild(s);
+    p.said = stat; var x = qlCells(g, p); if (x) c.appendChild(x); return c;
   }
   // football: the player of the game (Box Office's top-rated player in the game, either team), then the next two
   function qlPotg(g, b, sum, win) {
@@ -180,7 +219,7 @@
     var box = el("div"), hero = el("div", "ql-hero"); hero.style.setProperty("--qc", hexOk(tc[star.sd]) ? tc[star.sd] : "var(--raise)");
     hero.appendChild(pdFace({ name: star.full, head: qlHead(g, star.id) }, star.sd, g)); var tx = el("div");
     tx.appendChild(el("span", "k", "⭐ Player of the game")); tx.appendChild(el("b", null, star.full));
-    tx.appendChild(el("p", null, [star.pos].concat(qlFbLine(star) ? [qlFbLine(star)] : []).filter(Boolean).join(" · "))); hero.appendChild(tx); box.appendChild(hero);
+    tx.appendChild(el("p", null, [star.pos].concat(qlFbLine(star) ? [qlFbLine(star)] : []).filter(Boolean).join(" · "))); star.said = qlFbLine(star); hero.appendChild(tx); var hx = qlCells(g, star); if (hx) hero.appendChild(hx); box.appendChild(hero);
     if (rest.length) { var mini = el("div", "ql-mini"); rest.forEach(function (p) { mini.appendChild(qlMini(g, p, qlFbShort(p))); }); box.appendChild(mini); }
     return box;
   }
@@ -467,7 +506,7 @@
         var v = {}; cols.forEach(function (c, i) { v[c] = r.s[i]; });
         var n = function (k) { var x = parseFloat(String(v[k] == null ? "" : v[k])); return isNaN(x) ? 0 : x; };
         var tp = String(v["3PT"] || "").split("-"), fg = String(v.FG || "");
-        var p = { sd: t.side, id: r.id, n: r.n, pos: r.p || "", full: full[r.id] || r.n, pts: n("PTS"), reb: n("REB"), ast: n("AST"), stl: n("STL"), blk: n("BLK"), tpm: Number(tp[0]) || 0, tp: v["3PT"] || "", fg: /^\d+-\d+$/.test(fg) ? fg : "" };
+        var p = { sd: t.side, id: r.id, n: r.n, pos: r.p || "", full: full[r.id] || r.n, pts: n("PTS"), reb: n("REB"), ast: n("AST"), stl: n("STL"), blk: n("BLK"), tpm: Number(tp[0]) || 0, tp: v["3PT"] || "", fg: /^\d+-\d+$/.test(fg) ? fg : "", v: v };
         p.score = p.pts + p.reb * 1.2 + p.ast * 1.5 + (p.stl + p.blk) * 2 - n("TO");
         if (p.pts || p.reb || p.ast) list.push(p);
       });
@@ -483,8 +522,7 @@
     return bits.join(" · ");
   }
   function qlBbShort(p) {
-    var x = p.reb >= 5 && p.reb >= p.ast ? p.reb + " reb" : p.ast >= 5 ? p.ast + " ast" : p.tpm >= 3 ? p.tp + " 3PT" : p.fg ? p.fg + " FG" : "";
-    return p.pts + " pts" + (x ? ", " + x : "");
+    return [p.pts + " pts"].concat(p.reb >= 3 ? [p.reb + " reb"] : [], p.ast >= 3 ? [p.ast + " ast"] : []).join(", ");   // shooting and the rest are the numbers beside it (qlCells)
   }
   function qlBbPotg(g, b, sum, win) {
     var list = qlBbList(g, b, sum); if (!list.length) return null;
@@ -492,7 +530,7 @@
     var tc = pdColors(g), box = el("div"), hero = el("div", "ql-hero"); hero.style.setProperty("--qc", hexOk(tc[star.sd]) ? tc[star.sd] : "var(--raise)");
     hero.appendChild(pdFace({ name: star.full, head: qlHead(g, star.id) }, star.sd, g)); var tx = el("div");
     tx.appendChild(el("span", "k", "⭐ Player of the game")); tx.appendChild(el("b", null, star.full));
-    tx.appendChild(el("p", null, [star.pos ? star.pos + " · " + abbr(g, star.sd) : abbr(g, star.sd), qlBbLine(star)].join(" · "))); hero.appendChild(tx); box.appendChild(hero);
+    tx.appendChild(el("p", null, [star.pos ? star.pos + " · " + abbr(g, star.sd) : abbr(g, star.sd), qlBbLine(star)].join(" · "))); star.said = qlBbLine(star); hero.appendChild(tx); var hx = qlCells(g, star); if (hx) hero.appendChild(hx); box.appendChild(hero);
     if (rest.length) { var mini = el("div", "ql-mini"); rest.forEach(function (p) { mini.appendChild(qlMini(g, p, qlBbShort(p))); }); box.appendChild(mini); }
     return box;
   }
