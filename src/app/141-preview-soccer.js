@@ -26,15 +26,49 @@
   // DJ (Dec 30): "everything in full game preview of United match should be dropdowns. Rather than having to scroll to find what
   // I want" (for soccer this replaces his Dec 11 "show it all via scroll"). One line per section: its name and the answer in
   // short; a tap opens it. The phone remembers each section, open or closed, for every match (slate-pvfold). Only the quick
-  // read starts open. node: what's inside; sum: the short answer while it's closed
-  function pvFold(key, title, sum, node) {
+  // read (and, on a finished match, the story) starts open. node: what's inside; sum: the short answer while it's closed;
+  // force: open whatever the phone remembers (a Box score button landed on it), until it's tapped
+  function pvFold(key, title, sum, node, force) {
     var m = {}; try { m = JSON.parse(localStorage.getItem("slate-pvfold") || "{}") || {}; } catch (e) {}
-    var open = key in m ? !!m[key] : key === "quick", c = gvCard(null, "ps-fold"), b = el("button", "gv-tg ps-nt" + (open ? "" : " shut"));
+    var open = !!force || (key in m ? !!m[key] : key === "quick" || key === "after"), c = gvCard(null, "ps-fold"), b = el("button", "gv-tg ps-nt" + (open ? "" : " shut"));
     b.type = "button"; b.setAttribute("aria-expanded", open ? "true" : "false");
     b.appendChild(el("span", "gv-h", title)); b.appendChild(el("em", null, open ? "Hide" : sum || "")); b.appendChild(icon("more"));
-    b.addEventListener("click", function () { m[key] = open ? 0 : 1; try { localStorage.setItem("slate-pvfold", JSON.stringify(m)); } catch (e) {} keepScroll(render); });
+    b.addEventListener("click", function () { if (force) state.boxJumped = null; m[key] = open ? 0 : 1; try { localStorage.setItem("slate-pvfold", JSON.stringify(m)); } catch (e) {} keepScroll(render); });
     c.appendChild(b); if (open) { var x = el("div", "ps-b"); x.appendChild(node); c.appendChild(x); }
     return c;
+  }
+  function pvTwo(l) { return l.slice(0, 2).map(function (n) { return String(n).replace(/^\S+ /, ""); }).join(", ") + (l.length > 2 ? " +" + (l.length - 2) : ""); }
+  // a finished match (DJ, Dec 30, "Yes, do those too"): the post-game block (pgBlock) as dropdowns. Its headline, score and
+  // stat bars are the story, open; then each titled part. stars: the top performers card in it
+  function pgFolds(pg, stars) {
+    var story = el("div"), rows = [], cur = null, lead = pg.querySelector(".pd-lead");
+    Array.prototype.slice.call(pg.childNodes).forEach(function (n) {
+      if (n.nodeName === "H3") { cur = { t: n.textContent, n: null }; rows.push(cur); }
+      else if (n === stars) { rows.push({ t: "Top performers", n: n }); cur = null; }
+      else if (cur && !cur.n) cur.n = n;
+      else story.appendChild(n);   // the headline, the score card, an older recap, the time it was written
+    });
+    if (lead) lead.replaceWith(el("b", "ps-q", lead.lastChild.textContent));
+    var out = el("div", "ps-list"); out.appendChild(pvFold("after", lead ? "The story" : "The match", "", story));
+    rows.forEach(function (r) {
+      if (!r.n) return;
+      var k = r.n === stars ? "stars" : r.t === "How it was won" ? "won" : "means", c = r.n.querySelectorAll(".pd-pt").length;
+      out.appendChild(pvFold(k, r.t, k === "stars" ? pvTwo([].map.call(r.n.querySelectorAll(".tp-n"), function (x) { return x.textContent; })) : c ? c + (c === 1 ? " reason" : " reasons") : "", r.n));
+    });
+    return out;
+  }
+  // its videos: the row shows up when a clip does
+  function pgVideos(g) {
+    var kp = kpSlot(g); if (!kp) return null;
+    var f = pvFold("vid", "Videos", "", kp), on = function () { return kp.classList.contains("on"); };
+    if (!on()) { f.style.display = "none"; new MutationObserver(function (x, mo) { if (on()) { f.style.display = ""; mo.disconnect(); } }).observe(kp, { attributes: true }); }
+    return f;
+  }
+  // "Rashford, Fernandes": who scored, for the closed match summary
+  function pgScorers(b) {
+    var gl = ((b && b.ev) || []).filter(function (e) { return e.k === "goal" || e.k === "pen" || e.k === "og"; }), n = [];
+    gl.forEach(function (e) { var x = e.k === "og" || !e.a ? "Own goal" : e.a; if (n.indexOf(x) < 0) n.push(x); });
+    return n.length ? n.slice(0, 2).map(function (x) { return x === "Own goal" ? x : x.replace(/^\S+ /, ""); }).join(", ") + (n.length > 2 ? " +" + (n.length - 2) : "") : "No goals";
   }
   // "LIV 5th · AVL 6th": the same short fact for both teams, in the page's team order; nothing unless both have one
   function pvBoth(g, fn) { var l = sideOrder(g).map(function (sd) { var v = fn(sd); return v || v === 0 ? abbr(g, sd) + " " + v : ""; }); return l[0] && l[1] ? l.join(" · ") : ""; }
@@ -158,7 +192,7 @@
     if (dp.decides) put(pvFold("decides", "What decides it", "", el("p", "pd-dec", dp.decides)));
     if (full) {
       var gone = function (w) { var sd = tpSide(g, w.team), l = sd && eoList(g, sd), xi = d && d.xi && d.xi[sd]; if (xi) return !xi.all.some(function (p) { return pwKey(p.n) === pwKey(w.name); }); return !!l && l.some(function (x) { return x.s !== "doubt" && eoSame(x, w.name); }); };
-      var wl = pwList(g, pv, []).filter(function (w) { return !gone(w); }); if (wl.length) put(pvFold("watch", "Players to watch", wl.slice(0, 2).map(function (w) { return String(w.name).replace(/^\S+ /, ""); }).join(", ") + (wl.length > 2 ? " +" + (wl.length - 2) : ""), bare(pdWatch(g, wl, d))));
+      var wl = pwList(g, pv, []).filter(function (w) { return !gone(w); }); if (wl.length) put(pvFold("watch", "Players to watch", pvTwo(wl.map(function (w) { return w.name; })), bare(pdWatch(g, wl, d))));
     }
     if (!recapOf(pv)) put(pdNews(g, d));
     var lu = pdLineup(g, d);   // right above the Lineups section

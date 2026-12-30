@@ -65,7 +65,7 @@
     }
     var mybc = mybCard(g); if (mybc) body.appendChild(mybc);  // Your bets, under the line (3.86.0)
     // 3.242.0 (DJ: "add the more detailed weather report to the full matchup page"): football, soccer and baseball (046-weather.js)
-    var foldPg = sport === "soccer" && kind !== "live" && kind !== "over", foldEnd = foldPg ? el("div", "gv-sec ps-list ps-end") : null;   // DJ (Dec 30): a soccer match before kickoff is all dropdowns (pvFold, 141-preview-soccer.js)
+    var foldPg = sport === "soccer" && kind !== "live" && (kind !== "over" || boxShown(g)), foldEnd = foldPg ? el("div", "gv-sec ps-list ps-end") : null;   // DJ (Dec 30): a soccer match is all dropdowns, before kickoff and after full time (pvFold, 141-preview-soccer.js)
     var wxr = wxReport(g); if (wxr && foldPg) { var wxb = wxr.querySelector(".wx-main b"); wxr = pvFold("wx", "Weather", wxb ? wxb.textContent : "", wxr); wxr.style.marginBottom = "12px"; body.appendChild(wxr); } else if (wxr) { var wxs = el("div", "gv-sec open gv-sec-flat wx-sec"), wxh = el("div", "gv-sech"); wxh.appendChild(el("h2", null, "Weather")); wxs.appendChild(wxh); var wxi = el("div", "gv-sec-in"); wxi.appendChild(wxr); wxs.appendChild(wxi); body.appendChild(wxs); }
     // Claude's write (or regenerate) button sits right under the location and the betting line, in every sport (DJ, 3.52.5)
     // 3.231.0 (DJ, Dec 11: "I'm confused by the generate button as I don't know what it generates. Feels out of place"):
@@ -122,7 +122,12 @@
       if (!sport) standFill(box);
     }
     function boxFill(box) {
-      if (live) {
+      if (live && foldPg) {   // a finished match: the match summary and the lineups each fold
+        var fbj = boxJump(); if (fbj && fbj.id === g.id) state.boxJumped = g.id;
+        var fl = el("div", "ps-list"), fst = socTimeline(g, b, false); if (fst) { fst.removeChild(fst.firstChild); fl.appendChild(pvFold("sum", "Match summary", pgScorers(b), fst)); }
+        var flu = el("div"); flu.appendChild(bxPlayers(g, b, false, false)); flu.appendChild(el("p", "pv-at bx-at", bxStamp(b)));
+        var flf = pvFold("box", "Lineups", "Both teams", flu, state.boxJumped === g.id); flf.id = "gv-boxscore"; fl.appendChild(flf); box.appendChild(fl);
+      } else if (live) {
         var bc = gvCard(null, "gv-box"); bc.id = "gv-boxscore";   // where a finished card's Box score button lands
         if (BX_SPORT[g.league] === "soccer" && boxShown(g)) { var ftl = socTimeline(g, b, false); if (ftl) bc.appendChild(ftl); }
         bc.appendChild(boxShown(g) ? bxPlayers(g, b, false, false) : boxGate(g));
@@ -136,6 +141,12 @@
       }
     }
     function teamSec() {
+      if (foldPg) {
+        var fts = live ? bxTeamStats(g, b, false) : null, fd = (pdLoad(g) || {}).data;
+        if (fts) foldEnd.appendChild(pvFold("tstats", "Team stats", pvBoth(g, function (sd) { var x = fd && fd.stats[sd].totalShots; return x ? x.v + " shots" : ""; }), fts));
+        var ftb = el("div"); standFill(ftb); if (ftb.firstChild) foldEnd.appendChild(pvFold("table", "Table", pvPlace(g), ftb));
+        return;
+      }
       section("team", "Team stats", started ? (kind === "live" ? "Live" : "Final") : "This season", function (box) {
         var ts = (live && boxShown(g)) || season ? bxTeamStats(g, b, false) : null;
         var tc = gvCard(null, "gv-box");
@@ -148,13 +159,13 @@
     var hasPre = pv && pv.summary;
     if (kind === "over") {
       var rcx = pv && recapOf(pv);
-      section("recap", sport === "soccer" ? "Recap, lineups and summary" : "Recap and players", "Final", function (box) {
+      section("recap", foldPg ? "Recap" : sport === "soccer" ? "Recap, lineups and summary" : "Recap and players", "Final", function (box) {
         // Claude's summary first, then the game's top performers, then the full box score
         // 3.189.0: the post-game layout (141-preview-deep.js) once the score is shown and ESPN's box score is in
         var tp = live ? boxStars(g, b) : null, rcN = el("div"); previewSections(g, pv, rcN, "recap", true);
         var pg = boxShown(g) ? pgBlock(g, pv, tp, rcN.firstChild ? rcN : null) : null;
-        if (pg) box.appendChild(pg); else { while (rcN.firstChild) box.appendChild(rcN.firstChild); if (tp) box.appendChild(tp); }
-        var kp = kpSlot(g); if (kp) box.appendChild(kp);   // 3.260.0: the game's ESPN clips (207-story-clips.js)
+        if (pg) box.appendChild(foldPg ? pgFolds(pg, tp) : pg); else { while (rcN.firstChild) box.appendChild(rcN.firstChild); if (tp) box.appendChild(tp); }
+        var kp = foldPg ? pgVideos(g) : kpSlot(g); if (kp) box.appendChild(kp);   // 3.260.0: the game's ESPN clips (207-story-clips.js)
         var scbF = live && boxShown(g) ? scoringBlock(g, true) : null; if (scbF) { var scfc = gvCard(null, "gv-box"); scfc.appendChild(scbF); box.appendChild(scfc); }  // the scoring timeline
         if (sport) boxFill(box);
         pvExtras(box);

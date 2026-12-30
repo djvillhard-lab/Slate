@@ -6,6 +6,12 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.24.5 (Dec 30, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Finished soccer matches use the same dropdowns as the preview (DJ: "Yes, do those too"): how it was won, what it means, videos, match summary, lineups, team stats, the table and The Athletic are each one line you tap open.
+- The story, with the score and the main stats, starts open. Match summary names the scorers while it's closed.
+- A Box score button still takes you straight to the lineups, already open.
+
 ## 4.24.4 (Dec 30, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Box Office, Premier League: the ratings behind the ranking come in faster, and update every three minutes while a match is on (it was two).
