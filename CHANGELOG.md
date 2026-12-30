@@ -6,6 +6,11 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.23.1 (Dec 30, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Soccer red cards on game cards (DJ: "smaller and be elsewhere"): about half the size, and just left of the score instead of between the team's name and record. It's the same spot where football shows who has the ball.
+- Same on All games and at the top of the matchup page.
+
 ## 4.23.0 (Dec 30, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Slate learns from the games you take off your slate, not just the ones you add (DJ: "Slate should learn from the user what they add to the slate, but also what they remove!"). Suggestions show more of what you add and less of what you take off.

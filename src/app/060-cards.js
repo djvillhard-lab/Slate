@@ -36,18 +36,19 @@
     if (g[s + "Rank"]) w.appendChild(el("span", "rk", String(g[s + "Rank"])));
     w.appendChild(el("span", "nm", short(g, s)));
     if (isFav(g[s], g.league)) { var f = starIcon(true); f.setAttribute("class", "fv"); f.setAttribute("aria-label", "One of your teams"); w.appendChild(f); }
-    // DJ (Dec 21): a soccer team with a player sent off gets a red card beside its name, one for each (ra/rh: liveReds in 040-live.js, reds_of in tick.py)
-    var reds = sc && BX_SPORT[g.league] === "soccer" ? Number(s === "away" ? sc.ra : sc.rh) || 0 : 0;
-    if (reds) {
-      var rcs = el("span", "redc"); rcs.setAttribute("role", "img"); rcs.setAttribute("aria-label", reds === 1 ? "1 red card" : reds + " red cards");
-      for (var ri = 0; ri < reds; ri++) rcs.appendChild(el("i"));
-      w.appendChild(rcs);
-    }
     // 3.121.11 (DJ): soccer shows the team's place in the table with its record (wins-draws-losses, ESPN's order): "7-0-3 · 3rd"
     var tp = BX_SPORT[g.league] === "soccer" && !g.post && /^\d+(st|nd|rd|th)\b/.test(String(g[s + "Standing"] || "")) ? String(g[s + "Standing"]) : "";
     if (g[s + "Record"] || tp) { var rcx = el("span", "rec", g[s + "Record"] || ""); if (tp) rcx.appendChild(el("span", "tp", (g[s + "Record"] ? " · " : "") + tp)); w.appendChild(rcx); }
     row.appendChild(w);
-    row.appendChild(sc ? el("span", "sc", String(s === "away" ? sc.a : sc.h)) : el("span"));
+    var scx = el("span", sc ? "sc" : "", sc ? String(s === "away" ? sc.a : sc.h) : ""); row.appendChild(scx);
+    // DJ (Dec 21): a soccer team with a player sent off gets a red card, one for each (ra/rh: liveReds in 040-live.js, reds_of in tick.py).
+    // DJ (Dec 30): "smaller and be elsewhere": just left of the score, where football shows who has the ball
+    var reds = sc && BX_SPORT[g.league] === "soccer" ? Number(s === "away" ? sc.ra : sc.rh) || 0 : 0;
+    if (reds) {
+      var rcs = el("span", "redc"); rcs.setAttribute("role", "img"); rcs.setAttribute("aria-label", reds === 1 ? "1 red card" : reds + " red cards");
+      for (var ri = 0; ri < reds; ri++) rcs.appendChild(el("i"));
+      scx.insertBefore(rcs, scx.firstChild);
+    }
     return row;
   }
   function cardBell(g) {

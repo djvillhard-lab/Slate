@@ -43,6 +43,9 @@ Last updated: Nov 17, 2026, 3.77.0
 - 3.293.1 (DJ, Dec 21: clean up rather than raise the size limit): unused functions and styles removed app-wide, 727 to 716 KB as sent.
   Anything DJ paused (Suggested for you, the share button, the Live feed sayings) stays. `pvStatAlts` looks unused but
   `scripts/lines_check.js` runs it. Next place to look: the retired news code in 200-news.js (still wired up, never run).
+- 4.23.1 (DJ, Dec 30: red card "should be smaller and be elsewhere"): `.redc` moved out of the name into `.sc`, just left of the
+  score, like football's ball (`.g-ball`); 6 x 9 px (was 9 x 13). On the matchup page it hangs off the left of the big score, so the
+  score stays centered. Supersedes "after the name" below.
 - 3.293.0 (DJ, Dec 21: "Villa had a red card, would like that shown directly on matchup cards"): soccer's `teamLine` (060-cards.js)
   draws one `.redc i` per player sent off, after the name. Counts are `ra`/`rh` on a score: `liveReds` (040-live.js) while the app
   polls, `reds_of` (scripts/tick.py) in `scores/<day>` for finished games. No extra request: ESPN's scoreboard `details` has them
