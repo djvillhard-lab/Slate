@@ -167,7 +167,7 @@
         var d = Object.assign({}, ds[i], { plays: take }); if (take.length < ps.length || left <= 0 && i === ds.length - 1) { delete d.displayResult; delete d.result; d.isScore = false; d.description = ""; } out.push(d); }
       o.drives = { previous: out.slice(0, -1), current: out.length ? out[out.length - 1] : null };
       o.scoringPlays = (sum.scoringPlays || []).filter(function (x) { return kept.some(function (p) { return String(p.id) === String(x.id); }); });
-    } else { kept = (sum.plays || []).slice(0, n); o.plays = kept; }
+    } else { kept = (sum.plays || []).slice(0, n); o.plays = kept; o.allPlays = sum.plays; }
     last = kept[kept.length - 1] || null;
     var ok = {}; kept.forEach(function (p) { ok[String(p.id)] = 1; }); o.winprobability = (sum.winprobability || []).filter(function (w) { return ok[String(w.playId)]; });
     var comp = ((sum.header || {}).competitions || [])[0] || {}, a = last ? Number(last.awayScore) || 0 : 0, h = last ? Number(last.homeScore) || 0 : 0;

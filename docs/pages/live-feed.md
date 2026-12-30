@@ -511,3 +511,9 @@ DJ: "Can you attempt to add clips to live feed plays for big plays, game winners
 - Cause: ESPN's college feed listed Sy's 2nd free throw (84-84) before his 1st (83-84), so the running score sat at 83-84 and Perry's go-ahead free throw (84-85) looked like both teams scored; the away team got the line. It cleared once ESPN added the timeout between them.
 - `hpOrder` (146): plays at the same clock go in score order, the basket first. `hpSettled`: a tie, lead, margin or run counts only when the play moved its own team's score by its own points. Hockey and baseball skip a lead word when the other team's score moved too; football already did.
 - Replayed 121 games plus the last 2:30 with a recent scoring play missing: wrong tie/lead/margin banners 707 of 9,928 before, 1 of 9,133 after. Final big play counts are about the same.
+
+## 4.15.9: basketball player lines as of the play (DJ: "The big plays on basketball games don't show the players stats at time of play")
+- Cause: since 3.177.0 a past play only kept a line saved on that phone while the feed was open.
+- `hpThen` (146) counts every player's line from ESPN's plays, in `hpOrder` order, and gives the line right after each play. Each stat is used only if its count matches the box score (live: the box may trail by up to 10 plays); shooting that doesn't add up falls back to points alone, then to the saved line, then nothing.
+- Checked on 116 finals: 99% of lines shown, points matched for all 2,478 player games. Mostly missing: college assists where ESPN's plays and box disagree. ESPN's NBA box leaves out missed heaves, so the count does too.
+- Step through passes every play as `allPlays` (`fxCut`) so its lines can be checked too. Other sports still use the saved lines.

@@ -6,6 +6,11 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.15.9 (Dec 29, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Basketball Live feed: every play now shows each player's stats as they stood right after it, like "18 pts, 8-15 FG, 2-5 3PT". That goes for Big plays and the full feed, live or finished. Before, a past play only had stats if your feed was open when it happened.
+- The numbers are counted from ESPN's plays and checked against the box score. If a stat doesn't add up, it's left off.
+
 ## 4.15.8 (Dec 29, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Game cards (DJ: "Doesn't seem like the info on the right is centered on the matchup cards"): the clock, channel, weather and Highlights now sit level with the middle of the two teams, however many lines there are. In Classic they sat up to 15 points too high on Today's Slate, because the league name above the teams was counted too. Same fix on All games, Explore, On TV and Suggestions.

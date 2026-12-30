@@ -132,6 +132,44 @@
     var v = Number(pl.scoreValue) || 0, d = dA + dH;
     return !!pl.scoringPlay && dA >= 0 && dH >= 0 && !(dA && dH) && d > 0 && (!v || d === v) && (!sd || sd === (dA ? "away" : "home"));
   }
+  // 4.15.9 (DJ: "The big plays on basketball games don't show the players stats at time of play"): each player's line right after a play, counted from
+  // ESPN's own plays, so it's there whenever the feed is opened. Checked against the box score stat by stat: a stat whose count doesn't add up to the
+  // box score isn't used, and the line falls back to the one saved on this phone, or none. While a game is on the box score may trail by a few plays.
+  // all = every play of the game (Step through shows only some of them). ESPN's NBA box scores leave out missed heaves, so they're left out here.
+  var HP_USES = { fg: "PTS FG", fg3: "PTS FG 3PT", ft: "PTS FT", reb: "REB OREB", ast: "AST PTS", foul: "PF PTS", to: "TO", tofoul: "TO PF", stl: "STL PTS", blk: "BLK REB", pts: "PTS FG", "3": "PTS FG 3PT" };
+  function hpThen(all, ix, lg, live) {
+    var now = {}, at = {}, early = {}, n = all.length;
+    var add = function (id, k, m, a) { if (!id) return; var o = now[id] = Object.assign({}, now[id]); o[k] = a == null ? (o[k] || 0) + m : [(o[k] || [0, 0])[0] + m, (o[k] || [0, 0])[1] + a]; };
+    all.forEach(function (p, i) {
+      if (i === n - 10) early = Object.assign({}, now);
+      var ty = String((p.type || {}).text || "").replace(/\s+/g, " "), tx = String(p.text || "").replace(/\s+/g, " "), a = ty + " " + tx, q = (p.participants || []).map(function (x) { return String(((x || {}).athlete || {}).id || ""); }), md = p.scoringPlay ? 1 : 0;
+      if (hpFT(p)) { add(q[0], "FT", md, 1); add(q[0], "PTS", md); }
+      else if (/^Block Shot$/i.test(ty)) add(q[0], "BLK", 1);
+      else if (/^Steal$/i.test(ty)) add(q[0], "STL", 1);
+      else if (p.shootingPlay) {
+        if (md || lg !== "nba" || !/heave/i.test(a)) {
+          var three = /three point/i.test(tx) || Number(p.scoreValue) === 3 || Number(p.pointsAttempted) === 3;
+          add(q[0], "FG", md, 1); if (three) add(q[0], "3PT", md, 1);
+          if (md) { add(q[0], "PTS", three ? 3 : 2); if (/assists?\)/i.test(tx)) add(q[1], "AST", 1); }
+        }
+        if (!md && / blocks /i.test(tx)) add(q[1], "BLK", 1);
+      }
+      else if (/rebound/i.test(ty)) { add(q[0], "REB", 1); if (/offensive/i.test(ty)) add(q[0], "OREB", 1); }
+      else if (/turnover|travel/i.test(a)) { add(q[0], "TO", 1); if (/steals?\)/i.test(tx)) add(q[1], "STL", 1); }
+      else if (/foul|charge/i.test(ty) && !/technical/i.test(ty)) add(q[0], "PF", 1);
+      var o = at[hpPid(p)] = {}; q.forEach(function (id) { if (id) o[id] = now[id]; });
+    });
+    var two = /^(FG|3PT|FT)$/, get = function (o, k) { var v = (o || {})[k]; return two.test(k) ? v || [0, 0] : [v || 0]; };
+    var fits = function (id, k) {
+      var b = String((((ix[id] || {}).st) || {})[k]), x = b.split("-").map(Number), hi = get(now[id], k), lo = live ? get(early[id], k) : hi;
+      return x.length === hi.length && x.every(function (v, i) { return v >= lo[i] && v <= hi[i]; });
+    };
+    return function (pid, P, k) {
+      var id = String(P.id || ""), o = (at[pid] || {})[id], ks = (HP_USES[k] || "").split(" "); if (!o || !HP_USES[k]) return "";
+      if (!ks.every(function (x) { return fits(id, x); })) { if (ks[0] !== "PTS" || !fits(id, "PTS")) return ""; ks = ["PTS"]; }  // the shooting doesn't add up: points alone
+      var st = { PTS: 0 }; ks.forEach(function (x) { st[x] = get(o, x).join("-"); }); return hpLine({ st: st }, k);
+    };
+  }
   // tags (right side of a card), all from ESPN's plays: lead change, tie, a scoring run, and-one, buzzer-beater, clutch, win probability swing
   function hpTags(plays, sum, g, sideOf, ix) {
     var out = {}, bigM = {}, PP = {}, wpBy = {}, prevWp = null, pa = 0, ph = 0, run = { sd: "", n: 0 }, reg = hpHalves(g.league) ? 2 : 4, ft1 = {}, down = { away: 0, home: 0 }, sc = [], ranAt = { away: -1e9, home: -1e9 }, cut = {}, up20 = {}, PQ = {}, mk = {}, solo = {}, len = hpHalves(g.league) ? 1200 : g.league === "nba" ? 720 : 600, lead1Of = function (a, h) { return a > h ? "away" : h > a ? "home" : ""; };
@@ -314,7 +352,8 @@
       var Tp = tripOf[hpPid(pv)]; if (Tp && Tp.length > 1 && hpPid(Tp[Tp.length - 1]) !== hpPid(pv)) { if (!(p.participants || []).length) rebSkip[hpPid(p)] = 1; return; }
       rebOf[hpPid(pv)] = p; rebSkip[hpPid(p)] = 1; });
     var foulLimit = lg === "nba" || lg === "wnba" ? 6 : 5;
-    var plRow = function (P, k, sdF, lab, fzPid) { var psd = sideOf[P.tid] || sdF || "away", row = el("div", "fd-pl"); row.appendChild(hpJersey(g, psd, P)); var nmw = el("span", "fd-pn"); nmw.appendChild(el("b", null, fdShort(P))); nmw.appendChild(el("em", "fd-pos", lab || P.pos || abbr(g, psd))); var lnx = fdFzLine(fzPid, String(P.id || P.name || ""), hpLine(P, k)); if (lnx) nmw.appendChild(el("i", null, lnx)); row.appendChild(nmw); return row; };
+    var then = hpThen(hpOrder((sum.allPlays || sum.plays || []).filter(function (p) { return p && (p.id || p.sequenceNumber); })), ix, lg, !over);
+    var plRow = function (P, k, sdF, lab, fzPid) { var psd = sideOf[P.tid] || sdF || "away", row = el("div", "fd-pl"); row.appendChild(hpJersey(g, psd, P)); var nmw = el("span", "fd-pn"); nmw.appendChild(el("b", null, fdShort(P))); nmw.appendChild(el("em", "fd-pos", lab || P.pos || abbr(g, psd))); var lnx = then(fzPid, P, k) || fdFzLine(fzPid, String(P.id || P.name || ""), hpLine(P, k)); if (lnx) nmw.appendChild(el("i", null, lnx)); row.appendChild(nmw); return row; };
     var byP = {}, order = []; plays.forEach(function (p) { var n = Number((p.period || {}).number) || 0; if (!byP[n]) { byP[n] = []; order.push(n); } byP[n].push(p); });
     fdFzStart(g);
     for (var oi = order.length - 1; oi >= 0 && items < cap2; oi--) {
