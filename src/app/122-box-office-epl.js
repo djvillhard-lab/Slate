@@ -1,7 +1,7 @@
   // ---- Premier League Box Office (DJ, Nov 30, 2026: "match the other box office pages and make it specific to the Premier League").
   // Before, the Premier League tab only had Claude's top ten (when someone paid for it) and a "Thriller" tag on every match.
   // Now it has the same skeleton as the other leagues, all free ESPN data read on the phone:
-  //   1. Top performers: ranked from each match's ESPN box score (goals, assists, shots on target, saves, clean sheets), live today too
+  //   1. Top performers: ranked by Slate rating (by goals and assists until 4.24.2), live today too
   //   2. Claude's over and underachievers (the same Generate button as every league, drawn by mmDraw)
   //   3. Results: every match of the day, home team first, with the goalscorers and minutes and a tag only when one is earned
   //   4. The table: title race, European places and the drop (ESPN's standings, the All games Standings code)
@@ -92,13 +92,13 @@
         var g = s.totalGoals || 0, as = s.goalAssists || 0, sot = Math.max(0, (s.shotsOnTarget || 0) - g), sv = s.saves || 0;
         var cs = fin && p.starter && !p.subbedOut && !(s.goalsConceded > 0) && (gk || def);
         var sc = 3 * g + 2 * as + 0.5 * sot + (gk ? 0.4 * sv : 0) + (cs ? (gk ? 2 : 1) : 0) - 2 * (s.ownGoals || 0) - 2 * (s.redCards || 0);
-        if (sc < 1) return;
+        if (sc < 1 && !who[a.id]) return;
         var ln = [];
         if (g) ln.push(g + (g === 1 ? " goal" : " goals")); if (as) ln.push(as + (as === 1 ? " assist" : " assists"));
         if (s.shotsOnTarget) ln.push(s.shotsOnTarget + " on target"); if (gk && sv) ln.push(sv + (sv === 1 ? " save" : " saves"));
         if (cs) ln.push("Clean sheet"); if (s.ownGoals) ln.push("Own goal"); if (s.redCards) ln.push("Sent off");
         var o = { name: a.displayName || "", id: String(a.id || ""), pos: PL_POS[pos] || (pos === "SUB" ? "" : pos.replace(/-[LR]$/, "")), jer: p.jersey || "", tid: String(t.id || ""), team: t.abbreviation || me.abbr, teamName: t.displayName || me.name,
-          color: t.color ? "#" + t.color : me.color, opp: op.abbr, home: isH, ev: e.id, score: Math.round(sc * 10) / 10, line: ln.join(" · "),
+          color: t.color ? "#" + t.color : me.color, opp: op.abbr, home: isH, ev: e.id, score: Math.round(sc * 10) / 10, ln: ln, line: ln.join(" · "),
           result: live ? me.score + "-" + op.score : won + " " + me.score + "-" + op.score, who: who[a.id], st: { G: String(g), A: String(as), SV: String(gk ? sv : 0) }, stx: s };
         if (live) { o.live = true; o.detail = res.detail || "Live"; }
         if (res.lw && res.lw === o.id) o.lw = true;
@@ -107,20 +107,41 @@
     });
     return out;
   }
-  // each shown player's Slate rating (DJ, Dec 30), the same number as on the matchup page's lineup: one ESPN request a player,
-  // once for a finished match and every minute while his is on. Answers the best rating of the ones already here
-  function plRating(r) { var c = PL.rt[r.ev + "|" + r.id]; return (c && r.who && socRtOf(r.who, c.st, r.tid)) || null; }
+  // every player's Slate rating, the same number as on the matchup page's lineup (DJ, Dec 30: "Box office for premier league should
+  // be based on rating no?"). One small request a team (worker/socstats.js): once for a finished match, every two minutes while it's on
+  function plRating(r) {
+    var c = PL.rt[r.ev + "|" + r.tid], st = c && c.st && c.st[r.id]; if (!st || !r.who) return null;
+    return socRtOf(r.who.role ? r.who : Object.assign({}, r.who, { role: socRoleOf(c.pos[r.id]) }), st, r.tid);
+  }
+  // asks for what's missing; true once every team has answered (or couldn't)
   function plRate(rows) {
-    var jobs = [], best = 0;
-    rows.forEach(function (r) {
-      var k = r.ev + "|" + r.id, c = PL.rt[k] = PL.rt[k] || { at: 0 }, x = plRating(r); if (x) best = Math.max(best, x.raw);
-      if (!r.who || c.done || Date.now() - c.at < 58000) return;
-      c.at = Date.now();
-      jobs.push(socRtStat("eng.1", r.ev, r.tid, r.id).then(function (st) { if (st) { c.st = st; c.done = !r.live; } }));
-      if (r.who.sub) jobs.push(socRtSquad("epl", r.tid));
+    var by = {}, ready = true, jobs = [], bad = false;
+    rows.forEach(function (r) { if (r.who) { var k = r.ev + "|" + r.tid; (by[k] = by[k] || []).push(r); } });
+    Object.keys(by).forEach(function (k) {
+      var c = PL.rt[k] = PL.rt[k] || { at: 0 }, ids = by[k].map(function (r) { return r.id; }).sort().slice(0, 18);
+      if (!c.back) ready = false;
+      if (c.busy || (c.done && c.n === ids.length) || Date.now() - c.at < 118000) return;
+      c.at = Date.now(); c.busy = true;
+      jobs.push(rkFetch("/api/socstats?ev=" + by[k][0].ev + "&tid=" + by[k][0].tid + "&p=" + ids.join(",")).then(function (j) {
+        c.busy = false; c.back = true; if (!j || !j.st) { bad = true; return; }
+        c.st = j.st; c.pos = j.pos || {}; c.n = ids.length; c.done = j.fin && Object.keys(j.st).length === c.n;
+      }));
     });
-    if (jobs.length) Promise.all(jobs).then(mmRerender, function () {});
-    return best;
+    if (jobs.length) Promise.all(jobs).then(function () { mmRerender(); if (bad) setTimeout(mmRerender, 120000); });
+    return ready;
+  }
+  // best rating first; anyone without one (under 15 minutes, or ESPN's stats didn't come) after them, by goals and assists as before.
+  // A short stat line is filled up to two with what earned him the most, so a defender's card says why he's here ("6 clearances · 3 tackles won")
+  var PL_WHY = ["key", "drib", "cross", "tackle", "int", "clear", "block", "air", "claim"];
+  function plRanked(rows) {
+    var out = [];
+    rows.forEach(function (r) {
+      var rt = plRating(r); if (!rt && r.score < 1) return;
+      r.rt = rt; var ln = r.ln.slice();
+      if (rt) rt.parts.forEach(function (q) { if (ln.length < 2 && q.pts > 0 && PL_WHY.indexOf(q.k) >= 0) ln.push(q.n + " " + (q.n === 1 ? q.one : q.label.toLowerCase())); });
+      r.line = ln.join(" · "); out.push(r);
+    });
+    return out.sort(function (a, b) { return (b.rt ? b.rt.raw : -9) - (a.rt ? a.rt.raw : -9) || b.score - a.score; });
   }
   // the players' pictures (DJ, Dec 30): ESPN has very few for soccer, so they come from the same place as the lineup's (090-box-data.js)
   function plFace(face, name, team) { var f = face.firstChild; f.setAttribute("data-full", name); f.setAttribute("data-club", team); }
@@ -152,18 +173,18 @@
   function plTop(body, day, isToday) {
     var d = plDay(day);
     if (!d) { body.appendChild(el("div", "notice", "Pulling box scores…")); return; }
-    var rows = d.rows, top = rows.slice(0, 20);
+    if (d.rows.length && !plRate(d.rows)) { body.appendChild(el("div", "notice", "Working out the ratings…")); return; }
+    var rows = plRanked(d.rows), top = rows.slice(0, 20);
     if (!top.length) {
       if (d.failed) body.appendChild(el("div", "notice", "ESPN's box scores didn't load. Pull down to try again."));
-      else if (isToday && d.n) body.appendChild(el("div", "notice", d.live ? "No one has scored or set one up yet. Top performers show up here live." : "No Premier League matches have kicked off yet today. Top performers show up here live once they do."));
+      else if (isToday && d.n) body.appendChild(el("div", "notice", d.live ? "Top performers show up here live once players have been on for 15 minutes." : "No Premier League matches have kicked off yet today. Top performers show up here live once they do."));
       return;
     }
     body.appendChild(mmSec("Top performers", (d.n ? d.n + (d.n === 1 ? " match" : " matches") : "") + (d.live ? (d.n ? " · " : "") + d.live + " live" : "")));
     var ld = mmTags(rows, top, "epl", day), tl = el("div", "bs-list mm-top mm-cards");
-    var best = plRate(top);
     top.forEach(function (r, i) {
-      var c = mmCard(r, i + 1, "", null, ld), rt = plRating(r);
-      if (rt) { var b = el("div", "mm-rt" + (rt.raw === best ? " top" : "")); b.appendChild(el("b", null, rt.score.toFixed(1))); b.appendChild(el("span", null, "Rating")); c.classList.add("has-rt"); c.appendChild(b); }
+      var c = mmCard(r, i + 1, "", null, ld), rt = r.rt;
+      if (rt) { var b = el("div", "mm-rt" + (rt.score === top[0].rt.score ? " top" : "")); b.appendChild(el("b", null, rt.score.toFixed(1))); b.appendChild(el("span", null, "Rating")); c.classList.add("has-rt"); c.appendChild(b); }
       mmPlayer(tl, c, r);
     });
     tl.style.setProperty("--rows", Math.ceil(top.length / 2)); body.appendChild(tl);

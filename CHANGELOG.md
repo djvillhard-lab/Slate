@@ -6,6 +6,11 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.24.2 (Dec 30, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Box Office, Premier League (DJ: "should be based on rating no?"): top performers are ranked by Slate rating, best first, out of everyone who played 15 minutes. It went by goals and assists before, so a defender or keeper with a great match can now make the list.
+- A player with few goals or assists shows what earned his rating, like "6 clearances · 3 tackles won". Ratings update every two minutes while his match is on.
+
 ## 4.24.1 (Dec 30, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Soccer matchup before kickoff (DJ: "everything in full game preview of United match should be dropdowns. Rather than having to scroll to find what I want"): every section is one line you tap open, from Weather down to the lineups, the table and The Athletic.

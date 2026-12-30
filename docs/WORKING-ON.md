@@ -6,4 +6,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
-| DJ | Box Office (Premier League ranked by rating) | `120-box-office.js`, `122-box-office-epl.js`, `worker/socstats.js` (new), one route in `worker/index.js` | 2026-12-30 22:18 |

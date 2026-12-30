@@ -503,7 +503,7 @@
     var k = RK_KIND[lg];
     return el("p", "mm-how", k === "bball" ? "How they're ranked: Game Score, a one-number grade for a night's box score. Points, plus credit for rebounds, assists, steals and blocks, minus missed shots, turnovers and fouls."
       : k === "football" ? "How they're ranked: total production. Yards, touchdowns and catches add up and interceptions count against; defenders earn credit for tackles, sacks and picks."
-      : plOn(lg) ? "How they're ranked: from each match's ESPN box score. A goal counts most, then an assist, then a shot on target. Keepers earn credit for saves and a clean sheet, defenders for a clean sheet; own goals and red cards count against. The number on the right is his Slate rating for the match, Slate's own score out of 10; the matchup page's lineup shows how it adds up."
+      : plOn(lg) ? "How they're ranked: by Slate rating, Slate's own score out of 10, worked out from ESPN's match stats and each player's position. Players need 15 minutes to get one. The matchup page's lineup shows how each rating adds up."
       : MM_SOCCER[lg] ? "How they're picked: Slate weighs goals, assists and the key moments of each match."
       : "How they're ranked: a one-number grade built from the box score.");
   }
