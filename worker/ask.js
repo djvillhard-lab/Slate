@@ -87,10 +87,10 @@ day: the day they mean as YYYY-MM-DD when it isn't the day showing ("tomorrow" c
 
 Actions:
 - add / remove: games = the numbers of every game that fits, and only those. Read the league, the teams with their ranks, the time, the channel and the note. "College football playoff games" means a college football game whose note names the playoff, not every bowl.
-- on / off: rule = a rule id. key = the choice inside it. value only for choices that list values. "off" with key "" removes the whole rule.
+- on / off: rule = a rule id. key = the choice inside it. value only for choices that list values. "off" with key "" removes the whole rule. "Stop showing me" or "no more" of a league is do: off with that league's rule, even when that rule isn't on (the app says so).
 - team_add / team_remove: key = the team's full name, value = its league id.
 - player_add / player_remove (follow or stop following a player): key = the player's full name, value = the league id.
-- set: rule = a setting id, value = one of its values.
+- set: rule = a setting id, value = one of its values. Settings and alerts always use set, never on or off.
 - after: value = 0, 17, 18, 19 or 20 (the slate only takes games starting at that hour or later; 0 = any time). most: value = 0, 4, 6, 8 or 10 (most games; 0 = no limit).
 "Make sure", "ensure", "always show" and "keep" mean a rule (on). "Add today's..." means games (add). When no choice below fits what they asked closely, use cant.
 
@@ -142,12 +142,17 @@ ${x.games.map((g) => g.join(" | ")).join("\n") || "none"}
 What the person typed: ${JSON.stringify(x.q)}` }] };
 }
 
+// "kill the overtime alerts" sometimes comes back as the rule action off instead of set: these ids are only ever settings
+const ONOFF = new Set("scores worthALook watchingToo alertsOn starts close overtime finals goals lineups upsets special playerStarts playerFinals brief quiet lockScreen".split(" "));
 // a plan the page can trust: every game number is in the list, a stat is one that exists
 export function askPlan(o, x) {
   const nums = (a) => [...new Set((Array.isArray(a) ? a : []).filter((n) => Number.isInteger(n) && n >= 0 && n < x.games.length))];
   const day = /^\d{4}-\d{2}-\d{2}$/.test(o.day || "") && o.day !== x.day ? o.day : "", st = o.stat || {}, op = o.open || {};
   const plan = { kind: o.kind, day, games: nums(o.games), rule: s(o.rule, 30),
-    actions: (o.actions || []).slice(0, 12).map((a) => ({ a: a.a, games: nums(a.games), rule: s(a.rule, 30), key: s(a.key, 60), value: s(a.value, 20) })),
+    actions: (o.actions || []).slice(0, 12).map((a) => {
+      const as = (a.a === "on" || a.a === "off") && ONOFF.has(a.rule);
+      return { a: as ? "set" : a.a, games: nums(a.games), rule: s(a.rule, 30), key: as ? "" : s(a.key, 60), value: as ? a.a : s(a.value, 20) };
+    }),
     open: { page: op.page || "", name: s(op.name, 60), league: s(op.league, 12) } };
   if (plan.kind === "stats") {
     const list = st.side === "teams" ? TEAMS : PLAYERS, lg = s(st.league, 12);

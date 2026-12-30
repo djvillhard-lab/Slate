@@ -6,6 +6,11 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.15.10 (Dec 30, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Ask Slate: "Kill the overtime notifications" now turns off that alert when it's asked along with another change. Before, only the other change came up.
+- Ask Slate: "Quit showing me women's college basketball" is now read as a change to that league's rule, not a question about all your rules.
+
 ## 4.15.9 (Dec 29, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Basketball Live feed: every play now shows each player's stats as they stood right after it, like "18 pts, 8-15 FG, 2-5 3PT". That goes for Big plays and the full feed, live or finished. Before, a past play only had stats if your feed was open when it happened.

@@ -54,3 +54,4 @@ Questions and requests typed in the same box. Page: `src/app/237-ask.js`. Server
 - Games only for the day showing, not upcoming days (a team's next game is on its team page).
 - Checked with scripts/shots.py on folded Duo, open Duo and iPhone (teams, games, players, taps into matchup, team
   and player pages). Not checked on a real phone with the keyboard up.
+- **Live check, Dec 30 (4.14.0):** ten new wordings, eight read right. Fixed in 4.15.10: an alert switched with `off` instead of `set` (`ONOFF` in `ask.js`), and "quit showing me <league>" when that league has no rule.
