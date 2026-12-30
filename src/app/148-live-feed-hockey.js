@@ -102,7 +102,7 @@
     plays.forEach(function (pl) {
       var rd = hkRead(pl), sd = sideOf[String((pl.team || {}).id || "")] || "", st = { lines: [] }, per = Number((pl.period || {}).number) || 0;
       var a = pl.awayScore != null ? Number(pl.awayScore) : pa, h = pl.homeScore != null ? Number(pl.homeScore) : ph;
-      if (rd.goal && (playoffs || per < 5) && a + h > pa + ph) {  /* shootout attempts aren't goals */
+      if (rd.goal && (playoffs || per < 5) && a + h > pa + ph && !(a > pa && h > ph)) {  /* shootout attempts aren't goals; both scores moving at once means ESPN's list hasn't settled (4.15.5) */
         var sc = a > pa ? "away" : "home", at = ((pl.participants || [])[0] || {}).athlete || {}, id = String(at.id || ""), nm = at.displayName || "", ln = nm.split(" ").slice(1).join(" ") || nm;
         var n = id ? (goals[id] = (goals[id] || 0) + 1) : 0, d0 = pa - ph, d1 = a - h, m = Math.abs(d1);
         st.ban = { sd: sc, word: per >= 4 ? "Overtime winner" : n === 3 ? "Hat trick" : pa + ph === 0 ? "Opens the scoring" : fdLeadWord(d0, d1, "Ties it") || (Math.abs(d0) === 1 && m === 2 ? "Doubles the lead" : "Goal"), sub: nm, big: a + "-" + h };

@@ -6,6 +6,11 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.15.5 (Dec 29, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Basketball Live feed: a free throw that put a team up 1 could say "Cuts it to 1" for the other team when it first came in (UCLA's in San Diego State-UCLA). ESPN sometimes lists plays from one stoppage out of order, which mixed up the score. Slate now puts them in order, and says nothing about the lead, a tie or the margin until the score adds up. Every basketball league.
+- Hockey and baseball Live feeds have the same check on their lead lines.
+
 ## 4.15.4 (Dec 29, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Quick look player cards: every player now shows the same standard stats in the same order, lined up from card to card (DJ: "This would be better showing fg percentage and 3 point fg percentage. This is not a standard set of stats to show here"). Live and final.

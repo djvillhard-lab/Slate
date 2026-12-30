@@ -505,3 +505,8 @@ DJ: "Can you attempt to add clips to live feed plays for big plays, game winners
 - Limits: ESPN clips dunks and blocks more than runs, so few of basketball's Big plays banners have one. Only 8 of 29 NFL games had any ESPN clips. On Dec 29 YouTube's feeds answered Slate's server with nothing (NBA) or 503 (NFL).
 - Not checked: playback in cloud sessions (ESPN's video host is blocked there).
 - `.fd-play` no longer lets its text be selected (holding to react highlighted it).
+
+## 4.15.5: lead lines only on a settled score (DJ: "saying cut it to 1 after making a free throw to go up by one")
+- Cause: ESPN's college feed listed Sy's 2nd free throw (84-84) before his 1st (83-84), so the running score sat at 83-84 and Perry's go-ahead free throw (84-85) looked like both teams scored; the away team got the line. It cleared once ESPN added the timeout between them.
+- `hpOrder` (146): plays at the same clock go in score order, the basket first. `hpSettled`: a tie, lead, margin or run counts only when the play moved its own team's score by its own points. Hockey and baseball skip a lead word when the other team's score moved too; football already did.
+- Replayed 121 games plus the last 2:30 with a recent scoring play missing: wrong tie/lead/margin banners 707 of 9,928 before, 1 of 9,133 after. Final big play counts are about the same.

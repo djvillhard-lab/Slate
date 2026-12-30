@@ -118,6 +118,20 @@
     if (/violation|delay|kicked|lane|goaltend/i.test(ty + tx)) { o.big = true; o.kind = "miss"; o.P = null; o.title = cap1(ty); o.minor = "Violation"; return o; }
     o.big = true; o.kind = "miss"; o.P = null; o.title = cap1(o.title); return o;
   }
+  // 4.15.5 (DJ: a free throw that put a team up 1 said "Cuts it to 1"): ESPN's college feed can list plays of one stoppage out of order (the second
+  // free throw before the first), so the score steps back and the next play seems to move both teams' scores. Plays at the same clock go in score
+  // order, the basket that made a score before anything else at that score. hpSettled: this play moved only its own team's score, by its own points;
+  // until ESPN's list says so, the page says nothing about a tie, a lead or a margin.
+  function hpOrder(plays) {
+    var out = [], grp = [], k0 = "", tot = function (p) { return (Number(p.awayScore) || 0) + (Number(p.homeScore) || 0); };
+    var put = function () { out = out.concat(grp.map(function (p, i) { return { p: p, i: i, t: tot(p) }; }).sort(function (a, b) { return a.t - b.t || (b.p.scoringPlay ? 1 : 0) - (a.p.scoringPlay ? 1 : 0) || a.i - b.i; }).map(function (x) { return x.p; })); grp = []; };
+    plays.forEach(function (p) { var k = ((p.period || {}).number) + "|" + ((p.clock || {}).displayValue); if (k !== k0) { put(); k0 = k; } grp.push(p); });
+    put(); return out;
+  }
+  function hpSettled(pl, dA, dH, sd) {
+    var v = Number(pl.scoreValue) || 0, d = dA + dH;
+    return !!pl.scoringPlay && dA >= 0 && dH >= 0 && !(dA && dH) && d > 0 && (!v || d === v) && (!sd || sd === (dA ? "away" : "home"));
+  }
   // tags (right side of a card), all from ESPN's plays: lead change, tie, a scoring run, and-one, buzzer-beater, clutch, win probability swing
   function hpTags(plays, sum, g, sideOf, ix) {
     var out = {}, bigM = {}, PP = {}, wpBy = {}, prevWp = null, pa = 0, ph = 0, run = { sd: "", n: 0 }, reg = hpHalves(g.league) ? 2 : 4, ft1 = {}, down = { away: 0, home: 0 }, sc = [], ranAt = { away: -1e9, home: -1e9 }, cut = {}, up20 = {}, PQ = {}, mk = {}, solo = {}, len = hpHalves(g.league) ? 1200 : g.league === "nba" ? 720 : 600, lead1Of = function (a, h) { return a > h ? "away" : h > a ? "home" : ""; };
@@ -126,7 +140,8 @@
     plays.forEach(function (pl) {
       var pid = hpPid(pl), t = [], shId = String((((pl.participants || [])[0] || {}).athlete || {}).id || ""), shot = pl.shootingPlay && !hpFT(pl), add = function (p, x, c) { t.push({ p: p, t: x, c: c || "" }); };
       var aS = pl.awayScore != null ? Number(pl.awayScore) : pa, hS = pl.homeScore != null ? Number(pl.homeScore) : ph, sd = sideOf[String((pl.team || {}).id || "")] || "";
-      var lead0 = pa > ph ? "away" : ph > pa ? "home" : "", lead1 = aS > hS ? "away" : hS > aS ? "home" : "", pts = (aS - pa) + (hS - ph);
+      var lead0 = pa > ph ? "away" : ph > pa ? "home" : "", lead1 = aS > hS ? "away" : hS > aS ? "home" : "", moved = aS !== pa || hS !== ph, pts = hpSettled(pl, aS - pa, hS - ph, sd) ? (aS - pa) + (hS - ph) : 0;
+      if (!pts && (moved || pl.scoringPlay)) { run = { sd: "", n: 0 }; sc = []; solo = {}; if (pl.scoringPlay && shId) PP[shId] = (PP[shId] || 0) + (Number(pl.scoreValue) || 0); }  // not settled: start the counts over
       if (shot && shId) mk[shId] = pl.scoringPlay ? (mk[shId] || 0) + 1 : 0;
       if (pts > 0) {
         if (lead0 && lead1 && lead0 !== lead1) add(1, "Lead change", "hot"); else if (lead0 && !lead1) add(1, "Tie game", "hot");
@@ -190,9 +205,10 @@
     var mmss = function (s) { return Math.floor(s / 60) + ":" + ("0" + Math.round(s % 60)).slice(-2); };
     plays.forEach(function (pl) {
       var pid = hpPid(pl), tx = String(pl.text || ""), st = { lines: [] }, per = Number((pl.period || {}).number) || 0;
-      var aS = pl.awayScore != null ? Number(pl.awayScore) : pa, hS = pl.homeScore != null ? Number(pl.homeScore) : ph, pts = (aS - pa) + (hS - ph);
-      var sc = aS > pa ? "away" : hS > ph ? "home" : "", aid = String((((pl.participants || [])[0] || {}).athlete || {}).id || ""), A = ix[aid] || null, isFT = hpFT(pl), shot = !!pl.shootingPlay && !isFT;
+      var aS = pl.awayScore != null ? Number(pl.awayScore) : pa, hS = pl.homeScore != null ? Number(pl.homeScore) : ph, own = sideOf[String((pl.team || {}).id || "")] || "", pts = hpSettled(pl, aS - pa, hS - ph, own) ? (aS - pa) + (hS - ph) : 0;
+      var sc = !pts ? "" : aS > pa ? "away" : "home", aid = String((((pl.participants || [])[0] || {}).athlete || {}).id || ""), A = ix[aid] || null, isFT = hpFT(pl), shot = !!pl.shootingPlay && !isFT;
       var l0 = pa > ph ? "away" : ph > pa ? "home" : "", l1 = aS > hS ? "away" : hS > aS ? "home" : "", m0 = Math.abs(pa - ph), m1 = Math.abs(aS - hS), t = el0(pl);
+      if (!pts && pl.scoringPlay && aid) who(aid).pts += Number(pl.scoreValue) || 0;
       if (pts > 0 && sc) {
         var T = TM[sc];
         if (T.last != null && t - T.last >= 180) st.lines.push("First " + abbr(g, sc) + " points in " + mmss(t - T.last));
@@ -248,7 +264,7 @@
   function hpFeed(body, g, sum, anchor, aTop, sc) {
     var comp = ((sum.header || {}).competitions || [])[0] || {}, cst = comp.status || {}, st = cst.type || {}, sideOf = {}, scoreOf = {}, recOf = {}, lines = {};
     (comp.competitors || []).forEach(function (k) { var id = String((k.team || {}).id || ""), sd = k.homeAway === "home" ? "home" : "away"; sideOf[id] = sd; scoreOf[sd] = k.score; recOf[sd] = ((k.record || [])[0] || {}).summary || ""; lines[sd] = (k.linescores || []).map(function (l) { return l.displayValue != null ? l.displayValue : l.value; }); });
-    var plays = (sum.plays || []).filter(function (p) { return p && (p.id || p.sequenceNumber); }), ix = hpIndex(sum), over = st.state === "post", lg = g.league;
+    var plays = hpOrder((sum.plays || []).filter(function (p) { return p && (p.id || p.sequenceNumber); })), ix = hpIndex(sum), over = st.state === "post", lg = g.league;
     var TG = hpTags(plays, sum, g, sideOf, ix), story = {}; try { story = hpStory(plays, g, sideOf, ix, TG); } catch (e) { story = {}; }
     var tags = TG.tags, per = Number(cst.period) || 0, det = String(st.shortDetail || st.detail || "");
     var brk = /half|end of/i.test(det);

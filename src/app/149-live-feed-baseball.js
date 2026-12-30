@@ -98,7 +98,7 @@
       var a = p.awayScore != null ? Number(p.awayScore) : pa, h = p.homeScore != null ? Number(p.homeScore) : ph, half = String((p.period || {}).type || ""), sd = /^top/i.test(half) ? "away" : /^bot/i.test(half) ? "home" : "";
       var key = half + "|" + ((p.period || {}).number || ""); if (key !== inn) { inn = key; innR = 0; }
       var runs = (a - pa) + (h - ph), B = ix[bbWho(p, "batter")] || null, pid0 = bbWho(p, "pitcher"), P = ix[pid0] || null, hr = it.ab && /^(Home run|Grand slam)/.test(rd.title);
-      if (runs > 0 && sd) { innR += runs; var d0 = pa - ph, d1 = a - h, lw = fdLeadWord(d0, d1, "Ties it");
+      if (runs > 0 && sd && (sd === "away" ? h === ph : a === pa)) { innR += runs; var d0 = pa - ph, d1 = a - h, lw = fdLeadWord(d0, d1, "Ties it");
         var word = hr ? (/^Grand/.test(rd.title) ? "Grand slam" : runs === 1 ? "Solo home run" : runs + "-run home run") : lw;
         if (word) st.ban = { sd: sd, word: word, sub: it.ab && B ? B.name : "", big: a + "-" + h };
         if (hr && lw) st.lines.push(lw === "Ties it" ? "Ties the game" : "Puts " + abbr(g, sd) + " in front");
