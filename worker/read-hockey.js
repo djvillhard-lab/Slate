@@ -1,7 +1,7 @@
 // Slate's analysis for hockey (4.7.0; DJ, Dec 29, 2026: "Add new hockey live feed and analysis for everyone"): the hockey half of worker/read.js.
-// ESPN's summary turned into plays, the moments worth a line, the numbers Claude is given, and the predictions with how each is marked.
+// ESPN's summary turned into plays, the moments worth a line, and the numbers Claude is given.
 // ESPN's play clock counts up from the start of a period; everything here is turned into time left, like the score bar.
-import { avgOf, open2, agrees } from "./read-past.js";
+import { avgOf } from "./read-past.js";
 
 const clean = (s) => String(s || "").replace(/\s+/g, " ").trim();
 const secs = (c) => { const m = /^(\d+):(\d+)/.exec(String(c || "")); return m ? +m[1] * 60 + +m[2] : 0; };
@@ -39,15 +39,7 @@ export function hockeyCut(sum, n) {
   return Object.assign({}, sum, { cut: true, header: h, plays });
 }
 
-// ---- the predictions, and how each is marked: 1 right, -1 wrong, 0 no result, null still open ----
-// g1, g2, tie and out run to the end of the period they were made in; the rest to the end of the game (LONG)
-const LONG = /^(next|win|by2|by3|tot|sog|goal|pt|sv):/;
 const side = (G, s) => (G.teams[G.sides[s]] || {}).name || "", other = (s) => (s === "home" ? "away" : "home");
-export function hockeySay(G, rd) {
-  const [k, a, n] = String(rd.call || "").split(":"), p = G.plays.find((x) => x.id === rd.pid), e = p ? (p.per > 3 ? "overtime" : "the " + perN(p.per)) + " ends" : "", who = (G.names[a] || {}).name; if (!p) return "";
-  return { next: `The ${side(G, a)} score the next goal`, g1: `A goal before ${e}`, g2: `Two more goals before ${e}`, tie: `The ${side(G, a)} pull even before ${e}`, out: `The ${side(G, a)} outshoot the ${side(G, other(a))} the rest of ${e.replace(/ ends$/, "")}`, win: `The ${side(G, a)} come back and win`,
-    by2: `The ${side(G, a)} win by 2 or more`, by3: `The ${side(G, a)} win by 3 or more`, tot: `This game gets to ${a} goals`, sog: `The ${side(G, a)} reach ${n} shots on goal`, goal: `${who} scores a goal before this one is over`, pt: +n === 1 ? `${who} gets a goal or an assist` : `${who} finishes with ${n} points or more`, sv: `${who} reaches ${n} saves` }[k] || "";
-}
 // a player's numbers today, counted from the plays; ESPN's box score, when there is one, has the last word
 export function skater(G, id) {
   const o = { g: 0, a: 0, s: 0 }; G.plays.forEach((x) => { if (x.kind === "goal" && x.per <= (G.playoffs ? 99 : 4)) { if (x.aid === id) o.g++; if (x.ast.includes(id)) o.a++; } if (x.sog && x.aid === id) o.s++; });
@@ -55,28 +47,7 @@ export function skater(G, id) {
 }
 const saves = (G, id) => { const b = G.box[id]; return b && int(b.saves) >= 0 ? int(b.saves) : G.plays.filter((x) => x.kind === "shot" && x.saver === id).length; };
 const sog = (P, tid) => P.filter((x) => x.sog && x.tid === tid).length;
-// which team a prediction is good for, and what it's about (agrees in read-past.js). A skater's goal or point takes no side
-const hockeyView = (call) => { const [k, a] = String(call).split(":"), idea = /^(next|tie|win|by2|by3)$/.test(k) ? "score" : /^(sog|out|sv)$/.test(k) ? "shots" : /^(g1|g2|tot)$/.test(k) ? "goals" : ""; return { side: idea && !/^(sv|g1|g2|tot)$/.test(k) ? a : "", idea, long: /^(win|by2|by3|sog|sv|tot)$/.test(k) }; };
-export function hockeyMark(G, rd) {
-  if (!rd.call) return null;
-  const [k, a, n] = String(rd.call).split(":"), i = G.plays.findIndex((x) => x.id === rd.pid), none = G.over ? { r: 0, pid: "" } : null; if (i < 0) return none;
-  const p = G.plays[i], P = G.plays, L = P[P.length - 1], later = P.slice(i + 1), q = later.filter((x) => x.per === p.per), ended = q.find((x) => x.kind === "end") || later.find((x) => x.per > p.per), end = q[q.length - 1] || p, sg = a === "home" ? 1 : -1, goals = later.filter((x) => x.kind === "goal");
-  let hit = null;   // which way, and the play that settles it
-  if (k === "next") hit = goals[0] ? [goals[0].tid === G.sides[a] ? 1 : -1, goals[0]] : G.over ? [-1, L] : null;
-  else if (/^(win|by2|by3)$/.test(k)) { if (!G.over) return null; const m = (G.final.home - G.final.away) * sg; return { r: m >= (k === "win" ? 1 : +k[2]) ? 1 : -1, pid: L.id }; }
-  else if (k === "tot") { const x = goals.find((y) => y.away + y.home >= +a); hit = x ? [1, x] : G.over ? [G.final.home + G.final.away >= +a ? 1 : -1, L] : null; }
-  else if (k === "sog") { const own = P.filter((x) => x.sog && x.tid === G.sides[a]), x = own[+n - 1]; hit = x ? [1, x] : G.over ? [-1, L] : null; }
-  else if (k === "goal") { const x = goals.find((y) => y.aid === a); hit = x ? [1, x] : G.over ? [-1, L] : null; }
-  else if (k === "pt") hit = skater(G, a).p >= +n ? [1, P.filter((y) => y.kind === "goal" && (y.aid === a || y.ast.includes(a)))[+n - 1] || L] : G.over ? [-1, L] : null;
-  else if (k === "sv") hit = saves(G, a) >= +n ? [1, P.filter((y) => y.kind === "shot" && y.saver === a)[+n - 1] || L] : G.over ? [-1, L] : null;
-  else {
-    const g = q.filter((x) => x.kind === "goal"), x = k === "g1" ? g[0] : k === "g2" ? g[1] : k === "tie" ? g.find((y) => y.lead * sg >= 0) : null;
-    if (k === "out") { if (ended || G.over) { const d = sog(q, G.sides[a]) - sog(q, G.sides[other(a)]); hit = [d ? (d > 0 ? 1 : -1) : 0, end]; } } else hit = x ? [1, x] : ended || G.over ? [-1, end] : null;
-  }
-  if (!hit) return none;
-  // fair play: a prediction settled by a play from before the line was written counts for nothing, right or wrong
-  return { r: hit[1].wall && rd.at && hit[1].wall < Date.parse(rd.at) ? 0 : hit[0], pid: hit[1].id };
-}
+export const hockeyNums = (G, id) => { const p = G.names[id]; if (!p) return null; if (p.goalie) return { sv: saves(G, id) }; const o = skater(G, id); return { gl: o.g, pts: o.p }; };
 
 // who has been in net: the last goalie to make a save for each team, else the one with ESPN's minutes
 const goalieOf = (G, tid) => { const x = G.plays.filter((y) => y.kind === "shot" && y.saver && (G.names[y.saver] || {}).tid === tid).pop(); return x ? x.saver : ""; };
@@ -115,16 +86,10 @@ export function hockeyMoment(G, reads, now) {
   return dry >= 270 && gone >= (last && last.text ? 270 : 90) ? yes("a long stretch") : null;
 }
 
-// ---- how likely ----
-// Checked on 96 finished games (Dec 2026): used only to choose which predictions to offer, never shown
-const pois = (mu, n) => { let s = 0, t = Math.exp(-mu); for (let k = 0; k < n; k++) { s += t; t *= mu / (k + 1); } return 1 - s; };
-const phi = (z) => .5 * (1 + Math.sign(z) * Math.sqrt(1 - Math.exp(-2 * z * z / Math.PI)));
-const PACE = (need, min) => (min < 6 ? 0 : Math.max(0, Math.min(.95, .65 - (need / min * 60 - 25) * .045)));   // a team's shots: how fast they'd have to come from here
-
 // ---- what Claude is given ----
 export function hockeyFacts(G, reads, last, past, stop) {
   const PT = (past || {}).teams || {}, PP = (past || {}).players || {}, P = G.plays, L = P[P.length - 1], A = G.teams[G.sides.away], H = G.teams[G.sides.home]; if (!A || !H || !L) return null;
-  const f = [], calls = [], add = (s) => f.push(s), T = [A, H], here = P.filter((x) => x.per === L.per), lead = Math.abs(L.lead), up = L.lead > 0 ? H : A, down = L.lead > 0 ? A : H, us = up.home ? "home" : "away", them = other(us), per = perN(L.per), done = L.per * 1200 - 1200 >= 0 ? L.T : 0;
+  const f = [], add = (s) => f.push(s), T = [A, H], here = P.filter((x) => x.per === L.per), lead = Math.abs(L.lead), up = L.lead > 0 ? H : A, down = L.lead > 0 ? A : H, us = up.home ? "home" : "away", them = other(us), per = perN(L.per), done = L.per * 1200 - 1200 >= 0 ? L.T : 0;
   add(`Score: ${A.name} ${L.away}, ${H.name} ${L.home}. ${L.kind === "end" ? "The " + per + " is over." : mmss(L.left) + " left in " + (L.per > 3 ? "" : "the ") + per + "."}${lead ? ` The ${up.name} lead by ${lead}.` : " The game is tied."}`);
   if (stop) add(`Play is stopped: ${stop}.`);
   const talk = P.filter((x) => /^(goal|shot|miss|block|pen)$/.test(x.kind)).slice(-4); if (talk.length) add(`The latest shots, goals and penalties, oldest first: ${talk.map((x) => x.t.replace(/\.$/, "") + ` (${(G.teams[x.tid] || {}).name || ""})`).join("; ")}.`);
@@ -142,6 +107,9 @@ export function hockeyFacts(G, reads, last, past, stop) {
   // goals
   const goals = P.filter((x) => x.kind === "goal" && x.per <= (G.playoffs ? 99 : 4)), nm = (id) => (G.names[id] || {}).name || "";
   if (goals.length) add(`Goals so far, first to last: ${goals.map((x) => `${nm(x.aid) || x.t} (${(G.teams[x.tid] || {}).name}, ${x.per > 3 ? "overtime" : ORD[x.per]}${x.str === "power-play" ? ", power play" : x.str === "short-handed" ? ", shorthanded" : x.str === "empty-net" ? ", empty net" : ""})`).join(", ")}.`);
+  // what changed since the last goal, and shots with the extra man
+  const lg = goals[goals.length - 1]; if (lg && L.T - lg.T >= 300) { const z = P.slice(lg.i + 1); add(`Shots on goal since the last goal, ${mmss(L.T - lg.T)} of play ago: ${A.name} ${sog(z, A.id)}, ${H.name} ${sog(z, H.id)}.`); }
+  T.forEach((t) => { const n = P.filter((x) => x.sog && x.tid === t.id && x.str === "power-play").length; if (n >= 5) add(`${t.name} shots on goal while on the power play: ${n} of their ${sog(P, t.id)}.`); });
   let run = 0; while (run < goals.length && goals[goals.length - 1 - run].tid === goals[goals.length - 1].tid) run++; if (run >= 2 && run < goals.length) add(`The ${G.teams[goals[goals.length - 1].tid].name} have scored the last ${run} goals.`);
   const top = { home: 0, away: 0 }; goals.forEach((x) => { top.home = Math.max(top.home, x.lead); top.away = Math.max(top.away, -x.lead); }); for (const s of ["home", "away"]) if (top[s] >= 2 && (L.lead * (s === "home" ? 1 : -1)) <= top[s] - 2) add(`The ${side(G, s)} led by ${top[s]} earlier.`);
   if (goals.length && L.T - goals[goals.length - 1].T >= 1200) add(`No goals in the last ${Math.floor((L.T - goals[goals.length - 1].T) / 60)} minutes of play.`); else if (!goals.length && L.T >= 900) add(`No goals yet, ${Math.floor(L.T / 60)} minutes in.`);
@@ -160,24 +128,7 @@ export function hockeyFacts(G, reads, last, past, stop) {
   const busy = line.filter((o) => o.p >= 2 || o.g || o.s >= 3).sort((a, b) => b.p * 3 + b.g + b.s * .5 - a.p * 3 - a.g - a.s * .5).slice(0, 5); busy.forEach(say);
   if (L.T >= 1500) line.filter((o) => !busy.includes(o) && !o.p && o.q && (avgOf(o.q, "pts") || 0) >= .7).slice(0, 2).forEach(say);
 
-  // the predictions on offer: only ones that came true between about 3 and 6 times in 10 from this kind of spot on finished games
-  const was = (reads || []).filter((x) => x.call), open = new Set(was.filter((x) => !x.res).map((x) => x.call)), kind = (x) => x.split(":")[0], period = new Set(was.filter((x) => x.poss === "p" + L.per && !LONG.test(x.call)).map((x) => kind(x.call))), longs = new Set(was.filter((x) => LONG.test(x.call)).map((x) => (kind(x.call) === "next" ? (x.res ? "" : "next") : x.call))), min = Math.max(0, 3600 - L.T) / 60, left = L.kind === "end" ? 0 : L.left, why = `${L.kind === "end" ? "after the " + per : "with " + mmss(left) + " left in the " + per}`;
-  const offer = (id, p, w, lo) => { if (open.size < 4 && (open2(p) || (lo && p >= lo && p <= .6)) && !longs.has(id) && !(kind(id) === "next" && longs.has("next")) && !period.has(kind(id))) calls.push({ id, say: hockeySay(G, { call: id, pid: L.id }), why: w, p }); };
-  if (L.per <= 3 && min >= 3) {
-    const nx = min >= 40 ? .48 : min >= 20 ? .42 : .37; if (min >= 5) for (const s of ["away", "home"]) if (!(lead >= 3 && s === them) && !(lead >= 2 && min < 15)) offer("next:" + s, nx, "nobody scoring again counts as wrong");
-    if (left >= 960) offer("g2", .55, why); else if (left >= 720) offer("g2", .38, why); if (left >= 260 && left < 500) offer("g1", .47, why);
-    if (lead === 1 && left >= 480) offer("tie:" + them, left >= 960 ? .43 : left >= 720 ? .4 : .34, `down 1 ${why}`);
-    if (lead === 1) { if (min >= 38) offer("win:" + them, .36, `down 1 ${why}`); if (min >= 6) offer("by2:" + us, min >= 20 ? .43 : .33, `up 1 ${why}`); }
-    if (lead === 2 && min >= 5) offer("by3:" + us, .55, `up 2 ${why}`);
-    const mu = min * .107 + .2, sum = L.away + L.home; for (const n of [8, 7, 6, 5]) if (n - sum >= 2 && open2(pois(mu, n - sum))) { offer("tot:" + n, pois(mu, n - sum), `${sum} so far, ${why}`); break; }
-    T.forEach((t, i) => { for (const n of [40, 35, 30]) if (n - S[i] >= 4 && L.T >= 900 && open2(PACE(n - S[i], min))) { offer(`sog:${t.home ? "home" : "away"}:${n}`, PACE(n - S[i], min), `${S[i]} now, ${why}`); break; } });
-    if (left >= 480 && Math.abs(S[0] - S[1]) >= 4) { const s = S[0] < S[1] ? "away" : "home"; offer("out:" + s, .42, `outshot ${Math.max(...S)} to ${Math.min(...S)} so far`); }
-    let pl = 0; line.slice().sort((a, b) => (avgOf(b.q, "pts") || 0) - (avgOf(a.q, "pts") || 0)).forEach((o) => { const p = avgOf(o.q, "pts"), g = avgOf(o.q, "gl"); if (p == null || pl >= 3 || was.some((x) => x.call.split(":")[1] === o.id)) return; const c = calls.length;
-      const pg = pois(g * min / 60, 1) * .78; if (!o.g) offer(`goal:${o.id}`, pg, `no goals today, ${Math.round(g * 12)} in his last 12 games`, .2); const n = o.p + 1, pn = pois(p * min / 60, 1) * (n > 1 ? .9 : 1); if (n <= 4) offer(`pt:${o.id}:${n}`, pn, `${count(o.p, "point")} today, about ${Math.round(p * 10)} every 10 games lately`); if (calls.length > c) pl++; });
-    T.forEach((t) => { const id = goalieOf(G, t.id), a = avgOf(PP[id], "sv"); if (a == null || L.T < 900) return; const sv = saves(G, id), mu2 = (a * .6 + sv / (L.T / 3600) * .4) * min / 60; for (const n of [40, 35, 30]) { const pr = phi((mu2 + sv - n + .5) / Math.sqrt(mu2 * 1.6 + 1)) * .85; if (n - sv >= 4 && open2(pr)) { offer(`sv:${id}:${n}`, pr, `${sv} now, about ${Math.round(a)} a game lately`); break; } } });
-  }
-  const now = was.filter((x) => !x.res), views = now.map((x) => hockeyView(x.call));
-  return { sport: "hockey", facts: f, base, calls: calls.filter((c) => agrees(hockeyView(c.id), views, L.per >= 3)), held: now.map((x) => hockeySay(G, x)).filter(Boolean), stop, teams: T, pid: L.id };
+  return { sport: "hockey", facts: f, base, stop, teams: T, pid: L.id };
 }
 // the hockey half of the instructions (readPrompt in read.js)
 export const HOCKEY_WORDS = {
