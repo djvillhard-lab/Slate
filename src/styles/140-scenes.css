@@ -55,6 +55,22 @@ html[data-scene="play"] .scn-bar { visibility: hidden; }
 .scn-floor { left: 0; right: 0; bottom: 0; overflow: hidden; perspective: 260px; perspective-origin: 50% 0; animation: scnFade .8s ease-out .3s both; -webkit-mask-image: linear-gradient(transparent, #000 45%); mask-image: linear-gradient(transparent, #000 45%); }
 .scn-floor > i { left: -60%; right: -60%; top: 0; height: 200%; transform-origin: 50% 0; transform: rotateX(58deg);
   background: radial-gradient(9% 15% at 45% 9%, rgba(var(--scn-l),.6), transparent), radial-gradient(9% 15% at 55% 9%, rgba(var(--scn-r),.6), transparent), linear-gradient(rgba(4,5,12,.25), rgba(4,5,12,.85) 40%), repeating-linear-gradient(90deg, #7a4c24 0 1px, #5d3817 1px 15px, #2a1607 15px 16px, #6b421d 16px 31px, #2a1607 31px 32px, #523013 32px 47px, #2a1607 47px 48px); }
+/* Helmet clash: they set, charge, collide and stand face to face */
+.scn-clash .scn-hole { box-shadow: 0 0 0 200vmax rgba(4,6,10,.88), -14px 0 34px rgba(var(--scn-l),.5), 14px 0 34px rgba(var(--scn-r),.5), inset 0 0 0 1.5px rgba(240,245,255,.75); }
+.scn-clash .scn-cap { animation-delay: 1.7s; }
+.scn-helm { position: absolute; width: 118px; height: 100px; margin: -52px 0 0 -59px; filter: drop-shadow(0 0 1px rgba(255,255,255,.55)) drop-shadow(0 0 14px rgba(var(--c),.6)); animation: scnCharge 1.35s linear .1s both, scnButt .7s ease-out 1.45s; }
+.scn-helm svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.scn-helm.flip svg { transform: scaleX(-1); }
+.scn-decal { position: absolute; left: 25%; top: 30%; width: 38px; height: 38px; display: grid; place-items: center; filter: drop-shadow(.8px 0 0 #fff) drop-shadow(-.8px 0 0 #fff) drop-shadow(0 .8px 0 #fff) drop-shadow(0 -.8px 0 #fff); }
+.scn-helm.flip .scn-decal { left: auto; right: 25%; }
+.scn-decal img { width: 38px; height: 38px; object-fit: contain; }
+.scn-decal b { font-size: 16px; font-weight: 800; color: #111; }
+@keyframes scnCharge { 0% { opacity: 0; transform: translateX(var(--in)); } 28% { opacity: 1; transform: translateX(calc(var(--in) * .38)); animation-timing-function: ease-in-out; } 62% { transform: translateX(calc(var(--in) * .46)); animation-timing-function: cubic-bezier(.7,0,1,.6); } 100% { transform: none; } }
+@keyframes scnButt { 0% { transform: none; } 12% { transform: translateX(var(--hit)) scale(1.06, .97); } 40% { transform: translateX(calc(var(--hit) * -1.9)) rotate(calc(var(--hit) * -.35 / 1px * 1deg)); } 70% { transform: translateX(calc(var(--hit) * .3)); } 100% { transform: none; } }
+.scn-smoke { width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); border-radius: 50%; background: radial-gradient(circle, rgba(var(--c),.34), rgba(var(--c),.12) 45%, rgba(var(--c),0) 70%); opacity: 0; animation: scnSmoke 3.6s ease-out both; }
+@keyframes scnSmoke { 0% { opacity: 0; transform: translateY(40px) scale(.35); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), -60px) scale(1.5); } }
+.scn-floor.turf > i { background: radial-gradient(9% 15% at 45% 9%, rgba(var(--scn-l),.5), transparent), radial-gradient(9% 15% at 55% 9%, rgba(var(--scn-r),.5), transparent), linear-gradient(rgba(4,6,10,.05), rgba(4,6,10,.72) 55%), repeating-linear-gradient(rgba(255,255,255,.4) 0 4px, transparent 4px 90px), repeating-linear-gradient(#154a29 0 90px, #1a5932 90px 180px); }
+.scn-cap.tight b { font-size: 1.375rem; }
 @keyframes scnFade { from { opacity: 0; } }
 
 /* its label on the card's top edge: a small capsule that plays it again, with a 44-point tap area */

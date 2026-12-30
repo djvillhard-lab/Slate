@@ -6,6 +6,15 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.17.0 (Dec 30, 2026)
+
+TestFlight: 4.3.1 (77), no new build (web only)
+
+What's new: a football look for the Game of the day, for DJ to try first. Two helmets in the teams' own colors charge, collide and stand face to face over the game. Everyone else keeps Stadium lights until DJ says yes.
+
+- Today's Slate, Helmet clash (preview, DJ only): try it from the strip on the slate or Slate Labs. Nothing stays on the slate after it but the "Game of the day" label.
+- Game of the day visuals: on the unfolded Duo with two pages and the largest text, the words no longer land on top of a tall game card.
+
 ## 4.16.0 (Dec 30, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Live feed, Slate's analysis (DJ: "let's remove predictions altogether and change the analysis to just add to the experience for the user"): no more predictions, in every sport and in finished games too. The list and the right and wrong count are gone.
