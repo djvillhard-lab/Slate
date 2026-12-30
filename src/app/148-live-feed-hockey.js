@@ -132,7 +132,7 @@
     I.busy = true; I.at = Date.now();
     rkFetch("/api/ice?d=" + d + "&a=" + encodeURIComponent(ab.a) + "&h=" + encodeURIComponent(ab.h)).then(function (j) { return j && typeof j.sk === "string" ? j.sk : null; }, function () { return null; }).then(function (sk) {
       I.busy = false; if (sk != null) I.ok = Date.now(); else if (Date.now() - (I.ok || 0) < 30000) return; else sk = "";  // one missed answer keeps what is showing; half a minute of them takes it down
-      var L = I.log, was = L.length ? L[L.length - 1].sk : ""; if (sk === was) return;
+      var L = I.log, was = L.length ? L[L.length - 1].sk : ""; if (sk === was || !sk && Date.now() - L[L.length - 1].t < 20000) return;  // as a power play starts, the NHL's copies disagree for some seconds: one blank answer then doesn't take it down
       L.push({ t: Date.now(), sk: sk }); if (L.length > 40) L.shift();
       setTimeout(function () { var f = feedGame(); if (state.view === "feed" && f && f.id === I.id) renderFeed(true); }, fdDelay(g.id) * 1000 + 50);
     });
@@ -144,6 +144,8 @@
     var over = st.state === "post", pre = st.state === "pre", live = st.state === "in", per = Number(cst.period) || 0, det = String(st.shortDetail || st.detail || "");
     var playoffs = Number((((sum.header || {}).season) || {}).type) === 3, ix = hkIndex(sum), brk = live && /^end|intermission/i.test(det);
     var plays = (sum.plays || []).filter(function (p) { return p && (p.id || p.sequenceNumber); });
+    // 4.9.1: ESPN's fast feed names players by id only, so the newest play had no name until the summary caught up; the box score has it
+    plays.forEach(function (p) { if (p.fast) (p.participants || []).forEach(function (x) { var t = x.athlete, P = t && ix[String(t.id || "")]; if (P && !t.displayName) t.displayName = P.name; }); });
     // the score bar; the score waits for its goal to be in the feed, the same hold as the other sports
     var shown0 = fdSumScore(g.id, sum); if (shown0) { scoreOf.away = shown0.a; scoreOf.home = shown0.h; }
     var bug = el("div", "fd-bug"), aS = Number(scoreOf.away), hS = Number(scoreOf.home);

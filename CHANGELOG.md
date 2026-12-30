@@ -6,6 +6,11 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.9.1 (Dec 29, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Hockey Live feed: the newest play names its players right away. For a few seconds after a play, the name beside the photo could be blank.
+- The power play line no longer blinks off as a power play starts. It was checked in live games tonight: it showed as the penalty was called and left when the power play ended.
+
 ## 4.9.0 (Dec 29, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - What's new in Make Picks (DJ): the lock button is bigger, with a padlock and "x2", and fills with color once it's your lock. The other games' lock buttons fade. You can still tap one to move your lock until your locked game starts.

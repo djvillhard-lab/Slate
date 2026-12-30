@@ -492,5 +492,5 @@ The feed's clock, score and newest plays (football, basketball, hockey) also com
 - `hkRink`: goals only (DJ rejected a rink on every shot: too tall). It floats beside the players, so the card keeps its height. Net at the top; outside that zone it draws the whole rink. Left and right checked by which side right- and left-handed defensemen shoot from.
 - Power play: `/api/ice` (`worker/ice.js`) reads `situation.situationCode` for the day's live games from api-web.nhle.com/v1/score/<day>, kept 5 s at the edge. The page asks every 8 s at most. A goalie pulled for an extra skater isn't a power play (`hkPP`). Drawn in football's `.fd-sit` line; held by the delay. No answer: no line.
 - shots.py: `--ice 1451` fakes the NHL's answer (the page still needs a live game to ask).
-- Open: the power play line hasn't been seen in a live game yet (first games Dec 29, 6 PM CT).
+- Seen live Dec 29 (DET-NYR, NSH-TB, CAR-PIT): `situation` is null at even strength; the line came and went within seconds of the NHL's own. 4.9.1: for about 10 s as one starts, the NHL's copies disagree, so a blank answer within 20 s doesn't take the line down. Fast-feed plays (`fast`) carry player ids only; names come from the box score (`hkIndex`).
 - Not picked by DJ: who's on the ice, faceoffs, who drew a penalty, three stars.
