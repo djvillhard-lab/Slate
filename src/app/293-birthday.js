@@ -5,12 +5,11 @@
   var BD_DAY = "2026-12-30", BD_IMG = "https://a.espncdn.com/i/headshots/nba/players/full/1966.png", BD_KEY = "slate-bday-lbj";
   function bdGet() { try { return localStorage.getItem(BD_KEY) || ""; } catch (e) { return ""; } }
   function bdSet(v) { try { localStorage.setItem(BD_KEY, v); } catch (e) {} }
-  // first: the call for the front of the line. Once opened, the banner goes to the back of it, so the others get their turn and
-  // the popup can still be opened again. Closing the banner puts it away for good
-  // 4.20.x (DJ: "for everyone today"): ahead of every other banner until opened, and at the top of Simple mode (sm), which has no others
-  function bdCard(first, sm) {
-    var was = bdGet(); if (todayInHome() !== BD_DAY || smOn() !== !!sm || tour.open || was === "hid" || (!sm && !!was === !!first)) return null;
-    var c = el("div", "app-upd"), go = el("button", "au-go bd-go"), im = el("img"), sp = el("span"), x = el("button", "au-x", "\u2715"); c.id = "bday-card"; if (first) c.classList.add("bd-1"); go.type = x.type = "button";
+  // DJ, same day: "for everyone today" and "Keep the LeBron banner until it's closed by the user". So it's ahead of every other
+  // banner all day, opened or not, until its x is tapped, and at the top of Simple mode too (sm)
+  function bdCard(sm) {
+    if (todayInHome() !== BD_DAY || smOn() !== !!sm || tour.open || bdGet() === "hid") return null;
+    var c = el("div", "app-upd bd-1"), go = el("button", "au-go bd-go"), im = el("img"), sp = el("span"), x = el("button", "au-x", "\u2715"); c.id = "bday-card"; go.type = x.type = "button";
     im.alt = ""; im.src = BD_IMG; im.addEventListener("error", function () { im.remove(); }); go.appendChild(im);
     sp.appendChild(el("b", null, "It's LeBron's birthday")); sp.appendChild(el("em", null, "Tap for a surprise.")); go.appendChild(sp);
     go.addEventListener("click", bdOpen);
@@ -49,8 +48,8 @@
     var g = games().filter(function (q) { return q.league === "nba" && /76ers/.test(q.away + q.home) && status(q).kind !== "over"; })[0];
     if (g) b.appendChild(el("p", "bd-gm", pairText(g, function (sd) { return short(g, sd); }, " at ") + (status(g).kind === "live" ? ", on now" : ", " + timeText(g.start) + (state.date === BD_DAY ? " today" : ""))));
     if (!REDUCED) ft.appendChild(toss); ft.appendChild(x); b.appendChild(st); b.appendChild(ft); document.body.appendChild(b);
-    var end = function () { document.removeEventListener("keydown", key); b.remove(); if (state.view === "lineup") keepScroll(renderLineup); }, key = function (e) { if (e.key === "Escape") end(); };
+    var end = function () { document.removeEventListener("keydown", key); b.remove(); }, key = function (e) { if (e.key === "Escape") end(); };
     document.addEventListener("keydown", key); x.addEventListener("click", end); toss.addEventListener("click", function () { bdToss(true); }); st.addEventListener("click", function () { bdToss(true); });
     b.addEventListener("touchmove", function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
-    if (!bdGet()) bdSet("seen"); b.tabIndex = -1; b.focus({ preventScroll: true }); setTimeout(function () { bdToss(false); }, 650);
+    b.tabIndex = -1; b.focus({ preventScroll: true }); setTimeout(function () { bdToss(false); }, 650);
   }

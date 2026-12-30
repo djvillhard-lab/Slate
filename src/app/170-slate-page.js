@@ -232,7 +232,7 @@
     // tour, DJ's Game of the day pick (239-gotd-pick.js, only he gets it), today's picks, feedback (225-feedback.js). All that apply are drawn here and 050-ux-review.css shows only the first, so the next one is
     // there as soon as the one above it goes.
     var td = state.date === todayInHome();
-    [td && bdCard(true), td && frdCard(), tourCard(), td && gpCard(), td && dvNudge(), td && sfbCard(), td && bdCard()].forEach(function (c) { if (c) body.appendChild(c); });
+    [td && bdCard(), td && frdCard(), tourCard(), td && gpCard(), td && dvNudge(), td && sfbCard()].forEach(function (c) { if (c) body.appendChild(c); });
     // until your settings (rules, teams) arrive, show the loading note rather than a slate built from the defaults
     var waitMine = (!state.settingsLoaded || (uid && !state.lineupLoaded)) && state.slateStatus !== "nodb";
     var lg = waitMine ? [] : lineupGames(), lgAll = lg, loading = (state.slateStatus !== "ready" && state.slateStatus !== "empty") || waitMine;
