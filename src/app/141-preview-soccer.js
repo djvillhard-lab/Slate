@@ -3,6 +3,7 @@
   // data, and accuracy. This doesn't look good to me or accurate." What was wrong: records in win-loss-draw order, "No injuries
   // reported" though ESPN has no soccer injury list, "Last 5 Matchups." with no results, and the same players and numbers three
   // times. Now each thing is said once: how the teams compare, results, past meetings, the storylines, then team news by the lineups.
+  // 4.24.1: every section is a dropdown (pvFold).
   // Notes: docs/pages/game.md.
   (function () { var st = document.createElement("style"); st.id = "ps-css"; st.textContent =
     ".pd-wrap>.ps-gap{margin-top:12px}.pd-wrap>.ps-gap>.gv-card{margin:0}" +
@@ -14,10 +15,30 @@
     ".ps-p .s.o{box-shadow:inset 0 0 0 1px var(--dim)}.ps-more{font-size:13px;color:var(--muted);margin:4px 0 0 26px;line-height:1.35}" +
     ".ps-m{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:2px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--hair);font-size:15px;color:var(--muted);min-height:44px}" +
     ".ps-m:first-of-type{border-top:0}.ps-m>:nth-child(1){text-align:right}.ps-m b{color:var(--ink);font-weight:800}.ps-m .sc{color:var(--ink);font-size:17px;font-weight:800;font-stretch:80%}" +
-    ".ps-nt{min-height:44px;margin:-6px 0 -10px}.ps-nt+.ps-tm{border-top:0;margin-top:6px}" +
+    ".ps-list{display:grid;gap:8px}.ps-list>*{margin:0}.ps-nt{min-height:44px;margin:-6px 0 -10px}.ps-nt .gv-h{white-space:nowrap}.ps-nt em{text-align:right;min-width:0}.ps-nt svg{flex:none}.ps-b{margin-top:12px}.ps-b>:first-child{margin-top:0}" +
+    // a card inside a dropdown is just its content: the dropdown is the card, in every design
+    ".ps-b .gv-card:not(#_):not(#_):not(#_):not(#_):not(#_){padding:0!important;margin:0 0 10px;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.ps-b .gv-card:not(#_)::before,.ps-b .gv-card:not(#_)::after{display:none!important}.ps-b>.gv-card:last-child:not(#_):not(#_):not(#_):not(#_):not(#_){margin-bottom:0}" +
+    ".ps-b .gv-card>.gv-h{display:none}.ps-end{margin-top:-8px}" +
+    ".ps-q{display:block;font-size:17px;font-weight:800;line-height:1.3;margin-bottom:8px}" +
     ".ps-m small{grid-column:1/4;text-align:center;font-size:12px;color:var(--dim)}";
     document.head.appendChild(st); })();
 
+  // DJ (Dec 30): "everything in full game preview of United match should be dropdowns. Rather than having to scroll to find what
+  // I want" (for soccer this replaces his Dec 11 "show it all via scroll"). One line per section: its name and the answer in
+  // short; a tap opens it. The phone remembers each section, open or closed, for every match (slate-pvfold). Only the quick
+  // read starts open. node: what's inside; sum: the short answer while it's closed
+  function pvFold(key, title, sum, node) {
+    var m = {}; try { m = JSON.parse(localStorage.getItem("slate-pvfold") || "{}") || {}; } catch (e) {}
+    var open = key in m ? !!m[key] : key === "quick", c = gvCard(null, "ps-fold"), b = el("button", "gv-tg ps-nt" + (open ? "" : " shut"));
+    b.type = "button"; b.setAttribute("aria-expanded", open ? "true" : "false");
+    b.appendChild(el("span", "gv-h", title)); b.appendChild(el("em", null, open ? "Hide" : sum || "")); b.appendChild(icon("more"));
+    b.addEventListener("click", function () { m[key] = open ? 0 : 1; try { localStorage.setItem("slate-pvfold", JSON.stringify(m)); } catch (e) {} keepScroll(render); });
+    c.appendChild(b); if (open) { var x = el("div", "ps-b"); x.appendChild(node); c.appendChild(x); }
+    return c;
+  }
+  // "LIV 5th · AVL 6th": the same short fact for both teams, in the page's team order; nothing unless both have one
+  function pvBoth(g, fn) { var l = sideOrder(g).map(function (sd) { var v = fn(sd); return v || v === 0 ? abbr(g, sd) + " " + v : ""; }); return l[0] && l[1] ? l.join(" · ") : ""; }
+  function pvPlace(g) { return pvBoth(g, function (sd) { return (/^\d+(st|nd|rd|th)\b/.exec(String(g[sd + "Standing"] || "")) || [""])[0]; }); }
   // Premier League players who are out or a doubt: the league's own list (its Fantasy game), saved by scripts/eplnews.py
   var EO = { at: 0, d: null };
   function eoLoad() {
@@ -45,17 +66,15 @@
     return [w, m ? (x.s === "susp" ? "back " : "expected back ") + m[2] + (m[2] === "May" ? " " : ". ") + +m[1] : ""].filter(Boolean).join(", ");
   }
   // once the real lineups are out they decide: a doubt who starts or sits on the bench isn't "doubtful" anymore
-  // DJ (Dec 30): "too high on the page, and maybe should be collapsible". It sits by the lineups, closed to one line with the
-  // counts; a tap opens it and the phone remembers that for every match.
+  // DJ (Dec 30): "too high on the page, and maybe should be collapsible". It sits by the lineups.
   function pdNews(g, d) {
-    var card = null, open = false, nOut = 0, nDoubt = 0; try { open = localStorage.getItem("slate-teamnews") === "1"; } catch (e) {}
+    var card = null, nOut = 0, nDoubt = 0;
     sideOrder(g).forEach(function (sd) {
       var l = eoList(g, sd); if (!l) return;
       var xi = d && d.xi && d.xi[sd];
       if (xi) l = l.filter(function (x) { return !xi.all.some(function (p) { return eoSame(x, p.n); }); });
-      if (!card) card = gvCard(null);
+      if (!card) card = el("div");
       l.forEach(function (x) { if (x.s !== "doubt" || xi) nOut++; else nDoubt++; });
-      if (!open) return;
       var tm = el("div", "ps-tm"), hd = el("div", "pd-k"); hd.appendChild(pdBadge(g, sd)); hd.appendChild(el("h4", null, short(g, sd))); tm.appendChild(hd);
       l.slice(0, 8).forEach(function (x) {
         var r = el("div", "ps-p"), w = eoWhy(x), out = x.s !== "doubt" || !!xi;
@@ -67,12 +86,8 @@
       card.appendChild(tm);
     });
     if (!card) return null;
-    var b = el("button", "gv-tg ps-nt" + (open ? "" : " shut")); b.type = "button"; b.setAttribute("aria-expanded", open ? "true" : "false");
-    b.appendChild(el("span", "gv-h", "Team news")); b.appendChild(el("em", null, open ? "Hide" : [nOut ? nOut + " out" : "", nDoubt ? nDoubt + " doubtful" : ""].filter(Boolean).join(" · ") || "Nobody out")); b.appendChild(icon("more"));
-    b.addEventListener("click", function () { try { localStorage.setItem("slate-teamnews", open ? "0" : "1"); } catch (e) {} keepScroll(render); });
-    card.insertBefore(b, card.firstChild);
-    if (open) card.appendChild(el("p", "pv-at", "From the Premier League's official player list."));
-    return card;
+    card.appendChild(el("p", "pv-at", "From the Premier League's official player list."));
+    return pvFold("news", "Team news", [nOut ? nOut + " out" : "", nDoubt ? nDoubt + " doubtful" : ""].filter(Boolean).join(" · ") || "Nobody out", card);
   }
   // both teams side by side. League numbers from the table; goals only before kickoff (after it ESPN sends this match's)
   function pdCompare(g, d, full) {
@@ -125,21 +140,29 @@
       c.appendChild(r);
     });
     var w = el("div"), bits = so.filter(function (sd) { return n[sd]; }).map(function (sd) { return short(g, sd) + " won " + n[sd]; }); if (n.draw) bits.push(n.draw + (n.draw === 1 ? " draw" : " draws"));
-    w.appendChild(el("h3", "pd-h", l.length > 1 ? "Last " + l.length + " meetings" : "Last meeting")); if (l.length > 1) { var s = el("p", "pv-at", bits.join(" · ")); s.style.margin = "-4px 0 6px"; w.appendChild(s); }
-    w.appendChild(c); return w;
+    if (l.length > 1) { var s = el("p", "pv-at", bits.join(" · ")); s.style.margin = "0 0 6px"; w.appendChild(s); }
+    w.appendChild(c);
+    return pvFold("met", l.length > 1 ? "Last " + l.length + " meetings" : "Last meeting", l.length > 1 ? so.map(function (sd) { return abbr(g, sd) + " " + n[sd]; }).concat(n.draw ? [n.draw + (n.draw === 1 ? " draw" : " draws")] : []).join(" · ") : l[0].home.sc + "-" + l[0].away.sc, w);
   }
   function pdSoccer(g, pv, d, dp, full, wrap) {
-    var put = function (n) { if (n) wrap.appendChild(n); }, gap = function (n) { if (n) { var x = el("div", "ps-gap"); x.appendChild(n); put(x); } };
+    var put = function (n) { if (n) wrap.appendChild(n); }, bare = function (n) { if (n && n.firstChild) n.removeChild(n.firstChild); return n; };   // its own heading goes: the dropdown has the name
+    wrap.classList.add("ps-list");
     if (full && dp.question && recapOf(pv)) put(pdLead("The big question", dp.question));   // before the game it heads the quick read
-    if (d) { gap(pdCompare(g, d, full)); pdTiles(g, d, wrap); put(pdMeetings(g, d)); }
-    if (full) { put(el("h3", "pd-h", "Storylines")); put(pdParts(g, dp.parts, pdColors(g))); }
-    if (dp.decides) { put(el("h3", "pd-h", "What decides it")); put(el("p", "pd-dec", dp.decides)); }
+    if (d) {
+      var cmp = pdCompare(g, d, full), tl = el("div"), won = function (sd) { var n = d.last[sd].filter(function (x) { return x.res === "W"; }).length; return d.last[sd].length ? n + (n === 1 ? " win" : " wins") : ""; };
+      if (cmp) put(pvFold("cmp", "How they compare", pvBoth(g, function (sd) { var s = d.stand[sd]; return s && s.pts != null && s.pts !== "" ? s.pts + " pts" : ""; }), cmp));
+      pdTiles(g, d, tl); if (tl.firstChild) put(pvFold("form", "Recent results", pvBoth(g, won), bare(tl)));
+      put(pdMeetings(g, d));
+    }
+    if (full) put(pvFold("story", "Storylines", dp.parts.length + (dp.parts.length === 1 ? " story" : " stories"), pdParts(g, dp.parts, pdColors(g))));
+    if (dp.decides) put(pvFold("decides", "What decides it", "", el("p", "pd-dec", dp.decides)));
     if (full) {
       var gone = function (w) { var sd = tpSide(g, w.team), l = sd && eoList(g, sd), xi = d && d.xi && d.xi[sd]; if (xi) return !xi.all.some(function (p) { return pwKey(p.n) === pwKey(w.name); }); return !!l && l.some(function (x) { return x.s !== "doubt" && eoSame(x, w.name); }); };
-      var wl = pwList(g, pv, []).filter(function (w) { return !gone(w); }); if (wl.length) gap(pdWatch(g, wl, d));
+      var wl = pwList(g, pv, []).filter(function (w) { return !gone(w); }); if (wl.length) put(pvFold("watch", "Players to watch", wl.slice(0, 2).map(function (w) { return String(w.name).replace(/^\S+ /, ""); }).join(", ") + (wl.length > 2 ? " +" + (wl.length - 2) : ""), bare(pdWatch(g, wl, d))));
     }
-    if (!recapOf(pv)) gap(pdNews(g, d));
-    put(pdLineup(g, d));   // right above the Lineups section
+    if (!recapOf(pv)) put(pdNews(g, d));
+    var lu = pdLineup(g, d);   // right above the Lineups section
+    if (lu) { var lus = lu.sums.join(" · "); put(pvFold("xi", "Lineup changes", lus, bare(lu))); }
     if (full) put(gameStamp(g, pvAt(pv), false, true));
     return wrap;
   }

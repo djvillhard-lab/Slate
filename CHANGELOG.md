@@ -6,6 +6,12 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.24.1 (Dec 30, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Soccer matchup before kickoff (DJ: "everything in full game preview of United match should be dropdowns. Rather than having to scroll to find what I want"): every section is one line you tap open, from Weather down to the lineups, the table and The Athletic.
+- A closed section still tells you the short answer, like "BHA 3rd · MAN 15th" or "11 out · 4 doubtful".
+- Only The quick read starts open. Your phone remembers which sections you leave open, for every match.
+
 ## 4.24.0 (Dec 30, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Places on game cards and at the top of matchup pages are live (DJ: "Make sure the soccer and other sports standings are shown correctly and in real time on matchup cards"). Before, a card kept the place from that morning all day, so Man Utd still said 17th after a win that made them 15th.

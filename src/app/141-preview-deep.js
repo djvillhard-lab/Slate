@@ -312,7 +312,8 @@
       var startNow = now.all.filter(function (x) { return x.st; }), ids = {}, wasIds = {}, inSquad = {};
       startNow.forEach(function (x) { ids[x.id] = 1; }); was.forEach(function (x) { wasIds[x.id] = 1; }); now.all.forEach(function (x) { inSquad[x.id] = 1; });
       var ins = startNow.filter(function (x) { return !wasIds[x.id]; }), outs = was.filter(function (x) { return !ids[x.id]; });
-      if (!box) { box = el("div"); box.appendChild(el("h3", "pd-h", "Lineup changes")); outAll = []; }
+      if (!box) { box = el("div"); box.appendChild(el("h3", "pd-h", "Lineup changes")); outAll = []; box.sums = []; }
+      box.sums.push(abbr(g, sd) + " " + (ins.length || "same XI"));
       var wc = gvCard(null, "gv-watch pd-lu"), hd = el("div", "pd-k");
       hd.appendChild(pdBadge(g, sd));
       var what = ins.length ? ins.length + (ins.length === 1 ? " change" : " changes") : "Same XI";
