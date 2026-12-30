@@ -1,0 +1,7 @@
+/* Holding down never highlights text (DJ, Dec 29, 2026: "Find where else in the app it attempts to highlight text"). Off for the whole app, then back on
+   for what people copy: articles and headlines, write-ups, previews, recaps, Slate's answers and analysis, and anything typed in. New long-form text goes
+   in the list below. A card that opens with a hold or a tap stays off inside too, and so does everything while a long press is still held (lp-held). */
+body { -webkit-user-select: none; user-select: none; }
+input, textarea, [contenteditable] { -webkit-user-select: text; user-select: text; }
+html:not(.lp-held) :is(.dv-tx, .dv-big, .dv-tile h3, .dv-tile h4, .dv-cl p, .dv-runi b, .dv-runi p, .dv-tpr p, .pv-sum, .pv-inj, .pv-hl, .pw-note, .gv-p, .pd p, .sl-p, .rd-t, .rd-c, .ask-card p, .plr-bio) { -webkit-user-select: text; user-select: text; }
+.g.panel *, .dv-card.tap *, .fd-list .fd-play * { -webkit-user-select: none !important; user-select: none !important; }

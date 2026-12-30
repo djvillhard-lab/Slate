@@ -6,6 +6,11 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.12.1 (Dec 29, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Holding down no longer highlights text anywhere in the app (DJ: "Find where else in the app it attempts to highlight text"). It was nearly everywhere outside the game cards: Standings, Stats, Box Office, Teams, On TV, Settings, the matchup page, All games' tabs and league names, Explore's buttons, and the pop-up sheets. New pages get this from the start.
+- You can still highlight and copy headlines, articles, previews, recaps, player notes, Slate's answers and analysis, invite links, and anything you type.
+
 ## 4.12.0 (Dec 29, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Explore (DJ: "These sections in explore don't make much sense with what is shown. Not consistent throughout the app"): Today's and Tomorrow's Big Games now each show five games in the Game of the day's order: playoffs, NFL in primetime, big ranked college games, then the best of the rest. The Game of the day always leads, including the one DJ picked for tomorrow.

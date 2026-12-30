@@ -144,3 +144,7 @@ The Live feed's play tags too (DJ, Nov 16, 2026): one emoji in front of each tag
 The football Live feed's fun line (DJ, Nov 26, 2026) leads with one emoji per kind of play too (`FD_SAY` in `145-live-feed.js`).
 Hot tags on News are red (`--live`) with their 🔥, DJ's approved exception to "red = live" (Nov 16, 2026).
 Slate cards: "📋 Lineups" on a soccer game whose lineups are out, until kickoff (DJ, Nov 28, 2026; `socLuTag` in `090-box-data.js`).
+
+## Highlighting text (4.12.1)
+Holding down never highlights text (DJ, Dec 29, 2026). It's off for the whole app in `src/styles/144-text-select.css`, and back on only for long-form text people copy
+(articles, headlines, write-ups, previews, recaps, Slate's answers and analysis) and text boxes. New long-form text: add its class to the list there. Everything else needs nothing.
