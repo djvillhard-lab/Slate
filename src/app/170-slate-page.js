@@ -228,11 +228,11 @@
     // 3.170.0 (DJ: "Want two columns option on my slate page too"): the same small cards as All games' "2 columns",
     // from a square-grid button after Time | League; remembered on this phone (styles/109-slate-two.css)
     body.classList.toggle("sl2", slTwo());
-    // One banner at a time (DJ, Dec 29). In order: a new iPhone version (#app-upd, in body.html), a friend request, the app
+    // One banner at a time (DJ, Dec 29). In order: a new iPhone version (#app-upd, in body.html), a friend request, a birthday (293-birthday.js), the app
     // tour, DJ's Game of the day pick (239-gotd-pick.js, only he gets it), today's picks, feedback (225-feedback.js). All that apply are drawn here and 050-ux-review.css shows only the first, so the next one is
     // there as soon as the one above it goes.
     var td = state.date === todayInHome();
-    [td && frdCard(), tourCard(), td && gpCard(), td && dvNudge(), td && sfbCard()].forEach(function (c) { if (c) body.appendChild(c); });
+    [td && frdCard(), td && bdCard(true), tourCard(), td && gpCard(), td && dvNudge(), td && sfbCard(), td && bdCard()].forEach(function (c) { if (c) body.appendChild(c); });
     // until your settings (rules, teams) arrive, show the loading note rather than a slate built from the defaults
     var waitMine = (!state.settingsLoaded || (uid && !state.lineupLoaded)) && state.slateStatus !== "nodb";
     var lg = waitMine ? [] : lineupGames(), lgAll = lg, loading = (state.slateStatus !== "ready" && state.slateStatus !== "empty") || waitMine;

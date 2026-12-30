@@ -6,6 +6,15 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.20.0 (Dec 30, 2026)
+
+TestFlight: 4.3.1 (77), no new build (web only)
+
+What's new: a birthday surprise for LeBron, today only (DJ: "a LeBron head popup saying happy birthday with a fun visual").
+
+- Today's Slate: a banner says it's LeBron's birthday. Tap it and he pops up from behind a birthday cake with gold 4 and 2 balloons and confetti. "Toss the chalk" does his pregame chalk toss.
+- It also shows tonight's 76ers game. Once opened, the banner moves behind any other banner, so it can be opened again. It's gone tomorrow, and it's off in Simple mode.
+
 ## 4.19.0 (Dec 30, 2026)
 
 TestFlight: 4.3.1 (77), no new build (web only)
