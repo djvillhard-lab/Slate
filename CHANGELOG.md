@@ -6,6 +6,13 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.9.0 (Dec 29, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- What's new in Make Picks (DJ): the lock button is bigger, with a padlock and "x2", and fills with color once it's your lock. The other games' lock buttons fade. You can still tap one to move your lock until your locked game starts.
+- A Submit picks button sits under the day's games. If you missed a pick or have no lock, one reminder lists what's left, and you can finish or submit anyway. Picks still save as you tap them, and you can change them until each game starts.
+- Confetti falls when you open yesterday's picks and got more right than wrong. It's off if your phone has Reduce Motion on.
+- Fixed: a lock that didn't save could still look saved.
+
 ## 4.8.0 (Dec 29, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - DJ can pick the Game of the day himself, on his account only. (DJ: "I want to help manually pick the game of the day for the next amount of days".) Today's Slate asks once a day while tomorrow has no pick, through Jan 13. Settings > Account > Game of the day opens it any time.

@@ -104,11 +104,11 @@
   // score"): one game a day whose points count double. It is kept beside the picks as "<user>|lock|<day>".
   function dvLocks(doc) { var out = {}, pk = (doc && doc.picks) || {}; Object.keys(pk).forEach(function (k) { var x = pk[k]; if (x && x.k === "lock" && x.ev && !(x.st && Date.parse(x.at) >= Date.parse(x.st))) out[x.u + "|" + x.ev] = 1; }); return out; }
   function dvLockEv() { if (!dv.at && dv.mine.lock !== undefined) return dv.mine.lock; var doc = dvDoc(), x = doc && doc.picks && doc.picks[dvMe() + "|lock|" + dvDay()]; return x ? String(x.ev || "") : ""; }
-  function dvStale(wk) { var b = dv.bd[wk || dvWeek(Date.now())]; if (b) b.at = 0; }
+  function dvAgain(wk) { var b = dv.bd[wk || dvWeek(Date.now())]; if (b) b.at = 0; }
   function dvLockSet(o) {
     if (!slatePass()) { toast("Log in to make picks"); return; } if (dv.busy.lock) return; var was = dv.mine.lock, on = dvLockEv() !== String(o.ev);
     dv.busy.lock = 1; dv.mine.lock = on ? String(o.ev) : ""; keepScroll(renderNews);
-    dvPost({ action: "lock", ev: o.ev, lg: o.lg, day: dvDay(), on: on }, function (err) { delete dv.busy.lock; dvStale(); if (err) { if (was === undefined) delete dv.mine.lock; else dv.mine.lock = was; toast(err); } keepScroll(renderNews); });
+    dvPost({ action: "lock", ev: o.ev, lg: o.lg, day: dvDay(), on: on }, function (err) { delete dv.busy.lock; dvAgain(); if (err) { if (was === undefined) delete dv.mine.lock; else dv.mine.lock = was; toast(err); } keepScroll(renderNews); });
   }
   // what one pick is worth if it is right: the winner pays what the list said for that side, and a locked game counts double
   function dvWorth(p, locks) { var b = p.st && p.st < DV_NEW ? (p.k !== "win" ? 3 : p.s === "d" ? 5 : Number(p.w) <= 5 ? 2 : 4) : (p.k === "win" ? Number(p.w) : 0) || DV_PTS[p.k] || 0; return b * (locks && locks[p.u + "|" + p.ev] ? 2 : 1); }
@@ -234,7 +234,7 @@
     dvPicks(doc).filter(function (p) { return !p.hid; }).concat(doc.due || []).forEach(function (p) {
       if (res[p.ev] || n >= 3) return; var st = Date.parse(p.st) || 0, sb = nl.sb[p.ev], over = sb ? sb.state === "post" : st && Date.now() > st + 2 * 3600000;
       if (!over || (dv.ask[p.ev] && Date.now() - dv.ask[p.ev] < 5 * 60000)) return; dv.ask[p.ev] = Date.now(); n++;
-      dvPost({ action: "settle", ev: p.ev, lg: p.lg, wk: wk }, function (err, j) { if (err || !j || !j.done) return; dvStale(wk); if (state.view === "news") keepScroll(renderNews); });
+      dvPost({ action: "settle", ev: p.ev, lg: p.lg, wk: wk }, function (err, j) { if (err || !j || !j.done) return; dvAgain(wk); if (state.view === "news") keepScroll(renderNews); });
     });
   }
   // what other people picked on this game, only the ones who have picked
@@ -381,7 +381,11 @@
       if (sg.tot) dvPlay(dvPart(c), "Total " + unit + ": over or under " + sg.tot + "?", DV_PTS.ou * x2, o, "ou", [["o", "Over " + sg.tot, null, ""], ["u", "Under " + sg.tot, null, ""]], shut, fin);
       // the lock: one game a day, its points doubled; it can move until the locked game starts
       var cur = dvLockEv(), curG = cur && cur !== String(o.ev) ? dvListed(cur) : null, stuck = curG && Date.parse(curG.start) <= Date.now(), lp = dv.at && !lockOn ? el("div") : dvPart(c), lb = el("button", "dv-lock" + (lockOn ? " on" : "")); lb.type = "button";
-      lb.appendChild(el("b", null, lockOn ? "LOCKED" : "LOCK")); lb.appendChild(el("span", null, lockOn ? (shut ? "Your lock. Points on this game count double." : "Your lock: double points here. Tap to take it off.") : shut ? "Closed when the game started." : stuck ? "Your lock is on a game that has started." : "Make this your lock for double points."));
+      // 4.9.0 (DJ, Dec 29: "Change the lock button on picks to be more obvious. Once one is selected as the lock, fade out the others"): a
+      // padlock and "x2" on the accent; with a lock set the others fade but still work, so the lock can move until its game starts
+      if (!lockOn && (cur || shut)) lb.classList.add("off");
+      var li = icon("card"), lt = el("span"); li.firstChild.setAttribute("d", "M5.5 11h13v9.5h-13zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11"); lb.appendChild(li); lt.appendChild(el("b", null, lockOn ? "Locked in" : "Lock this game"));
+      lt.appendChild(el("em", null, lockOn ? (shut ? "Points on this game count double." : "Points here count double. Tap to take it off.") : shut ? "Closed when the game started." : stuck ? "Your lock is on a game that has started." : curG ? "Your lock is on " + dvVs(curG) + "." : "One a day. Right picks here pay double.")); lb.appendChild(lt); lb.appendChild(el("i", null, "x2"));
       lb.setAttribute("aria-pressed", lockOn ? "true" : "false"); if (shut || stuck) lb.disabled = true; else lb.addEventListener("click", function (e) { e.stopPropagation(); dvLockSet(o); });
       if (lockOn) c.classList.add("locked"); lp.appendChild(lb);
     }
@@ -655,11 +659,54 @@
 
   // 4.6.0 (DJ, Dec 29, of Drew's feedback: "easily wants to be able to go back to yesterday and see how his picks did, maybe same look as
   // the grid that you see right away"): Yesterday and earlier days open in the same card and the same grid (dvPast)
+  function dvVs(g) { return g.soc ? dvShort(g.home) + " vs " + dvShort(g.away) : dvShort(g.away) + " at " + dvShort(g.home); }
+  // ----- Submit (4.9.0, DJ, Dec 29: "Remind users to select a lock if they fill out their picks and submit. They still can submit without one,
+  // but get a reminder. Same for if they don't make one of their 15 picks"). Every pick is saved the moment it's tapped, so Submit
+  // never holds anything back: it checks the card once and says it's in. Remembered for the day on this phone.
+  function dvLeft() {
+    var now = Date.now(), out = []; dvList().forEach(function (g) {
+      if (Date.parse(g.start) <= now) return; var k = [];   // a game that has started can't be picked, so it isn't missing
+      if (!dvMine(g.ev, "win")) k.push("winner"); if (g.pts && g.fav && !dvMine(g.ev, "cov")) k.push("spread"); if (g.tot && !dvMine(g.ev, "ou")) k.push("over/under"); out.push({ g: g, k: k });
+    }); return out;
+  }
+  function dvSubmit() {
+    if (!slatePass()) { toast("Log in to make picks"); return; }
+    if (Object.keys(dv.busy).length) { toast("Still saving your last pick. Try again in a second."); return; }
+    var open = dvLeft(), miss = open.filter(function (x) { return x.k.length; }), n = miss.reduce(function (t, x) { return t + x.k.length; }, 0), noLock = !dvLockEv() && open.length;
+    var bd = el("div", "sheet-backdrop"), shut = function () { bd.remove(); document.removeEventListener("keydown", esc); }, esc = function (e) { if (e.key === "Escape") shut(); };
+    var send = function () { shut(); try { localStorage.setItem("slate-picks-sub", dvDay()); } catch (e) {} toast("Picks submitted"); keepScroll(renderNews); };
+    if (!n && !noLock) { send(); return; }
+    bd.id = "sheet-dvs"; bd.setAttribute("role", "dialog"); bd.setAttribute("aria-modal", "true"); bd.setAttribute("aria-labelledby", "dvs-t"); bd.addEventListener("click", function (e) { if (e.target === bd) shut(); });
+    var sh = el("div", "sheet dv-sub"), t = el("h3", null, n ? n + (n === 1 ? " pick" : " picks") + " left" + (noLock ? ", and no lock" : "") : "No lock yet"); t.id = "dvs-t"; sh.appendChild(t);
+    miss.forEach(function (x) { var p = el("p"); p.appendChild(el("b", null, dvVs(x.g))); p.appendChild(document.createTextNode(x.k.join(", "))); sh.appendChild(p); });
+    if (noLock) { var l = el("p"); l.appendChild(el("b", null, "Your lock")); l.appendChild(document.createTextNode("Lock one game and its points count double.")); sh.appendChild(l); }
+    var row = dvRow(); row.appendChild(dvBtn("Submit anyway", "", false, send));
+    row.appendChild(dvBtn(n ? "Finish picks" : "Choose a lock", "", true, function () { shut(); var c = document.getElementById("dv-g-" + (miss[0] || open[0]).g.ev); if (!n && c) c = c.querySelector(".dv-lock"); if (c) c.scrollIntoView({ block: n ? "start" : "center", behavior: "smooth" }); }));
+    sh.appendChild(row); bd.appendChild(sh); document.body.appendChild(bd); document.addEventListener("keydown", esc); void bd.offsetWidth; bd.classList.add("open"); row.lastChild.focus({ preventScroll: true });
+  }
+  function dvSubCard() {
+    var done = ""; try { done = localStorage.getItem("slate-picks-sub"); } catch (e) {} done = done === dvDay();
+    var c = dvCard("me"), n = dvLeft().reduce(function (t, x) { return t + x.k.length; }, 0);
+    c.appendChild(el("p", "dv-tx", done ? "Your picks are in. You can change them until each game starts." : "Picks save as you tap them. You can change them until each game starts.")); var rw = dvRow(); rw.appendChild(dvBtn(done ? (n ? "Submit again" : "Submitted") : "Submit picks", done && !n ? "check" : "", !done, dvSubmit)); c.appendChild(rw); return c;
+  }
+  // confetti over yesterday's picks (DJ, Dec 29: "When a user goes to yesterday's picks and was positive, create a confetti animation"): more
+  // right than wrong with every pick decided. Once each time you tap into it; never with Reduce Motion. Takes no taps, gone in 3 seconds
+  function dvConfetti() {
+    if (REDUCED || $("dv-conf")) return; var cv = el("canvas"), x = cv.getContext("2d"), W = window.innerWidth, H = window.innerHeight, r = Math.min(2, window.devicePixelRatio || 1), t0 = 0;
+    cv.id = "dv-conf"; cv.setAttribute("aria-hidden", "true"); cv.width = W * r; cv.height = H * r; x.scale(r, r); document.body.appendChild(cv);
+    var C = ["#ffd84d", "#2BB673", "#ff5a4e", "#4da3ff", "#ffffff", "#b57bff"], P = []; for (var i = 0; i < 130; i++) P.push({ x: Math.random() * W, y: -20 - Math.random() * H * 0.6, v: H * (0.45 + Math.random() * 0.35), w: 6 + Math.random() * 6, s: Math.random() * 6.3, k: 2 + Math.random() * 5, c: C[i % C.length] });
+    var step = function (t) {
+      t0 = t0 || t; var s = (t - t0) / 1000; if (s > 3 || !cv.isConnected || state.view !== "news") { cv.remove(); return; }
+      x.clearRect(0, 0, W, H); x.globalAlpha = Math.min(1, (3 - s) * 2);
+      P.forEach(function (p) { x.save(); x.translate(p.x + Math.sin(s * 2 + p.s) * 24, p.y + p.v * s); x.rotate(p.s + s * p.k); x.scale(1, Math.cos(s * p.k + p.s)); x.fillStyle = p.c; x.fillRect(-p.w / 2, -p.w / 3, p.w, p.w * 0.66); x.restore(); });
+      requestAnimationFrame(step);
+    }; requestAnimationFrame(step); setTimeout(function () { cv.remove(); }, 6000);
+  }
   function dvShift(day, n) { return new Date(Date.parse(day + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10); }
   function dvDayNav() {
     var day = dvDay(), today = dvDayOf(new Date().toISOString()), row = dvRow(); row.classList.add("dv-dn");
     var name = function (d) { return d === today ? "Today" : d === dvShift(today, -1) ? "Yesterday" : fmtDate(d, { weekday: "short", month: "short", day: "numeric" }); };
-    var add = function (d, tx) { row.appendChild(dvBtn(tx, "", false, function () { dv.pd = d === today ? "" : d; keepScroll(renderNews); })); };
+    var add = function (d, tx) { row.appendChild(dvBtn(tx, "", false, function () { dv.pd = d === today ? "" : d; dv.conf = d === dvShift(today, -1); keepScroll(renderNews); })); };
     if (day > "2026-12-02") add(dvShift(day, -1), "\u2039 " + name(dvShift(day, -1)));   // the first day with a list
     if (day < today) add(dvShift(day, 1), name(dvShift(day, 1)) + " \u203a");
     return row;
@@ -705,11 +752,12 @@
     c.appendChild(el("h2", "dv-hero", wait ? "Loading\u2026" : !gs.length ? "No games that day" : !r ? "You didn't make picks" : !(r.right + r.wrong) && r.open ? "Waiting on finals" : r.right + " right, " + r.wrong + " wrong"));
     if (list.length) c.appendChild(dvPgrid(list, doc));
     if (r) {
-      var bits = []; if (r.nights) bits.push("\u2605 Perfect night, +" + DV_PTS.night + "."); if (lk) bits.push("Your lock: " + (lk.soc ? dvShort(lk.home) + " vs " + dvShort(lk.away) : dvShort(lk.away) + " at " + dvShort(lk.home)) + ", double points."); if (r.open) bits.push(r.open + (r.open === 1 ? " pick" : " picks") + " still to be decided.");
+      var bits = []; if (r.nights) bits.push("\u2605 Perfect night, +" + DV_PTS.night + "."); if (lk) bits.push("Your lock: " + dvVs(lk) + ", double points."); if (r.open) bits.push(r.open + (r.open === 1 ? " pick" : " picks") + " still to be decided.");
       if (bits.length) c.appendChild(el("p", "dv-tx", bits.join(" ")));
       c.appendChild(dvCells([[String(r.pts), "Points"], [r.right + "-" + r.wrong, "Right-wrong"], [dvPctTx(r), "Picks right"]]));
     }
     wrap.appendChild(c);
+    if (dv.conf && !wait && !(r && r.open)) { dv.conf = false; if (yes && r && r.right > r.wrong) dvConfetti(); }
     if (list.length) { dvSec(wrap, yes ? "Yesterday's games" : fmtDate(day, { weekday: "long" }) + "'s games", ""); list.forEach(function (o, i) { var x = dvGame(o, "Game " + (i + 1) + " of " + list.length, "dim", "", "", "", true); x.id = "dv-g-" + o.ev; wrap.appendChild(x); }); }
   }
 
@@ -724,7 +772,7 @@
       c.appendChild(dvPgrid(listed, doc));
       var first = gs.filter(function (g) { return Date.parse(g.start) > now; })[0], bits = [];
       if (first) bits.push("Next game starts " + nlTime(Date.parse(first.start)) + "."); if (riding) bits.push(riding + " points riding on your picks.");
-      bits.push(lg ? "Your lock: " + (lg.soc ? dvShort(lg.home) + " vs " + dvShort(lg.away) : dvShort(lg.away) + " at " + dvShort(lg.home)) + ", double points." : open ? "No lock yet. Lock one game and its points count double." : "");
+      bits.push(lg ? "Your lock: " + dvVs(lg) + ", double points." : open ? "No lock yet. Lock one game and its points count double." : "");
       c.appendChild(el("p", "dv-tx", bits.filter(Boolean).join(" ")));
     } else c.appendChild(el("p", "dv-tx", slatePass() ? "The day's best games go up with the morning write-up, the same games and lines for everyone." : "Log in to make picks."));
     var i = -1; rows.forEach(function (r, k) { if (r.u === me) i = k; }); var nq = rows.filter(function (r) { return r.q; }).length;
@@ -914,6 +962,7 @@
       if (listed.length) {
         dvSec(wrap, "Today's games", "The same for everyone");
         listed.forEach(function (o, i) { var c = dvGame(o, "Game " + (i + 1) + " of " + listed.length, "gold", "", o.text || "", o.label ? "Why watch" : "What decides it", true); c.id = "dv-g-" + o.ev; wrap.appendChild(c); });
+        if (dvLeft().length) wrap.appendChild(dvSubCard());
       }
       dvSec(wrap, "Leaderboard", ""); wrap.appendChild(dvBoard(rows, "This week", true));
       dvSec(wrap, "Rules", ""); wrap.appendChild(dvRules());

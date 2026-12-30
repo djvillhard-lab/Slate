@@ -206,3 +206,10 @@ DJ, of Drew's feedback: "easily wants to be able to go back to yesterday and see
 - Server (`daySlate`): from Dec 30 the Game of the day takes one of the five spots whatever its spread. Before 9 AM Central a spot is held until it's picked. `gd` on the game = why it was picked; `gdid` on the list = the pick last looked at. If the pick changes later, the featured spot moves; a game not listed goes on as one extra; listed games never leave. Dec 29's list was already out without its pick (Iowa at Illinois, women's), so it stays.
 - `scripts/slates.py` saves the pick's facts with ESPN's event number as `gotd.g`; without `g` the list waits for the next tick. `DV_GD` names the picks of Dec 27 and 28, from before the list kept them.
 - Check: `shots.py news` with a made-up `/api/play` answer in `--init`, since the picks are private.
+
+## Lock button, Submit and confetti (4.9.0, Dec 29, 2026)
+DJ: "Change the lock button on picks to be more obvious. Once one is selected as the lock, fade out the others. Remind users to select a lock if they fill out their picks and submit. They still can submit without one, but get a reminder. Same for if they don't make one of their 15 picks". And: "When a user goes to yesterday's picks and was positive, create a confetti animation".
+- Lock: `.dv-lock` (padlock, x2), filled when it's yours; `.off` = faded, still tappable, so the lock can move.
+- Submit didn't exist: every pick saves as it's tapped, and still does. `dvSubmit` only checks the card. One sheet (`#sheet-dvs`) covers missing picks and no lock, counting only games that haven't started (`dvLeft`). Remembered per day on the phone (`slate-picks-sub`), nothing new on the server.
+- `dvConfetti`: yesterday only, more right than wrong, every pick decided; each time you tap into Yesterday; never with Reduce Motion.
+- Bug fixed: two functions were both named `dvStale`, so after a lock the week wasn't read again, and a lock that failed to save still looked saved. The first is `dvAgain` now. All `src/app` files share one scope: check a new name isn't taken.
