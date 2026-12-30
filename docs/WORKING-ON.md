@@ -6,3 +6,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
+| DJ | Game cards: highlights button on finished games; shared: 060-cards.js | `060-cards.js`, `144-game-video.js`, `165-events.js`, `166-golf-leagues.js`, `140-game.js`, new style file | Dec 30, 05:27 |
