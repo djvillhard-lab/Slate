@@ -162,7 +162,7 @@
   function fxCut(g, sum, n) {
     var o = Object.assign({}, sum), sp = BX_SPORT[g.league], kept = [], last = null;
     if (sp === "football") {
-      var dr = sum.drives || {}, ds = (dr.previous || []).concat(dr.current ? [dr.current] : []), out = [], left = n;
+      var dr = sum.drives || {}, ds = (dr.previous || []).concat(dr.current ? [dr.current] : []), out = [], left = n; o.allPlays = []; ds.forEach(function (d0) { o.allPlays = o.allPlays.concat(d0.plays || []); });
       for (var i = 0; i < ds.length && left > 0; i++) { var ps = ds[i].plays || [], take = ps.slice(0, left); left -= take.length; take.forEach(function (p) { kept.push(p); });
         var d = Object.assign({}, ds[i], { plays: take }); if (take.length < ps.length || left <= 0 && i === ds.length - 1) { delete d.displayResult; delete d.result; d.isScore = false; d.description = ""; } out.push(d); }
       o.drives = { previous: out.slice(0, -1), current: out.length ? out[out.length - 1] : null };

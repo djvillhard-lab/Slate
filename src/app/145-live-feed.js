@@ -231,14 +231,14 @@
     } catch (e) {}
   }
   function fdLine(P, first) {
-    var s = P.st, n = function (v) { return parseFloat(v) || 0; }, part = {};
-    if (s.passing && n(String(s.passing["C/ATT"]).split("/")[1])) { var p = s.passing; part.passing = p["C/ATT"] + ", " + p.YDS + " yds" + (n(p.TD) ? ", " + p.TD + " TD" : "") + (n(p.INT) ? ", " + p.INT + " INT" : ""); }
-    if (s.rushing && n(s.rushing.CAR)) { var r = s.rushing; part.rushing = r.CAR + " car, " + r.YDS + " yds" + (n(r.TD) ? ", " + r.TD + " TD" : ""); }
+    var s = P.st, n = function (v) { return parseFloat(v) || 0; }, part = {}, yd = function (x) { return x.YDS != null ? ", " + x.YDS + " yds" : ""; };
+    if (s.passing && n(String(s.passing["C/ATT"]).split("/")[1])) { var p = s.passing; part.passing = p["C/ATT"] + yd(p) + (n(p.TD) ? ", " + p.TD + " TD" : "") + (n(p.INT) ? ", " + p.INT + " INT" : ""); }
+    if (s.rushing && n(s.rushing.CAR)) { var r = s.rushing; part.rushing = r.CAR + " car" + yd(r) + (n(r.TD) ? ", " + r.TD + " TD" : ""); }
     // 3.68.10 (DJ: receivers on incompletions showed no stats): a receiver with targets and no catch yet reads "0 rec, 2 tgt"; when the
     // play is a pass to him, his targets are added to his catches and yards
     if (s.receiving && (n(s.receiving.REC) || n(s.receiving.TGTS))) { var c = s.receiving, tg = c.TGTS != null && n(c.TGTS) ? ", " + n(c.TGTS) + " tgt" : "";
-      part.receiving = n(c.REC) ? c.REC + " rec, " + c.YDS + " yds" + (n(c.TD) ? ", " + c.TD + " TD" : "") + (first === "receiving" ? tg : "") : "0 rec" + tg; }
-    if (s.defensive && (n(s.defensive.TOT) || n(s.defensive.SACKS))) { var d = s.defensive; part.defensive = n(d.TOT) + " tkl" + (n(d.SACKS) ? ", " + d.SACKS + " sk" : ""); }
+      part.receiving = n(c.REC) ? c.REC + " rec" + yd(c) + (n(c.TD) ? ", " + c.TD + " TD" : "") + (first === "receiving" ? tg : "") : "0 rec" + tg; }
+    if (s.defensive && (n(s.defensive.TOT) || n(s.defensive.SACKS))) { var d = s.defensive; part.defensive = (d.TOT != null ? n(d.TOT) + " tkl" + (n(d.SACKS) ? ", " : "") : "") + (n(d.SACKS) ? d.SACKS + " sk" : ""); }
     if (s.interceptions && n(s.interceptions.INT)) part.interceptions = s.interceptions.INT + " INT";
     if (s.kicking && s.kicking.FG) part.kicking = "FG " + s.kicking.FG + (s.kicking.XP ? ", XP " + s.kicking.XP : "");
     var order = [first, "passing", "rushing", "receiving", "interceptions", "defensive", "kicking"], out = [];
@@ -421,7 +421,7 @@
     return w;
   }
   // one football play's box (3.72.0: its own function so the quick look's Scoring can show the same boxes)
-  function fdPlayCard(g, pl, rd, pid, sideOf, tags, isNew, sty) {
+  function fdPlayCard(g, pl, rd, pid, sideOf, tags, isNew, sty, then) {
     var card = el("div", "fd-play" + (rd.kind ? " fd-k-" + rd.kind : "") + (isNew ? " fd-new" : "") + (sty && sty.ban ? " fd-moment" : "")); card.setAttribute("data-id", pid);
     if (sty && sty.ban) card.appendChild(fdBanner(g, sty.ban));
     // 3.70.1 (DJ: make it obvious which team made the play, like basketball): the card's left edge is that team's color. The offense by default;
@@ -443,7 +443,7 @@
       if (sw && pxT !== sw) { pxp.style.transition = "opacity .25s ease"; setTimeout(function () { pxp.style.opacity = "0"; setTimeout(function () { pxp.textContent = sw; pxp.style.opacity = "1"; }, 260); }, swLeft); } }  /* 3.177.0 (DJ: "too many lines of text on each play"): the extra point, the fumble and the rest follow on the same line */
     // 3.177.0 (DJ: compact them slightly): what the play meant and the fun line share one line. The fun line still comes in 3 seconds later, at the end.
     if (sty && sty.lines.length) card.appendChild(el("p", "fd-story", sty.lines.join(" · ")));
-    var plw = el("div", "fd-pls"); rd.ps.forEach(function (o) { var psd = sideOf[o.P.tid] || "away", row = el("div", "fd-pl"); row.appendChild(fdJersey(g, psd, o.P)); var nmw = el("span", "fd-pn"); nmw.appendChild(el("b", null, fdShort(o.P))); var pos = fdPos(o.P, g.league); if (pos) nmw.appendChild(el("em", "fd-pos", pos)); var lnx = fdFzLine(pid, String(o.P.id || o.P.name || ""), fdLine(o.P, o.k)); if (lnx) nmw.appendChild(el("i", null, lnx)); row.appendChild(nmw); plw.appendChild(row); }); if (plw.firstChild) card.appendChild(plw);
+    var plw = el("div", "fd-pls"); rd.ps.forEach(function (o) { var psd = sideOf[o.P.tid] || "away", row = el("div", "fd-pl"); row.appendChild(fdJersey(g, psd, o.P)); var nmw = el("span", "fd-pn"); nmw.appendChild(el("b", null, fdShort(o.P))); var pos = fdPos(o.P, g.league); if (pos) nmw.appendChild(el("em", "fd-pos", pos)); var lnx = then && then(pid, o.P, o.k) || fdFzLine(pid, String(o.P.id || o.P.name || ""), fdLine(o.P, o.k)); if (lnx) nmw.appendChild(el("i", null, lnx)); row.appendChild(nmw); plw.appendChild(row); }); if (plw.firstChild) card.appendChild(plw);
     return card;
   }
   // the quick look's Scoring (3.72.0, DJ: "match the score boxes from the live feed"): every scoring play as the feed's box,
@@ -1078,6 +1078,7 @@ function renderFeed(fromPoll) {
     // 3.69.1 (DJ): the Scoring button shows only the scoring plays (all of them, under their drives)
     var scOnly = !!FD.scOnly, isScore = function (p) { return fdRead(p, ix).kind === "score"; };
     var list = el("div", "fd-list"), shown = 0, cap = scOnly ? 1e9 : 8 * (1 + (+FD.more || 0)), fresh = FD.seen ? FD.seen : null, seenNow = {};
+    var then = null; try { then = fdThen(sum.allPlays || allPlays, ix, !over, g.league === "cfb"); } catch (e) { then = null; }
     fdFzStart(g);
     for (var fzd = drives.length - 1; fzd >= 0; fzd--) { var fzp = drives[fzd].plays || []; for (var fzi = fzp.length - 1; fzi >= 0; fzi--) { var fzid = String(fzp[fzi].id || fzp[fzi].sequenceNumber || ""); if (!fzid) continue; try { fdRead(fzp[fzi], ix).ps.forEach(function (o) { fdFzMark(String(o.P.id || o.P.name || ""), fzid); }); } catch (e) {} } }
     for (var di = drives.length - 1; di >= 0 && shown < cap; di--) {
@@ -1102,7 +1103,7 @@ function renderFeed(fromPoll) {
           tc.appendChild(th); tc.appendChild(fdTitle(tsd0 ? "Timeout, " + short(g, tsd0) : tab ? "Timeout, " + fdAb(tab) : rd.title)); list.appendChild(tc); continue; }
         if (rd.note) { var nq = ((pl.period || {}).number) || 0; list.appendChild(fdNoteCard(rd.title, isNew, pid, (nq ? (nq > 4 ? "OT" : "Q" + nq) + " " : "") + ((pl.clock || {}).displayValue || ""), pl.awayScore != null && pl.homeScore != null ? abbr(g, "away") + " " + pl.awayScore + "  " + abbr(g, "home") + " " + pl.homeScore : "")); if (qEnd) list.lastChild.classList.add("fd-qend"); continue; }
         shown++;
-        var card = fdPlayCard(g, pl, rd, pid, sideOf, tags, isNew, story[pid]);
+        var card = fdPlayCard(g, pl, rd, pid, sideOf, tags, isNew, story[pid], then);
         list.appendChild(card);
       }
     }

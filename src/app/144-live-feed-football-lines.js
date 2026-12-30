@@ -1,0 +1,74 @@
+  // ---------- Live feed: football player lines as of the play (4.15.12, DJ: "Hockey, then the rest") ----------
+  // Every player's line right after each play, counted from the play descriptions, so a past play has its stats however late the feed is opened
+  // (basketball's is hpThen, hockey's hkThen). Two ways of writing: the NFL's "D.Jones pass short middle to A.Dulin ... for 25 yards" and college's
+  // "#13 B.Hart pass complete short right to #1 M.Craver ... for 6 yards". College counts a sack as a carry for the quarterback and gives kneel-downs
+  // and spikes to the team; the NFL does neither. A flag on the offense during a run or catch cuts the gain to where it was enforced. Checked on 200 finals: docs/pages/live-feed.md.
+  function fdThen(all, ix, live, college) {
+    var now = {}, at = {}, early = {}, n = all.length, tids = {}, N = "(?:#(\\d+) ?)?([A-Z][A-Za-z]{0,2})\\.((?:(?:St\\.|Van|Von|Der|De|Del|La|Le|El) ?)*[A-Z][A-Za-z'\\-]+)(?: (?:Jr|Sr|II|III|IV|V)\\b\\.?)?";
+    Object.keys(ix.byLast).forEach(function (k) { ix.byLast[k].forEach(function (P) { if (P.tid) tids[P.tid] = 1; }); }); tids = Object.keys(tids);
+    var byJer = {}; Object.keys(ix.byLast).forEach(function (k) { ix.byLast[k].forEach(function (P) { var j = P.tid + "#" + P.jer; (byJer[j] = byJer[j] || []).push(P); }); });
+    var who = function (m, i, tid) {
+      if (!m) return null; var T = (ix.byLast[fdKey(m[i + 2])] || []).filter(function (P) { return P.tid === tid; }), J = m[i] ? (byJer[tid + "#" + m[i]] || []).filter(function (P) { return T.indexOf(P) >= 0 || (String(P.name).charAt(0) + String(P.first).charAt(0)).toLowerCase().indexOf(m[i + 1].charAt(0).toLowerCase()) >= 0; }) : [];
+      var L = T.filter(function (P) { return String(P.first).toLowerCase().indexOf(m[i + 1].toLowerCase()) === 0 || String(P.name).toLowerCase().indexOf(m[i + 1].toLowerCase()) === 0; });
+      return J[0] || (L.length === 1 ? L[0] : !L.length && T.length === 1 ? T[0] : null);
+    }, full = function (nm, tid) {  // "Cam Coleman", "J. Williams"
+      var w = String(nm || "").trim().replace(/\s+(Jr|Sr|II|III|IV|V)\.?$/, "").split(" "); return w.length < 2 ? null : who([0, "", w[0].replace(/\.$/, ""), w.slice(1).join(" ")], 1, tid);
+    };
+    all.forEach(function (pl, i) {
+      if (i === n - 8) early = Object.assign({}, now);
+      var pid = String(pl.id || pl.sequenceNumber || ""), ty = String((pl.type || {}).text || ""), off = String(((pl.start || {}).team || {}).id || ""), def = tids.filter(function (t) { return t !== off; })[0] || "";
+      if (!pid || at[pid]) return;
+      var add = function (P, c, o) { if (!P) return; var v = Object.assign({}, (now[P.id] || {})[c]); Object.keys(o).forEach(function (k) { v[k] = (v[k] || 0) + o[k]; }); now[P.id] = Object.assign({}, now[P.id]); now[P.id][c] = v; };
+      var tx = fdPre(String(pl.text || "").replace(/\s*\*\* Injury Update:.*?returned to the game\./g, " ").replace(/\(Original Play:.*$/i, "")).replace(/^\s*\(\d{1,2}:\d\d\)\s*/, "").replace(/\s+/g, " ").replace(/^ ?(\([^)]*\) ?)+/, "");
+      if (!/no play|nullified|^Kneel down|pass incomplete, Spike/i.test(tx) && !/^(Timeout|Official|End|Two-min)/i.test(ty)) {
+        var main = tx.split(/\bPENALTY\b|TWO-POINT|\bkick attempt\b|(?:#\d+ \S+ )?(?:pass|rush) attempt\b/)[0], yd = function (s) { var y = /\bfor (?:(loss of )?(-?\d+) yards?( loss)?|no gain)/.exec(s); return y ? (+y[2] || 0) * (y[1] || y[3] ? -1 : 1) : null; };
+        var S0 = pl.start || {}, em = college ? null : /PENALTY on ([A-Z]{2,4}).*?, enforced at ([A-Z]{2,4}) (\d+)|PENALTY on ([A-Z]{2,4}).*?, enforced at (50)/.exec(tx), yd0 = yd;
+        if (em) { var LS = /^([A-Z]{2,4}) (\d+)$/.exec(String(S0.possessionText || "")), y0 = Number(S0.yardsToEndzone), own = LS && (+LS[2] === y0 && y0 !== 50 ? 0 : 1), e = em[5] ? 50 : LS ? (fdAb(em[2]) === fdAb(LS[1])) === !!own ? 100 - em[3] : +em[3] : null;
+          if (e != null && LS) yd = function (s) { var y = yd0(s); return y == null ? y : Math.min(y, y0 - e); }; }
+        var td = /TOUCHDOWN/.test(main) && !/INTERCEPTED|RECOVERED by|intercepted|recovered by/.test(main), m;
+        // ESPN sometimes files a sack or an interception under the defense: the passer says whose play it was
+        if ((m = new RegExp(N + " (?:pass|sacked|spiked)\\b").exec(main)) && !who(m, 1, off) && who(m, 1, def)) { var sw = off; off = def; def = sw; }
+        if ((m = /^(.+?) (-?\d+) Yds? pass from (.+?)(?: \(|$)/i.exec(tx)) || (m = /^(.+?) pass (?:complete )?to (.+?) for (-?\d+) yds?(.*)$/i.exec(tx)) && !/#/.test(m[0].split("(")[0]) && (m = [0, m[2], m[3], m[1], m[4]])) {  // ESPN's own short form of a touchdown
+          add(full(m[3], off), "passing", { att: 1, cmp: 1, yds: +m[2], td: m[4] && !/TD/i.test(m[4]) ? 0 : 1 }); add(full(m[1], off), "receiving", { tgt: 1, rec: 1, yds: +m[2], td: m[4] && !/TD/i.test(m[4]) ? 0 : 1 });
+        } else if ((m = /^(.+?) (-?\d+) Yds? (?:run|rush)\b/i.exec(tx) || /^(.+?) run for (-?\d+) yds?,? for a TD/i.exec(tx))) add(full(m[1], off), "rushing", { car: 1, yds: +m[2], td: 1 });
+        else if ((m = /^([^#(]+?) pass intercepted\b/i.exec(tx)) && full(m[1], off)) add(full(m[1], off), "passing", { att: 1, cmp: 0, int: 1 });
+        else if ((m = /^(.+?) (\d+) Yds? (?:Field Goal|FG GOOD)/i.exec(tx))) add(full(m[1], off), "kicking", { fga: 1, fgm: 1 });
+        else if (/kicks|punts?\b|kickoff|field goal/.test(main)) {
+          if ((m = new RegExp(N + " (?:\\d+ yard )?field goal").exec(main))) add(who(m, 1, off), "kicking", { fga: 1, fgm: /is GOOD|yards GOOD/.test(main) ? 1 : 0 });
+        } else if (college && /Intentional Grounding/.test(tx) && /Sack/i.test(ty) && (m = new RegExp(N + " pass").exec(main))) add(who(m, 1, off), "rushing", { car: 1, yds: -Math.abs(Number(pl.statYardage) || 0) });  // grounding: a sack in the box score
+        else if (/ pass\b/.test(main) && (m = new RegExp(N + " pass").exec(main)) || (m = new RegExp(N + " spiked").exec(main))) {
+          var Q = who(m, 1, off), inc = /pass incomplete|spiked/.test(main), int = /intercepted/i.test(main), r = new RegExp("(?: to|intended for) " + N).exec(main.slice(m.index)), R = r ? who(r, 1, off) : null, y = inc || int ? 0 : yd(main) || 0;
+          add(Q, "passing", { att: 1, cmp: inc || int ? 0 : 1, yds: y, td: td && !int ? 1 : 0, int: int ? 1 : 0 });
+          if (R) add(R, "receiving", { tgt: 1, rec: inc || int ? 0 : 1, yds: y, td: td && !int && !inc ? 1 : 0 });
+          if (int && (r = new RegExp("intercepted by " + N, "i").exec(main))) add(who([0, r[1], r[2], r[3]], 1, def), "interceptions", { int: 1 });
+        } else if (/sacked/.test(main)) {
+          var sp = /\(([^)]*)\)/.exec(main.slice(main.indexOf("sacked"))), S = sp ? sp[1].replace(/sack split by /, "").split(/;| and |,/) : [];
+          if (college && (m = new RegExp(N + " sacked").exec(main))) add(who(m, 1, off), "rushing", { car: 1, yds: -Math.abs(+(/loss of (\d+) yard/.exec(main) || [])[1] || 0) });
+          S.forEach(function (s) { add(who(new RegExp(N).exec(s), 1, def), "sacks", { n: 1 / S.length }); });
+        } else if ((m = new RegExp("^[^#]{0,25}?" + N).exec(main)) && yd(main) != null) add(who(m, 1, off), "rushing", { car: 1, yds: yd(main), td: td ? 1 : 0 });
+        else if (m && /FUMBLES \(Aborted\)/.test(main)) add(who(m, 1, off), "rushing", { car: 1, yds: 0, td: 0 });
+        if ((m = new RegExp(N + " (?:extra point is|kick attempt) (GOOD|good)?").exec(tx))) { var KP = who(m, 1, off) || who(m, 1, def); add(KP, "kicking", { xpa: 1, xpm: m[4] ? 1 : 0 }); }
+        else if ((m = /\(([^()]+?) (kick|PAT)( failed| blocked| no good| missed)?\)/i.exec(tx)) && pl.scoringPlay) add(full(m[1], off) || full(m[1], def), "kicking", { xpa: 1, xpm: m[3] ? 0 : 1 });
+      }
+      at[pid] = Object.assign({}, now);
+    });
+    // One number is used only if its count matches the box score (live: the box may trail the last 8 plays). Yards that don't add up are left out of
+    // the line; a wrong count of throws, carries, catches, touchdowns or kicks leaves that whole part out.
+    var fit = function (P, c, k, v) { var g = function (o) { return ((o[P.id] || {})[c] || {})[k] || 0; }, hi = g(now), lo = live ? g(early) : hi, b = parseFloat(v) || 0; return b >= Math.min(lo, hi) - 0.01 && b <= Math.max(lo, hi) + 0.01; };
+    return function (pid, P, first) {
+      var o = (at[pid] || {})[P.id], b = P.st || {}, st = {}; if (!at[pid] || !P.id) return ""; o = o || {};
+      var pair = function (v) { return String(v || "0/0").split("/"); }, x, y, n0 = function (v) { return v || 0; };
+      x = o.passing || {}; y = b.passing || {}; var ca = pair(y["C/ATT"]);
+      if (fit(P, "passing", "cmp", ca[0]) && fit(P, "passing", "att", ca[1]) && fit(P, "passing", "td", y.TD) && fit(P, "passing", "int", y.INT)) st.passing = { "C/ATT": n0(x.cmp) + "/" + n0(x.att), YDS: fit(P, "passing", "yds", y.YDS) ? n0(x.yds) : null, TD: n0(x.td), INT: n0(x.int) };
+      x = o.rushing || {}; y = b.rushing || {};
+      if (fit(P, "rushing", "car", y.CAR) && fit(P, "rushing", "td", y.TD)) st.rushing = { CAR: n0(x.car), YDS: fit(P, "rushing", "yds", y.YDS) ? n0(x.yds) : null, TD: n0(x.td) };
+      x = o.receiving || {}; y = b.receiving || {};
+      if (fit(P, "receiving", "rec", y.REC) && fit(P, "receiving", "td", y.TD)) { st.receiving = { REC: n0(x.rec), YDS: fit(P, "receiving", "yds", y.YDS) ? n0(x.yds) : null, TD: n0(x.td) }; if (y.TGTS != null && fit(P, "receiving", "tgt", y.TGTS)) st.receiving.TGTS = n0(x.tgt); }
+      if (fit(P, "sacks", "n", (b.defensive || {}).SACKS)) st.defensive = { SACKS: n0((o.sacks || {}).n) };
+      if (fit(P, "interceptions", "int", (b.interceptions || {}).INT)) st.interceptions = { INT: n0((o.interceptions || {}).int) };
+      x = o.kicking || {}; y = b.kicking || {}; var fg = pair(y.FG), xp = pair(y.XP);
+      if (fit(P, "kicking", "fgm", fg[0]) && fit(P, "kicking", "fga", fg[1])) { st.kicking = { FG: n0(x.fgm) + "/" + n0(x.fga) }; if (x.xpa && fit(P, "kicking", "xpm", xp[0]) && fit(P, "kicking", "xpa", xp[1])) st.kicking.XP = n0(x.xpm) + "/" + n0(x.xpa); }
+      if (!st[first] || (first === "defensive" && !st.defensive.SACKS)) return "";
+      if (!o.kicking) delete st.kicking; return fdLine({ st: st }, first);
+    };
+  }

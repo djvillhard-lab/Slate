@@ -8,4 +8,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 |---|---|---|---|
 | DJ | Game of the day: the reason it shows | 292-scenes.js, 173-slate-suggest.js, 204-discover.js, 239-gotd-pick.js, worker/play.js, scripts/slates.py (gotd_facts), scripts/gotd.py | Dec 30, 05:48 |
 | DJ | Live feed: Slate's analysis, callouts instead of predictions | worker/read*.js, 154-slates-read.js, 141-slates-read.css | Dec 30, 06:01 |
-| DJ | Live feed: football stats at the time of the play | 145-live-feed.js, 144-live-feed-football-lines.js, 153-feed-extras.js | Dec 30, 06:12 |
