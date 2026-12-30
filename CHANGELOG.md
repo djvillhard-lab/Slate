@@ -6,6 +6,14 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.18.1 (Dec 30, 2026)
+
+TestFlight: 4.3.1 (77), no new build (web only)
+
+- Box Office on regular iPhones (DJ: "make all of the current stats fit on one line"): basketball and hockey stats fit on one line at the normal text size. The game result moves to the bottom of the card, next to the tags, and the ranking number and photo are a little smaller to make room. Football lines are longer, so the long ones still take two. The iPhone Duo looks the same as before.
+- Box Office on regular iPhones: player names are never cut off. If a name is long, the team and Slate tags move under it.
+- Box Office: when it opened on last night by itself, tapping a player jumped to today's empty page. It now stays on last night and opens the game.
+
 ## 4.18.0 (Dec 30, 2026)
 
 TestFlight: 4.3.1 (77), no new build (web only)

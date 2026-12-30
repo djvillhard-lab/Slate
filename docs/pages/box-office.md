@@ -1,10 +1,12 @@
 # Box Office (and Player rankings)
-Last updated: Dec 17, 2026, 3.266.5
+Last updated: Dec 30, 2026, 4.18.1
 
 **4.0.8:** the Player rankings page (`best` view), which nothing opened any more, is out of the app and saved in `docs/retired/player-rankings.js`. Mentions of it below are history.
 Code: `src/app/120-box-office.js` (Box Office = the `moments` view, `renderMoments`; Player rankings = the `best` view, `renderBest`, not in the menu). Styles: `src/styles/095-box-office.css` (plus older `rk-`/`mm-` rules in 040-components.css).
 
 ## Done
+- Regular iPhones (4.18.1, DJ Dec 30: "make all of the current stats fit on one line. Move the game result line to the bottom"): `mmSlim()` (not a Duo, 460 or narrower) adds `mm-slim` and puts `.mm-res` in the tag row at the bottom; styles in 095-box-office.css. Stats get about 260 points at 375 wide, and the longest basketball line on file is 259 in Saira. Long football lines still take two, and so do some at text size Large and up. DJ's rule: a player's name is never cut off (tags wrap under it). The Duo card is unchanged, because DJ asked for regular iPhones only.
+- Tap jumping to today (4.18.1): with the page fallen back to last night by itself (`mm.auto`), opening a game loaded that day, `mmDraw` looked at today again, and the page went to today's empty list. A tap now sets `mm.picked`.
 - Game count: in the Top performers heading of the open league ("8 games · 1 live"), from `lgGameCount(day, lg)`: the loaded day counts `games()` (same as All games), other days read ESPN's scoreboard once and cache it. Postponed and canceled games don't count.
 
 - Player cards (3.76.0, DJ: "the same design" as the slate's Top performers): `mmCard` draws top performers, overachievers and underachievers with the slate's tp- card look (tp- rules in 050-ux-review.css, owned by the slate page) plus Box Office's own grid in 095-box-office.css: rank (or ▲/▼), headshot (`playerFace`, shared helper: ESPN headshot in a team-color circle with the badge; DJ 3.76.1 preferred it to the jersey), name + position + team, stat line (each stat kept whole), Claude's why, a rare night-leader tag under the stats (`mmLeaders` + `MM_LEAD`: one per category to the league's leader in the list; ties of 3+ get none), and the game on the right (W/L score over vs/@ opp, or live clock).
@@ -33,6 +35,7 @@ Code: `src/app/120-box-office.js` (Box Office = the `moments` view, `renderMomen
 - Rare tags (3.78.0, `mmRare` → `mmTags`, shown before leader tags, two per card max): 👑 Triple-double (box score); 📈 Season-high N (basketball points, ESPN gamelog at site.api.espn.com/apis/common/v3/sports/<path>/athletes/<id>/gamelog, 5+ earlier games, 20+ pts pro / 15+ college, finals only, only the night's biggest jump past an old high); 🏆 Game-winner (basketball and football close finals: the go-ahead-for-good scoring play in the last 30 s / 2 min of regulation or OT, from the summary's plays / scoringPlays; football matches the scorer by name at the start of the play text).
 
 ## Decisions
+- DJ (Dec 30): turned down cards with only the best three stats; he wants all five kept. Showing a player's full box score on a tap was his idea with that version and isn't built (pictures in the project files, box-office/score-up).
 - DJ (Nov 17, 3.77.3): no slate tags (tpTags) on Box Office, too many and hard to follow. Only night-leader tags, so most cards have none. Game result stays on the right.
 - DJ (Nov 17, 3.76.1): no game counts on the league tabs (tried in 3.73.0, didn't like it); the count goes in the heading instead. Headshots, not jerseys, on Box Office cards.
 - DJ (Nov 17): wanted the per-league game count on the Box Office tabs for the picked day.

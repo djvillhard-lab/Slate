@@ -23,6 +23,17 @@
 @container (min-width: 660px) {
   #mm-body .mm-card .rk-mark { transform: scale(.4); right: -2px; bottom: -3px; }
 }
+/* regular iPhones (DJ, Dec 30): every stat on one line, the game result along the bottom beside the tags, a tighter rank and photo,
+   and a name that's never cut off (the position, team and Slate chip wrap under it if they must). Set by mmSlim(); the Duo keeps the card above */
+#mm-body .mm-card.mm-slim { grid-template-columns: 16px auto minmax(0, 1fr); column-gap: 0; padding: 8px 7px; }
+#mm-body .mm-card.mm-slim .rk-fw { width: 36px; height: 36px; margin: 0 7px 0 5px; }
+#mm-body .mm-card.mm-slim .rk-face img { width: 51px; }
+#mm-body .mm-card.mm-slim .rk-mark { transform: scale(.4); right: 2px; bottom: -2px; }
+.mm-slim .tp-top { flex-wrap: wrap; row-gap: 2px; }
+.mm-slim .tp-n { white-space: normal; overflow: visible; }
+.mm-slim .mm-lead { align-items: center; }
+.mm-slim .mm-res { display: flex; align-items: baseline; gap: 5px; margin-left: auto; }
+.mm-slim .mm-res:empty { display: none; }
 /* Power conferences only (3.79.0): the All / Power conferences row on the college tabs, the same row as All games filters */
 #mm-body .mm-pw { margin: 4px -16px 8px; }
 /* Premier League Box Office (3.198.0): results with scorers, the table and the Golden Boot race (122-box-office-epl.js) */

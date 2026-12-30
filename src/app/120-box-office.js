@@ -443,6 +443,8 @@
     [rare, lead].forEach(function (m) { Object.keys(m).forEach(function (k) { out[k] = (out[k] || []).concat(m[k]); }); });
     return out;
   }
+  // regular iPhones only, not the Duo (DJ, Dec 30): the game result sits along the bottom of the card, so the stats get the full width
+  function mmSlim() { return window.innerWidth <= 460 && (deviceMode() !== "duo" || Math.min(screen.width, screen.height) <= 440); }  // the small iPhone SE has a Duo-like shape, so its width counts too
   function mmCard(r, mark, kind, look, lead) {
     var lg = mm.lg, sport = mmSport(lg), byId = (look && r.id && look.id[r.id]) || {}, byTm = (look && r.team && look.team[r.team]) || {};
     var teamName = r.teamName || byId.teamName || byTm.teamName || "", color = r.color || byId.color || byTm.color || "", jer = String(r.jer || byId.jer || "");
@@ -474,7 +476,8 @@
     var wl = /^[WLT] /.test(res) ? res.charAt(0) : "";
     if (res) { var r1 = el("div", "mm-r1"); if (wl) r1.appendChild(el("b", "rk-wl " + wl.toLowerCase(), wl)); r1.appendChild(el("span", "rk-sc", wl ? res.slice(2) : res)); gm.appendChild(r1); }
     if (opp) gm.appendChild(el("div", "mm-r2", (home ? "vs " : "@ ") + opp));
-    c.appendChild(gm);
+    if (mmSlim()) { c.classList.add("mm-slim"); var ft = m.querySelector(".mm-lead") || m.appendChild(el("div", "mm-lead")); ft.appendChild(gm); }
+    else c.appendChild(gm);
     plrTap(jj, { id: r.id, lg: lg, name: r.name });   // 3.112.2 (DJ): only the player's picture opens his page; the rest of the card keeps its own tap
     return c;
   }
@@ -637,7 +640,7 @@
     var k = mm.date + "|" + mm.lg + "|" + (r.id || r.name) + "|" + (r.ev || r.team + "-" + r.opp), open = mm.pick === k;
     row.classList.add("mm-tap"); if (open) row.classList.add("mm-open");
     row.addEventListener("click", function () {
-      mm.pick = open ? null : k;
+      mm.pick = open ? null : k; mm.picked = true;  // stay on this night: opening its game loads that day, and the page used to jump to today
       if (!open) { state.openId = null; if (state.date !== mm.date) { slideDir = ""; setDate(mm.date); } }
       keepScroll(renderMoments);
     });
