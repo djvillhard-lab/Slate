@@ -61,7 +61,13 @@
     });
     return b;
   }
-  function statusSide(g, mode) {
+  // one channel per game (DJ, Dec 30, 4.15.0: "Don't show universo as a secondary channel ... Should only show one"): the main
+  // English one. A Spanish-language channel shows only when it's all there is. "ok" keeps only channels a card may show.
+  function oneTv(tv, ok) {
+    var l = (tv || []).filter(Boolean); if (ok) l = l.filter(ok);
+    return l.filter(function (n) { return !/deportes|universo|telemundo|^tele$|univision|tudn|unim[aá]s/i.test(n); })[0] || l[0] || "";
+  }
+  function statusSide(g, mode, noVid) {
     var side = el("span", "g-side"), st = status(g), sc = state.showScores ? scoreOf(g) : null;
     // your slate: the bell sits just left of the time or clock while this game will notify you
     if (mode === "lineup" && !g.custom && liveCtl(g) && notifyAny(g)) {
@@ -77,17 +83,19 @@
     if (st.kind === "over" && mode !== "lineup") side.appendChild(el("span", "s-ftime", timeText(g.start)));  // when it was on (the slate's Finished group has its time headers)
     if (side.className === "s-row") side = side.parentNode;
     if (g.moved && st.kind === "upcoming") side.appendChild(el("span", "s-moved", "Was " + timeText(g.moved)));
-    var tv = (g.tv || []).filter(Boolean);
     if (mode === "lineup" || mode === "games") {
-      // at most two channels on the card, only ones you can tap to watch (DJ, Dec 15: "Don't show Blues App when I
-      // can't even click on it", 3.253.1); the matchup page still lists every channel
-      tv = tv.filter(function (n) { return !!watchOptions(n).length; }).slice(0, 2);
-      tv.forEach(function (n) {
-        var lbl = NET_SHORT[n] || n;
-        var a = watchLink(n, "net", lbl, g);
+      // only a channel you can tap to watch (DJ, Dec 15: "Don't show Blues App when I can't even click on it", 3.253.1)
+      var n = oneTv(g.tv, function (x) { return !!watchOptions(x).length; });
+      // 4.15.0 (DJ, Dec 30): a finished game has nothing left to watch live, so its channel is plain text; the play arrow
+      // moves to Highlights, once the game's full video is found (vidSide, 144-game-video.js)
+      var done = st.kind === "over", hb = done && !noVid ? vidSide(g) : null;
+      if (n && done) side.appendChild(el("span", "net", NET_SHORT[n] || n));
+      else if (n) {
+        var a = watchLink(n, "net", NET_SHORT[n] || n, g);
         a.addEventListener("click", function (e) { e.stopPropagation(); });
         side.appendChild(a);
-      });
+      }
+      if (hb) side.appendChild(hb);
     }
     return side;
   }

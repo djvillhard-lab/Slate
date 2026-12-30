@@ -344,7 +344,7 @@
     } else if (st === "in") r.appendChild(el("span", "tm-r", "Live"));
     else {
       var tv = []; (c.broadcasts || []).forEach(function (b) { var n = (b.media || {}).shortName || ((b.names || [])[0]); if (n && tv.indexOf(n) === -1) tv.push(n); });
-      r.appendChild(el("span", "tm-r", timeText(e.date) + (tv.length ? " · " + tv[0] : "")));
+      r.appendChild(el("span", "tm-r", timeText(e.date) + (tv.length ? " · " + oneTv(tv) : "")));
     }
     // 3.229.0 (DJ: "click directly into those matchups to see team and player stats"): every row opens that game's matchup page
     var lg = state.team && state.team.lg, on = (op.team || {}).displayName || "";

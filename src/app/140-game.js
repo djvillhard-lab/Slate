@@ -18,7 +18,7 @@
     // 3.193.2 (DJ: "Team names not fitting here"): the clock or start time, the bell and the TV channel get their own line under
     // the teams, so a long name ("Notre Dame") has the whole width on every screen (gvStatCss below)
     row.appendChild(teams); hd.appendChild(row);
-    var gst = el("div", "gv-stat"); gst.appendChild(statusSide(g, "lineup")); hd.appendChild(gst); gvStatCss();
+    var gst = el("div", "gv-stat"); gst.appendChild(statusSide(g, "lineup", true)); hd.appendChild(gst); gvStatCss();
     // 3.222.0 (DJ, Dec 11: "This format looks terrible", then picked the "fight poster" mockup): big logos face to face on
     // a diagonal split of the two team colors, the time or score status boxed in the middle, each team's record and
     // standing under its name; the line, venue and buttons follow inside the card (styles/120-matchup-poster.css)

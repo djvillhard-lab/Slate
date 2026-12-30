@@ -70,7 +70,7 @@
     top.appendChild(el("span", "gp-lg", info(g).tag));
     if (gpSlate() === g.id) top.appendChild(el("span", "gp-tag", "Slate's pick"));
     if (gpPicked(gp.day) === g.id) top.appendChild(el("span", "gp-tag you", "Your pick"));
-    top.appendChild(el("span", "gp-when", (gpStarted(g) ? "Started " : "") + timeText(g.start) + ((g.tv || []).length ? " · " + g.tv[0] : "")));
+    top.appendChild(el("span", "gp-when", (gpStarted(g) ? "Started " : "") + timeText(g.start) + (oneTv(g.tv) ? " · " + oneTv(g.tv) : "")));
     r.appendChild(top);
     sideOrder(g).forEach(function (s) {
       var t = el("span", "gp-team"); t.appendChild(badgeFor(g[s + "Abbr"] || "", g[s], g[s + "Color"], g[s + "Alt"]));

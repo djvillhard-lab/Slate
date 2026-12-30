@@ -92,7 +92,7 @@
     if (x.kind === "live") side.appendChild(el("span", "s-live", x.ot ? "Overtime" : x.thru ? "Thru " + x.thru : "Live"));
     else if (x.kind === "over") side.appendChild(el("span", "s-final", x.ot ? "Final/OT" : "Final"));
     else side.appendChild(el("span", mode === "games" ? "s-time" : "s-cd", mode === "games" || ms <= 0 || u.h >= 24 ? timeText(x.start) : "in " + (u.h ? u.h + "h " : "") + u.m + "m"));
-    x.nets.slice(0, 2).forEach(function (n) { var a = watchLink(n, "net", NET_SHORT[n] || n) || el("span", "net", NET_SHORT[n] || n); a.addEventListener("click", function (e) { e.stopPropagation(); }); side.appendChild(a); });
+    x.nets.slice(0, 1).forEach(function (n) { var a = (x.kind !== "over" && watchLink(n, "net", NET_SHORT[n] || n)) || el("span", "net", NET_SHORT[n] || n); a.addEventListener("click", function (e) { e.stopPropagation(); }); side.appendChild(a); });
     row.appendChild(side);
     if (mode === "games") row.appendChild(evAddBtn(x));
     var ln = tglLine(x, scored), pr = { away: x.sides[0].name, home: x.sides[1].name, awayColor: x.sides[0].color, homeColor: x.sides[1].color, awayAlt: x.sides[0].alt, homeAlt: x.sides[1].alt };

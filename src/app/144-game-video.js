@@ -24,8 +24,8 @@
   }
   function vidRedraw() {
     try {
-      if (state.view === "game") keepScroll(renderGame);
-      else if (state.openId) keepScroll(render);
+      if (state.view === "game" && !($("view-lineup") && !$("view-lineup").hidden) && !($("view-games") && !$("view-games").hidden)) keepScroll(renderGame);
+      else render();   // the cards show Highlights too (4.15.0); render draws only the pages on screen and waits for a finger to lift
     } catch (e) {}
   }
   function vidFor(g) {
@@ -50,5 +50,13 @@
       if (inApp()) { e.preventDefault(); nativePost({ t: "open", url: url }); }   // the YouTube app, or Safari
     });
     return a;
+  }
+  // a finished card's right column: "Highlights" with the play arrow, playing in Slate's own video sheet like the Videos row (4.15.0)
+  function vidSide(g) {
+    var f = kpFull(g); if (!f) return null;
+    var b = el("button", "net net-hl", "Highlights"); b.type = "button";
+    b.setAttribute("aria-label", "Play the " + f.h.replace(/^Full/, "full") + ": " + pairText(g, function (sd) { return g[sd]; }, " at "));
+    b.addEventListener("click", function (e) { e.stopPropagation(); e.preventDefault(); lpPlay(f.yt); });
+    return b;
   }
   function vidCh(ch) { return ch.replace(/ EA SPORTS$/, "").replace(/ Digital Network$/, "").replace(/^Major League Soccer$/, "MLS"); }

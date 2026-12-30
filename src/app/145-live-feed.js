@@ -495,7 +495,7 @@
   // The first channel Slate can open; a channel it can't open shows as plain text. Live games only.
   function fdWatch(g, over) {
     if (over) return null; var tv = (g.tv || []).filter(Boolean); if (!tv.length) return null;
-    var n = tv.filter(function (x) { return watchOptions(x).length; })[0], lbl = NET_SHORT[n || tv[0]] || n || tv[0];
+    var n = oneTv(tv, function (x) { return !!watchOptions(x).length; }), lbl = NET_SHORT[n || oneTv(tv)] || n || oneTv(tv);
     var a = n ? watchLink(n, "fd-mw", "\u25B6 " + lbl, g) : null; if (a) a.addEventListener("click", function (e) { e.stopPropagation(); });
     return a || el("span", "fd-mw fd-mw-x", lbl);
   }

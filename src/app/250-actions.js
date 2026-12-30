@@ -145,7 +145,7 @@
     var lines = [(state.date === todayInHome() ? "Tonight" : fmtDate(state.date, { weekday: "short", month: "short", day: "numeric" })) + "'s slate:"];
     lineupGames().forEach(function (g) {
       function nm(s) { return (g[s + "Rank"] ? "#" + g[s + "Rank"] + " " : "") + g[s]; }
-      lines.push(timeText(g.start) + " · " + (g.custom ? g.home : nm(sideOrder(g)[0]) + sep(g) + nm(sideOrder(g)[1])) + ((g.tv && g.tv.length) ? " · " + g.tv.join(" / ") : ""));
+      lines.push(timeText(g.start) + " · " + (g.custom ? g.home : nm(sideOrder(g)[0]) + sep(g) + nm(sideOrder(g)[1])) + (oneTv(g.tv) ? " · " + oneTv(g.tv) : ""));
     });
     return lines.join("\n");
   }

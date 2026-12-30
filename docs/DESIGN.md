@@ -100,7 +100,7 @@ DJ asked for fewer button formats (Nov 27, 2026 simplicity review). All of it li
 | On/off switch | `.switch` (`aria-checked`); an On/Off `.seg2[data-pref]` in Notifications draws as one too | one thing that is on or off. Never a two-part pill for on/off |
 | Small toggle pill | `.lo-btn` (with `.lo-dot`, count in `b`) | live = red |
 | Status tag | `.bug` (`.bug.live` red) | "Final", "Q3 5:12" |
-| Channel link | `.net` | accent play triangle when it opens an app |
+| Channel link | `.net` | one per game (`oneTv`); accent play triangle when it opens an app; plain text once the game is over, when Highlights (`.net-hl`) has the triangle |
 | The one main action | `.full-mu` (accent block, title + one line under it) | one per screen at most |
 | Quiet note / empty state | `.notice`, `.pv-none` | say what to do next |
 | Undo | `topUndo(text, fn)` | small, top center, 5 seconds |

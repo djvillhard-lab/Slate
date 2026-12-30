@@ -163,7 +163,9 @@ def tv_for(lg, comp, mine_side):
     for n in names:
         if not n or n in seen or re.search(r"radio|\bAM\b|\bFM\b", n, re.I): continue
         seen.add(n); out.append(n)
-    out.sort(key=lambda n: (0, LINEAR.index(n)) if n in LINEAR else (1, 0))
+    # Spanish-language channels go last (4.15.0): the app, the Lock Screen, alerts and the email show the first one only
+    es = lambda n: bool(re.search(r"deportes|universo|telemundo|^tele$|univision|tudn|unim[aá]s", n, re.I))
+    out.sort(key=lambda n: (es(n), 0, LINEAR.index(n)) if n in LINEAR else (es(n), 1, 0))
     if not any(n in LINEAR or n in ("ESPN+", "Peacock", "Prime Video", "Apple TV", "Netflix", "Paramount+", "HBO Max") for n in out):
         if lg == "nba": out = out or ["NBA League Pass"]
         elif lg == "nhl": out = out or ["ESPN+"]

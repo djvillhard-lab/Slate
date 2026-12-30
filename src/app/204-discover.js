@@ -283,10 +283,10 @@
       left.appendChild(r);
     });
     m.appendChild(left);
-    if (live || fin) { var stt = el("div", "dv-st"); stt.appendChild(el("b", live ? "live" : null, live ? (sc && sc.detail) || "Live" : (sc && /^final/i.test(sc.detail || "") ? sc.detail : "Final"))); var tv0 = (o.tv || [])[0]; if (live && tv0) stt.appendChild(el("span", null, tv0)); m.appendChild(stt); }
+    if (live || fin) { var stt = el("div", "dv-st"); stt.appendChild(el("b", live ? "live" : null, live ? (sc && sc.detail) || "Live" : (sc && /^final/i.test(sc.detail || "") ? sc.detail : "Final"))); var tv0 = oneTv(o.tv); if (live && tv0) stt.appendChild(el("span", null, tv0)); m.appendChild(stt); }
     else {
       var rt = el("div", "dv-mr"), st = new Date(o.ms), same = st.toDateString() === new Date().toDateString(); rt.appendChild(el("b", null, nlTime(o.ms)));
-      if (!same) rt.appendChild(el("em", null, st.toLocaleDateString("en-US", { weekday: "short" }))); var tv = (o.tv || [])[0]; if (tv) rt.appendChild(el("span", "dv-tv", tv)); var sg = dvListed(o.ev), ln = sg ? [sg.pts ? (sg.fav === "a" ? o.aa : o.ha) + " -" + sg.pts : "", sg.tot ? "O/U " + sg.tot : ""].filter(Boolean).join(" · ") : sb && sb.line; if (ln) rt.appendChild(el("em", null, ln)); m.appendChild(rt);
+      if (!same) rt.appendChild(el("em", null, st.toLocaleDateString("en-US", { weekday: "short" }))); var tv = oneTv(o.tv); if (tv) rt.appendChild(el("span", "dv-tv", tv)); var sg = dvListed(o.ev), ln = sg ? [sg.pts ? (sg.fav === "a" ? o.aa : o.ha) + " -" + sg.pts : "", sg.tot ? "O/U " + sg.tot : ""].filter(Boolean).join(" · ") : sb && sb.line; if (ln) rt.appendChild(el("em", null, ln)); m.appendChild(rt);
     }
     return m;
   }
@@ -820,7 +820,7 @@
       if (st.kind === "live") out.push(["live", "Live now " + vs(!mineAway, opp) + (sc ? ", " + a + "-" + b + (sc.detail ? " (" + sc.detail + ")" : "") : "")]);
       else if (st.kind === "over") out.push(["", "Final " + vs(!mineAway, opp) + (sc ? ": " + (a > b ? "won " : a < b ? "lost " : "tied ") + a + "-" + b : "")]);
       else out.push(["", "Today " + timeText(g.moved || g.start) + " " + vs(!mineAway, opp)]);
-      var bits = []; if ((g.tv || [])[0] && st.kind !== "over") bits.push(g.tv[0]); if (st.kind === "upcoming" && sb && sb.line) bits.push(sb.line); if (bits.length) out.push(["mu", bits.join(" · ")]);
+      var bits = []; if (oneTv(g.tv) && st.kind !== "over") bits.push(oneTv(g.tv)); if (st.kind === "upcoming" && sb && sb.line) bits.push(sb.line); if (bits.length) out.push(["mu", bits.join(" · ")]);
     }
     if (d && e) {
       var pick = function (ev) { var c = (ev.competitions || [])[0] || {}, me = null, op = null; (c.competitors || []).forEach(function (x) { if (String((x.team || {}).id) === String(e.id)) me = x; else op = x; }); return me && op ? { c: c, me: me, op: op, opn: (op.team || {}).shortDisplayName || (op.team || {}).displayName || "" } : null; };
@@ -828,7 +828,7 @@
       if (nx) {
         var dt = new Date(d.next.date), days = Math.round((new Date(dt.toDateString()) - new Date(new Date().toDateString())) / 864e5), when = days === 0 ? "Today" : days === 1 ? "Tomorrow" : days > 0 && days < 7 ? dt.toLocaleDateString("en-US", { weekday: "long" }) : dt.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
         out.push(["", "Next: " + when + " " + timeText(d.next.date) + " " + vs(nx.me.homeAway === "home", nx.opn)]);
-        var tv = []; (nx.c.broadcasts || []).forEach(function (bc) { var n = (bc.media || {}).shortName || ((bc.names || [])[0]); if (n && tv.indexOf(n) === -1) tv.push(n); }); if (tv.length) out.push(["mu", tv.slice(0, 2).join(", ")]);
+        var tv = []; (nx.c.broadcasts || []).forEach(function (bc) { var n = (bc.media || {}).shortName || ((bc.names || [])[0]); if (n && tv.indexOf(n) === -1) tv.push(n); }); if (tv.length) out.push(["mu", oneTv(tv)]);
       } else if (!g) out.push(["mu", "No games scheduled."]);
       var ls = d.last && !(g && status(g).kind === "over") ? pick(d.last) : null;
       if (ls && state.showScores && out.length < 3) { var sv = function (x) { return x.score && typeof x.score === "object" ? x.score.displayValue : x.score; }; out.push(["mu", "Last game: " + (ls.me.winner ? "won " : ls.op.winner ? "lost " : "tied ") + sv(ls.me) + "-" + sv(ls.op) + " " + vs(ls.me.homeAway === "home", ls.opn)]); }

@@ -109,7 +109,7 @@
     if (reg && p > reg) return "Overtime" + (m ? " · " + m[1] + " left" : "");
     return d || "On now";
   }
-  function smChan(g) { var n = (g.tv || [])[0]; return n ? String(n) : ""; }
+  function smChan(g) { return String(oneTv(g.tv)); }
   function smSay(g, sc) {
     var a = Number(sc.a), h = Number(sc.h), over = sc.state === "post";
     if (a === h) return over ? "It finished tied at " + a + "." : "Tied at " + a + ".";

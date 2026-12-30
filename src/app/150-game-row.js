@@ -134,7 +134,7 @@
       };
       // open or close this game's options in place: nothing else on the page is rebuilt, so the page stays put
       var flip = function (e) {
-        if (e.target.closest && e.target.closest(".net, .tray")) return;
+        if (e.target.closest && e.target.closest("button.net, .tray")) return;
         var opening = state.openId !== g.id;
         // 3.267.1: Explore's game cards too (#view-news); before, tapping an open card there never closed it
         Array.prototype.forEach.call(document.querySelectorAll("#lineup-body .tray, #games-body .tray, #view-news .g.panel > .tray"), function (t) {
@@ -178,7 +178,7 @@
       if (open) openTray = makeTray();
       // the whole card opens and closes the quick look, apart from the channel links and the bell (3.29.1)
       row.addEventListener("click", function (e) {
-        var t = e.target; if (main.contains(t) || (t.closest && t.closest(".tray, .net, .g-bell, .g-feed, a, button, input"))) return;
+        var t = e.target; if (main.contains(t) || (t.closest && t.closest(".tray, .g-bell, .g-feed, a, button, input"))) return;
         main.click();
       });
     }

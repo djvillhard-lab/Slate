@@ -166,7 +166,7 @@
     } else {
       var tv = []; (c.broadcasts || []).forEach(function (b) { var n = (b.media || {}).shortName || ((b.names || [])[0]); if (n && tv.indexOf(n) === -1) tv.push(n); });
       var detail = ((c.status || {}).type || {}).detail || "";
-      r.appendChild(el("span", "gr", /TBD|TBA/i.test(detail) ? "Time TBD" : timeText(e.date) + (tv.length ? " · " + tv[0] : "")));
+      r.appendChild(el("span", "gr", /TBD|TBA/i.test(detail) ? "Time TBD" : timeText(e.date) + (tv.length ? " · " + oneTv(tv) : "")));
     }
     return r;
   }

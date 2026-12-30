@@ -1,0 +1,5 @@
+/* 4.15.0 (DJ, Dec 30, 2026): on a finished card the channel is plain text, not a button, and Highlights carries the play arrow
+   (statusSide in 060-cards.js, vidSide in 144-game-video.js). Glass and Marquee draw every channel as a chip: not this one. */
+html[data-design] :is(#lineup-body, #games-body) .g-side span.net:not(#_):not(#_):not(#_):not(#_) { background: none !important; border-color: transparent !important; padding-left: 0 !important; padding-right: 0 !important; color: var(--muted) !important; }
+/* Marquee: until a finished card's one-liners load, the Box score button gets its own row instead of sitting on the lower score */
+html[data-design="marquee"] :is(#lineup-body, #games-body) .g.panel.has-box:not(#_):not(#_):not(#_):not(#_):not(:has(> p:not(.ag2s))):not(:has(> .myb-bar)):not(:has(> .tray)):not(:has(> .ag2s)) { padding-bottom: 46px !important; }

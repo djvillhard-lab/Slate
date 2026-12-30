@@ -366,7 +366,7 @@
   function laAttrs0(g) {
     var at = { gameId: g.id, league: "Slate • " + (LA_LG[g.league] || info(g).name), away: short(g, "away") || g.away || "", home: short(g, "home") || g.home || "",
       awayAbbr: abbr(g, "away"), homeAbbr: abbr(g, "home"), awayColor: laHex(g.awayColor), homeColor: laHex(g.homeColor),
-      awayAlt: laHex(g.awayAlt), homeAlt: laHex(g.homeAlt), channel: String((g.tv || [])[0] || "") };
+      awayAlt: laHex(g.awayAlt), homeAlt: laHex(g.homeAlt), channel: String(oneTv(g.tv)) };
     ["away", "home"].forEach(function (sd) { var r = Number(g[sd + "Rank"]); if ((LEAGUES[g.league] || {}).college && Number.isInteger(r) && r > 0 && r < 26) at[sd + "Rank"] = r; });
     // 3.67.0: the team's ESPN logo ("nba/bos.png"), drawn in place of the chip once the app has saved it
     ["away", "home"].forEach(function (sd) { var lg = laLogo(g, sd); if (lg) at[sd + "Logo"] = lg; });

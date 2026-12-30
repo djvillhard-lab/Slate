@@ -6,6 +6,13 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.15.0 (Dec 29, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Finished games (DJ: "should show the channel without the play button, and show highlights with the play button for quick access"): the channel on the card is plain text, and Highlights sits under it with the play arrow. Tap it to watch the full-game video. It appears once the official video is posted; until then the card shows only the channel. On Today's Slate and All games.
+- One channel per game (DJ: "Don't show universo as a secondary channel. Remove all secondary channels. Should only show one"): cards, the full matchup, Explore, golf and F1 show the main English channel. A Spanish-language channel shows only when it's the only one a game has. On TV still lists every channel, because that page is sorted by channel.
+- The Lock Screen, alerts and the morning email name the English channel first too, starting with the next daily slate.
+- Marquee: the Box score button no longer sits on the lower team's score while a finished card's one-liners load.
+
 ## 4.14.1 (Dec 29, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Worth a look: every game shows its full one-liners, the same as on the slate (DJ: "Worth a look games should show their real one liners, not some short version"), live and for the 10 minutes it stays after the final. The tag above the card still says why it's there. They keep up with the game like the slate's do.
