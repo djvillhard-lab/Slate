@@ -467,7 +467,7 @@
       : /championship game|\bfinals?\b|title game/.test(t) && !/final four|final (score|minutes|seconds|stretch|quarter|period|round|day)|finals? mvp/.test(t) ? "f" : ""; }
   function hlStageOff(g, text) { var cs = hlStage(g && g.note), ts = hlStage(text); return !!(cs && ts && cs !== ts); }
   // the words of a line, with shooting figures such as "(9-19 FG)" kept on one row of text
-  function hlText(box, t) { t.split(/(\(\d+-\d+ [A-Z0-9]+\))/).forEach(function (x, i) { if (x) box.appendChild(i % 2 ? el("span", "hl-nb", x) : document.createTextNode(x)); }); }
+  function hlText(box, t) { t.split(/(\(\d+-\d+ [A-Z0-9]+\)|\b\d+-\d+\b)/).forEach(function (x, i) { if (x) box.appendChild(i % 2 ? el("span", "hl-nb", x) : document.createTextNode(x)); }); }
   function hlLine(g, text, tm, cls) {
     var p = el("p", cls || "hl");
     // 3.197.2 (DJ): the card already shows each team's ranking, so a line never repeats it ("No. 10 UConn" -> "UConn")
@@ -886,6 +886,23 @@
           if (!mx) ids.forEach(function (i) { var o = oth(i), mi = pf(i) - pa(i), mo = pf(o) - pa(o); if (!mx && mi >= LV[2] && mo <= -LV[2] / 2)
             mx = ["mgap", 30, T[i].name + " " + vb("win ", "wins ") + "by " + d1(mi) + " points a game on average, " + thN(o) + " " + vb("lose ", "loses ") + "by " + d1(-mo)]; });
           if (mx) add(mx[0], mx[1], mx[2]); } } }
+    // Dec 30, 2026 (DJ, on the Game of the day's "CFP quarterfinals kick off with a Fiesta Bowl between Utah and Miami and a host of
+    // star players": "Repeat of information already on the card"): football lines about both teams, from ESPN's own numbers.
+    // An opponent both played in their last five games, with each score; then one team's strength against the other's
+    if (sport === "football") { var co = null, eA = formEv[A] || [], eH = formEv[H] || [];
+      eA.forEach(function (x) { eH.forEach(function (y) { var o = (x.opponent || {}).displayName; if (o && o === (y.opponent || {}).displayName) co = {}, co[A] = x, co[H] = y; }); });
+      if (co) { var cg = function (i) { var e = co[i], a0 = +e.homeTeamScore || 0, b0 = +e.awayTeamScore || 0, ot = /\b(\d?)OT\b/.exec(String(e.score || ""));
+          return { w: e.gameResult === "W", l: e.gameResult === "L", m: ot ? 0 : Math.abs(a0 - b0), s: Math.max(a0, b0) + "-" + Math.min(a0, b0) + (ot ? " in " + ({ 2: "double ", 3: "triple " }[ot[1]] || "") + "overtime" : "") }; };
+        var gA = cg(A), gH = cg(H), on = (lg === "nfl" ? "the " : "") + oppNm(co[A].opponent), nA = T[A].name, nH = T[H].name, two = nA + " " + gA.s + ", " + nH + " " + gH.s;
+        if (gA.w && gH.w) { var cl2 = gA.m <= 3 && gH.m <= 3; add("common", cl2 ? 58 : 38, (cl2 ? "Both barely got past " : "Both beat ") + on + " this season: " + two); }
+        else if (gA.l && gH.l) add("common", 36, "Both lost to " + on + " this season: " + two);
+        else if (gA.w && gH.l || gA.l && gH.w) { var cw = gA.w ? A : H, cw1 = cw === A; add("common", 45, T[cw].name + " beat " + on + " " + (cw1 ? gA : gH).s + ", " + T[oth(cw)].name + " lost to them " + (cw1 ? gH : gA).s); } }
+      // [ESPN's stat, what counts as strong, what counts as stingy], college and NFL
+      var FL = { ncaaf: { totalPointsPerGame: [36, 17], rushingYardsPerGame: [190, 100], passingYardsPerGame: [285, 180] }, nfl: { totalPointsPerGame: [27, 19], rushingYardsPerGame: [140, 95], passingYardsPerGame: [250, 190] } }[lg], fx = null;
+      if (FL && TS[A] && TS[H]) { Object.keys(FL).forEach(function (k) { ids.forEach(function (i) { var o = oth(i), f = nf1(TS[i][k]), v = nf1(TS[o][k + "Allowed"]), q = FL[k]; if (!(f >= q[0] && v > 0 && v <= q[1])) return;
+            var z = f / q[0] + q[1] / v; if (fx && fx.z >= z) return;
+            var kd = k.charAt(0); fx = { z: z, tx: "Strength on strength: " + T[i].name + (kd === "t" ? vb(" score ", " scores ") + d1(f) + " points" : vb(" average ", " averages ") + d1(f) + (kd === "r" ? " rushing" : " passing") + " yards") + " a game, " + thN(o) + vb(" allow ", " allows ") + d1(v) }; }); });
+        if (fx) add("ovd", 42, fx.tx); } }
     // change 7: the last game, only when it stood out (overtime, or a blowout either way), and only when it was in the last eight days
     if (sport === "bball" || sport === "hockey") ids.forEach(function (i) { var ev = formEv[i] || [], e = ev[ev.length - 1]; if (!e || !(e.opponent || {}).displayName) return;
       var ago = (new Date(comp.date).getTime() - new Date(e.gameDate).getTime()) / 864e5; if (!(ago > 0 && ago <= 8)) return;
@@ -1138,6 +1155,12 @@
     names = (names || []).filter(function (x) { return x && String(x).length >= 2; }).sort(function (a, b) { return b.length - a.length; });
     if (!names.length) return false;
     var N = "(?:" + names.map(esc).join("|") + ")";
+    // Dec 30, 2026 (DJ: "Repeat of information already on the card"): a headline that names both teams and the occasion, and nothing else
+    // ("CFP quarterfinals kick off with a Fiesta Bowl between Utah and Miami and a host of star players"). Kept when it tells a story
+    var OCC = /\b(?:(?:[A-Z][\w'.&-]* )+Bowl|CFP|College Football Playoffs?|NBA Cup|Super Bowl|(?:play-?offs?|(?:quarter|semi)-?finals?|finals?|championship|(?:first|second|opening) round|wild[- ]card)(?: (?:game|round|matchup))?)\b/gi;
+    if (t.match(OCC) && (t.match(new RegExp("(^|[^\\w])" + N + "(?![\\w])", "g")) || []).length >= 2 && /\b(?:kicks? off|tips? off|between|pits?|meets?|faces?|battles?|clash\w*|collides?|squares? off|showdown|matchup|takes? on|set for|opens?|vs\.?|against)\b/i.test(t) && !/unbeaten|undefeated|perfect|streak|rematch|rival|reveng|avenge|return|first|last|since|histor|record|clinch|berth|\bspot|seed|eliminat|repeat|defend|champions?\b|injur|without|debut|upset|drought|top\b|title/i.test(t)) {
+      var left = t.replace(new RegExp("(^|[^\\w])" + N + "('s?)?(?![\\w])", "g"), " ").replace(OCC, " ");
+      if (!/[A-Z][a-z]/.test(left.replace(/\b(The|A|An|In|On|At|As|And|To|For|With|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b/g, " "))) return true; }
     // 3.270.1 (DJ, Dec 19: "Sancomb and Liberty host Dayton" has "No value"): a player named ahead of his team says nothing more
     t = t.replace(new RegExp("^(?:[A-Z][\\w'.-]*(?: [A-Z][\\w'.-]*){0,2}(?:, | and ))+(?=(?:the )?" + N + "\\b)"), "");
     if (!new RegExp("^(the )?" + N + "('s?)? (?:(?:to|will) )?(take on|takes on|face|faces|host|hosts|visit|visits|travels? to|heads? to|goes to|go to|meet|meets|battle|battles|play|plays|welcome|welcomes|square off|squares off|face off|faces off|tip off|tips off|clash|vs\\.?|at|and)\\b", "i").test(t)) return false;

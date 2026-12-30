@@ -6,6 +6,15 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.18.3 (Dec 30, 2026)
+
+TestFlight: 4.3.1 (77), no new build (web only)
+
+- One-liners (DJ, on the Game of the day: "Repeat of information already on the card"): the line on Miami vs Utah now says both teams barely got past Texas Tech this season, with the scores. Before, it was ESPN's headline naming the bowl, the round and the two teams.
+- Every game: a headline that only names the teams and the occasion is left out.
+- Football games can have two new lines about both teams: how each did against an opponent they both played lately, and one team's strength against what the other is best at stopping. Both come from ESPN's own scores and stats.
+- A score in a one-liner no longer splits across two lines.
+
 ## 4.18.2 (Dec 30, 2026)
 
 TestFlight: 4.3.1 (77), no new build (web only)
