@@ -6,6 +6,12 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.21.2 (Dec 30, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Game of the day: a primetime NFL game no longer leads just for being in primetime (DJ: "nfl primetime is being ranked too high now"). It still ranks right under the playoffs when neither team has a losing record. With a losing team, it's ranked with the rest of the day's games, with a small boost.
+- Thursday: USC at Ole Miss now leads Ravens at Bengals. Saturday: Florida at Texas now leads Chiefs at Chargers. The games you picked don't change.
+- Explore, Make Picks and Suggestions use the same order for the day's big games.
+
 ## 4.21.1 (Dec 30, 2026)
 
 TestFlight: 4.3.1 (77), no new build (web only)
@@ -121,12 +127,6 @@ What's new: a football look for the Game of the day, for DJ to try first. Two he
 
 - Today's Slate, Helmet clash (preview, DJ only): try it from the strip on the slate or Slate Labs. Nothing stays on the slate after it but the "Game of the day" label.
 - Game of the day visuals: on the unfolded Duo with two pages and the largest text, the words no longer land on top of a tall game card.
-
-## 4.16.1 (Dec 30, 2026)
-TestFlight: 4.3.1 (77), no new build (web only)
-- Game of the day: a primetime NFL game no longer leads just for being in primetime (DJ: "nfl primetime is being ranked too high now"). It still ranks right under the playoffs when neither team has a losing record. With a losing team, it's ranked with the rest of the day's games, with a small boost.
-- Thursday: USC at Ole Miss now leads Ravens at Bengals. Saturday: Florida at Texas now leads Chiefs at Chargers. The games you picked don't change.
-- Explore, Make Picks and Suggestions use the same order for the day's big games.
 
 ## 4.16.0 (Dec 30, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
