@@ -10,6 +10,8 @@ import { friendsOf } from "./friends.js";
 //       day's theme games, then Claude's previews, then ESPN's next biggest close games until there are five, 3.331.1), each with ESPN's spread, total and what each side pays to win (wa, wh, wd) as they stood when the game went on the
 //       list. A line is never changed once it is on the list, so everyone picks against the same number.
 //       { v, day, at, games: [{ ev, lg, away, home, aa, ha, ac, hc, ak, hk, ar, hr, start, tv, soc, fav?, pts?, tot?, tag? }], mu }
+//       The Game of the day (gotd on slates/<day>) is always one of the five, whatever its spread: gd on the game = why it was picked, gdid on
+//       the list = the pick last looked at (4.6.0). No game has gd when the pick was already under way or is in a league Make Picks doesn't have.
 //       A Manchester United game is always on the list, over and above DAY_MAX, with tag "Biggest club in the world" (mu = its event, or "none").
 //   users/play-<Monday>         the week's picks and finals
 //       picks: { "<user>|<event>|<kind>": { u, n, ev, lg, k: win|cov|ou (live = a 3.202.0 live call), s, at, st, aa, ha, f?, pts?, t?, w? } }
@@ -117,6 +119,15 @@ function mismatch(lg, line) {
   return /football/.test(path) ? p > 10.5 : /basketball/.test(path) ? p > 9.5 : false;
 }
 
+// 4.6.0 (DJ, Dec 29, 2026: "Make sure the game of the day is always part of the picks"): the day's one pick, made by scripts/slates.py after 4 AM
+// Central. Only that field is read, not the day's games. null: not picked yet, or couldn't be read. Dec 29's list was already out, so from Dec 30.
+const GOTD_FROM = "2026-12-30";
+async function gotdOf(env, day) {
+  const r = await fetch(DB + "docs?select=gotd:data->gotd&path=eq." + encodeURIComponent("slates/" + day), { headers: dbH(env) }).catch(() => null);
+  const p = r && r.ok ? ((await r.json().catch(() => []))[0] || {}).gotd : null;
+  return p && (!p.id || p.g) ? p : null;   // g: the game's facts, with ESPN's event number
+}
+
 // the day's list: made the first time a phone asks after the morning write-up, then only ever added to
 export async function daySlate(env, day, now, { getDoc, putDoc }) {
   const path = "newsdeep/play-day-" + day, doc = (await getDoc(env, path)) || { v: 1, day, at: "", games: [] };
@@ -140,7 +151,10 @@ export async function daySlate(env, day, now, { getDoc, putDoc }) {
     }
   }
   const full = doc.games.filter((g) => !g.tag).length >= DAY_MAX && doc.games.every((g) => g.lined || Date.parse(g.start) <= now);
-  if (full || (doc.at && now - Date.parse(doc.at) < 4 * 60000)) return doc;
+  if (doc.at && now - Date.parse(doc.at) < 4 * 60000) return doc;
+  // read on every ask, so a Game of the day changed after the list went out moves the featured spot: every listed game stays
+  const gp = day >= GOTD_FROM ? await gotdOf(env, day) : null, pick = gp && (gp.id || "none") !== doc.gdid ? gp : null;
+  if (full && !pick) return doc;
   const wire = (await getDoc(env, "newsdeep/" + day + "-w-wire")) || {}, have = {}; doc.games.forEach((g) => { have[g.ev] = 1; });
   // 3.208.0: Claude's own five for the day come first (wire.picks, chosen for a mix of sports and leagues); the theme's games and the previews only fill what is left
   // 3.268.6 (DJ, Dec 19: "How are the games for picks chosen? Seem different than explore pages big games of the day ... tighten up"):
@@ -157,7 +171,8 @@ export async function daySlate(env, day, now, { getDoc, putDoc }) {
     if (e.line.wa && !g.wa) { g.wa = e.line.wa; g.wh = e.line.wh; if (e.line.wd) g.wd = e.line.wd; }
     if ((g.pts || SOCCER(g.lg)) && g.tot && g.wa) g.lined = 1;
   }
-  const short = () => doc.games.filter((g) => !g.tag).length < DAY_MAX, last = [];
+  // until the Game of the day is picked, one of the five spots waits for it; from 9 AM the list no longer waits
+  const short = () => doc.games.filter((g) => !g.tag).length < DAY_MAX - (day >= GOTD_FROM && !doc.gdid && ctHour < 9 ? 1 : 0), last = [];
   // the spread that keeps a game for last: a mismatch's, or 99 for football and basketball with no spread posted yet. 0: fine now
   const wait = (lg, line) => (!tight ? 0 : mismatch(lg, line) ? Number(line.pts) : /football|basketball/.test(PATHS[lg]) && !(line && line.pts != null) ? 99 : 0);
   // one candidate: checked with ESPN and put on the list. how: "named" (the write-up's), "fill" (the next biggest close game), "last" (whatever is left)
@@ -167,13 +182,19 @@ export async function daySlate(env, day, now, { getDoc, putDoc }) {
     const st = Date.parse(e.start) || 0; if (!st || st <= now || dayOf(st) !== day) return;
     const hold = wait(c.lg, e.line);
     if (how === "named" ? tight && !themed[String(c.ev)] && mismatch(c.lg, e.line) : how === "fill" && hold) { last.push({ c, e, sp: hold }); return; }
-    const S = (v, n) => String(v == null ? "" : v).slice(0, n), g = { ev: String(c.ev), lg: c.lg, away: S(c.away, 60), home: S(c.home, 60), aa: S(c.aa || e.aa, 8), ha: S(c.ha || e.ha, 8), ac: S(c.ac, 7), hc: S(c.hc, 7),
+    const S = (v, n) => String(v == null ? "" : v).slice(0, n), g = { ev: String(c.ev), lg: c.lg, away: S(c.away || e.an, 60), home: S(c.home || e.hn, 60), aa: S(c.aa || e.aa, 8), ha: S(c.ha || e.ha, 8), ac: S(c.ac, 7), hc: S(c.hc, 7),
       ak: Number(c.ak) || 0, hk: Number(c.hk) || 0, ar: S(c.ar, 12), hr: S(c.hr, 12), start: e.start, tv: (Array.isArray(c.tv) ? c.tv : []).slice(0, 2).map((x) => S(x, 24)) };
     if (SOCCER(c.lg)) g.soc = 1; if (e.line.pts) { g.fav = e.line.fav; g.pts = e.line.pts; } if (e.line.tot) g.tot = e.line.tot;
     if (e.line.wa) { g.wa = e.line.wa; g.wh = e.line.wh; if (e.line.wd) g.wd = e.line.wd; }
     if ((g.pts || g.soc) && g.tot && g.wa) g.lined = 1;
     doc.games.push(g);
   };
+  // the Game of the day goes on first, and even when five are already up (it was picked late)
+  if (pick) {
+    const c = pick.g || {}, find = () => doc.games.find((g) => g.ev === String(c.ev || "")), can = pick.id && c.ev && PATHS[c.lg]; let read = true;
+    if (can && !find()) { looks++; const e = await espnGame(c.lg, c.ev); if (e) { have[c.ev] = 1; await add(c, "gotd", e); } else read = false; }   // ESPN couldn't be read: the next ask tries again
+    if (read) { doc.games.forEach((g) => { delete g.gd; }); const g = can && find(); if (g) g.gd = pick.why || "pick"; doc.gdid = pick.id || "none"; }
+  }
   for (const c of cands) {
     if (!short() || looks >= LOOKS - DAY_MAX) break;   // keeps enough looks for the games that fill in below
     if (have[c.ev]) continue; have[c.ev] = 1; await add(c, "named");

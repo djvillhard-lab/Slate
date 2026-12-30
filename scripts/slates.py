@@ -412,7 +412,22 @@ def next_best(games):
     return {"id": g["id"], "why": why, **{k: g[k] for k in ("awayRecord", "homeRecord") if g.get(k)}}
 
 GOTD_RULE = 3   # 2 (Dec 28, 2026): NFL ties count as half a win. 3 (same day): next_best, so every day has one. Raise it when best_game changes: a day left empty under an older rule is judged once more
-def gotd_due(p): return not p or (not p.get("id") and (p.get("rule") or 1) < GOTD_RULE)
+def gotd_due(p): return not p or (not p.get("id") and (p.get("rule") or 1) < GOTD_RULE) or bool(p.get("id") and "g" not in p)
+
+def gotd_facts(day, g):
+    """The picked game for Make Picks (worker/play.js, 4.6.0), with ESPN's event number, which the day's games don't carry. {} when the game
+    isn't on ESPN's scoreboard any more; None when ESPN couldn't be read, so the next tick tries again."""
+    try: es = events(g["league"], day)
+    except Exception: es = []
+    if not es: return None
+    for e in es:
+        sd = {x.get("homeAway"): (x.get("team") or {}).get("displayName") for x in ((e.get("competitions") or [{}])[0].get("competitors") or [])}
+        if sd.get("away") == g["away"] and sd.get("home") == g["home"]:
+            out = {"ev": str(e["id"]), "lg": g["league"], "away": g["away"], "home": g["home"], "start": g["start"], "tv": (g.get("tv") or [])[:2]}
+            for k, s, f in (("aa", "away", "Abbr"), ("ha", "home", "Abbr"), ("ac", "away", "Color"), ("hc", "home", "Color"), ("ar", "away", "Record"), ("hr", "home", "Record"), ("ak", "away", "Rank"), ("hk", "home", "Rank")):
+                if g.get(s + f): out[k] = g[s + f]
+            return out
+    return {}
 
 def game_of_day(day):
     """Picked once, after the morning build, and never changed again that day (DJ, Dec 27, 2026: "chosen once per day. Same for
@@ -422,7 +437,12 @@ def game_of_day(day):
     if not v or not gotd_due(v.get("gotd")): return None
     seen = {g["id"]: g for d in docs.values() for g in d.get("games") or [] if g.get("id") and g.get("league")}
     gs = list(seen.values())
-    v["gotd"] = {**(best_game(gs) or next_best(gs) or {"id": ""}), "rule": GOTD_RULE, "at": iso(datetime.datetime.now(UTC))}
+    old = v.get("gotd") or {}
+    if not old.get("id"): v["gotd"] = {**(best_game(gs) or next_best(gs) or {"id": ""}), "rule": GOTD_RULE, "at": iso(datetime.datetime.now(UTC))}
+    if v["gotd"]["id"]:   # a pick that's already made only gets its facts filled in
+        g = seen.get(v["gotd"]["id"]); fx = gotd_facts(day, g) if g else {}
+        if fx is not None: v["gotd"] = {**v["gotd"], "g": fx}
+    if v["gotd"] == old: return None
     sb_put(f"slates/{day}", v)
     return v["gotd"]["id"] or "no games"
 

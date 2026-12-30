@@ -11,7 +11,7 @@
   // filters are the app's own (the glass tab row and the accent words under it); favorites wear the app's star; another
   // person's pick shows only once they have made it; headlines and breaking news come first; the rundown on top starts
   // closed and nobody generates it; the day's theme leads the default page and its games are drawn as matchups.
-  var dv = { tab: "home", lg: "", lgMore: false, lgAll: {}, tune: false, run: false, pv: "today", day: {}, bd: {}, whoAll: false, rowsAll: false, mine: {}, busy: {}, ask: {}, shorts: null, why: {}, whyT: 0, who: "", bw: "", open: {}, schT: 0, schN: 0 };
+  var dv = { tab: "home", lg: "", lgMore: false, lgAll: {}, tune: false, run: false, pv: "today", bd: {}, whoAll: false, rowsAll: false, mine: {}, busy: {}, ask: {}, shorts: null, why: {}, whyT: 0, who: "", bw: "", open: {}, pd: "", at: "", schT: 0, schN: 0 };
   // 3.204.0 (DJ: "I like the option of picking winner for less points than picking the right spread, and add over under line for
   // each game too"): the winner is the easy pick, the spread and the total pay double. "live" is a 3.202.0 live call, still counted.
   // 3.219.0 (DJ chose "Points by the line", the Bochner Pool scale): a right winner pays 2 to 5 by the line (big favorite 2,
@@ -45,7 +45,7 @@
   function dvBtn(label, ic, main, fn) { var b = el("button", "dv-btn" + (main ? " main" : "")); b.type = "button"; if (ic) b.appendChild(icon(ic)); b.appendChild(el("span", null, label)); b.addEventListener("click", function (e) { e.stopPropagation(); fn(e); }); return b; }
   function dvRow() { return el("div", "dv-row"); }
   function dvClaude(label, text, clock) { text = dvClean(text, clock); if (!text) return el("span"); var c = el("div", "dv-cl"); c.appendChild(el("b", null, label)); c.appendChild(el("p", null, text)); return c; }
-  function dvGoGame(g) { if (!g) return; var ow = nlOther(); if (ow && !document.documentElement.classList.contains("pn-fwd")) { ow.SlateApp.paneGo("game:" + g.id); return; } openMatchup(g); }
+  function dvGoGame(g) { if (!g) return; if (g.rg) { rgOpen(g); return; } var ow = nlOther(); if (ow && !document.documentElement.classList.contains("pn-fwd")) { ow.SlateApp.paneGo("game:" + g.id); return; } openMatchup(g); }
   function dvStoryTap(a, x) { a.addEventListener("click", function (e) { if (nlOpenStory(x, e)) return; if (!x.url) { e.preventDefault(); nlStoryShow(x); } }); }
   // 3.223.3 (DJ: "very small, every news card should contain a small tag for ESPN or The Athletic"): where a story comes
   // from, by the source the feed gave or its link. "" for a story with neither (one from a search or a game's numbers).
@@ -91,7 +91,7 @@
   // person's own cut of a week and of the totals (worker/play.js, boardFor). Asked when something on screen needs it, again
   // after 5 minutes (30 for an earlier week) or once a game is marked; no timer. undefined = still loading.
   function dvDoc(wk) {
-    wk = wk || dvWeek(Date.now()); var p = dvPath(wk), b = dv.bd[wk] || (dv.bd[wk] = { at: 0 }), now = Date.now();
+    wk = wk || dvWeek(dv.at ? Date.parse(dv.at + "T18:00:00Z") : Date.now()); var p = dvPath(wk), b = dv.bd[wk] || (dv.bd[wk] = { at: 0 }), now = Date.now();
     if (!slatePass()) return null;
     if (!b.busy && now - b.at > (wk === dvWeek(now) ? 5 : 30) * 60000) {
       b.busy = true; b.at = now;
@@ -103,7 +103,7 @@
   // the lock (3.204.0, DJ: "Allow for a user lock where they can pick any game and have their pick for that game boosted in
   // score"): one game a day whose points count double. It is kept beside the picks as "<user>|lock|<day>".
   function dvLocks(doc) { var out = {}, pk = (doc && doc.picks) || {}; Object.keys(pk).forEach(function (k) { var x = pk[k]; if (x && x.k === "lock" && x.ev && !(x.st && Date.parse(x.at) >= Date.parse(x.st))) out[x.u + "|" + x.ev] = 1; }); return out; }
-  function dvLockEv() { if (dv.mine.lock !== undefined) return dv.mine.lock; var doc = dvDoc(), x = doc && doc.picks && doc.picks[dvMe() + "|lock|" + dvDay()]; return x ? String(x.ev || "") : ""; }
+  function dvLockEv() { if (!dv.at && dv.mine.lock !== undefined) return dv.mine.lock; var doc = dvDoc(), x = doc && doc.picks && doc.picks[dvMe() + "|lock|" + dvDay()]; return x ? String(x.ev || "") : ""; }
   function dvStale(wk) { var b = dv.bd[wk || dvWeek(Date.now())]; if (b) b.at = 0; }
   function dvLockSet(o) {
     if (!slatePass()) { toast("Log in to make picks"); return; } if (dv.busy.lock) return; var was = dv.mine.lock, on = dvLockEv() !== String(o.ev);
@@ -180,11 +180,18 @@
   // ----- the day's list (3.204.0, DJ: "every user should have the same games and picks to choose from - only the best of the
   // day"): up to five games from the day's write-up, kept by the server with ESPN's spread and total as they stood when each
   // game went on the list, so everyone picks against the same numbers (worker/play.js, daySlate) -----
-  function dvDay() { return dvDayOf(new Date().toISOString()); }
+  // dv.at: an earlier day while its card is being drawn (dvPast), empty otherwise. Everything that asks for "the day" (the list,
+  // the week's picks, the lock) then answers for that day, so an old game's card is the same card as today's
+  function dvDay() { return dv.at || dvDayOf(new Date().toISOString()); }
+  // the Game of the day on the day's list: the server marks it (g.gd = why it was picked). The two days that had one before the list
+  // kept it (4.6.0) are named here
+  var DV_GD = { "401873153": "records", "401873155": "winning" };
+  function dvGdWhy(o) { var g = o.ev ? dvListed(o.ev) : null; return g ? g.gd || DV_GD[g.ev] || "" : ""; }
   function dvList() {
     var p = "newsdeep/play-day-" + dvDay(); nwSub(p); var d = nw.docs[p], gs = (d && d.games) || [], now = Date.now();
     // ask the server to make or fill the list: when there is none yet, it is short, or a game still to come has no line
-    var want = d !== undefined && slatePass() && (!d || gs.length < 5 || gs.some(function (g) { return !g.lined && Date.parse(g.start) > now; }));
+    var gp = state.date === todayInHome() && state.slate && state.slate.gotd;  // the pick can change during the day: then ask again
+    var want = !dv.at && d !== undefined && slatePass() && (!d || !d.gdid || (gp && gp.id && gp.id !== d.gdid) || gs.length < 5 || gs.some(function (g) { return !g.lined && Date.parse(g.start) > now; }));
     if (want && now - (dv.ask.list || 0) > 10 * 60000) { dv.ask.list = now; dvPost({ action: "slate" }, function () {}); }
     return gs;
   }
@@ -202,7 +209,7 @@
     var c = el("div", "app-upd"), go = el("button", "au-go"), sp = el("span"), x = el("button", "au-x", "\u2715"); c.id = "picks-card";
     var off = function () { try { localStorage.setItem("slate-picks-hid", day); } catch (e) {} c.remove(); };
     go.type = x.type = "button"; go.appendChild(icon("bell")); sp.appendChild(el("b", null, "Make today's picks")); sp.appendChild(el("em", null, n + (n === 1 ? " game" : " games") + " still open. Tap to pick.")); go.appendChild(sp);
-    go.addEventListener("click", function () { off(); dv.pv = "today"; nl.story = null; tourExplore("play"); tourGo("news"); });
+    go.addEventListener("click", function () { off(); dv.pv = "today"; dv.pd = ""; nl.story = null; tourExplore("play"); tourGo("news"); });
     x.setAttribute("aria-label", "Hide until tomorrow"); x.addEventListener("click", off);
     c.appendChild(go); c.appendChild(x); return c;
   }
@@ -317,11 +324,11 @@
     return dv.gotd && dv.gotd.day === t ? dv.gotd : null;
   }
   function dvIsGotd(o) {
-    var d = dvGotd(), g = d && d.g; if (!g) return false; if (o.game) return o.game.id === g.id;
+    if (dvGdWhy(o)) return true; var d = dvGotd(), g = d && d.g; if (!g) return false; if (o.game) return o.game.id === g.id;
     return o.lg === g.league && Math.abs((o.ms || Date.parse(o.start) || 0) - Date.parse(g.start)) < 12 * 3600000 && teamMatch(o.away, g.away, o.lg) && teamMatch(o.home, g.home, o.lg);
   }
   function dvGotdGame() { var d = dvGotd(); if (!d) return null; var o = dvFromGame(d.g); if (state.date !== d.day) o.game = null; return o; }
-  function dvGotdTag() { var d = dvGotd(), r = el("div", "dv-gotd"); r.appendChild(el("span", null, "Game of the day")); r.appendChild(el("em", null, (SCN_WHY[d.p.why] || SCN_WHY.pick)(d.g))); return r; }
+  function dvGotdTag(o) { var d = dvGotd(), w = o ? dvGdWhy(o) : "", r = el("div", "dv-gotd"); r.appendChild(el("span", null, "Game of the day")); if (!dv.at) r.appendChild(el("em", null, w ? (SCN_WHY[w] || SCN_WHY.pick)({ league: o.lg }) : (SCN_WHY[d.p.why] || SCN_WHY.pick)(d.g))); return r; }
   function dvSlateCard(o) {
     var g = o.game || games().filter(function (y) { return y.league === o.lg && teamMatch(o.away, y.away, o.lg) && teamMatch(o.home, y.home, o.lg); })[0]; if (!g) return null; var r = gameRow(g, "lineup", { peek: true }); r.classList.add("dv-sg");
     r.style.setProperty("--c1", nlHex(o.ac || g.awayColor) || "transparent"); r.style.setProperty("--c2", nlHex(o.hc || g.homeColor) || "transparent");
@@ -334,7 +341,7 @@
     p.appendChild(dvHead(o.lg, null, "", st === "live" ? "Live" : st === "fin" ? "Final" : kind, st === "live" ? "red" : st === "fin" ? "dim" : kcls, note || o.note || ""));
     // 3.242.0 (DJ): the weather icon, as on every game card; on Explore's own cards it sits in the header, left of the tag (046-weather.js)
     var dwg = o.game || games().filter(function (y) { return y.league === o.lg && teamMatch(o.away, y.away, o.lg) && teamMatch(o.home, y.home, o.lg); })[0], dwx = dwg && st !== "fin" ? wxOf(dwg) : null; if (dwx) { var dk = p.querySelector(".dv-h > .dv-kind"), di = wxIcon(dwx, "dv-wx"); di.setAttribute("role", "img"); di.setAttribute("aria-label", "Weather: " + dwx.say); di.title = dwx.say; var dk = p.querySelector(".dv-h > .dv-kind"); if (dk) dk.parentNode.insertBefore(di, dk); else p.querySelector(".dv-h").appendChild(di); }
-    var m = dvMatch(o); p.appendChild(m); if (o.game && !(st === "fin" && !play)) { m.classList.add("tap"); m.addEventListener("click", function () { dvGoGame(o.game); }); }
+    var m = dvMatch(o); p.appendChild(m); if (o.game && !(st === "fin" && !play)) { m.classList.add("tap"); m.addEventListener("click", function () { dvGoGame(o.game); }); } else if (o.rg) { m.classList.add("tap"); m.addEventListener("click", function () { dvGoGame(o.rg); }); }
     // 3.217.0 (DJ: "on the make picks tab, I want a quick read on the matchup and a quick preview for each team, shown before the
     // available picks"): the write-up's notes on each Make Picks game (worker/index.js pnotes, by ESPN game): the matchup read
     // takes the place of the preview text, then how each team comes in. Finished games drop them (the result says it all).
@@ -356,7 +363,7 @@
     // 3.207.1 (DJ: "If Manchester United is playing, it should ALWAYS be a game of the day for everyone and get a tag saying
     // biggest club in the world"): the server puts the game on the list with its tag (worker/play.js, unitedGame)
     if (sg && sg.tag) { var tg = el("span", "dv-crown", sg.tag); p.insertBefore(tg, m); }
-    if (dvIsGotd(o)) p.insertBefore(dvGotdTag(), m);
+    if (dvIsGotd(o)) p.insertBefore(dvGotdTag(o), m);
     if (sg && o.ev && play) {
       var an = dvShort(o.away), hn = dvShort(o.home), bg = function (a) { return badgeFor(a ? o.aa : o.ha, a ? o.away : o.home, nlHex(a ? o.ac : o.hc)); }, shut = st !== "pre", unit = dvSoc(o.lg) || o.lg === "nhl" ? "goals" : o.lg === "mlb" ? "runs" : "points", x2 = lockOn ? 2 : 1;
       // 3.209.0: a finished game with my picks on it wears the result on the whole card: green all right, red all wrong,
@@ -373,12 +380,12 @@
       if (sg.pts && sg.fav) { var fa = sg.fav === "a"; dvPlay(dvPart(c), "Against the spread", DV_PTS.cov * x2, o, "cov", [["y", (fa ? an : hn) + " -" + sg.pts, bg(fa), nlHex(fa ? o.ac : o.hc)], ["n", (fa ? hn : an) + " +" + sg.pts, bg(!fa), nlHex(fa ? o.hc : o.ac)]], shut, fin); }
       if (sg.tot) dvPlay(dvPart(c), "Total " + unit + ": over or under " + sg.tot + "?", DV_PTS.ou * x2, o, "ou", [["o", "Over " + sg.tot, null, ""], ["u", "Under " + sg.tot, null, ""]], shut, fin);
       // the lock: one game a day, its points doubled; it can move until the locked game starts
-      var cur = dvLockEv(), curG = cur && cur !== String(o.ev) ? dvListed(cur) : null, stuck = curG && Date.parse(curG.start) <= Date.now(), lp = dvPart(c), lb = el("button", "dv-lock" + (lockOn ? " on" : "")); lb.type = "button";
+      var cur = dvLockEv(), curG = cur && cur !== String(o.ev) ? dvListed(cur) : null, stuck = curG && Date.parse(curG.start) <= Date.now(), lp = dv.at && !lockOn ? el("div") : dvPart(c), lb = el("button", "dv-lock" + (lockOn ? " on" : "")); lb.type = "button";
       lb.appendChild(el("b", null, lockOn ? "LOCKED" : "LOCK")); lb.appendChild(el("span", null, lockOn ? (shut ? "Your lock. Points on this game count double." : "Your lock: double points here. Tap to take it off.") : shut ? "Closed when the game started." : stuck ? "Your lock is on a game that has started." : "Make this your lock for double points."));
       lb.setAttribute("aria-pressed", lockOn ? "true" : "false"); if (shut || stuck) lb.disabled = true; else lb.addEventListener("click", function (e) { e.stopPropagation(); dvLockSet(o); });
       if (lockOn) c.classList.add("locked"); lp.appendChild(lb);
     }
-    var g = o.game, acts = dvRow(); if (sg && !play && st === "pre") acts.appendChild(dvBtn(dvMine(o.ev, "win") || dvMine(o.ev, "cov") || dvMine(o.ev, "ou") ? "Your picks" : "Make your picks", "more", true, function () { dv.tab = "play"; dv.jump = String(o.ev); renderNews(true); })); if (st === "live" && g && typeof openFeed === "function" && LEAGUES[g.league] && /^(nfl|ncaaf|nba|wnba|ncaam|ncaaw|nhl|mlb|epl)$/.test(g.league)) acts.appendChild(dvBtn("Live feed", "more", true, function () { openFeed(g); }));
+    var g = o.game || o.rg, acts = dvRow(); if (sg && !play && st === "pre") acts.appendChild(dvBtn(dvMine(o.ev, "win") || dvMine(o.ev, "cov") || dvMine(o.ev, "ou") ? "Your picks" : "Make your picks", "more", true, function () { dv.tab = "play"; dv.jump = String(o.ev); renderNews(true); })); if (st === "live" && g && typeof openFeed === "function" && LEAGUES[g.league] && /^(nfl|ncaaf|nba|wnba|ncaam|ncaaw|nhl|mlb|epl)$/.test(g.league)) acts.appendChild(dvBtn("Live feed", "more", true, function () { openFeed(g); }));
     // 3.248.2 (DJ, Dec 13: "Remove the box score button and allow selecting the game to see the full matchup recap"): a
     // finished game off Make Picks has no button; the whole card opens the matchup page, which shows the post-game recap
     if (st === "fin" && !play) { var fg = g || dwg; if (fg) { c.classList.add("tap"); c.setAttribute("role", "button"); c.setAttribute("tabindex", "0"); c.setAttribute("aria-label", "Open the recap: " + dvShort(o.away) + " at " + dvShort(o.home)); c.addEventListener("click", function () { dvGoGame(fg); }); c.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); dvGoGame(fg); } }); } }
@@ -646,17 +653,75 @@
     return c;
   }
 
+  // 4.6.0 (DJ, Dec 29, of Drew's feedback: "easily wants to be able to go back to yesterday and see how his picks did, maybe same look as
+  // the grid that you see right away"): Yesterday and earlier days open in the same card and the same grid (dvPast)
+  function dvShift(day, n) { return new Date(Date.parse(day + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10); }
+  function dvDayNav() {
+    var day = dvDay(), today = dvDayOf(new Date().toISOString()), row = dvRow(); row.classList.add("dv-dn");
+    var name = function (d) { return d === today ? "Today" : d === dvShift(today, -1) ? "Yesterday" : fmtDate(d, { weekday: "short", month: "short", day: "numeric" }); };
+    var add = function (d, tx) { row.appendChild(dvBtn(tx, "", false, function () { dv.pd = d === today ? "" : d; keepScroll(renderNews); })); };
+    if (day > "2026-12-02") add(dvShift(day, -1), "\u2039 " + name(dvShift(day, -1)));   // the first day with a list
+    if (day < today) add(dvShift(day, 1), name(dvShift(day, 1)) + " \u203a");
+    return row;
+  }
+  // the day's games as tiles, each with its score and how your picks on it stand or came out; a tap goes to its card. The Game of the day
+  // is the big one on top (DJ: "it can be featured in that grid since 5 matchups doesn't fit nicely"), the rest sit two across. With an odd
+  // number left, one more runs the full width: United's game if it's there, else the last one
+  function dvPgrid(listed, doc) {
+    var lockEv = dvLockEv(), box = el("div", "dv-dots"), top = listed.filter(function (o) { return dvGdWhy(o); })[0], rest = listed.filter(function (o) { return o !== top; });
+    var wide = rest.length % 2 ? rest.filter(function (o) { return dvListed(o.ev).tag; })[0] || rest[rest.length - 1] : null;
+    (top ? [top] : []).concat(wide && dvListed(wide.ev).tag ? [wide] : [], rest.filter(function (o) { return !(o === wide && dvListed(o.ev).tag); })).forEach(function (o) {
+      var g = dvListed(o.ev), n = 1 + (g.pts && g.fav ? 1 : 0) + (g.tot ? 1 : 0), m = 0, big = o === top, st = dvState(o), oc = dvOutcome(o, doc), on = oc ? oc.right + oc.wrong : 0, sb = nl.sb[o.ev], sc = oc ? oc.r : st === "live" && sb ? sb : null;
+      ["win", "cov", "ou"].forEach(function (k) { if (dvMine(g.ev, k)) m++; });
+      var d = el("button", "dv-dotg" + (big ? " gd" : "") + (o === wide ? " wd" : "") + (on ? (!oc.wrong ? " ok" : !oc.right ? " no" : " mix") : dv.at || oc ? "" : m >= n ? " full" : m ? " part" : "") + (lockEv === g.ev ? " lk" : "")); d.type = "button";
+      if (on) d.style.setProperty("--rp", Math.round(100 * oc.right / on) + "%");
+      if (big) d.appendChild(el("em", null, "Game of the day"));
+      var t = el("span", "tms"); (g.soc ? ["h", "a"] : ["a", "h"]).forEach(function (sd) {
+        var a = sd === "a", x = el("span", "tm" + (sc && Number(sc[sd]) < Number(sc[a ? "h" : "a"]) ? " l" : "")); x.appendChild(badgeFor(a ? o.aa : o.ha, a ? o.away : o.home, nlHex(a ? o.ac : o.hc)));
+        x.appendChild(el("b", null, big ? dvShort(a ? o.away : o.home) : a ? o.aa : o.ha)); if (sc) x.appendChild(el("strong", null, String(sc[sd]))); t.appendChild(x);
+      }); d.appendChild(t);
+      d.appendChild(el("span", "fo", on ? (!oc.wrong ? "\u2713 " : !oc.right ? "\u2717 " : "") + oc.right + " of " + on + " right" : (st === "live" ? "Live \u00b7 " : st === "pre" ? nlTime(o.ms) + " \u00b7 " : "") + (m ? m + "/" + n + " picks" : st === "pre" ? "0/" + n + " picks" : "No picks")));
+      d.addEventListener("click", function () { var c = document.getElementById("dv-g-" + g.ev); if (c) c.scrollIntoView({ block: "start", behavior: "smooth" }); }); box.appendChild(d);
+    });
+    return box;
+  }
+  // an earlier day on Make Picks: its card, then its games with every pick marked. Runs with dv.at set to that day
+  function dvPast(wrap) {
+    var day = dv.at, wk = dvWeek(Date.parse(day + "T18:00:00Z")), doc = dvDoc(), gs = dvList(), me = dvMe(), yes = day === dvShift(dvDayOf(new Date().toISOString()), -1), L = nw.docs["newsdeep/play-day-" + day];
+    if (wk >= dvWeek(Date.now() - 7 * 864e5)) dvSettle(doc, wk);
+    var res = {}, list = gs.map(function (g) {
+      var o = { ev: g.ev, lg: g.lg, away: g.away, home: g.home, aa: g.aa, ha: g.ha, ac: g.ac, hc: g.hc, ak: g.ak, hk: g.hk, ar: g.ar, hr: g.hr, tv: g.tv || [], start: g.start, ms: Date.parse(g.start) || 0, game: null }, r = ((doc && doc.res) || {})[g.ev], sb = nl.sb[g.ev];
+      if (!r && sb && sb.state === "post") r = { a: sb.a, h: sb.h }; if (!r && !sb && (ESPN_URLS[g.lg] || []).length) nl.sbWant[g.lg + "|" + nlSbDay(o.ms, 0)] = 1;   // nobody picked it, so its final was never kept: read once from ESPN
+      if (r) {
+        res[g.ev] = r; o.as = r.a; o.hs = r.h;
+        o.rg = { id: "rg-" + g.lg + "-" + g.ev, rg: true, rgEv: g.ev, league: g.lg, start: g.start, away: g.away, home: g.home, awayAbbr: g.aa, homeAbbr: g.ha, awayShort: dvShort(g.away), homeShort: dvShort(g.home), awayColor: nlHex(g.ac), homeColor: nlHex(g.hc), note: rgDay(o.ms), rgSc: { a: r.a, h: r.h, state: "post", detail: "Final" } };
+      }
+      return o;
+    });
+    // that day's picks alone, scored like a week: points, right and wrong, a perfect night
+    var pk = {}; Object.keys((doc && doc.picks) || {}).forEach(function (k) { var x = doc.picks[k]; if (x && x.u === me && (x.k === "lock" ? x.day === day : dvDayOf(x.st || x.at) === day)) pk[k] = x; });
+    var r = dvScore({ picks: pk, res: res })[0], lk = dvListed(dvLockEv()), wait = L === undefined || (slatePass() && doc === undefined);
+    var c = dvCard("me hero"), h = el("div", "dv-h"), nm = el("span", "dv-hn"); h.appendChild(el("span", "dv-play", "PLAY")); nm.appendChild(el("b", null, yes ? "Yesterday's picks" : "Past picks")); nm.appendChild(el("em", null, fmtDate(day, { weekday: "long", month: "short", day: "numeric" }))); h.appendChild(nm); c.appendChild(h); c.appendChild(dvDayNav());
+    c.appendChild(el("h2", "dv-hero", wait ? "Loading\u2026" : !gs.length ? "No games that day" : !r ? "You didn't make picks" : !(r.right + r.wrong) && r.open ? "Waiting on finals" : r.right + " right, " + r.wrong + " wrong"));
+    if (list.length) c.appendChild(dvPgrid(list, doc));
+    if (r) {
+      var bits = []; if (r.nights) bits.push("\u2605 Perfect night, +" + DV_PTS.night + "."); if (lk) bits.push("Your lock: " + (lk.soc ? dvShort(lk.home) + " vs " + dvShort(lk.away) : dvShort(lk.away) + " at " + dvShort(lk.home)) + ", double points."); if (r.open) bits.push(r.open + (r.open === 1 ? " pick" : " picks") + " still to be decided.");
+      if (bits.length) c.appendChild(el("p", "dv-tx", bits.join(" ")));
+      c.appendChild(dvCells([[String(r.pts), "Points"], [r.right + "-" + r.wrong, "Right-wrong"], [dvPctTx(r), "Picks right"]]));
+    }
+    wrap.appendChild(c);
+    if (list.length) { dvSec(wrap, yes ? "Yesterday's games" : fmtDate(day, { weekday: "long" }) + "'s games", ""); list.forEach(function (o, i) { var x = dvGame(o, "Game " + (i + 1) + " of " + list.length, "dim", "", "", "", true); x.id = "dv-g-" + o.ev; wrap.appendChild(x); }); }
+  }
+
   // the top of Play games: today's card at a glance
   function dvPlayHero(listed, doc, rows) {
     var me = dvMe(), now = Date.now(), gs = dvList(), made = 0, can = 0, open = 0, riding = 0, locks = dvLocks(doc), res = (doc && doc.res) || {}, lockEv = dvLockEv(), lg = lockEv ? dvListed(lockEv) : null;
     gs.forEach(function (g) { var n = 1 + (g.pts && g.fav ? 1 : 0) + (g.tot ? 1 : 0); can += n; ["win", "cov", "ou"].forEach(function (k) { if (dvMine(g.ev, k)) made++; }); if (Date.parse(g.start) > now) open++; });
     dvPicks(doc).forEach(function (p) { if (p.u === me && !res[p.ev] && dvListed(p.ev)) riding += dvWorth(p, lockEv === p.ev ? (function () { var o = {}; o[me + "|" + p.ev] = 1; return o; })() : locks); });
-    var c = dvCard("me hero"), h = el("div", "dv-h"); h.appendChild(el("span", "dv-play", "PLAY")); var nm = el("span", "dv-hn"); nm.appendChild(el("b", null, "Today's card")); nm.appendChild(el("em", null, fmtDate(dvDay(), { weekday: "long", month: "short", day: "numeric" }))); h.appendChild(nm); c.appendChild(h);
+    var c = dvCard("me hero"), h = el("div", "dv-h"); h.appendChild(el("span", "dv-play", "PLAY")); var nm = el("span", "dv-hn"); nm.appendChild(el("b", null, "Today's card")); nm.appendChild(el("em", null, fmtDate(dvDay(), { weekday: "long", month: "short", day: "numeric" }))); h.appendChild(nm); c.appendChild(h); c.appendChild(dvDayNav());
     c.appendChild(el("h2", "dv-hero", !gs.length ? "Today's games are on the way" : !open ? "Picks are closed for today" : made >= can ? "All your picks are in" : made ? made + " of " + can + " picks made" : gs.length + (gs.length === 1 ? " game" : " games") + ", " + can + " picks"));
     if (gs.length) {
-      // one mark per game: how many of its picks are made
-      var dots = el("div", "dv-dots"); listed.forEach(function (o, i2) { var g = dvListed(o.ev), n = 1 + (g.pts && g.fav ? 1 : 0) + (g.tot ? 1 : 0), m = 0; ["win", "cov", "ou"].forEach(function (k) { if (dvMine(g.ev, k)) m++; }); var oc = dvOutcome(o, doc), on = oc ? oc.right + oc.wrong : 0, d = el("button", "dv-dotg" + (on ? (!oc.wrong ? " ok" : !oc.right ? " no" : " mix") : m >= n ? " full" : m ? " part" : "") + (lockEv === g.ev ? " lk" : "")); d.type = "button"; if (on) d.style.setProperty("--rp", Math.round(100 * oc.right / on) + "%"); d.appendChild(el("b", null, g.soc ? o.ha + " v " + o.aa : o.aa + " @ " + o.ha)); d.appendChild(el("span", null, on ? (!oc.wrong ? "\u2713 " : !oc.right ? "\u2717 " : "") + oc.right + "/" + on + " right" : m + "/" + n)); d.addEventListener("click", function () { var t = document.getElementById("dv-g-" + g.ev); if (t) t.scrollIntoView({ block: "start", behavior: "smooth" }); }); dots.appendChild(d); });
-      c.appendChild(dots);
+      c.appendChild(dvPgrid(listed, doc));
       var first = gs.filter(function (g) { return Date.parse(g.start) > now; })[0], bits = [];
       if (first) bits.push("Next game starts " + nlTime(Date.parse(first.start)) + "."); if (riding) bits.push(riding + " points riding on your picks.");
       bits.push(lg ? "Your lock: " + (lg.soc ? dvShort(lg.home) + " vs " + dvShort(lg.away) : dvShort(lg.away) + " at " + dvShort(lg.home)) + ", double points." : open ? "No lock yet. Lock one game and its points count double." : "");
@@ -811,7 +876,7 @@
     // pages for specific leagues/sports"; "Default to homepage"): two tabs, Home and Make Picks, and under them, pinned with
     // them, the league row (dvLgBar): All (Home), the person's busiest leagues, and More for every league and each sport
     if (dv.tab === "mine") dv.tab = "home";
-    if (!/^(home|play)$/.test(dv.tab)) dv.tab = "home";
+    if (!/^(home|play)$/.test(dv.tab)) dv.tab = "home"; if (dv.tab === "home") dv.pd = "";
     if (dv.lg && !dvLgsOf(dv.lg)) dv.lg = "";
     var pin = el("div", "dv-pin"), st = el("div", "dv-tabs"); st.setAttribute("role", "group"); st.setAttribute("aria-label", "Explore");
     [["home", "Home"], ["play", "Make Picks"]].forEach(function (t) { var on = dv.tab === t[0], b = el("button", null, t[1]); b.type = "button"; b.setAttribute("aria-pressed", on ? "true" : "false"); b.addEventListener("click", function () { if (on && !dv.lg && !dv.lgMore) return; dv.tab = t[0]; dv.lg = ""; dv.lgMore = false; renderNews(true); window.scrollTo(0, 0); }); st.appendChild(b); });
@@ -830,9 +895,10 @@
     if (dv.tab === "play") {
       // Play games (DJ: "easy and fun for users to go through the day's best games and make their picks"): today's card on
       // top, then one card a game in start order with its three picks and the lock, then the boards and the record
-      if (dv.jump) dv.pv = "today";
+      if (dv.jump) { dv.pv = "today"; dv.pd = ""; }
+      if (dv.pd >= dvDay()) dv.pd = "";
       var seg = el("div", "dv-seg"), cur = wk, allT = dvAllTime(rows); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Make Picks");
-      [["today", "Today"], ["week", "By week"], ["all", "All time"]].forEach(function (t) { var b = el("button", null, t[1]); b.type = "button"; b.setAttribute("aria-pressed", dv.pv === t[0] ? "true" : "false"); b.addEventListener("click", function () { if (dv.pv === t[0]) return; dv.pv = t[0]; dv.bw = ""; dv.day = {}; if (t[0] === "today") dv.who = ""; renderNews(true); window.scrollTo(0, 0); }); seg.appendChild(b); }); wrap.appendChild(seg);
+      [["today", "Today"], ["week", "By week"], ["all", "All time"]].forEach(function (t) { var b = el("button", null, t[1]); b.type = "button"; b.setAttribute("aria-pressed", dv.pv === t[0] ? "true" : "false"); b.addEventListener("click", function () { if (dv.pv === t[0]) return; dv.pv = t[0]; dv.bw = ""; dv.pd = ""; if (t[0] === "today") dv.who = ""; renderNews(true); window.scrollTo(0, 0); }); seg.appendChild(b); }); wrap.appendChild(seg);
       // 3.207.0 (DJ): anyone's results can be opened
       var whoR = allT.filter(function (r) { return r.u === dv.who; })[0]; if (!whoR) dv.who = ""; var who = dv.who || dvMe(), whoN = whoR ? whoR.n : "You";
       if (dv.pv !== "today" && allT.some(function (r) { return r.u !== dvMe(); })) wrap.appendChild(dvWhoRow(allT, who));
@@ -841,6 +907,8 @@
         wrap.appendChild(dvWeekBars(who, whoN, bw, rows)); wrap.appendChild(dvBreakdown(bd, who, whoN, bw)); wrap.appendChild(dvBoard(bd ? dvScore(bd) : dvWeekRows(bw, rows), dvWeekName(bw), false, who));
       } else if (dv.pv === "all") {
         var sc = dvStats(allT, dv.who); if (sc) wrap.appendChild(sc); wrap.appendChild(dvBoard(allT, "All time", false, who));
+      } else if (dv.pd) {
+        dv.at = dv.pd; try { dvPast(wrap); } finally { dv.at = ""; }
       } else {
       wrap.appendChild(dvPlayHero(listed, doc, rows));
       if (listed.length) {

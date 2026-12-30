@@ -279,10 +279,21 @@
 .dv-lock:disabled { opacity: .75; }
 .dv-card.locked { border-color: var(--accent); }
 .dv .dv-hero { margin: 0; font-size: 26px; line-height: 1.05; font-weight: 900; font-stretch: 76%; text-transform: uppercase; color: var(--ink); overflow-wrap: anywhere; }
-.dv-dots { display: flex; flex-wrap: wrap; gap: 6px; }
-.dv-dotg { flex: 1 1 96px; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 44px; padding: 6px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--raise); color: var(--ink); font: inherit; }
-.dv-dotg b { font-size: 12px; font-weight: 900; font-stretch: 85%; white-space: nowrap; }
-.dv-dotg span { font-size: 11px; font-weight: 800; color: var(--muted); }
+/* 4.6.0: the day's grid. The Game of the day runs the full width on top, the rest two across, teams stacked like a score bug */
+.dv-dots { --pk-okf: #1E8E55; --pk-no: var(--live); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.dv-dotg { min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--raise); color: var(--ink); font: inherit; text-align: left; }
+.dv-dotg.gd, .dv-dotg.wd { grid-column: 1 / -1; }
+.dv-dotg > em { align-self: flex-start; padding: 4px 8px; border-radius: 4px; background: #ffd84d; color: #1c1400; font-style: normal; font-size: 12px; font-weight: 800; font-stretch: 84%; line-height: 1.2; }
+.dv-dotg .tms { display: flex; flex-direction: column; gap: 4px; }
+.dv-dotg .tm { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.dv-dotg .badge { flex: none; width: 22px; height: 22px; min-width: 0; font-size: 9px; }
+.dv-dotg b { flex: 1; min-width: 0; font-size: 14px; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+.dv-dotg strong { flex: none; font-size: 16px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.dv-dotg .tm.l { opacity: .72; }
+.dv-dotg .fo { font-size: 12px; font-weight: 800; color: var(--muted); }
+.dv-dotg.gd { padding: 12px; gap: 8px; }
+.dv-dotg.wd .tms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.dv-dotg.gd .badge { width: 36px; height: 36px; font-size: 12px; } .dv-dotg.gd b { font-size: 17px; font-weight: 900; } .dv-dotg.gd strong { font-size: 24px; font-stretch: 72%; }
 .dv-dotg.part { border-color: var(--accent); }
 .dv-dotg.full { border-color: transparent; background: var(--accent-fill); color: var(--on-accent, #fff); } .dv-dotg.full span { color: inherit; }
 .dv-dotg.lk { box-shadow: 0 0 0 2px var(--accent); }
@@ -352,10 +363,12 @@ button.dv-lb { width: 100%; border: 0; border-top: 1px solid var(--line); border
 .dv-opt.miss .dv-mk { color: var(--live); }
 .dv-opt.miss span { text-decoration: line-through; text-decoration-thickness: 2px; }
 .dv-opt.ans { border: 2px dashed #2BB673; }
-.dv-dotg.ok { border-color: transparent; background: #1E8E55; color: #fff; }
-.dv-dotg.no { border-color: transparent; background: var(--live); color: #fff; }
-.dv-dotg.mix { border-color: transparent; background: linear-gradient(90deg, #1E8E55 0 var(--rp), var(--live) var(--rp) 100%); color: #fff; }
-.dv-dotg.ok span, .dv-dotg.no span, .dv-dotg.mix span { color: inherit; }
+.dv-dotg.ok, .dv-dotg.no, .dv-dotg.mix { padding-bottom: 0; overflow: hidden; }
+.dv-dotg.ok { border-color: var(--pk-okf); } .dv-dotg.no { border-color: var(--pk-no); }
+.dv-dotg.ok .fo, .dv-dotg.no .fo, .dv-dotg.mix .fo { margin: 2px -10px 0; padding: 6px 10px; color: #fff; font-weight: 900; }
+.dv-dotg.gd .fo { font-size: 14px; } .dv-dotg.gd.ok .fo, .dv-dotg.gd.no .fo, .dv-dotg.gd.mix .fo { margin: 0 -12px; padding: 8px 12px; }
+.dv-dotg.ok .fo { background: var(--pk-okf); } .dv-dotg.no .fo { background: var(--pk-no); }
+.dv-dotg.mix .fo { background: linear-gradient(90deg, var(--pk-okf) 0 var(--rp), var(--pk-no) var(--rp) 100%); }
 /* 3.211.0: the leaderboard ranks by percent right; people under the minimum sit below a quiet divider, unranked */
 .dv-lb.nq > strong, .dv-lb.nq .nm b { color: var(--muted); }
 .dv-lb.nq .bar { background: var(--dim); }

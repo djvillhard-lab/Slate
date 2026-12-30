@@ -6,6 +6,13 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.6.0 (Dec 29, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- What's new: Make Picks has a Yesterday button at the top of the day's card. It shows yesterday's games in the same grid as today's, with each final score and how your picks did: green for right, red for wrong. Keep going back a day at a time. (From Drew's feedback, DJ's idea.)
+- The grid now has team logos, start times and scores. The Game of the day gets the big spot on top, with the other four two by two below it.
+- The Game of the day is always one of the day's picks, starting Dec 30. Today's list was already out without it, so it stays as it is.
+- Under the grid, yesterday's full cards show every pick, what it paid and your friends' picks. Box score opens that game.
+
 ## 4.5.2 (Dec 29, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - The feedback banner on Today's Slate shows once. It stays until you tap it, close it or send feedback, then it's gone for good on that phone. (DJ: "once, until interacted with like our other ones". It was coming back after 30 days.)

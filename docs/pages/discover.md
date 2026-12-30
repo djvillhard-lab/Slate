@@ -188,3 +188,12 @@ DJ, of Santa and a giant egg over "Bowl Tuesday": "What is this picture???"
 
 ## The league row is Home's only (4.4.1, Dec 29, 2026)
 DJ: "Make picks tab doesn't need the filters up top". `dvRender` adds `dvLgBar` to `.dv-pin` only when `dv.tab` is "home" (league pages count as Home). Make Picks goes tabs, then Today / By week / All time. The league row inside By week (`dv.blg`) stays: it narrows the results, it doesn't leave the tab.
+
+## Yesterday in the grid, and the Game of the day always in it (4.6.0, Dec 29, 2026)
+DJ, of Drew's feedback: "easily wants to be able to go back to yesterday and see how his picks did, maybe same look as the grid that you see right away. Make sure the game of the day is always part of the picks and it can be featured in that grid since 5 matchups doesn't fit nicely".
+- `dv.pd` = the earlier day being looked at on Make Picks > Today (empty = today). `dvDayNav` is the button row in the card: Yesterday, then a day at a time back to Dec 2. Home, the other tabs and the picks banner clear it.
+- `dvPast` draws that day by setting `dv.at` while it draws, so `dvDay`, `dvList`, `dvDoc`, `dvLockEv` answer for that day and `dvGame` is the same card as today's. Never leave `dv.at` set after drawing. Scores come from the kept finals; a game nobody picked is read from ESPN's scoreboard. Box score opens through `rgOpen` (137-past-game.js).
+- `dvPgrid`: Game of the day on top, full width; the rest two across; with an odd number left one runs full width (United's game, else the last). 5, 6 and 7 games all fit. The result is a colored strip, so logos and scores stay readable.
+- Server (`daySlate`): from Dec 30 the Game of the day takes one of the five spots whatever its spread. Before 9 AM Central a spot is held until it's picked. `gd` on the game = why it was picked; `gdid` on the list = the pick last looked at. If the pick changes later, the featured spot moves; a game not listed goes on as one extra; listed games never leave. Dec 29's list was already out without its pick (Iowa at Illinois, women's), so it stays.
+- `scripts/slates.py` saves the pick's facts with ESPN's event number as `gotd.g`; without `g` the list waits for the next tick. `DV_GD` names the picks of Dec 27 and 28, from before the list kept them.
+- Check: `shots.py news` with a made-up `/api/play` answer in `--init`, since the picks are private.
