@@ -6,3 +6,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
+| DJ | shared: 290-layout.js | jitter when Slate opens; matchup header names (140-game.js styles) | Dec 30, 01:15 |
