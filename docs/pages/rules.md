@@ -52,3 +52,19 @@ turn on for current users."
 - Golfers are separate: they're part of the golf rules (`rules.golfers`).
 
 - 3.321.6 (DJ: "MLS shows derbies and those derbies aren't relevant to MLS"): the Derbies wording is per soccer league (optInfo rival). RIVALS.soccer got real MLS pairs plus a few Ligue 1/Bundesliga/La Liga ones; ESPN names: "Red Bull New York", "CF Montréal" (matched as "cf montr"), "FC Cologne". Keep tick.py RIVALS in step.
+
+## Two strong teams (4.22.0, DJ Dec 30, 2026)
+DJ: Drew's Saturday had too many games because of national TV. He tried "national TV, power teams, both 70%", then winning records, and landed on:
+"not even for nationally televised, Drew wants both teams 70% but if both teams in a power 5 conference, then do 60%. Not exactly that but something like that."
+- League choice `strong`, men's and women's college hoops, tag "Strong teams" (57). The numbers are in `MATCH.strong` and `winPct`
+  (050-slate-engine.js): 70, 60, and at least five games played (our pick: 70% means little after two or three).
+- `walPower` (Big East counts in hoops) moved from 180-worth-a-look.js into 050-slate-engine.js.
+- Men's (`ncaam`) lost its `national` choice (DJ, same day, on a card: "Replace it for everyone"). Saved rules aren't rewritten: `normLg`, `put` and
+  tick.py's `norm_rules` read a saved men's `national` as `strong` (old formats and all-leagues national TV too). Once someone next changes a
+  setting, the app saves it as `strong`. Setup's "On national TV" answer for men's is now "Two strong teams".
+- Women's (`ncaaw`) has both; choices add up, as the page's "Any one counts" says.
+- `winRec` and `winPct` read the record the day's list was built with (`Rec0`, set in `recApply`, 040-live.js), not the live one: a loss
+  would otherwise drop the game from the slate at the final. tick.py reads the same saved record.
+- Days two and three ahead save only the bigger college games; `big` in slates.py now keeps these too, so games off national TV show early.
+- New user setup, run again: women's `strong` shows as "On national TV" and is kept (232-welcome.js).
+- Copies to keep in step, numbers included: `win_pct` and `strong` in scripts/slates.py (tick.py uses them too), worker/slate-kit.js (email_kit.py), worker/ask.js, the wording in `optInfo`.

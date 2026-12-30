@@ -6,4 +6,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
-| DJ | Slate rules: best games on national TV | 050-slate-engine.js, 180-worth-a-look.js, 040-live.js (records), tick.py, worker/ask.js | Dec 30, 17:47 |

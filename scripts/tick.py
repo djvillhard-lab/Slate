@@ -103,7 +103,7 @@ def ct_hour(t):  # hour in Central; midnight-4 AM counts as late (24-27)
 NATIONAL_TV = ["ABC", "CBS", "NBC", "FOX", "ESPN", "ESPN2", "ESPNU", "ESPNEWS", "TNT", "TBS", "truTV", "NBCSN", "FS1", "FS2", "CBSSN", "USA", "NBA TV", "NHL Network", "MLB Network", "NFL Network", "BTN", "SEC Network", "ACC Network", "CW", "Golf Channel", "Tennis Channel", "beIN SPORTS", "Telemundo", "Universo", "Univision", "TUDN", "UniMás", "ESPN Deportes", "Fox Deportes"]
 NAT_EXTRA = {"nba": ["prime video", "peacock"], "wnba": ["prime video", "ion"], "mlb": ["apple tv", "netflix", "peacock"], "epl": ["cnbc"], "ncaam": ["peacock"], "ncaaf": ["peacock", "prime video"]}
 LG_OPTS = {
-    "ncaaf": ["ranked", "national", "rival", "all"], "ncaam": ["ranked", "national", "rival", "all"], "ncaaw": ["ranked", "national", "rival", "all"],
+    "ncaaf": ["ranked", "national", "rival", "all"], "ncaam": ["ranked", "strong", "rival", "all"], "ncaaw": ["ranked", "national", "strong", "rival", "all"],
     "nfl": ["prime", "division", "rival", "winning", "all"],
     "nba": ["national", "top", "rival", "winning", "cup", "all"], "nhl": ["national", "top", "rival", "winning", "all"], "wnba": ["national", "top", "winning", "all"],
     "mlb": ["national", "rival", "winning", "all"],
@@ -171,11 +171,12 @@ def norm_rules(r):
     if r.get("after") in (0, 17, 18, 19, 20): o["after"] = r["after"]
     if r.get("max") in (0, 4, 6, 8, 10): o["max"] = r["max"]
     def put(k, key, v):
+        if k == "ncaam" and key == "national": key = "strong"
         if key in LG_OPTS.get(k, []): o["by"].setdefault(k, {})[key] = v
     if r.get("v") == 2:
         for k, b in (r.get("by") or {}).items():
             for key in LG_OPTS.get(k, []):
-                v = (b or {}).get(key)
+                v = (b or {}).get(key) or (k == "ncaam" and key == "strong" and (b or {}).get("national"))  # 4.22.0: a saved national TV choice reads as Two strong teams
                 if key in CHOICES and (v in CHOICES[key] or (key == "ranked" and v == "big")): put(k, key, v)
                 elif key not in CHOICES and v is True: put(k, key, True)
     elif any(x in r for x in ("ranked", "leagues", "natLeagues", "national")):
@@ -254,6 +255,7 @@ def match(key, g, v):
     if key == "prime": t = parse(g.get("start")); return 66 if t and ct_hour(t) >= 19 else None
     if key == "division": a, h = NFL_DIV.get(abbr(g, "away")), NFL_DIV.get(abbr(g, "home")); return 56 if a and a == h else None
     if key == "national": return 55 if nat_for(g) else None
+    if key == "strong": import slates; return 57 if slates.strong(g) else None
     if key == "winning": return 52 if win_rec(g, "away") and win_rec(g, "home") else None
     if key == "rival": return 64 if rival_of(g) else None
     if key == "cup": return 54 if re.search(r"nba cup", str(g.get("note") or "") + " " + str(g.get("comp") or ""), re.I) else None

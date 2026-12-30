@@ -61,7 +61,7 @@ export function slateKit(opts) {
   function eventOn(g) { return isEvent(g) && evNameOn(eventKey(g), evGroup(eventKey(g), g.league)); }
   var SOCCER = { mls: 1, epl: 1, ucl: 1, uel: 1, facup: 1, laliga: 1, seriea: 1, bundesliga: 1, ligue1: 1, intl: 1 };
   var LG_OPTS = {
-    ncaaf: ["ranked", "national", "rival", "all"], ncaam: ["ranked", "national", "rival", "all"], ncaaw: ["ranked", "national", "rival", "all"],
+    ncaaf: ["ranked", "national", "rival", "all"], ncaam: ["ranked", "strong", "rival", "all"], ncaaw: ["ranked", "national", "strong", "rival", "all"],
     nfl: ["prime", "division", "rival", "winning", "all"],
     nba: ["national", "top", "rival", "winning", "cup", "all"], nhl: ["national", "top", "rival", "winning", "all"], wnba: ["national", "top", "winning", "all"],
     mlb: ["national", "rival", "winning", "all"],
@@ -86,8 +86,9 @@ export function slateKit(opts) {
    ["DAL", "NYG", "PHI", "WSH", "WAS"], ["CHI", "DET", "GB", "MIN"], ["ATL", "CAR", "NO", "TB"], ["ARI", "LAR", "LA", "SF", "SEA"]].forEach(function (d, i) { d.forEach(function (t) { NFL_DIV[t] = i + 1; }); });
   function normLg(k, b) {
     var ok = LG_OPTS[k], o = {}, any = false; if (!ok || !b || typeof b !== "object") return null;
+    // 4.22.0 (DJ: "Replace it for everyone"): men's college hoops has no national TV choice; a saved one reads as Two strong teams
     ok.forEach(function (key) {
-      var v = b[key];
+      var v = b[key] || (k === "ncaam" && key === "strong" && b.national);
       // "big" (3.321.3): a top-10 team OR two ranked, the setup's Big games + Ranked vs ranked together
       if (CHOICES[key]) { if (CHOICES[key].indexOf(v) !== -1 || (key === "ranked" && v === "big")) { o[key] = v; any = true; } }
       else if (v === true) { o[key] = true; any = true; }
@@ -126,7 +127,7 @@ export function slateKit(opts) {
     var og = r.sports && r.sports.golf; if (og && typeof og === "object" && !r.sports.wgolf && (og.lpga === true || og.majors === true)) {
       o.sports.wgolf = {}; if (og.lpga === true) o.sports.wgolf.lpga = true; if (og.majors === true) o.sports.wgolf.majors = true;
     }
-    function put(k, key, v) { if (!LG_OPTS[k] || LG_OPTS[k].indexOf(key) === -1) return; (o.by[k] = o.by[k] || {})[key] = v; }
+    function put(k, key, v) { if (k === "ncaam" && key === "national") key = "strong"; if (!LG_OPTS[k] || LG_OPTS[k].indexOf(key) === -1) return; (o.by[k] = o.by[k] || {})[key] = v; }
     if (r.v === 2) {
       if (r.by && typeof r.by === "object") Object.keys(r.by).forEach(function (k) { var b = normLg(k, r.by[k]); if (b) o.by[k] = b; });
     } else if ("ranked" in r || "leagues" in r || "natLeagues" in r || "national" in r) {
@@ -143,9 +144,12 @@ export function slateKit(opts) {
     return (g.tv || []).some(function (n) { if (NATIONAL_TV.indexOf(n) !== -1) return true; var l = String(n).toLowerCase(); return x.some(function (e) { return l === e || l.indexOf(e + " ") === 0; }); });
   }
   function winRec(g, s) {
-    var p = String(g[s + "Record"] || "").split("-").map(Number); if (p.length < 2 || p.some(isNaN)) return false;
+    var p = String(g[s + "Rec0"] || g[s + "Record"] || "").split("-").map(Number); if (p.length < 2 || p.some(isNaN)) return false;
     return g.league === "nhl" ? p[0] > p[1] + (p[2] || 0) : p[0] > p[1];   // NHL: wins beat losses + OT losses
   }
+  function winPct(g, s) { var p = String(g[s + "Rec0"] || g[s + "Record"] || "").split("-").map(Number), n = p[0] + p[1]; return n >= 5 ? p[0] * 100 / n : 0; }
+  var WAL_POWER = ["SEC", "Big Ten", "Big 12", "ACC"];
+  function walPower(g, sd) { var c = String(g[sd + "Conf"] || ""); return WAL_POWER.indexOf(c) !== -1 || (g.league !== "ncaaf" && c === "Big East") || (g.league === "ncaaf" && /notre dame/i.test(g[sd] || "")); }
   function standNo(g, s) { var m = /^(\d+)/.exec(String(g[s + "Standing"] || "")); return m ? Number(m[1]) : 0; }
   function bigSix(name) { name = String(name || "").toLowerCase(); return BIG_SIX.some(function (c) { return name.indexOf(c) !== -1; }); }
   function topLabel(k) { return SOCCER[k] ? "Top of table" : "Top teams"; }
@@ -180,6 +184,7 @@ export function slateKit(opts) {
     prime: function (g) { return hourCT(g.start) >= 19 ? ["Prime time", 66] : null; },
     division: function (g) { var a = NFL_DIV[abbr(g, "away")], h = NFL_DIV[abbr(g, "home")]; return a && a === h ? ["Division", 56] : null; },
     national: function (g) { return natFor(g) ? ["National TV", 55] : null; },
+    strong: function (g) { var w = Math.min(winPct(g, "away"), winPct(g, "home")); return w >= 70 || (w >= 60 && walPower(g, "away") && walPower(g, "home")) ? ["Strong teams", 57] : null; },
     winning: function (g) { return winRec(g, "away") && winRec(g, "home") ? ["Winning teams", 52] : null; },
     rival: function (g) { return rivalOf(g) ? ["Rivalry", 64] : null; },
     cup: function (g) { return /nba cup/i.test(String(g.note || "") + " " + String(g.comp || "")) ? ["NBA Cup", 54] : null; },

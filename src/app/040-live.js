@@ -114,7 +114,7 @@
   }
   // put the newest records on a game (games() calls this for every game it hands out)
   function recApply(g) {
-    ["away", "home"].forEach(function (sd) { var r = REC_NOW[recKey(g.league, g[sd])]; if (r && g[sd + "Record"] !== r) g[sd + "Record"] = r; });
+    ["away", "home"].forEach(function (sd) { var r = REC_NOW[recKey(g.league, g[sd])], k = sd + "Rec0"; g[k] = g[k] || g[sd + "Record"]; if (r && g[sd + "Record"] !== r) g[sd + "Record"] = r; });
   }
   // one scoreboard per league and day shown, at most every 30 minutes, never retried on failure; the page redraws
   // only if a record actually changed, and that redraw waits for the finger to lift (liveRender)

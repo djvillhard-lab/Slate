@@ -6,6 +6,11 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.22.0 (Dec 30, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Slate rules, College Hoops: "Two strong teams" replaces "On national TV". Both have won 70% of their games, or 60% if both are in the ACC, Big East, Big Ten, Big 12 or SEC. Women's has both.
+- A loss no longer takes a game off your slate.
+
 ## 4.21.2 (Dec 30, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Game of the day: a primetime NFL game no longer leads just for being in primetime (DJ: "nfl primetime is being ranked too high now"). It still ranks right under the playoffs when neither team has a losing record. With a losing team, it's ranked with the rest of the day's games, with a small boost.

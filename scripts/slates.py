@@ -363,8 +363,17 @@ def build(lg, day, teams, old_ids):
         used.add(gid); g["id"] = gid
     return games
 
+def win_pct(g, side):  # winPct in the app (050-slate-engine.js): 0 until a team has played five
+    try: w, l = [int(x) for x in str(g.get(side + "Record") or "").split("-")][:2]
+    except ValueError: return 0
+    return w * 100 / (w + l) if w + l >= 5 else 0
+def strong(g):
+    """The Slate rules choice "Two strong teams" in college hoops (4.22.0), the same test as MATCH.strong in the app."""
+    w = min(win_pct(g, "away"), win_pct(g, "home"))
+    return g.get("league") in ("ncaam", "ncaaw") and (w >= 70 or (w >= 60 and all(g.get(s + "Conf") in ("SEC", "Big Ten", "Big 12", "ACC", "Big East") for s in ("away", "home"))))
+
 def big(g):
-    return g.get("_mine") or g.get("awayRank") or g.get("homeRank") or any(t in NATIONAL_TV for t in g.get("tv") or [])
+    return strong(g) or g.get("_mine") or g.get("awayRank") or g.get("homeRank") or any(t in NATIONAL_TV for t in g.get("tv") or [])
 
 def clean(gs): return [{k: v for k, v in g.items() if not k.startswith("_")} for g in gs]
 
@@ -581,7 +590,7 @@ def run(dates, on_demand):
         else:
             extra = [g for gs in col.values() for g in gs if big(g)]
             allg = sorted(pro + extra, key=lambda g: g["start"])
-            sb_put(f"slates/{d}", {"date": d, **keep, "updatedAt": stamp, "source": "ESPN feeds; college: national TV, ranked or DJ's teams", "games": clean(allg)})
+            sb_put(f"slates/{d}", {"date": d, **keep, "updatedAt": stamp, "source": "ESPN feeds; college: national TV, ranked, two strong teams or DJ's teams", "games": clean(allg)})
             # a college day that was loaded in full earlier (DJ asked for it) keeps its own documents: refresh them too, or their
             # records go stale (Nov 20, 2026: SIUE showed 2-1 from Nov 11 while it was 4-2, under a correct "4-0 at home" line)
             for lg, gs in col.items():

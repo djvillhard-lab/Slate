@@ -68,8 +68,6 @@
     return (me === "dj" || me === "bro") ? r.on !== false : false;
   }
   // league by league, which games Worth a look can show (3.134.0). Pick any number; a game needs just one. None = every game.
-  var WAL_POWER = ["SEC", "Big Ten", "Big 12", "ACC"];
-  function walPower(g, sd) { var c = String(g[sd + "Conf"] || ""); return WAL_POWER.indexOf(c) !== -1 || (g.league !== "ncaaf" && c === "Big East") || (g.league === "ncaaf" && /notre dame/i.test(g[sd] || "")); }
   function walOpts(k) {
     var L = LEAGUES[k] || {}, n = TOP_N[k] || 4, riv = ["rival", "Rivalries"];
     if (L.college) return [["ranked", "A ranked team"], ["both", "Ranked vs ranked"], ["top10", "A top-10 team"], ["power", "A power conference team"], ["power2", "Power vs power"], riv];
@@ -351,6 +349,7 @@
       case "division": return { t: "Division games", p: "Both teams from the same division." };
       case "winning": return { t: "Winning teams", p: "Both teams have winning records." };
       case "national": return { t: "On national TV", p: k === "nba" ? "ABC, ESPN, NBC, Peacock, Prime Video and NBA TV." : k === "nhl" ? "ABC, ESPN, TNT and NHL Network, not ESPN+ or Hulu." : k === "epl" ? "NBC, USA and CNBC picks, not Peacock-only games." : SOCCER[k] ? "On a TV channel, not a streaming app." : L.college ? "ESPN, ABC, FOX, CBS, NBC and the conference networks." : "A national channel, not local TV or an app." };
+      case "strong": return { t: "Two strong teams", p: "Both have won at least 70% of their games, or 60% if both are in the ACC, Big East, Big Ten, Big 12 or SEC. Any channel, once both have played 5 games." };
       case "all": return { t: "Every game", p: "Every " + (L.name || k) + " game, all day." };
     }
     return { t: key, p: "" };
@@ -362,7 +361,7 @@
     if (key === "bignations") return v === "both" ? "Heavyweight clash" : "Any big nation";
     if (key === "top") return SOCCER[k] ? "Top of the table" : "Top " + (TOP_N[k] || 4) + " teams";
     if (key === "rival") return SOCCER[k] ? "Derbies" : "Rivalries";
-    return { cup: "NBA Cup", prime: "Prime time", division: "Division games", winning: "Winning teams", national: "National TV", all: "Every game", english: "English clubs", knockout: "Knockouts", usa: "USA", competitive: "Games that count" }[key] || key;
+    return { cup: "NBA Cup", prime: "Prime time", division: "Division games", winning: "Winning teams", national: "National TV", strong: "Two strong teams", all: "Every game", english: "English clubs", knockout: "Knockouts", usa: "USA", competitive: "Games that count" }[key] || key;
   }
   function optPhrase(k, key, v) {
     if (key === "ranked") return v === "both" ? "with two ranked teams" : v === "top10" ? "with a top-10 team" : v === "big" ? "with a top-10 team or two ranked teams" : "with a ranked team";
@@ -371,7 +370,7 @@
     if (key === "bignations") return v === "both" ? "between big nations" : "with a big nation";
     if (key === "top") return SOCCER[k] ? "between top-" + (TOP_N[k] || 4) + " clubs" : "between top-" + (TOP_N[k] || 4) + " teams";
     if (key === "rival") return SOCCER[k] ? "in a derby" : "between rivals";
-    return { cup: "in the NBA Cup", prime: "in prime time", division: "between division rivals", winning: "between winning teams", national: "on national TV", english: "with an English club", knockout: "in the knockout rounds", usa: "with the USA", competitive: "that count" }[key] || "";
+    return { cup: "in the NBA Cup", prime: "in prime time", division: "between division rivals", winning: "between winning teams", national: "on national TV", strong: "between two strong teams", english: "with an English club", knockout: "in the knockout rounds", usa: "with the USA", competitive: "that count" }[key] || "";
   }
   function rulesSentence() {
     var r = state.rules, parts = [], groups = {}, order = [];

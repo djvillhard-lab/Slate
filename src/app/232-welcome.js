@@ -49,7 +49,8 @@
     var big = L.college ? "A top-10 team is playing." : k === "nfl" || k === "mlb" ? "Both teams have winning records." : k === "epl" ? "Big Six clashes, and two top-" + n + " clubs." : k === "ucl" || k === "uel" ? "Two of Europe's giants: Real Madrid, Barcelona, Bayern, PSG, Man City and the like." : k === "facup" ? "A Big Six club is playing." : k === "intl" ? "Two big nations: Argentina, Brazil, France, England, Spain and the like." : "Two top-" + n + " teams in their " + (soc ? "table." : "conference.");
     out.push(["big", "Big games", big]);
     if (L.college) out.push(["rr", "Ranked vs ranked", "Two AP Top 25 teams."]);
-    out.push(k === "nfl" ? ["tv", "Prime time", "Thursday, Sunday and Monday nights."] : ["tv", "On national TV", optInfo(k, "national").p]);
+    var tv = optInfo(k, k === "ncaam" ? "strong" : "national");
+    out.push(k === "nfl" ? ["tv", "Prime time", "Thursday, Sunday and Monday nights."] : ["tv", tv.t, tv.p]);
     if (has("rival")) out.push(["riv", soc ? "Derbies" : "Rivalries", optInfo(k, "rival").p + (k === "nfl" ? " Division games too." : "")]);
     var tour = { ncaaf: ["Bowls and the Playoff", "Conference title games, bowls and the College Football Playoff."], ncaam: ["Tournaments", "Holiday events, conference challenges, conference tournaments and March Madness."], nfl: ["Playoffs", "The playoffs and the Super Bowl."], nba: ["NBA Cup and playoffs", "Every Cup game, the play-in and the playoffs."], nhl: ["Playoffs and outdoor games", "The Stanley Cup playoffs, the Winter Classic and other special games."], wnba: ["Playoffs", "The WNBA playoffs and Finals."], mlb: ["Postseason", "The Wild Card round through the World Series."], ucl: ["Knockout rounds", "The round of 16 through the final."], intl: ["Games that count", "World Cup and qualifiers, Nations League, Gold Cup, Copa América, the Euros. No friendlies."], mls: ["Playoffs and finals", "MLS Cup playoffs and finals."] };
     tour.uel = tour.ucl;
@@ -72,7 +73,7 @@
     if (ans.mine) return { by: by, evg: evg };
     if (ans.big) { var L = LEAGUES[k] || {}; if (L.college) on("ranked", "top10"); else if (k === "nfl" || k === "mlb") on("winning"); else if (k === "epl") { on("bigsix", "both"); on("top"); } else if (k === "ucl" || k === "uel") on("bigclubs", "both"); else if (k === "facup") on("bigsix", "any"); else if (k === "intl") on("bignations", "both"); else on("top"); }
     if (ans.rr) on("ranked", ans.big ? "big" : "both");  // both ticked: a top-10 team OR two ranked teams
-    if (ans.tv) on(k === "nfl" ? "prime" : "national");
+    if (ans.tv) on(k === "nfl" ? "prime" : k === "ncaam" || ans.tv === "strong" ? "strong" : "national");
     if (ans.riv) { on("rival"); if (k === "nfl") on("division"); if (k === "ncaaf") evg.push("ncaaf:classics"); }
     if (ans.tour) {
       var G = { ncaaf: ["cfp", "bowls", "confchamp"], ncaam: ["ncaa"], ncaaw: ["ncaa"], nfl: ["sb", "playoffs"], nba: ["cup", "playoffs"], nhl: ["playoffs", "outdoor"], wnba: ["playoffs"], mlb: ["playoffs"] };
@@ -89,7 +90,7 @@
     var a = {}, g = function (x) { return !!groups[x]; };
     if (b.all) a.all = true;
     if (b.ranked === "big") { a.rr = true; a.big = true; } else if (b.ranked === "both") a.rr = true; else if (b.ranked || b.winning || b.top || b.bigclubs || b.bignations || b.bigsix) a.big = true;
-    if (b.national || b.prime) a.tv = true;
+    if (b.national || b.prime) a.tv = true; else if (b.strong) a.tv = "strong";
     if (b.rival || b.division) a.riv = true;
     if (b.cup || b.knockout || b.competitive || Object.keys(groups).some(function (x) { return groups[x] && x.split(":")[0] === k && x !== "ncaaf:classics"; })) a.tour = true;
     if (k === "ncaaf" && g("ncaaf:classics")) a.riv = true;
