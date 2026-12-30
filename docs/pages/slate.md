@@ -416,3 +416,8 @@ DJ: "Motor city won hole 3 should show as a one liner like the football one. All
 ## Game count on future days (4.22.3, Dec 30)
 - DJ: "Show how many games on slate that day, for future days". The day line only had the count within a day of today; `n3Top` (283-three-pages.js) now adds it for any future day ("In 3 days · 10 games"). It's your own slate's count, and there is none until that day's games are loaded. Days before yesterday still show no count (not asked for).
 - Two pages on the open Duo: the day line ran under the Settings button (today's too), so there it is 12px with no calendar mark (097-panes.css, end). The date is still tappable.
+
+## Player-and-team headlines (4.24.6, Dec 30)
+- DJ: "Comma error on Dayton game" ("Dockery, La Salle Explorers to visit Derkack , Dayton Flyers", ESPN's own text). `pvBlandHead` now drops a headline that is only names, a host/visit/face/square off verb and more names, with players on either side and "to visit" / "to host". Saved lines are checked too. Run against the 273 games with ESPN headlines from Dec 27 to 31, it dropped five more, all of this kind, and no real storyline.
+- A space before a comma, semicolon or colon is removed from ESPN's headline when it's read.
+- `pvMatchOpen` ignores hyphens in names: ESPN's "SIU-Edwardsville plays Lindenwood, seeks 5th straight home win" got past it and landed on Lindenwood's row.

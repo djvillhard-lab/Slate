@@ -952,7 +952,7 @@
       if (sport !== "soccer" && w.length >= 2 && !w.some(isNaN) && w[0] + w[1] >= 3 && !pvAllHome(T[i], w[0], w[1]) && spNew(i, w[0], w[1]) && !c.some(function (x) { return x.k === "perf|" + i || x.k === "bad|" + i || x.k === "good|" + i; }))
         add("split|" + i, 12 + Math.abs(w[0] / (w[0] + w[1]) - 0.5) * 6, T[i].name + " are " + r0 + " " + (i === H ? "at home" : "on the road")); });
     // ESPN's preview headline: a solid fallback
-    var hd = String(((sum.article || {}).headline) || "").trim();
+    var hd = String(((sum.article || {}).headline) || "").trim().replace(/\s+(?=[,;:])/g, "");   // ESPN's own typo: "Derkack , Dayton"
     // 3.183.3 (DJ: "One liner for ND says they're ranked 3 while the matchup shows 4"): ESPN's headline carries its own ranking
     // (here the playoff committee's); its "No. N Team" is rewritten to the card's ranking, or dropped when the card shows none
     ids.forEach(function (i) { var w = String(T[i].full || "").split(" "), nms = [w.slice(0, -1).join(" "), w.slice(0, -2).join(" "), T[i].full, w[0]].filter(function (x) { return x && x.length >= 3; });
@@ -1133,7 +1133,8 @@
   function pvMatchOpen(t, names) {
     // "Miami (FL) hosts…", "Loyola (MD) faces Dayton…" (3.208.1, DJ: the Dayton line "reads weirdly"): the tag goes, and a school's
     // first word counts as its name here
-    t = String(t || "").trim().replace(/\b(?:No\.|#)\s*\d+\s+/gi, "").replace(/\s*\([^)]{1,12}\)/g, "");
+    t = String(t || "").trim().replace(/\b(?:No\.|#)\s*\d+\s+/gi, "").replace(/\s*\([^)]{1,12}\)/g, "").replace(/-/g, " ");   // "SIU-Edwardsville" is SIU Edwardsville
+    names = (names || []).map(function (x) { return String(x || "").replace(/-/g, " "); });
     names = (names || []).concat((names || []).map(function (x) { var w0 = String(x || "").split(" ")[0]; return w0.length >= 4 && !/^(North|South|East|West|Saint|State|Santa|San|Little|Grand|Old|Long)$/i.test(w0) ? w0 : ""; }));
     names = (names || []).filter(function (x) { return x && String(x).length >= 2; }).map(function (x) { return String(x).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).sort(function (a, b) { return b.length - a.length; });
     if (!names.length) return false;
@@ -1144,12 +1145,15 @@
   }
   function pvBlandHead(t, names) {
     // ranks are on the card already (DJ, Nov 19: "No. 8 Houston faces No. 11 Kansas" is repetitive): "No. 8", "#8", "8th-ranked" don't count as a number
-    t = String(t || "").trim().replace(/\b(?:No\.|#)\s*\d+\s+/gi, "").replace(/\b\d+(?:st|nd|rd|th)[- ]ranked\s+/gi, "").replace(/^(?:top-\d+|ranked)\s+/i, ""); if (!t || /\d/.test(t)) return false;
+    t = String(t || "").trim().replace(/\s+(?=[,;:])/g, "").replace(/\b(?:No\.|#)\s*\d+\s+/gi, "").replace(/\b\d+(?:st|nd|rd|th)[- ]ranked\s+/gi, "").replace(/^(?:top-\d+|ranked)\s+/i, ""); if (!t || /\d/.test(t)) return false;
     var esc = function (x) { return String(x).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); };
     // change 2 (the review: "Diop and UMKC host SIU-Edwardsville", "Sanders leads Air Force against Eastern Kentucky"): names, a host/visit/
     // face/lead verb and more names, with no number or reason, are bland even when ESPN's headline spells the teams differently from its data
     var CAP = "[A-Z][\\w'.&-]*(?: (?:of |de |la )?[A-Z(][\\w'.&()-]*)*";
-    if (new RegExp("^" + CAP + "(?:(?:, | and )" + CAP + ")* (?:hosts?|visits?|faces?|takes? on|meets?|welcomes?|plays?|leads? (?:the )?" + CAP + " (?:against|vs\\.?|into|past)) (?:the )?" + CAP + "(?: (?:in|at) [^;]+)?$").test(t)) return true;
+    // Dec 30, 2026 (DJ: "Comma error on Dayton game": "Dockery, La Salle Explorers to visit Derkack , Dayton Flyers"): "to visit",
+    // "square off against" and a player named on either side of the verb are the same bland headline
+    var LIST = "(?:the )?" + CAP + "(?:(?:,? and |, )(?:the )?" + CAP + ")*";
+    if (new RegExp("^" + LIST + " (?:(?:to|will) )?(?:hosts?|visits?|faces?|takes? on|meets?|welcomes?|plays?|battles?|(?:squares?|faces?) off (?:with|against)|leads? " + LIST + " (?:against|vs\\.?|into|past)) " + LIST + "(?: (?:in|at) [^;]+)?$").test(t)) return true;
     names = (names || []).filter(function (x) { return x && String(x).length >= 2; }).sort(function (a, b) { return b.length - a.length; });
     if (!names.length) return false;
     var N = "(?:" + names.map(esc).join("|") + ")";

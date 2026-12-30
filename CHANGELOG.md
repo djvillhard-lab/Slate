@@ -6,6 +6,12 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.24.6 (Dec 30, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- One-liners (DJ: "Comma error on Dayton game"): the Dayton card said "Dockery, La Salle Explorers to visit Derkack , Dayton Flyers", an ESPN headline with a stray space in it. Headlines that only name the two teams and a player from each no longer show, on any game.
+- The Lindenwood card had the same kind of line under the wrong team ("LIN: SIU-Edwardsville plays Lindenwood, seeks 5th straight home win"). That one is gone too.
+- A stray space before a comma in any other ESPN headline is cleaned up.
+
 ## 4.24.5 (Dec 30, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Finished soccer matches use the same dropdowns as the preview (DJ: "Yes, do those too"): how it was won, what it means, videos, match summary, lineups, team stats, the table and The Athletic are each one line you tap open.
