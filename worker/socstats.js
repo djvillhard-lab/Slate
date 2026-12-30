@@ -9,7 +9,8 @@ const POS_KEEP = 86400, FIN_KEEP = 6 * 3600, LIVE_KEEP = 60;
 const KEEP = new Set(("minutes totalGoals penaltyKickGoals goalAssists shotAssists bigChanceCreated shotsOnTarget bigChanceMissed wonContest touchesInOppBox accuratePasses inaccuratePasses " +
   "successfulFinalThirdPasses accurateLongBalls accurateCrosses effectiveTackles interceptions totalClearance outfielderBlock blockedShots ballRecovery aerialsWon duelsLost foulsSuffered foulsCommitted turnover offsides " +
   "redCards secondYellow yellowCards ownGoals penaltyKickConceded penaltyKicksMissed goalsConceded saves goalsPrevented penaltyKicksSaved goodHighClaim accurateKeeperSweeper touches").split(" "));
-const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+let why = "";   // what ESPN said last when it said no, for the error answer
+const get = (u) => fetch(u, { headers: { "user-agent": "Slate" } }).then((r) => { if (!r.ok) why = String(r.status); return r.ok ? r.json() : null; }).catch((e) => { why = String(e).slice(0, 80); return null; });
 
 export function trim(d) {
   const st = {}; (((d || {}).splits || {}).categories || []).forEach((c) => (c.stats || []).forEach((x) => { if (KEEP.has(x.name) && x.value) st[x.name] = x.value; }));
@@ -39,7 +40,7 @@ export async function socStatsRoute(req, url, ctx, { json }) {
     return m;
   });
   const out = await statsFor(ev, tid, ids, pos), n = Object.keys(out.st).length;
-  if (!n) return json({ error: "ESPN didn't answer" }, 502);
+  if (!n) return json({ error: "ESPN didn't answer", why }, 502);
   const res = new Response(JSON.stringify(out), { headers: { "content-type": "application/json", "cache-control": "public, max-age=" + (out.fin && n === ids.length ? FIN_KEEP : LIVE_KEEP) } });
   ctx.waitUntil(cache.put(key, res.clone()));
   return res;

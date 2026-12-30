@@ -123,7 +123,14 @@
       if (c.busy || (c.done && c.n === ids.length) || Date.now() - c.at < 118000) return;
       c.at = Date.now(); c.busy = true;
       jobs.push(rkFetch("/api/socstats?ev=" + by[k][0].ev + "&tid=" + by[k][0].tid + "&p=" + ids.join(",")).then(function (j) {
-        c.busy = false; c.back = true; if (!j || !j.st) { bad = true; return; }
+        // the server couldn't: read them from ESPN on the phone, the way the lineup does
+        if (j && j.st) return j;
+        var st = {}, one = by[k][0], subs = by[k].some(function (r) { return !r.who.role; });
+        return Promise.all(ids.map(function (id) { return socRtStat("eng.1", one.ev, one.tid, id).then(function (x) { if (x) st[id] = x; }); }).concat(subs ? socRtSquad("epl", one.tid) : [])).then(function () {
+          return Object.keys(st).length ? { st: st, pos: socRtPos[one.tid], fin: !one.live } : null;
+        });
+      }).then(function (j) {
+        c.busy = false; c.back = true; if (!j) { bad = true; return; }
         c.st = j.st; c.pos = j.pos || {}; c.n = ids.length; c.done = j.fin && Object.keys(j.st).length === c.n;
       }));
     });
