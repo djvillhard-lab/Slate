@@ -170,6 +170,7 @@
     col.appendChild(top);
     var body = el("div", "sm-body"); col.appendChild(body);
     if (state.date !== t) body.appendChild(smBtn("Go to today", function () { smSetDate(todayInHome()); }, "wide main"));
+    var bd = state.date === t && bdCard(true, true); if (bd) body.appendChild(bd);  // LeBron's birthday (293-birthday.js)
     var live = [], next = [], done = [];
     list.forEach(function (g) { var k = status(g).kind; (k === "live" ? live : k === "over" ? done : next).push(g); });
     if (!list.length) {

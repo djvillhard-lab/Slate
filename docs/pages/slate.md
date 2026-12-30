@@ -3,10 +3,10 @@ Last updated: Nov 17, 2026, 3.77.0
 
 ## Done
 - 4.20.0 (DJ, Dec 30: "Add something special for LeBron's birthday ... a banner that says to press it"): `293-birthday.js` +
-  `styles/147-birthday.css`, Dec 30, 2026 only (`BD_DAY`), for everyone but Simple mode. ESPN's headshot, never edited; the rest is
-  drawn. The popup is a `.sheet-backdrop.open`, so swipes and the Game of the day visual wait while it's up. Banner order: after a friend request until it's opened,
+  `styles/147-birthday.css`, Dec 30, 2026 only (`BD_DAY`), for everyone, Simple mode too since 4.20.2 (DJ: "for everyone today"). ESPN's headshot, never edited; the rest is
+  drawn. The popup is a `.sheet-backdrop.open`, so swipes and the Game of the day visual wait while it's up. Banner order: first of all until it's opened (4.20.2),
   then last (`slate-bday-lbj` on the phone: "seen", or "hid" once closed). **To do after Dec 30:** delete both files, the two `bdCard` calls in
-  `renderLineup`, the line in shell.html and this feature's line in DESIGN.md, or reuse it for the next birthday.
+  `renderLineup`, the one in `smHome` (287-simple.js), the line in shell.html and this feature's line in DESIGN.md, or reuse it for the next birthday.
 - 4.0.8 (DJ, Dec 29: "Do both", raise the size limit for now and clear out unused code, then lower it again): app-wide cleanup, limit back at
   728 / 2,430 KB (757 / 2,527 since that evening, DJ's yes). How it was found: functions nothing can reach, pages nothing opens (Player rankings), style rules for classes nothing makes, and
   style settings the same selector always overrides later. Paused features live in `docs/retired/` now, each with how to bring it back.
@@ -35,7 +35,7 @@ Last updated: Nov 17, 2026, 3.77.0
   today's games (one pick counts as made, our reading). Tap, close or pick ends it for that day (`slate-picks-hid` = the day, on
   this phone only). Off in Simple mode and during the tour. It reads two small documents (the day's list, the week's picks) and
   asks the server to build the list at most once a visit.
-  **One banner at a time:** order is new iPhone version, friend request, birthday (4.20.0), app tour, picks, feedback (4.5.0, `sfbCard`, see feedback.md). All that apply are drawn and
+  **One banner at a time:** order is new iPhone version, friend request, app tour, picks, feedback (4.5.0, `sfbCard`, see feedback.md). All that apply are drawn and
   050-ux-review.css shows the first; the "New designs" bubble and DJ's "New visual" strip check `slBan()`. A new banner on the
   slate goes in the list in `renderLineup` with class `app-upd`, never beside it.
   Checked with `shots.py lineup --readonly --doc newsdeep/play-day-<day>=... --doc newsdeep/play-test-<Monday>=...`.

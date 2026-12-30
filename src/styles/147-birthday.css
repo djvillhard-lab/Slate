@@ -27,3 +27,7 @@
 @keyframes bdFl { from { transform: scale(.85,.8) rotate(-4deg); } to { transform: scale(1.05,1.15) rotate(4deg); } }
 @keyframes bdPuff { 0% { opacity: 0; transform: scale(.3); } 18% { opacity: .95; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(2.1); } }
 @keyframes bdConf { 0% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(.1,.7,.4,1); } 35% { opacity: 1; transform: translate(calc(var(--dx) * .7), var(--up)) rotate(calc(var(--r) * .4)); animation-timing-function: cubic-bezier(.5,0,.9,.7); } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)); } }
+/* first in line that day, even before a new iPhone version; bigger words in Simple mode */
+#view-lineup:has(.bd-1) > #app-upd { display: none; }
+#lineup-body > .bd-1.app-upd { display: flex !important; }
+#sm .bd-1 { margin: 0; } #sm .bd-1 b { font-size: 1.3em; } #sm .bd-1 em { font-size: 1.1em; }

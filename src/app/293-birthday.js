@@ -7,9 +7,10 @@
   function bdSet(v) { try { localStorage.setItem(BD_KEY, v); } catch (e) {} }
   // first: the call for the front of the line. Once opened, the banner goes to the back of it, so the others get their turn and
   // the popup can still be opened again. Closing the banner puts it away for good
-  function bdCard(first) {
-    var was = bdGet(); if (todayInHome() !== BD_DAY || smOn() || tour.open || was === "hid" || !!was === !!first) return null;
-    var c = el("div", "app-upd"), go = el("button", "au-go bd-go"), im = el("img"), sp = el("span"), x = el("button", "au-x", "\u2715"); c.id = "bday-card"; go.type = x.type = "button";
+  // 4.20.x (DJ: "for everyone today"): ahead of every other banner until opened, and at the top of Simple mode (sm), which has no others
+  function bdCard(first, sm) {
+    var was = bdGet(); if (todayInHome() !== BD_DAY || smOn() !== !!sm || tour.open || was === "hid" || (!sm && !!was === !!first)) return null;
+    var c = el("div", "app-upd"), go = el("button", "au-go bd-go"), im = el("img"), sp = el("span"), x = el("button", "au-x", "\u2715"); c.id = "bday-card"; if (first) c.classList.add("bd-1"); go.type = x.type = "button";
     im.alt = ""; im.src = BD_IMG; im.addEventListener("error", function () { im.remove(); }); go.appendChild(im);
     sp.appendChild(el("b", null, "It's LeBron's birthday")); sp.appendChild(el("em", null, "Tap for a surprise.")); go.appendChild(sp);
     go.addEventListener("click", bdOpen);
