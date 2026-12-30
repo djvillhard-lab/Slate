@@ -144,13 +144,13 @@ export function hockeyFacts(G, reads, last, past, stop) {
   const top = { home: 0, away: 0 }; goals.forEach((x) => { top.home = Math.max(top.home, x.lead); top.away = Math.max(top.away, -x.lead); }); for (const s of ["home", "away"]) if (top[s] >= 2 && (L.lead * (s === "home" ? 1 : -1)) <= top[s] - 2) add(`The ${side(G, s)} led by ${top[s]} earlier.`);
   if (goals.length && L.T - goals[goals.length - 1].T >= 1200) add(`No goals in the last ${Math.floor((L.T - goals[goals.length - 1].T) / 60)} minutes of play.`); else if (!goals.length && L.T >= 900) add(`No goals yet, ${Math.floor(L.T / 60)} minutes in.`);
   // teams: the season, power plays, faceoffs, hits, giveaways, blocks
-  T.forEach((t) => { const p = PT[t.id] || {}; if (p.gf && p.ga) add(`${t.name} this season: ${p.gf} goals scored and ${p.ga} allowed a game.`); });
+  T.forEach((t) => { const p = PT[t.id] || {}; if (p.gf && p.ga) add(`${t.name} this season: ${p.gf} goals scored and ${Math.round(p.ga * 10) / 10} allowed a game.`); });
   T.forEach((t) => { const b = G.tbox[t.id] || {}, g = goals.filter((x) => x.tid === t.id && x.str === "power-play").length, n = b.powerPlayOpportunities; if (n >= 2) add(`${t.name} power play today: ${Math.max(g, b.powerPlayGoals)} for ${n}.${pp === t ? " That count may include the one going on now." : ""}`); });
   const by = (t, k) => P.filter((x) => x.kind === k && x.tid === t.id).length, pair = (k) => T.map((t) => by(t, k)), diff = (label, k, min, d) => { const v = pair(k); if (v[0] + v[1] >= min && Math.abs(v[0] - v[1]) >= d) add(`${label}: ${A.name} ${v[0]}, ${H.name} ${v[1]}.`); };
   diff("Faceoffs won", "fo", 20, 8); diff("Hits", "hit", 16, 7); diff("Giveaways", "give", 10, 5);
   // goalies
   T.forEach((t) => { const id = goalieOf(G, t.id), q = PP[id], opp = T.find((x) => x !== t); if (!id) return; const sv = saves(G, id), ga = goals.filter((x) => x.tid === opp.id && x.str !== "empty-net").length, a = avgOf(q, "sv"), g = ((q || {}).ga || []).slice(0, 3);
-    if (sv >= 5) add(`${nm(id)} (${t.name}), goalie: ${count(sv, "save")} so far; the ${t.name} have allowed ${count(ga, "goal")}.${a != null ? ` This season before today: ${Math.round(a)} saves a game over ${q.sv.length} games; goals allowed in the last 3: ${g.join(", ")}.` : ""}`); });
+    if (sv >= 5) add(`${nm(id)} (${t.name}), goalie: ${count(sv, "save")} so far; the ${t.name} have allowed ${count(ga, "goal")}.${a != null ? ` He makes ${Math.round(a)} saves in a usual game this season; goals allowed in the last 3: ${g.join(", ")}.` : ""}`); });
   // skaters: who has points or shots today, and the season's scorers who have been quiet
   const ids = [...new Set([...goals.flatMap((x) => [x.aid, ...x.ast]), ...P.filter((x) => x.sog).map((x) => x.aid), ...hockeyStars(G)])].filter((id) => G.names[id] && !G.names[id].goalie), line = ids.map((id) => Object.assign({ id, q: PP[id] }, skater(G, id)));
   const szn = (o) => { const q = o.q; if (!q || q.g < 5 || !q.pts || !q.gl) return ""; const n = q.pts.length, l5 = q.pts.slice(0, 5), g5 = q.gl.slice(0, 5); const sum = (a) => a.reduce((x, y) => x + y, 0), gp = (a, b) => `${count(sum(a), "goal")} and ${count(sum(b), "point")}`; return ` Before today: ${gp(q.gl, q.pts)} in his last ${n} games; ${gp(g5, l5)} in his last 5.`; };
@@ -181,6 +181,8 @@ export const HOCKEY_WORDS = {
   game: "hockey",
   why: (F, m) => (m.why === "a long stretch" ? "a few minutes have gone by since the last line" : m.why === "a goal was just scored" ? "a goal was just scored: say what it changes or what led to it, not that it happened" : m.why),
   tips: `- "Shots" here always means shots on goal. More shots does not mean a team is playing better: say what the numbers show, no more.
+- Always write the word: "5 shots", "2 goals", "24 saves". A bare "5 in the last 6 minutes" reads like goals. Saves are not shots faced, and not goals allowed.
+- Never say who is getting a player the puck, who is tired, or that a team is due.
 - A goalie's saves, a scorer's streak or drought, and who has had the puck lately make better lines than faceoffs or hits.
 - After a penalty, say what the power play means in this game, only from the facts.`,
   feel: `- "Harlan has 5 goals in his last 5 games, and he already has four shots today."
