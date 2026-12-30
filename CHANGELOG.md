@@ -6,6 +6,11 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.22.3 (Dec 30, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Slate: every future day says how many games are on your slate, like today and tomorrow ("In 3 days · 10 games").
+- Unfolded Duo, two pages: the line under the title no longer runs under the Settings button.
+
 ## 4.22.2 (Dec 30, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Box Office football (DJ: "just show the players best stats to fit on one line"): yards, then touchdowns, then what fits. Tap for the full stats.

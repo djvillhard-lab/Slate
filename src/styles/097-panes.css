@@ -225,3 +225,8 @@ html.pn-rail[data-nav3][data-n3bar]:not([data-l5]) .n3.n3-away > :not(.n3-scrim)
 /* a page with Back: the left page's Back and layout button move to its outer corner */
 html.pn-rail.pn-left[data-nav3]:not([data-side]) nav.dock:not(#_):not(#_) { right: auto !important; left: 12px !important; }
 html.pn-rail.pn-left[data-nav3] .n3-lay2:not(#_) { right: auto; left: 74px; }
+/* 4.22.3: two pages side by side: the day line ("In 3 days · 10 games") stops before the Settings button */
+@media (max-width: 420px) {
+  html.in-pane #title-d .dpick svg { display: none; }
+  html.in-pane #day-label:not(#_) { font-size: 12px; }
+}
