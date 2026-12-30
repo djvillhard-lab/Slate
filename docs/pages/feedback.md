@@ -1,5 +1,5 @@
 # Send feedback
-Last updated: Nov 16, 2026, 3.56.0
+Last updated: Dec 29, 2026, 4.5.0
 
 ## Done
 - Settings → **Send feedback** (button above Reset the app): a sheet with Problem / Idea / Other, a text box, an
@@ -25,6 +25,14 @@ Last updated: Nov 16, 2026, 3.56.0
   switch on each item (tap the item, then "Mark addressed" or "Open it again").
 
 - 3.100.0: the worker sends DJ a push (his own `prefs/push` list, Apple and web push) as soon as an item is saved (`tellDJ` in `worker/feedback.js`). The test account's sends are never stored, so they never push. An hourly check in DJ's Claude project ("New Slate feedback alert") also posts new items in the feedback thread.
+
+- 4.5.0 (DJ, Dec 29: "make a banner for leaving feedback ... Add for me and I'll approve for everyone"; "its own button in
+  settings"): **admin only until DJ approves it for everyone. To turn it on, set `SFB_ALL = true` in `225-feedback.js`**, then
+  consider a mention in the app tour (it shows Settings) and update the row list in `docs/pages/settings.md`.
+  - `sfbPlace()` (called by `setPagesDraw`) puts the one button last on the main Settings page, or on Help and about for others.
+  - `sfbCard()` is the slate banner, last in the banner order. It opens Settings with the sheet over it, so closing the sheet
+    shows where the button lives. Tapping, closing or sending any feedback hides it for 30 days on that phone
+    (`slate-sfb-hid`; our choice, DJ didn't say how often). Off in Simple mode and during the tour.
 
 ## Open
 - No in-app inbox for DJ yet (the report lives in the Claude project, as DJ asked).

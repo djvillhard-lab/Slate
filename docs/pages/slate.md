@@ -28,7 +28,7 @@ Last updated: Nov 17, 2026, 3.77.0
   today's games (one pick counts as made, our reading). Tap, close or pick ends it for that day (`slate-picks-hid` = the day, on
   this phone only). Off in Simple mode and during the tour. It reads two small documents (the day's list, the week's picks) and
   asks the server to build the list at most once a visit.
-  **One banner at a time:** order is new iPhone version, friend request, app tour, picks. All that apply are drawn and
+  **One banner at a time:** order is new iPhone version, friend request, app tour, picks, feedback (4.5.0, `sfbCard`, admin only for now, see feedback.md). All that apply are drawn and
   050-ux-review.css shows the first; the "New designs" bubble and DJ's "New visual" strip check `slBan()`. A new banner on the
   slate goes in the list in `renderLineup` with class `app-upd`, never beside it.
   Checked with `shots.py lineup --readonly --doc newsdeep/play-day-<day>=... --doc newsdeep/play-test-<Monday>=...`.

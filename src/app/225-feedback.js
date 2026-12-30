@@ -4,6 +4,10 @@
   // Saved privately through /api/feedback (worker/feedback.js); a daily report in DJ's Claude project lists new items.
   // Everything here is inside its own function so its names can't collide with other pages (the thumbs feature
   // uses fb*, so this uses sfb*).
+  // 4.5.0 (DJ, Dec 29: "make a banner for leaving feedback ... Add for me and I'll approve for everyone"): Send feedback is a
+  // button on the main Settings page, and a banner on today's slate leads to it. Admin only until SFB_ALL is true.
+  var SFB_ALL = false, sfbCard, sfbPlace;
+  function sfbFor() { return SFB_ALL || isAdmin(); }
   (function () {
     var sfb = { kind: "bug", shot: "", lastPage: "", lastDetail: "", busy: false };
     var CSS = [
@@ -20,6 +24,7 @@
       ".sfb-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }",
       ".sfb-head span { color: var(--dim); font-size: 13px; }"
     ].join("\n");
+    var IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg>';
     var KINDS = [["bug", "Problem"], ["idea", "Idea"], ["other", "Other"]];
     var PH = { bug: "What went wrong, and what did you expect?", idea: "What would make Slate better?", other: "Tell DJ anything" };
 
@@ -47,7 +52,7 @@
     function layout() {
       var w = window.innerWidth, ht = window.innerHeight, m = "";
       try { m = deviceMode(); } catch (e) {}
-      var s = m === "duo" ? (isDuo ? "iPhone Duo, open" : "iPhone Duo, folded") : m === "iphone" ? "iPhone" : (m || "phone");
+      var s = m === "duo" ? (isDuo || document.documentElement.classList.contains("open-duo") ? "iPhone Duo, open" : "iPhone Duo, folded") : m === "iphone" ? "iPhone" : (m || "phone");
       try { if (typeof NATIVE !== "undefined" && NATIVE && NATIVE.strip) s += ", side column"; } catch (e) {}
       return { device: s, screen: w + "×" + ht + (w > ht ? " sideways" : "") };
     }
@@ -67,7 +72,7 @@
       var acts = document.getElementById("help-acts") || document.querySelector("#view-settings .set-acts");  // Settings > Help and about (3.175.0)
       if (acts) {
         var b = el("button", "navrow sa"); b.type = "button"; b.id = "set-sfb";
-        b.innerHTML = '<i class="sa-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg></i>' +
+        b.innerHTML = '<i class="sa-ic">' + IC + '</i>' +
           '<span><b>Send feedback</b><span>A problem or an idea, straight to DJ</span></span><span class="chev">›</span>';
         acts.insertBefore(b, acts.firstChild);
         b.addEventListener("click", openSheet);
@@ -134,6 +139,31 @@
       document.getElementById("sheet-sfb").classList.add("open");
       setTimeout(function () { try { document.getElementById("sfb-text").focus(); } catch (e) {} }, 250);
     }
+    // ----- the button's home: last on the main Settings page, or on Help and about for people without the change yet -----
+    sfbPlace = function () {
+      var b = document.getElementById("set-sfb"), main = document.querySelector("#view-settings > .set-acts"), help = document.getElementById("help-acts");
+      if (!b || !main || !help) return;
+      if (sfbFor()) { if (b.parentNode !== main) main.appendChild(b); } else if (b.parentNode !== help) help.insertBefore(b, help.firstChild);
+    };
+    // ----- the banner on today's slate -----
+    // Last in line after the others (renderLineup, 170-slate-page.js). Tapping it, closing it or sending feedback from
+    // anywhere puts it away for 30 days on this phone. It opens Settings with the sheet over it, so the button is right
+    // there when the sheet closes.
+    var HID = "slate-sfb-hid", AWAY = 30 * 86400000;
+    function putAway() { try { localStorage.setItem(HID, String(Date.now())); } catch (e) {} var c = document.getElementById("sfb-card"); if (c) c.remove(); }
+    sfbCard = function () {
+      var at = 0; try { at = Number(localStorage.getItem(HID)) || 0; } catch (e) {}
+      if (!sfbFor() || !slatePass() || Date.now() - at < AWAY || smOn() || tour.open) return null;
+      var c = el("div", "app-upd"), go = el("button", "au-go"), sp = el("span"), x = el("button", "au-x", "\u2715"); c.id = "sfb-card";
+      go.type = x.type = "button";
+      go.innerHTML = IC;
+      sp.appendChild(el("b", null, "How is Slate working for you?")); sp.appendChild(el("em", null, "Tap to send DJ a problem or an idea.")); go.appendChild(sp);
+      go.addEventListener("click", function () { putAway(); window.SlateApp.go("settings"); openSheet(); });
+      x.setAttribute("aria-label", "Hide for 30 days"); x.addEventListener("click", putAway);
+      c.appendChild(go); c.appendChild(x); return c;
+    };
+    // the open Duo's other page: closing it on one closes it on both
+    window.addEventListener("storage", function (e) { var c = e.key === HID && document.getElementById("sfb-card"); if (c) c.remove(); });
     function closeSheet() { var s = document.getElementById("sheet-sfb"); if (s) s.classList.remove("open"); }
     function send() {
       var ta = document.getElementById("sfb-text"), text = ta.value.trim();
@@ -151,7 +181,7 @@
         .then(function (res) {
           sfb.busy = false;
           if (!res.ok || !res.j.ok) { paint(); toast((res.j && res.j.error) || "Couldn't send it. Try again."); return; }
-          ta.value = ""; sfb.shot = ""; sfb.kind = "bug"; paint(); closeSheet();
+          ta.value = ""; sfb.shot = ""; sfb.kind = "bug"; paint(); closeSheet(); putAway();
           toast("Sent. Thanks for the feedback.");
         }, function () { sfb.busy = false; paint(); toast("No connection. Your note is still here, try again."); });
     }

@@ -58,6 +58,7 @@
   function setTitle() { return SET_PAGES[state.setPage] || "Settings"; }
   function setPagesDraw() {
     if (state.view !== "settings" && state.setPage) state.setPage = "";  // leaving Settings: next time it opens on the main page
+    sfbPlace();  // Send feedback: on this page, or on Help and about
     var pg = state.setPage || "", v = $("view-settings");
     var acts = v.querySelector(".set-acts"); if (acts) acts.hidden = !!pg;
     Array.prototype.forEach.call(v.querySelectorAll(".setpg"), function (d) { d.hidden = d.getAttribute("data-pg") !== pg; });
@@ -71,7 +72,7 @@
     var th = THEMES[lookKey()], sz = state.textSize === "auto" ? "Auto" : String(state.textSize || "m").toUpperCase();
     set("sp-look", (typeof DESIGN === "string" && DESIGN !== "classic" ? designName() + " · " : "") + (th ? th[0] : "Midnight") + " · " + fontName() + " · text " + sz + (typeof SM === "object" && SM && smOn() ? " · Simple mode" : ""));
     set("sp-account", !signed ? "Not logged in on this phone" : "Logged in as " + (me === "dj" ? "DJ" : nm || me) + (isAdmin() ? " · people and invites" : ""));
-    set("sp-about", "Send feedback, share the slate · Slate " + SLATE_VERSION);
+    set("sp-about", (sfbFor() ? "Share the slate, what's new" : "Send feedback, share the slate") + " · Slate " + SLATE_VERSION);
   }
   Array.prototype.forEach.call(document.querySelectorAll("#view-settings [data-open]"), function (b) { b.addEventListener("click", function () { setPageOpen(b.getAttribute("data-open")); }); });
   function renderSettings() {
