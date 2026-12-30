@@ -19,7 +19,7 @@
 /* the headshot (3.76.1, in place of the jersey) */
 #mm-body .mm-card .rk-fw { width: 44px; height: 44px; }
 #mm-body .mm-card .rk-face i { font-size: 15px; }
-#mm-body .mm-card .rk-face img { width: 62px; }
+#mm-body .mm-card .rk-face > img { width: 62px; }
 #mm-body .mm-card .rk-mark { transform: scale(.45); right: -2px; bottom: -3px; }
 /* the team badge stays on the photo and clear of the stat line (DJ, Dec 12, 3.244.x): in two or more columns the headshot shrinks
    to 32px (040-components.css), and the old -7px overhang pushed the logo into "38 PTS" */
@@ -30,7 +30,7 @@
    and a name that's never cut off (the position, team and Slate chip wrap under it if they must). Set by mmSlim(); the Duo keeps the card above */
 #mm-body .mm-card.mm-slim { grid-template-columns: 16px auto minmax(0, 1fr); column-gap: 0; padding: 8px 7px; }
 #mm-body .mm-card.mm-slim .rk-fw { width: 36px; height: 36px; margin: 0 7px 0 5px; }
-#mm-body .mm-card.mm-slim .rk-face img { width: 51px; }
+#mm-body .mm-card.mm-slim .rk-face > img { width: 51px; }
 #mm-body .mm-card.mm-slim .rk-mark { transform: scale(.4); right: 2px; bottom: -2px; }
 .mm-slim .tp-top { flex-wrap: wrap; row-gap: 2px; }
 .mm-slim .tp-n { white-space: normal; overflow: visible; }
@@ -75,3 +75,12 @@
 .pl-v { display: flex; align-items: baseline; gap: 4px; }
 .pl-v b { font-size: 22px; font-weight: 800; font-stretch: 66%; color: var(--ink); }
 .pl-v span { font-size: 12px; color: var(--dim); }
+/* Premier League (DJ, Dec 30): the player's picture, and his Slate rating at the right end */
+.rk-face.pic .soc-ph { opacity: 1; }
+#mm-body .mm-card.has-rt { grid-template-columns: 18px auto minmax(0, 1fr) auto auto; }
+#mm-body .mm-card.mm-slim.has-rt { grid-template-columns: 16px auto minmax(0, 1fr) auto; }
+.mm-rt { display: grid; justify-items: center; min-width: 40px; }
+.mm-slim .mm-rt { margin-left: 8px; }
+.mm-rt b { font-size: 22px; line-height: 1.1; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--ink); }
+.mm-rt.top b { color: var(--accent); }
+.mm-rt span { font-size: 12px; font-weight: 600; color: var(--dim); }

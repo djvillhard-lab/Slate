@@ -560,7 +560,7 @@ nav.dock, html.corner nav.dock, html.corner.roomy nav.dock, html.duo nav.dock { 
 .rk-fw { position: relative; }
 .rk-face { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; display: grid; place-items: center; }
 .rk-face i { font-style: normal; font-weight: 800; color: #fff; opacity: .9; }
-.rk-face img { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); }
+.rk-face > img { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); }
 .rk-mark { position: absolute; transform-origin: 100% 100%; }
 .rk-dot { border-radius: 50%; background: var(--live); }
 .rk-live { color: var(--live); font-weight: 700; }
@@ -660,7 +660,7 @@ nav.dock, html.corner nav.dock, html.corner.roomy nav.dock, html.duo nav.dock { 
 /* compact ranking rows */
 .rk-fw { width: 44px; height: 44px; }
 .rk-face i { font-size: 15px; }
-.rk-face img { width: 62px; }
+.rk-face > img { width: 62px; }
 .rk-mark { transform: scale(.45); right: -7px; bottom: -4px; }
 
 .rk-dot { width: 6px; height: 6px; }
@@ -756,7 +756,7 @@ nav.dock, html.corner nav.dock, html.corner.roomy nav.dock, html.duo nav.dock { 
 @container (min-width: 660px) {
   #mm-body .mm-top, #mm-body .mm-list.bs-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); }
   #mm-body .rk-fw { width: 32px !important; height: 32px !important; margin-top: 2px; }
-  #mm-body .rk-face img { width: 45px !important; }
+  #mm-body .rk-face > img { width: 45px !important; }
   #mm-body .mm-list .mm-why { font-size: 11px !important; }
 }
 
@@ -812,7 +812,7 @@ html[data-view="games"] .day .w { font-size: 15px !important; }
 .rel-v ul { margin: 8px 0 0; padding-left: 16px; display: grid; gap: 4px; }
 .rel-v li { font-size: 15px; line-height: 1.4; color: var(--muted); }
 /* initials only when there's no photo (a missing photo removes its img) */
-.rk-face:has(img) > i, .bxp-face:has(img) > i { visibility: hidden; }
+.rk-face:has(> img) > i, .rk-face.pic > i, .bxp-face:has(img) > i { visibility: hidden; }
 /* wide single screen (unfolded and held upright): Box Office and Teams use the whole width */
 @media (min-width: 520px) {
   html:not(.duo) main.wrap:has(#view-moments:not([hidden])), html:not(.duo) main.wrap:has(#view-teams:not([hidden])) { max-width: 1000px; }

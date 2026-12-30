@@ -100,20 +100,33 @@
   // on screen, and the scores in the list change in place. Substitutes' jobs come from the club's ESPN squad list (G/D/M/F).
   var SOC_RT_EVERY = 60000;
   var socRt = {}, socRtPos = {}, socRtCtx = {}, socRtOpen = {};
+  // one player's match stats from ESPN, or null
+  function socRtStat(lgSlug, ev, tid, id) {
+    return rkFetch("https://sports.core.api.espn.com/v2/sports/soccer/leagues/" + lgSlug + "/events/" + ev + "/competitions/" + ev + "/competitors/" + tid + "/roster/" + id + "/statistics/0").then(function (d) {
+      var st = {}; (((d || {}).splits || {}).categories || []).forEach(function (c) { (c.stats || []).forEach(function (x) { st[x.name] = x.value; }); });
+      return Object.keys(st).length ? st : null;
+    });
+  }
+  // a club's squad list, for a substitute's job. Read once
+  function socRtSquad(lg, tid) {
+    if (socRtPos[tid]) return Promise.resolve();
+    return rkFetch(bxApi(lg, "teams/" + tid + "/roster")).then(function (d) {
+      if (!d) return;
+      var m = socRtPos[tid] = {}; (d.athletes || []).forEach(function (a) { m[String(a.id)] = (a.position || {}).abbreviation || ""; });
+    });
+  }
+  // a player's rating from his stats. p: { id, role (starters), mins }
+  function socRtOf(p, st, tid) {
+    if (st && !(Number(st.minutes) > 0) && p.mins > 0) { st = Object.assign({}, st); st.minutes = p.mins; }  // ESPN's minutes are 0 until full time
+    return socRate(st, p.role || socRoleOf((socRtPos[tid] || {})[p.id]));
+  }
   function socRtLoad(g, t, b, people) {
     var key = g.id + "|" + t.id, cur = socRt[key] = socRt[key] || { at: 0, st: {}, busy: false, done: false };
     var ev = (bx.live[g.id] || {}).ev, base = bxBase(g.league), lgSlug = base.split("/")[1] || "all";
     if (!ev || cur.busy || (cur.done && b.state === "post") || Date.now() - cur.at < SOC_RT_EVERY - 2000) return;
     cur.busy = true; cur.at = Date.now();
-    var jobs = people.map(function (p) {
-      return rkFetch("https://sports.core.api.espn.com/v2/sports/soccer/leagues/" + lgSlug + "/events/" + ev + "/competitions/" + ev + "/competitors/" + t.id + "/roster/" + p.id + "/statistics/0").then(function (d) {
-        var st = {}; (((d || {}).splits || {}).categories || []).forEach(function (c) { (c.stats || []).forEach(function (x) { st[x.name] = x.value; }); });
-        if (Object.keys(st).length) cur.st[p.id] = st;
-      });
-    });
-    if (!socRtPos[t.id] && people.some(function (p) { return p.sub; })) jobs.push(rkFetch(bxApi(g.league, "teams/" + t.id + "/roster")).then(function (d) {
-      var m = socRtPos[t.id] = {}; ((d || {}).athletes || []).forEach(function (a) { m[String(a.id)] = (a.position || {}).abbreviation || ""; });
-    }));
+    var jobs = people.map(function (p) { return socRtStat(lgSlug, ev, t.id, p.id).then(function (st) { if (st) cur.st[p.id] = st; }); });
+    if (people.some(function (p) { return p.sub; })) jobs.push(socRtSquad(g.league, t.id));
     Promise.all(jobs).then(function () {
       cur.busy = false; cur.done = b.state === "post";
       var go = function () {
@@ -133,9 +146,7 @@
   function socRtFill(box, ctx) {
     var key = ctx.key, cur = socRt[key] || { st: {} }, rated = [];
     ctx.people.forEach(function (p) {
-      var st = cur.st[p.id];
-      if (st && !(Number(st.minutes) > 0) && p.mins > 0) { st = Object.assign({}, st); st.minutes = p.mins; }  // ESPN's minutes are 0 until full time
-      var role = p.role || socRoleOf((socRtPos[ctx.tid] || {})[p.id]), r = socRate(st, role);
+      var r = socRtOf(p, cur.st[p.id], ctx.tid);
       if (r) rated.push({ p: p, r: r });
     });
     rated.sort(function (a, b2) { return b2.r.raw - a.r.raw; });
@@ -206,13 +217,11 @@
     });
     socPicked(wrap, ctx.tid);
   }
-  // called by socLineup once the match has started: the ratings strip above the list (the scores go on each row)
-  function socRatingBox(g, t, b, lines) {
-    if (!b || (b.state !== "in" && b.state !== "post") || !t.id) return null;
-    var key = g.id + "|" + t.id, people = [];
+  // who played for a team: starters with their job in the formation, then substitutes, each with his minutes
+  function socRtPeople(t, b, lines) {
+    var people = [];
     lines.forEach(function (ln, i) { ln.forEach(function (p, j) { if (p && p.id) people.push({ id: p.id, n: p.n, role: socRoleAt(lines, i, j) }); }); });
     (t.bench || []).forEach(function (p) { if (p.on && p.id) people.push({ id: p.id, n: p.n, sub: true }); });
-    if (!people.length) return null;
     // ESPN leaves "minutes" at 0 until the final whistle (seen Nov 28, 2026, Man Utd v Brentford at half-time), so while the match is
     // on (or just over) each player's minutes come from the match clock and his substitution minute instead
     var mnum = function (m) { var x = String(m || "").split("+"); return (parseInt(x[0], 10) || 0) + (parseInt(x[1], 10) || 0); };
@@ -220,6 +229,13 @@
     var on = {}, off = {};
     ((b && b.ev) || []).forEach(function (e) { if (e.k === "sub" && e.tid === t.id) { if (e.ai) on[e.ai] = mnum(e.m); if (e.bi) off[e.bi] = mnum(e.m); } });
     people.forEach(function (p) { var a = p.sub ? (on[p.id] || clock) : 0, z = off[p.id] || clock; p.mins = Math.max(0, z - a); });
+    return people;
+  }
+  // called by socLineup once the match has started: the ratings strip above the list (the scores go on each row)
+  function socRatingBox(g, t, b, lines) {
+    if (!b || (b.state !== "in" && b.state !== "post") || !t.id) return null;
+    var key = g.id + "|" + t.id, people = socRtPeople(t, b, lines);
+    if (!people.length) return null;
     socRtCtx[key] = { key: key, tid: t.id, people: people, live: b.state === "in" };
     var box = el("div", "soc-rt-box"); box.setAttribute("data-key", key);
     socRtLoad(g, t, b, people);

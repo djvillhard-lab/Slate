@@ -239,7 +239,7 @@
     } catch (e) { return null; }
   }
   function socPhotoPut(pin, src) {
-    var dot = pin.querySelector(".soc-n"); if (!dot || dot.querySelector("img")) return;
+    var dot = pin.querySelector(".soc-n") || pin; if (!dot || dot.querySelector("img")) return;
     var box = document.createElement("span"); box.className = "soc-ph";
     var im = document.createElement("img"); im.alt = ""; im.decoding = "async";
     im.onload = function () {
@@ -257,22 +257,33 @@
     im.src = big;  // the middle size (350px), so a face cut out of it is still sharp
     box.appendChild(im); dot.insertBefore(box, dot.firstChild);
   }
+  // the pictures still missing for a club's players: one ask per club at a time, shared by the lineup and Box Office (4.23.3).
+  // `put(map)` runs when an answer comes; `again` runs when it's worth asking for the rest
+  var socPhotoNext = {};
+  function socPhotoGet(tn, names, who, put, again) {
+    names = names.filter(function (n) { return n && !(n in (socPhotos[tn] || {})); }).slice(0, 14);  // the server takes 14 at a time
+    if (!tn || !names.length) return;
+    (socPhotoNext[tn] = socPhotoNext[tn] || {})[who] = again;
+    if ((socPhotoAsk[tn] || 0) > Date.now()) return;
+    socPhotoAsk[tn] = Date.now() + 30000;
+    var next = function (ms) { setTimeout(function () { socPhotoAsk[tn] = 0; var w = socPhotoNext[tn] || {}; delete socPhotoNext[tn]; Object.keys(w).forEach(function (k) { w[k](); }); }, ms); };
+    fetch("/api/photos?team=" + encodeURIComponent(tn) + "&p=" + encodeURIComponent(names.join("|"))).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || !j.photos) { delete socPhotoNext[tn]; return; }
+      var m = socPhotos[tn] = socPhotos[tn] || {}; Object.keys(j.photos).forEach(function (k) { m[k] = j.photos[k]; });
+      if (!j.wait) names.forEach(function (n) { if (!(n in m)) m[n] = ""; });
+      socPhotoKeep(tn); put(m);
+      // the free picture source only answers about 10 players every few minutes: keep asking for the rest while they're on screen
+      if (j.wait) socPhotoAsk[tn] = Date.now() + 75000;
+      next(j.wait ? 70000 : 0);
+    }).catch(function () { delete socPhotoNext[tn]; });
+  }
   function socPhotoLoad(t, box) {
     var sel = '.soc-lu[data-team="' + String(t.id || "") + '"]';
-    var names = Array.prototype.map.call(box.querySelectorAll("[data-full]"), function (r) { return r.getAttribute("data-full"); }).filter(function (n) { return n && !(n in (socPhotos[t.name] || {})); });
-    if (!t.name || !names.length || (socPhotoAsk[t.name] || 0) > Date.now()) return;
-    socPhotoAsk[t.name] = Date.now() + 30000;
-    fetch("/api/photos?team=" + encodeURIComponent(t.name) + "&p=" + encodeURIComponent(names.join("|"))).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-      if (!j || !j.photos) return;
-      var m = socPhotos[t.name] = socPhotos[t.name] || {}; Object.keys(j.photos).forEach(function (k) { m[k] = j.photos[k]; });
-      socPhotoKeep(t.name);
-      if (!j.wait) socPhotoAsk[t.name] = Date.now() + 3600000;
-      // the free picture source only answers about 10 players every few minutes: keep asking for the rest while the list is on screen
-      else { socPhotoAsk[t.name] = Date.now() + 60000; setTimeout(function () { var live = document.querySelector(sel); if (live) socPhotoLoad(t, live); }, 70000); }
-      Array.prototype.forEach.call(document.querySelectorAll(sel), function (w) {  // every copy on screen (the quick look and the matchup can both show it)
-        Array.prototype.forEach.call(w.querySelectorAll("[data-full]"), function (r) { var src = m[r.getAttribute("data-full")]; if (src) socPhotoPut(r, src); });
-      });
-    }).catch(function () {});
+    var names = Array.prototype.map.call(box.querySelectorAll("[data-full]"), function (r) { return r.getAttribute("data-full"); });
+    var put = function (m) {
+      Array.prototype.forEach.call(document.querySelectorAll(sel + " [data-full]"), function (r) { var src = m[r.getAttribute("data-full")]; if (src) socPhotoPut(r, src); });  // every copy on screen (the quick look and the matchup can both show it)
+    };
+    socPhotoGet(t.name, names, sel, put, function () { var live = document.querySelector(sel); if (live) { put(socPhotos[t.name] || {}); socPhotoLoad(t, live); } });
   }
   function socTeamColor(g, t) { var sd = t.side || "away", c = badgeColor(g, sd); return c || "var(--raise)"; }
   function socInk(c) { var m = /^#?([0-9a-f]{6})$/i.exec(String(c || "").trim()); if (!m) return "#fff"; var n = parseInt(m[1], 16), r = n >> 16, g2 = n >> 8 & 255, b2 = n & 255; return (0.299 * r + 0.587 * g2 + 0.114 * b2) > 170 ? "#111820" : "#fff"; }

@@ -7,7 +7,7 @@
   //   4. The table: title race, European places and the drop (ESPN's standings, the All games Standings code)
   //   5. Golden Boot race: the season's top scorers and assist leaders (ESPN's league statistics)
   // The Champions League tab keeps the old way until DJ is happy with this one (DJ's rule: one sport first).
-  var PL = { day: {}, sum: {}, busy: {}, ldr: null, ldrAt: 0, ldrBusy: false, full: false };
+  var PL = { day: {}, sum: {}, rt: {}, busy: {}, ldr: null, ldrAt: 0, ldrBusy: false, full: false };
   var PL_API = "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/";
   function plOn(lg) { return lg === "epl"; }
   function plMin(c) { var m = /^(\d+)/.exec(String((c && c.displayValue) || "")); return m ? Number(m[1]) : 0; }
@@ -80,7 +80,8 @@
   // A clean sheet needs a starter who stayed on for a finished match without conceding.
   var PL_POS = { G: "GK", "CD-L": "CB", "CD-R": "CB", CD: "CB", D: "DEF", M: "MID", F: "FW", "CF-L": "FW", "CF-R": "FW", CF: "FW" };
   function plRows(e, sm, res) {
-    var out = [], fin = res.state === "post", live = res.state === "in";
+    var out = [], fin = res.state === "post", live = res.state === "in", who = {}, bn = bxNorm("epl", sm);
+    (bn.teams || []).forEach(function (t) { if (t.xi) socRtPeople(t, bn, socLines(t)).forEach(function (p) { who[p.id] = p; }); });  // his job and minutes, for the Slate rating
     ((sm && sm.rosters) || []).forEach(function (tm) {
       var t = tm.team || {}, isH = tm.homeAway === "home", me = isH ? res.home : res.away, op = isH ? res.away : res.home;
       var won = me.score > op.score ? "W" : me.score < op.score ? "L" : "D";
@@ -98,13 +99,40 @@
         if (cs) ln.push("Clean sheet"); if (s.ownGoals) ln.push("Own goal"); if (s.redCards) ln.push("Sent off");
         var o = { name: a.displayName || "", id: String(a.id || ""), pos: PL_POS[pos] || (pos === "SUB" ? "" : pos.replace(/-[LR]$/, "")), jer: p.jersey || "", tid: String(t.id || ""), team: t.abbreviation || me.abbr, teamName: t.displayName || me.name,
           color: t.color ? "#" + t.color : me.color, opp: op.abbr, home: isH, ev: e.id, score: Math.round(sc * 10) / 10, line: ln.join(" · "),
-          result: live ? me.score + "-" + op.score : won + " " + me.score + "-" + op.score, st: { G: String(g), A: String(as), SV: String(gk ? sv : 0) }, stx: s };
+          result: live ? me.score + "-" + op.score : won + " " + me.score + "-" + op.score, who: who[a.id], st: { G: String(g), A: String(as), SV: String(gk ? sv : 0) }, stx: s };
         if (live) { o.live = true; o.detail = res.detail || "Live"; }
         if (res.lw && res.lw === o.id) o.lw = true;
         out.push(o);
       });
     });
     return out;
+  }
+  // each shown player's Slate rating (DJ, Dec 30), the same number as on the matchup page's lineup: one ESPN request a player,
+  // once for a finished match and every minute while his is on. Answers the best rating of the ones already here
+  function plRating(r) { var c = PL.rt[r.ev + "|" + r.id]; return (c && r.who && socRtOf(r.who, c.st, r.tid)) || null; }
+  function plRate(rows) {
+    var jobs = [], best = 0;
+    rows.forEach(function (r) {
+      var k = r.ev + "|" + r.id, c = PL.rt[k] = PL.rt[k] || { at: 0 }, x = plRating(r); if (x) best = Math.max(best, x.raw);
+      if (!r.who || c.done || Date.now() - c.at < 58000) return;
+      c.at = Date.now();
+      jobs.push(socRtStat("eng.1", r.ev, r.tid, r.id).then(function (st) { if (st) { c.st = st; c.done = !r.live; } }));
+      if (r.who.sub) jobs.push(socRtSquad("epl", r.tid));
+    });
+    if (jobs.length) Promise.all(jobs).then(mmRerender, function () {});
+    return best;
+  }
+  // the players' pictures (DJ, Dec 30): ESPN has very few for soccer, so they come from the same place as the lineup's (090-box-data.js)
+  function plFace(face, name, team) { var f = face.firstChild; f.setAttribute("data-full", name); f.setAttribute("data-club", team); }
+  function plFaces(body) {
+    var by = {};
+    var put = function (root) { Array.prototype.forEach.call(root.querySelectorAll(".rk-face[data-full]"), function (f) {
+      var tn = f.getAttribute("data-club"), n = f.getAttribute("data-full"), src = (socPhotos[tn] || {})[n];
+      if (src) { var old = f.querySelector(":scope > img"); if (old) old.remove(); socPhotoPut(f, src); } else (by[tn] = by[tn] || []).push(n);
+    }); };
+    var live = function () { if (state.view === "moments" && plOn(mm.lg) && $("mm-body")) put($("mm-body")); };
+    put(body);
+    Object.keys(by).forEach(function (tn) { socPhotoGet(tn, by[tn], "bo", live, function () { if (state.view === "moments" && plOn(mm.lg) && $("mm-body")) plFaces($("mm-body")); }); });
   }
   // the season's scorers and assist leaders, read every 30 minutes
   function plLeaders() {
@@ -132,7 +160,12 @@
     }
     body.appendChild(mmSec("Top performers", (d.n ? d.n + (d.n === 1 ? " match" : " matches") : "") + (d.live ? (d.n ? " · " : "") + d.live + " live" : "")));
     var ld = mmTags(rows, top, "epl", day), tl = el("div", "bs-list mm-top mm-cards");
-    top.forEach(function (r, i) { mmPlayer(tl, mmCard(r, i + 1, "", null, ld), r); });
+    var best = plRate(top);
+    top.forEach(function (r, i) {
+      var c = mmCard(r, i + 1, "", null, ld), rt = plRating(r);
+      if (rt) { var b = el("div", "mm-rt" + (rt.raw === best ? " top" : "")); b.appendChild(el("b", null, rt.score.toFixed(1))); b.appendChild(el("span", null, "Rating")); c.classList.add("has-rt"); c.appendChild(b); }
+      mmPlayer(tl, c, r);
+    });
     tl.style.setProperty("--rows", Math.ceil(top.length / 2)); body.appendChild(tl);
     body.appendChild(mmHow("epl"));
   }
@@ -217,7 +250,7 @@
         var c = el("div", "tp mm-card pl-bc" + (isFav(p.teamName, "epl") || isFavPlayer(p.id, "epl") ? " fav" : ""));
         var tc = ""; try { tc = hlInk(badgeColor({ league: "epl", away: p.teamName, awayColor: hexOk(p.color) ? p.color : "", home: "", homeColor: "" }, "away") || ""); } catch (e) {} if (hexOk(tc)) c.style.setProperty("--tp-team", tc);
         c.appendChild(el("span", "mm-rank" + (rank <= 3 ? " top" : ""), String(rank)));
-        var face = playerFace({ id: p.id, name: p.name, team: p.team, tid: p.tid, teamName: p.teamName, color: p.color }, "epl"); c.appendChild(face);
+        var face = playerFace({ id: p.id, name: p.name, team: p.team, tid: p.tid, teamName: p.teamName, color: p.color }, "epl"); plFace(face, p.name, p.teamName); c.appendChild(face);
         var m = el("div", "tp-m"), top = el("div", "tp-top"); top.appendChild(el("b", "tp-n", p.name)); if (p.team) top.appendChild(el("span", "tp-t", p.team)); m.appendChild(top);
         if (p.gp) m.appendChild(el("div", "tp-l mm-l", p.gp + (p.gp === 1 ? " match" : " matches")));
         c.appendChild(m);
