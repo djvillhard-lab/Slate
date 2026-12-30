@@ -6,6 +6,10 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.15.2 (Dec 29, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Finished games (DJ: "Keep the channel button until the highlights are live"): the channel stays a button with its play arrow until the game's Highlights button is there. Then it turns to plain text. Golf and F1 don't get Highlights, so their channel stays a button.
+
 ## 4.15.1 (Dec 29, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Quick look: the player cards show more, live and final (DJ, on Rockets-Lakers: "Show more stats here for the players maybe, otherwise it's duplicative of the one liners"). Points, rebounds and assists stay under the name; beside it are up to five more numbers from the box score.

@@ -86,16 +86,16 @@
     if (mode === "lineup" || mode === "games") {
       // only a channel you can tap to watch (DJ, Dec 15: "Don't show Blues App when I can't even click on it", 3.253.1)
       var n = oneTv(g.tv, function (x) { return !!watchOptions(x).length; });
-      // 4.15.0 (DJ, Dec 30): a finished game has nothing left to watch live, so its channel is plain text; the play arrow
-      // moves to Highlights, once the game's full video is found (vidSide, 144-game-video.js)
-      var done = st.kind === "over", hb = done && !noVid ? vidSide(g) : null;
-      if (n && done) side.appendChild(el("span", "net", NET_SHORT[n] || n));
+      // 4.15.0 (DJ, Dec 30): once a finished game's full video is found, the play arrow moves to Highlights (vidSide,
+      // 144-game-video.js) and the channel turns to plain text. Until then the channel stays a button (DJ, Dec 30)
+      var hb = st.kind === "over" ? vidSide(g) : null;
+      if (n && hb) side.appendChild(el("span", "net", NET_SHORT[n] || n));
       else if (n) {
         var a = watchLink(n, "net", NET_SHORT[n] || n, g);
         a.addEventListener("click", function (e) { e.stopPropagation(); });
         side.appendChild(a);
       }
-      if (hb) side.appendChild(hb);
+      if (hb && !noVid) side.appendChild(hb);
     }
     return side;
   }

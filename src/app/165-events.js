@@ -385,7 +385,7 @@
       if (foot.firstChild && foot.firstChild.tagName === "SPAN") foot.replaceChild(lb, foot.firstChild); else foot.insertBefore(lb, foot.firstChild);
     }
     var nets = el("span", "nets ev-nets");
-    x.nets.slice(0, 1).forEach(function (n) { var a = x.kind !== "over" && watchLink(n, "net", n); nets.appendChild(a || el("span", "net", n)); });
+    x.nets.slice(0, 1).forEach(function (n) { var a = watchLink(n, "net", n); nets.appendChild(a || el("span", "net", n)); });
     foot.appendChild(nets);
     if (where === "games" && GLF[x.sport] && !x.tv) { var gl = glfLink(x.sport); gl.className = "ev-more"; foot.insertBefore(gl, nets); }
     card.appendChild(foot);
@@ -602,7 +602,7 @@
     var cov = evCoverage(x, day), nets = cov.length ? cov.map(function (w) { return w[2]; }).filter(function (n, i, a) { return a.indexOf(n) === i; }) : x.nets;
     // one channel, like every card (DJ, Dec 30, 4.15.0)
     var nm = function (n) { return NET_SHORT[n] || ({ "NBC Sports Network": "NBCSN", "Golf Channel": "Golf" })[n] || n; }, nn = nets.slice(0, 1);
-    nn.forEach(function (n) { var a = (dk !== "over" && watchLink(n, "net", nm(n))) || el("span", "net", nm(n)); a.addEventListener("click", function (e) { e.stopPropagation(); }); side.appendChild(a); });
+    nn.forEach(function (n) { var a = watchLink(n, "net", nm(n)) || el("span", "net", nm(n)); a.addEventListener("click", function (e) { e.stopPropagation(); }); side.appendChild(a); });
     // 3.216.0 (DJ: "add top 5 on leaderboard on the left side, and up to 5 favorited golfers on the right side. Keeping the
     // matchup card the same size, if not slightly smaller"): two short columns, one compact row per golfer. Five rows still
     // stood 34 points taller than a game, so 3.307.0 shows three a side; the whole leaderboard is a tap away
