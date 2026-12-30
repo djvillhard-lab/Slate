@@ -6,3 +6,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
+| DJ | Explore: big games (Home) | `204-discover.js`, `150-game-row.js`, `scripts/slates.py`, `scripts/tick.py` | 2026-12-30 04:35 |
