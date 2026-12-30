@@ -6,3 +6,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
+| DJ | Today's Slate: LeBron's birthday banner and popup | src/app/293-birthday.js, 170-slate-page.js, styles/, shell.html, docs/pages/slate.md | 2026-12-30 16:32 |
