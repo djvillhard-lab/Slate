@@ -1,0 +1,25 @@
+/* DJ, Dec 29, 2026: "Doesn't seem like the info on the right is centered on the matchup cards". The clock, channel, weather and
+   Highlights are one stack, and its middle lines up with the middle of the two team rows, with one line or four.
+   --lgh is the league line's height above the teams (sideMid, 150-game-row.js); the numbers here stand in until it's measured.
+   A card with a corner tag but no league line keeps the tag's height free above the stack, and the same below, so it stays centered.
+   Not for golf and race cards (.ev-g), the small two-column cards, or Marquee, whose right side is a strip on the top line. */
+.g.panel { --sd-t: 0px; --sd-b: 0px; }
+.g.panel.tagged { --sd-t: 12px; --sd-b: 12px; }
+.g.panel:has(> .g-main > .g-lg) { --sd-t: var(--lgh, 22px); --sd-b: 0px; }
+html[data-design="glass"] .g.panel.tagged { --sd-t: 22px; --sd-b: 22px; }
+html[data-design="glass"] .wal-item .g.panel.tagged { --sd-t: 0px; --sd-b: 0px; }   /* no tag drawn there */
+html[data-design="glass"] .g.panel.g:has(> .g-main > .g-lg) { --sd-t: var(--lgh, 28px); --sd-b: 0px; }
+#games-body.ag2 .g.panel:not(:has(> .tray)), #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) { --sd-t: 0px; --sd-b: 0px; }
+html .g.panel:not(.ev-g) > .g-side { margin-top: 0; padding-top: var(--sd-t); padding-bottom: var(--sd-b); }
+html[data-design="glass"] :is(#lineup-body, #games-body) .g.panel:not(.gpick):not(.ev-g) > .g-side:not(#_):not(#_):not(#_):not(#_):not(#_) { padding: var(--sd-t) 0 var(--sd-b) !important; align-content: center !important; }
+/* Glass, cards with a +: the + stands beside the stack, level with it, as in Classic. In the corner it pushed the clock and
+   channel 16 points below the teams' middle. The column carries 18 spare points on its left (alignSides), so 16 go to the team names. */
+html[data-design="glass"] :is(#lineup-body:not(.sl2), #games-body:not(.ag2)) .g.panel.gpick:not(.ev-g):not(#_):not(#_):not(#_):not(#_) { grid-template-columns: minmax(0, 1fr) minmax(66px, auto) 32px !important; column-gap: 7px !important; }
+html[data-design="glass"] :is(#lineup-body:not(.sl2), #games-body:not(.ag2)) .g.panel.gpick:not(.ev-g) > .g-side:not(#_):not(#_):not(#_):not(#_):not(#_) { padding: var(--sd-t) 0 var(--sd-b) !important; margin-left: -16px !important; align-content: center !important; }
+html[data-design="glass"] :is(#lineup-body:not(.sl2), #games-body:not(.ag2)) .g.panel.gpick:not(.ev-g) > .add:not(#_):not(#_):not(#_):not(#_) { position: static !important; grid-column: 3 !important; grid-row: 1 !important; align-self: center; margin: calc(var(--sd-t) - var(--sd-b)) 0 0 !important; }
+html[data-design="glass"] :is(#lineup-body:not(.sl2), #games-body:not(.ag2)) .g.panel.gpick:not(.ev-g) > .ctag:not(#_):not(#_):not(#_):not(#_):not(#_) { right: 14px !important; }
+/* ...and before the game there's no score to line up, so the column is only as wide as the time and channel: whole team names fit */
+html[data-design="glass"] #games-body:not(.ag2) .g.panel.gpick:not(.ev-g):not(.over):not(:has(.s-live)) > .g-side:not(#_):not(#_):not(#_):not(#_):not(#_) { width: auto !important; margin-left: 0 !important; }
+html[data-design="glass"] #games-body:not(.ag2) .g.panel.gpick:not(.ev-g):not(.over):not(:has(.s-live)) .tm:not(#_):not(#_):not(#_):not(#_):not(#_) { grid-template-columns: 36px minmax(0, 1fr) auto !important; }
+/* Classic: the + stands level with the stack too when a league line is above the teams (Suggestions, friends' slates) */
+html .g.panel.gpick:not(.ev-g) > .add { margin-top: calc(var(--sd-t) - var(--sd-b)); }

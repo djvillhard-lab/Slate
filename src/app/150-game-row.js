@@ -183,7 +183,7 @@
       });
     }
     row.appendChild(main);
-    var sideEl = statusSide(g, mode); row.appendChild(sideEl);
+    var sideEl = statusSide(g, mode); row.appendChild(sideEl); sideMid(row);
     // the bell sits in the card's bottom right corner (3.29.1), clear of the clock and the channels
     // 3.77.0 (DJ): no bell on the slate's cards. In its corner, a quick button straight to the game's live feed (live and finished
     // games that have one). A game's notifications are still in its quick look: Live notification and Game alerts.
@@ -260,6 +260,17 @@
     wxCorner(row, g);   // 3.242.0: the weather icon in the top-right corner, left of the tag (046-weather.js)
     return row;
   }
+
+  // the right side of a card sits level with the middle of its two team rows, not of the whole left side (DJ, Dec 29:
+  // "Doesn't seem like the info on the right is centered"). The league line above the teams is the difference, and it can
+  // wrap, so its real height goes on the card as --lgh (146-card-sides.css). Runs only when a league line changes size.
+  var sideRO = window.ResizeObserver ? new ResizeObserver(function (es) {
+    es.map(function (e) {
+      var l = e.target, m = l.parentNode, t = m && m.querySelector(".tm"); if (!t || !l.offsetHeight) return null;
+      return [m.parentNode, t.offsetTop - l.offsetTop];
+    }).forEach(function (x) { if (x && x[0] && x[1] > 0) x[0].style.setProperty("--lgh", x[1] + "px"); });  // all the measuring first
+  }) : null;
+  function sideMid(row) { var l = sideRO && row.querySelector(":scope > .g-main > .g-lg"); if (l) sideRO.observe(l); }
 
   // ---- the live one-liner in the color of the team it's about (DJ, 3.71.0) ----
   // "LAC: Tre' Harris 86 receiving yds" in Chargers colors. A line about both teams (or neither) keeps the live red.
