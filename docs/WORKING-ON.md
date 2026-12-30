@@ -6,3 +6,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
+| DJ | Slate game cards: red cards (shared: 060-cards.js) | `src/app/060-cards.js`, `src/styles/114-possession.css` | 2026-12-30 21:31 |
