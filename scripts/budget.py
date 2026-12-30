@@ -16,7 +16,8 @@ KB = 1024
 # DJ raised index.html to 728 / 2,430 on Dec 20, 2026 for the Slate Labs navigation experiment (3.286.0).
 # DJ raised it to 757 / 2,527 for a few hours on Dec 29, 2026, while unused code was cleared out (4.0.8), then back to 728 / 2,430.
 # DJ raised it to 757 / 2,527 (about 4%) the evening of Dec 29, 2026, after that day's features used the room (4.9.2). This one stays.
-BUDGET = {"index.html": (757, 2527), "supabase.js": (40, 130), "sw.js": (4, 10)}
+# DJ raised the sent size to 787 (about 4%) on Dec 30, 2026, with the app under 1 KB from 757. The stored budget stayed at 2,527.
+BUDGET = {"index.html": (787, 2527), "supabase.js": (40, 130), "sw.js": (4, 10)}
 # what a real secret looks like. Public values (the sb_publishable_ key, the web-push public key) don't match these.
 SECRET = [
     (r"sb_secret_[A-Za-z0-9_-]{8,}", "a Supabase secret key"),
