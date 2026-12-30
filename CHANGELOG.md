@@ -6,6 +6,14 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.16.0 (Dec 30, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Live feed, Slate's analysis (DJ: "let's remove predictions altogether and change the analysis to just add to the experience for the user"): no more predictions, in every sport and in finished games too. The list and the right and wrong count are gone.
+- The lines are now mostly smart analysis of the game being played (DJ): what is working, what changed, who is driving it and what to watch for. New numbers behind them: yards a play on runs and passes, shots by kind, bench points, points off turnovers, what the other team did during a run, and shots since the last goal.
+- Now and then there's an extra: a fun fact about a player, a season high or career mark within reach, an earlier meeting, or a streak coming in. At most one of those background extras in any four lines.
+- Each card says what kind of line it is: Watch for, By the numbers, How it's going, Fun fact, Within reach, Earlier meeting or Coming in.
+- Football, basketball and hockey, for everyone. Same limits on how often a line shows up.
+
 ## 4.15.12 (Dec 30, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - NFL and college football Live feed: every play now shows each player's stats as they stood right after it, like "18/32, 192 yds, 2 INT" or "9 car, 86 yds, 1 TD", live or finished. Before, a past play only had stats if your feed was open when it happened.

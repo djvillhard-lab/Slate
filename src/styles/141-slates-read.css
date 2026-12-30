@@ -5,16 +5,4 @@
 .rd-h svg { width: 13px; height: 13px; color: var(--accent); }
 .rd-h b { font-weight: 800; color: var(--head); }
 .rd .rd-t { margin-top: 3px; font-size: 15px; font-weight: 700; line-height: 1.35; }
-.rd .rd-c { display: flex; align-items: baseline; gap: 6px; margin-top: 4px; font-size: 13px; font-weight: 700; color: var(--muted); }
-.rd-m { font-style: normal; font-weight: 800; }
-.rd-m:empty { width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--accent); box-sizing: border-box; align-self: center; flex: none; }
-.rd-c em { font-style: normal; margin-left: auto; flex: none; white-space: nowrap; }
-.rd-c .ok { color: var(--accent); }
-.rd-c .no { color: var(--live); }
-.rd-c .nr { color: var(--muted); }
-.rd-sc { display: flex; align-items: center; width: 100%; min-height: 44px; margin: 6px 0 -9px; padding: 0; border: 0; border-top: 1px solid var(--hair); background: none; color: var(--head); font: inherit; font-size: 13px; font-weight: 800; text-align: left; font-variant-numeric: tabular-nums; }
-.rd-ar { margin-left: auto; font-style: normal; color: var(--muted); }
-.rd-l { padding: 2px 0 6px; }
-.rd .rd-l .rd-c { margin-top: 0; padding: 7px 0; border-top: 1px solid var(--hair); color: var(--ink); }
-.rd.rd-res { padding: 7px 12px; }
-.rd.rd-res .rd-c { margin-top: 0; color: var(--ink); }
+.rd-k { margin-left: auto; flex: none; white-space: nowrap; font-weight: 700; }
