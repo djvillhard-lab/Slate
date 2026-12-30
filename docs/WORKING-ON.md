@@ -7,3 +7,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
 | DJ | Live feed: Slate's analysis, predictions that agree | worker/read*.js, 154-slates-read.js, 141-slates-read.css | Dec 30, 05:41 |
+| DJ | Game of the day: the reason it shows | 292-scenes.js, 173-slate-suggest.js, 204-discover.js, 239-gotd-pick.js, worker/play.js, scripts/slates.py (gotd_facts), scripts/gotd.py | Dec 30, 05:48 |
