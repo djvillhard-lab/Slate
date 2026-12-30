@@ -3,8 +3,9 @@
 // The numbers and the marks are worked out here, from ESPN's own plays. Claude only picks which of those numbers is worth
 // a sentence, picks one of the calls offered (or none), and writes the sentence. Nothing here is a projection or a made-up stat.
 // Written only while someone has that game's feed open (worker/index.js, /api/read), once for everyone. Notes: docs/pages/live-feed.md.
-// Football is in this file; basketball's plays, moments, numbers and calls are in read-hoops.js.
+// Football is in this file; basketball's plays, moments, numbers and calls are in read-hoops.js, hockey's in read-hockey.js.
 import { hoopsGame, hoopsCut, hoopsMoment, hoopsFacts, hoopsMark, hoopsSay, hoopsStars, HOOPS_WORDS } from "./read-hoops.js";
+import { hockeyGame, hockeyCut, hockeyMoment, hockeyFacts, hockeyMark, hockeySay, hockeyStars, HOCKEY_WORDS } from "./read-hockey.js";
 import { pastFill, pastSay, avgOf, chance, usual, open2, TD_FROM, POINTS_FROM } from "./read-past.js";
 
 export const RD_V = 4;                       // the instructions' version, kept with each read
@@ -314,7 +315,7 @@ const FOOT_WORDS = {
 - "Three straight Comets drives have ended without a 1st down, after scoring on their first three."`,
 };
 export function readPrompt(F, moment, reads) {
-  const W = F.sport === "hoops" ? HOOPS_WORDS : FOOT_WORDS, past = (reads || []).filter((x) => x.text).slice(-10).map((x) => "- " + x.text);
+  const W = F.sport === "hoops" ? HOOPS_WORDS : F.sport === "hockey" ? HOCKEY_WORDS : FOOT_WORDS, past = (reads || []).filter((x) => x.text).slice(-10).map((x) => "- " + x.text);
   return `You write the running analysis inside a live ${W.game} game's play-by-play in a sports app: a few lines a game, each one worth stopping for. It is what a sharp friend on the couch would say right now: something to watch for, what just changed, or where this is headed.
 
 What is known, counted from this game's plays:
@@ -328,7 +329,7 @@ ${F.calls.length ? F.calls.map((c) => `- ${c.id} = "${c.say}" (${c.why}; from a 
 from: the numbers of the one or two facts your line is built on, and no more.
 text: ONE idea, in one or two short sentences, 120 characters at most.
 - Best of all is this game set against the season: a player far above or below their usual, a team strength that has gone missing. Say "this season" or "today" so it is clear which is which. Never "tonight": it may be an afternoon game.
-${F.sport === "hoops" ? "" : "- 3rd down numbers are the easy way out: use them only when they are startling and no line has yet.\n"}- Pick the fact that tells a fan something they may not have noticed, then say what it means for the next few plays. A line is not a list: compare two things at most ("36% this season, 0 for 6 today" is one comparison and is already plenty). Four numbers in the whole line at most, counting both halves of "3 for 11".
+${F.sport !== "football" ? "" : "- 3rd down numbers are the easy way out: use them only when they are startling and no line has yet.\n"}- Pick the fact that tells a fan something they may not have noticed, then say what it means for the next few plays. A line is not a list: compare two things at most ("36% this season, 0 for 6 today" is one comparison and is already plenty). Four numbers in the whole line at most, counting both halves of "3 for 11".
 - Use only the facts you listed in from (and where things stand), with their numbers and names exactly as given and about the same thing. No other stats, no injuries, no guesses at why something is so.
 - Never just repeat the score, the clock or the last play: they can see those.
 - Lead with the point, then the number that proves it. "X averages 48 a game. He has 71 today" is one way to build a line and gets old fast: never build it that way when one of the last three lines did, and then look at the flow instead (how the drives have gone, runs of points, what a team keeps doing, who has the ball lately).
@@ -351,7 +352,7 @@ export function readCheck(ans, F) {
   if (!t) return id === "none" ? "" : "a call without a line";
   if (t.length < 25) return "it was too short"; if (t.length > 160) return "it was too long (" + t.length + " characters, 130 at most)";
   if (!/[.?]$/.test(t)) return "the sentence was not finished";
-  if ((t.replace(/\b\d(st|nd|rd|th)\b/g, "").match(/\d+/g) || []).length > (F.sport === "hoops" ? 5 : 4)) return "it was a list of numbers";
+  if ((t.replace(/\b\d(st|nd|rd|th)\b/g, "").match(/\d+/g) || []).length > (F.sport === "football" ? 4 : 5)) return "it was a list of numbers";
   if (/[{}<>*#_`!—–]|\p{Extended_Pictographic}/u.test(t)) return "it had an exclamation mark, a dash or stray symbols";
   if (/(^|[^\w'’])(I|I['’]\w+|me|my|we|we['’]\w+|our|us|you|your)(?![\w'’])/i.test(t)) return "it used I, we or you";
   if (/\b(never|career|ever)\b/i.test(t) && !/this season|today/i.test((t.match(/[^.?]*\b(never|career|ever)\b[^.?]*/i) || [""])[0])) return "it said never or ever, and the numbers only cover this season";
@@ -373,17 +374,17 @@ export function readCheck(ans, F) {
 export const RD_REVIEW = { type: "object", additionalProperties: false, required: ["check", "ok", "problem", "worth"], properties: { check: { type: "string" }, ok: { type: "boolean" }, problem: { type: "string" }, worth: { type: "boolean" } } };
 export function readReview(F, ans) {
   const c = F.calls.find((x) => x.id === ans.call);
-  return `A sports app is about to show this line during a live ${F.sport === "hoops" ? "basketball" : "football"} game: "${clean(ans.text)}"
+  return `A sports app is about to show this line during a live ${F.sport === "hoops" ? "basketball" : F.sport} game: "${clean(ans.text)}"
 
 What is known, counted from this game's plays:
 ${F.facts.map((x) => "- " + x).join("\n")}
 
 check: go through the line one claim at a time, next to what is known, in 60 words at most.
 ok: false only when something in it is really wrong:
-- a number is put on the wrong player, team${F.sport === "hoops" ? "" : ", down"} or part of the game;
+- a number is put on the wrong player, team${F.sport === "football" ? ", down" : ""} or part of the game;
 - it says something happened, or is true of this game, that isn't above or doesn't follow from it;
 - it says what a player or team is trying to do, wants or is looking for, when the numbers can't show that;
-- it mixes up the teams${F.sport === "hoops" ? "" : " or which one has the ball"}, or gives a cause the numbers don't show;
+- it mixes up the teams${F.sport === "football" ? " or which one has the ball" : ""}, or gives a cause the numbers don't show;
 - a sentence makes no sense to a fan of the sport.${c ? `
 - it leads a fan to expect the opposite of the prediction shown under it: "${c.say}".` : ""}
 Otherwise ok is true. Looking ahead ("watch for", "could", "look for") is an opinion and always fine, and so is leaving things out, rounding down to the point, or a wording you would have put differently.${c ? " The prediction itself is a guess on purpose: don't judge whether it will come true." : ""}
@@ -397,7 +398,7 @@ ${(F.past || []).map((x) => "- " + x).join("\n") || "- none yet"}`;
 // only names the game): marks the calls made so far, sees if there is a moment worth a line, and if so writes one for everyone.
 // Saved in live/read-<ESPN event> { reads: { <play id>: { poss, pid, text, call, at, quiet } }, lock }.
 // DJ's exception to "Claude only on a tap" (Dec 27, 2026), for this feature alone. Stopped by RD_GAME, RD_DAY and the daily Claude budget.
-export const RD_OPEN = { football: true, basketball: true };   // who gets it: true = everyone (football, DJ, Dec 27, 2026: "Add the analysis for all users"; basketball, DJ, Dec 29), false = only the admin (DJ) and the test account
+export const RD_OPEN = { football: true, basketball: true, hockey: false };   // who gets it: true = everyone (football, DJ, Dec 27, 2026: "Add the analysis for all users"; basketball, DJ, Dec 29), false = only the admin (DJ) and the test account
 const LOCK_MS = 60000, wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const parsed = (b) => { try { return JSON.parse((b.content || []).filter((x) => x.type === "text").map((x) => x.text).join("")); } catch (e) { return null; } };
 
@@ -426,7 +427,8 @@ export async function readWrite(ask, F, moment, reads) {
 // the two sports: how each reads ESPN's summary, picks its moments, counts its facts and marks its calls
 const FOOT = { game: (sum) => readGame(sum), cut: readCut, moment: readMoment, facts: readFacts, mark: markCall, say: (G, r) => callSay(r.call, G), stars: footStars, max: 4 };
 const HOOPS = { game: (sum, path) => Object.assign(hoopsGame(sum, path), { nba: /\/nba$/.test(path), women: /wnba|womens/.test(path) }), cut: hoopsCut, moment: hoopsMoment, facts: hoopsFacts, mark: hoopsMark, say: hoopsSay, stars: hoopsStars, max: 2 };
-export const kitOf = (path) => (/^football\//.test(path) ? FOOT : HOOPS);
+const HOCKEY = { game: (sum) => hockeyGame(sum), cut: hockeyCut, moment: hockeyMoment, facts: hockeyFacts, mark: hockeyMark, say: hockeySay, stars: hockeyStars, max: 4 };
+export const kitOf = (path) => (/^football\//.test(path) ? FOOT : /^hockey\//.test(path) ? HOCKEY : HOOPS);
 // what the page gets: every line so far, oldest first, with its call's words and mark
 const shown = (K, G, reads) => reads.filter((x) => x.text).map((x) => { const m = x.call ? K.mark(G, x) : null; return { pid: x.pid, text: x.text, at: x.at, say: x.call ? K.say(G, x) : "", r: m ? m.r : null, gpid: m ? m.pid : "" }; });
 // a tuning run may bring the lines a replay has shown so far
@@ -444,7 +446,7 @@ async function follow(env, x, ev, path, docPath) {
 
 export async function readRoute(env, me, p, x) {   // x: { json, ctx, getDoc, putDoc, mergeDoc, ask, logUsage, ctDay, keep: asked by the alert pass, not a phone }
   const ev = String(p.ev || ""), path = String(p.path || "");
-  if (!/^\d{3,14}$/.test(ev) || !/^(football\/(nfl|college-football)|basketball\/(nba|wnba|mens-college-basketball|womens-college-basketball))$/.test(path)) return x.json({ error: "bad target" }, 400);
+  if (!/^\d{3,14}$/.test(ev) || !/^(football\/(nfl|college-football)|basketball\/(nba|wnba|mens-college-basketball|womens-college-basketball)|hockey\/nhl)$/.test(path)) return x.json({ error: "bad target" }, 400);
   if (!RD_OPEN[path.split("/")[0]] && !me.admin && me.id !== "tester") return x.json({ ok: true, off: true, reads: [] });
   const docPath = "live/read-" + ev, tune = me.id === "tester" && Number(p.at) > 0;
   const espn = fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/summary?event=${ev}`, { cf: { cacheTtl: 5 } }).then((r) => (r.ok ? r.json() : null)).catch(() => null);

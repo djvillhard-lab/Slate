@@ -24,13 +24,14 @@ export function chance(kind, cur, avg, left, target) {
 
 const num = (s) => { const n = parseFloat(String(s == null ? "" : s).replace(/,/g, "")); return isNaN(n) ? null : n; };
 const get = (u) => fetch(u, { cf: { cacheTtl: 3600 } }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-const TEAM = { football: { third: "thirdDownConvPct", rz: "redzoneTouchdownPct", ppg: "totalPointsPerGame", sacks: "defensive/sacks", g: "teamGamesPlayed" }, basketball: { p3: "threePointPct", ppg: "avgPoints", to: "avgTurnovers", or: "avgOffensiveRebounds" } };
-const NAMES = { rec: "receivingYards", rush: "rushingYards", pass: "passingYards", pts: "points", reb: "totalRebounds", ast: "assists", th: "threePointFieldGoalsMade-threePointFieldGoalsAttempted" };
+const TEAM = { football: { third: "thirdDownConvPct", rz: "redzoneTouchdownPct", ppg: "totalPointsPerGame", sacks: "defensive/sacks", g: "teamGamesPlayed" }, basketball: { p3: "threePointPct", ppg: "avgPoints", to: "avgTurnovers", or: "avgOffensiveRebounds" }, hockey: { gf: "goals", ga: "avgGoalsAgainst", sog: "shotsTotal", g: "general/games" } };
+const NAMES = { rec: "receivingYards", rush: "rushingYards", pass: "passingYards", pts: "points", reb: "totalRebounds", ast: "assists", th: "threePointFieldGoalsMade-threePointFieldGoalsAttempted", gl: "goals", sv: "saves", ga: "goalsAgainst" };
 
 async function teamPast(path, id) {
   const d = await get(`https://site.api.espn.com/apis/site/v2/sports/${path}/teams/${id}/statistics`), cats = (((d || {}).results || {}).stats || {}).categories || [], out = {}, want = TEAM[path.split("/")[0]];
   for (const k in want) { const [c, n] = want[k].includes("/") ? want[k].split("/") : ["", want[k]]; for (const cat of cats) { if (c && cat.name !== c) continue; const s = (cat.stats || []).find((x) => x.name === n); if (s) { out[k] = num(s.displayValue); break; } } }
   if (out.sacks != null && out.g) out.sacks = Math.round(out.sacks / out.g * 10) / 10;
+  if (path.startsWith("hockey") && out.g) for (const k of ["gf", "sog"]) if (out[k] != null) out[k] = Math.round(out[k] / out.g * 10) / 10;   // season totals there, not a game's average
   return out;
 }
 // a player's earlier games this season (never tonight's): games, and the latest 12 of each number, newest first
