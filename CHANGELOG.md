@@ -6,6 +6,11 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.9.2 (Dec 30, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Opening Slate (DJ, with a recording: "on first open the rendering is a bit jittery"): the page holds still. It was hopping by a hair three times in the first second, a check meant for after the phone turns or folds. That check now runs only when it's needed.
+- Matchup: a team's name no longer breaks in the middle of a word, like "CLIPPER / S".
+
 ## 4.9.1 (Dec 29, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Hockey Live feed: the newest play names its players right away. For a few seconds after a play, the name beside the photo could be blank.

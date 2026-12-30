@@ -49,19 +49,26 @@
   var zoomFixAt = 0;
   if (window.visualViewport) window.visualViewport.addEventListener("resize", function () { var vv = window.visualViewport; if (vv.scale > 1.02 && Date.now() - zoomFixAt > 1500) { zoomFixAt = Date.now(); fitWidth(); } });
   window.addEventListener("resize", function () { if (!SHORT_GAP) document.documentElement.style.setProperty("--app-h", window.innerHeight + "px"); repinDock(); applyLayout(); alignSides($("lineup-body")); alignSides($("games-body")); });
-  function fitWidth() {
+  // 4.9.2 (DJ's recording, Dec 29: "on first open the rendering is a bit jittery"): the re-fit below scrolls the page down a pixel
+  // and back to wake iPhone's layout, three times in the first second, and the whole page could be seen hopping. It's only
+  // needed when the phone turned, folded or zoomed, so opening or coming back with the same screen as last time skips it.
+  function fitScreen() { var vv = window.visualViewport; return [window.innerWidth, window.innerHeight, window.outerWidth, screen.width, screen.height, vv ? vv.scale.toFixed(1) : 1].join(); }
+  var fitGood = fitScreen();
+  function fitWidth(ev) {
+    if (ev === "same" && fitScreen() === fitGood) return;
     var vp = document.querySelector('meta[name="viewport"]'); if (!vp) return;
     setTimeout(repinDock, 400);
     var base = "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover";
     document.documentElement.style.setProperty("--app-h", window.innerHeight + "px");
     var bd = document.body, y0 = window.scrollY; bd.style.minHeight = "calc(100vh + 2px)"; window.scrollTo(0, y0 + 1);
     setTimeout(function () { window.scrollTo(0, y0); bd.style.minHeight = ""; }, 30);
-    vp.setAttribute("content", base + ", minimum-scale=1"); setTimeout(function () { if (!SHORT_GAP) document.documentElement.style.setProperty("--app-h", window.innerHeight + "px"); vp.setAttribute("content", base); window.scrollTo(0, window.scrollY); var sz = window.innerWidth + "x" + window.innerHeight; applyLayout(sz !== fitWidth.sz); fitWidth.sz = sz; alignSides($("lineup-body")); alignSides($("games-body")); repinDock(); }, 60);
+    vp.setAttribute("content", base + ", minimum-scale=1"); setTimeout(function () { if (!SHORT_GAP) document.documentElement.style.setProperty("--app-h", window.innerHeight + "px"); vp.setAttribute("content", base); window.scrollTo(0, window.scrollY); var sz = window.innerWidth + "x" + window.innerHeight; applyLayout(sz !== fitWidth.sz); fitWidth.sz = sz; fitGood = fitScreen(); alignSides($("lineup-body")); alignSides($("games-body")); repinDock(); }, 60);
   }
   // iPhone sometimes keeps the old width after a turn, a fold, or coming back to the app: re-fit a few times as it settles
   // 4.0.7: coming back sends three signals at once (visible, shown, focused); each used to redraw the whole page three times.
   // Now they share one round, and the page is only redrawn when its size really changed.
-  function refit() { if (PANE) return; (refit.t || []).forEach(clearTimeout); refit.t = [80, 400, 1000].map(function (ms) { return setTimeout(fitWidth, ms); }).concat([300, 1600].map(function (ms) { return setTimeout(checkShort, ms); })); }
+  // "same": opening, coming back or focus. A turn or fold in the last moment keeps the full re-fit
+  function refit(how) { if (PANE) return; (refit.t || []).forEach(clearTimeout); if (how !== "same") refit.at = Date.now(); else if (Date.now() - refit.at < 1500) how = 0; refit.t = [80, 400, 1000].map(function (ms) { return setTimeout(fitWidth, ms, how); }).concat([300, 1600].map(function (ms) { return setTimeout(checkShort, ms); })); }
   // iPhone's Home Screen apps sometimes keep a too-short screen after a turn; when the visible area is clearly
   // smaller than the screen and re-fitting didn't help, a quick reload puts it right (at most once a minute)
   // self-calibrating: remember the tallest the screen has been at this width. If iPhone later hands the app a
@@ -87,9 +94,9 @@
   }
   setInterval(checkShort, 3000);
   window.addEventListener("orientationchange", refit);
-  document.addEventListener("visibilitychange", function () { if (!document.hidden) refit(); });
-  window.addEventListener("pageshow", refit);
-  window.addEventListener("focus", refit);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) refit("same"); });
+  window.addEventListener("pageshow", function () { refit("same"); });
+  window.addEventListener("focus", function () { refit("same"); });
   if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener("change", refit);
   function nudgeFold(d) {
     state.foldNudge = d === 0 ? 0 : (Number(state.foldNudge) || 0) + d; saveSettings(); applyLayout(true);

@@ -416,9 +416,19 @@
     document.head.appendChild(st);
   }
   // 3.253.7 (app review, change 5): long team and player names on the matchup page are shortened only when they don't fit (fitNames, 110-box-score.js)
+  // 4.9.2 (seen in DJ's recording: "CLIPPER / S"): a name never breaks inside a word on the poster. When its longest word is wider
+  // than its column, both teams' names get just small enough to fit. Done before the page is shown, so nothing changes size on screen
+  function posterFit() {
+    var ns = Array.prototype.slice.call(document.querySelectorAll("#game-body .gv-poster .gv-teams > .tm .nm")), k = 1; if (!ns.length) return;
+    ns.forEach(function (n) { n.style.overflowWrap = "normal"; });
+    ns.forEach(function (n) { var w = n.parentNode.clientWidth; if (w && n.scrollWidth > w) k = Math.min(k, w / n.scrollWidth); });
+    k *= parseFloat(getComputedStyle(ns[0]).fontSize) * (k < 1 ? .98 : 1);
+    ns.forEach(function (n) { if (k >= 12) n.style.fontSize = k + "px"; else n.style.overflowWrap = ""; });
+  }
   var renderGameFit = renderGame;
   renderGame = function () {
     var o = renderGameFit.apply(this, arguments);
+    try { posterFit(); } catch (e) {}
     setTimeout(function () { try { if (state.view !== "game") return; var g = games().filter(function (x) { return x.id === state.gameId; })[0] || rgGame(state.gameId); fitNames($("game-body"), g); } catch (e) {} boxLand(); }, 60);
     return o;
   };

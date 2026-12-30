@@ -16,9 +16,14 @@ DJ: "Still taking a second to load the betting lines and top player info in a sh
 - Photos: `PD_FACE_OK` shows a photo already seen at once; up to 8 upcoming slate games' photos load 3 seconds after opening.
 - Measured on a slow connection (NBA game off the slate): line at 4.0 s and players at 4.7 s before, both in the first frame after.
 
+## The page holds still on opening (4.9.2, Dec 30, 2026)
+DJ's screen recording (opening Slate from the Lock Screen scoreboard): the whole page, header and back button included, hopped 1px for one frame at about 0.1, 0.4 and 1 second. That was `fitWidth` (290-layout.js): it scrolls down 1px and back to make iPhone re-fit the page after a turn or fold, and it also ran on every open, return and focus.
+- `fitScreen()` is what the screen measures now (window, screen, angle, zoom). `refit("same")` (open, return, focus) skips the scroll when it matches the last good fit. A turn, a fold or a zoomed page still gets the full re-fit.
+- If the page ever comes back too wide or zoomed after opening, look here first.
+- `posterFit` (140-game.js): the matchup header's names shrink together until the longest word fits its column, before the page is painted.
+
 ## Checked
 Filmed on a slow connection, before and after: reopening, quick look (upcoming, live, never seen), Explore, All games, matchup, coming back to the app. All three designs at XS and XL.
 
 ## Open
 - A real phone hasn't been filmed; the gap before iOS shows the web page belongs to the app (`ios/`), not the page.
-- Matchup header breaks long names mid-word on a regular iPhone ("OKLAHOM / A STATE"). Older than this change.
