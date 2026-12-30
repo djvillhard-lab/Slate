@@ -382,5 +382,7 @@ DJ: "Motor city won hole 3 should show as a one liner like the football one. All
 - `hlTop(g, row)` in 100-highlights.js puts the italic line on live and finished cards. Live football: ball, down and spot. Finished: the watch-back fact (`wwbText`, 152; it used to be a line of its own at the bottom, class `wwb`, gone). Otherwise `hlVs`: how the two teams compare in ESPN's box score. Football total yards or time of possession, basketball shooting %, hockey shots on goal or hits, soccer shots and the ball, or corners. It skips a number the team rows already say.
 - The comparison is `mu` on the live line (`hlCompute`) and in the phone's saved finals (`slate-hlc`; copies without `mu` are dropped once).
 - Upcoming cards get the italic line only when there is a real line about both teams. No filler (DJ's one-liner rules).
+- 4.13.2 (DJ, Dec 29, Everton 0-0 Man City: "No one liner?"): a 0-0 final with close shots and no 4-save keeper had no candidate line. `nil00` in 100-highlights.js now gives each team's shots, ranked last.
+- The " · " in card lines is a drawn dot on a space (`hlDots` in 150-game-row.js, `.hl-dot`), so a wrapped row never ends in a dot. It is only on the card: read `hlLine` text, not the card's, where the dot matters.
 - Not done: baseball has no comparison line yet (check ESPN's box before March). Golf tournaments keep their single line: no two teams.
 - Explore: the one-liner has 10px above it (137-box-button.css); it had none and touched the lower logo.

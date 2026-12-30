@@ -255,7 +255,7 @@
     // 3.232.0 (DJ, Dec 11, option B: "the team one liners need color even if not live ... difficult to tell which team is which"):
     // on the slate every team line is in its team's color (made readable on the card), before, during and after the game.
     // A line about both teams stays as it is; a live line with no team stays red
-    if ((mode === "lineup" || mode === "games") && !g.custom) [].forEach.call(row.querySelectorAll("p.hl"), function (p) { hlTeamInk(g, p); });
+    if ((mode === "lineup" || mode === "games") && !g.custom) [].forEach.call(row.querySelectorAll("p.hl"), function (p) { hlTeamInk(g, p); hlDots(p); });
     if (row.classList.contains("panel") && !g.custom) teamStripe(row, g);   // 3.91.0: the two teams' colors down the left edge
     wxCorner(row, g);   // 3.242.0: the weather icon in the top-right corner, left of the tag (046-weather.js)
     return row;
@@ -298,6 +298,10 @@
     var c = pairColors(g)[sd]; if (!hexOk(c)) return;
     p.style.color = hlInk(c); p.classList.add("hl-team");
   }
+  // 4.13.1: the dot between two facts is drawn on a space, and a browser drops a space where a line breaks, so a row that wraps
+  // never ends in a dot ("Stach 80', 87' ·" looked like a cut-off name)
+  function hlDots(p) { var w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT), ns = [], n; while ((n = w.nextNode())) if (n.data.indexOf(" · ") >= 0) ns.push(n);
+    ns.forEach(function (t) { var f = document.createDocumentFragment(); t.data.split(" · ").forEach(function (x, i) { if (i) f.appendChild(el("span", "hl-dot", " ")); if (x) f.appendChild(document.createTextNode(x)); }); t.parentNode.replaceChild(f, t); }); }
   // 3.134.9: a line with one row per team colors each row by its own team
   function hlTeamInkRows(g, p) { if (!p || !p.querySelectorAll) return; [].slice.call(p.querySelectorAll(".hl-row")).forEach(function (r) { hlTeamInk(g, r); }); }
   // 3.89.2 (DJ: "the fact that USA is up 6-0 on aggregate gets cut off here"): ESPN's long event notes, made to fit the league line.

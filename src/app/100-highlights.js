@@ -303,6 +303,11 @@
         if (!total && !done) { var sx = function (i) { var n0 = tsm[i].totalShots || 0;   // who has the ball is on the italic line above
             return teams[i].abbr + ": " + (n0 ? n0 + (n0 === 1 ? " shot, " : " shots, ") + (tsm[i].shotsOnTarget || 0) + " on target" : "No shots yet"); };
           add("live00", 14, 0, sx(HID) + "; " + sx(AID)); }
+        // 4.13.1 (DJ, on Everton 0-0 Man City: "No one liner?"): a final 0-0 with close shots and no busy keeper had nothing to say.
+        // Same two rows as live, ranked below everything else
+        if (!total && done && a1 + b1 > 0) { var sf = function (i) { var n0 = tsm[i].totalShots || 0, o0 = tsm[i].shotsOnTarget || 0;
+            return teams[i].abbr + ": " + (n0 ? n0 + (n0 === 1 ? " shot, " : " shots, ") + (o0 || "none") + " on target" : "No shots"); };
+          add("nil00", 13, 0, sf(HID) + "; " + sf(AID)); }
       }
       // keepers: lots of saves, and a clean sheet if it holds
       (sum.rosters || []).forEach(function (ro) { var i = String((ro.team || {}).id); if (!teams[i]) return; (ro.roster || []).forEach(function (p) {

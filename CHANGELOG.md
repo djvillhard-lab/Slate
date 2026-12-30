@@ -6,6 +6,11 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.13.2 (Dec 29, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- One-liners: a soccer game that ends 0-0 always gets one (DJ, on Everton 0-0 Man City: "No one liner?"). When nothing stood out, the card stayed blank. It now shows each team's shots and shots on target, with who had more of the ball on top, like a live 0-0.
+- One-liners: a line that wraps no longer ends in a dot. After Stach's goals for Leeds, it looked like a scorer's name was cut off.
+
 ## 4.13.1 (Dec 30, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Search (DJ: "Search is like saving last text and it's frozen"): the box is empty every time you open search. It used to keep your last search.
