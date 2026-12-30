@@ -7,8 +7,24 @@
   var nw = { feeds: {}, subs: {}, docs: {}, tab: null, deep: null, opts: false, optsAt: null, lg: null };
   // one league's headlines: ESPN's news feed plus The Athletic's section feed, newest first (cached 10 minutes)
   // fresh (a league briefing's Generate, 3.80.0): fetch again unless the last fetch is under a minute old
+  // 4.10.1 (Nate, Dec 30: Explore "takes a bit to load... having the app cache the response"): the last headlines are kept on this
+  // phone (slate-nwf), so Explore's first open draws them at once; ones older than 10 minutes are read again behind the page
+  function nwfLoad() {
+    if (nw.kept) return; nw.kept = true;
+    try {
+      var o = JSON.parse(localStorage.getItem("slate-nwf") || "{}") || {}, cut = Date.now() - 2 * 864e5;
+      Object.keys(o).forEach(function (lg) { var s = o[lg]; if (!LEAGUES[lg] || nw.feeds[lg] || !s || !(s.at > cut) || !Array.isArray(s.items)) return; nw.ath[lg] = Object.assign(s.ath || {}, nw.ath[lg]); nw.feeds[lg] = { busy: false, at: s.at, items: s.items, p: Promise.resolve(s.items) }; });
+    } catch (e) {}
+  }
+  function nwfSave() {
+    clearTimeout(nw.svT); nw.svT = setTimeout(function () {
+      var o = {}, cut = Date.now() - 2 * 864e5;
+      Object.keys(nw.feeds).forEach(function (lg) { var c = nw.feeds[lg]; if (!c.items || !c.items.length || c.busy || !(c.at > cut)) return; o[lg] = { at: c.at, ath: nw.ath[lg], items: c.items.filter(function (a) { return Date.parse(a.at) > cut; }).slice(0, 30) }; });
+      try { localStorage.setItem("slate-nwf", JSON.stringify(o)); } catch (e) { try { localStorage.removeItem("slate-nwf"); } catch (e2) {} }
+    }, 2500);
+  }
   function nwFeed(lg, fresh) {
-    var c = nw.feeds[lg]; if (c && (c.busy || Date.now() - c.at < (fresh ? 60000 : 10 * 60000))) return c.p;
+    nwfLoad(); var c = nw.feeds[lg]; if (c && (c.busy || Date.now() - c.at < (fresh ? 60000 : 10 * 60000))) return c.p;
     c = nw.feeds[lg] = { busy: true, at: Date.now(), items: c && c.items };
     var espn = rkFetch(bxApi(lg, "news?limit=40")).then(function (d) {
       return ((d || {}).articles || []).map(function (a, i) {
@@ -27,7 +43,8 @@
     c.p = Promise.all([espn, ath]).then(function (r) {
       var seen = {}, all = r[0].concat(r[1]).filter(function (a) { if (!a.title || !/^https:\/\//.test(a.url) || seen[a.title]) return false; seen[a.title] = 1; return true; });
       all.sort(function (a, b) { return (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0); });
-      c.items = all; c.busy = false; return all;
+      if (all.length || !c.items) c.items = all;
+      c.busy = false; nwfSave(); return c.items;
     });
     return c.p;
   }
@@ -35,7 +52,9 @@
   function nwLeagueKeys() { return NW_LGS.filter(function (k) { return LEAGUES[k] && bxBase(k); }); }
   function nwSub(path) {
     if (nw.subs[path] || !db) return; nw.subs[path] = true;
+    var pk = db.doc(path).peek && db.doc(path).peek(); var had = ""; if (pk && pk.exists) { nw.docs[path] = pk.data(); had = JSON.stringify(nw.docs[path]); }   // this phone's copy is in the first draw
     db.doc(path).onSnapshot(function (sn) {
+      if (had) { var same = sn.exists && JSON.stringify(sn.data()) === had; had = ""; if (same) return; }   // that same copy again: already drawn
       nw.docs[path] = sn.exists ? sn.data() : null;
       if (state.view === "news") keepScroll(renderNews); else if (state.view === "lineup" && /play-/.test(path)) keepScroll(renderLineup);  // the picks banner (dvNudge)
     }, function () { if (nw.docs[path] === undefined) nw.docs[path] = null; if (state.view === "news") keepScroll(renderNews); });
@@ -66,7 +85,13 @@
   // school or city ("Notre Dame", "Golden State") or nickname ("76ers", pro leagues only); the earliest one wins, so
   // "the 76ers beat the Nets" is the 76ers. only: limit to these teams (a game card's two)
   var NW_NICK_SKIP = { state: 1, city: 1, united: 1, county: 1, club: 1 };
+  var nwFt = {}, nwFtN = 0;   // 4.10.1: the same headline is looked up once, not on every draw
   function nwFindTeam(text, lg, only) {
+    var k = (lg || "") + "|" + (only ? only.map(function (t) { return t ? t.lg + t.name : ""; }).join(",") : "*") + "|" + text;
+    if (nwFt[k] === undefined) { if (++nwFtN > 3000) { nwFt = {}; nwFtN = 0; } nwFt[k] = nwFindTeam0(text, lg, only); }
+    return nwFt[k];
+  }
+  function nwFindTeam0(text, lg, only) {
     var lo = " " + normT(text) + " ", want = NW_TLG[lg] || "", best = null, bi = 1e9, bl = 0;
     var pool = only ? only.filter(Boolean) : teamIndex().filter(function (t) { return !want || t.lg === want; });
     if (!only && !want) pool = pool.filter(function (t) { return t.lg !== "College"; });
@@ -94,6 +119,11 @@
   nw.ath = {}; nw.rost = {};
   function nwAthPut(lg, name, id) { var m = nw.ath[lg] = nw.ath[lg] || {}; m[pwKey(name)] = String(id); }
   function nwRedraw() { if (nw.rdT) return; nw.rdT = setTimeout(function () { nw.rdT = 0; if (state.view === "news") keepScroll(renderNews); }, 400); }
+  // the leagues' headlines come in one by one: one redraw once they are all in (or after 1.5 seconds), not one for each
+  function nwFeedIn() {
+    if (NL_LGS.some(function (k) { return (nw.feeds[k] || {}).busy; })) { if (!nw.inT) nw.inT = setTimeout(function () { nw.inT = 0; nwRedraw(); }, 1500); return; }
+    clearTimeout(nw.inT); nw.inT = 0; nwRedraw();
+  }
   // the newest headlines' pictures and links (free ESPN), found by url
   // ESPN's photos are 1296 wide: ask its image server for a phone-sized copy
   function nwPic(u, w) { var m = /^https:\/\/a\.espncdn\.com(\/photo\/[^?#]+)$/.exec(u || ""); return m ? "https://a.espncdn.com/combiner/i?img=" + m[1] + "&w=" + w : u; }
@@ -118,8 +148,17 @@
   // News is rebuilt from the moment a finger touches until 0.4s after it lifts, unless the tap itself asked for it
   // (agBusy and agTapping live in 160-all-games.js). The redraw then runs once.
   var nwHeld = false;
+  // 4.10.1: coming back to Explore shows the page as it was left, then brings it up to date a moment later (every open used to
+  // build the whole page again before anything showed). Not when something it shows was changed meanwhile (nwSig).
+  // Opened at the top, Explore's Home lets the phone lay out only what is near the screen (.dv-lite), most of the time an open
+  // took. Scrolled down, everything is laid out, so a redraw or Back lands exactly where it was (nw.y, set by goBack).
+  function nwLite(on) { var w = $("nw-body").querySelector(".nl.dv"); if (w) w.classList.toggle("dv-lite", !!on && dv.tab === "home" && !dv.jump); }
+  function nwSig() { var r = document.documentElement; return JSON.stringify([todayInHome(), state.date, dv.tab, dv.lg, dv.lgMore, dv.pv, dv.pd, dv.jump, dv.bw, dv.who, nl.f, !!nl.story, !!nw.deep, nw.w, r.className, r.getAttribute("data-look"), r.getAttribute("style"), lineupGames().map(function (g) { return g.id; }), Object.keys(dv.mine || {}).length]); }
   function renderNews(now) {
     if (state.view !== "news") return;
+    var back = nw.back; nw.back = false;
+    nw.w = window.innerWidth;   // read once, before the page is cleared: asking in the middle of a draw makes the phone lay the page out each time
+    if (back && now !== true && nw.sig && $("nw-body").childNodes.length && Date.now() - nw.drawn < 30 * 60000 && nw.sig === nwSig()) { nwLite(!nw.y); nw.y = 0; nwRedraw(); nlSbPoll(); return; }
     if (now !== true && typeof agBusy === "function" && !agTapping && agBusy() && $("nw-body") && $("nw-body").childNodes.length) {
       if (!nwHeld) { nwHeld = true; (function wait() { setTimeout(function () { if (agBusy()) wait(); else { nwHeld = false; keepScroll(renderNews); } }, 150); })(); }
       return;
@@ -129,5 +168,9 @@
     var body = $("nw-body"); body.textContent = ""; body.className = "nx";
     // 3.139.0 (DJ): News is the Front Page for everyone (203-news-front.js). Press Box, the league tabs, the custom page and
     // their Generate buttons were retired then; their code came out on Dec 26, 2026 (git history has it: docs/pages/news.md).
+    nw.gd = undefined;
     if (!nlStoryRender(body)) nlRender(body);
+    nw.gd = undefined;
+    nwLite(back ? !nw.y : paneY() < 150); nw.y = 0;
+    nw.sig = nwSig(); nw.drawn = Date.now();
   }

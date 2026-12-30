@@ -85,7 +85,8 @@
   function dvOkNum(x) { var v = String(x.value || "").trim(); return /\d/.test(v) && !/^\d+(st|nd|rd|th)$/i.test(v) && String(x.title || "").length >= 8 && !!dvClean(x.text); }
 
   // ----- the games: picks and points (worker/play.js keeps the shared document) -----
-  function dvWeek(ms) { var p = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ms)), d = new Date(p + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); }
+  var dvCtF = null; function dvCt() { return dvCtF || (dvCtF = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" })); }   // one date reader, kept: making one is slow
+  function dvWeek(ms) { var p = dvCt().format(new Date(ms)), d = new Date(p + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); }
   function dvPath(wk) { return "users/play-" + wk; }
   // 3.329.0 (DJ, Dec 29: people see only their friends on Make Picks): the picks are private now. The server answers with this
   // person's own cut of a week and of the totals (worker/play.js, boardFor). Asked when something on screen needs it, again
@@ -144,7 +145,7 @@
     dvPicks(doc).forEach(function (p) { if (p.u !== me || String(p.ev) !== ev) return; var ok = dvRight(p, rr); out.by[p.k] = { ok: ok, pts: ok ? dvWorth(p, locks) : 0 }; if (ok === true) { out.right++; out.pts += dvWorth(p, locks); } else if (ok === false) out.wrong++; });
     return out;
   }
-  function dvDayOf(iso) { try { return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(iso)); } catch (e) { return String(iso).slice(0, 10); } }
+  function dvDayOf(iso) { try { return dvCt().format(new Date(iso)); } catch (e) { return String(iso).slice(0, 10); } }
   // everyone's week: points, picks right and wrong by kind, picks still open, and any perfect night (DV_NIGHT or more winners
   // in a day, all right). The same sums as scoreWeek in worker/play.js, which keeps each finished week in newsdeep/play-stats.
   function dvScore(doc) {
@@ -318,7 +319,8 @@
   // 3.319.0 (DJ, Dec 28, 2026: "What is game of the day today for slate? It should be shown/tagged in the explore page"): the
   // server's one pick for the day (gotd on slates/<day>, scripts/slates.py), the same one the slate's visual uses. The page never
   // picks. Remembered, so browsing another day on the slate doesn't take it off Explore.
-  function dvGotd() {
+  function dvGotd() { if (nw.gd === undefined) { var x = dvGotd0(); if (state.view !== "news") return x; nw.gd = x; } return nw.gd; }   // once a draw (renderNews clears it)
+  function dvGotd0() {
     var t = todayInHome(), p = state.date === t && state.slate && state.slate.gotd, g = p && p.id ? games().filter(function (x) { return x.id === p.id; })[0] : null;
     if (g) dv.gotd = { day: t, p: p, g: g };
     return dv.gotd && dv.gotd.day === t ? dv.gotd : null;
@@ -487,7 +489,7 @@
   // 3.243.4 (DJ, Dec 12, the unfolded Duo sideways: "Tiles ... are too big. The pictures are too big and it's not using the
   // screen real estate well"): on a wide page (700 points and up) the photo tiles run three across and game cards two
   // across (dvGrid); the photo sizes for it are in 103-news-front.css under the same width.
-  function dvWide() { return window.innerWidth >= 700; }
+  function dvWide() { return (nw.w || window.innerWidth) >= 700; }
   // 3.248.2 (DJ, Dec 13: "Align the stats/numbers shown here so it's easier to follow and see them all while scrolling"): tiles
   // side by side share their rows (CSS subgrid, .dv-two in 103-news-front.css): photo, header, figure or headline, label, text,
   // source line, so the numbers and headlines sit level across a row. Tiles of a kind go together (number cards with number
@@ -975,7 +977,7 @@
       // 4.0.7: the day's card used to arrive on top of Live now and push it down the page. Until the day's page has been read (3
       // seconds at most) empty cards hold the spot, then everything is drawn at once
       if (M.doc === undefined && db && !dv.late) {
-        var sk = el("div", "sk-l"); sk.setAttribute("role", "status"); sk.setAttribute("aria-label", "Loading Explore\u2026"); [320, 180].forEach(function (h) { var s = el("div", "sk"); s.style.height = h + "px"; sk.appendChild(s); }); wrap.appendChild(sk);
+        var sk = el("div", "sk-l"); sk.setAttribute("role", "status"); sk.setAttribute("aria-label", "Loading Explore\u2026"); [320, 180].forEach(function (h) { var s = el("div", "sk"); s.style.height = h + "px"; sk.appendChild(s); }); wrap.appendChild(ldSign(sk, "explore"));
         if (!dv.lateT) dv.lateT = setTimeout(function () { dv.late = true; nwRedraw(); }, 3000);
         nlSbPoll(); return true;
       }

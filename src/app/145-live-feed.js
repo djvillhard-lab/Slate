@@ -994,7 +994,7 @@ function renderFeed(fromPoll) {
     var strip = fdStrip(g); if (strip) body.appendChild(strip);
     var sum = FD.id === g.id ? FD.sum : null;
     if (sum && FX.stepOn(g)) sum = fxCut(g, sum, FX.step.n);  // Dec 2026: step-through (153-feed-extras.js) draws the game only up to the play you're on
-    if (!sum) { fxStepOff(); body.appendChild(el("p", "pv-none bx-wait fd-wait", "Loading the play-by-play…")); return; }
+    if (!sum) { fxStepOff(); body.appendChild(el("p", "pv-none bx-wait fd-wait", "Loading the play-by-play…")); ldSign(body, "feed"); return; }
     if (BX_SPORT[g.league] === "soccer") return scFeed(body, g, sum, anchor, aTop, sc);  // 3.87.0: soccer, in 147-live-feed-soccer.js
     if (BX_SPORT[g.league] === "baseball") return bbFeed(body, g, sum, anchor, aTop, sc);  // baseball, in 149-live-feed-baseball.js
     if (BX_SPORT[g.league] === "hockey") return hkFeed(body, g, sum, anchor, aTop, sc);  // 3.88.0: hockey, in 148-live-feed-hockey.js

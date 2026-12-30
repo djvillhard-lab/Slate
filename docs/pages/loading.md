@@ -22,6 +22,16 @@ DJ's screen recording (opening Slate from the Lock Screen scoreboard): the whole
 - If the page ever comes back too wide or zoomed after opening, look here first.
 - `posterFit` (140-game.js): the matchup header's names shrink together until the longest word fits its column, before the page is painted.
 
+## Explore opens right away, and the loading sign (4.10.1, Dec 30, 2026)
+Nate: "Tapping the explore tab takes a bit to load. It feels like it's refetching from espn on every render." It wasn't: a return visit fetched nothing. Every open rebuilt and laid out the whole page (about 12,000 px) before showing any of it. The first open also waited for the headlines.
+- Coming back: `nw.back` (set in renderTop) makes `renderNews` keep the page it has when `nwSig()` is unchanged and it's under 30 minutes old, then redraw 0.4 s later. Anything new that changes what Explore shows from another page goes in `nwSig`.
+- `.dv-lite` (`nwLite`): opened at the top, cards far below aren't laid out until scrolled near (`content-visibility`). Off when a draw happens scrolled down or Back returns to a spot (`nw.y`, 070-navigation.js), so nothing moves.
+- Headlines: `slate-nwf` on the phone (2 days, 30 a league), read again when older than 10 minutes; `nwFeedIn` redraws once for all leagues. The day's page: `peek()` in the first draw, and one read 4 s after opening Slate when the phone has no copy of today's.
+- Team lookups are remembered (`TEAM_BY`, `TEAM_HIT`, `nwFt`); `nw.w` holds the width for a draw (asking mid-draw forces a layout).
+- Not done, on purpose: ESPN answers kept on our server. ESPN already answers fast and it would spend Cloudflare requests.
+- Measured (4x slower processor, 0.6 s network): coming back 2.7-3.2 s to 0.35 s, first open 2.0 s to 1.2 s.
+- Loading sign: `ldSign(node, key)` (030-helpers.js) clones `#boot-load` (first thing in body.html); `.ld` waits 0.8 s. DJ said "slate hammer emoji": it's Slate's own hammer mark. The time before the page itself arrives belongs to the app (`ios/`).
+
 ## Checked
 Filmed on a slow connection, before and after: reopening, quick look (upcoming, live, never seen), Explore, All games, matchup, coming back to the app. All three designs at XS and XL.
 

@@ -424,7 +424,7 @@
     if (!d) {
       var nb = el("div", "notice", cur.err ? "Couldn't load this team from ESPN." : "Loading the schedule, stats and news…");
       if (cur.err || (cur.at && Date.now() - cur.at > 12000)) { var rt = el("button", "pv-get", "Try again"); rt.type = "button"; rt.addEventListener("click", function () { tm.data[k] = null; tmIds = null; tmLoad(t, true); keepScroll(renderTeam); }); nb.appendChild(el("br")); nb.appendChild(rt); }
-      else setTimeout(function () { if (state.view === "team" && !(tm.data[k] || {}).d) keepScroll(renderTeam); }, 12500);
+      else ldSign(nb, "team"), setTimeout(function () { if (state.view === "team" && !(tm.data[k] || {}).d) keepScroll(renderTeam); }, 12500);
       body.appendChild(nb); return;
     }
     // schedule

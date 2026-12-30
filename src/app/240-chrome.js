@@ -188,7 +188,7 @@
     cal.appendChild(ci); cal.classList.add("dpick"); ds.appendChild(cal);
     ds.hidden = v !== "games" && v !== "tv";
 
-    $("view-news").hidden = v !== "news";
+    if (v === "news" && $("view-news").hidden) nw.back = true; $("view-news").hidden = v !== "news";
     var ns2 = $("nav-settings2"); if (ns2) { if (v === "settings" || v === "notify" || v === "rules") ns2.setAttribute("aria-current", "page"); else ns2.removeAttribute("aria-current"); }
     ["lineup", "rules", "games", "moments", "teams", "standings", "stats", "tv", "news"].forEach(function (k) { var b = $("nav-" + k); if (!b) return; if (v === k || (k === "teams" && v === "team")) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     placeMenuPop(); $("menu-pop").hidden = !state.menuOpen; $("menu-scrim").hidden = !state.menuOpen; $("menu-fab").setAttribute("aria-expanded", state.menuOpen ? "true" : "false");

@@ -210,7 +210,7 @@
     }
     var c = sdgLoad(lg, div), groups = c.data;
     if (groups && typeof sdgLive === "function") groups = sdgLive(lg, groups, body);  // 3.235.0: soccer tables count games in play (135-standings-page.js)
-    if (!groups) { body.appendChild(el("p", "notice", c.failed ? "Standings didn't load. Check the connection and open Standings again." : "Loading standings…")); return; }
+    if (!groups) { body.appendChild(el("p", "notice", c.failed ? "Standings didn't load. Check the connection and open Standings again." : "Loading standings…")); if (!c.failed) ldSign(body, "standings"); return; }
     if (!groups.length) { body.appendChild(el("p", "notice", "ESPN has no " + LEAGUES[lg].name + " standings right now.")); return; }
     var mine = myTeamList().filter(function (t) { return t.lg === lg; });
     var isMine = function (r) { return mine.some(function (t) { return teamMatch(r.name, t.name, lg) || teamMatch(r.short, t.name, lg); }); };

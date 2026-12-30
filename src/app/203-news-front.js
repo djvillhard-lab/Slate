@@ -19,7 +19,7 @@
   var NL_LGS = ["nfl", "nba", "ncaaf", "ncaam", "nhl", "mlb", "epl", "ncaaw"];   // the same leagues the server writes about
   function nlModel() {
     // 3.144.2 (DJ: "News doesn't need the day picker. Should only show the updated news for the current time"): always today
-    var today = todayInHome(), past = false, path = nlPath(today); nwSub(path);
+    nwfLoad(); var today = todayInHome(), past = false, path = nlPath(today); nwSub(path);
     var ok = function (d) { return !!(d && d.at && ((d.items || []).length || d.lead)); };
     // 3.148.1: the app's day turns over at 4 AM, the server's pages at midnight Central. Between the two the page for the
     // new calendar day may already exist (a write-up after midnight), so the newer of the two is the one shown.
@@ -30,7 +30,7 @@
     if (!past && !has && doc !== undefined) { var yp = nlPath(nlDayBefore(today)); nwSub(yp); if (ok(nw.docs[yp])) { doc = nw.docs[yp]; has = true; } }
     var lgs = NL_LGS.filter(function (k2) { return LEAGUES[k2] && bxBase(k2); }), per = {}, loading = doc === undefined, now = Date.now();
     if (past) lgs = [];
-    lgs.forEach(function (lg) { var c = nw.feeds[lg]; if (!c || (!c.busy && now - c.at > 10 * 60000)) nwFeed(lg).then(nwRedraw, function () {}); if (c && c.items) per[lg] = c.items; else loading = true; });
+    lgs.forEach(function (lg) { var c = nw.feeds[lg]; if (!c || (!c.busy && now - c.at > 10 * 60000)) nwFeed(lg).then(nwFeedIn, function () {}); if (c && c.items) per[lg] = c.items; else loading = true; });
     var fill = function (x) {   // the photo, team and color for one entry
       var it = nlFeedItem(x.url); if (it && it.img) x.img = it.img;
       var ct = x.team ? nwTeam(x.team, x.lg) : null, tt = ct ? nwFindTeam(x.title, x.lg) : null;
@@ -162,7 +162,8 @@
   // are read again every 20 seconds; the card shows the live score with the time left, then the final.
   nl.sb = {}; nl.sbWant = {}; nl.sbAt = {}; nl.sbBy = {};
   function nlNorm(x) { return String(x || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
-  function nlSbDay(ms, add) { var p = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ms + (add || 0) * 86400000)); return p.replace(/-/g, ""); }
+  var nlEtF = null;
+  function nlSbDay(ms, add) { var p = (nlEtF || (nlEtF = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }))).format(new Date(ms + (add || 0) * 86400000)); return p.replace(/-/g, ""); }
   function nlSbPoll() {
     if (!window.SLATE_SELF || state.view !== "news" || document.hidden) return;
     Object.keys(nl.sbWant).forEach(function (k) {
@@ -188,6 +189,9 @@
       });
     });
   }
+  // 4.10.1: the day's page is read once a day a few seconds after Slate opens, when this phone has no copy yet, so the first
+  // look at Explore each day doesn't wait for it. Kept by the phone; nothing is read when a copy is already there.
+  if (window.SLATE_SELF) setTimeout(function () { var d = db && !document.hidden && db.doc(nlPath()), k = d && d.peek && d.peek(); if (d && d.peek && (!k || !k.exists)) d.get().catch(function () {}); }, 4000);
   if (window.SLATE_SELF) { setInterval(nlSbPoll, 20000); document.addEventListener("visibilitychange", function () { if (!document.hidden) { nl.sbAt = {}; nlSbPoll(); } }); }
   // the biggest games being played right now, biggest first: your teams, your slate, ranked teams, national TV, the
   // league, and a close game late. Scores and clocks are the app's live ones (040-live.js), so they tick by themselves.

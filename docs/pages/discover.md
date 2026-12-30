@@ -1,5 +1,7 @@
 # Discover (the page that took News's place)
 
+**Speed (4.10.1):** how Explore opens right away, and what a change here must keep, is in `loading.md`.
+
 Trial in Web 3.202.0 (Dec 1, 2026, behind a switch only DJ saw). **Live for everyone since Web 3.203.0** (DJ: "make live for everyone, replace the current news page, create a new explore icon for the menu"). The view is still called `news` in the code.
 
 ## State

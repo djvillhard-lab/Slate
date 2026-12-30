@@ -48,6 +48,7 @@
     var bk = state.backTo, cur = state.view, h0 = homeView();
     if (bk && bk.view && bk.view !== cur && bk.view !== h0 && MENU_PAGES.indexOf(cur) === -1 && $("view-" + bk.view)) {
       var y0 = bk.y || 0; state.backTo = bk.parent || null;
+      if (bk.view === "news") nw.y = y0;   // Explore: the whole page is laid out, so it can land there
       state.view = bk.view; state.menuOpen = false; render(); repinDock();
       setTimeout(function () { if (isDuo) $("pane-r").scrollTop = y0; else window.scrollTo(0, y0); }, 0);
       renderBack(); return true;

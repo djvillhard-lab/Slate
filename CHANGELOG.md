@@ -6,6 +6,12 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.10.1 (Dec 30, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Explore opens faster (Nate: "Tapping the explore tab takes a bit to load"). Coming back to it shows the page as you left it right away, then brings it up to date. Before, every visit built the whole page again first.
+- The last headlines are kept on your phone (Nate's idea), so the first look at Explore no longer waits for them. Ones older than 10 minutes are read again behind the page.
+- New loading sign (DJ: "have a slate hammer emoji and a loading icon"): Slate's hammer in a turning ring, only when a wait passes 0.8 seconds. It shows when Slate is opening, and on Explore, the slate, Live feed, Standings, Stats and team pages.
+
 ## 4.10.0 (Dec 29, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Game of the day (DJ: "I would choose primetime nfl above a lot of these college games"): Slate now picks it by how big the game is. Playoffs lead, then the NFL in primetime, then big ranked college games, then everything else. The teams' records break ties. An NFL night game between two losing teams doesn't get the boost.

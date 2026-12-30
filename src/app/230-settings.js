@@ -12,10 +12,14 @@
     });
     return TEAM_IDX;
   }
-  function teamByName(name) { var k = parseTeam(name).name.toLowerCase(); return teamIndex().filter(function (t) { return t.name.toLowerCase() === k; })[0] || null; }
+  // 4.10.1: the team list never changes while the app is open, so names and searches already looked up are remembered (Explore
+  // looked up the same few hundred names on every draw, half the time it took)
+  var TEAM_BY = null, TEAM_HIT = {}, TEAM_HITS = 0;
+  function teamByName(name) { if (!TEAM_BY) { TEAM_BY = {}; teamIndex().forEach(function (t) { var n = "$" + t.name.toLowerCase(); if (!TEAM_BY[n]) TEAM_BY[n] = t; }); } return TEAM_BY["$" + parseTeam(name).name.toLowerCase()] || null; }
   function hasTeam(name) { var k = String(name || "").toLowerCase(); return state.teams.some(function (t) { return t.toLowerCase() === k; }); }
   function teamSearch(raw) {
     var q = normT(raw); if (!q) return [];
+    if (TEAM_HIT["$" + q]) return TEAM_HIT["$" + q].slice();
     var qw = q.split(" "), alias = TEAM_ALIAS[q] || "", out = [];
     teamIndex().forEach(function (t) {
       var sc = 0;
@@ -29,7 +33,8 @@
       if (sc) out.push([sc, t]);
     });
     out.sort(function (x, y) { return y[0] - x[0] || x[1].rank - y[1].rank || (x[1].name < y[1].name ? -1 : 1); });
-    return out.slice(0, 8).map(function (x) { return x[1]; });
+    if (++TEAM_HITS > 2000) { TEAM_HIT = {}; TEAM_HITS = 0; }
+    return (TEAM_HIT["$" + q] = out.slice(0, 8).map(function (x) { return x[1]; })).slice();
   }
   function teamBadge(t) { return badgeFor(t.abbr || t.name.slice(0, 3).toUpperCase(), t.name, t.c1, t.c2); }
   // which sports of a college team are picked: a bare entry counts as all three

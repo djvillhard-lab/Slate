@@ -38,6 +38,14 @@
     todayMemo = { at: now, v: v }; return v;
   }
   function shiftDate(iso, n) { var p = iso.split("-").map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2] + n, 12)).toISOString().slice(0, 10); }
+  // the loading sign (4.10.1): the hammer and ring under a "Loading" line or over empty cards, seen only when the wait has
+  // passed 0.8 seconds (.ld, 020-base.css). key: what is being waited for, so a redraw meanwhile doesn't start the wait over.
+  var LD = {};
+  function ldSign(node, key) {
+    var now = Date.now(), w = LD[key], d = document.querySelector("#boot-load .ld"); if (!d) return node;
+    if (!w || now - w.last > 15000) w = LD[key] = { at: now }; w.last = now;
+    d = d.cloneNode(true); d.setAttribute("aria-hidden", "true"); d.style.animationDelay = Math.max(0, 800 - (now - w.at)) + "ms"; node.appendChild(d); return node;
+  }
   function fmtDate(iso, opts) { var p = iso.split("-").map(Number); opts.timeZone = "UTC"; return new Intl.DateTimeFormat("en-US", opts).format(new Date(Date.UTC(p[0], p[1] - 1, p[2], 12))); }
   function timeText(iso) { var d = new Date(iso); if (isNaN(d)) return "TBD"; if (!timeFmt) timeFmt = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" }); return timeFmt.format(d); }
   function info(g) { var L = LEAGUES[g.league] || {}; return { tag: L.tag || (g.leagueLabel || g.league || "").toUpperCase().slice(0, 5), name: g.leagueLabel || L.name || "Other", hrs: L.hrs || 2.5, college: !!L.college }; }

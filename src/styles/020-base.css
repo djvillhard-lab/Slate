@@ -193,3 +193,16 @@ html[data-view]:not([data-up]) :is(nav, header, #lineup-body, .n3-bar) * { trans
 /* empty cards while a page loads */
 .sk { height: 84px; border-radius: 8px; background: var(--card); margin-top: 10px; opacity: .55; }
 .sk-l { padding-top: 26px; }
+/* 4.10.1 (DJ: "If the load time increases enough, have a slate hammer emoji and a loading icon"): Slate's hammer in a turning ring,
+   only once a wait has lasted 0.8 seconds. Opening the app (#boot-load) and any page still loading (ldSign, 030-helpers.js). */
+.ld { position: relative; width: 60px; height: 60px; margin: 18px auto 0; display: grid; place-items: center; border-radius: 50%; background: var(--card); color: var(--ink); opacity: 0; animation: ld-in .25s ease-out .8s forwards; }
+.ld svg { width: 30px; height: 30px; }
+.ld::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--accent); animation: ld-turn .9s linear infinite; }
+.sk-l { position: relative; }
+.sk-l > .ld { position: absolute; left: 50%; top: 130px; margin: 0 0 0 -30px; }
+@keyframes ld-in { to { opacity: 1; } }
+@keyframes ld-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ld::after { animation: none; } }
+#boot-load { position: fixed; inset: 0; display: grid; place-items: center; visibility: visible; pointer-events: none; }
+#boot-load .ld { margin: 0; }
+html[data-view] #boot-load, body:has(#gate) #boot-load { display: none; }

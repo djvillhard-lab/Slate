@@ -3,6 +3,7 @@
 
 .nl { --pad: 16px; display: grid; gap: 10px; min-width: 0; }
 .nl > * { min-width: 0; }
+.dv-lite > :nth-child(n+7):not(.dv-sec) { content-visibility: auto; contain-intrinsic-size: auto 420px; }  /* 4.10.1: nwLite, 200-news.js */
 .nl a { color: inherit; text-decoration: none; }
 .nl h3, .nl h4, .nl p { margin: 0; }
 .nl h4 { font-size: 16px; font-weight: 800; line-height: 1.25; color: var(--ink); overflow-wrap: anywhere; }

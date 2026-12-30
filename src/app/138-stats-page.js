@@ -107,7 +107,7 @@
       b.addEventListener("click", function () { LS.side = o[0]; lsSave(); lsRedraw(); }); sg.appendChild(b);
     });
     body.appendChild(sg);
-    if (!d) { body.appendChild(el("p", "notice", c.failed ? "ESPN has no " + (LS.side === "teams" ? "team" : "player") + " stats for this league right now. Try again in a few minutes." : "Loading stats…")); return; }
+    if (!d) { body.appendChild(el("p", "notice", c.failed ? "ESPN has no " + (LS.side === "teams" ? "team" : "player") + " stats for this league right now. Try again in a few minutes." : "Loading stats…")); if (!c.failed) ldSign(body, "stats"); return; }
     d.groups.forEach(function (g) {
       body.appendChild(el("h3", "ls-gt", g.t));
       var grid = el("div", "ls-grid"); g.cats.forEach(function (cat) { grid.appendChild(lsCard(lg, cat, LS.side === "teams" ? d.teams || {} : null)); }); body.appendChild(grid);

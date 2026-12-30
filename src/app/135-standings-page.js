@@ -158,7 +158,7 @@
   }
   function apRender(body, p) {
     var c = apLoad(p), pl = c.poll;
-    if (!pl) { body.appendChild(el("p", "notice", c.failed ? "The poll didn't load, or there's no AP poll this season yet." : "Loading the poll…")); return; }
+    if (!pl) { body.appendChild(el("p", "notice", c.failed ? "The poll didn't load, or there's no AP poll this season yet." : "Loading the poll…")); if (!c.failed) ldSign(body, "poll"); return; }
     var wk = ((pl.occurrence || {}).displayValue || "");
     var dt = pl.date ? new Date(pl.date).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: HOME_TZ }) : "";
     body.appendChild(el("p", "std-sub", [wk, dt ? "released " + dt : ""].filter(Boolean).join(" · ")));
