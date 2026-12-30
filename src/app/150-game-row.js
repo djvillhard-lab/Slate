@@ -143,9 +143,13 @@
       };
       var lpT = null, lpFired = false, lpX = 0, lpY = 0;
       if (!g.custom && wide) {
-        main.addEventListener("touchstart", function (e) {
-          if (e.touches.length !== 1 || (e.target.closest && e.target.closest(".net, .tray"))) return;
-          lpFired = false; lpX = e.touches[0].clientX; lpY = e.touches[0].clientY;
+        // holding anywhere on the card works: the scores, the space beside them, the clock, the one-liners. Only the teams' own block
+        // listened before, and it ends right at the score. What has its own tap (Feed, channels, +, the quick look) is left out.
+        var lpSkip = function (e) { var b = e.target.closest && e.target.closest("a, button, input, .net, .tray, .add, .g-bell, [role=button]"); return !!b && b !== main && row.contains(b); };
+        row.addEventListener("click", function (e) { if (lpFired && !lpSkip(e)) { lpFired = false; e.preventDefault(); e.stopPropagation(); } }, true);  // the lift isn't a tap
+        row.addEventListener("touchstart", function (e) {
+          lpFired = false; if (e.touches.length !== 1) { clearTimeout(lpT); return; } if (lpSkip(e)) return;
+          lpX = e.touches[0].clientX; lpY = e.touches[0].clientY;
           // 3.124.1 (DJ: "a delay and shows a different page first"): the matchup opens the moment the press is long enough.
           // Before, the open counted as a redraw under a finger (renderHeld, 240-chrome.js), so the page scrolled to the top
           // and the matchup only drew 0.4s after you let go. A finger resting on the card isn't a tap that a redraw could drop.
@@ -154,12 +158,12 @@
             var was = agTapping; agTapping = true; try { openMatchup(g); } finally { agTapping = was; }
           }, 450);
         }, { passive: true });
-        main.addEventListener("touchmove", function (e) { var t = e.touches[0]; if (Math.abs(t.clientX - lpX) > 10 || Math.abs(t.clientY - lpY) > 10) clearTimeout(lpT); }, { passive: true });
-        main.addEventListener("touchend", function () { clearTimeout(lpT); lpHold(false); if (lpFired) agSwipeAt = agUpAt = Date.now(); }, { passive: true });  // letting go after a long press: no 0.4s wait for the matchup's data to draw
-        main.addEventListener("touchcancel", function () { clearTimeout(lpT); lpHold(false); }, { passive: true });
-        main.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+        row.addEventListener("touchmove", function (e) { var t = e.touches[0]; if (Math.abs(t.clientX - lpX) > 10 || Math.abs(t.clientY - lpY) > 10) clearTimeout(lpT); }, { passive: true });
+        row.addEventListener("touchend", function () { clearTimeout(lpT); lpHold(false); if (lpFired) agSwipeAt = agUpAt = Date.now(); }, { passive: true });  // letting go after a long press: no 0.4s wait for the matchup's data to draw
+        row.addEventListener("touchcancel", function () { clearTimeout(lpT); lpHold(false); }, { passive: true });
+        row.addEventListener("contextmenu", function (e) { e.preventDefault(); });
       }
-      main.addEventListener("click", function (e) { if (lpFired) { lpFired = false; e.preventDefault(); return; } flip(e); });
+      main.addEventListener("click", flip);
       main.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(e); } });
       if (open) openTray = makeTray();
       // the whole card opens and closes the quick look, apart from the channel links and the bell (3.29.1)

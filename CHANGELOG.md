@@ -6,6 +6,11 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.11.1 (Dec 29, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Holding down anywhere on a game card opens its matchup (DJ: "Holding down on the scores or slightly to the right of them on iPhone Duo should open game preview"). Before, it only worked on the teams' side of the card, which ended right at the score. Now the scores, the space beside them, the clock and the one-liners work too, on the slate, All games and Explore, on every phone.
+- Feed, Box score, the channel and the + button keep their own taps.
+
 ## 4.11.0 (Dec 29, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Live feed (DJ: "add clips to live feed plays for big plays, game winners, and such"): many more plays have the Clip button. In basketball, dunks, blocks, threes, and-ones, steals and game winners get theirs. On 120 recent games, 7 in 10 of ESPN's basketball play clips now reach their play, up from about 4 in 10.
