@@ -677,8 +677,6 @@ nav.dock, html.corner nav.dock, html.corner.roomy nav.dock, html.duo nav.dock { 
 .pstar-off { display: none; }
 .mm-none { margin-top: 12px; }
 
-.mm-soon { opacity: .4; pointer-events: none; display: inline-flex; align-items: baseline; gap: 4px; }
-.mm-soon i { font-style: normal; font-size: 11px; font-weight: 800; color: var(--dim); }
 .mm-when { margin: 12px 2px 4px; font-size: 15px; font-weight: 700; color: var(--muted); }
 .mm-sec { margin-top: 16px; }
 .mm-list { display: grid; }

@@ -291,7 +291,6 @@
   // ---- Moments: the night before in four leagues: top performers, over- and underachievers, wild finishes.
   // moments/<night>: the free tick job adds the rule-picked finishes each morning ("auto"); Claude's take is written only when someone taps Write. Top performers come from standouts/<night>.
   var MM_LGS = [["nfl", "NFL"], ["nba", "NBA"], ["ncaam", "CBB"], ["ncaaf", "CFB"], ["epl", "Premier League"], ["nhl", "NHL"], ["ncaaw", "WCBB"], ["ucl", "Champions League"], ["mlb", "MLB"], ["wnba", "WNBA"]];
-  var MM_SOON = [];
   var MM_SOCCER = { epl: 1, ucl: 1 };
   // leagues out of season for the night being viewed stay off the strip (month 1-12)
   var MM_SEASON = { mlb: [3, 11], wnba: [5, 10] };
@@ -452,6 +451,15 @@
   }
   var mmWasSlim = null;  // opening or closing the second page redraws the cards, once its layout has settled
   window.addEventListener("resize", function () { setTimeout(function () { if (state.view === "moments" && mmWasSlim !== null && mmSlim() !== mmWasSlim) keepScroll(renderMoments); }, 250); });
+  // football's best on one line (DJ, Dec 30), best first: yards, all his TDs together, then the details. A defender leads with sacks
+  // and interceptions. Zeros and interceptions thrown stay in the full stats; .mm-one shows only the whole stats that fit.
+  function mmBest(line) {
+    var t = line.split(" · ").filter(function (x) { return !/^0(\.0)? /.test(x); }), n = 0, pass = / pass /.test(line);
+    var at = function (x) { return / (sack|yds)/.test(x) ? 0 : / (INT|TD)$/.test(x) ? 1 : 2; };
+    t = t.filter(function (x) { if (/ TD$/.test(x)) { n += rkNum(x); return false; } return !(pass && / INT$/.test(x)); });
+    if (n) t.push(n + " TD");
+    return t.sort(function (a, b) { return at(a) - at(b) || (at(a) ? 0 : rkNum(b) - rkNum(a)); }).map(function (x) { return x.replace(/^(1 .*)s$/, "$1"); });
+  }
   function mmCard(r, mark, kind, look, lead) {
     var lg = mm.lg, sport = mmSport(lg), byId = (look && r.id && look.id[r.id]) || {}, byTm = (look && r.team && look.team[r.team]) || {};
     var teamName = r.teamName || byId.teamName || byTm.teamName || "", color = r.color || byId.color || byTm.color || "", jer = String(r.jer || byId.jer || "");
@@ -471,7 +479,8 @@
     var slr = { team: r.team, opp: r.opp || byId.opp }; if (onSlateRow(slr, lg)) { var sm = el("span", "rk-slate", "Slate"); sm.title = "From a game on your slate"; top.appendChild(sm); }
     m.appendChild(top);
     // each stat stays whole when the line wraps ("3 STL", never "3" then "STL")
-    if (r.line) { var ln = el("div", "tp-l mm-l"); String(r.line).replace(/\s*,\s*/g, " · ").split(" · ").forEach(function (x, i) { if (i) ln.appendChild(document.createTextNode(" · ")); ln.appendChild(el("span", null, x)); }); m.appendChild(ln); }
+    var one = !kind && RK_KIND[lg] === "football";
+    if (r.line) { var ln = el("div", "tp-l mm-l" + (one ? " mm-one" : "")); (one ? mmBest(r.line).join(" · ") || r.line : String(r.line)).replace(/\s*,\s*/g, " · ").split(" · ").forEach(function (x, i) { if (i && !one) ln.appendChild(document.createTextNode(" · ")); ln.appendChild(el("span", null, x)); }); m.appendChild(ln); }
     if (r.why) m.appendChild(el("div", "mm-why", r.why));
     // a night-leader tag under the stats (DJ, 3.77.3: rare, only the night's leaders; most cards have none)
     var lt = lead && lead[r.id || r.name];
@@ -531,7 +540,6 @@
       var b = el("button", "lg-tab", o[1]); b.type = "button"; b.setAttribute("aria-pressed", mm.lg === o[0] ? "true" : "false");
       b.addEventListener("click", function () { mmPick(o[0]); }); strip.appendChild(b);
     });
-    MM_SOON.forEach(function (n) { var b = el("span", "lg-tab mm-soon"); b.appendChild(document.createTextNode(n)); b.appendChild(el("i", null, "Soon")); strip.appendChild(b); });
     body.appendChild(strip);
     strip.addEventListener("scroll", function () { mm.stripX = strip.scrollLeft; }, { passive: true });
     var day = mm.date, path = "moments/" + day;
@@ -643,24 +651,22 @@
   }
   var MM_ASK = {}, MM_BUILD = {};
   // the whole box score line on an opened card (DJ, Dec 30): exactly what ESPN sent, only the labels are tidied.
-  // [heading, prefix in r.st, [[ESPN's label, label shown], ...]]; a part of the game he didn't play in is left out
+  // [heading, prefix in r.st, "ESPN's label:label shown,..."]; a part of the game he didn't play in is left out
   var MM_BOX = {
-    bball: [["", "", [["MIN"], ["PTS"], ["REB"], ["AST"], ["STL"], ["BLK"], ["FG"], ["3PT"], ["FT"], ["OREB"], ["DREB"], ["TO"], ["PF"], ["+/-"]]]],
-    hockey: [["", "", [["TOI"], ["G"], ["A"], ["S", "SOG"], ["+/-"], ["HT", "HIT"], ["BS", "BLK"], ["PIM"], ["PPTOI", "PP TOI"], ["TK", "TAKE"], ["GV", "GIVE"], ["FO"]]]],
-    goalie: [["", "", [["SV"], ["SA", "SHOTS"], ["GA"], ["SV%"], ["TOI"]]]],
+    bball: [["", "", "MIN,PTS,REB,AST,STL,BLK,FG,3PT,FT,OREB,DREB,TO,PF,+/-"]],
+    hockey: [["", "", "TOI,G,A,S:SOG,+/-,HT:HIT,BS:BLK,PIM,PPTOI:PP TOI,TK:TAKE,GV:GIVE,FO"]],
+    goalie: [["", "", "SV,SA:SHOTS,GA,SV%,TOI"]],
     football: [
-      ["Passing", "passing.", [["C/ATT"], ["YDS"], ["TD"], ["INT"], ["AVG"], ["SACKS"], ["QBR"], ["RTG"]]],
-      ["Rushing", "rushing.", [["CAR"], ["YDS"], ["AVG"], ["TD"], ["LONG"]]],
-      ["Receiving", "receiving.", [["REC"], ["TGTS", "TGT"], ["YDS"], ["AVG"], ["TD"], ["LONG"]]],
-      ["Defense", "defensive.", [["TOT", "TKL"], ["SOLO"], ["SACKS"], ["TFL"], ["PD"], ["QB HTS", "QB HIT"], ["TD"]]],
-      ["Interceptions", "interceptions.", [["INT"], ["YDS"], ["TD"]]],
-      ["Fumbles", "fumbles.", [["FUM"], ["LOST"], ["REC"]]],
-      ["Kick returns", "kickReturns.", [["NO"], ["YDS"], ["AVG"], ["LONG"], ["TD"]]],
-      ["Punt returns", "puntReturns.", [["NO"], ["YDS"], ["AVG"], ["LONG"], ["TD"]]],
-      ["Kicking", "kicking.", [["FG"], ["PCT"], ["LONG"], ["XP"], ["PTS"]]],
-      ["Punting", "punting.", [["NO"], ["YDS"], ["AVG"], ["TB"], ["In 20"], ["LONG"]]]],
-    soccer: [["", "", [["totalGoals", "GOALS"], ["goalAssists", "ASSISTS"], ["totalShots", "SHOTS"], ["shotsOnTarget", "ON TGT"], ["offsides", "OFFSIDE"], ["foulsCommitted", "FOULS"], ["foulsSuffered", "FOULED"], ["yellowCards", "YELLOW"], ["redCards", "RED"]]]],
-    keeper: [["", "", [["saves", "SAVES"], ["goalsConceded", "CONCEDED"], ["totalGoals", "GOALS"], ["goalAssists", "ASSISTS"], ["yellowCards", "YELLOW"], ["redCards", "RED"]]]]
+      ["Passing", "passing.", "C/ATT,YDS,TD,INT,AVG,SACKS,QBR,RTG"],
+      ["Rushing", "rushing.", "CAR,YDS,AVG,TD,LONG"],
+      ["Receiving", "receiving.", "REC,TGTS:TGT,YDS,AVG,TD,LONG"],
+      ["Defense", "defensive.", "TOT:TKL,SOLO,SACKS,TFL,PD,QB HTS:QB HIT,TD"],
+      ["Interceptions", "interceptions.", "INT,YDS,TD"],
+      ["Fumbles", "fumbles.", "FUM,LOST,REC"],
+      ["Kick returns", "kickReturns.", "NO,YDS,AVG,LONG,TD"],
+      ["Punt returns", "puntReturns.", "NO,YDS,AVG,LONG,TD"]],
+    soccer: [["", "", "totalGoals:GOALS,goalAssists:ASSISTS,totalShots:SHOTS,shotsOnTarget:ON TGT,offsides:OFFSIDE,foulsCommitted:FOULS,foulsSuffered:FOULED,yellowCards:YELLOW,redCards:RED"]],
+    keeper: [["", "", "saves:SAVES,goalsConceded:CONCEDED,totalGoals:GOALS,goalAssists:ASSISTS,yellowCards:YELLOW,redCards:RED"]]
   };
   function mmBox(r) {
     var st = r.stx || r.st, k = r.stx ? (r.pos === "GK" ? "keeper" : "soccer") : RK_KIND[mm.lg];
@@ -670,7 +676,7 @@
     if (k === "hockey" && st.FW != null && st.FL != null) st = Object.assign({}, st, { FO: st.FW + "-" + st.FL });  // faceoffs won and lost, like the card's line
     var box = el("div", "mm-box"); box.appendChild(el("div", "mm-bn", r.name));
     MM_BOX[k].forEach(function (p) {
-      var have = p[2].filter(function (x) { return st[p[1] + x[0]] != null; });
+      var have = p[2].split(",").map(function (x) { return x.split(":"); }).filter(function (x) { return st[p[1] + x[0]] != null; });
       if (!have.length || (p[1] && !have.some(function (x) { return /[1-9]/.test(st[p[1] + x[0]]); }))) return;
       if (p[0]) box.appendChild(el("div", "mm-bh", p[0]));
       var n = have.length, grid = el("div", "mm-bg"); grid.style.setProperty("--n", n === 6 ? (p[1] ? 6 : 3) : n % 4 ? 5 : 4);  // even rows, and room for "18/27" at the largest text
@@ -697,12 +703,11 @@
   // the matchup page for a player's game. Another day's games load first. Back returns to this league, day and spot, card still open:
   // mm.date, mm.lg and mm.pick stay as they are, mm.picked keeps the page on this day, and backTo.y is where the page was at the tap.
   function mmMatchup(r, k) {
-    var day = mm.date, lg = mm.lg, y = paneY(), n = 0, T = String(r.team || "").toUpperCase(), O = String(r.opp || "").toUpperCase();
-    var find = function () { return state.date !== day ? null : games().filter(function (x) { if (x.league !== lg) return false; var a = abbr(x, "away").toUpperCase(), h = abbr(x, "home").toUpperCase(); return (a === T && h === O) || (a === O && h === T); })[0]; };
+    var day = mm.date, lg = mm.lg, y = paneY(), n = 0, two = function (a, h) { return [a, h].join().toUpperCase().split(",").sort().join(); };
+    var find = function () { return state.date !== day ? null : games().filter(function (x) { return x.league === lg && two(abbr(x, "away"), abbr(x, "home")) === two(r.team, r.opp); })[0]; };
     // openSub, not openMatchup: unfolded, openMatchup hands the game to the page beside, which can be on another day and never find it
     var go = function (g) { state.gameId = g.id; if (!inLineup(g.id)) logAct("open", g); openSub("game"); if (state.view === "game" && state.backTo && state.backTo.view === "moments") state.backTo.y = y; };
-    mm.picked = true;
-    var g0 = find(); if (g0) { go(g0); return; }
+    mm.picked = true; var g0 = find(); if (g0) { go(g0); return; }
     if (state.date !== day) { slideDir = ""; setDate(day); toast("Opening the matchup…"); }
     (function wait() { setTimeout(function () {
       if (state.view !== "moments" || mm.pick !== k || mm.date !== day) return;  // moved on while it loaded

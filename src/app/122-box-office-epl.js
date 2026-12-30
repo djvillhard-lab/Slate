@@ -164,17 +164,11 @@
         ln.appendChild(document.createTextNode(gs.map(function (g) { return plLast(g.name) + " " + g.min + (g.og ? " (OG)" : g.pen ? " (pen)" : ""); }).join(", ")));
         c.appendChild(ln);
       });
-      c.addEventListener("click", function (ev) { if (ev.target.closest && ev.target.closest("button")) return; plOpenMatch(day, r); });
+      c.addEventListener("click", function (ev) { if (ev.target.closest && ev.target.closest("button")) return; mmMatchup({ team: r.home.abbr, opp: r.away.abbr }, mm.pick); });
       gl.appendChild(c);
     });
     gl.style.setProperty("--rows", Math.ceil(d.res.length / 2));
     body.appendChild(gl);
-  }
-  // tap a result: the match's page (the matchup page), once the app has that day's games
-  function plOpenMatch(day, r) {
-    var find = function () { return games().filter(function (g) { if (g.league !== "epl") return false; var a = abbr(g, "away").toUpperCase(), h = abbr(g, "home").toUpperCase(); return h === r.home.abbr.toUpperCase() && a === r.away.abbr.toUpperCase(); })[0]; };
-    if (state.date === day) { var g = find(); if (g) { openMatchup(g); return; } }
-    if (state.date !== day) { slideDir = ""; setDate(day); toast("Opening the match…"); var n = 0; (function wait() { setTimeout(function () { var g2 = find(); if (g2) openMatchup(g2); else if (++n < 20) wait(); }, 300); })(); }
   }
   function plTable(body, day) {
     if (typeof sdgLoad !== "function") return;
