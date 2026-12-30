@@ -150,7 +150,7 @@ export function slateKit(opts) {
   function winPct(g, s) { var p = String(g[s + "Rec0"] || g[s + "Record"] || "").split("-").map(Number), n = p[0] + p[1]; return n >= 5 ? p[0] * 100 / n : 0; }
   var WAL_POWER = ["SEC", "Big Ten", "Big 12", "ACC"];
   function walPower(g, sd) { var c = String(g[sd + "Conf"] || ""); return WAL_POWER.indexOf(c) !== -1 || (g.league !== "ncaaf" && c === "Big East") || (g.league === "ncaaf" && /notre dame/i.test(g[sd] || "")); }
-  function standNo(g, s) { var m = /^(\d+)/.exec(String(g[s + "Standing"] || "")); return m ? Number(m[1]) : 0; }
+  function standNo(g, s) { var m = /^(\d+)/.exec(String(g[s + "Stand0"] || g[s + "Standing"] || "")); return m ? Number(m[1]) : 0; }
   function bigSix(name) { name = String(name || "").toLowerCase(); return BIG_SIX.some(function (c) { return name.indexOf(c) !== -1; }); }
   function topLabel(k) { return SOCCER[k] ? "Top of table" : "Top teams"; }
   var RIVALS = {
@@ -887,7 +887,7 @@ export function slateKit(opts) {
     } catch (e) {}
     return f;
   }
-  function clGame(g) { var o = {}; ["league", "away", "home", "awayShort", "homeShort", "awayAbbr", "homeAbbr", "awayRank", "homeRank", "awayRecord", "homeRecord", "awayStanding", "homeStanding", "awayConf", "homeConf", "tv", "start", "note", "neutral", "comp", "stage", "post"].forEach(function (k) { if (g[k] != null && g[k] !== "") o[k] = g[k]; }); o.leagueName = info(g).name; if (g.start) o.day = clDay(g.start, true) + " (US Eastern date)"; return o; }
+  function clGame(g) { var o = {}; ["league", "away", "home", "awayShort", "homeShort", "awayAbbr", "homeAbbr", "awayRank", "homeRank", "awayRecord", "homeRecord", "awayStanding", "homeStanding", "awayConf", "homeConf", "tv", "start", "note", "neutral", "comp", "stage", "post"].forEach(function (k) { if (g[k] != null && g[k] !== "") o[k] = g[k]; }); ["away", "home"].forEach(function (sd) { var pl = o[sd + "Standing"] && plcOfficial(g, sd); if (pl) o[sd + "Standing"] = pl; }); o.leagueName = info(g).name; if (g.start) o.day = clDay(g.start, true) + " (US Eastern date)"; return o; }
   // ---- from src/app/165-events.js
   var EV_RULES = {
     golf: [["majors", "Majors and big events", "The Masters, the PGA Championship, the U.S. Open, the Open, the Players, the Tour Championship, and the Ryder and Presidents Cups."],

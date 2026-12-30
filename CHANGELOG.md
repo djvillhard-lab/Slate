@@ -6,6 +6,14 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.24.0 (Dec 30, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Places on game cards and at the top of matchup pages are live (DJ: "Make sure the soccer and other sports standings are shown correctly and in real time on matchup cards"). Before, a card kept the place from that morning all day, so Man Utd still said 17th after a win that made them 15th.
+- Soccer: places move with the goals, counting every game in play as it stands, the same as the Standings page.
+- NFL, NBA, WNBA, NHL and MLB: places update within a couple of minutes of ESPN's table changing after a final.
+- Live soccer tables: a team no longer drops back for a few minutes at full time. MLS ties are broken by wins, and MLS playoff games no longer count in the table.
+- Your Slate rules still go by the morning's places, so a goal never takes a game off your slate.
+
 ## 4.23.3 (Dec 30, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Box Office, Premier League (DJ: "Player pictures messed up here and team logos. And doesn't include their score"): players show their pictures, the ones the matchup page's lineup uses, instead of initials. A player with no picture out there keeps his initials.

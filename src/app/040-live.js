@@ -108,13 +108,14 @@
     (evs || []).forEach(function (e) { ((e.competitions && e.competitions[0] || {}).competitors || []).forEach(function (k) {
       var tm = k.team || {}, r = ((k.records || [])[0] || {}).summary;   // the same record the slate is built from (slates.py)
       if (!tm.displayName || !r || !/^\d+(-\d+)+$/.test(r)) return;
-      var key = recKey(lg, tm.displayName); if (REC_NOW[key] !== r) { REC_NOW[key] = r; changed = true; }
+      var key = recKey(lg, tm.displayName); if (REC_NOW[key] !== r) { if (REC_NOW[key]) plcDue(lg); REC_NOW[key] = r; changed = true; }
     }); });
     return changed;
   }
   // put the newest records on a game (games() calls this for every game it hands out)
   function recApply(g) {
     ["away", "home"].forEach(function (sd) { var r = REC_NOW[recKey(g.league, g[sd])], k = sd + "Rec0"; g[k] = g[k] || g[sd + "Record"]; if (r && g[sd + "Record"] !== r) g[sd + "Record"] = r; });
+    plcApply(g);   // and its place in the table (136-live-places.js)
   }
   // one scoreboard per league and day shown, at most every 30 minutes, never retried on failure; the page redraws
   // only if a record actually changed, and that redraw waits for the finger to lift (liveRender)
@@ -143,7 +144,7 @@
     try { laBetsShare(); } catch (e) {}
     try { laLogos(); } catch (e) {}  // 3.113.0: also unfolded, so the widget and live notifications always have the slate's logos
     if (panesOn()) return;  // 3.80.0: unfolded, the two panes each keep their own scores; the page behind them rests
-    if (window.SLATE_SELF) { try { recSweep(); } catch (e) {} try { wxAsk(); } catch (e) {} }
+    if (window.SLATE_SELF) { try { recSweep(); } catch (e) {} try { plcSweep(); } catch (e) {} try { wxAsk(); } catch (e) {} }
     if (!window.SLATE_SELF || livePolling || document.hidden || !state.date) return;
     if (LIVE_DATE !== state.date) LIVE_AT = {};
     // how often each league is checked: every 10 seconds while a slate game is live or about to start,
@@ -181,6 +182,7 @@
       res.forEach(function (r) {
         var evs = r.j && r.j.events || [];
         if (recLearn(r.lg, evs)) changed = true;
+        slvFeed(r.lg, evs);
         evs.forEach(function (e) { ((e.competitions && e.competitions[0] || {}).competitors || []).forEach(function (k) { var tm = k.team || {}; if (logoNote(tm.displayName, tm.logo, tm.color, tm.alternateColor)) changed = true; }); });   // team logos ride along with the scores
         list.forEach(function (g) {
           if (g.league !== r.lg) return;
@@ -204,12 +206,13 @@
             var v = { a: Number(A.score), h: Number(H.score), state: st.state, detail: st.shortDetail || st.detail || "", live: true, p: Number((c.status || e.status || {}).period) || 0, ck: Number((c.status || e.status || {}).clock) || 0, ld: liveLeaders(c), sit: liveSit(c), pos: livePos(c, A, H, st), ra: liveReds(c, A), rh: liveReds(c, H) };
             var old = LIVE[g.id]; v.ev = e.id;
             if (old && old.fx && v.state === "in" && fastLiveAhead(g, old, v)) { v.a = old.a; v.h = old.h; v.detail = old.detail; v.p = old.p; v.ck = old.ck; v.fx = 1; }  // ESPN's fast feed already showed more (041-espn-fast.js)
-            if (v.state === "post" && (!old || old.state !== "post")) REC_AT[g.league + "|" + etDate(new Date(e.date).getTime())] = Date.now() - 25 * 60000;   // records once ESPN has counted it
+            if (v.state === "post" && (!old || old.state !== "post")) REC_AT[g.league + "|" + etDate(new Date(e.date).getTime())] = Date.now() - 25 * 60000, plcDue(g.league);   // records once ESPN has counted it
             if (!old || old.a !== v.a || old.h !== v.h || old.state !== v.state || old.detail !== v.detail || old.sit !== v.sit || old.pos !== v.pos || old.ra !== v.ra || old.rh !== v.rh) { LIVE[g.id] = v; changed = true; }
             break;
           }
         });
       });
+      if (plcCheck()) changed = true;
       state.liveAt = new Date().toISOString();
       if (changed) liveRender(); else freshness();
       fastCards(forDate);

@@ -152,7 +152,8 @@
   // power conferences, also for Worth a look (180-worth-a-look.js)
   var WAL_POWER = ["SEC", "Big Ten", "Big 12", "ACC"];
   function walPower(g, sd) { var c = String(g[sd + "Conf"] || ""); return WAL_POWER.indexOf(c) !== -1 || (g.league !== "ncaaf" && c === "Big East") || (g.league === "ncaaf" && /notre dame/i.test(g[sd] || "")); }
-  function standNo(g, s) { var m = /^(\d+)/.exec(String(g[s + "Standing"] || "")); return m ? Number(m[1]) : 0; }
+  // by the place the day's list was built with (Stand0, 136-live-places.js), like the records: the live one moves with every goal
+  function standNo(g, s) { var m = /^(\d+)/.exec(String(g[s + "Stand0"] || g[s + "Standing"] || "")); return m ? Number(m[1]) : 0; }
   function bigSix(name) { name = String(name || "").toLowerCase(); return BIG_SIX.some(function (c) { return name.indexOf(c) !== -1; }); }
   function topLabel(k) { return SOCCER[k] ? "Top of table" : "Top teams"; }
   // rivalries (3.239.0, DJ: a Rivalries rule for every league; the list Worth a look already used)

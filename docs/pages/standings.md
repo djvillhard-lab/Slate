@@ -53,3 +53,10 @@ PGA Tour, LPGA, TGL, DP World, Champs Tour and LIV are league tiles after the ot
 - Nate's feedback: the NHL's Playoff picture showed the top 8 by points per conference. ESPN's `playoffSeed` for the NHL is points-only, so it is not the real format.
 - Now (`sdgNhlWild` in 132-standings.js): per conference, each division's top 3 (from the `level=3` read), then "Wild card" for everyone else with the playoff line after 2. The division holding the conference's top seed goes first.
 - If the two ESPN tables don't match up, or the divisions haven't loaded yet, the plain conference tables show with no line, so the page never shows a wrong line.
+
+## 4.24.0 (Dec 30, 2026): places on cards are live
+DJ: "Make sure the soccer and other sports standings are shown correctly and in real time on matchup cards". The place on a card was written by the morning build (slates.py) and never changed, while the record beside it did.
+- `136-live-places.js`: `plcApply` (called by `recApply`, so every game `games()` hands out) sets `awayStanding`/`homeStanding` from the same ESPN table as this page, soccer games in play included. The morning's place stays in `Stand0`; the Slate rules read that (`standNo`), and Claude is told the place by finished games only (`plcOfficial`).
+- `plcSweep` runs with the score check: the table is read once per league on the day shown, every 10 minutes while that league plays, once a minute for 15 minutes after a final (`plcDue`), else every half hour. College cards show no place, and its table is 6 MB, so it is never read. Earlier days keep the places they had.
+- `slvCount` (split from `sdgLive`): also counts a finished game until ESPN's table has it (by games played), ignores playoff and knockout games, and breaks MLS ties by wins. Points, then goal difference, then goals gives exactly ESPN's order in the five big leagues and both European league phases (checked Dec 30). La Liga and Serie A's head-to-head tiebreak isn't worked out during a game.
+- The record on the card is ESPN's and changes at the final; the place moves during the game. A tight card (iPhone, two columns) still drops the place first so names aren't cut (3.121.11).

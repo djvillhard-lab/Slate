@@ -274,35 +274,55 @@
   // ---- Live soccer tables (3.235.0, DJ Dec 12: "Ensure soccer tables are live, in the same way FotMob does it") ----
   // ESPN's table counts finished games only. While a league game is on, its current score is added as if it ended now
   // (win 3, draw 1), the order is worked out again (points, goal difference, goals scored, then ESPN's own order), each
-  // team in play gets a dot, and a "Live" line says how many games it counts. Finished games are never added again: ESPN's
-  // table already has them. The league's scoreboard is read once a minute while a game is on.
+  // team in play gets a dot, and a "Live" line says how many games it counts. A finished game is added only until ESPN's
+  // table has it. The league's scoreboard is read once a minute while a game is on. MLS breaks ties by wins first.
   var SLV = {};
   function slvLoad(lg) {
     var c = SLV[lg], ttl = c && c.live ? 60000 : 300000;
     if (c && (c.busy || Date.now() - c.at < ttl)) return c;
     c = SLV[lg] = { at: Date.now(), busy: true, evs: c ? c.evs : null, live: c && c.live };
     rkFetch(bxApi(lg, "scoreboard")).then(function (j) {
-      c.busy = false; c.at = Date.now(); if (j) c.evs = j.events || [];
+      c.busy = false; c.at = Date.now(); if (j) c.evs = j.events || []; if (plcCheck()) liveRender();   // 136-live-places.js
       var was = c.live; c.live = (c.evs || []).some(function (e) { return brkState(e) === "in"; });
       if ((c.live || was) && (state.view !== "standings" || SDG.lg === lg)) sdgPageRedraw();
     });
     return c;
   }
-  function sdgLive(lg, groups, body) {
-    if (BX_SPORT[lg] !== "soccer") return groups;
-    var c = slvLoad(lg), on = {};
-    (c.evs || []).forEach(function (e) {
-      if (brkState(e) !== "in") return;
-      var cs = ((e.competitions || [])[0] || {}).competitors || []; if (cs.length !== 2) return;
+  // the score check (every 10 seconds while a game is on, 040-live.js) hands its scores over, so the table moves with the goal
+  function slvFeed(lg, evs) {
+    if (BX_SPORT[lg] !== "soccer" || !evs.length) return;
+    var c = SLV[lg] || (SLV[lg] = { at: 0, evs: [] }), ids = {}; evs.forEach(function (e) { ids[e.id] = 1; });
+    c.evs = (c.evs || []).filter(function (e) { return !ids[e.id]; }).concat(evs);
+    c.live = c.evs.some(function (e) { return brkState(e) === "in"; });
+  }
+  // The games that count on top of ESPN's table: every one in play, and one just finished that the table doesn't have yet
+  // (else a team would drop back for a few minutes at full time). Told by games played: SLV_GP keeps each team's number from
+  // while its game was on; a game already over when Slate opened goes by the record on the scoreboard, which counts it first.
+  // Playoffs and knockout rounds never count toward a table.
+  var SLV_GP = {};
+  function slvCount(lg, groups) {
+    var on = {}, gp = {}, n = 0;
+    groups.forEach(function (gr) { gr.rows.forEach(function (r) { gp[r.id] = parseInt(r.st.gamesPlayed, 10) || 0; }); });
+    ((SLV[lg] || {}).evs || []).forEach(function (e) {
+      var st = brkState(e); if (st !== "in" && st !== "post" || /playoff|knockout|round|final|cup|qualif/i.test((e.season || {}).slug || "")) return;
+      var comp = (e.competitions || [])[0] || {}, cs = comp.competitors || []; if (cs.length !== 2) return;
+      if (st === "post" && !(((comp.status || {}).type || {}).completed)) return;  // postponed or abandoned: no result
       var sc = cs.map(function (x) { return parseInt(x.score && typeof x.score === "object" ? x.score.value : x.score, 10) || 0; });
-      cs.forEach(function (x, i) { var id = String((x.team || {}).id || ""); if (id) on[id] = { gf: sc[i], ga: sc[1 - i] }; });
+      cs.forEach(function (x, i) {
+        var id = String((x.team || {}).id || ""), k = e.id + "|" + id; if (!id || !(id in gp)) return;
+        if (st === "in" && SLV_GP[k] == null) SLV_GP[k] = gp[id];
+        if (st === "post" && Date.now() - new Date(e.date).getTime() > 6 * 3600000) return;
+        var rec = String(((x.records || [])[0] || {}).summary || "").split("-").reduce(function (a, b) { return a + (Number(b) || 0); }, 0);
+        if (SLV_GP[k] != null ? gp[id] > SLV_GP[k] : rec !== gp[id] + 1) return;   // the table has it already
+        on[id] = { gf: sc[i], ga: sc[1 - i], live: st === "in" };
+      });
     });
-    var n = 0, out = groups.map(function (gr) {
+    var out = groups.map(function (gr) {
       var hit = gr.rows.some(function (r) { return on[r.id]; }); if (!hit) return gr;
       var rows = gr.rows.map(function (r, i) {
         var x = on[r.id], o = { id: r.id, name: r.name, short: r.short, abbr: r.abbr, note: "", st: Object.assign({}, r.st), at: i };
         if (!x) return o;
-        n++;
+        if (x.live) n++;
         var num = function (k) { return parseInt(String(r.st[k] || "0").replace("+", ""), 10) || 0; };
         var res = x.gf > x.ga ? "w" : x.gf < x.ga ? "l" : "d";
         var w = num("wins") + (res === "w" ? 1 : 0), d = num("ties") + (res === "d" ? 1 : 0), l = num("losses") + (res === "l" ? 1 : 0);
@@ -310,15 +330,21 @@
         o.st.wins = String(w); o.st.ties = String(d); o.st.losses = String(l); o.st.gamesPlayed = String(num("gamesPlayed") + 1);
         o.st.pointsFor = String(gf); o.st.pointsAgainst = String(ga); o.st.pointDifferential = (gd > 0 ? "+" : "") + gd;
         o.st.points = String(num("points") + (res === "w" ? 3 : res === "d" ? 1 : 0)); o.st.overall = w + "-" + d + "-" + l;
-        o.lv = res; return o;
+        if (x.live) o.lv = res;
+        return o;
       });
       var v = function (r, k) { return parseInt(String(r.st[k] || "0").replace("+", ""), 10) || 0; };
-      rows.sort(function (a, b) { return v(b, "points") - v(a, "points") || v(b, "pointDifferential") - v(a, "pointDifferential") || v(b, "pointsFor") - v(a, "pointsFor") || a.at - b.at; });
+      rows.sort(function (a, b) { return v(b, "points") - v(a, "points") || (lg === "mls" ? v(b, "wins") - v(a, "wins") : 0) || v(b, "pointDifferential") - v(a, "pointDifferential") || v(b, "pointsFor") - v(a, "pointsFor") || a.at - b.at; });
       rows.forEach(function (r, i) { r.note = gr.rows[i].note; r.zc = gr.rows[i].zc; });  // the zones (Champions League places, the drop) belong to the places, not the teams
       return { name: gr.name, seeded: gr.seeded, rows: rows };
     });
-    if (n) { var h = el("p", "sdg-lvh"); h.appendChild(el("i")); h.appendChild(document.createTextNode("Live")); h.appendChild(el("span", null, (n / 2) + (n === 2 ? " game" : " games") + " in play counted as they stand")); body.appendChild(h); }
-    return out;
+    return { groups: out, n: n };
+  }
+  function sdgLive(lg, groups, body) {
+    if (BX_SPORT[lg] !== "soccer") return groups;
+    slvLoad(lg); var r = slvCount(lg, groups);
+    if (r.n) { var h = el("p", "sdg-lvh"); h.appendChild(el("i")); h.appendChild(document.createTextNode("Live")); h.appendChild(el("span", null, (r.n / 2) + (r.n === 2 ? " game" : " games") + " in play counted as they stand")); body.appendChild(h); }
+    return r.groups;
   }
   // once a minute while the page shows a live table, read the scores again (never while a finger is on the screen)
   setInterval(function () {

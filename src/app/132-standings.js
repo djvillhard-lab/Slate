@@ -42,11 +42,12 @@
   function sdgUrl(lg, div) { return "https://site.api.espn.com/apis/v2/sports/" + bxBase(lg) + "/standings" + (div ? "?level=3" : ""); }
   function sdgLoad(lg, div) {
     var key = lg + (div ? "|d" : ""), c = SDG.cache[key];
-    if (c && (c.data || c.busy) && Date.now() - c.at < 600000) return c;
+    if (c && (c.data || c.busy) && Date.now() - c.at < plcFresh(lg)) return c;
     if (c && c.failed && Date.now() - c.at < 30000) return c;  // a failed read waits 30 seconds, so the redraw it causes doesn't ask again at once
     c = SDG.cache[key] = { at: Date.now(), busy: true, data: c ? c.data : null };
-    fetch(sdgUrl(lg, div)).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (d) {
+    fetch(sdgUrl(lg, div), plcFresh(lg) < 600000 ? { cache: "no-store" } : {}).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (d) {
       c.busy = false; c.at = Date.now(); if (d) c.data = sdgParse(d); else c.failed = !c.data;
+      if (plcCheck()) liveRender();   // the places on the cards come from this table too
       sdgPageRedraw();
     });
     return c;

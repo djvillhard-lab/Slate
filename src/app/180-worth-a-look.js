@@ -1,6 +1,6 @@
   // ---------- learning: a private log of what DJ adds, removes and checks, and suggestions from it ----------
   var ACT = { log: [], loaded: false, timer: null, pending: [] };
-  var ACT_KEYS = ["id", "league", "start", "away", "home", "awayRank", "homeRank", "awayRecord", "homeRecord", "awayStanding", "homeStanding", "awayConf", "homeConf", "awayAbbr", "homeAbbr", "tv", "note", "stage", "comp", "neutral", "awayRec0", "homeRec0"];
+  var ACT_KEYS = ["id", "league", "start", "away", "home", "awayRank", "homeRank", "awayRecord", "homeRecord", "awayStanding", "homeStanding", "awayConf", "homeConf", "awayAbbr", "homeAbbr", "tv", "note", "stage", "comp", "neutral", "awayRec0", "homeRec0", "awayStand0", "homeStand0"];
   function actLoad() {
     if (!db || !uid || ACT.loaded) return;
     fbLoad(); habLoad();  // thumbs up and down (185-thumbs.js), games your rules picked that you kept (186-slate-habits.js)
