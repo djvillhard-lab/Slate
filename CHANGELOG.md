@@ -6,6 +6,14 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.19.0 (Dec 30, 2026)
+
+TestFlight: 4.3.1 (77), no new build (web only)
+
+What's new: tap a player on Box Office to see the full box score line (DJ: "selecting should show their full stats").
+
+- Box Office: the player's full name and every stat open on the card, with the matchup below it as before. Football is split into passing, rushing, receiving and defense. It works for basketball, football, hockey and the Premier League, on iPhones and the Duo.
+
 ## 4.18.4 (Dec 30, 2026)
 
 TestFlight: 4.3.1 (77), no new build (web only)

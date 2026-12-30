@@ -635,7 +635,47 @@
     else if (fins.length) body.appendChild(el("p", "pv-at", "Top performers and finishes from ESPN box scores."));
   }
   var MM_ASK = {}, MM_BUILD = {};
-  // tap a player: his game opens beneath, with the same quick look as on the slate (box score, recap or preview)
+  // the whole box score line on an opened card (DJ, Dec 30): exactly what ESPN sent, only the labels are tidied.
+  // [heading, prefix in r.st, [[ESPN's label, label shown], ...]]; a part of the game he didn't play in is left out
+  var MM_BOX = {
+    bball: [["", "", [["MIN"], ["PTS"], ["REB"], ["AST"], ["STL"], ["BLK"], ["FG"], ["3PT"], ["FT"], ["OREB"], ["DREB"], ["TO"], ["PF"], ["+/-"]]]],
+    hockey: [["", "", [["TOI"], ["G"], ["A"], ["S", "SOG"], ["+/-"], ["HT", "HIT"], ["BS", "BLK"], ["PIM"], ["PPTOI", "PP TOI"], ["TK", "TAKE"], ["GV", "GIVE"], ["FO"]]]],
+    goalie: [["", "", [["SV"], ["SA", "SHOTS"], ["GA"], ["SV%"], ["TOI"]]]],
+    football: [
+      ["Passing", "passing.", [["C/ATT"], ["YDS"], ["TD"], ["INT"], ["AVG"], ["SACKS"], ["QBR"], ["RTG"]]],
+      ["Rushing", "rushing.", [["CAR"], ["YDS"], ["AVG"], ["TD"], ["LONG"]]],
+      ["Receiving", "receiving.", [["REC"], ["TGTS", "TGT"], ["YDS"], ["AVG"], ["TD"], ["LONG"]]],
+      ["Defense", "defensive.", [["TOT", "TKL"], ["SOLO"], ["SACKS"], ["TFL"], ["PD"], ["QB HTS", "QB HIT"], ["TD"]]],
+      ["Interceptions", "interceptions.", [["INT"], ["YDS"], ["TD"]]],
+      ["Fumbles", "fumbles.", [["FUM"], ["LOST"], ["REC"]]],
+      ["Kick returns", "kickReturns.", [["NO"], ["YDS"], ["AVG"], ["LONG"], ["TD"]]],
+      ["Punt returns", "puntReturns.", [["NO"], ["YDS"], ["AVG"], ["LONG"], ["TD"]]],
+      ["Kicking", "kicking.", [["FG"], ["PCT"], ["LONG"], ["XP"], ["PTS"]]],
+      ["Punting", "punting.", [["NO"], ["YDS"], ["AVG"], ["TB"], ["In 20"], ["LONG"]]]],
+    soccer: [["", "", [["totalGoals", "GOALS"], ["goalAssists", "ASSISTS"], ["totalShots", "SHOTS"], ["shotsOnTarget", "ON TGT"], ["offsides", "OFFSIDE"], ["foulsCommitted", "FOULS"], ["foulsSuffered", "FOULED"], ["yellowCards", "YELLOW"], ["redCards", "RED"]]]],
+    keeper: [["", "", [["saves", "SAVES"], ["goalsConceded", "CONCEDED"], ["totalGoals", "GOALS"], ["goalAssists", "ASSISTS"], ["yellowCards", "YELLOW"], ["redCards", "RED"]]]]
+  };
+  function mmBox(r) {
+    var st = r.stx || r.st, k = r.stx ? (r.pos === "GK" ? "keeper" : "soccer") : RK_KIND[mm.lg];
+    if (!st && r.id) { try { st = (mmLookup(mm.lg, mm.date).id[r.id] || {}).st; } catch (e) {} }  // over and underachievers borrow the night's box score
+    if (k === "hockey" && st && st.SV != null) k = "goalie";
+    if (!st || !MM_BOX[k]) return null;
+    if (k === "hockey" && st.FW != null && st.FL != null) st = Object.assign({}, st, { FO: st.FW + "-" + st.FL });  // faceoffs won and lost, like the card's line
+    var box = el("div", "mm-box"); box.appendChild(el("div", "mm-bn", r.name));
+    MM_BOX[k].forEach(function (p) {
+      var have = p[2].filter(function (x) { return st[p[1] + x[0]] != null; });
+      if (!have.length || (p[1] && !have.some(function (x) { return /[1-9]/.test(st[p[1] + x[0]]); }))) return;
+      if (p[0]) box.appendChild(el("div", "mm-bh", p[0]));
+      var n = have.length, grid = el("div", "mm-bg"); grid.style.setProperty("--n", n === 6 ? (p[1] ? 6 : 3) : n % 4 ? 5 : 4);  // even rows, and room for "18/27" at the largest text
+      have.forEach(function (x) {
+        var v = String(st[p[1] + x[0]]), c = el("div", "mm-bs"); if (x[0] === "+/-" && /^[1-9]/.test(v)) v = "+" + v;
+        c.appendChild(el("b", null, v)); c.appendChild(el("span", null, x[1] || x[0])); grid.appendChild(c);
+      });
+      box.appendChild(grid);
+    });
+    return box.children.length > 1 ? box : null;
+  }
+  // tap a player: his box score opens on the card and his game beneath, with the same quick look as on the slate (box score, recap or preview)
   function mmPlayer(list, row, r) {
     var k = mm.date + "|" + mm.lg + "|" + (r.id || r.name) + "|" + (r.ev || r.team + "-" + r.opp), open = mm.pick === k;
     row.classList.add("mm-tap"); if (open) row.classList.add("mm-open");
@@ -646,6 +686,7 @@
     });
     list.appendChild(row);
     if (!open) return;
+    var bs = mmBox(r); if (bs) row.appendChild(bs);
     var box = el("div", "mm-game");
     if (state.date !== mm.date || !games().length) { box.appendChild(el("p", "pv-none", "Loading the game…")); list.appendChild(box); return; }
     var T = String(r.team || "").toUpperCase(), O = String(r.opp || "").toUpperCase();

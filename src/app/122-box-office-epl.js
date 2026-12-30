@@ -98,7 +98,7 @@
         if (cs) ln.push("Clean sheet"); if (s.ownGoals) ln.push("Own goal"); if (s.redCards) ln.push("Sent off");
         var o = { name: a.displayName || "", id: String(a.id || ""), pos: PL_POS[pos] || (pos === "SUB" ? "" : pos.replace(/-[LR]$/, "")), jer: p.jersey || "", tid: String(t.id || ""), team: t.abbreviation || me.abbr, teamName: t.displayName || me.name,
           color: t.color ? "#" + t.color : me.color, opp: op.abbr, home: isH, ev: e.id, score: Math.round(sc * 10) / 10, line: ln.join(" · "),
-          result: live ? me.score + "-" + op.score : won + " " + me.score + "-" + op.score, st: { G: String(g), A: String(as), SV: String(gk ? sv : 0) } };
+          result: live ? me.score + "-" + op.score : won + " " + me.score + "-" + op.score, st: { G: String(g), A: String(as), SV: String(gk ? sv : 0) }, stx: s };
         if (live) { o.live = true; o.detail = res.detail || "Live"; }
         if (res.lw && res.lw === o.id) o.lw = true;
         out.push(o);

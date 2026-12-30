@@ -34,6 +34,15 @@
 .mm-slim .mm-lead { align-items: center; }
 .mm-slim .mm-res { display: flex; align-items: baseline; gap: 5px; margin-left: auto; }
 .mm-slim .mm-res:empty { display: none; }
+/* the whole box score line on an opened card (DJ, Dec 30) */
+#mm-body .mm-box { grid-column: 1 / -1; min-width: 0; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--hair); }
+#mm-body .mm-card:has(+ .mm-open) { align-self: start; }  /* two columns: the card beside an opened one keeps its own height */
+.mm-bn { font-size: 13px; font-weight: 700; color: var(--ink); }
+.mm-bh { margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.mm-bg { display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 8px 4px; margin-top: 8px; }
+.mm-bs { display: grid; justify-items: center; gap: 2px; text-align: center; white-space: nowrap; }
+.mm-bs b { font-size: 15px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.mm-bs span { font-size: 11px; font-weight: 700; color: var(--dim); }
 /* Power conferences only (3.79.0): the All / Power conferences row on the college tabs, the same row as All games filters */
 #mm-body .mm-pw { margin: 4px -16px 8px; }
 /* Premier League Box Office (3.198.0): results with scorers, the table and the Golden Boot race (122-box-office-epl.js) */
