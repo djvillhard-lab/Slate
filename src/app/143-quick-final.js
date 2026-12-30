@@ -117,17 +117,26 @@
   // box office and how those ratings are determined"): the quick look's players are ranked by Box Office itself (rkGameRows,
   // 120-box-office.js, the same code and ESPN box score), so the two can't disagree. The quick look's own score counted steals,
   // assists and rebounds heavily and ignored shooting. A player Box Office leaves off (too small a line) comes after everyone it rates.
-  function qlByBo(g, list, sum) {
-    var c = (((sum && sum.header) || {}).competitions || [])[0]; if (!c || !RK_KIND[g.league]) return list;
+  // 4.12.4: boRows is the one door to those ratings: the quick look, the matchup page's Top performers (boxStars, 140-game.js) and
+  // All games' small cards (agShortBox, 160) and the cards' one-liners (hlCompute, 100) all use it. DJ (Dec 29): "box office should always
+  // be honored when listed a teams 'best' player": anything new that names a best player starts here too. Every rated player of one game, best first, each with its side (sd).
+  function boRows(g, sum) {
+    var c = (((sum && sum.header) || {}).competitions || [])[0]; if (!c || !(RK_KIND[g.league] || plOn(g.league))) return [];
     // Box Office reads the scoreboard's game; the summary's header is the same game. conferenceId only tells it to skip non-Division I teams
     var cs = (c.competitors || []).map(function (k) { return { homeAway: k.homeAway, score: k.score, team: Object.assign({ conferenceId: "1" }, k.team || {}, { id: String((k.team || {}).id || k.id || "") }) }; });
-    var rows = []; try { rows = rkGameRows(g.league, { id: g.id, competitions: [{ status: c.status, competitors: cs }] }, sum); } catch (e) { rows = []; }
-    if (!rows.length) return list;
-    var side = {}; cs.forEach(function (k) { side[k.team.id] = k.homeAway; });
+    var ev = { id: g.id, competitions: [{ status: c.status, competitors: cs }] }, rows = [], side = {}; cs.forEach(function (k) { side[k.team.id] = k.homeAway; });
+    try { rows = plOn(g.league) ? plRows(ev, sum, plResult(ev, sum)) : rkGameRows(g.league, ev, sum); } catch (e) { rows = []; }
+    rows.forEach(function (x) { x.sd = side[String(x.tid)] || ""; });
+    return rows.sort(function (a, b) { return b.score - a.score; });
+  }
+  // a saved recap's own list of stars gives way to Box Office's top four, as { name, team, line } (null when it doesn't rate the game)
+  function boStars(g) { var r = boRows(g, (bx.live[g.id] || {}).sum).slice(0, 4); return r.length ? r.map(function (x) { return { name: x.name, team: x.sd ? abbr(g, x.sd) : x.team, line: x.line }; }) : null; }
+  function qlByBo(g, list, sum) {
+    var rows = boRows(g, sum); if (!rows.length) return list;
     var by = {}; rows.forEach(function (x) { by[String(x.id)] = x; });
     list.forEach(function (p) { var x = by[String(p.id)]; p.score = x ? x.score : -1000 + p.score; if (x) { if (!p.pos) p.pos = x.pos; delete by[String(p.id)]; } });
     // rated for defense alone (sacks, tackles, interceptions): not in the football list above, so Box Office's own words
-    if (RK_KIND[g.league] === "football") Object.keys(by).forEach(function (id) { var x = by[id], sd = pdSide(g, sum, { id: x.tid }) || side[x.tid]; if (sd) list.push({ sd: sd, id: id, n: x.name, full: x.name, pos: x.pos, score: x.score, bo: x.line.split(" · ") }); });
+    if (RK_KIND[g.league] === "football") Object.keys(by).forEach(function (id) { var x = by[id]; if (x.sd) list.push({ sd: x.sd, id: id, n: x.name, full: x.name, pos: x.pos, score: x.score, bo: x.line.split(" · ") }); });
     return list.sort(function (a, b) { return b.score - a.score; });
   }
   // football players' day from the box score: one entry per player, passing, rushing and receiving added up, best first

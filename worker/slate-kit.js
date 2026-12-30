@@ -10,6 +10,7 @@ export function slateKit(opts) {
   function hasFav(g) { return !!mine[g.id]; }
   function info(g) { var L = LEAGUES[g.league] || {}; return { tag: L.tag || String(g.league || "").toUpperCase().slice(0, 5), name: L.name || "Other" }; }
   function hourCT(iso) { var h = Number(new Intl.DateTimeFormat("en-US", { timeZone: HOME_TZ, hour: "numeric", hourCycle: "h23" }).format(new Date(iso))); return h < 4 ? h + 24 : h; }
+  function boRows() { return []; }  // Box Office's ratings: only recaps read them, and the server writes none here
   function quickRecap() { return null; }  // the app's own box-score recap needs its loaded box scores; Claude doesn't need it
   // Slate's own addresses ("/api/wire") go through the worker's binding to itself (opts.self), never over the web
   function rkFetch(u) { var own = u.charAt(0) === "/"; if (own && !opts.self) return Promise.resolve(null); return (own ? opts.self.fetch.bind(opts.self) : fetch)(own ? "https://slate.internal" + u : u, { headers: { "user-agent": "slate-email" }, signal: AbortSignal.timeout(10000) }).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; }); }
@@ -853,6 +854,8 @@ export function slateKit(opts) {
         f.teamStats = ((sum.boxscore || {}).teams || []).map(function (t) { return { team: (t.team || {}).abbreviation, stats: (t.statistics || []).slice(0, 14).map(function (x) { return (x.label || x.name) + " " + x.displayValue; }) }; });
         var qr = quickRecap(g); if (qr) f.quick = qr.text;
         f.standouts = recapStandouts(sum);   // 3.100.6: a 46-point night has to lead the recap, not sit in its third sentence
+        // 4.12.4 (DJ: "box office should always be honored when listed a teams 'best' player"): Box Office's order, for the recap's words
+        var bo = boRows(g, sum), boL = {}; bo.forEach(function (x) { var l = boL[x.team] = boL[x.team] || []; if (l.length < 3) l.push(x.name + ": " + x.line); }); if (bo.length) f.best = { game: bo[0].name + " (" + bo[0].team + ")", teams: boL };
         if ((sum.article || {}).headline) f.espnArticle = sum.article.headline + ". " + String(sum.article.description || "").slice(0, 300);
       }
     } catch (e) {}

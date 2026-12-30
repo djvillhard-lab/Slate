@@ -101,6 +101,8 @@
         f.teamStats = ((sum.boxscore || {}).teams || []).map(function (t) { return { team: (t.team || {}).abbreviation, stats: (t.statistics || []).slice(0, 14).map(function (x) { return (x.label || x.name) + " " + x.displayValue; }) }; });
         var qr = quickRecap(g); if (qr) f.quick = qr.text;
         f.standouts = recapStandouts(sum);   // 3.100.6: a 46-point night has to lead the recap, not sit in its third sentence
+        // 4.12.4 (DJ: "box office should always be honored when listed a teams 'best' player"): Box Office's order, for the recap's words
+        var bo = boRows(g, sum), boL = {}; bo.forEach(function (x) { var l = boL[x.team] = boL[x.team] || []; if (l.length < 3) l.push(x.name + ": " + x.line); }); if (bo.length) f.best = { game: bo[0].name + " (" + bo[0].team + ")", teams: boL };
         if ((sum.article || {}).headline) f.espnArticle = sum.article.headline + ". " + String(sum.article.description || "").slice(0, 300);
       }
     } catch (e) {}
@@ -382,7 +384,7 @@
       var ps = gameStamp(g, pvAt(pv), false); if (ps) box.appendChild(ps);
 
     }
-    var stars = rcOpen && Array.isArray(rc.stars) ? rc.stars.filter(function (w) { return w && w.name; }).slice(0, 4) : [];
+    var stars = rcOpen && Array.isArray(rc.stars) ? boStars(g) || rc.stars.filter(function (w) { return w && w.name; }).slice(0, 4) : [];
     var wl = pwList(g, pv, stars);
     if (wl.length) {
       var wb = el("div", "pv-watch"); wb.appendChild(el("b", "pv-h", stars.length ? "Top performers" : "Players to watch"));

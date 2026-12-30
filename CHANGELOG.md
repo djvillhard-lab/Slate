@@ -6,6 +6,16 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.12.4 (Dec 29, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Wherever Slate names a team's or a game's best player, it now follows Box Office's ratings (DJ: "box office should always be honored when listed a teams 'best' player").
+- One-liners on the cards: each team's player is Box Office's top one for that team. They used to be the points leader, or the most yards in football.
+- Full matchup: Top performers use Box Office's ratings and order, finished and live. Before, they had their own score, which put Paul George above Payton Pritchard. NBA, WNBA, college hoops, NFL, college football, NHL and MLB (soccer matchups don't have this list). Everyone who scored a touchdown or goal is still listed.
+- Football: a defender Box Office rates highly can be a top performer or a one-liner.
+- Written recaps: Slate now gets Box Office's order with the game's facts, so new recaps name the same best players.
+- Games from Dec 28 and 29 follow this too: finished games' one-liners saved on your phone are worked out again.
+- All games in two columns: a finished game's small card names Box Office's top player. It used to name the points leader. The card may show the points leader for a moment while the box score loads.
+
 ## 4.12.3 (Dec 29, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Quick look: Player of the game and the two players under it now come from Box Office's ratings, in Box Office's order (DJ, on Celtics 134, Cavaliers 120: "Payton Pritchard had the best game by far"). Before, the quick look had its own score that counted steals and assists heavily and ignored shooting, so Pritchard's 28 points on 10-16 shooting didn't make the three. NBA, WNBA, college hoops, NFL and college football; live games too.

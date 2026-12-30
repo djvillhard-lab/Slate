@@ -87,7 +87,11 @@
       var m0 = /^(.*) \((\d)\)$/.exec(names), n0 = m0 ? +m0[2] : 1, nm0 = m0 ? m0[1] : names;
       return nm0 + (n0 >= 3 ? (done ? " had a hat trick" : " has a hat trick") : n0 === 2 ? (done ? " scored twice" : " has scored twice") : (done ? " scored" : " has scored")); };
     // 3.139.1 (DJ: "Basketball games should show best player and stats from each team"): each team's best player so far, by sport
-    var best = function (k, sc, tx) { if (!bestP[k] || sc > bestP[k].sc) bestP[k] = { sc: sc, tx: tx }; };
+    // 4.12.4 (DJ, Dec 29: "box office should always be honored when listed a teams 'best' player"): who that is comes from Box Office's
+    // ratings (boRows, 143-quick-final.js). sc only picks between one player's own lines (a back's rushing or receiving), orders
+    // players Box Office leaves off, and tells when the line changed
+    var boBy = {}, boTop = {}; boRows({ league: lg }, sum).forEach(function (x) { if (!boBy[x.id]) boBy[x.id] = x; if (!boTop[x.tid]) boTop[x.tid] = x; });
+    var best = function (k, sc, tx, id) { var r = boBy[String(id)], rk = r ? r.score : -1e6, b0 = bestP[k]; if (!b0 || rk > b0.rk || rk === b0.rk && sc > b0.sc) bestP[k] = { sc: sc, rk: rk, tx: tx, id: String(id || "") }; };
     // team shooting (basketball)
     var tsAll = {};   // each team's box-score totals by team id (3.144.2, for how a finished game went)
     (box.teams || []).forEach(function (bt) {
@@ -113,7 +117,7 @@
           if (sport === "bball") {
             var pts = hlNum(s2.PTS), min = hlNum(String(s2.MIN || "0").split(":")[0]), reb = hlNum(s2.REB), ast = hlNum(s2.AST), fg = hlMA(s2.FG), th = hlMA(s2["3PT"]);
             if (pts > 0 && tFor) { var xs = [pts + " pts"]; if (reb >= 5) xs.push(reb + " reb"); if (ast >= 5) xs.push(ast + " ast");
-              best(tkey, pts + (reb + ast) / 100, nm + (done ? " had " : " has ") + (xs.length > 1 ? xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1] : xs[0]) + " (" + fg.join("-") + " FG)" + tFor); }
+              best(tkey, pts + (reb + ast) / 100, nm + (done ? " had " : " has ") + (xs.length > 1 ? xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1] : xs[0]) + " (" + fg.join("-") + " FG)" + tFor, id); }
             (ctxP[t.abbr] = ctxP[t.abbr] || []).push({ n: sh, pts: pts, l: pts + "p " + reb + "r " + ast + "a " + fg.join("-") + " FG " + th.join("-") + " 3PT " + min + "m" });
             if (pts >= 8 && (!lead1 || pts > lead1.pts)) lead1 = { pts: pts, nm: nm, id: id, abbr: t.abbr, line: pts + " pts, " + reb + " reb, " + ast + " ast, " + fg.join("-") + " FG" };
             // a hot start: lots of points in few minutes (catches a college scorer going off early)
@@ -130,15 +134,15 @@
           } else if (sport === "football") {
             var yds = hlNum(s2.YDS), td = hlNum(s2.TD);
             if (tFor && yds > 0 && /^(passing|rushing|receiving)$/.test(gname)) { var tdT = td ? " and " + (td === 1 ? "a TD" : td + " TD") : "";
-              best(tkey, gname === "passing" ? yds * 0.5 + td * 20 - hlNum(s2.INT) * 10 : yds + td * 20, nm + (done ? " had " : " has ") + yds + " " + gname + " yds" + tdT + tFor); }
+              best(tkey, gname === "passing" ? yds * 0.5 + td * 20 - hlNum(s2.INT) * 10 : yds + td * 20, nm + (done ? " had " : " has ") + yds + " " + gname + " yds" + tdT + tFor, id); }
             if (gname === "passing" && (yds >= 275 || td >= 3)) add("pass|" + id + "|" + Math.floor(yds / 50) + td, yds / 8 + td * 8, 1, nm + " " + yds + " passing yds, " + td + " TD", { player: nm, line: (s2["C/ATT"] || "") + ", " + yds + " yds, " + td + " TD, " + (s2.INT || 0) + " INT" });
             if (gname === "passing" && hlNum(s2.INT) >= 3) add("int|" + id + "|" + s2.INT, 40, -1, nm + " has thrown " + s2.INT + " interceptions", { player: nm, line: s2.INT + " INT" });
             if ((gname === "rushing" || gname === "receiving") && (yds >= 125 || td >= 2)) add(gname + "|" + id + "|" + Math.floor(yds / 25) + td, yds / 5 + td * 8, 1, nm + " " + yds + " " + (gname === "rushing" ? "rushing" : "receiving") + " yds" + (td ? ", " + td + " TD" : ""), { player: nm, line: yds + " yds, " + td + " TD" });
           } else if (sport === "baseball") {
             if (tFor && (gname || String(grp.type || "").toLowerCase()) === "batting") { var hh = hlNum(s2.H), ab = hlNum(s2.AB), hr = hlNum(s2.HR), rbi = hlNum(s2.RBI);
-              if (hh >= 1) best(tkey, hh * 10 + hr * 25 + rbi * 8, nm + (done ? " went " : " is ") + hh + "-for-" + ab + (hr ? ", " + (hr === 1 ? "a HR" : hr + " HR") : "") + (rbi ? ", " + rbi + " RBI" : "") + tFor); }
+              if (hh >= 1) best(tkey, hh * 10 + hr * 25 + rbi * 8, nm + (done ? " went " : " is ") + hh + "-for-" + ab + (hr ? ", " + (hr === 1 ? "a HR" : hr + " HR") : "") + (rbi ? ", " + rbi + " RBI" : "") + tFor, id); }
             if (tFor && (gname || String(grp.type || "").toLowerCase()) === "pitching") { var ip = parseFloat(s2.IP) || 0, kk = hlNum(s2.K), er = hlNum(s2.ER);
-              if (ip >= 5) best(tkey, ip * 8 + kk * 4 - er * 10, nm + (done ? " had " : " has ") + kk + " K in " + s2.IP + " IP (" + er + " ER)" + tFor); }
+              if (ip >= 5) best(tkey, ip * 8 + kk * 4 - er * 10, nm + (done ? " had " : " has ") + kk + " K in " + s2.IP + " IP (" + er + " ER)" + tFor, id); }
           } else if (sport === "hockey") {
             var g2 = hlNum(s2.G), sv = hlNum(s2.SV), a2 = hlNum(s2.A), ln = (a.athlete || {}).lastName || String(nm).split(" ").slice(-1)[0];
             if (g2 || a2) (hkP[t.abbr] = hkP[t.abbr] || []).push({ n: ln, g: g2, a: a2, id: id });
@@ -150,6 +154,13 @@
       });
     });
     curTm = "";
+    // football: a team's best by Box Office can be a defender (sacks, tackles, interceptions), who has no yards line above
+    if (sport === "football") Object.keys(boTop).forEach(function (i) {
+      var x = boTop[i], T = teams[i], s3 = x.st || {}; if (!T || bestP[i] && bestP[i].id === String(x.id)) return;
+      var tk = hlNum(s3["defensive.TOT"]), sk = hlNum(s3["defensive.SACKS"]), it = hlNum(s3["interceptions.INT"]), bt = [];
+      if (it) bt.push(it + " INT"); if (sk) bt.push(sk + (sk === 1 ? " sack" : " sacks")); if (tk) bt.push(tk + " tackles");
+      if (bt.length) bestP[i] = { sc: x.score, rk: x.score, id: String(x.id), tx: x.name + (done ? " had " : " has ") + (bt.length > 1 ? bt.slice(0, -1).join(", ") + " and " + bt[bt.length - 1] : bt[0]) + " for " + T.abbr };
+    });
     // Dec 22, 2026 (Omaha-Howard, Dec 21, had no line): a final can reach the phone before ESPN's player box does. The same
     // answer already names each team's leader with his numbers from this game, so the line is built from those until it comes
     if (done && /^(bball|football)$/.test(sport)) (sum.leaders || []).forEach(function (tl) {
@@ -435,7 +446,9 @@
   // a finished game's line is kept on this phone, so reopening Slate doesn't refetch every final's game data
   // 3.134.6 (DJ: "Please reset all the one liners so I can test the new ones"): once per phone, the one-liners saved on it (finals'
   // lines and preview lines) are dropped, so every line is worked out again with the current rules. Change the stamp to reset again
-  (function () { try { if (localStorage.getItem("slate-lines-reset") !== "3.232.1") { localStorage.removeItem("slate-hlc"); localStorage.removeItem("slate-pv"); localStorage.setItem("slate-lines-reset", "3.232.1"); } } catch (e) {} })();
+  (function () { try { if (localStorage.getItem("slate-lines-reset") !== "3.232.1") { localStorage.removeItem("slate-hlc"); localStorage.removeItem("slate-pv"); localStorage.setItem("slate-lines-reset", "3.232.1"); }
+    // 4.12.4: finals' lines once more, so the ones already on the phone name Box Office's best players too
+    if (localStorage.getItem("slate-lines-bo") !== "1") { localStorage.removeItem("slate-hlc"); localStorage.setItem("slate-lines-bo", "1"); } } catch (e) {} })();
   var HLC = (function () { try { var m = JSON.parse(localStorage.getItem("slate-hlc") || "{}") || {}, cut = Date.now() - 3 * 864e5; Object.keys(m).forEach(function (k) { if (!(m[k].at > cut) || !m[k].t || !("mu" in m[k]) || /^[^:]{3,40}: \d+ (passing|rushing|receiving) yds/.test(m[k].t || "")) delete m[k]; }); return m; } catch (e) { return {}; } })();
   // Dec 22, 2026: only a real line is kept. A blank one used to be saved too, and it told the card never to ask again
   function hlcPut(id, text, tm, mu) { if (!text) return; mu = mu || ""; if (HLC[id] && HLC[id].t === text && HLC[id].tm === tm && HLC[id].mu === mu) return; HLC[id] = { t: text, tm: tm || "", mu: mu, at: Date.now() }; try { localStorage.setItem("slate-hlc", JSON.stringify(HLC)); } catch (e) {} }

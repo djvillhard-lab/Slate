@@ -229,6 +229,14 @@
         });
       });
     });
+    // 4.12.4 (DJ, Dec 29, picked "Matchup page and small cards"): Box Office's ratings and order (boRows, 143-quick-final.js) wherever it
+    // rates the league. The score above only orders the other leagues, and players Box Office leaves off.
+    var boR = boRows(g, (bx.live[g.id] || {}).sum), boBy = {}; boR.forEach(function (x) { boBy[String(x.id)] = x; });
+    if (boR.length) {
+      all.forEach(function (w) { var x = boBy[String(w.id)]; if (x) { w.score = x.score; delete boBy[String(w.id)]; } else w.score -= 1000; });
+      // football: rated for defense alone (sacks, tackles, interceptions), with Box Office's line
+      if (sport === "football") Object.keys(boBy).forEach(function (id) { var x = boBy[id]; if (x.sd) all.push({ n: x.name, id: id, p: x.pos, team: abbr(g, x.sd), score: x.score, line: x.line, tags: [], scored: false }); });
+    }
     all.sort(function (a, c) { return c.score - a.score; }); if (!all.length) return null;
     var wc = gvCard("Top performers", "gv-watch");
     // the top four, plus everyone else who scored (every touchdown and goal scorer gets a line)
@@ -380,7 +388,7 @@
       if (ddOpen) long.forEach(function (para) { dd.appendChild(el("p", "gv-p", para)); });
     } else { dd.appendChild(el("h3", "gv-h", "The deep dive")); if (!rc) dd.appendChild(el("p", "pv-none", "Regenerate the preview to add the longer read.")); }
     if (!pdFull && (long.length || !rc)) body.appendChild(dd);
-    var stars = rcOpen && Array.isArray(rc.stars) ? rc.stars.filter(function (w) { return w && w.name; }) : [];
+    var stars = rcOpen && Array.isArray(rc.stars) ? boStars(g) || rc.stars.filter(function (w) { return w && w.name; }) : [];
     var wl = stars.length || !(pdFull && pdB) ? pwList(g, pv, stars) : [];   // 3.189.0: Players to watch lives inside the new preview
     if (wl.length) {
       var wc = gvCard(stars.length ? "Top performers" : "Players to watch", "gv-watch");

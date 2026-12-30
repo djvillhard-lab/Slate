@@ -953,6 +953,7 @@ Game (JSON): ${game}
 ESPN facts (JSON: final score, box score leaders, team stats, key notes, and "standouts": the night's big individual games from the box score, such as 30+ points, a triple-double, a hat trick or 150 rushing yards): ${facts}
 ${raceText(p.race)}
 Standouts lead: if "standouts" has anyone, or your search finds a record or a career high, put the biggest one in the first or second sentence with its full line (Stojakovic scored 46 on 14-of-21 shooting), make it the first bullet after the score, and list that player first in "stars". Never leave a standout out.
+Best players: "best" in the facts is the app's own player ratings: "game" is the best player in the game, "teams" each team's best, best first. Whenever you call someone the best, the star or the standout of the game or of a team, or say who led the way, it must be that player, and "stars" follows that order after any standout. A plain fact, such as who scored the most points, is fine as long as it's worded as that. Don't mention the ratings.
 Do one web search for "<away> <home> recap" to find how it was decided.
 ${RULES}
 Answer with only this JSON inside <json></json> tags:

@@ -149,15 +149,17 @@
   // (scoreRaw().ld, the same list the live lines use); a game without them gets no line.
   function agShortName(L) { return String(L.n || L.full || "").trim().replace(/^[A-Z][a-z]?\.\s*/, "").replace(/\s+(Jr\.?|Sr\.?|II|III|IV)$/i, "") || String(L.full || "").split(" ").slice(-1)[0]; }
   var AGS = (function () { try { return JSON.parse(localStorage.getItem("slate-ags") || "{}") || {}; } catch (e) { return {}; } })(), agsT = null, agsTried = {};
-  function agsPut(id, n, t) {
-    if (AGS[id] && AGS[id].n === n && AGS[id].t === t) return;
-    AGS[id] = { n: n, t: t, at: Date.now() };
+  function agsPut(id, n, t, bo) {
+    if (AGS[id] && (AGS[id].bo && !bo || AGS[id].n === n && AGS[id].t === t && !AGS[id].bo === !bo)) return;  // the points leader never replaces Box Office's pick
+    AGS[id] = { n: n, t: t, at: Date.now() }; if (bo) AGS[id].bo = 1;
     var ks = Object.keys(AGS); if (ks.length > 400) ks.sort(function (a, b) { return AGS[a].at - AGS[b].at; }).slice(0, ks.length - 300).forEach(function (k) { delete AGS[k]; });
     try { localStorage.setItem("slate-ags", JSON.stringify(AGS)); } catch (e) {}
   }
   // the box score, when the phone has it: every player's line, so the best one is the game's, not just a category leader
   function agShortBox(g, sp) {
     var b = boxFor(g); if (!b || b.state !== "post" || !Array.isArray(b.teams)) return null;
+    // 4.12.4 (DJ, Dec 29): the best player is Box Office's (boRows, 143-quick-final.js); the scores below only stand in until ESPN's game data is here
+    var top = boRows(g, (bx.live[g.id] || {}).sum)[0], tb = top && agBoBits(top, sp); if (tb && tb.length) return { n: top.name, bits: tb, bo: true };
     var best = null, take = function (w, n, bits) { if (n && (!best || w > best.w)) best = { w: w, n: n, bits: bits }; };
     b.teams.forEach(function (t) { (t.groups || []).forEach(function (gr) {
       var ix = function (c) { return (gr.cols || []).indexOf(c); }, k = String(gr.k || "").toLowerCase();
@@ -170,6 +172,18 @@
       });
     }); });
     return best;
+  }
+  // Box Office's top player in the small card's few words ("28 pts, 5 ast", "125 rush yds, 1 TD", "2 G, 1 A", "29 saves")
+  function agBoBits(x, sp) {
+    var st = x.st || {}, n = function (k) { return rkNum(st[k]); };
+    if (sp === "bball") return [n("PTS") + " pts"].concat(n("REB") || n("AST") ? [n("REB") >= n("AST") ? n("REB") + " reb" : n("AST") + " ast"] : []);
+    if (sp === "hockey") return n("SV") ? [n("SV") + " saves"] : (n("G") ? [n("G") + " G"] : []).concat(n("A") ? [n("A") + " A"] : []);
+    if (sp === "football") {
+      var p = [["passing", " pass yds", 0.04, 4], ["rushing", " rush yds", 0.1, 6], ["receiving", " rec yds", 0.1, 6]].map(function (k) { var y = n(k[0] + ".YDS"), td = n(k[0] + ".TD"); return { y: y, td: td, w: y * k[2] + td * k[3], t: k[1] }; }).sort(function (a, b) { return b.w - a.w; })[0];
+      if (p.w > 0 && p.y > 0) return [p.y + p.t].concat(p.td ? [p.td + " TD"] : []);
+      return String(x.line || "").split(" · ").slice(0, 2);
+    }
+    return null;
   }
   function agShortLd(g, sp) {
     var v = scoreRaw(g.id), ld = ((v && v.ld) || []).filter(function (L) { return (L.full || L.n) && !/own goal/i.test(L.full || L.n); }); if (!ld.length) return null;
@@ -192,11 +206,12 @@
     if (!state.showScores || g.custom) return null;
     var sp = BX_SPORT[g.league], x = null; if (!sp) return null;
     try { x = agShortBox(g, sp) || agShortLd(g, sp); } catch (e) {}
-    if (x && x.n && x.bits.length) agsPut(g.id, String(x.n).trim().replace(/\s+(Jr\.?|Sr\.?|II|III|IV|V)$/i, "").split(/\s+/).slice(-1)[0], x.bits.join(", "));  // last name only
+    if (x && x.n && x.bits.length) agsPut(g.id, String(x.n).trim().replace(/\s+(Jr\.?|Sr\.?|II|III|IV|V)$/i, "").split(/\s+/).slice(-1)[0], x.bits.join(", "), x.bo);  // last name only
     var c = AGS[g.id];
     // nothing to go on yet: in two columns, read this game's box score once its card has been on screen a moment
     // (the same free ESPN read the full card's closing line uses), then draw the line
-    if (!c && agTwo() && row && sp !== "soccer" && !boxFor(g) && !agsTried[g.id]) agSeen(row, function () { agsTried[g.id] = 1; bxNeed(g);  // once per game: never a loop of redraws
+    // (4.12.4: also when all there is is the points leader, so the card can name Box Office's pick)
+    if (!(c && c.bo) && agTwo() && row && RK_KIND[g.league] && !boxFor(g) && !agsTried[g.id]) agSeen(row, function () { agsTried[g.id] = 1; bxNeed(g);  // once per game: never a loop of redraws
       clearTimeout(agsT); agsT = setTimeout(function () { agRedraw(); }, 2500); });
     if (!c) return null;
     // 3.151.1 (DJ: "trying to fit too much ... one liner ... optimized for the small matchup card"): the line is the small
