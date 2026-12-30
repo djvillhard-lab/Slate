@@ -143,7 +143,7 @@
     return n;
   }
   // a new line arrived: redraw All games once, a moment later (several lines landing together make one redraw)
-  function agRedraw() { if (state.view !== "games" && !isDuo) return; clearTimeout(agT); agT = setTimeout(function () { if ($("games-body") && $("games-body").offsetParent) keepScroll(renderGames); }, 400); }
+  function agRedraw() { ssgLines(); if (state.view !== "games" && !isDuo) return; clearTimeout(agT); agT = setTimeout(function () { if ($("games-body") && $("games-body").offsetParent) keepScroll(renderGames); }, 400); }
   // 3.134.5 (DJ: "provide very short one-liners for completed games ... a shortened stat line of the best player"): the line
   // under a finished game's small card in two columns. Only numbers ESPN's scoreboard gives for the game's leaders
   // (scoreRaw().ld, the same list the live lines use); a game without them gets no line.

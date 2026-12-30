@@ -71,44 +71,6 @@
     if (!tm) return "";
     return tm + " ball" + (where ? ", " + where : "") + (x.isRedZone ? " (red zone)" : "");
   }
-  // basketball: the game's top scorer ("SGA 35 pts")
-  function liveTopScorer(v) {
-    var best = null; (v.ld || []).forEach(function (L) { if (L.c === "points") { var pts = L.v || Number(L.d) || 0; if (!best || pts > best.p) best = { n: L.n, p: pts }; } });
-    return best && best.p ? best.n + " " + best.p + " pts" : "";
-  }
-  // a finished game in Worth a look: what you'd want at a glance. Top scorers right away; a game-winner once the plays load.
-  var WAL_FIN = {};
-  function walFinalLine(g) {
-    var v = scoreRaw(g.id) || {}, sp = BX_SPORT[g.league], ld = v.ld || [], f = WAL_FIN[g.id];
-    if (f && f.gw) return f.gw;
-    if (!f && bxBase(g.league)) {
-      WAL_FIN[g.id] = { busy: 1 };
-      bxFindEvent(g).then(function (ev) { return ev ? rkFetch(bxSummaryUrl(g.league, ev)) : null; }).then(function (sum) {
-        var gw = sum ? gameWinner(sum, g, v) : ""; WAL_FIN[g.id] = { gw: gw }; if (gw && state.view === "lineup") keepScroll(renderLineup);
-      }, function () { WAL_FIN[g.id] = { gw: "" }; });
-    }
-    var pick = function (rx, n) { return ld.filter(function (L) { return rx.test(L.c); }).sort(function (a, b) { return (b.v || 0) - (a.v || 0); }).slice(0, n); };
-    if (sp === "bball") { var t = pick(/^points$/, 2); if (t.length) return "Top scorers: " + t.map(function (L) { return (L.full || L.n) + " " + (L.v || L.d); }).join(", "); }
-    if (sp === "football") { var q = pick(/^(passingYards|rushingYards|receivingYards)$/, 2); if (q.length) return q.map(function (L) { var y = (/(\d+) YDS/.exec(L.d) || [])[1] || L.v, td = (/(\d+) TD/.exec(L.d) || [])[1]; return (L.full || L.n) + " " + y + (L.c === "passingYards" ? " passing" : L.c === "rushingYards" ? " rushing" : " receiving") + " yds" + (td ? ", " + td + " TD" : ""); }).join("; "); }
-    if (sp === "hockey" || sp === "soccer") { var gl = pick(/^goals$/, 2).filter(function (L) { return (L.v || Number(L.d)) > 0; }); if (gl.length) return "Goals: " + gl.map(function (L) { return (L.full || L.n) + (Number(L.v || L.d) > 1 ? " " + (L.v || L.d) : ""); }).join(", "); }
-    return "";
-  }
-  // the play that put the winner ahead for good, if it came at the very end (or in overtime)
-  function gameWinner(sum, g, v) {
-    var sp = BX_SPORT[g.league], list = (sum.scoringPlays || []).length ? sum.scoringPlays : (sum.plays || []).filter(function (p) { return p.scoringPlay; });
-    if (!list.length || v.a === v.h) return "";
-    var aWin = v.a > v.h, lead = function (p) { return aWin ? Number(p.awayScore) > Number(p.homeScore) : Number(p.homeScore) > Number(p.awayScore); };
-    var go = null, prevLead = false;
-    list.forEach(function (p) { var l = lead(p); if (l && !prevLead) go = p; prevLead = l; });
-    if (!go || !prevLead) return "";
-    var per = Number((go.period || {}).number) || 0, clk = Number((go.clock || {}).value), cdv = String((go.clock || {}).displayValue || ""), mins = parseInt(String((go.clock || {}).displayValue || ""), 10) || 0;
-    if (!isFinite(clk)) { var cm = /^(\d+):(\d+)/.exec(cdv); clk = cm ? Number(cm[1]) * 60 + Number(cm[2]) : /^\d+(\.\d+)?$/.test(cdv) ? Number(cdv) : NaN; }
-    var coll = (LEAGUES[g.league] || {}).college && g.league !== "ncaaw", reg = sp === "bball" ? (coll ? 2 : 4) : sp === "football" ? 4 : sp === "hockey" ? 3 : 2;
-    var late = sp === "bball" ? per >= reg && clk <= 15 : per > reg || (per === reg && (sp === "bball" ? clk <= 15 : sp === "football" ? clk <= 120 : sp === "hockey" ? clk <= 120 : mins >= 85));
-    if (!late) return "";
-    var tx = String(go.text || "").replace(/\s*\(.*?\)\s*$/, "").trim(); if (!tx) return "";
-    return "Game-winner: " + (tx.length > 90 ? tx.slice(0, 88) + "…" : tx) + (per > reg ? " (OT)" : "");
-  }
   // a live game's standout so far, from the scoreboard's leaders ("A. Flora 126 rush yds, 3 TD"); only once someone has scored
   function liveLeadLine(g) {
     // 3.208.1: football at 0-0 too (a scoreless game still has its yardage leaders), so a live card stops showing the pre-game line

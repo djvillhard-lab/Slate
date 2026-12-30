@@ -326,4 +326,4 @@ header.top .toprow { border-bottom: 1px solid var(--line); }
 
 /* 3.195.1 (DJ, Nov 28): a live Worth a look card has one line under the teams, so the corner Feed button (32px since the
    button kit) rode up into the channel ("ESPN") on the folded Duo. Room under that line keeps the Feed button below the channel. */
-.wal-item .g.panel.has-feed > .hl { padding-bottom: 16px; }
+.wal-item .g.panel.has-feed > .hl:not(.hl-rows) { padding-bottom: 16px; }

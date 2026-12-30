@@ -260,8 +260,10 @@
       return s2;
     });
   }
+  var WAL_ON = {};   // the games in Worth a look now: their one-liners are kept current like the slate's (110-box-score.js)
   function walBlock() {
-    var gs = liveSuggestions(); if (!gs.length) return null;
+    var gs = liveSuggestions(); WAL_ON = {}; if (!gs.length) return null;
+    gs.forEach(function (x) { WAL_ON[x.g.id] = 1; });
     // always open at the top of today's slate while there's something to show (it goes away when there isn't)
     var sec = el("section", "sl-sec wal"), hb = el("div", "sl-h wal-head");
     hb.appendChild(el("b", null, "Worth a look"));
@@ -272,15 +274,7 @@
     gs.forEach(function (s2) {
       var c = el("div", "wal-item");
       var wy = el("div", "wal-why"), lgl = el("span", "sugg-lg"), lic = sportIcon(s2.g.league); if (lic) lgl.appendChild(lic); lgl.appendChild(document.createTextNode(info(s2.g).tag || ""));
-      wy.appendChild(lgl); wy.appendChild(el("span", "sugg-tag" + (s2.done ? " done" : " live"), s2.done ? (s2.tag ? s2.tag + " · Final" : "Final") : s2.tag)); var v2 = s2.done ? null : scoreRaw(s2.g.id), sp2 = BX_SPORT[s2.g.league], ext = "";
-      if (v2 && sp2 === "bball" && s2.tag !== "Big night") ext = liveTopScorer(v2);
-      // the reason sits under the matchup like the slate's one-liners: red while live, plain once it's final
-      // a close game's margin and clock are already on the row, so its line says something the row doesn't:
-      // who's leading the way (the standout so far); with nothing to add, no line
-      var whyTx; if (s2.done) { var fl = ""; try { fl = walFinalLine(s2.g); } catch (e) {} whyTx = fl || (s2.tag === "Close finish" ? "" : s2.why); }
-      else if (s2.tag === "Close finish") { var ll = ""; try { ll = liveLeadLine(s2.g); } catch (e) {} whyTx = ll; }
-      else whyTx = s2.why + (ext ? ". " + ext : "");
-      wy.appendChild(el("span", "wal-tx"));
+      wy.appendChild(lgl); wy.appendChild(el("span", "sugg-tag" + (s2.done ? " done" : " live"), s2.done ? (s2.tag ? s2.tag + " · Final" : "Final") : s2.tag));
       { var x = el("button", "wal-x"); x.type = "button"; x.setAttribute("aria-label", "Hide this suggestion"); x.textContent = "✕"; x.addEventListener("click", function () {
         var m = walKeep(), kk = todayInHome() + "|" + s2.g.id, was = m[kk]; delete m[kk]; walKeepSet(m); logAct("skip", s2.g, { why: s2.tag }); keepScroll(render);
         // a small Undo at the top of the page for a few seconds (3.29.3)
@@ -297,9 +291,9 @@
         if (!inLineup(s2.g.id)) { m[k] = { tag: s2.tag, why: s2.why }; logAct("accept", s2.g, { why: s2.tag }); } else delete m[k];
         walKeepSet(m);
       }, true);
-      var gr0 = gameRow(s2.g, "games"), wl = whyTx ? hlLine(s2.g, whyTx, teamOfText(s2.g, whyTx), "hl " + (s2.done ? "hl-pre" : "hl-live")) : null;
-      if (wl) [].slice.call(gr0.querySelectorAll(":scope > .hl")).forEach(function (h) { h.remove(); });  // one line per card: Worth a look's own reason replaces the card's usual line (3.39.2)
-      if (wl) { var trayEl = gr0.querySelector(".tray"); if (trayEl) gr0.insertBefore(wl, trayEl); else gr0.appendChild(wl); }
+      // the card's own full one-liners, as on the slate (DJ, Dec 29, 2026: "Worth a look games should show their real one liners,
+      // not some short version"). The tag above says why it's here. (3.39.2 to 4.13.2: a short reason line stood in for them)
+      var gr0 = gameRow(s2.g, "games");
       c.appendChild(gr0);
       list.appendChild(c);
     });

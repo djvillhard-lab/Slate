@@ -248,7 +248,7 @@
     // 3.188.0: a soccer game's lineups just came out: its slate card gets the "📋 Lineups" tag (socLuTag in 090-box-data.js)
     var lu = !!(cur && cur.data && cur.data.state === "pre" && (cur.data.teams || []).some(function (t) { return t.xi && t.xi.length; }));
     if (lu && !cur.luSeen) { cur.luSeen = true; bt = bt || inLineup(g.id); }
-    if ((hl || bt) && inLineup(g.id) && (state.view === "lineup" || isDuo)) keepScroll(renderLineup);
+    if ((hl || bt) && (inLineup(g.id) || WAL_ON[g.id]) && (state.view === "lineup" || isDuo)) keepScroll(renderLineup);
     if (hl) agRedraw();
     if (hl && dv.end && dv.end[g.id]) nwRedraw();   // Explore's finished lead game was waiting for this line (dvEndLine)
     if (state.view === "game" && state.gameId === g.id) keepScroll(renderGame);
@@ -271,6 +271,8 @@
       });
       // every live game on the slate, for its highlight line
       if (state.date === todayInHome()) lineupGames().forEach(function (g) { if (!g.custom && status(g).kind === "live") bxNeed(g); });
+      // and the (at most five) live games in Worth a look, while the slate is on screen
+      if (state.date === todayInHome() && (state.view === "lineup" || isDuo)) games().forEach(function (g) { if (WAL_ON[g.id] && !inLineup(g.id) && status(g).kind === "live") bxNeed(g); });
     }, 30000);
   }
 

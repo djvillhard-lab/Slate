@@ -104,3 +104,7 @@ good story, each tagged with why, only when tapped, easy to add, closing goes ba
   tab (`.ctag.ssg-ctag`, accent tint, red tint for live drama); a second reason is a small tag in front of the why line
   (`p.hl.ssg-in`, inside the card before the tray), which replaces the card's usual one-liners. Line is ink, red only for live drama.
 - 4.12.0 (DJ, Dec 29): the day's big games (`slates/big`, the same five as Explore) lead the sheet after the Game of the day; see discover.md "Big games".
+- Dec 29 (DJ: "Worth a look games should show their real one liners, not some short version"): Worth a look cards and Suggestions
+  cards keep gameRow's own one-liners. Worth a look has no reason line now (the tag says it); `WAL_ON` lists its games so
+  110-box-score.js polls and redraws them like slate games. In the sheet the reason is `p.ssg-in` above the one-liners, left out
+  for live drama and when a News line already says it; `ssgLines()` redraws the open sheet when a line arrives.

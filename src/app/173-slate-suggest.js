@@ -93,13 +93,15 @@
     var tg = el("span", "ctag ssg-ctag" + (liveTag ? " upset" : ""));
     tg.textContent = lead; row.appendChild(tg); row.classList.add("tagged"); wxCorner(row, s.g);   // 3.242.0: the weather icon beside the tag
     var more = s.tags.slice(1);
-    if (s.text || more.length) {
-      var ln = el("p", "hl ssg-in" + (liveTag ? " ssg-live" : ""));
+    // the card's own full one-liners stay, as on the slate (DJ, Dec 29, 2026: "real one liners, not some short version"); why it's
+    // suggested is its own line above them. Live drama needs no words: the corner tab says it and the one-liner tells it
+    var tx = liveTag ? "" : s.text, own = row.querySelector(":scope > p.hl");
+    if (tx && [].some.call(row.querySelectorAll(":scope > p.hl"), function (h) { return h.title === tx || h.textContent.indexOf(tx) >= 0; })) tx = "";   // a 📰 News line that already says it
+    if (tx || more.length) {
+      var ln = el("p", "ssg-in");
       more.forEach(function (t) { ln.appendChild(el("span", "ssg-tag", t)); });
-      if (s.text) ln.appendChild(el("span", "ssg-in-t", s.text));
-      // one reason line per card: it stands in for the card's usual one-liners
-      [].slice.call(row.querySelectorAll(":scope > .hl, :scope > p.hl")).forEach(function (h) { h.remove(); });
-      var tray = row.querySelector(":scope > .tray"); if (tray) row.insertBefore(ln, tray); else row.appendChild(ln);
+      if (tx) ln.appendChild(el("span", "ssg-in-t", tx));
+      row.insertBefore(ln, own || row.querySelector(":scope > .tray"));
     }
     c.appendChild(row);
     return c;
@@ -118,6 +120,9 @@
     });
     list.scrollTop = y;
   }
+  // a one-liner arrived while the sheet is open: redraw the list once, a moment later
+  var ssgT = null;
+  function ssgLines() { if (!SSG.open) return; clearTimeout(ssgT); ssgT = setTimeout(function () { if (SSG.open) ssgFill(); }, 400); }
   function ssgOpen() {
     var bd = $("sheet-ssg");
     if (!bd) {

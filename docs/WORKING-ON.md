@@ -7,4 +7,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
 | DJ | Game cards: highlights button on finished games; shared: 060-cards.js | `060-cards.js`, `144-game-video.js`, `165-events.js`, `166-golf-leagues.js`, `140-game.js`, new style file | Dec 30, 05:27 |
-| DJ | Worth a look and Suggestions: full one-liners | `180-worth-a-look.js`, `173-slate-suggest.js`, `040-live.js`, `110-box-score.js`, `160-all-games.js`, `124-slate-suggest.css`, `050-ux-review.css` | Dec 30, 05:29 |
+| DJ | Quick look: more stats on player cards | `143-quick-final.js` | Dec 30, 05:35 |

@@ -6,6 +6,12 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.14.1 (Dec 29, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Worth a look: every game shows its full one-liners, the same as on the slate (DJ: "Worth a look games should show their real one liners, not some short version"), live and for the 10 minutes it stays after the final. The tag above the card still says why it's there. They keep up with the game like the slate's do.
+- Suggestions: same thing. Each game shows its full one-liners. Why it's suggested is its own line above them.
+- Worth a look on the folded Duo: the ✕ sits beside the tag, not on a line of its own.
+
 ## 4.14.0 (Dec 29, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 What's new:

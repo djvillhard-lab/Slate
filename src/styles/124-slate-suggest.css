@@ -26,7 +26,7 @@
 /* 3.240.2: the reason lives on the card. Main reason = the corner tab; any second reason is a small tag in front of the line */
 .ssg-item .ctag.ssg-ctag { max-width: 60%; color: var(--head); font-weight: 800; background: color-mix(in srgb, var(--accent) 16%, var(--raise)); }
 .ssg-item .ctag.ssg-ctag.upset { color: var(--ink); background: color-mix(in srgb, var(--live) 24%, var(--raise)); }
-.ssg-item p.ssg-in { display: block; margin-top: 6px; color: var(--ink); font-size: 14px; line-height: 1.35; white-space: normal; }
+.ssg-item p.ssg-in { display: block; margin: 6px 0 0; color: var(--ink); font-size: 14px; line-height: 1.35; white-space: normal; }
 .ssg-item p.ssg-in .ssg-tag { display: inline-block; margin-right: 6px; padding: 1px 7px; border-radius: 4px; background: var(--raise); color: var(--muted); font-size: 12px; font-weight: 800; line-height: 1.4; vertical-align: 1px; }
 .ssg-empty { margin: 16px 2px; color: var(--muted); font-size: 15px; line-height: 1.4; }
 html:has(#sheet-ssg.open), html:has(#sheet-ssg.open) body { overflow: hidden !important; }
@@ -35,6 +35,3 @@ html:has(#sheet-ssg.open), html:has(#sheet-ssg.open) body { overflow: hidden !im
 /* 3.236.1 (DJ: "On duo, move this content over to the right side"): the folded Duo's right safe area (the old side column)
    padded the sheet's right side; the sheet starts below the camera, so it uses the full width like the left side */
 html body #sheet-ssg .sheet.ssg-sheet { padding-right: 16px !important; padding-left: 16px !important; }
-/* the reason line is plain ink; red only when the reason is live drama (Close finish, Upset watch, Big night) */
-#sheet-ssg .ssg-item .g p.hl.ssg-in:not(#_) { color: var(--ink) !important; }
-#sheet-ssg .ssg-item .g p.hl.ssg-in.ssg-live:not(#_) { color: var(--live) !important; }
