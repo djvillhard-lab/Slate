@@ -6,4 +6,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
-| DJ | Game of the day ranking: primetime NFL | scripts/slates.py (size_key) | Dec 30, 17:39 |

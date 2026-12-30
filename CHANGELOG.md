@@ -122,6 +122,12 @@ What's new: a football look for the Game of the day, for DJ to try first. Two he
 - Today's Slate, Helmet clash (preview, DJ only): try it from the strip on the slate or Slate Labs. Nothing stays on the slate after it but the "Game of the day" label.
 - Game of the day visuals: on the unfolded Duo with two pages and the largest text, the words no longer land on top of a tall game card.
 
+## 4.16.1 (Dec 30, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Game of the day: a primetime NFL game no longer leads just for being in primetime (DJ: "nfl primetime is being ranked too high now"). It still ranks right under the playoffs when neither team has a losing record. With a losing team, it's ranked with the rest of the day's games, with a small boost.
+- Thursday: USC at Ole Miss now leads Ravens at Bengals. Saturday: Florida at Texas now leads Chiefs at Chargers. The games you picked don't change.
+- Explore, Make Picks and Suggestions use the same order for the day's big games.
+
 ## 4.16.0 (Dec 30, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Live feed, Slate's analysis (DJ: "let's remove predictions altogether and change the analysis to just add to the experience for the user"): no more predictions, in every sport and in finished games too. The list and the right and wrong count are gone.
