@@ -257,6 +257,8 @@ const FOOT_WORDS = {
 export function readPrompt(F, moment, reads) {
   const W = F.sport === "hoops" ? HOOPS_WORDS : F.sport === "hockey" ? HOCKEY_WORDS : FOOT_WORDS, past = (reads || []).filter((x) => x.text).slice(-10).map((x) => "- " + x.text);
   const kinds = (reads || []).filter((x) => x.text && x.k).slice(-3).map((x) => x.k);
+  // over a game: an extra in a stoppage once four lines have gone by without one, and something to watch for when it has been a while
+  const ks = (reads || []).filter((x) => x.text).map((x) => x.k), nudge = F.stop && ks.length >= 4 && !ks.slice(-4).some((k) => /^(fun|vs|form|near)$/.test(k)) ? " It has been a while since an extra, and there is time now: use one if a good one is above." : ks.length >= 3 && !ks.slice(-3).includes("watch") ? " It has been a while since something to watch for: make this one if the facts point at it." : "";
   return `You write the analysis inside a live ${W.game} game's play-by-play in a sports app: a few lines a game, each one there to make the game smarter and more fun to follow. Most of them are about this game: what is working and what isn't, what changed, who is driving it, why the score looks the way it does, and what that means for what to watch next. Now and then a fun fact, a mark somebody is closing in on, or an earlier meeting is a nice extra.
 
 What is known, counted from this game's plays and looked up from this season:
@@ -267,7 +269,7 @@ ${past.length ? "\nThe latest lines already shown, oldest first. Never the same 
 from: the numbers of the one or two facts your line is built on, and no more.
 kind: what the line is.
 ${Object.entries(KINDS).map(([k, v]) => `- ${k}: ${v}`).join("\n")}
-${kinds.length ? `The latest lines were: ${kinds.join(", ")}. Go for a different kind from the last one when a good one is there. watch, stat and flow are the main ones; fun, near, vs and form are the extras.` : "watch, stat and flow are the main ones; fun, near, vs and form are the extras."}
+${kinds.length ? `The latest lines were: ${kinds.join(", ")}. Go for a different kind from the last one when a good one is there. watch, stat and flow are the main ones; fun, near, vs and form are the extras.` : "watch, stat and flow are the main ones; fun, near, vs and form are the extras."}${nudge}
 text: ONE idea, in one or two short sentences, 130 characters at most.
 - Never predict. Nothing about who will win, score or finish with what, and no hints at how likely something is. "watch" points at a player, a matchup, a foul count or a habit and says why it's worth an eye, and leaves the outcome open.
 - Best of all is a line that connects two things in this game: a run and what the other team stopped doing, a lead and where it was built, a player and what everyone around him has done, a habit and what it is costing them. Say what it means, not only the number, and only what the facts support.
@@ -280,6 +282,7 @@ ${F.sport !== "football" ? "" : "- 3rd down numbers are the easy way out: use th
 - Lead with the point. "X averages 48 a game. He has 71 today" is one way to build a line and gets old fast: never build it that way when one of the last three lines did.
 - Vary how the lines are built: no "Watch" or "Keep an eye on" when one of the last three lines had it. Say what a player or team did, never what they are trying to do or looking for, and no verdicts on a player ("not the man to trust").
 ${W.tips}${F.women ? "\n- The players are women: she and her, never he or his." : ""}
+- Read it back as a person would say it: "both Comets goals", not "two of the Comets' 2 goals". Who starts and who comes off the bench is known only where a fact says so.
 - Players by last name, teams by nickname. Everyday words, not coach talk. No exclamation marks, no dashes between clauses, no emoji, no "I", "we" or "you", nothing about data or how things are counted.
 The right feel (made-up teams, names and numbers; never borrow their phrases):
 ${W.feel}
@@ -295,7 +298,7 @@ export function readCheck(ans, F) {
   const t = clean(ans && ans.text); if (!t) return "";
   if (t.length < 25) return "it was too short"; if (t.length > 160) return "it was too long (" + t.length + " characters, 140 at most)";
   if (!/[.?]$/.test(t)) return "the sentence was not finished";
-  if ((t.replace(/\b\d(st|nd|rd|th)\b/g, "").match(/\d+/g) || []).length > (F.sport === "football" ? 4 : 5)) return "it was a list of numbers";
+  if ((t.replace(/\b\d(st|nd|rd|th)\b/g, "").match(/\d+(\.\d+)?/g) || []).length > (F.sport === "football" ? 5 : 6)) return "it was a list of numbers";
   if (/[{}<>*#_`!—–]|\p{Extended_Pictographic}/u.test(t)) return "it had an exclamation mark, a dash or stray symbols";
   if (/(^|[^\w'’])(I|I['’]\w+|me|my|we|we['’]\w+|our|us|you|your)(?![\w'’])/i.test(t)) return "it used I, we or you";
   const cited = [...new Set((ans || {}).from || [])].map((n) => F.facts[n - 1]).filter(Boolean).join(" "); if (/\b(never|career|ever)\b/i.test(t) && !(/career/i.test(t) && /career/.test(cited)) && !/this season|today/i.test((t.match(/[^.?]*\b(never|career|ever)\b[^.?]*/i) || [""])[0])) return "it said never or ever, and the numbers only cover this season";
@@ -306,8 +309,8 @@ export function readCheck(ans, F) {
   const from = [...new Set(ans.from || [])].map((n) => F.facts[n - 1]).filter(Boolean); if (!from.length || from.length > 3) return "from has to name the one or two facts the line is built on";
   const swing = /^(sack|backed up|flag)$/.test(F.why || "") && /field goal/i.test(t);   // what a loss did to a kick is news; anything else about the last play isn't
   if (!swing && !ans.from.some((n) => n > F.base && F.facts[n - 1] && topicOf(F.facts[n - 1]) !== "clock")) return "it only says what a fan can already see on the screen";
-  const src = F.facts.slice(0, F.base).join(" ") + " " + from.join(" "), known = new Set((src.match(/\d+/g) || []).map(Number));
-  for (const m of t.match(/\d+/g) || []) if (!known.has(+m)) return "the number " + m + " isn't in the facts it named";
+  const src = F.facts.slice(0, F.base).join(" ") + " " + from.join(" "), known = new Set((src.match(/\d+(\.\d+)?/g) || []).map(Number));
+  for (const m of t.match(/\d+(\.\d+)?/g) || []) if (!known.has(+m)) return "the number " + m + " isn't in the facts it named";
   for (const w of t.toLowerCase().match(/[a-z]+/g) || []) if (WORDS[w] > 2 && !known.has(WORDS[w])) return "the number " + w + " isn't in the facts it named";
   const has = new Set((F.facts.join(" ") + " " + F.teams.map((x) => x.name + " " + x.city).join(" ") + " Red Zone").match(/[A-Z][\w'’\-]+/g) || []);
   for (const m of t.matchAll(/[A-Z][\w'’\-]+/g)) { const w = m[0].replace(/['’]s?$/, ""); if (m.index && !/[.?:] $/.test(t.slice(0, m.index)) && !has.has(w) && !has.has(m[0])) return "the name " + m[0] + " isn't in what it was given"; }
