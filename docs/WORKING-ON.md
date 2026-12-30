@@ -7,3 +7,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
 | DJ | Live feed: Slate's analysis, predictions that agree | worker/read*.js, 154-slates-read.js, 141-slates-read.css | Dec 30, 05:41 |
+| DJ | Quick look: one standard set of stats on player cards | `143-quick-final.js` | Dec 30, 05:42 |
