@@ -22,7 +22,7 @@
     ".ql-gs{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}" +
     ".ql-gt{display:flex;align-items:center;gap:6px;margin:0 0 2px!important;font-size:12px!important;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.ql-gs .r .ql-gt{flex-direction:row-reverse}" +
     ".ql-gt .badge,.ql-gt img,.ql-gt>span:first-child{width:20px!important;height:20px!important;font-size:9px}.ql-gt b{font-weight:800}.ql-ng{color:var(--dim)!important;font-weight:700!important}" +
-    ".ql-gs p{margin:0;font-size:14px;line-height:1.5;font-weight:800;white-space:nowrap}.ql-gs p span{color:var(--muted);font-weight:700}.ql-gs .r{text-align:right}" +
+    ".ql-gs>*{min-width:0}.ql-gs p{margin:0;font-size:14px;line-height:1.5;font-weight:800;overflow-wrap:anywhere}.ql-gs p span{color:var(--muted);font-weight:700}.ql-gs .r{text-align:right}" +
     ".qlf .pg-st{padding:5px 0 6px;border-top:0;grid-template-columns:44px 1fr 44px}.qlf .pg-st.none .pg-bar{height:2px;background:var(--hair)}";
   (function () { var st = document.createElement("style"); st.id = "ql-css"; st.textContent = QL_CSS; document.head.appendChild(st); })();
 
@@ -397,7 +397,10 @@
       "html .tray .feed-go ~ .tray-fm .full-mu" + X + " b,html .tray .feed-go ~ .tray-fm .full-mu" + X + " svg{color:var(--ink)!important}" +
       "html .tray .qa-x" + X + "{flex:none;width:44px;height:44px;min-width:0;min-height:0;padding:0;border-radius:8px!important;display:inline-flex;align-items:center;justify-content:center;background:var(--lg-fill)!important;border:1px solid var(--lg-edge)!important;box-shadow:var(--lg-hi)!important;color:var(--muted)}" +
       "html .tray .qa-x" + X + " svg{width:16px;height:16px;color:var(--muted)}" +
-      ".tray-fm.confirm .full-mu{display:none!important}.tray-fm.confirm{justify-content:flex-end}" +
+      ".tray-fm.confirm .full-mu,.tray-ff.confirm .feed-go{display:none!important}.tray-fm.confirm,.tray-ff.confirm{justify-content:flex-end}" +
+      // 4.12.2: a finished game's Full matchup near the top, and its Game feed as one 44-point line in the bottom row
+      ".tray-fm.tray-top{margin:4px 0 12px}.tray-ff{display:flex;align-items:center;gap:8px;width:100%;margin:8px 0 0}" +
+      "html .tray .tray-ff .feed-go" + X + "{flex:1 1 auto;width:auto;min-width:0;min-height:44px!important;height:44px!important;padding:0 16px!important;margin:0!important}.tray-ff .feed-go em{display:none}" +
       ".qa-row{display:flex;align-items:center;flex-wrap:wrap;column-gap:4px;row-gap:12px;width:100%;margin-top:4px}.qa-row .qa-sp{flex:1 1 0;min-width:0;width:0;margin:0 -2px}" +
       "html .tray .qa-cap" + X + "{position:relative;flex:none;height:calc(32px / var(--z, 1))!important;min-height:0!important;min-width:0!important;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:4px;" +
         "padding:0 9px!important;margin:0;border-radius:999px!important;border:1px solid var(--lg-edge)!important;background:var(--lg-fill)!important;box-shadow:var(--lg-hi)!important;color:var(--ink)!important;font-size:13px!important;font-weight:800;line-height:1;white-space:nowrap}" +

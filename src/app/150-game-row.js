@@ -49,8 +49,8 @@
       function makeTray() {
         var tray = el("div", "tray");
         if (!g.custom && wide) {
-          tray.appendChild(trayBlock(g));
-          if (feedOk(g)) tray.appendChild(feedBtn(g));  // a live football game: its play-by-play, right above Full matchup
+          var tbk = trayBlock(g), over = status(g).kind === "over"; tray.appendChild(tbk);
+          if (feedOk(g) && !over) tray.appendChild(feedBtn(g));  // a live football game: its play-by-play, right above Full matchup
           // 3.260.0: Key plays, the game's ESPN clips, led by its full-game highlights. DJ (Dec 26): no second button for the same
           // video, so the capsule (144-game-video.js) shows only when Key plays can't hold it, like when scores are hidden
           var kpt = kpSlot(g, true), vdt = kpt && kpFull(g) ? null : vidBtn(g, true);
@@ -63,18 +63,27 @@
           fm.appendChild(fmt); fm.appendChild(icon("more"));
           fm.setAttribute("aria-label", "Full matchup: " + (status(g).kind === "upcoming" ? "odds, season stats and preview" : "top performers, team stats and recap"));
           fm.addEventListener("click", function (e) { e.stopPropagation(); (g.rg ? rgOpen : openMatchup)(g); });
-          var fmr = el("div", "tray-fm"); fmr.appendChild(fm); tray.appendChild(fmr);
+          var fmr = el("div", "tray-fm"); fmr.appendChild(fm);
+          // 4.12.2 (DJ, Dec 29): a finished game has Full matchup near the top, right under the result line and the bet results (or
+          // whatever stands in for them), and its Game feed takes the bottom row, beside the ×. Without a feed the × joins the stars.
+          if (over) {
+            var after = tbk.querySelector(".qlf > .ql-chips") || tbk.querySelector(".qlf > .ql-line") || tbk.querySelector(":scope > .bx-wait") || tbk.querySelector(":scope > .odds-strip"), qlf = tbk.querySelector(":scope > .qlf");
+            if (after) after.parentNode.insertBefore(fmr, after.nextSibling); else (qlf || tbk).insertBefore(fmr, (qlf || tbk).firstChild);
+            fmr.classList.add("tray-top"); fmr = null;
+            if (feedOk(g)) { fmr = el("div", "tray-ff"); fmr.appendChild(feedBtn(g)); tray.appendChild(fmr); }
+          } else tray.appendChild(fmr);
         }
         // remove this game from the slate: the × asks once ("Remove from slate?" with Keep beside it), a second tap removes it
         var rmRow = null;
         // 3.267.1 (DJ, Dec 17: on Explore "Can't select buttons within the short preview, or close it"): Explore's game cards
         // (opts.peek, 204-discover.js) are the slate's card, but the game may not be on the slate, so their × only closes the
         // quick look. Before, it asked "Remove from slate?" and a second tap ran the slate's on/off switch, adding the game.
-        if (opts.peek && fmr) {
-          var cx = el("button", "rm qa-x"); cx.type = "button"; cx.appendChild(icon("x"));
+        var cx = null;
+        if (opts.peek && !g.custom && wide) {
+          cx = el("button", "rm qa-x"); cx.type = "button"; cx.appendChild(icon("x"));
           cx.setAttribute("aria-label", "Close the quick look"); cx.title = "Close";
           cx.addEventListener("click", function (e) { e.stopPropagation(); shut(); });
-          fmr.appendChild(cx);
+          if (fmr) fmr.appendChild(cx);
         }
         if (mode === "lineup" && !opts.peek) {
           rmRow = fmr || null;
@@ -113,6 +122,7 @@
           acts.appendChild(b);
         });
         if (mode === "lineup" && !opts.peek) { disarm(); var rh = hold(); rh.appendChild(keep); rh.appendChild(rm); }
+        if (cx && !fmr) acts.appendChild(cx);
         if (acts.querySelector("button")) tray.appendChild(acts);
         return tray;
       }

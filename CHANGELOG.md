@@ -6,6 +6,11 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.12.2 (Dec 29, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Finished games' quick look (DJ: "move full matchup button higher up, and move down the live feed button"): Full matchup is near the top, right under the result line and the betting results. Game feed is one slim line at the bottom, where Full matchup was, beside the ×. Games still to come and live games are the same as before.
+- Soccer: long goal scorer names wrap to a second line. On an iPhone they could push the quick look past the edge of the screen.
+
 ## 4.12.1 (Dec 29, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Holding down no longer highlights text anywhere in the app (DJ: "Find where else in the app it attempts to highlight text"). It was nearly everywhere outside the game cards: Standings, Stats, Box Office, Teams, On TV, Settings, the matchup page, All games' tabs and league names, Explore's buttons, and the pop-up sheets. New pages get this from the start.
