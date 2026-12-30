@@ -26,6 +26,7 @@ import { iceRoute } from "./ice.js";  // who is on the power play, from the NHL'
 import { clipsRoute } from "./clips.js";  // official play clips beyond ESPN: NHL.com goals, league YouTube channels (3.283.0)
 import { reactRoute } from "./reacts.js";  // family reactions on Live feed plays (3.279.0)  // "watching too" on slate cards (3.255.0)
 import { friendsRoute } from "./friends.js";  // Friends: see a friend's slate (3.257.0)
+import { gotdRoute } from "./gotd.js";
 import { leadersRoute } from "./leaders.js";  // season stat leaders for Explore league pages (3.254.0)
 import { tranksRoute } from "./tranks.js";  // league ranks on team pages' Team stats (3.287.0)
 import OFFICIAL_VIDEOS from "./official-videos.json";  // game highlights from official channels only (DJ, Dec 13)  // weather on football, soccer and baseball cards (3.241.0)
@@ -705,6 +706,11 @@ Answer with only <json>{"bg": "...", "why": "...", "next": "..."}</json>`;
       if (!env.SUPABASE_SECRET) return json({ error: "not set up" }, 503);
       const out = await reactRoute(env, me, p, { patchDoc }).catch((e) => ({ error: String(e && e.message || e).slice(0, 200) }));
       return json(out, out.error ? 400 : 200);
+    }
+    // DJ picks the Game of the day (worker/gotd.js)
+    if (url.pathname === "/api/gotd" && req.method === "POST") {
+      let p; try { p = await req.json(); } catch { return json({ error: "bad request" }, 400); }
+      return gotdRoute(env, p, { whoIs, getDoc, patchDoc, json }).catch((e) => json({ error: String(e && e.message || e).slice(0, 200) }, 502));
     }
     // Friends: ask, accept, remove, and a friend's slate for the day (worker/friends.js, 3.257.0)
     if (url.pathname === "/api/friends" && req.method === "POST") {

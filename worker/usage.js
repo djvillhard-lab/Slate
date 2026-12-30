@@ -46,7 +46,7 @@ const ctDay = (d) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chica
 // The test account (DJ, Nov 16, 2026): the profile Claude's screenshot checks sign in with, so they never touch a real
 // person's. Its id is fixed; it is left out of People, of feedback, and of the admin's list of people.
 export const TEST_IDS = ["tester"];
-const READER_HASH = "c67723111b4760fef693da748e542a933145f2ee29eae1dfe5fb551e478b0c58";   // the same reader key as worker/feedback.js
+export const READER_HASH = "c67723111b4760fef693da748e542a933145f2ee29eae1dfe5fb551e478b0c58";   // the same reader key as worker/feedback.js
 const shaHex = async (s) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(s || ""))))].map((x) => x.toString(16).padStart(2, "0")).join("");
 const num = (v, max) => Math.max(0, Math.min(max, Math.round(Number(v) || 0)));
 

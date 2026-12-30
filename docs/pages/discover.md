@@ -149,6 +149,15 @@ DJ: "What is game of the day today for slate? It should be shown/tagged in the e
 - Check before a pick is in: `shots.py news --readonly --doc "slates/<day>=file.json"`.
 - 3.319.1 (DJ, Dec 28: "Slate should always have a game of the day every day"): `best_game` keeps its bar; when nothing clears it, `next_best` takes the best pair by record from every league, soccer included (its record reads W-D-L). College needs a ranked team to come before other leagues, or an ordinary bowl would have beaten Boxing Day soccer. The reason must be true of that pick; add a new `why` to `SCN_WHY` (292-scenes.js) too. Run over every saved day from Nov 12 to Dec 31, 2026: each had a pick, 8 of 50 from `next_best`.
 
+### DJ picks it himself (4.8.0, Dec 29, 2026)
+DJ: "I want to help manually pick the game of the day for the next amount of days that slates are generated. Hoping my edits or selections will help you going forward."
+- Admin only, on the page and the server. `239-gotd-pick.js` (sheet, slate banner, a row in Settings > Account), `worker/gotd.js` (`/api/gotd`), `scripts/gotd.py`, called by `slates_work` in tick.py.
+- `users/gotd-options`: written once after the morning build, today and three days ahead, every game in Slate's order. `top` = the 8 shown first, at most 3 a league. Reasons come from `why_of`, true of that game against the whole day.
+- `users/gotd-picks`: DJ's choice per day with what Slate would have picked, the 8 he was shown, reason chips and a note. Private. `python3 scripts/gotd.py --report` prints it all (feedback reader key): read it before tuning `best_game` or `next_best`.
+- A later day's pick goes on in the morning build (`settle`), with that morning's records. No pick, or the game is gone from the day: Slate's own stands.
+- Today can change until the current pick or the new one starts. The worker patches only `gotd`, dropping every field of the old game; if the ten-minute run overwrites it, that run puts it back next time. `gotd` then has `by: "dj"` and `slate` (Slate's own pick). Make Picks keeps its listed games and adds the new one.
+- Our choices, not DJ's: the banner asks daily while tomorrow has no pick, ahead of the Make Picks banner, and stops after Jan 13 (`GP_TILL`). The sheet stays. Open: after about two weeks of picks, compare and tune.
+
 ## Make Picks results by week (3.325.0, Dec 29)
 DJ: "It's difficult to view how I did on my picks over the week and by week and such. Rework that part of the app."
 - Before: results sat under the day's games, a week was one list of up to 90 picks, and only arrows moved between weeks.

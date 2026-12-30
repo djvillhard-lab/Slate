@@ -1,0 +1,35 @@
+/* DJ picks the Game of the day (239-gotd-pick.js): the Suggestions sheet's shell, one tappable card per game, the reasons and Save at the bottom */
+#sheet-gotd { overscroll-behavior: contain; }
+#sheet-gotd .ssg-sheet { display: flex; flex-direction: column; gap: 8px; overflow: hidden; max-height: min(92%, 92dvh); }
+html body #sheet-gotd .sheet.ssg-sheet { padding-right: 16px !important; padding-left: 16px !important; }
+html:has(#sheet-gotd.open), html:has(#sheet-gotd.open) body { overflow: hidden !important; }
+.gp-days { flex: none; }
+.gp-days:empty, .gp-foot:empty { display: none; }
+.gp-list { min-height: 120px !important; }
+.gp-rows { display: grid; gap: 8px; }
+.gp-row { display: grid; gap: 4px; width: 100%; padding: 12px; border: 1px solid var(--hair); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; text-align: left; }
+.gp-row[aria-checked="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--card)); }
+.gp-row:disabled { opacity: .5; }
+.gp-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 12px; color: var(--muted); }
+.gp-lg { font-weight: 800; color: var(--head); }
+.gp-tag { padding: 2px 8px; border-radius: 4px; background: var(--raise); color: var(--ink); font-weight: 800; }
+.gp-tag.you { background: var(--accent-fill); color: var(--on-accent); }
+.gp-when { margin-left: auto; }
+.gp-team { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 16px; }
+.gp-team b { font-weight: 800; min-width: 0; overflow-wrap: anywhere; }
+.gp-team i { margin-left: auto; font-style: normal; font-size: 13px; color: var(--muted); }
+.gp-why { font-size: 13px; line-height: 1.35; color: var(--muted); }
+.gp-more { display: block; width: 100%; min-height: 44px; border: 0; background: none; color: var(--accent); font: inherit; font-size: 15px; font-weight: 800; }
+.gp-foot { flex: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding-top: 8px; border-top: 1px solid var(--hair); }
+.gp-msg { margin: 0; font-size: 13px; line-height: 1.35; color: var(--muted); }
+.gp-msg.bad { color: var(--live); }
+.gp-tags { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 6px 0; margin: -6px 0; }
+.gp-tags::-webkit-scrollbar { display: none; }
+.gp-chip { position: relative; flex: none; height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--lg-edge); background: var(--lg-fill); box-shadow: var(--lg-hi); color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.gp-chip::after { content: ""; position: absolute; inset: -6px 0; }
+.gp-chip[aria-checked="true"] { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
+.gp-in { width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 0 12px; margin: 0; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; }
+.gp-list .gp-in { margin-bottom: 8px; }
+.gp-save { width: 100%; min-height: 48px; border: 0; border-radius: 8px; background: var(--accent-fill); color: var(--on-accent); font: inherit; font-size: 16px; font-weight: 800; }
+.gp-save:disabled { opacity: .5; }
+.gp-why:empty { display: none; }

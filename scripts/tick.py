@@ -930,17 +930,29 @@ def box_requests(now):
         cur["box"] = [r for r in cur.get("box") or [] if (r.get("date"), r.get("lg")) not in done]
         sb_put(path, cur)
 
-def pick_game(SL, today):
+def pick_game(SL, today, dj=None):
+    """DJ's own choice first (scripts/gotd.py); without one, or if it can't be used, Slate's pick as always."""
+    try:
+        import gotd as GP
+        p = GP.settle(SL, today, dj)
+        if p: print("game of the day", today, p, "(DJ's pick)")
+    except Exception as e: print("DJ's game of the day failed", today, e)
     try:
         p = SL.game_of_day(today)
         if p: print("game of the day", today, p)
     except Exception as e: print("game of the day failed", today, e)
 
+def game_options(SL, today):
+    try:
+        import gotd as GP
+        print("game of the day options", GP.write_options(SL, today))
+    except Exception as e: print("game of the day options failed", today, e)
+
 def slates_work(now):
     """Day documents (every game) from ESPN, free: each morning after 4 AM, and right away for dates DJ asks to load."""
     import slates as SL
     loc = now.astimezone(CT); today = loc.date().isoformat()
-    d = sb_get(["prefs/load"]); d.update(sb_fields([f"slates/{today}"], ["updatedAt", "gotd"]))
+    d = sb_get(["prefs/load", "users/gotd-picks"]); d.update(sb_fields([f"slates/{today}"], ["updatedAt", "gotd"]))
     load = d.get("prefs/load") or {}
     want = sorted(set((load.get("dates") or []) + (load.get("loading") or [])))
     if want:
@@ -948,13 +960,17 @@ def slates_work(now):
         cur = sb_get(["prefs/load"]).get("prefs/load") or {}
         cur["dates"] = [x for x in cur.get("dates") or [] if x not in want]; cur["loading"] = [x for x in cur.get("loading") or [] if x not in want]
         sb_put("prefs/load", cur)
+    dj = ((d.get("users/gotd-picks") or {}).get("days") or {}).get(today)   # DJ's Game of the day for today, if he picked one
     up = parse((d.get(f"slates/{today}") or {}).get("updatedAt"))
     morning = loc.replace(hour=4, minute=0, second=0, microsecond=0)
     if loc.hour >= 4 and (not up or up < morning):
         SL.run([(loc.date() + datetime.timedelta(days=k)).isoformat() for k in range(4)], False)
-        pick_game(SL, today)
+        pick_game(SL, today, dj)
+        game_options(SL, today)
         return
-    if loc.hour >= 4 and SL.gotd_due((d.get(f"slates/{today}") or {}).get("gotd")): pick_game(SL, today)
+    on = (d.get(f"slates/{today}") or {}).get("gotd")
+    if loc.hour >= 4 and (SL.gotd_due(on) or (dj and dj.get("id") != on.get("id"))): pick_game(SL, today, dj)
+    if loc.hour >= 4 and (sb_fields(["users/gotd-options"], ["for"]).get("users/gotd-options") or {}).get("for") != today: game_options(SL, today)
     # start times between builds (Nov 30, 2026): ESPN sets or moves kickoffs during the day, and a day built at 4 AM kept the old
     # time until the next morning. Two of today's four built days per tick, so each is checked about every 20 minutes
     pair = (loc.hour * 6 + loc.minute // 10) % 2
