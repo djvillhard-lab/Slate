@@ -130,6 +130,8 @@
         var sc2 = gvCard(null, "gv-box"); sc2.appendChild(bxPlayers(g, b, false, true)); sc2.appendChild(el("p", "pv-at bx-at", bxStamp(b))); box.appendChild(sc2);
       } else {
         var wn = gvCard(null); wn.appendChild(el("p", "pv-none", window.SLATE_SELF ? (started ? "Loading the box score…" : "Loading this season's stats…") : started ? "The box score arrives with the next hourly refresh." : "This season's stats arrive with the next hourly refresh.")); box.appendChild(wn);
+        // opened by a Box score button: the page waits at the box score's place, tall enough to land there, not at the top (4.10.2)
+        var bj = started && window.SLATE_SELF && boxJump(); if (bj && bj.id === g.id) { wn.id = "gv-boxscore"; wn.style.minHeight = "100vh"; ldSign(wn, "box" + g.id); }
       }
     }
     function teamSec() {
@@ -429,6 +431,7 @@
   renderGame = function () {
     var o = renderGameFit.apply(this, arguments);
     try { posterFit(); } catch (e) {}
+    boxWatch();
     setTimeout(function () { try { if (state.view !== "game") return; var g = games().filter(function (x) { return x.id === state.gameId; })[0] || rgGame(state.gameId); fitNames($("game-body"), g); } catch (e) {} boxLand(); }, 60);
     return o;
   };
@@ -442,8 +445,18 @@
     try { sessionStorage.setItem(BOX_JUMP, JSON.stringify({ id: g.id, at: Date.now() })); } catch (e) {}
     openMatchup(g); setTimeout(boxLand, 80);
   }
+  // 4.10.2 (DJ, Dec 30: "Opening the box score from the mavericks game does a little glitchy flick"): the page opened at the
+  // top, jumped to the box score, and the check that a new page starts at the top (topAgain) threw it back up. That check now
+  // leaves a box score alone, and boxWatch puts the page in place before each frame is painted, however its cards grow.
+  function boxJump() { try { return JSON.parse(sessionStorage.getItem(BOX_JUMP) || "null"); } catch (e) { return null; } }
+  var boxRO = null;
+  function boxWatch() {
+    var j = boxJump(); if (boxRO || !j || state.gameId !== j.id || Date.now() - j.at > 8000 || !window.ResizeObserver) return;
+    boxRO = new ResizeObserver(boxLand); boxRO.observe($("game-body")); Array.prototype.forEach.call(document.querySelectorAll("header.top"), function (h) { boxRO.observe(h); });
+    setTimeout(boxLandEnd, 8000);
+  }
   function boxLand() {
-    var j = null; try { j = JSON.parse(sessionStorage.getItem(BOX_JUMP) || "null"); } catch (e) {}
+    var j = boxJump();
     if (!j || state.view !== "game" || state.gameId !== j.id) return;
     if (Date.now() - j.at > 8000) { boxLandEnd(); return; }
     state.boxOpen = state.boxOpen || {};
@@ -456,5 +469,5 @@
     var d = c.getBoundingClientRect().top - top;
     if (Math.abs(d) > 1) { if (inPane) pr.scrollTop += d; else window.scrollBy(0, d); }
   }
-  function boxLandEnd() { try { sessionStorage.removeItem(BOX_JUMP); } catch (e) {} }
+  function boxLandEnd() { if (boxRO) { boxRO.disconnect(); boxRO = null; } try { sessionStorage.removeItem(BOX_JUMP); } catch (e) {} }
   ["touchstart", "wheel", "keydown"].forEach(function (t) { window.addEventListener(t, boxLandEnd, { capture: true, passive: true }); });

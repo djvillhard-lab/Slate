@@ -65,7 +65,7 @@
   // a late redraw), so check again over the next half second, unless you've started scrolling it yourself
   var viewTok = 0;
   function topAgain(v) {
-    var tok = ++viewTok, t0 = Date.now(); if (v === "lineup") return;
+    var tok = ++viewTok, t0 = Date.now(); if (v === "lineup" || (v === "game" && boxJump())) return;
     [16, 120, 300, 600].forEach(function (ms) { setTimeout(function () {
       if (tok !== viewTok || lastTouch > t0 || state.view !== v) return;
       if (isDuo) { var pr = $("pane-r"); if (pr && pr.scrollTop) pr.scrollTop = 0; } else if (window.scrollY) window.scrollTo(0, 0);

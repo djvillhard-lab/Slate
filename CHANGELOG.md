@@ -6,6 +6,11 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.10.2 (Dec 30, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Opening a box score from a finished game's card (DJ, on the Mavericks game: "does a little glitchy flick before showing the page"): it opens right at the box score and stays there. Before, the page went down to it, back up to the top, and down again.
+- While the box score is still loading, its spot shows "Loading the box score…" instead of the top of the matchup page. Every sport, folded, unfolded and on a regular iPhone.
+
 ## 4.10.1 (Dec 30, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Explore opens faster (Nate: "Tapping the explore tab takes a bit to load"). Coming back to it shows the page as you left it right away, then brings it up to date. Before, every visit built the whole page again first.

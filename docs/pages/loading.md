@@ -32,6 +32,16 @@ Nate: "Tapping the explore tab takes a bit to load. It feels like it's refetchin
 - Measured (4x slower processor, 0.6 s network): coming back 2.7-3.2 s to 0.35 s, first open 2.0 s to 1.2 s.
 - Loading sign: `ldSign(node, key)` (030-helpers.js) clones `#boot-load` (first thing in body.html); `.ld` waits 0.8 s. DJ said "slate hammer emoji": it's Slate's own hammer mark. The time before the page itself arrives belongs to the app (`ios/`).
 
+## A box score opens in place (4.10.2, Dec 30, 2026)
+DJ: "Opening the box score from the mavericks game does a little glitchy flick before showing the page." In since 3.299.0, not from 4.10.1. `topAgain` (250-actions.js, a new page starts at the top) scrolled the page back up between two `boxLand` jumps, and the page showed its top until the box score had loaded.
+- `topAgain` leaves the page alone while a box score is being opened (`boxJump()`).
+- `boxWatch` (140-game.js): a ResizeObserver puts the page on the box score before each frame is painted while cards above it grow; ends at the first touch or after 8 seconds.
+- Before the data is in, the "Loading the box score" card takes the box score's id, a screen tall, so there is a place to land.
+- Checked on MIA at DAL plus NHL, Premier League and a bowl game.
+
+## The hammer on the iPhone app's own opening screen
+DJ said yes on Dec 30, "with the next build". It is one commit on branch `claude/project-thread-4cp5im` ("DJ: iPhone app: the hammer shows while Slate is opening", only `ios/` files). Whoever makes the next iPhone build DJ approves: cherry-pick it. Never merge it to main before that.
+
 ## Checked
 Filmed on a slow connection, before and after: reopening, quick look (upcoming, live, never seen), Explore, All games, matchup, coming back to the app. All three designs at XS and XL.
 
