@@ -408,7 +408,7 @@
     if (n > 1 && n <= 12) {
       var ls = el("div", "pg-ls"); ls.style.gridTemplateColumns = "48px repeat(" + n + ",1fr) 40px";
       var sp = BX_SPORT[g.league], reg = sp === "soccer" ? 2 : sp === "hockey" ? 3 : sp === "baseball" ? 99 : /ncaam/.test(g.league) ? 2 : 4, hd = [""];
-      for (var i = 1; i <= n; i++) hd.push(i <= reg ? (sp === "soccer" ? (i === 1 ? "1st" : "2nd") : String(i)) : sp === "hockey" && i === n && i > 4 ? "SO" : sp === "soccer" ? "ET" : "OT");
+      for (var i = 1; i <= n; i++) hd.push(i <= reg ? (sp === "soccer" ? (i === 1 ? "1st" : "2nd") : String(i)) : sp === "hockey" && i === n && i > 4 ? "SO" : sp === "soccer" ? (i === 5 ? "Pens" : "ET") : "OT");
       hd.push("T");
       hd.forEach(function (h) { ls.appendChild(el("span", "h", h)); });
       so.forEach(function (sd) {

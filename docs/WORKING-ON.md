@@ -6,4 +6,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
-| DJ | Team pages: cup games on soccer schedules | src/app/130-teams.js, src/app/137-past-game.js, src/app/090-box-data.js (shootout kicks counted as goals), docs/pages/teams.md | 2026-12-30 05:10 |

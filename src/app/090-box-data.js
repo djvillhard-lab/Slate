@@ -122,14 +122,17 @@
       var tmap = {}; (out.teams || []).forEach(function (t) { tmap[t.id] = { name: t.name, abbr: t.abbr }; });
       socPens(sum, tmap).forEach(function (p) { out.ev.push({ m: p.m, k: p.k, tid: p.tid, a: p.a, b: p.b || "", x: p.x || "", sv: p.sv - 0.5 }); });
       out.ev.sort(function (x, y) { return x.sv - y.sv; });
+      ((((sum.header || {}).competitions || [])[0] || {}).competitors || []).forEach(function (c) { if (c.shootoutScore != null) (out.so = out.so || {})[String((c.team || {}).id || c.id)] = +c.shootoutScore || 0; });
     }
     return out;
   }
   // 3.268.5 (DJ, Dec 19: "These games aren't showing all the goalscorers on the one liners"): ESPN's keyEvents list can lag the match
   // by several goals (Leeds 3-0 Fulham listed only the first goal; Man City 2-1 Hull had no Hull goal), while its commentary already has
   // them. A goal in the commentary that keyEvents doesn't have is added, in time order, with its team id and the scorer's id filled in
+  // ESPN's period 5 is the penalty shootout: its kicks aren't goals (Fleetwood 1-1 Arsenal read "Fleetwood Town win 6-4")
+  function socShoot(x) { return +(((x || {}).period || {}).number) === 5; }
   function socKeyEv(sum) {
-    var ke = sum.keyEvents || [], have = {}, out = ke.slice(), tN = {}, aN = {}, cv = function (k) { return +((k && k.clock) || {}).value || 0; };
+    var ke = (sum.keyEvents || []).filter(function (k) { return !socShoot(k); }), have = {}, out = ke.slice(), tN = {}, aN = {}, cv = function (k) { return +((k && k.clock) || {}).value || 0; };
     var nz = function (x) { return String(x || "").toLowerCase().replace(/[^a-z0-9]/g, ""); };
     // the running score a goal's text gives ("Goal! Leeds United 2, Fulham 0." / "Own Goal by X, Fulham. Leeds United 2, Fulham 0.")
     var sk = function (tx) { var m = /^(?:Goal!|Own Goal by [^.]*\.)\s*.*? (\d+), .*? (\d+)\./.exec(tx); return m ? m[1] + "-" + m[2] : ""; };
@@ -142,6 +145,7 @@
     var tot = 0, scored = false; ((((sum.header || {}).competitions || [])[0] || {}).competitors || []).forEach(function (c) { if (c.score !== undefined && c.score !== "") { scored = true; tot += +c.score || 0; } });
     var past = function (s) { if (!s || !scored) return false; var a = s.split("-"); return (+a[0] || 0) + (+a[1] || 0) > tot; };
     (sum.commentary || []).forEach(function (c) {
+      if (socShoot(c.play) || /^Goal!.*? \d+\(\d+\)/.test(String(c.text || ""))) return;
       var p = c.play, tx = String((p && p.text) || c.text || ""), s = sk(tx), tt = String(((p || {}).type || {}).text || "");
       if (p && have["i" + p.id] || s && have["s" + s] || (p ? !/^goal|own goal|penalty - scored/i.test(tt) : !s) || /shootout/i.test(tt + tx) || past(s)) return;
       if (p) have["i" + p.id] = 1; have["s" + s] = 1;
@@ -164,6 +168,7 @@
     var lastN = function (p) { var a = (p && p.athlete) || {}; var d = String(a.displayName || ""); return a.lastName || d.split(" ").slice(1).join(" ") || d; };
     var seen = {}, out = [];
     (sum.commentary || []).forEach(function (c) {
+      if (socShoot(c.play)) return;
       var pl = c.play || {}, tx = String(c.text || ""), pt = String((pl.type || {}).text || ""), id = String(pl.id || c.sequence), ps = pl.participants || [];
       var mi = parseInt(String((c.time || {}).displayValue || "0"), 10) || 0, m = String((c.time || {}).displayValue || "").replace(/'$/, "").replace(/'\+/, "+"), sv = (c.time || {}).value || 0;
       if (/^penalty conceded by|^penalty .*draws a foul/i.test(tx) || (/foul/i.test(pt) && /penalty area/i.test(String(pl.text || "")) && /^penalty/i.test(String(pl.text || "")))) {
@@ -527,6 +532,8 @@
       else if (e.k === "sub") (subs[e.tid] = subs[e.tid] || []).push((e.a || "?") + (e.b ? " for " + e.b : "") + " " + mn);
     });
     if (done) items.push({ k: "mark", t: "Full time: " + (function () { var a = sc[ids[0]] || 0, z = sc[ids[1]] || 0; if (a === z) return "drawn " + a + "–" + z; var w = a > z ? ids[0] : ids[1]; return nm(w) + " win " + Math.max(a, z) + "–" + Math.min(a, z); })() });
+    var so = b && b.so, p0 = so ? so[ids[0]] : null, p1 = so ? so[ids[1]] : null;
+    if (done && p0 != null && p1 != null && p0 !== p1) items.push({ k: "mark", t: nm(p0 > p1 ? ids[0] : ids[1]) + " win " + Math.max(p0, p1) + "–" + Math.min(p0, p1) + " on penalties" });
     {
       var per = function (map, label) { var bits = ids.filter(function (id) { return map[id]; }).map(function (id) { return nm(id) + ": " + map[id].join(", "); }); if (bits.length) items.push({ k: "list", t: label + " " + bits.join(". ") }); };
       per(books, "Booked.");

@@ -37,8 +37,9 @@
   // a team's schedule event (ESPN teams/<id>/schedule) -> a game
   function rgFromEvent(lg, ev) {
     // a soccer club's schedule mixes competitions: the game's own league (a Champions League night says so)
-    var slug = ev.league && ev.league.slug; if (BX_SPORT[lg] === "soccer" && slug) Object.keys(ESPN_URLS).forEach(function (k) { if (BX_SPORT[k] === "soccer" && ESPN_URLS[k].indexOf("soccer/" + slug) !== -1 && k !== "intl") lg = k; });
+    var comp = socComp(lg, ev.league); lg = (comp && socCompLg(ev.league.slug)) || lg;
     var c = (ev.competitions || [])[0] || {}, t = new Date(ev.date).getTime(), sides = {}, g = { id: "rg-" + lg + "-" + ev.id, rg: true, rgEv: String(ev.id), league: lg, start: ev.date };
+    if (comp) g.leagueLabel = comp;   // a cup Slate has no tab for (Carabao Cup) still says its own name
     var sv = function (x) { return x.score && typeof x.score === "object" ? x.score.displayValue : x.score; };
     (c.competitors || []).forEach(function (k) {
       var sd = k.homeAway === "home" ? "home" : "away", tm = k.team || {}; sides[sd] = { name: tm.displayName, abbr: tm.abbreviation };
@@ -95,6 +96,8 @@
     var st = document.createElement("style"); st.id = "rg-css";
     st.textContent = ".tm-row.rg-tap{grid-template-columns:56px 1fr auto 14px;min-height:44px;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}" +
       ".tm-row.rg-tap:active{background:var(--raise)}.tm-row .rg-go{width:14px;height:14px;color:var(--dim);transform:rotate(180deg)}" +
+      ".tm-comp{display:block;margin-top:1px;white-space:normal;font-size:12px;font-weight:700;color:var(--muted);overflow:hidden;text-overflow:ellipsis}" +   // the competition, under the opponent
+      "html.bigtext .tm-sched .tm-r{max-width:104px;text-align:right}" +   // large text: the channel drops to a second line, so the opponent's name fits
       ".tm-sched .rg-more{display:block;margin:6px 0 0}" +
       ".tm-rk{font-size:13px;font-weight:800;font-stretch:80%;color:var(--muted);margin-right:4px}" +   // DJ's ranking style (.tm .rk)
       ".pd-tile.rg-tap{cursor:pointer;min-height:44px;-webkit-tap-highlight-color:transparent}.pd-tile.rg-tap:active{background:var(--raise)}";

@@ -34,6 +34,36 @@
       });
     });
   }
+  // Every real game a soccer team plays, not only its league (DJ, Dec 29, 2026: "Is this United schedule including games outside
+  // premier league?"). ESPN's soccer/all list has every competition, and each game names its own (`ev.league`). Results are asked
+  // for by the league's season year: without it a club with a winter friendly gets that friendly's empty season (Bayern: 0 results).
+  // Upcoming games are a separate list. Preseason and club friendlies stay out.
+  var SOC_FRIENDLY = /^(club\.friendly|friendly\.|esp\.joan_gamper|jpn\.world_challenge)/;
+  function tmSocSched(lg, id) {
+    var all = "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/" + id + "/schedule";
+    var past = tmSched(lg, id).then(function (own) {
+      var y = ((own || {}).season || {}).year;
+      return rkFetch(all + (y ? "?season=" + y : "")).then(function (more) { return [own, more]; });
+    });
+    var next = rkFetch(all + "?fixture=true").then(function (d) { return d || rkFetch(bxApi(lg, "teams/" + id + "/schedule?fixture=true")); });
+    return Promise.all([past, next, leagueGames(lg, id)]).then(function (r) {
+      var own = r[0][0], more = r[0][1], fix = r[1], seen = {}, evs = [];
+      if (!own && !more && !fix) return null;
+      [(own || {}).events, (more || {}).events, (fix || {}).events, r[2]].forEach(function (list) {
+        (list || []).forEach(function (ev) { if (seen[ev.id] || SOC_FRIENDLY.test((ev.league || {}).slug || "")) return; seen[ev.id] = 1; evs.push(ev); });
+      });
+      return { team: (own || more || fix).team, events: evs };
+    });
+  }
+  // the competition's short name for a game outside the team's own league ("FA Cup", "Carabao Cup"); "" for a league game.
+  // A national team has no league, so every game says what it is.
+  var SOC_COMP = { "fifa.friendly": "Friendly", "ger.dfb_pokal": "DFB-Pokal", "ger.super_cup": "German Super Cup", "uefa.super_cup": "UEFA Super Cup", "esp.super_cup": "Spanish Super Cup", "ita.super_cup": "Italian Super Cup", "fra.super_cup": "Troph\u00e9e des Champions" };
+  function socCompLg(slug) { return Object.keys(ESPN_URLS).filter(function (k) { return k !== "intl" && ESPN_URLS[k][0] === "soccer/" + slug; })[0] || ""; }
+  function socComp(lg, league) {
+    var slug = (league || {}).slug; if (BX_SPORT[lg] !== "soccer" || !slug) return "";
+    var k = socCompLg(slug); if (k) return k === lg ? "" : LEAGUES[k].name;
+    return SOC_COMP[slug] || String(league.abbreviation || league.name || "").replace(/^(UEFA|English) /, "").replace(/Qualifying$/, "qualifying");
+  }
   function tmLoad(t, force) {
     if (!t || !BX_SPORT[t.lg]) return;
     var k = tmKey(t), cur = tm.data[k];
@@ -43,13 +73,7 @@
       var hit = m[tmKeyName(t.name)]; if (!hit) throw new Error("not found");
       var e = { id: hit[0], abbr: hit[1] };
       cur.espn = e; tmWatch(t.lg + "-" + String(e.abbr || "").toLowerCase());
-      // soccer schedules list results and upcoming fixtures separately
-      var sch = tmSched(t.lg, e.id);
-      if (BX_SPORT[t.lg] === "soccer") sch = Promise.all([sch, rkFetch(bxApi(t.lg, "teams/" + e.id + "/schedule?fixture=true"))]).then(function (two) {
-        var a = two[0] || two[1]; if (!a) return null; var seen = {}, evs = [];
-        [two[0], two[1]].forEach(function (x) { ((x || {}).events || []).forEach(function (ev) { if (!seen[ev.id]) { seen[ev.id] = 1; evs.push(ev); } }); });
-        return leagueGames(t.lg, e.id).then(function (more) { more.forEach(function (ev) { if (!seen[ev.id]) { seen[ev.id] = 1; evs.push(ev); } }); return { team: (two[0] || {}).team || (two[1] || {}).team, events: evs }; });
-      });
+      var sch = BX_SPORT[t.lg] === "soccer" ? tmSocSched(t.lg, e.id) : tmSched(t.lg, e.id);
       return Promise.all([Promise.resolve(null), sch, seasonFetch(t.lg, e.id), rkFetch(bxApi(t.lg, "news?team=" + e.id + "&limit=8")), tsFetch(t.lg, e.id)]);
     }).then(function (r) {
       if (!r[1]) throw new Error("no data");
@@ -105,11 +129,9 @@
     tmIndex(t.lg).then(function (m) {
       var hit = m[tmKeyName(t.name)]; if (!hit) throw new Error("not found");
       cur.espn = { id: hit[0], abbr: hit[1] }; tmWatch(t.lg + "-" + String(hit[1] || "").toLowerCase());
-      var u = bxApi(t.lg, "teams/" + hit[0] + "/schedule"), ps = [tmSched(t.lg, hit[0])];
-      if (BX_SPORT[t.lg] === "soccer") { ps.push(rkFetch(u + "?fixture=true")); ps.push(leagueGames(t.lg, hit[0]).then(function (evs) { return { events: evs }; })); }
-      return Promise.all(ps);
+      return Promise.all([BX_SPORT[t.lg] === "soccer" ? tmSocSched(t.lg, hit[0]) : tmSched(t.lg, hit[0])]);
     }).then(function (rs) {
-      var team = ((rs[0] || rs[1] || {}).team) || {}, evs = [], seen = {};
+      var team = (rs[0] || {}).team || {}, evs = [], seen = {};
       rs.forEach(function (x) { ((x || {}).events || []).forEach(function (e) { if (!seen[e.id]) { seen[e.id] = 1; evs.push(e); } }); });
       evs.sort(function (a, b) { return new Date(a.date) - new Date(b.date); });
       var last = null, next = null;
@@ -314,10 +336,11 @@
     var oc = el("span", "tm-o", me.homeAway === "home" ? "vs " : "@ ");
     if (opRk) oc.appendChild(el("span", "tm-rk", String(opRk)));
     oc.appendChild(document.createTextNode(((op.team || {}).shortDisplayName) || (op.team || {}).displayName || ""));
+    var comp = socComp(state.team && state.team.lg, e.league); if (comp) oc.appendChild(el("span", "tm-comp", comp));
     r.appendChild(oc);
     if (st === "post") {
       var w = me.winner ? "W" : op.winner ? "L" : "T";
-      var rs = el("span", "tm-r " + (w === "W" ? "fw" : w === "L" ? "fl" : "")); rs.textContent = state.showScores ? w + " " + sv(me) + "-" + sv(op) : "Final"; r.appendChild(rs);
+      var rs = el("span", "tm-r " + (w === "W" ? "fw" : w === "L" ? "fl" : "")); rs.textContent = state.showScores ? w + " " + sv(me) + "-" + sv(op) + (((c.status || {}).type || {}).name === "STATUS_FINAL_PEN" ? " (pens)" : "") : "Final"; r.appendChild(rs);
     } else if (st === "in") r.appendChild(el("span", "tm-r", "Live"));
     else {
       var tv = []; (c.broadcasts || []).forEach(function (b) { var n = (b.media || {}).shortName || ((b.names || [])[0]); if (n && tv.indexOf(n) === -1) tv.push(n); });
@@ -325,7 +348,7 @@
     }
     // 3.229.0 (DJ: "click directly into those matchups to see team and player stats"): every row opens that game's matchup page
     var lg = state.team && state.team.lg, on = (op.team || {}).displayName || "";
-    if (lg && BX_SPORT[lg] && e.id) { var gi = icon("back"); gi.setAttribute("class", "rg-go"); r.appendChild(gi); rgTap(r, "Open " + (me.homeAway === "home" ? "vs " : "at ") + on + ", " + d.toLocaleDateString("en-US", { month: "long", day: "numeric" }), function () { rgOpen(rgFromEvent(lg, e)); }); }
+    if (lg && BX_SPORT[lg] && e.id) { var gi = icon("back"); gi.setAttribute("class", "rg-go"); r.appendChild(gi); rgTap(r, "Open " + (me.homeAway === "home" ? "vs " : "at ") + on + (comp ? ", " + comp : "") + ", " + d.toLocaleDateString("en-US", { month: "long", day: "numeric" }), function () { rgOpen(rgFromEvent(lg, e)); }); }
     return r;
   }
   function tmMoved(wrap, id, lg) {
@@ -412,7 +435,7 @@
         if (d && d.info) { o.record = d.info.recordSummary; o.standing = d.info.standingSummary; }
         if (d && d.sched) {
           var now = Date.now(), done = [], up = [];
-          d.sched.forEach(function (ev) { var c = (ev.competitions || [])[0] || {}, st = ((c.status || {}).type || {}).state, me = null, op = null; (c.competitors || []).forEach(function (x) { if (String((x.team || {}).id) === String(e.id)) me = x; else op = x; }); if (!me || !op) return; var sv = function (x) { return x.score && typeof x.score === "object" ? x.score.displayValue : x.score; }; var row = { date: ev.date, opp: (op.team || {}).displayName, home: me.homeAway === "home" }; if (st === "post") { row.score = sv(me) + "-" + sv(op); row.result = me.winner ? "W" : op.winner ? "L" : "T"; done.push(row); } else if (new Date(ev.date).getTime() > now - 6 * 3600000) up.push(row); });
+          d.sched.forEach(function (ev) { var c = (ev.competitions || [])[0] || {}, st = ((c.status || {}).type || {}).state, me = null, op = null; (c.competitors || []).forEach(function (x) { if (String((x.team || {}).id) === String(e.id)) me = x; else op = x; }); if (!me || !op) return; var sv = function (x) { return x.score && typeof x.score === "object" ? x.score.displayValue : x.score; }; var row = { date: ev.date, opp: (op.team || {}).displayName, home: me.homeAway === "home" }, cp = socComp(t.lg, ev.league); if (cp) row.comp = cp; if (st === "post") { row.score = sv(me) + "-" + sv(op); row.result = me.winner ? "W" : op.winner ? "L" : "T"; done.push(row); } else if (new Date(ev.date).getTime() > now - 6 * 3600000) up.push(row); });
           o.recent = done.slice(-6); o.upcoming = up.slice(0, 3);
         }
         if (d && d.news) o.espnNews = d.news.slice(0, 5).map(function (a) { return a.headline; });
@@ -431,7 +454,15 @@
     var done = [], next = [];
     d.sched.forEach(function (ev) { var st2 = ((((ev.competitions || [])[0] || {}).status || {}).type || {}).state; (st2 === "pre" ? next : done).push(ev); });
     var sc = gvCard("Schedule", "tm-sched");
-    if (next.length) { sc.appendChild(el("b", "pv-h", "Next")); next.slice(0, 4).forEach(function (ev) { var r = tmSchedRow(ev, e.id); if (r) sc.appendChild(r); }); }
+    if (next.length) { sc.appendChild(el("b", "pv-h", "Next")); var allN = !!(tm.allNext || {})[k];
+      next.slice(0, allN ? next.length : 4).forEach(function (ev) { var r = tmSchedRow(ev, e.id); if (r) sc.appendChild(r); });
+      // soccer: with cup games in, four rows reach barely two weeks ahead, so the rest are one tap away, like Recent
+      if (BX_SPORT[t.lg] === "soccer" && next.length > 4) {
+        var mn = el("button", "rlink rg-more", allN ? "Show fewer" : "Show all " + next.length); mn.type = "button";
+        mn.addEventListener("click", function () { tm.allNext = tm.allNext || {}; tm.allNext[k] = !allN; keepScroll(renderTeam); });
+        sc.appendChild(mn);
+      }
+    }
     // 3.229.0 (DJ: "I can't see more past games"): five, then "Show all <n>" lists the whole season's results, newest first
     if (done.length) {
       sc.appendChild(el("b", "pv-h", "Recent"));

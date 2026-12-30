@@ -129,3 +129,16 @@ Code: `src/app/130-teams.js` (Teams page, team pages), `src/app/132-standings.js
 ## 3.313.1 (Dec 27): players who left, on NFL team pages
 - DJ said yes to "Add the same asterisk to the stats tables on team pages?". `tmMoved` marks them, using the answer `bxMoved` keeps
   (`110-box-score.js`); who left comes from `/api/moved` (rules and data traps in `docs/pages/game.md`). Every sport but soccer since 3.314.0.
+
+## 4.13.0 (Dec 29, 2026): cup games on soccer schedules
+- DJ asked if United's schedule had games outside the Premier League, then picked "Yes, with a competition tag". `tmSocSched` (130-teams.js,
+  used by the team page and the Teams tiles) joins the league schedule with ESPN's `soccer/all/teams/<id>/schedule` (every competition; each event has `league.slug`).
+- Traps: results need `?season=<the league's season year>` or a club with a winter friendly booked (Bayern), and MLS in the off-season, come back empty.
+  `?fixture=true` is the upcoming list. The league's own list is still read first: it has the year, and the league record.
+- `SOC_FRIENDLY` leaves out club friendlies and preseason cups (Emirates Cup, Joan Gamper). National team friendlies stay, labeled Friendly.
+- `socComp(lg, league)` is the label ("" for the team's own league). A cup without a Slate tab (Carabao Cup, DFB-Pokal) opens under the team's league with
+  `g.leagueLabel` set, so the matchup shows the cup's name; the box score comes from ESPN's `soccer/all`, which finds any event.
+- Next's "Show all" is soccer only for now. One more ESPN request per soccer team than before.
+- Slate's take gets the competition of each cup game (`comp`), so it doesn't call one a league game.
+- Shootouts: ESPN's period 5 kicks are dropped from the goals (`socShoot`, 090-box-data.js); the result is the header's `shootoutScore`.
+- Not changed: the hourly script's `team_facts` (scripts/tick.py) still reads league games only.

@@ -6,6 +6,16 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.13.0 (Dec 29, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Soccer team pages (DJ: "Is this United schedule including games outside premier league?"): the schedule now has every competition, not only the league: Champions League, Europa League, FA Cup, Carabao Cup, Leagues Cup and the rest, both Next and Recent. A small label under the opponent says which one; league games have no label. Preseason and club friendlies stay out.
+- Tapping a cup game opens its matchup with the right competition name. Records and standings are still league only.
+- Next has a "Show all" button on soccer teams, like Recent, for the rest of the season.
+- A game decided on penalties says so: "W 1-1 (pens)".
+- The next and last game on your soccer teams' tiles count cup games too.
+- Penalty shootouts: the match summary counted shootout kicks as goals (Fleetwood 1-1 Arsenal read "Fleetwood Town win 6-4"). It now says "drawn 1-1", then "Fleetwood Town win 5-3 on penalties".
+- With large text, a long channel name no longer squeezes the opponent's name out of a schedule row.
+
 ## 4.12.4 (Dec 29, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Wherever Slate names a team's or a game's best player, it now follows Box Office's ratings (DJ: "box office should always be honored when listed a teams 'best' player").
