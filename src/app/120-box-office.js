@@ -443,8 +443,15 @@
     [rare, lead].forEach(function (m) { Object.keys(m).forEach(function (k) { out[k] = (out[k] || []).concat(m[k]); }); });
     return out;
   }
-  // regular iPhones only, not the Duo (DJ, Dec 30): the game result sits along the bottom of the card, so the stats get the full width
-  function mmSlim() { return window.innerWidth <= 460 && (deviceMode() !== "duo" || Math.min(screen.width, screen.height) <= 440); }  // the small iPhone SE has a Duo-like shape, so its width counts too
+  // regular iPhones, and the unfolded Duo with two pages side by side (DJ, Dec 30): the game result sits along the bottom of the
+  // card, so the stats get the full width. The folded and full-screen Duo keep the result on the right.
+  // The small iPhone SE has a Duo-like shape, so its width counts too.
+  function mmSlim() {
+    if (PANE) return !document.documentElement.classList.contains("pn-full");  // by layout, not width: each page is about 475 wide on DJ's Duo
+    return window.innerWidth <= 460 && (deviceMode() !== "duo" || Math.min(screen.width, screen.height) <= 440);
+  }
+  var mmWasSlim = null;  // opening or closing the second page redraws the cards, once its layout has settled
+  window.addEventListener("resize", function () { setTimeout(function () { if (state.view === "moments" && mmWasSlim !== null && mmSlim() !== mmWasSlim) keepScroll(renderMoments); }, 250); });
   function mmCard(r, mark, kind, look, lead) {
     var lg = mm.lg, sport = mmSport(lg), byId = (look && r.id && look.id[r.id]) || {}, byTm = (look && r.team && look.team[r.team]) || {};
     var teamName = r.teamName || byId.teamName || byTm.teamName || "", color = r.color || byId.color || byTm.color || "", jer = String(r.jer || byId.jer || "");
@@ -476,7 +483,7 @@
     var wl = /^[WLT] /.test(res) ? res.charAt(0) : "";
     if (res) { var r1 = el("div", "mm-r1"); if (wl) r1.appendChild(el("b", "rk-wl " + wl.toLowerCase(), wl)); r1.appendChild(el("span", "rk-sc", wl ? res.slice(2) : res)); gm.appendChild(r1); }
     if (opp) gm.appendChild(el("div", "mm-r2", (home ? "vs " : "@ ") + opp));
-    if (mmSlim()) { c.classList.add("mm-slim"); var ft = m.querySelector(".mm-lead") || m.appendChild(el("div", "mm-lead")); ft.appendChild(gm); }
+    if (mmWasSlim = mmSlim()) { c.classList.add("mm-slim"); var ft = m.querySelector(".mm-lead") || m.appendChild(el("div", "mm-lead")); ft.appendChild(gm); }
     else c.appendChild(gm);
     plrTap(jj, { id: r.id, lg: lg, name: r.name });   // 3.112.2 (DJ): only the player's picture opens his page; the rest of the card keeps its own tap
     return c;
