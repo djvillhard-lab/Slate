@@ -2,7 +2,7 @@
   // DJ (Dec 27, 2026), on Manchester United v Nottingham Forest: "Rework the premier league full matchup preview formatting,
   // data, and accuracy. This doesn't look good to me or accurate." What was wrong: records in win-loss-draw order, "No injuries
   // reported" though ESPN has no soccer injury list, "Last 5 Matchups." with no results, and the same players and numbers three
-  // times. Now each thing is said once: team news, how the teams compare, results, past meetings, then the storylines.
+  // times. Now each thing is said once: how the teams compare, results, past meetings, the storylines, then team news by the lineups.
   // Notes: docs/pages/game.md.
   (function () { var st = document.createElement("style"); st.id = "ps-css"; st.textContent =
     ".pd-wrap>.ps-gap{margin-top:12px}.pd-wrap>.ps-gap>.gv-card{margin:0}" +
@@ -14,6 +14,7 @@
     ".ps-p .s.o{box-shadow:inset 0 0 0 1px var(--dim)}.ps-more{font-size:13px;color:var(--muted);margin:4px 0 0 26px;line-height:1.35}" +
     ".ps-m{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:2px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--hair);font-size:15px;color:var(--muted);min-height:44px}" +
     ".ps-m:first-of-type{border-top:0}.ps-m>:nth-child(1){text-align:right}.ps-m b{color:var(--ink);font-weight:800}.ps-m .sc{color:var(--ink);font-size:17px;font-weight:800;font-stretch:80%}" +
+    ".ps-nt{min-height:44px;margin:-6px 0 -10px}.ps-nt+.ps-tm{border-top:0;margin-top:6px}" +
     ".ps-m small{grid-column:1/4;text-align:center;font-size:12px;color:var(--dim)}";
     document.head.appendChild(st); })();
 
@@ -44,13 +45,17 @@
     return [w, m ? (x.s === "susp" ? "back " : "expected back ") + m[2] + (m[2] === "May" ? " " : ". ") + +m[1] : ""].filter(Boolean).join(", ");
   }
   // once the real lineups are out they decide: a doubt who starts or sits on the bench isn't "doubtful" anymore
+  // DJ (Dec 30): "too high on the page, and maybe should be collapsible". It sits by the lineups, closed to one line with the
+  // counts; a tap opens it and the phone remembers that for every match.
   function pdNews(g, d) {
-    var card = null;
+    var card = null, open = false, nOut = 0, nDoubt = 0; try { open = localStorage.getItem("slate-teamnews") === "1"; } catch (e) {}
     sideOrder(g).forEach(function (sd) {
       var l = eoList(g, sd); if (!l) return;
       var xi = d && d.xi && d.xi[sd];
       if (xi) l = l.filter(function (x) { return !xi.all.some(function (p) { return eoSame(x, p.n); }); });
-      if (!card) card = gvCard("Team news");
+      if (!card) card = gvCard(null);
+      l.forEach(function (x) { if (x.s !== "doubt" || xi) nOut++; else nDoubt++; });
+      if (!open) return;
       var tm = el("div", "ps-tm"), hd = el("div", "pd-k"); hd.appendChild(pdBadge(g, sd)); hd.appendChild(el("h4", null, short(g, sd))); tm.appendChild(hd);
       l.slice(0, 8).forEach(function (x) {
         var r = el("div", "ps-p"), w = eoWhy(x), out = x.s !== "doubt" || !!xi;
@@ -61,7 +66,12 @@
       if (!l.length) tm.appendChild(el("p", "ps-more", "Nobody listed as out or doubtful"));
       card.appendChild(tm);
     });
-    if (card) card.appendChild(el("p", "pv-at", "From the Premier League's official player list."));
+    if (!card) return null;
+    var b = el("button", "gv-tg ps-nt" + (open ? "" : " shut")); b.type = "button"; b.setAttribute("aria-expanded", open ? "true" : "false");
+    b.appendChild(el("span", "gv-h", "Team news")); b.appendChild(el("em", null, open ? "Hide" : [nOut ? nOut + " out" : "", nDoubt ? nDoubt + " doubtful" : ""].filter(Boolean).join(" · ") || "Nobody out")); b.appendChild(icon("more"));
+    b.addEventListener("click", function () { try { localStorage.setItem("slate-teamnews", open ? "0" : "1"); } catch (e) {} keepScroll(render); });
+    card.insertBefore(b, card.firstChild);
+    if (open) card.appendChild(el("p", "pv-at", "From the Premier League's official player list."));
     return card;
   }
   // both teams side by side. League numbers from the table; goals only before kickoff (after it ESPN sends this match's)
@@ -121,7 +131,6 @@
   function pdSoccer(g, pv, d, dp, full, wrap) {
     var put = function (n) { if (n) wrap.appendChild(n); }, gap = function (n) { if (n) { var x = el("div", "ps-gap"); x.appendChild(n); put(x); } };
     if (full && dp.question && recapOf(pv)) put(pdLead("The big question", dp.question));   // before the game it heads the quick read
-    if (!recapOf(pv)) gap(pdNews(g, d));
     if (d) { gap(pdCompare(g, d, full)); pdTiles(g, d, wrap); put(pdMeetings(g, d)); }
     if (full) { put(el("h3", "pd-h", "Storylines")); put(pdParts(g, dp.parts, pdColors(g))); }
     if (dp.decides) { put(el("h3", "pd-h", "What decides it")); put(el("p", "pd-dec", dp.decides)); }
@@ -129,6 +138,7 @@
       var gone = function (w) { var sd = tpSide(g, w.team), l = sd && eoList(g, sd), xi = d && d.xi && d.xi[sd]; if (xi) return !xi.all.some(function (p) { return pwKey(p.n) === pwKey(w.name); }); return !!l && l.some(function (x) { return x.s !== "doubt" && eoSame(x, w.name); }); };
       var wl = pwList(g, pv, []).filter(function (w) { return !gone(w); }); if (wl.length) gap(pdWatch(g, wl, d));
     }
+    if (!recapOf(pv)) gap(pdNews(g, d));
     put(pdLineup(g, d));   // right above the Lineups section
     if (full) put(gameStamp(g, pvAt(pv), false, true));
     return wrap;
