@@ -37,6 +37,9 @@ struct SlateWebView: UIViewRepresentable {
             content.addUserScript(WKUserScript(source: "try{localStorage.setItem('slate-view-only','1');localStorage.setItem('slate-view-hint','done-2');var k='lineup.look',v=JSON.parse(localStorage.getItem(k)||'{}');v.device='duo';localStorage.setItem(k,JSON.stringify(v))}catch(e){}", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         }
         #endif
+        // the app shows its own loading sign until the page is up (OpeningSign), so the page leaves its first one out
+        let sign = "(function(){var s=document.createElement('style');s.textContent='#boot-load{display:none!important}';document.documentElement.appendChild(s)})();"
+        content.addUserScript(WKUserScript(source: sign, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         content.addUserScript(WKUserScript(source: boot, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         config.userContentController = content
 
@@ -88,9 +91,20 @@ struct SlateWebView: UIViewRepresentable {
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
             model.loadError = nil
+            model.opening = false   // the log-in page never says "ready"
+        }
+
+        // the first load, a reload and an update all start here
+        func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+            model.opening = true
+        }
+
+        func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+            model.opening = false
         }
 
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+            model.opening = false
             if (error as NSError).code == NSURLErrorCancelled { return }
             model.loadError = error.localizedDescription
         }

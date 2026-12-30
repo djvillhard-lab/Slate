@@ -25,6 +25,7 @@ final class WebModel: ObservableObject {
     // the side column instead (iOS can't hide the Wi-Fi alone). Battery and signal go with them.
     @Published private(set) var ownClock = false
     @Published var loadError: String?
+    @Published var opening = true   // the page is on its way: from the start of a load until it says "ready" (OpeningSign, RootView.swift)
     // Slate Labs, the Duo's own sidebar (SideShell.swift): what the page asked for, the lit tab, and whether it's up now
     @Published private(set) var sideSpec: SideSpec? = WebModel.savedSide()
     @Published var sideTab = "lineup"
@@ -242,6 +243,7 @@ final class WebModel: ObservableObject {
         switch t {
         case "ready":
             loadError = nil
+            opening = false
             pageReady = true
             webNav = false  // a fresh page says again whether it draws the bar
             js("window.SlateApp && SlateApp.setStrip(\(strip)); window.SlateApp && SlateApp.setInset && SlateApp.setInset(\(Int(stripInset.rounded()))); window.SlateApp && SlateApp.setFloat && SlateApp.setFloat(\(float)); window.SlateApp && SlateApp.setSidebar && SlateApp.setSidebar(\(sideOn))")

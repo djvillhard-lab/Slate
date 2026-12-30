@@ -8,6 +8,7 @@ struct RootView: View {
 
     var body: some View {
         shell
+            .overlay { if model.opening && model.loadError == nil { OpeningSign(look: model.look).ignoresSafeArea().allowsHitTesting(false) } }
             .preferredColorScheme(model.look == "light" ? .light : .dark)
             .onGeometryChange(for: CGSize.self) { $0.size } action: { _ in
                 model.refreshStrip()
@@ -258,6 +259,44 @@ struct OfflineView: View {
         .padding(28)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(.background)
+    }
+}
+
+// Slate's hammer in a turning ring while the page is on its way (DJ, Dec 30, 2026: yes to the hammer on the app's own
+// opening screen). Same look and same 0.8 second wait as the page's sign (.ld in src/styles/020-base.css), so a quick
+// opening never shows it.
+private struct OpeningSign: View {
+    let look: String
+    @Environment(\.accessibilityReduceMotion) private var still
+    @State private var shown = false
+    @State private var turn = false
+
+    private var light: Bool { look == "light" }
+    private var accent: Color { light ? .slatePaperAccent : .accentColor }
+
+    var body: some View {
+        ZStack {
+            Circle().fill(light ? Color.white : Color(red: 0x1A / 255, green: 0x22 / 255, blue: 0x30 / 255))
+            Circle().strokeBorder(Color.primary.opacity(0.15), lineWidth: 3)
+            Circle().inset(by: 1.5).trim(from: 0, to: 0.25)
+                .stroke(accent, lineWidth: 3)
+                .rotationEffect(.degrees(turn ? 360 : 0))
+                .animation(still ? nil : .linear(duration: 0.9).repeatForever(autoreverses: false), value: turn)
+            SlateAxeIcon(filled: true).frame(width: 30, height: 30).foregroundStyle(.primary)
+        }
+        .frame(width: 60, height: 60)
+        .opacity(shown ? 1 : 0)
+        .animation(.easeOut(duration: 0.25), value: shown)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Loading Slate")
+        .accessibilityHidden(!shown)
+        .task {
+            try? await Task.sleep(for: .milliseconds(800))
+            guard !Task.isCancelled else { return }
+            shown = true
+            turn = true
+        }
     }
 }
 
