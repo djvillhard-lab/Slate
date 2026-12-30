@@ -6,8 +6,13 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.5.1 (Dec 29, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Send feedback is now for everyone: its own button at the bottom of Settings, and the banner on Today's Slate, at most once every 30 days. (DJ approved it.)
+- Today's Slate: on a live game whose line under the teams hadn't loaded, the Feed button sat on top of the channel name. The card now leaves room for the button, in every design. Glass and Marquee had the same thing on All games.
+
 ## 4.5.0 (Dec 29, 2026)
-TestFlight: 4.0.3, no new build (web only)
+TestFlight: 4.3.1 (77), no new build (web only)
 - Send feedback is easier to find, on DJ's account only until he approves it for everyone. (DJ: "too buried in settings".)
 - Settings: Send feedback is its own button at the bottom of the main page, moved from Help and about.
 - Today's Slate: a banner, "How is Slate working for you?", opens Settings with Send feedback ready to type in. It's last in line behind the other banners, so only one shows at a time. Tapping it, closing it or sending feedback puts it away for 30 days on that phone.

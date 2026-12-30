@@ -5,9 +5,8 @@
   // Everything here is inside its own function so its names can't collide with other pages (the thumbs feature
   // uses fb*, so this uses sfb*).
   // 4.5.0 (DJ, Dec 29: "make a banner for leaving feedback ... Add for me and I'll approve for everyone"): Send feedback is a
-  // button on the main Settings page, and a banner on today's slate leads to it. Admin only until SFB_ALL is true.
-  var SFB_ALL = false, sfbCard, sfbPlace;
-  function sfbFor() { return SFB_ALL || isAdmin(); }
+  // button on the main Settings page, and a banner on today's slate leads to it. For everyone since 4.5.1 (DJ approved it).
+  var sfbCard;
   (function () {
     var sfb = { kind: "bug", shot: "", lastPage: "", lastDetail: "", busy: false };
     var CSS = [
@@ -68,13 +67,13 @@
     function build() {
       if (document.getElementById("sheet-sfb")) return;
       var st = document.createElement("style"); st.id = "sfb-css"; st.textContent = CSS; document.head.appendChild(st);
-      // the Settings entry, with the other actions at the top
-      var acts = document.getElementById("help-acts") || document.querySelector("#view-settings .set-acts");  // Settings > Help and about (3.175.0)
+      // the Settings entry, last on the main page
+      var acts = document.querySelector("#view-settings > .set-acts");
       if (acts) {
         var b = el("button", "navrow sa"); b.type = "button"; b.id = "set-sfb";
         b.innerHTML = '<i class="sa-ic">' + IC + '</i>' +
           '<span><b>Send feedback</b><span>A problem or an idea, straight to DJ</span></span><span class="chev">›</span>';
-        acts.insertBefore(b, acts.firstChild);
+        acts.appendChild(b);
         b.addEventListener("click", openSheet);
       }
       var bd = el("div", "sheet-backdrop"); bd.id = "sheet-sfb";
@@ -139,12 +138,6 @@
       document.getElementById("sheet-sfb").classList.add("open");
       setTimeout(function () { try { document.getElementById("sfb-text").focus(); } catch (e) {} }, 250);
     }
-    // ----- the button's home: last on the main Settings page, or on Help and about for people without the change yet -----
-    sfbPlace = function () {
-      var b = document.getElementById("set-sfb"), main = document.querySelector("#view-settings > .set-acts"), help = document.getElementById("help-acts");
-      if (!b || !main || !help) return;
-      if (sfbFor()) { if (b.parentNode !== main) main.appendChild(b); } else if (b.parentNode !== help) help.insertBefore(b, help.firstChild);
-    };
     // ----- the banner on today's slate -----
     // Last in line after the others (renderLineup, 170-slate-page.js). Tapping it, closing it or sending feedback from
     // anywhere puts it away for 30 days on this phone. It opens Settings with the sheet over it, so the button is right
@@ -153,7 +146,7 @@
     function putAway() { try { localStorage.setItem(HID, String(Date.now())); } catch (e) {} var c = document.getElementById("sfb-card"); if (c) c.remove(); }
     sfbCard = function () {
       var at = 0; try { at = Number(localStorage.getItem(HID)) || 0; } catch (e) {}
-      if (!sfbFor() || !slatePass() || Date.now() - at < AWAY || smOn() || tour.open) return null;
+      if (!slatePass() || Date.now() - at < AWAY || smOn() || tour.open) return null;
       var c = el("div", "app-upd"), go = el("button", "au-go"), sp = el("span"), x = el("button", "au-x", "\u2715"); c.id = "sfb-card";
       go.type = x.type = "button";
       go.innerHTML = IC;

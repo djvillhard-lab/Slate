@@ -52,6 +52,8 @@ html[data-design="marquee"] :is(#lineup-body, #games-body) p.hl:not(#_):not(#_):
 html[data-design="marquee"] :is(#lineup-body, #games-body) p.hl .hl-row:not(#_):not(#_):not(#_) { padding: 0 !important; margin: 0 !important; border: 0 !important; color: var(--muted) !important; }
 html[data-design="marquee"] :is(#lineup-body, #games-body) p.hl .hl-tm:not(#_):not(#_):not(#_) { color: var(--ink) !important; }
 html[data-design="marquee"] :is(#lineup-body, #games-body) .g.panel.has-feed p.hl:not(#_):not(#_):not(#_) { padding-right: 88px !important; min-height: 44px; }
+/* 4.5.1: no line under the teams: room for the Feed button, as in 040-components.css */
+html[data-design="marquee"] :is(#games-body:not(.ag2), #lineup-body:not(.sl2)) .g.panel.has-feed:not(:has(> .hl)):not(:has(> .tray)):not(#_):not(#_):not(#_) { padding-bottom: calc(46px / var(--z, 1)) !important; }
 html[data-design="marquee"] :is(#lineup-body, #games-body) .g-feed:not(#_):not(#_):not(#_) { border-radius: 0 !important; height: 40px !important; right: 0 !important; bottom: 0 !important; top: auto !important; border: 0 !important; background: var(--mq-live) !important; color: #000 !important; font-family: var(--mq-d) !important; font-weight: 900 !important; letter-spacing: .06em; text-transform: uppercase; box-shadow: none !important; padding: 0 12px !important; }
 html[data-design="marquee"] :is(#lineup-body, #games-body) .g-feed .g-feed-dot:not(#_):not(#_):not(#_) { display: none !important; }
 html[data-design="marquee"] :is(#lineup-body, #games-body) .g-feed *:not(#_):not(#_):not(#_) { color: #000 !important; border-color: #000 !important; }

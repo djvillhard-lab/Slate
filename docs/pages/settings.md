@@ -19,9 +19,9 @@ opening a sub-page inside the same view, and each row's second line says what it
   Navigation (added by `283-three-pages.js` after Phone) and Open screen layout at the bottom.
 - **Account** (`account`, `acctRows` in `232-welcome.js`): This phone, Welcome, then **Admin** (only `isAdmin()`):
   Try the new user setup, Invite someone, People.
-- **Send feedback** (4.5.0): DJ asked for it as its own button on this page, the one exception to "five rows". Admin only until
-  he approves it; for everyone else it is still the first row of Help and about (`sfbPlace`, `225-feedback.js`).
-- **Help and about** (`about`): Send feedback (for people without 4.5.0's button), Share the slate,
+- **Send feedback** (4.5.0): DJ asked for it as its own button on this page, the one exception to "five rows"
+  (`225-feedback.js`).
+- **Help and about** (`about`): Share the slate,
   version, What's new, Reset, On your phone (web only), Claude cost (admin).
 - `state.setPage` holds the open sub-page ("" = main page), reset when Settings is left. Back returns to the main page
   first (`setPageBack()`). Names are in `SET_PAGES`. Layout fixes for the rows live in `styles/111-settings.css`.

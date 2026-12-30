@@ -23,12 +23,14 @@ Last updated: Nov 17, 2026, 3.77.0
   `ended_at` saves ESPN's time on the last play when a game goes from live to final (one summary request per game, once). Before the tick has
   run, a final whose saved score still says live counts as just ended. Postponed and canceled games don't wait. Golf and F1 have no hold
   (no end time), and Simple mode keeps its own On now / Finished lists.
+- 4.5.1: a live card with no line under the teams (not loaded yet, ESPN unreachable, or none) keeps 46 points at the bottom for the
+  Feed button, the rule All games already had (040-components.css). Before, the button sat on the channel.
 - 3.327.0 (DJ, Dec 29: "add a banner for the user reminding them ... Don't show two banners at once"): the picks reminder
   (`dvNudge`, 204-discover.js). Up on today's slate while a Make Picks game is still to start and you have no pick on any of
   today's games (one pick counts as made, our reading). Tap, close or pick ends it for that day (`slate-picks-hid` = the day, on
   this phone only). Off in Simple mode and during the tour. It reads two small documents (the day's list, the week's picks) and
   asks the server to build the list at most once a visit.
-  **One banner at a time:** order is new iPhone version, friend request, app tour, picks, feedback (4.5.0, `sfbCard`, admin only for now, see feedback.md). All that apply are drawn and
+  **One banner at a time:** order is new iPhone version, friend request, app tour, picks, feedback (4.5.0, `sfbCard`, see feedback.md). All that apply are drawn and
   050-ux-review.css shows the first; the "New designs" bubble and DJ's "New visual" strip check `slBan()`. A new banner on the
   slate goes in the list in `renderLineup` with class `app-upd`, never beside it.
   Checked with `shots.py lineup --readonly --doc newsdeep/play-day-<day>=... --doc newsdeep/play-test-<Monday>=...`.
