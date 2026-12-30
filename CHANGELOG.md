@@ -6,6 +6,12 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.15.6 (Dec 30, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Live feed, Slate's analysis (DJ, on San Diego State at UCLA: "These predictions really contradict each other. Rework them to avoid that going forward"): Slate now holds one view of a game at a time. While a prediction is open, a new one has to back the same team and can't be the same idea again. Football, basketball and hockey.
+- Slate can only switch sides after the earlier predictions are settled, right or wrong. None are removed, so the score stays honest.
+- "Outscore the Bruins from here to when regulation ends" now reads "outscore the Bruins the rest of regulation", and "Still open" stays on one line.
+
 ## 4.15.5 (Dec 29, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Basketball Live feed: a free throw that put a team up 1 could say "Cuts it to 1" for the other team when it first came in (UCLA's in San Diego State-UCLA). ESPN sometimes lists plays from one stoppage out of order, which mixed up the score. Slate now puts them in order, and says nothing about the lead, a tie or the margin until the score adds up. Every basketball league.

@@ -8,7 +8,7 @@
 .rd .rd-c { display: flex; align-items: baseline; gap: 6px; margin-top: 4px; font-size: 13px; font-weight: 700; color: var(--muted); }
 .rd-m { font-style: normal; font-weight: 800; }
 .rd-m:empty { width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--accent); box-sizing: border-box; align-self: center; flex: none; }
-.rd-c em { font-style: normal; margin-left: auto; }
+.rd-c em { font-style: normal; margin-left: auto; flex: none; white-space: nowrap; }
 .rd-c .ok { color: var(--accent); }
 .rd-c .no { color: var(--live); }
 .rd-c .nr { color: var(--muted); }
