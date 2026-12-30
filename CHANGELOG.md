@@ -6,6 +6,14 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.18.0 (Dec 30, 2026)
+
+TestFlight: 4.3.1 (77), no new build (web only)
+
+What's new: Helmet clash is on for everyone (DJ: "Use it on football days"). When the Game of the day is football, two helmets in the teams' colors charge and collide over it.
+
+- It plays once when you scroll to the game, and the "Game of the day" label on the card plays it again. Basketball keeps Arena intro, and every other sport keeps Stadium lights.
+
 ## 4.17.0 (Dec 30, 2026)
 
 TestFlight: 4.3.1 (77), no new build (web only)

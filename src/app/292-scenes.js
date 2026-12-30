@@ -18,8 +18,8 @@
     // the same Game of the day, in basketball's own look; it goes ahead of the lights (DJ said yes Dec 29)
     intro: { name: "Arena intro", ok: true, find: function (gs, any) { var r = scnBigGame(gs); if (!r || (!any && BX_SPORT[r.g.league] !== "bball")) return null; r.score = 2; return r; }, draw: function (b, x, y) { scnMeet(b, x, y, false); }, ms: 5200,
       art: "M4 21L9 7h6l5 14M12 3v4M9 7L5 4M15 7l4-3" },
-    // and in football's: it would take the lights' place on those days
-    clash: { name: "Helmet clash", ok: false, find: function (gs, any) { var r = scnBigGame(gs); if (!r || (!any && BX_SPORT[r.g.league] !== "football")) return null; r.score = 2; return r; }, draw: function (b, x, y) { scnMeet(b, x, y, true); }, ms: 5200,
+    // and in football's (DJ said yes Dec 30)
+    clash: { name: "Helmet clash", ok: true, find: function (gs, any) { var r = scnBigGame(gs); if (!r || (!any && BX_SPORT[r.g.league] !== "football")) return null; r.score = 2; return r; }, draw: function (b, x, y) { scnMeet(b, x, y, true); }, ms: 5200,
       art: "M4 15C2 7 8 3 13 4c5 .5 7.5 4 7.5 8H13l-1 5c-3 2-6 1-8-2zM13 12l1 6h5l1-6" }
   };
   var SCN = { id: "", pick: null, played: false, seen: false, play: null, late: false, down: false, moved: false, upAt: 0, since: 0, io: null, wait: 0 };
