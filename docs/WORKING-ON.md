@@ -6,3 +6,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
+| DJ | Live feed: Slate's analysis for hockey | worker/read.js, worker/read-past.js, worker/read-hockey.js (new), 154-slates-read.js, 234-tour.js | Dec 30, 00:20 |
