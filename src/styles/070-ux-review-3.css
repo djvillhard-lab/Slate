@@ -40,7 +40,7 @@ html.dock-away nav.dock .dock-day, html.dock-away nav.dock .dock-back { opacity:
 /* 9. Corners: 8 points for cards, rows, buttons and segmented controls, 4 for tags (docs/DESIGN.md). The round
       toggles (Time/League, Live), the sliding switch and the floating menu and day picker stay round. */
 /* (:not(#_) twice lifts these above the id-based !important rules in 050-ux-review.css) */
-html :is(.navrow, .setcard, .optrow, .rpanel, .rsum, #rel-sec, .lgcard, .ntm, .ntc, .fd-play, .fd-chip, .feed-go, .bet, .bets-more,
+html :is(.navrow, .setcard, .optrow, .rpanel, .rsum, #rel-sec, .ntm, .ntc, .fd-play, .fd-chip, .feed-go, .bet, .bets-more,
   .fd-field, .fd-bug, .bx-tabs2, #view-settings .seg, #view-notify .seg, .pillsel, .navrow .sa-ic):not(#_):not(#_) { border-radius: 8px !important; }
 html .bx-tabs2 button, html #view-settings .seg button, html #view-notify .seg button { border-radius: 6px !important; }
 html .rk-slate, html .fd-tag, html .fd-rz { border-radius: 4px !important; }

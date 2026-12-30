@@ -21,7 +21,7 @@
 #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)).tagged { padding-top: 8px; }
 /* 3.151.1: everything on the card except the teams, the status and the short line is hidden, whatever it is (a new
    kind of line added to the full card, like 3.148.0's "how it went" row, must not show up on the small one) */
-#lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) > :not(.g-main):not(.g-side):not(.ag2s),
+#lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) > :not(.g-main):not(.g-side),
 #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) .g-lg,
 #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) .tm .rec { display: none !important; }
 #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) .g-main { gap: 2px; }
@@ -37,16 +37,9 @@
 #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) > .g-side > * { display: block; min-width: 0; font-size: 13px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) > .g-side .net,
 #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) > .g-side .s-ftime,
-#lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) > .g-side .s-moved,
-#lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)):has(> .ag2s) > .g-side { display: none !important; }
+#lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) > .g-side .s-moved { display: none !important; }
 #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) > .g-side .s-time, #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) > .g-side .s-final { color: var(--muted); font-weight: 700; }
 
-#lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) > .ag2s { display: flex; align-items: baseline; gap: 6px; order: 1; margin: 0; min-width: 0; font-size: 13px; line-height: 1.2; font-weight: 600; color: var(--sub); }
-#lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) > .ag2s .ag2t { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; height: 1.2em; overflow: hidden; }
-#lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) > .ag2s .ag2a { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) > .ag2s .ag2b { white-space: nowrap; }
-#lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) > .ag2s b { font-weight: 800; color: var(--head); }
-#lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) > .ag2s .ag2f { flex: none; font-style: normal; font-size: 12px; font-weight: 800; color: var(--muted); }
 #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) > .g-side, #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) > .g-side > * { text-align: left !important; justify-content: flex-start !important; justify-items: start !important; }
 #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) > .g-side .s-live { display: flex; align-items: center; }
 
@@ -59,3 +52,9 @@ html.in-pane.pn-full #lineup-body.sl2 .tg-games > .g.panel:last-child:nth-child(
    (it is on the full card, one tap away), but the button kit's rule (112-button-kit.css, display with !important) is
    stronger than the hide-everything-else rule above and brought it back. This one is stronger still. */
 html #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) > .g-feed:not(#_):not(#_) { display: none !important; }
+/* 4.22.1 (DJ, Dec 30: "need an icon for basketball vs football"): the sport's icon in front of the bottom line, in every design.
+   The card's quick look open = the full card, which has its league line, so no icon there. */
+.g-sp { display: none; }
+html #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) > .g-side:has(> .g-sp):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { display: grid !important; grid-template-columns: 17px minmax(0, 1fr) !important; column-gap: 6px !important; align-items: center !important; }
+html #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) > .g-side:has(> .g-sp) > *:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { grid-column: 2 !important; }
+html #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) > .g-side:has(> .g-sp) > .g-sp:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { grid-area: 1 / 1 !important; display: block !important; height: 17px; color: var(--sub); }

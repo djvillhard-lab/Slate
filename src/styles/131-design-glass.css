@@ -83,7 +83,7 @@ html[data-design="glass"] #games-body.ag2 .g.panel:not(:has(> .tray)) .tm .badge
 html[data-design="glass"] #games-body.ag2 .g.panel:not(:has(> .tray)) .tm .badge .badge-logo:not(#_):not(#_):not(#_), html[data-design="glass"] #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) .tm .badge .badge-logo:not(#_):not(#_):not(#_) { height: 20px !important; margin-top: -10px !important; }
 html[data-design="glass"] #games-body.ag2 .g.panel:not(:has(> .tray)) .tm .sc:not(#_):not(#_):not(#_), html[data-design="glass"] #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) .tm .sc:not(#_):not(#_):not(#_) { line-height: 24px !important; }
 html[data-design="glass"] #games-body.ag2 .g.panel:not(:has(> .tray)) > .g-side:not(#_):not(#_):not(#_), html[data-design="glass"] #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) > .g-side:not(#_):not(#_):not(#_) { padding-top: 0 !important; justify-items: start; }
-html[data-design="glass"] #games-body.ag2 .g.panel:not(:has(> .tray)):has(> .ag2s) > .g-side:not(#_):not(#_):not(#_), html[data-design="glass"] #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)):has(> .ag2s) > .g-side:not(#_):not(#_):not(#_) { display: none !important; }
+html[data-design="glass"] #games-body.ag2 .g.panel:not(:has(> .tray)):has(> .ag2s) > .g-side:not(#_):not(#_):not(#_) { display: none !important; }
 html[data-design="glass"] #games-body.ag2 .g.panel:not(:has(> .tray)) > .add:not(#_):not(#_):not(#_), html[data-design="glass"] #lineup-body.sl2 .tg-games > .g.panel:not(:has(> .tray)) > .add:not(#_):not(#_):not(#_) { display: none !important; }
 
 /* 3.247.0 EVERY OTHER PAGE in Glass (matchup, quick look, Live feed, Explore, Box Office, On TV, Teams, Settings).

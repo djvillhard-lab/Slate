@@ -183,7 +183,12 @@
       });
     }
     row.appendChild(main);
-    var sideEl = statusSide(g, mode); row.appendChild(sideEl); sideMid(row);
+    var sideEl = statusSide(g, mode);
+    // 4.22.1 (DJ: "Can't tell the difference between the matchup cards"): the slate's small cards hide the league line, so the
+    // sport's icon goes in front of the time, clock or Final. Not on All games: its cards sit under their league's heading
+    var spI = mode === "lineup" && !g.custom && slTwo() ? sportIcon(g.league) : null;
+    if (spI) { spI.setAttribute("class", "g-sp"); sideEl.insertBefore(spI, sideEl.firstChild); }
+    row.appendChild(sideEl); sideMid(row);
     // the bell sits in the card's bottom right corner (3.29.1), clear of the clock and the channels
     // 3.77.0 (DJ): no bell on the slate's cards. In its corner, a quick button straight to the game's live feed (live and finished
     // games that have one). A game's notifications are still in its quick look: Live notification and Game alerts.

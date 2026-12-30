@@ -6,6 +6,10 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.22.1 (Dec 30, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Today's Slate, two columns: each small card shows its sport's icon in front of the time, clock or Final.
+
 ## 4.22.0 (Dec 30, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Slate rules, College Hoops: "Two strong teams" replaces "On national TV". Both have won 70% of their games, or 60% if both are in the ACC, Big East, Big Ten, Big 12 or SEC. Women's has both.
