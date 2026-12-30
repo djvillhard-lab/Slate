@@ -6,6 +6,13 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.11.0 (Dec 29, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Live feed (DJ: "add clips to live feed plays for big plays, game winners, and such"): many more plays have the Clip button. In basketball, dunks, blocks, threes, and-ones, steals and game winners get theirs. On 120 recent games, 7 in 10 of ESPN's basketball play clips now reach their play, up from about 4 in 10.
+- Football adds interceptions, fumbles, blocked and missed kicks, safeties, long gains, and a player's second or third touchdown.
+- Fixed: a few basketball clips were on the wrong play, like a made three showing on a miss. A clip that could fit two plays still isn't shown.
+- Holding a play to react no longer highlights its text.
+
 ## 4.10.4 (Dec 30, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Holding down on a game card no longer tries to highlight its text (DJ). Only the team names were covered before; now it's the whole card: the clock, the tags, the one-liners and the quick look. Same on the slate, All games, Explore and On TV, on past results and schedules, and at the top of the matchup page.

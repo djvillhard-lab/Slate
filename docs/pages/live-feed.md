@@ -494,3 +494,14 @@ The feed's clock, score and newest plays (football, basketball, hockey) also com
 - shots.py: `--ice 1451` fakes the NHL's answer (the page still needs a live game to ask).
 - Seen live Dec 29 (DET-NYR, NSH-TB, CAR-PIT): `situation` is null at even strength; the line came and went within seconds of the NHL's own. 4.9.1: for about 10 s as one starts, the NHL's copies disagree, so a blank answer within 20 s doesn't take the line down. Fast-feed plays (`fast`) carry player ids only; names come from the box score (`hkIndex`).
 - Not picked by DJ: who's on the ice, faceoffs, who drew a penalty, three stars.
+
+## 4.11.0 More clips on big plays (Dec 29, 2026)
+DJ: "Can you attempt to add clips to live feed plays for big plays, game winners, and such?" The Clip button already existed (3.282.0 on); this matches more of ESPN's clips to plays. All in `153-feed-extras.js`.
+- Basketball uses only `fxHoopClip` now (not `fxClipMatch`, which put clips of makes on misses and blocked shots). `fxHoopActs` reads each made shot, block and steal from the plays: who, who assisted, dunk/lob/three/putback, and-one (a 1-of-1 free throw at the same clock), took the lead. Names come from the box score's `displayName` (basketball has no first and last name fields); nicknames in `FX_NICK`.
+- Timing: ESPN's machine-written titles ("X rocks the rim with slam dunk") go up 3.5 to 10 minutes after the play, so those look 3.3 to 12 minutes back; hand-written ones 45. Exactly one play must fit. Two dunks by one man in the window: no tag.
+- "Wins it", "game-winner", "completes the comeback" must be a shot that took the lead ("wins it": last period, final minute).
+- Football: `fxFootKind` + the `bg` part of `fxScoreClip`: interceptions, fumbles, blocked and missed kicks, safeties, "N-yard" gains. A title with no player must open with a team's name and be the only such play in 25 minutes. "His second TD" counts that player's touchdowns.
+- Measured on 177 finished games from Dec 18 to 29 (ESPN single-play clips tagged, before to after): NBA 224 to 356 of 490, men's college 61 to 110 of 151, women's college 5 to 29 of 44, college football 221 to 246 of 294, NFL 3 to 6 of 12, NHL 111 of 150 unchanged (goals also come from NHL.com). A sample of the basketball matches and every new football one were read against the play. Live on HOU-ORE: all four scores had theirs.
+- Limits: ESPN clips dunks and blocks more than runs, so few of basketball's Big plays banners have one. Only 8 of 29 NFL games had any ESPN clips. On Dec 29 YouTube's feeds answered Slate's server with nothing (NBA) or 503 (NFL).
+- Not checked: playback in cloud sessions (ESPN's video host is blocked there).
+- `.fd-play` no longer lets its text be selected (holding to react highlighted it).
