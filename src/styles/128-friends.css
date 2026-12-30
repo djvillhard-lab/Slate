@@ -5,6 +5,9 @@
 #sheet-frd { overscroll-behavior: contain; }
 #sheet-frd .ssg-sheet { display: flex; flex-direction: column; gap: 8px; overflow: hidden; max-height: min(90%, 90dvh); }
 html body #sheet-frd .sheet.ssg-sheet { padding-right: 16px !important; padding-left: 16px !important; }
+#sheet-frd .ssg-sheet.frd-tall { height: min(90%, 90dvh); }  /* 4.10.3: one height, so loading a slate moves nothing */
+#sheet-frd .frd-sk { padding-top: 0; }
+#sheet-frd .frd-sk .sk { background: var(--raise); }
 html:has(#sheet-frd.open), html:has(#sheet-frd.open) body { overflow: hidden !important; }
 #sheet-frd .ssg-item .g .g-feed:not(#_):not(#_):not(#_) { display: none !important; }
 #sheet-frd .ssg-item .ctag.frd-mine { color: var(--head); font-weight: 800; background: color-mix(in srgb, var(--accent) 16%, var(--raise)); }

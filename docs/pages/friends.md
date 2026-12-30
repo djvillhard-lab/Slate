@@ -1,5 +1,5 @@
 # Friends (see a friend's slate)
-Last updated: Dec 29, 2026, 4.0.12
+Last updated: Dec 30, 2026, 4.10.3
 
 DJ (Dec 16): "If you're friends with someone, you can view their slate for the day." He picked "Username, and they say yes"
 (both people say yes before either sees the other's slate), and asked for a list of people while typing, an in-app notice
@@ -28,6 +28,10 @@ for a new request that's easy to accept, and showing them how to see a friend's 
   of the sheet; it opens the name box, the people you know and your username right under it, and shuts when the sheet closes.
   `frdAddBox` builds it once and `frdFill` redraws only what's below, so typing keeps its focus. People are looked up only
   once it's open. The keyboard doesn't open by itself, so the people you know can be tapped.
+- 4.10.3 (DJ, Dec 30: picking a friend "shows nothing then loads their slate moving around the buttons and menu"): the sheet
+  hangs from the bottom and its height followed what was in it. With friends it now keeps one height (`.frd-tall`); empty cards
+  hold the spot (`.frd-sk`), and Remove and "Waiting for a yes" come in with the games. `FRD.slates` is kept while the app is
+  open: a slate seen before is drawn at once and asked again once per opening (`FRD.no`), redrawn only if it changed.
 
 ## Open
 - Marquee, light look: quiet buttons in the sheet (Close, No thanks, friend chips) have no outline, so the picked friend doesn't show.

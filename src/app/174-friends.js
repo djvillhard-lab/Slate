@@ -16,13 +16,13 @@
   }
   function frdList(body) {
     FRD.busy = true; FRD.at = Date.now();
-    var had = FRD.data && FRD.data.asks.length;
+    var had = FRD.data && FRD.data.asks.length, was = JSON.stringify([FRD.data, FRD.msg]);
     frdAsk(body || { action: "list" }, function (j) {
       FRD.busy = false;
       if (j.ok) { if (body && body.action) FRD.hits = {}; FRD.data = { friends: j.friends || [], asks: j.asks || [], sent: j.sent || [], me: j.me || "" }; FRD.msg = j.note || ""; }
       else FRD.msg = j.error || "Couldn't save.";
       if (j.ok) { frdNew(); cwFriends(FRD.data.friends); }
-      if (FRD.open) frdFill();
+      if (FRD.open && (body || JSON.stringify([FRD.data, FRD.msg]) !== was)) frdFill();
       if ((FRD.data && FRD.data.asks.length) !== had) frdDot();
       frdCardDraw();
     });
@@ -50,19 +50,27 @@
   }
   function frdWhen() { return state.date === todayInHome() ? "today" : "that day"; }
   function frdName(p) { return p.name + (p.user ? " (@" + p.user + ")" : ""); }
-  // the picked friend's slate for the day the slate shows: asked once per friend and day, then kept while the sheet is open
+  // the picked friend's slate for the day the slate shows: asked once per friend and day each time the sheet opens. 4.10.3 (DJ,
+  // Dec 30: "Selecting a friend to see their slate shows nothing then loads their slate moving around the buttons and menu"):
+  // one seen before shows at once while it's asked again; a new one shows empty cards. False while there is nothing to show yet.
   function frdSlate(list) {
     var f = null; FRD.data.friends.forEach(function (x) { if (x.id === FRD.pick) f = x; });
     if (!f) return;
     var key = f.id + "|" + state.date, s = FRD.slates[key];
     var first = f.name.split(/\s+/)[0];
     list.appendChild(el("h4", "ssg-sec", first + "'s slate " + frdWhen()));
-    if (!s) {
-      FRD.slates[key] = { wait: true };
-      frdAsk({ action: "slate", id: f.id, date: state.date }, function (j) { FRD.slates[key] = j.ok ? { games: j.games } : { error: j.error || "Couldn't load it." }; if (FRD.open) frdFill(); });
-      s = FRD.slates[key];
+    if (!s || (s.no !== FRD.no && !s.wait)) {
+      var old = s && !s.error ? s : null, no = FRD.no;
+      s = FRD.slates[key] = old ? { games: old.games, no: no } : { wait: true, no: no };
+      frdAsk({ action: "slate", id: f.id, date: state.date }, function (j) {
+        if (old && (!j.ok || JSON.stringify(j.games) === JSON.stringify(old.games))) return;
+        FRD.slates[key] = j.ok ? { games: j.games, no: no } : { error: j.error || "Couldn't load it.", no: no }; if (FRD.open) frdFill();
+      });
     }
-    if (s.wait) { list.appendChild(el("p", "ssg-empty", "Loading…")); return; }
+    if (s.wait) {
+      var sk = el("div", "sk-l frd-sk"); sk.setAttribute("role", "status"); sk.setAttribute("aria-label", "Loading " + first + "'s slate\u2026");
+      for (var i = 0; i < 4; i++) sk.appendChild(el("div", "sk")); list.appendChild(ldSign(sk, "frd" + key)); return false;
+    }
     if (s.error) { list.appendChild(el("p", "ssg-empty", s.error)); return; }
     var byId = {}; games().forEach(function (g) { byId[String(g.id)] = g; });
     var gs = (s.games || []).map(function (id) { return byId[id]; }).filter(Boolean);
@@ -146,7 +154,10 @@
     var list = bd.querySelector(".ssg-list"), y = list.scrollTop, d = FRD.data;
     // the Add a friend box stays put while the rest is redrawn, so typing in it is never cut off
     var add = list.querySelector(".frd-top") || frdAddBox(list);
+    var chx = (list.querySelector(".frd-chips") || {}).scrollLeft || 0, loaded = true;
     while (add.nextSibling) add.nextSibling.remove();
+    // with friends to look at, the sheet keeps one height, so nothing in it moves when a slate arrives or another friend is picked
+    bd.querySelector(".ssg-sheet").classList.toggle("frd-tall", d ? d.friends.length > 0 : !!FRD.pick);
     add.hidden = !d;
     if (!d) { list.appendChild(el("p", "ssg-empty", FRD.msg || "Loading…")); return; }
     if (FRD.pick && !d.friends.some(function (x) { return x.id === FRD.pick; })) FRD.pick = "";
@@ -165,10 +176,10 @@
         c.addEventListener("click", function () { FRD.pick = f.id; try { localStorage.setItem("slate-frd-pick", f.id); } catch (e) {} frdFill(); });
         chips.appendChild(c);
       });
-      list.appendChild(chips);
-      frdSlate(list);
+      list.appendChild(chips); chips.scrollLeft = chx;
+      loaded = frdSlate(list) !== false;
     }
-    if (d.sent.length) {
+    if (d.sent.length && loaded) {
       list.appendChild(el("h4", "ssg-sec", "Waiting for a yes"));
       d.sent.forEach(function (p) { list.appendChild(frdPerson(p, [["Cancel", "cancel"]])); });
     }
@@ -189,13 +200,13 @@
       sh.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".ssg-item .add")) setTimeout(frdFill, 0); }, true);
       document.addEventListener("keydown", function (e) { if (e.key === "Escape" && FRD.open) frdClose(); });
     }
-    FRD.slates = {}; FRD.msg = ""; FRD.hits = {};
+    FRD.no = (FRD.no || 0) + 1; FRD.msg = ""; FRD.hits = {};
     bd.querySelector(".ssg-sub").textContent = "";
     bd.querySelector(".ssg-list").scrollTop = 0;
     frdFill(); bd.classList.add("open"); FRD.open = true;
     frdList();
   }
-  function frdClose() { var bd = $("sheet-frd"); if (bd) bd.classList.remove("open"); FRD.open = false; FRD.slates = {}; FRD.q = ""; FRD.adding = false; }
+  function frdClose() { var bd = $("sheet-frd"); if (bd) bd.classList.remove("open"); FRD.open = false; FRD.q = ""; FRD.adding = false; }
 
   // ---- the card on top of Today's Slate (DJ, Dec 16: "Should be intuitive for them to notice and accept. And then show them
   // how to view other players and see their slates"): someone asking → Accept / No thanks right there; a new friend (you said

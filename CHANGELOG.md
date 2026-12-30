@@ -6,6 +6,11 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.10.3 (Dec 30, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Friends (DJ: "Selecting a friend to see their slate shows nothing then loads their slate moving around the buttons and menu"): the menu keeps one height, so Close, Add a friend and the names stay put when you pick someone.
+- Empty cards hold the spot while a friend's slate loads, with the hammer if it takes a while. A slate you already opened shows right away and is checked again behind it.
+
 ## 4.10.2 (Dec 30, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Opening a box score from a finished game's card (DJ, on the Mavericks game: "does a little glitchy flick before showing the page"): it opens right at the box score and stays there. Before, the page went down to it, back up to the top, and down again.
