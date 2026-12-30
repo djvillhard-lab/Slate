@@ -336,12 +336,17 @@
     if (d && d.g.league === o.lg && teamMatch(o.away, d.g.away, o.lg) && teamMatch(o.home, d.g.home, o.lg) && Math.abs(Date.parse(x.start) - Date.parse(d.g.start)) < 12 * 3600000) return d.g;
     return { league: o.lg, note: x.gn || "", stage: x.gs || "", start: x.start, awayRank: x.ak || 0, homeRank: x.hk || 0 };
   }
-  function dvGotdTag(o) { var d = dvGotd(), w = o ? dvGdWhy(o) : "", r = el("div", "dv-gotd"); r.appendChild(el("span", null, "Game of the day")); if (!dv.at) r.appendChild(el("em", null, w ? gotdWhy(dvGdGame(o), w) : gotdWhy(d.g, d.p.why))); return r; }
+  function dvGotdTag(o) { var d = dvGotd(), w = o ? dvGdWhy(o) : "", r = el("div", "dv-gotd"); r.appendChild(el("span", null, "Game of the day")); var y = dv.at ? "" : w ? gotdCard(dvGdGame(o), w) : gotdCard(d.g, d.p.why); if (y) r.appendChild(el("em", null, y)); return r; }
   function dvSlateCard(o) {
     var g = o.game || games().filter(function (y) { return y.league === o.lg && teamMatch(o.away, y.away, o.lg) && teamMatch(o.home, y.home, o.lg); })[0]; if (!g) return null; var r = gameRow(g, "lineup", { peek: true }); r.classList.add("dv-sg");
     r.style.setProperty("--c1", nlHex(o.ac || g.awayColor) || "transparent"); r.style.setProperty("--c2", nlHex(o.hc || g.homeColor) || "transparent");
     var sg = o.ev ? dvList().filter(function (x) { return x.ev === o.ev; })[0] : null; if (sg && sg.tag) { var tg = el("span", "dv-crown", sg.tag);  r.insertBefore(tg, r.firstChild); }
-    if (dvIsGotd({ game: g })) r.insertBefore(dvGotdTag(), r.firstChild);
+    if (dvIsGotd({ game: g })) {
+      // Dec 30, 2026 (DJ: "Repeat info on this game of the day card"): what the tag says isn't said again on the league line or in the corner
+      var gt = dvGotdTag(), say = (gt.querySelector("em") || {}).textContent || "", nt = r.querySelector(".g-lg .nt"), rest = say && nt ? gotdRest(nt.textContent, say) : null, ct = r.querySelector(".ctag"); r.insertBefore(gt, r.firstChild);
+      if (rest) nt.textContent = rest; else if (rest === "") { nt.remove(); var lt = r.querySelector(".g-lg .lgt"); if (lt) lt.remove(); }
+      if (say === "Ranked matchup" && ct && ct.textContent === "Ranked") { ct.remove(); r.classList.remove("tagged"); }
+    }
     return r;
   }
   // ----- the day's big games (slates/big, scripts/slates.py big_days): five a day, in the Game of the day's own order, the same for everyone
@@ -360,7 +365,7 @@
     var st = dvState(o), c = dvCard("grp" + (st === "live" ? " lv" : ""), nlHex(o.ac), nlHex(o.hc)), p = dvPart(c);
     p.appendChild(dvHead(o.lg, null, "", st === "live" ? "Live" : st === "fin" ? "Final" : kind, st === "live" ? "red" : st === "fin" ? "dim" : kcls, note || o.note || ""));
     // 3.242.0 (DJ): the weather icon, as on every game card; on Explore's own cards it sits in the header, left of the tag (046-weather.js)
-    var dwg = o.game || games().filter(function (y) { return y.league === o.lg && teamMatch(o.away, y.away, o.lg) && teamMatch(o.home, y.home, o.lg); })[0], dwx = dwg && st !== "fin" ? wxOf(dwg) : null; if (dwx) { var dk = p.querySelector(".dv-h > .dv-kind"), di = wxIcon(dwx, "dv-wx"); di.setAttribute("role", "img"); di.setAttribute("aria-label", "Weather: " + dwx.say); di.title = dwx.say; var dk = p.querySelector(".dv-h > .dv-kind"); if (dk) dk.parentNode.insertBefore(di, dk); else p.querySelector(".dv-h").appendChild(di); }
+    var dwg = o.game || games().filter(function (y) { return y.league === o.lg && teamMatch(o.away, y.away, o.lg) && teamMatch(o.home, y.home, o.lg); })[0], dwx = dwg && st !== "fin" ? wxOf(dwg) : null; if (dwx) { var dk = p.querySelector(".dv-h > .dv-kind"), di = wxIcon(dwx, "dv-wx"); di.setAttribute("role", "img"); di.setAttribute("aria-label", "Weather: " + dwx.say); di.title = dwx.say; if (dk) dk.parentNode.insertBefore(di, dk); else p.querySelector(".dv-h").appendChild(di); }
     var m = dvMatch(o); p.appendChild(m); if (o.game && !(st === "fin" && !play)) { m.classList.add("tap"); m.addEventListener("click", function () { dvGoGame(o.game); }); } else if (o.rg) { m.classList.add("tap"); m.addEventListener("click", function () { dvGoGame(o.rg); }); }
     // 3.217.0 (DJ: "on the make picks tab, I want a quick read on the matchup and a quick preview for each team, shown before the
     // available picks"): the write-up's notes on each Make Picks game (worker/index.js pnotes, by ESPN game): the matchup read

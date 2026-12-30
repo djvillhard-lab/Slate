@@ -625,6 +625,8 @@ html .dv-whos .dv-lgc.on:not(#_):not(#_):not(#_) { background: var(--accent-fill
 .dv-gotd > span { padding: 4px 8px; border-radius: 4px; background: #ffd84d; color: #1c1400; font-size: 12px; font-weight: 800; font-stretch: 84%; line-height: 1.2; white-space: nowrap; }
 .dv-gotd > em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--muted); }
 #view-news .g.panel.dv-sg > .dv-gotd { grid-column: 1 / -1; justify-self: start; margin-bottom: 6px; }
+/* Dec 30, 2026: the corner tag ("Ranked") covered the end of the reason: the first row starts under it */
+#view-news .g.panel.dv-sg.tagged > :is(.dv-gotd, .dv-crown):first-child { margin-top: 12px; }
 .dv-pls { margin-top: 12px; }
 .dv-pd { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
 .dv-pdh { display: flex; align-items: center; gap: 10px; min-height: 36px; font-variant-numeric: tabular-nums; }

@@ -68,6 +68,17 @@
     return (/final|world series|[AN]L[CD]S|wild card|division|playoff/i.test(n) ? "" : nm + " playoffs \u00b7 ") + n.replace(/ - /g, ", ");
   }
   function gotdWhy(g, why) { return gotdOcc(g, why) || (SCN_WHY[why] || SCN_WHY.pick)(g); }
+  // Dec 30, 2026 (DJ, on Explore's card: "Repeat info on this game of the day card"): a card says each thing once. gotdCard: the reason
+  // without the ranks, which are beside the teams. gotdRest: what ESPN's name for the game adds to that reason ("" when nothing): of
+  // "College Football Playoff Quarterfinal at the Vrbo Fiesta Bowl" nothing, of an NCAA Tournament game its region
+  function gotdCard(g, why) { var o = gotdOcc(g, why); return o ? o.replace(/ \u00b7 No\. \d+ vs\. No\. \d+$/, "") : why === "ranked" ? "Ranked matchup" : why === "top25" ? "" : gotdWhy(g, why); }
+  function gotdRest(note, said) {
+    var key = function (x) { return x.toLowerCase().replace(/first/g, "1st").replace(/second/g, "2nd").replace(/[^a-z0-9]+/g, " ").trim().split(" ").map(function (w) { return w.replace(/s$/, ""); }); };
+    var has = key(said + " at the a in of game" + (/^NCAA T/.test(said) ? " men women basketball championship" : /final$/.test(said) ? " championship" : / Bowl/.test(said) ? " classic" : "")), bowl = /\w+ Bowl/.exec(said);
+    return note.replace(/ (pres\.|presented|powered) by .*$/i, "").split(/\s+[-\u00b7]\s+/).filter(function (p) {
+      if (bowl) p = p.replace(new RegExp("at the .*(?=" + bowl[0] + ")"), "");   // the bowl's sponsor isn't news
+      return key(p).some(function (w) { return w && has.indexOf(w) < 0; }); }).join(" \u00b7 ");
+  }
   function scnBigGame(gs) {
     var p = state.slate && state.slate.gotd, g = p && p.id && gs.filter(function (x) { return x.id === p.id; })[0];
     if (!g) return null;
