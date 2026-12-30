@@ -30,8 +30,8 @@ Last updated: Dec 29, 2026, 4.5.0
   settings"): tried on DJ's account first, for everyone since 4.5.1.
   - The button is last on the main Settings page (`build()` adds it).
   - `sfbCard()` is the slate banner, last in the banner order. It opens Settings with the sheet over it, so closing the sheet
-    shows where the button lives. Tapping, closing or sending any feedback hides it for 30 days on that phone
-    (`slate-sfb-hid`; our choice, DJ didn't say how often). Off in Simple mode and during the tour.
+    shows where the button lives. Tapping, closing or sending any feedback puts it away for good on that phone
+    (`slate-sfb-hid`; 4.5.2, DJ: "once, until interacted with like our other ones"). Off in Simple mode and during the tour.
 
 ## Open
 - No in-app inbox for DJ yet (the report lives in the Claude project, as DJ asked).

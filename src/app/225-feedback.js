@@ -140,19 +140,19 @@
     }
     // ----- the banner on today's slate -----
     // Last in line after the others (renderLineup, 170-slate-page.js). Tapping it, closing it or sending feedback from
-    // anywhere puts it away for 30 days on this phone. It opens Settings with the sheet over it, so the button is right
+    // anywhere puts it away for good on this phone (4.5.2, DJ: "once, until interacted with like our other ones"). It opens Settings with the sheet over it, so the button is right
     // there when the sheet closes.
-    var HID = "slate-sfb-hid", AWAY = 30 * 86400000;
+    var HID = "slate-sfb-hid";
     function putAway() { try { localStorage.setItem(HID, String(Date.now())); } catch (e) {} var c = document.getElementById("sfb-card"); if (c) c.remove(); }
     sfbCard = function () {
-      var at = 0; try { at = Number(localStorage.getItem(HID)) || 0; } catch (e) {}
-      if (!slatePass() || Date.now() - at < AWAY || smOn() || tour.open) return null;
+      var seen = ""; try { seen = localStorage.getItem(HID); } catch (e) {}
+      if (!slatePass() || seen || smOn() || tour.open) return null;
       var c = el("div", "app-upd"), go = el("button", "au-go"), sp = el("span"), x = el("button", "au-x", "\u2715"); c.id = "sfb-card";
       go.type = x.type = "button";
       go.innerHTML = IC;
       sp.appendChild(el("b", null, "How is Slate working for you?")); sp.appendChild(el("em", null, "Tap to send DJ a problem or an idea.")); go.appendChild(sp);
       go.addEventListener("click", function () { putAway(); window.SlateApp.go("settings"); openSheet(); });
-      x.setAttribute("aria-label", "Hide for 30 days"); x.addEventListener("click", putAway);
+      x.setAttribute("aria-label", "Hide this banner"); x.addEventListener("click", putAway);
       c.appendChild(go); c.appendChild(x); return c;
     };
     // the open Duo's other page: closing it on one closes it on both

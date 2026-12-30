@@ -6,6 +6,10 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.5.2 (Dec 29, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- The feedback banner on Today's Slate shows once. It stays until you tap it, close it or send feedback, then it's gone for good on that phone. (DJ: "once, until interacted with like our other ones". It was coming back after 30 days.)
+
 ## 4.5.1 (Dec 29, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Send feedback is now for everyone: its own button at the bottom of Settings, and the banner on Today's Slate, at most once every 30 days. (DJ approved it.)
