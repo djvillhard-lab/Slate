@@ -18,8 +18,9 @@
     ".ql-mini>div{display:flex;align-items:center;gap:8px;min-width:0;padding:6px 8px;border-radius:8px;border:1px solid var(--hair);background:var(--bg)}" +
     ".ql-mini .pd-face{width:32px;height:32px}.ql-mini span{min-width:0}" +
     ".ql-mini>div,.ql-hero{flex-wrap:wrap}.ql-mini>div>.pd-face{flex:none}.ql-mini>div>span:not(.pd-face){flex:1 1 118px}.ql-hero>div:not(.ql-cells):not(.pd-face){flex:1 1 60%}" +
-    ".ql-cells{display:flex;flex-wrap:wrap;gap:4px 12px;margin-left:auto}.ql-cells i{font-style:normal;text-align:center;min-width:24px}.ql-hero .ql-cells{flex:1 1 100%;margin:0;gap:4px 18px}" +
-    ".ql-mini{container-type:inline-size;font-size:14px}@container (max-width:24em){.ql-mini .ql-cells{flex:1 1 100%;margin:0;padding-left:40px;gap:4px 14px}}" +   // no room beside the name: one row under it, lined up with it
+    ".ql-cells{display:grid;grid-template-columns:2.9em 2.3em 2.4em 2.4em;gap:0 4px;margin-left:auto;font-size:14px}.ql-cells.five{grid-template-columns:repeat(3,2.5em) 1.8em 1.8em}.ql-cells i{font-style:normal;text-align:center}" +
+    ".ql-hero .ql-cells{flex:1 1 100%;margin:0;grid-template-columns:repeat(4,3.6em)}.ql-hero .ql-cells.five{grid-template-columns:repeat(5,3.2em)}" +
+    ".ql-mini{container-type:inline-size;font-size:14px}@container (max-width:24em){.ql-mini .ql-cells{flex:1 1 100%;margin:0;padding-left:34px;grid-template-columns:repeat(4,3.4em)}.ql-mini .ql-cells.five{grid-template-columns:repeat(5,2.9em)}}" +   // no room beside the name: one row under it, lined up with it
     ".ql-mini .ql-cells b,.ql-hero .ql-cells b{display:block;font-size:14px;font-weight:800;line-height:1.2;white-space:nowrap}.ql-mini .ql-cells small,.ql-hero .ql-cells small{display:block;font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}" +
     ".ql-mini em{display:block;font-style:normal;font-size:10.5px;font-weight:800;color:var(--dim);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}" +
     ".ql-mini b{display:block;font-size:14.5px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}.ql-mini small{display:block;font-size:13px;color:var(--muted)}" +
@@ -172,44 +173,41 @@
   }
   function qlHead(g, id) { var dir = BX_HEAD[g.league]; return dir && id ? "https://a.espncdn.com/i/headshots/" + dir + "/players/full/" + id + ".png" : ""; }
   // a small player card: headshot in the team's color, "QB · OU" over the name (DJ, Nov 28: "include player positions"), one stat
-  // 4.14.2 (DJ, Dec 29, on Sengun and Doncic: "Show more stats here for the players maybe, otherwise it's duplicative of the one
-  // liners"): each card adds up to five numbers the one-liner doesn't have, straight from ESPN's box score, on the right of the name
-  // (under it when there's no room). A zero shows only where it says something (0-6 from three), never "0 blocks"
+  // 4.15.1 (DJ, Dec 29, on Sengun and Doncic: "Show more stats here for the players maybe, otherwise it's duplicative of the one
+  // liners"), then DJ on the first try: "better showing fg percentage and 3 point fg percentage. This is not a standard set of stats".
+  // So: one fixed set, the same for every player at that job, in the same order, in columns that line up from card to card.
+  // Basketball: FG%, 3P%, FT%, STL, BLK ("–" with no attempts). QB: C/ATT, AVG, INT, RUSH. RB: CAR, AVG, LONG, REC. WR and TE: REC,
+  // TGT, AVG, LONG (college has no targets: REC, AVG, LONG, TD). Defense: TKL, SACK, TFL, PD. Never plus/minus
   function qlCells(g, p) {
-    var c = [], v = p.v || {}, num = function (x) { var y = parseFloat(String(x == null ? "" : x).replace(/,/g, "")); return isNaN(y) ? 0 : y; };
-    if (p.bo) p.bo.slice(2).forEach(function (x) { var m = /^([\d.]+)\s+(.+)$/.exec(x); if (m) c.push([m[1], m[2]]); });
-    else if (BX_SPORT[g.league] === "bball") {
-      var att = function (x) { return /^\d+-[1-9]/.test(String(x || "")); }, h = (bx.live[g.id] || {}).hl, tx = String((h || HLC[g.id] || {}).text || (HLC[g.id] || {}).t || "");
-      if (p.fg && tx.indexOf(p.fg + " FG") < 0 && (p.said || "").indexOf(p.fg + " FG") < 0) c.push([p.fg, "FG"]);
-      if (att(v["3PT"])) c.push([v["3PT"], "3PT"]);
-      if (att(v.FT)) c.push([v.FT, "FT"]);
-      [["STL", "stl"], ["BLK", "blk"]].forEach(function (k) { if (num(v[k[0]]) && (p.said || "").indexOf(" " + k[1]) < 0) c.push([v[k[0]], k[0]]); });
-      if (/^[+-]?\d+$/.test(String(v["+/-"] || ""))) c.push([v["+/-"], "+/−"]);
-      if (num(v.TO) >= 4) c.push([v.TO, "TO"]);
-      if (num(v.MIN)) c.push([v.MIN, "MIN"]);
+    var c, v = p.v || {}, or = function (x, d) { return x == null || x === "" || x === "--" ? d : String(x); };
+    if (BX_SPORT[g.league] === "bball") {
+      var pct = function (x) { var m = /^(\d+)-(\d+)$/.exec(String(x || "")); return m && +m[2] ? Math.round(100 * m[1] / m[2]) + "%" : "–"; };
+      c = [[pct(v.FG), "FG%"], [pct(v["3PT"]), "3P%"], [pct(v.FT), "FT%"], [or(v.STL, "0"), "STL"], [or(v.BLK, "0"), "BLK"]];
+    } else if (p.bo) {
+      var d = qlDef(g, p.id); if (!d) return null;
+      c = [[or(d.TOT, "0"), "TKL"], [or(d.SACKS, "0"), "SACK"], [or(d.TFL, "0"), "TFL"], [or(d.PD, "0"), "PD"]];
     } else {
       var P = (p.gv || {}).passing || {}, R = (p.gv || {}).rushing || {}, C = (p.gv || {}).receiving || {}, y = Math.max(p.py, p.ry, p.cy);
-      if (p.py && y === p.py) {
-        if (P["C/ATT"]) c.push([P["C/ATT"], "C/ATT"]); c.push([String(p.int), "INT"]); if (num(P.AVG)) c.push([P.AVG, "YDS/ATT"]);
-        if (num(P.SACKS)) c.push([String(P.SACKS).split("-")[0], "SACKED"]); if (p.ry >= 10 && !/rush/.test(p.said || "")) c.push([String(p.ry), "RUSH YDS"]);
-      } else {
-        var A = y === p.ry ? R : C, B = y === p.ry ? C : R, run = y === p.ry;
-        if (num(run ? A.CAR : A.REC)) c.push([run ? A.CAR : A.REC, run ? "CAR" : "REC"]);
-        if (!run && num(A.TGTS)) c.push([A.TGTS, "TGT"]);
-        if (num(A.AVG)) c.push([A.AVG, "AVG"]); if (num(A.LONG)) c.push([A.LONG, "LONG"]);
-        if (run && p.cy >= 10 && !/rec yds/.test(p.said || "")) c.push([String(p.cy), "REC YDS"]);
-        if (!run && p.ry >= 10 && !/rush/.test(p.said || "")) c.push([String(p.ry), "RUSH YDS"]);
-      }
+      var job = p.py && y === p.py || p.pos === "QB" ? "QB" : /^(RB|FB|HB|TB)$/.test(p.pos) ? "RB" : /^(WR|TE)$/.test(p.pos) ? "WR" : y === p.ry ? "RB" : "WR";
+      c = job === "QB" ? [[or(P["C/ATT"], "–"), "C/ATT"], [or(P.AVG, "–"), "AVG"], [or(P.INT, "0"), "INT"], [or(R.YDS, "0"), "RUSH"]] :
+        job === "RB" ? [[or(R.CAR, "0"), "CAR"], [or(R.AVG, "–"), "AVG"], [or(R.LONG, "–"), "LONG"], [or(C.REC, "0"), "REC"]] :
+        g.league === "nfl" ? [[or(C.REC, "0"), "REC"], [or(C.TGTS, "–"), "TGT"], [or(C.AVG, "–"), "AVG"], [or(C.LONG, "–"), "LONG"]] :
+        [[or(C.REC, "0"), "REC"], [or(C.AVG, "–"), "AVG"], [or(C.LONG, "–"), "LONG"], [or(C.TD, "0"), "TD"]];
     }
-    if (!c.length) return null;
-    var w = el("div", "ql-cells"); c.slice(0, 5).forEach(function (x) { var k = el("i"); k.appendChild(el("b", null, x[0])); k.appendChild(el("small", null, x[1])); w.appendChild(k); });
+    var w = el("div", "ql-cells" + (c.length === 5 ? " five" : "")); c.forEach(function (x) { var k = el("i"); k.appendChild(el("b", null, x[0])); k.appendChild(el("small", null, x[1])); w.appendChild(k); });
     return w;
+  }
+  // a defender's row in ESPN's box score, by its column names
+  function qlDef(g, id) {
+    var out = null; ((((bx.live[g.id] || {}).sum || {}).boxscore || {}).players || []).forEach(function (t) { (t.statistics || []).forEach(function (gr) { if (gr.name !== "defensive") return;
+      (gr.athletes || []).forEach(function (r) { if (String((r.athlete || {}).id) !== String(id)) return; out = {}; (gr.labels || []).forEach(function (l, i) { out[l] = (r.stats || [])[i]; }); }); }); });
+    return out;
   }
   function qlMini(g, p, stat) {
     var c = el("div"); c.appendChild(pdFace({ name: p.full || p.n, head: p.head || qlHead(g, p.id) }, p.sd, g));
     var s = el("span"); s.appendChild(el("em", null, [p.pos, abbr(g, p.sd)].filter(Boolean).join(" · ")));
     s.appendChild(el("b", null, p.full || p.n)); s.appendChild(el("small", null, stat)); c.appendChild(s);
-    p.said = stat; var x = qlCells(g, p); if (x) c.appendChild(x); return c;
+    var x = qlCells(g, p); if (x) c.appendChild(x); return c;
   }
   // football: the player of the game (Box Office's top-rated player in the game, either team), then the next two
   function qlPotg(g, b, sum, win) {
@@ -219,7 +217,7 @@
     var box = el("div"), hero = el("div", "ql-hero"); hero.style.setProperty("--qc", hexOk(tc[star.sd]) ? tc[star.sd] : "var(--raise)");
     hero.appendChild(pdFace({ name: star.full, head: qlHead(g, star.id) }, star.sd, g)); var tx = el("div");
     tx.appendChild(el("span", "k", "⭐ Player of the game")); tx.appendChild(el("b", null, star.full));
-    tx.appendChild(el("p", null, [star.pos].concat(qlFbLine(star) ? [qlFbLine(star)] : []).filter(Boolean).join(" · "))); star.said = qlFbLine(star); hero.appendChild(tx); var hx = qlCells(g, star); if (hx) hero.appendChild(hx); box.appendChild(hero);
+    tx.appendChild(el("p", null, [star.pos].concat(qlFbLine(star) ? [qlFbLine(star)] : []).filter(Boolean).join(" · "))); hero.appendChild(tx); var hx = qlCells(g, star); if (hx) hero.appendChild(hx); box.appendChild(hero);
     if (rest.length) { var mini = el("div", "ql-mini"); rest.forEach(function (p) { mini.appendChild(qlMini(g, p, qlFbShort(p))); }); box.appendChild(mini); }
     return box;
   }
@@ -517,8 +515,6 @@
   function qlBbLine(p) {
     var bits = [p.pts + " pts"];
     if (p.reb >= 3) bits.push(p.reb + " reb"); if (p.ast >= 3) bits.push(p.ast + " ast");
-    if (p.stl >= 3) bits.push(p.stl + " stl"); if (p.blk >= 3) bits.push(p.blk + " blk");
-    if (bits.length < 4 && p.fg) bits.push(p.fg + " FG");   // the rating counts shooting, so it shows
     return bits.join(" · ");
   }
   function qlBbShort(p) {
@@ -530,7 +526,7 @@
     var tc = pdColors(g), box = el("div"), hero = el("div", "ql-hero"); hero.style.setProperty("--qc", hexOk(tc[star.sd]) ? tc[star.sd] : "var(--raise)");
     hero.appendChild(pdFace({ name: star.full, head: qlHead(g, star.id) }, star.sd, g)); var tx = el("div");
     tx.appendChild(el("span", "k", "⭐ Player of the game")); tx.appendChild(el("b", null, star.full));
-    tx.appendChild(el("p", null, [star.pos ? star.pos + " · " + abbr(g, star.sd) : abbr(g, star.sd), qlBbLine(star)].join(" · "))); star.said = qlBbLine(star); hero.appendChild(tx); var hx = qlCells(g, star); if (hx) hero.appendChild(hx); box.appendChild(hero);
+    tx.appendChild(el("p", null, [star.pos ? star.pos + " · " + abbr(g, star.sd) : abbr(g, star.sd), qlBbLine(star)].join(" · "))); hero.appendChild(tx); var hx = qlCells(g, star); if (hx) hero.appendChild(hx); box.appendChild(hero);
     if (rest.length) { var mini = el("div", "ql-mini"); rest.forEach(function (p) { mini.appendChild(qlMini(g, p, qlBbShort(p))); }); box.appendChild(mini); }
     return box;
   }
