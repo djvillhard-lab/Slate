@@ -108,7 +108,7 @@
         tap: ["#n3-bd", "#lineup-body .lo-board"], done: function () { return sheet("sheet-board"); }, at: ["#sheet-board"], go: slate },
       { title: "Change the day", ask: "Tap the right arrow.", text: "Tomorrow's slate. The arrows go back and ahead; the next stop brings you back to today.",
         tap: ['#n3-dr .n3-dra[aria-label="Next day"]'], done: function () { return state.date !== todayInHome(); }, when: function () { return nav3; }, go: slate },
-      { title: "Explore", ask: "Tap Explore, on the left of the bar.", text: "The day in sports: headlines, live games, the big games and the finals.",
+      { title: "Explore", ask: "Tap Explore, on the left of the bar.", text: "The day in sports: headlines, live games, the big games, and who was born or made history today.",
         tap: ['#n3-bar [data-p="news"]'], done: function () { return state.view === "news"; }, when: function () { return nav3; }, go: slate },
       { title: "Make Picks", ask: "Tap Make Picks.", text: "Call the winners on the day's best games. By week shows how you did.",
         tap: [".dv-tabs button:nth-child(2)"], done: function () { return typeof dv === "object" && dv.tab === "play"; }, when: function () { return nav3; },

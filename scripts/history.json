@@ -1,0 +1,359 @@
+{
+ "_note": "Slate's checked list for Explore's 'On this day' and retired birthdays (scripts/today.py). Every entry is checked against two sources before it goes in; the sources are in docs/pages/discover.md. Never add one from memory alone. A w (60 when left out) puts a name lower than stars playing now.",
+ "on": {
+  "12-30": [
+   {
+    "y": 1981,
+    "lg": "nhl",
+    "t": "Edmonton Oilers",
+    "h": "Gretzky gets 50 goals in 39 games",
+    "p": "Wayne Gretzky scored five times in a 7-5 win over the Flyers, the last into an empty net. No player had ever reached 50 goals so fast."
+   },
+   {
+    "y": 1990,
+    "lg": "nba",
+    "t": "Orlando Magic",
+    "h": "Scott Skiles hands out 30 assists",
+    "p": "The Magic beat the Nuggets 155-116. It is still the NBA record for one game."
+   },
+   {
+    "y": 2020,
+    "lg": "nba",
+    "t": "San Antonio Spurs",
+    "h": "Becky Hammon leads the Spurs",
+    "p": "She took over when Gregg Popovich was ejected, the first woman to act as head coach in an NBA game."
+   }
+  ],
+  "12-31": [
+   {
+    "y": 1988,
+    "lg": "nhl",
+    "t": "Pittsburgh Penguins",
+    "h": "Lemieux scores five goals five ways",
+    "p": "Mario Lemieux scored at even strength, on the power play, shorthanded, on a penalty shot and into an empty net. The Penguins beat the Devils 8-6."
+   },
+   {
+    "y": 1967,
+    "lg": "nfl",
+    "t": "Green Bay Packers",
+    "h": "The Packers win the Ice Bowl",
+    "p": "Bart Starr's sneak in the final seconds beat the Cowboys 21-17 for the NFL title. It was about 13 below zero at kickoff."
+   }
+  ],
+  "01-01": [
+   {
+    "y": 2008,
+    "lg": "nhl",
+    "t": "Pittsburgh Penguins",
+    "h": "Crosby wins the first Winter Classic",
+    "p": "Sidney Crosby scored in the shootout to beat the Sabres 2-1, outdoors in the snow in Buffalo."
+   }
+  ],
+  "01-02": [
+   {
+    "y": 1984,
+    "lg": "ncaaf",
+    "t": "Miami Hurricanes",
+    "h": "Miami stops Nebraska's two-point try",
+    "p": "Nebraska went for the win with 48 seconds left in the Orange Bowl. The pass was broken up and Miami won 31-30."
+   }
+  ],
+  "01-03": [
+   {
+    "y": 1993,
+    "lg": "nfl",
+    "t": "Buffalo Bills",
+    "h": "The Bills come back from 32 down",
+    "p": "Buffalo trailed the Oilers 35-3 in the third quarter and won 41-38 in overtime. It is still the biggest comeback in NFL playoff history."
+   },
+   {
+    "y": 2003,
+    "lg": "ncaaf",
+    "t": "Ohio State Buckeyes",
+    "h": "Ohio State wins the title in double overtime",
+    "p": "The Buckeyes beat Miami 31-24 in the Fiesta Bowl."
+   }
+  ],
+  "01-04": [
+   {
+    "y": 2006,
+    "lg": "ncaaf",
+    "t": "Texas Longhorns",
+    "h": "Vince Young runs Texas to the title",
+    "p": "His touchdown run on fourth down in the last half minute beat USC 41-38 in the Rose Bowl."
+   }
+  ],
+  "01-05": [
+   {
+    "y": 2003,
+    "lg": "nfl",
+    "t": "San Francisco 49ers",
+    "h": "The 49ers erase a 24-point deficit",
+    "p": "San Francisco came back to beat the Giants 39-38 in the wild card round."
+   }
+  ],
+  "01-06": [
+   {
+    "y": 2019,
+    "lg": "nfl",
+    "t": "Philadelphia Eagles",
+    "h": "The double doink",
+    "p": "Cody Parkey's last-second field goal hit the upright and the crossbar. The Eagles beat the Bears 16-15 in the wild card round."
+   }
+  ],
+  "01-07": [
+   {
+    "y": 1972,
+    "lg": "nba",
+    "t": "Los Angeles Lakers",
+    "h": "The Lakers win their 33rd in a row",
+    "p": "They beat the Hawks 134-90. It is still the longest winning streak in NBA history."
+   }
+  ],
+  "01-08": [
+   {
+    "y": 2000,
+    "lg": "nfl",
+    "t": "Tennessee Titans",
+    "h": "The Music City Miracle",
+    "p": "Frank Wycheck threw a lateral on a kickoff in the final seconds and Kevin Dyson ran it 75 yards. The Titans beat the Bills 22-16."
+   },
+   {
+    "y": 2018,
+    "lg": "ncaaf",
+    "t": "Alabama Crimson Tide",
+    "h": "Second and 26",
+    "p": "Tua Tagovailoa's overtime touchdown pass to DeVonta Smith beat Georgia 26-23 for the national title."
+   },
+   {
+    "y": 2011,
+    "lg": "nfl",
+    "t": "Seattle Seahawks",
+    "h": "Marshawn Lynch and the Beast Quake",
+    "p": "His 67-yard touchdown run finished off the Saints, 41-36, in the wild card round."
+   }
+  ],
+  "01-09": [
+   {
+    "y": 1972,
+    "lg": "nba",
+    "t": "Milwaukee Bucks",
+    "h": "The Bucks end the Lakers' 33-game streak",
+    "p": "Kareem Abdul-Jabbar had 39 points and 20 rebounds in a 120-104 win."
+   }
+  ],
+  "01-10": [
+   {
+    "y": 1982,
+    "lg": "nfl",
+    "t": "San Francisco 49ers",
+    "h": "The Catch",
+    "p": "Joe Montana found Dwight Clark in the back of the end zone with under a minute left. The 49ers beat the Cowboys 28-27 to reach their first Super Bowl."
+   }
+  ],
+  "01-11": [
+   {
+    "y": 1987,
+    "lg": "nfl",
+    "t": "Denver Broncos",
+    "h": "The Drive",
+    "p": "John Elway took the Broncos 98 yards to tie the AFC title game in Cleveland. Denver won 23-20 in overtime."
+   }
+  ],
+  "01-12": [
+   {
+    "y": 1969,
+    "lg": "nfl",
+    "t": "New York Jets",
+    "h": "Namath's Jets win Super Bowl III",
+    "p": "The Jets were underdogs by about 18 points and beat the Colts 16-7."
+   },
+   {
+    "y": 2013,
+    "lg": "nfl",
+    "t": "Baltimore Ravens",
+    "h": "The Mile High Miracle",
+    "p": "Joe Flacco's 70-yard touchdown pass to Jacoby Jones tied it late. The Ravens beat the Broncos 38-35 in double overtime."
+   }
+  ],
+  "01-14": [
+   {
+    "y": 1973,
+    "lg": "nfl",
+    "t": "Miami Dolphins",
+    "h": "The Dolphins finish 17-0",
+    "p": "They beat Washington 14-7 in Super Bowl VII, the only perfect season that ended with a Super Bowl win."
+   },
+   {
+    "y": 2018,
+    "lg": "nfl",
+    "t": "Minnesota Vikings",
+    "h": "The Minneapolis Miracle",
+    "p": "Stefon Diggs scored from 61 yards out as time ran out. The Vikings beat the Saints 29-24."
+   }
+  ]
+ },
+ "born": {
+  "12-30": [
+   {
+    "y": 1975,
+    "n": "Tiger Woods",
+    "lg": "golf",
+    "p": "Golf, 15 majors",
+    "f": "golf/462"
+   },
+   {
+    "y": 1935,
+    "n": "Sandy Koufax",
+    "lg": "mlb",
+    "t": "Los Angeles Dodgers",
+    "p": "Dodgers pitcher, 3 Cy Young Awards"
+   }
+  ],
+  "12-31": [
+   {
+    "y": 1941,
+    "n": "Alex Ferguson",
+    "lg": "epl",
+    "t": "Manchester United",
+    "p": "Manchester United manager, 13 league titles"
+   }
+  ],
+  "01-02": [
+   {
+    "y": 1963,
+    "n": "Edgar Martinez",
+    "lg": "mlb",
+    "t": "Seattle Mariners",
+    "p": "Mariners Hall of Famer, 2 batting titles"
+   }
+  ],
+  "01-03": [
+   {
+    "y": 1981,
+    "n": "Eli Manning",
+    "lg": "nfl",
+    "t": "New York Giants",
+    "p": "Giants quarterback, 2 Super Bowl MVPs",
+    "f": "nfl/5526"
+   }
+  ],
+  "01-04": [
+   {
+    "y": 1967,
+    "n": "David Toms",
+    "lg": "golf",
+    "p": "Golf, 2001 PGA champion",
+    "f": "golf/429",
+    "w": 36
+   }
+  ],
+  "01-05": [
+   {
+    "y": 1954,
+    "n": "Alex English",
+    "lg": "nba",
+    "t": "Denver Nuggets",
+    "p": "Nuggets Hall of Famer",
+    "w": 36
+   }
+  ],
+  "01-06": [
+   {
+    "y": 1960,
+    "n": "Howie Long",
+    "lg": "nfl",
+    "t": "Las Vegas Raiders",
+    "p": "Raiders Hall of Famer"
+   },
+   {
+    "y": 1982,
+    "n": "Gilbert Arenas",
+    "lg": "nba",
+    "t": "Washington Wizards",
+    "p": "Wizards guard, 3-time All-Star",
+    "f": "nba/974",
+    "w": 36
+   }
+  ],
+  "01-07": [
+   {
+    "y": 1985,
+    "n": "Lewis Hamilton",
+    "lg": "f1",
+    "p": "Formula 1, 7 championships",
+    "f": "rpm/868"
+   }
+  ],
+  "01-08": [
+   {
+    "y": 1971,
+    "n": "Jason Giambi",
+    "lg": "mlb",
+    "t": "Athletics",
+    "p": "2000 AL MVP with the A's",
+    "f": "mlb/3226"
+   }
+  ],
+  "01-09": [
+   {
+    "y": 1965,
+    "n": "Muggsy Bogues",
+    "lg": "nba",
+    "t": "Charlotte Hornets",
+    "p": "Hornets guard, 5-foot-3"
+   },
+   {
+    "y": 1980,
+    "n": "Sergio Garcia",
+    "lg": "golf",
+    "p": "Golf, 2017 Masters champion",
+    "f": "golf/158"
+   }
+  ],
+  "01-10": [
+   {
+    "y": 1938,
+    "n": "Frank Mahovlich",
+    "lg": "nhl",
+    "t": "Toronto Maple Leafs",
+    "p": "Maple Leafs Hall of Famer"
+   }
+  ],
+  "01-11": [
+   {
+    "y": 1987,
+    "n": "Jamie Vardy",
+    "lg": "epl",
+    "t": "Leicester City",
+    "p": "Won the 2016 league title with Leicester"
+   },
+   {
+    "y": 1952,
+    "n": "Ben Crenshaw",
+    "lg": "golf",
+    "p": "Golf, 2-time Masters champion",
+    "f": "golf/94"
+   }
+  ],
+  "01-12": [
+   {
+    "y": 1960,
+    "n": "Dominique Wilkins",
+    "lg": "nba",
+    "t": "Atlanta Hawks",
+    "p": "Hawks Hall of Famer, 2 dunk contest wins"
+   }
+  ],
+  "01-13": [
+   {
+    "y": 1957,
+    "n": "Mark O'Meara",
+    "lg": "golf",
+    "p": "Golf, won 2 majors in 1998",
+    "f": "golf/325",
+    "w": 36
+   }
+  ]
+ }
+}

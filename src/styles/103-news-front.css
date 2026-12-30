@@ -648,3 +648,18 @@ html .dv-whos .dv-lgc.on:not(#_):not(#_):not(#_) { background: var(--accent-fill
 .dv-pc.no b { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
 .dv-pg.pn { position: static; z-index: auto; touch-action: auto; overscroll-behavior: auto; display: flex; align-items: center; gap: 8px; }  /* 4.20.5: undoes the two-pane frame's own .pn (097-panes.css), which stretched this row over the whole screen */
  .dv-pg.pn b { font-weight: 900; color: var(--ink); } .dv-pg.pn span { flex: 1; min-width: 0; font-size: 12px; font-weight: 600; color: var(--muted); } .dv-pg.pn em { font-style: normal; font-weight: 900; color: color-mix(in srgb, #2BB673 75%, var(--ink)); }
+/* 4.21.0: cards about today (205-today.js) */
+.td .dv-hn { flex: 1; }
+.td-r { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.td-r + .td-r { padding-top: 10px; border-top: 1px solid var(--hair); }
+.td-m { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.dv .td-m h4 { font-size: 18px; line-height: 1.2; font-weight: 900; color: var(--ink); }
+.td-m b { font-size: 16px; line-height: 1.2; font-weight: 800; color: var(--ink); }
+.dv .td-m p { font-size: 14px; line-height: 1.4; font-weight: 500; color: var(--muted); }
+.td-f { flex: none; display: flex; align-items: flex-end; justify-content: center; width: 56px; height: 56px; border-radius: 8px; overflow: hidden; background: color-mix(in srgb, var(--c1) 55%, var(--raise)); }
+.td-f img { width: 134%; height: auto; max-width: none; background: none; }
+.td-f.lg { align-items: center; background: var(--raise); }
+.td-y { flex: none; min-width: 56px; font-size: 30px; line-height: 1; font-weight: 900; font-stretch: 66%; color: var(--ink); }
+.td-n { flex: none; display: flex; flex-direction: column; align-items: flex-end; }
+.td-n strong { font-size: 22px; line-height: 1; font-weight: 900; font-stretch: 66%; color: var(--ink); }
+.td-n em { font-style: normal; font-size: 11px; font-weight: 700; color: var(--dim); }

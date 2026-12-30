@@ -1016,6 +1016,7 @@
         rest = rest.filter(function (x) { return !x.free; }).concat(rest.filter(function (x) { return x.free; })).slice(0, 6);
         dvSec(wrap, "Headlines", (rest.length + 1) + (rest.length ? " stories" : " story")); wrap.appendChild(dvBreaking(brk)); used[brk.title] = 1; rest.forEach(function (x) { used[x.title] = 1; }); dvPairs(wrap, rest); any = true;
       }
+      dvDaily(wrap, 0);   // 4.21.0: the day's own cards, one between each part of the page (205-today.js)
       // live now
       var lives = nlLive().map(function (x) { return dvFromGame(x.g); }).filter(Boolean), gotdUp = function (a, b) { return (dvIsGotd(b) ? 1 : 0) - (dvIsGotd(a) ? 1 : 0); }; lives.sort(gotdUp);   // the Game of the day leads its list
       if (lives.length) { dvSec(wrap, "Live now", lives.length + (lives.length === 1 ? " game" : " games")); dvGrid(wrap, lives.slice(0, 6).map(function (o) { return dvSlateCard(o) || dvGame(o, "Live", "red", "", "", ""); })); any = true; }
@@ -1027,12 +1028,16 @@
         part.sort(function (a, b) { return gotdUp(a, b) || fin(a) - fin(b); }); part.forEach(function (o) { bigUp[o.ev || "-"] = 1; });
         if (part.length) { dvSec(wrap, x[1], all.length + (all.length === 1 ? " game" : " games") + (up ? ", " + up + " live above" : "")); dvGrid(wrap, part.map(function (o) { return dvSlateCard(o) || dvGame(o, "Big game", "gold", "", "", ""); })); any = true; }
       });
+      dvDaily(wrap, 1);
       // Claude's breakdowns
       var more = M.stories.filter(function (x) { return !used[x.title]; }).slice(0, 4); if (more.length) { dvSec(wrap, "More on the stories", String(more.length)); dvGrid(wrap, more.map(dvStory)); any = true; }
+      dvDaily(wrap, 2);
       // finished games, with Claude's recap
       var rc = M.recaps.filter(function (o) { return !bigUp[o.ev]; }).slice(0, 3); if (rc.length) { dvSec(wrap, "In the books", rc.length + (rc.length === 1 ? " final" : " finals")); dvGrid(wrap, rc.map(function (o) { return dvGame(o, "Final", "dim", "", o.text, o.title || "How it ended"); })); any = true; }
+      dvDaily(wrap, 3);
       // numbers
       var nums = M.nums.filter(dvOkNum).slice(0, 6); if (nums.length) { dvSec(wrap, "Stats", String(nums.length)); dvPairs(wrap, nums); any = true; }
+      dvDaily(wrap, 4);
       // the games: the week's board, the same for everyone, and a way in
       dvSec(wrap, "Make picks", ""); wrap.appendChild(dvBoard(rows, "This week")); var pr = dvRow(); pr.appendChild(dvBtn(listed.length ? "Make today's picks" : "Make picks", "more", true, function () { dv.tab = "play"; renderNews(true); window.scrollTo(0, 0); })); wrap.appendChild(pr);
       if (!any) none(M.loading ? "Loading Explore…" : "Nothing here yet today.");

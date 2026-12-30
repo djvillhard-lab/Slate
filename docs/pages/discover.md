@@ -239,3 +239,13 @@ DJ, of "Warriors send Draymond Green to Washington for Anthony Davis" under the 
 - Team: Slate's `team`, then the team Slate's headline names first, then ESPN's (`ncTeamOf`). ESPN's own headlines (`free`) work as before.
 - Photo: when ESPN's story is about another team than our headline and its caption matches only ESPN's headline (`nlOffPic`), `nlNamePic` looks in the league's feed for a photo of a person our headline names; none = no photo.
 - Of the day's 24 other stories, none had the wrong team; eight had no ESPN story in the feed to compare a photo with.
+
+## Cards about today (4.21.0, Dec 30, 2026)
+DJ: "the explore page should include stuff about today specifically. Birthdays, this day in history, etc."; then "these sections are too big or long for the feed. Maybe have them expandable" and "Mix them throughout the stories below".
+- **Rules from DJ:** a card is short, shows one thing, and opens on a tap ("Show N more"). The cards sit between Home's sections, never as one block.
+- **Five cards:** Born today, Milestone watch, On this day, One year ago, and "No. 30 on the 30th". Your teams' items come first; the best one shows closed.
+- **Code:** `205-today.js` (`dvDaily(wrap, n)` draws card n; five calls in `dvRender`), `.td*` in `103-news-front.css`. `scripts/today.py` writes `newsdeep/today-<day>` = { date, at, cards: [{ k, kind, items }] } once a day from 4 AM Central (tick.py). `python3 scripts/today.py 2026-12-30` prints a day without saving it.
+- **Sources:** ESPN rosters (birth dates, numbers), ESPN's scoreboard a year back, ESPN and NHL career totals, MLB's stats service. No Claude, nothing that costs money. Under-18s are left out.
+- **Milestones:** after the game starts, `settle` rewrites a milestone that was reached and removes one that wasn't.
+- **History is a list checked by hand** (`scripts/history.json`), never written by Claude on the day. `on` = moments by month and day, `born` = retired stars. It runs **Dec 30 to Jan 14 only (nothing for Jan 13)**: past that, On this day doesn't show until more days are added. Check each new entry against two sources. The old football games (1968 to 1984), Alex Ferguson and Frank Mahovlich were checked mostly against Wikipedia alone.
+- **Traps:** look at every headshot, because a wrong ESPN number shows another person. The class `pn` belongs to the two-pane frame. `dvToday` was already taken, hence `dvDaily`.

@@ -6,6 +6,19 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.21.0 (Dec 30, 2026)
+
+TestFlight: 4.3.1 (77), no new build (web only)
+
+What's new: Explore has cards about today (DJ: "the explore page should include stuff about today specifically").
+
+- Born today: players and legends with a birthday, their age and today's game if they play.
+- Milestone watch: who can reach a round career number today in the NBA or NHL. After the game it says he got there, or comes off the card.
+- On this day: a great moment from this date. One year ago: last year's best games and how they ended. The number of the day: who wears today's number.
+- Each card is short and opens with "Show more". They're spread between the stories, with your teams' players first, and new each morning.
+- Facts come from ESPN, the NHL, MLB and a history list checked ahead of time, not made up on the day. The history list runs through Jan 14 so far (nothing for Jan 13).
+- The app tour's Explore step mentions them.
+
 ## 4.20.5 (Dec 30, 2026)
 
 TestFlight: 4.3.1 (77), no new build (web only)

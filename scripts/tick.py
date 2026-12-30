@@ -1278,6 +1278,9 @@ def main():
         import soctranks; soctranks.run(now, sb_fields, sb_put, iso)
     except Exception as e: print("soccer ranks error", e)
     # heartbeat (Dec 16, 2026): the Project status page turns red when this run is more than 30 minutes late
+    try:  # Explore's cards about today: birthdays, milestones, this day (scripts/today.py, Web 4.21.0)
+        import today; today.run(now, sb_get, sb_fields, sb_put, iso)
+    except Exception as e: print("today cards error", e)
     sb_put("stats/tick", {"at": iso(now), "games": len(games)})
     print("writes:", WRITES or "none")
 
