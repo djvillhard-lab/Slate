@@ -1,11 +1,11 @@
   // ---------- Slate's analysis (3.314.0 as "Slate's read", renamed 3.316.0; DJ, Dec 27, 2026) ----------
-  // Short lines in a live football or basketball feed, about one a minute while play is moving: what to watch for or what just changed, sometimes
+  // Short lines in a live football, basketball or hockey feed, about one a minute while play is moving: what to watch for or what just changed, sometimes
   // with a call Slate then marks right or wrong. worker/read.js works out the numbers, the moments and the marks, and has Claude write the
   // sentence, once for everyone. This page only asks after a new play while it is open and on screen. Each line is its own card in the feed,
   // above the play it was written on, and stays there (DJ: "Keep the analysis in the feed as if it's its own card"). A card shows
-  // once its play is on the page, so a delayed feed never gives anything away. Football and basketball are
-  // open to everyone (RD_OPEN there and here).
-  var RD = {}, RD_OPEN = { football: true, bball: true };
+  // once its play is on the page, so a delayed feed never gives anything away. Football, basketball and hockey
+  // (NHL) are open to everyone (RD_OPEN there and here).
+  var RD = {}, RD_OPEN = { football: true, bball: true, hockey: true };
   function rdOn(g) { return RD_OPEN[BX_SPORT[g.league]] != null && !g.custom && (RD_OPEN[BX_SPORT[g.league]] || isAdmin() || localStorage.getItem("slate-user") === "tester") && !!slatePass(); }
   // called with every fresh summary (feedPoll in 145): n = how many plays ESPN's summary has. Asks when that number moved (basketball at most every 10 seconds), when another phone's line was still being written, or once when nothing has happened for 100 seconds (a long stoppage)
   function rdAsk(g, ev, n) {

@@ -95,7 +95,7 @@
     return [
       { title: "Your slate", ask: "Tonight's games, picked by your slate rules. Tap a game.", text: "This is the quick look: the line, players to watch, then the live score.",
         tap: ["#lineup-body .g"], cardOnly: true, done: function () { return !!tourFind(["#lineup-body .tray"]); }, at: ["#lineup-body .tray"], go: slate },
-      { title: "Full matchup", ask: "Tap Full matchup.", text: "Everything on one game: the preview, a live play by play, then the box score. Live football and basketball games get Slate\u2019s analysis among the plays.",
+      { title: "Full matchup", ask: "Tap Full matchup.", text: "Everything on one game: the preview, a live play by play, then the box score. Live football, basketball and hockey games get Slate\u2019s analysis among the plays.",
         tap: ["#lineup-body .tray-fm > *"], paneDone: true, done: function () { return state.view === "game"; }, at: ["#game-body"],
         go: function () { tourGo("lineup"); if (!tourFind(["#lineup-body .tray"])) { var g = tourFind(["#lineup-body .g .g-main", "#lineup-body .g"]); if (g) g.click(); } } },
       { title: "View", ask: "Back on your slate. Tap View.", text: "Pick a design, light or dark, and text size. Try a few, then tap Next.", solo: true,
@@ -123,7 +123,7 @@
         go: function () { tourRow(false); tourGo("lineup"); tourTop(); } },
       { title: "Search", ask: "Tap the magnifier.", text: "Find any team or player. Follow a player and their games go on your slate.",
         tap: ["#btn-find"], done: function () { return sheet("sheet-find"); }, at: ["#sheet-find"], go: slate },
-      { title: "Settings", ask: "Tap the gear.", text: "My slate holds your slate rules: teams, players and leagues. This tour lives under Help and about.", end: true,
+      { title: "Settings", ask: "Tap the gear.", text: "My slate holds your slate rules: teams, players and leagues. Send feedback is at the bottom. This tour lives under Help and about.", end: true,
         tap: ["#l-btn-settings", "#btn-settings"], done: function () { return state.view === "settings"; }, go: slate }
     ].filter(function (s) { return !s.when || s.when(); });
   }

@@ -6,6 +6,11 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.7.0 (Dec 29, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Live feed (DJ: "Add new hockey live feed and analysis for everyone"): Slate's analysis is on for everyone in live NHL games. A few lines a period, with predictions like who scores next or a player getting a goal, each marked right or wrong.
+- The app tour mentions it at Full matchup, and says where Send feedback is at Settings.
+
 ## 4.6.0 (Dec 29, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - What's new: Make Picks has a Yesterday button at the top of the day's card. It shows yesterday's games in the same grid as today's, with each final score and how your picks did: green for right, red for wrong. Keep going back a day at a time. (From Drew's feedback, DJ's idea.)

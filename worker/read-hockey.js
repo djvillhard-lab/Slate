@@ -1,4 +1,4 @@
-// Slate's analysis for hockey (4.5.0; DJ, Dec 30, 2026: "Add new hockey live feed and analysis for everyone"): the hockey half of worker/read.js.
+// Slate's analysis for hockey (4.7.0; DJ, Dec 29, 2026: "Add new hockey live feed and analysis for everyone"): the hockey half of worker/read.js.
 // ESPN's summary turned into plays, the moments worth a line, the numbers Claude is given, and the predictions with how each is marked.
 // ESPN's play clock counts up from the start of a period; everything here is turned into time left, like the score bar.
 import { avgOf, open2 } from "./read-past.js";
