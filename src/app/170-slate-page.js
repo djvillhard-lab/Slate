@@ -358,6 +358,7 @@
     // Search button can be drawn after the slate)
     if (!slSortPlace.q) { slSortPlace.q = 1; requestAnimationFrame(function () { slSortPlace.q = 0; slSortPlace(); }); setTimeout(slSortPlace, 400); }
     if (loading) return;
+    var gpm = td ? gpMine() : null; if (gpm) body.appendChild(gpm);  // DJ only: his Game of the day choice, one tap to change it (239-gotd-pick.js)
     var sg = suggestionBlock("slate"); if (sg) body.appendChild(sg);
     var myb = mybBlock(); if (myb) body.appendChild(myb);  // My bets: the ones you added yourself (3.86.0)
     var nlb = newsletterBlock(); if (nlb) body.appendChild(slNlFold(nlb));

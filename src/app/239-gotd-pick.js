@@ -18,6 +18,33 @@
     c.appendChild(go); c.appendChild(x); return c;
   }
   window.addEventListener("storage", function (e) { if (e.key === "slate-gotd-next" && $("gotd-card") && gpNext() > shiftDate(todayInHome(), 1)) $("gotd-card").remove(); });  // the open Duo's other page
+  // the way back in once a choice is saved (DJ, Dec 29: "Let me makes today's top game picks again"; on a card he picked reopening the
+  // choice from the slate): a row under the games, not a banner, so it never holds up another one. It shows what he chose for
+  // today (until that game starts) and tomorrow. Kept on the phone, so it's there at once; checked with the server once a visit.
+  function gpMine() {
+    if (!isAdmin() || !slatePass() || smOn()) return null;
+    var b = el("button", "gp-mine"); b.type = "button"; b.id = "gotd-mine"; gpMineFill(b);
+    b.addEventListener("click", function () { gpOpen(b.gpDay); });
+    if (!gp.asked) { gp.asked = true; gpAsk({ action: "picks" }, function (err, j) { if (err) { gp.asked = false; return; } gpKeep(j.picks); }); }
+    return b;
+  }
+  function gpSaved() { try { return JSON.parse(localStorage.getItem("slate-gotd-mine") || "{}") || {}; } catch (e) { return {}; } }
+  function gpKeep(ps) {
+    var o = {}, tm = shiftDate(todayInHome(), 1), d = tm; Object.keys(ps || {}).forEach(function (k) { if (k >= todayInHome()) o[k] = { id: ps[k].id, name: ps[k].name }; });
+    try { localStorage.setItem("slate-gotd-mine", JSON.stringify(o)); } catch (e) {}
+    while (o[d]) d = shiftDate(d, 1);   // a day picked on another phone: no banner for it here either
+    if (d > tm && d > gpNext()) { gpHold(d); if ($("gotd-card")) $("gotd-card").remove(); }
+    if ($("gotd-mine")) gpMineFill($("gotd-mine"));
+  }
+  function gpMineFill(b) {
+    var ps = gpSaved(), t = todayInHome(), tm = shiftDate(t, 1), sp = el("span"), tp = ps[t], g = tp && state.date === t ? games().filter(function (x) { return x.id === tp.id; })[0] : null;
+    var on = !!tp && !(g && Date.parse(g.start) <= Date.now()); b.gpDay = on ? t : tm; b.textContent = "";
+    sp.appendChild(el("b", null, "Your Game of the day"));
+    if (on) sp.appendChild(el("em", null, "Today: " + tp.name));
+    sp.appendChild(el("em", null, "Tomorrow: " + (ps[tm] ? ps[tm].name : "not picked yet")));
+    b.appendChild(icon("star")); b.appendChild(sp); b.appendChild(el("i", null, on || ps[tm] ? "Change" : "Pick"));
+  }
+  window.addEventListener("storage", function (e) { if (e.key === "slate-gotd-mine" && $("gotd-mine")) gpMineFill($("gotd-mine")); });
   function gpAsk(body, done) {
     body.pass = slatePass();
     fetch("/api/gotd", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
@@ -33,7 +60,7 @@
   function gpLocked() { return gp.day === gp.d.today && !!(gp.d.now && gp.d.now.id) && gpStarted(gpFind(gp.d.now.id)); }
   function gpGo(day) { var p = gp.d.picks[day] || {}; gp.day = day; gp.all = false; gp.q = ""; gp.err = ""; gp.id = p.id || ""; gp.tags = {}; (p.tags || []).forEach(function (t) { gp.tags[t] = 1; }); gp.note = p.note || ""; gpFill(true); }
   // the banner asks again on the first day from tomorrow without a pick
-  function gpMark() { var d = shiftDate(gp.d.today, 1), n = 0; while (gpPicked(d) && n++ < 7) d = shiftDate(d, 1); if (d > gpNext()) gpHold(d); if (gpNext() > shiftDate(gp.d.today, 1) && $("gotd-card")) $("gotd-card").remove(); }
+  function gpMark() { gpKeep(gp.d.picks); var d = shiftDate(gp.d.today, 1), n = 0; while (gpPicked(d) && n++ < 7) d = shiftDate(d, 1); if (d > gpNext()) gpHold(d); if (gpNext() > shiftDate(gp.d.today, 1) && $("gotd-card")) $("gotd-card").remove(); }
   function gpDayName(d) { var w = dayLabel(d); return w === "today" || w === "tomorrow" ? w.charAt(0).toUpperCase() + w.slice(1) : fmtDate(d, { weekday: "short", month: "short", day: "numeric" }); }
   function gpRow(g) {
     var r = el("button", "gp-row"), on = gp.id === g.id, o = gp.d.days[gp.day], top = el("span", "gp-top"), lk = gpStarted(g) && !on; r.type = "button";

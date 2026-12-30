@@ -1,6 +1,7 @@
 // DJ picks the Game of the day (DJ, Dec 29, 2026). Admin only; the feedback reader key may list, so a later thread can learn from
 // the picks (scripts/gotd.py --report).
 //   POST /api/gotd {pass, action: "list"}                        → {days, picks, now: today's gotd}
+//   POST /api/gotd {pass, action: "picks"}                       → {picks: {day: {id, name}}}   today and later, for the row on the slate
 //   POST /api/gotd {pass, action: "pick", day, id, tags, note}   → {pick, live}   live: today's slate changed right away
 // The games come from users/gotd-options (scripts/gotd.py, after the morning build); picks are kept in users/gotd-picks. A pick for
 // a later day is put on that day's slate by the morning build. One for today replaces slates/<day>.gotd here, and only that field,
@@ -28,6 +29,11 @@ export async function gotdRoute(env, p, { whoIs, getDoc, patchDoc, json }, now =
   const admin = !!p.pass && ((await whoIs(env, p.pass)) || {}).admin === true;
   if (!admin && !(p.action === "list" && p.key && (await shaHex(p.key)) === READER_HASH)) return json({ error: "Not allowed" }, 403);
   if (!env.SUPABASE_SECRET) return json({ error: "not set up" }, 503);
+  if (p.action === "picks") {
+    const all = ((await getDoc(env, "users/gotd-picks")) || {}).days || {}, out = {};
+    for (const d of Object.keys(all)) if (d >= ctDay(now)) out[d] = { id: all[d].id, name: all[d].name };
+    return json({ ok: true, picks: out });
+  }
   const today = ctDay(now), [opt, pk, cur] = await Promise.all([getDoc(env, "users/gotd-options"), getDoc(env, "users/gotd-picks"), curGotd(env, today)]);
   const days = {}, picks = (pk && pk.days) || {};
   for (const d of Object.keys((opt && opt.days) || {}).sort()) if (d >= today) days[d] = opt.days[d];
