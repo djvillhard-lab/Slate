@@ -373,21 +373,6 @@ def pct(g, side):
     tie = p[2] / 2 if len(p) > 2 and g.get("league") == "nfl" else 0   # an NFL tie is half a win, as in the standings; hockey's third number is overtime losses
     return (p[0] + tie) / sum(p) if len(p) > 1 and sum(p) >= 8 else None
 
-def best_game(games):
-    """The Game of the day out of every game that day: two winning teams (60% or better each), the best pair by record, football
-    counting a little extra. In college both teams must be ranked, or a pair of small schools with great records would win most
-    days. Soccer isn't judged (its records leave out the table). None when no game is big enough: next_best takes over. The reason says only what the
-    records say. src/app/292-scenes.js shows it."""
-    ps = [(g, pct(g, "away"), pct(g, "home")) for g in games]
-    ps = [(g, a, h, (a + h) / 2) for g, a, h in ps if a is not None and h is not None and g.get("league") not in SOCCER]
-    ok = [x for x in ps if min(x[1], x[2]) >= .6 and x[3] >= .65 and (x[0]["league"] not in COLLEGE or (x[0].get("awayRank") and x[0].get("homeRank")))]
-    if not ok: return None
-    g, _, _, avg = max(ok, key=lambda x: x[3] + (.06 if x[0]["league"] in FOOTBALL else 0))
-    same = [x for x in ps if x[0] is not g and x[0]["league"] == g["league"]]
-    top = same and all(x[3] < avg for x in same)   # "best records in the NFL today" says nothing when it's the only NFL game
-    return {"id": g["id"], "why": "records" if top else "ranked" if g["league"] in COLLEGE else "winning",
-            "awayRecord": g["awayRecord"], "homeRecord": g["homeRecord"]}
-
 def wld(g, side):
     """Wins, losses, ties. Soccer's record reads W-D-L; hockey's third number is overtime losses, so they are losses."""
     try: p = [int(x) for x in str(g.get(side + "Record") or "").split("-")]
@@ -396,22 +381,88 @@ def wld(g, side):
     x = p[2] if len(p) > 2 else 0
     return (p[0], x, p[1]) if g.get("league") in SOCCER else (p[0], p[1] + x, 0) if g.get("league") == "nhl" else (p[0], p[1], x)
 
-def next_best(games):
-    """The day's pick when no game clears best_game's bar (DJ, Dec 28, 2026: "Slate should always have a game of the day every day"):
-    the best pair by record, the weaker team counting double so a great team against a poor one doesn't win. Few games played pulls a
-    record toward even. Playoffs, football and national TV add a little. College games need a ranked team to come before the
-    other leagues, or an ordinary bowl would beat Boxing Day soccer. Every league counts, soccer too. The reason is one that is true of the pick."""
-    def val(g):
-        r = [(w + t / 2 + 2) / (w + l + t + 4) for w, l, t in (wld(g, "away"), wld(g, "home"))]
-        v = (sum(r) + min(r)) / 3 + (.1 if g.get("post") else 0) + (.06 if g["league"] in FOOTBALL else 0) + (.03 if any(t in NATIONAL_TV for t in g.get("tv") or []) else 0)
-        return (g["league"] not in COLLEGE or bool(g.get("awayRank") or g.get("homeRank")), v)
-    ok = [g for g in games if g.get("away") and g.get("home")]
-    if not ok: return None
-    g = max(ok, key=val); a, h = wld(g, "away"), wld(g, "home"); rk = [g.get("awayRank"), g.get("homeRank")]
-    why = "winning" if a[0] > a[1] and h[0] > h[1] else "ranked" if all(rk) else "post" if g.get("post") else "top25" if any(rk) else "pick"
-    return {"id": g["id"], "why": why, **{k: g[k] for k in ("awayRecord", "homeRecord") if g.get(k)}}
+def _won(g, side, even=4):
+    """Share of games won; a short record is pulled toward even, so 2-0 doesn't beat 24-6."""
+    w, l, t = wld(g, side); return (w + t / 2 + even / 2) / (w + l + t + even)
 
-GOTD_RULE = 3   # 2 (Dec 28, 2026): NFL ties count as half a win. 3 (same day): next_best, so every day has one. Raise it when best_game changes: a day left empty under an older rule is judged once more
+def _national(g): return any(t in NATIONAL_TV or t in ("Prime Video", "Netflix") for t in g.get("tv") or [])
+
+PLAYOFF_SIZE = {"nfl": 5, "ncaaf": 5, "intl": 5, "nba": 4, "mlb": 4, "ncaam": 4, "nhl": 3, "ucl": 3}   # the rest: 2
+def playoff_size(g):
+    """How big a playoff game is, 0 when it isn't one. A bowl outside the College Football Playoff isn't, nor is an FCS or an
+    invitational (NIT) game. Soccer: the Champions League and World Cup knockouts, and the finals of the other cups."""
+    lg, note, stage = g["league"], str(g.get("note") or ""), str(g.get("stage") or "")
+    if lg in SOCCER and lg != "mls":
+        ko = re.search(r"final|round-of|knockout", stage) and not re.search(r"qualif|preliminary", stage)
+        if not ko: return 0
+        if lg == "intl":
+            if "world cup" not in str(g.get("comp") or "").lower() or "qualif" in str(g.get("comp") or "").lower(): return 0
+        elif lg != "ucl" and stage != "final": return 0
+        note = stage.replace("-", " ")
+    elif not g.get("post"): return 0
+    elif lg == "ncaaf" and "college football playoff" not in note.lower(): return 0
+    elif lg in ("ncaam", "ncaaw") and not re.search(r"\bNCAA\b|march madness", note, re.I): return 0
+    elif "pro bowl" in note.lower() or "all-star" in note.lower(): return 0
+    n = note.lower()
+    if re.search(r"quarter-?finals?|round of 16|sweet (16|sixteen)|elite (8|eight)|divisional", n): step = .5
+    elif re.search(r"semi-?finals?|final four|\b(east\w*|west\w*|conference|afc|nfc|al|nl|alcs|nlcs) (conference )?(finals?|championship)|\b[an]lcs\b", n): step = 1
+    elif re.search(r"\bfinals?\b|super bowl|world series|stanley cup|national championship", n): step = 2
+    else: step = 0
+    return PLAYOFF_SIZE.get(lg, 2) + step
+
+def primetime(g):
+    """An NFL night game: 7 PM Eastern or later."""
+    t = parse(g.get("start")); return g["league"] == "nfl" and bool(t) and t.astimezone(CT).hour >= 18
+
+def both_losing(g): return all(w < l for w, l, _ in (wld(g, "away"), wld(g, "home")))
+
+def big_college(g):
+    """Two ranked teams, on national TV or both in the top 10."""
+    rk = [g.get("awayRank") or 0, g.get("homeRank") or 0]
+    return g["league"] in COLLEGE and all(rk) and (_national(g) or max(rk) <= 10)
+
+def size_key(g):
+    """How big the game is (DJ picked "By how big the game is", Dec 29, 2026: "I would choose primetime nfl above a lot of these college
+    games"): playoffs, then the NFL in primetime unless both teams have losing records, then big ranked college games, then the
+    rest. The two records settle it inside a group."""
+    lg, a, h = g["league"], _won(g, "away"), _won(g, "home")
+    rec = (a + h + min(a, h)) / 3   # the weaker team counts double: a great team against a poor one isn't a big game
+    ps = playoff_size(g)
+    if ps: return (3, ps, rec)
+    if primetime(g) and not both_losing(g): return (2, 0, rec)
+    if big_college(g):
+        # how high the two teams are ranked, football first, then men's basketball
+        return (1, (52 - g["awayRank"] - g["homeRank"]) / 50 + {"ncaaf": .4, "ncaam": .2}.get(lg, 0), rec)
+    # the rest: records first, with some help for football, national TV, ranked teams and bowls. College basketball records run
+    # high (soft early schedules), so they are marked down, and a college game without a ranked team or a bowl comes last
+    rk = bool(g.get("awayRank")) + bool(g.get("homeRank"))
+    v = rec + {"nfl": .12, "ncaaf": .06, "ncaam": -.15, "ncaaw": -.2}.get(lg, 0) + (.06 if _national(g) else 0) + .03 * rk + (.03 if g.get("post") else 0)
+    return (0, 1 if lg not in COLLEGE or rk else 0, v)
+
+def why_of(g, games):
+    """The reason shown for a game, true of it whatever its place (the words are SCN_WHY in src/app/292-scenes.js)."""
+    if playoff_size(g): return "playoff"
+    if primetime(g): return "prime"
+    if g.get("awayRank") and g.get("homeRank"): return "ranked"
+    a, h = pct(g, "away"), pct(g, "home")
+    if g["league"] not in SOCCER and a is not None and h is not None and min(a, h) >= .6:
+        rest = [(pct(x, "away"), pct(x, "home")) for x in games if x["id"] != g["id"] and x["league"] == g["league"]]
+        rest = [x + y for x, y in rest if x is not None and y is not None]
+        if rest and all(x < a + h for x in rest): return "records"
+    a, h = wld(g, "away"), wld(g, "home")
+    if a[0] > a[1] and h[0] > h[1]: return "winning"
+    return "post" if g.get("post") else "top25" if g.get("awayRank") or g.get("homeRank") else "pick"
+
+def by_size(games): return sorted((g for g in games if g.get("away") and g.get("home")), key=size_key, reverse=True)
+
+def best_game(games):
+    """The Game of the day: the biggest one, with the records it was picked on. There is always one (DJ, Dec 28, 2026: "Slate should
+    always have a game of the day every day"); None only without games."""
+    ok = by_size(games)
+    if not ok: return None
+    g = ok[0]; return {"id": g["id"], "why": why_of(g, games), **{k: g[k] for k in ("awayRecord", "homeRecord") if g.get(k)}}
+
+GOTD_RULE = 4   # 4 (Dec 29, 2026): by how big the game is. 2 (Dec 28, 2026): NFL ties count as half a win. 3 (same day): next_best, so every day has one. Raise it when best_game changes: a day left empty under an older rule is judged once more
 def gotd_due(p): return not p or (not p.get("id") and (p.get("rule") or 1) < GOTD_RULE) or bool(p.get("id") and "g" not in p)
 
 def gotd_facts(day, g):
@@ -438,7 +489,7 @@ def game_of_day(day):
     seen = {g["id"]: g for d in docs.values() for g in d.get("games") or [] if g.get("id") and g.get("league")}
     gs = list(seen.values())
     old = v.get("gotd") or {}
-    if not old.get("id"): v["gotd"] = {**(best_game(gs) or next_best(gs) or {"id": ""}), "rule": GOTD_RULE, "at": iso(datetime.datetime.now(UTC))}
+    if not old.get("id"): v["gotd"] = {**(best_game(gs) or {"id": ""}), "rule": GOTD_RULE, "at": iso(datetime.datetime.now(UTC))}
     if v["gotd"]["id"]:   # a pick that's already made only gets its facts filled in
         g = seen.get(v["gotd"]["id"]); fx = gotd_facts(day, g) if g else {}
         if fx is not None: v["gotd"] = {**v["gotd"], "g": fx}

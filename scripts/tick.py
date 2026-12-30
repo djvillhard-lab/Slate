@@ -970,7 +970,7 @@ def slates_work(now):
         return
     on = (d.get(f"slates/{today}") or {}).get("gotd")
     if loc.hour >= 4 and (SL.gotd_due(on) or (dj and dj.get("id") != on.get("id"))): pick_game(SL, today, dj)
-    if loc.hour >= 4 and (sb_fields(["users/gotd-options"], ["for"]).get("users/gotd-options") or {}).get("for") != today: game_options(SL, today)
+    if loc.hour >= 4 and (sb_fields(["users/gotd-options"], ["for", "rule"]).get("users/gotd-options") or {}) != {"for": today, "rule": SL.GOTD_RULE}: game_options(SL, today)
     # start times between builds (Nov 30, 2026): ESPN sets or moves kickoffs during the day, and a day built at 4 AM kept the old
     # time until the next morning. Two of today's four built days per tick, so each is checked about every 20 minutes
     pair = (loc.hour * 6 + loc.minute // 10) % 2

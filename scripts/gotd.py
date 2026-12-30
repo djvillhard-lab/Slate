@@ -23,34 +23,6 @@ def day_games(SL, day):
     return list({g["id"]: g for d in docs.values() for g in d.get("games") or [] if g.get("id") and g.get("league") and g.get("away") and g.get("home")}.values())
 
 
-def why_of(SL, g, games):
-    """The reason shown for a game, true whatever its place in the order (the words are SCN_WHY in src/app/292-scenes.js)."""
-    a, h, rk = SL.pct(g, "away"), SL.pct(g, "home"), [g.get("awayRank"), g.get("homeRank")]
-    if g["league"] not in SL.SOCCER and a is not None and h is not None and min(a, h) >= .6:
-        rest = [(SL.pct(x, "away"), SL.pct(x, "home")) for x in games if x["id"] != g["id"] and x["league"] == g["league"]]
-        rest = [(x + y) / 2 for x, y in rest if x is not None and y is not None]
-        if rest and all(x < (a + h) / 2 for x in rest): return "records"
-    if all(rk): return "ranked"
-    wa, wh = SL.wld(g, "away"), SL.wld(g, "home")
-    if wa[0] > wa[1] and wh[0] > wh[1]: return "winning"
-    return "post" if g.get("post") else "top25" if any(rk) else "pick"
-
-
-def order(SL, games):
-    """Every game, in the order Slate would pick them: its pick, then its pick if that game weren't there, and so on."""
-    rest, out = list(games), []
-    while rest:
-        b = SL.best_game(rest) or SL.next_best(rest)
-        if not b: break
-        g = next(x for x in rest if x["id"] == b["id"]); rest.remove(g); out.append(g)
-    return out
-
-
-def slate_pick(SL, games):
-    b = SL.best_game(games) or SL.next_best(games)
-    return {"id": b["id"], "why": b["why"]} if b else None
-
-
 def write_options(SL, today):
     """All games for the picker: Slate's pick first, then strong ones from a mix of leagues (top), then the rest in order."""
     days = {}
@@ -58,19 +30,15 @@ def write_options(SL, today):
         day = (datetime.date.fromisoformat(today) + datetime.timedelta(days=k)).isoformat()
         gs = day_games(SL, day)
         if not gs: continue
-        ranked, per, top = order(SL, gs), {}, []
+        ranked, per, top = SL.by_size(gs), {}, []
         for g in ranked:
             if len(top) < SHOW and per.get(g["league"], 0) < PER_LEAGUE: top.append(g["id"]); per[g["league"]] = per.get(g["league"], 0) + 1
         rows = []
         for g in ranked:
             r = {f: g[f] for f in KEEP if g.get(f) not in (None, "")}
-            r["tv"] = (g.get("tv") or [])[:2]; r["why"] = why_of(SL, g, gs); rows.append(r)
-        # Slate's own words for its pick, so the picker says what the app will say
-        sp = slate_pick(SL, gs)
-        for r in rows:
-            if sp and r["id"] == sp["id"]: r["why"] = sp["why"]
-        days[day] = {"slate": sp and sp["id"], "top": top, "games": rows}
-    SL.sb_put(OPTIONS, {"for": today, "at": SL.iso(datetime.datetime.now(SL.UTC)), "days": days})
+            r["tv"] = (g.get("tv") or [])[:2]; r["why"] = SL.why_of(g, gs); rows.append(r)
+        days[day] = {"slate": ranked[0]["id"], "top": top, "games": rows}
+    SL.sb_put(OPTIONS, {"for": today, "rule": SL.GOTD_RULE, "at": SL.iso(datetime.datetime.now(SL.UTC)), "days": days})
     return {d: len(v["games"]) for d, v in days.items()}
 
 
@@ -89,10 +57,9 @@ def settle(SL, day, pick):
         for x in (g, by.get(cur.get("id"))):
             t = x and SL.parse(x.get("start"))
             if t and t <= now: return None
-    sp = slate_pick(SL, gs)
-    why = sp["why"] if sp and sp["id"] == g["id"] else why_of(SL, g, gs)
-    new = {"id": g["id"], "why": why, **{k: g[k] for k in ("awayRecord", "homeRecord") if g.get(k)},
-           "by": "dj", "slate": cur.get("slate") or sp, "rule": SL.GOTD_RULE, "at": SL.iso(now)}
+    sp = SL.best_game(gs)
+    new = {"id": g["id"], "why": SL.why_of(g, gs), **{k: g[k] for k in ("awayRecord", "homeRecord") if g.get(k)},
+           "by": "dj", "slate": cur.get("slate") or {"id": sp["id"], "why": sp["why"]}, "rule": SL.GOTD_RULE, "at": SL.iso(now)}
     if cur.get("id") == g["id"] and cur.get("g"): new["g"] = cur["g"]
     elif hasattr(SL, "gotd_facts"):
         try:

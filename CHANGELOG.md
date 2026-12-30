@@ -6,6 +6,12 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.10.0 (Dec 29, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Game of the day (DJ: "I would choose primetime nfl above a lot of these college games"): Slate now picks it by how big the game is. Playoffs lead, then the NFL in primetime, then big ranked college games, then everything else. The teams' records break ties. An NFL night game between two losing teams doesn't get the boost.
+- An ordinary bowl isn't a playoff game. Only College Football Playoff games are.
+- The reasons match, like "NFL in primetime" and "Playoff game", and DJ's picker uses the same order. Days already picked don't change.
+
 ## 4.9.3 (Dec 29, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Picking the Game of the day (DJ: "Show me the order in which slate has picked for game of the day"): each game is numbered in the order Slate ranked it, with Slate's pick as 1. Show all games has the whole day in order. On DJ's account only.

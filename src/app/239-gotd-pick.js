@@ -27,6 +27,8 @@
   function gpFind(id) { return gpGames().filter(function (g) { return g.id === id; })[0]; }
   function gpPicked(day) { var p = gp.d && gp.d.picks[day]; return (p && p.id) || ""; }
   function gpCur() { return gpPicked(gp.day) || (gp.day === gp.d.today && gp.d.now && gp.d.now.id) || ""; }
+  // Slate's own pick: for today the one it really made this morning, for later days its number 1 so far
+  function gpSlate() { var n = gp.day === gp.d.today && gp.d.now; return (n && n.id && (n.by === "dj" ? (n.slate || {}).id : n.id)) || gp.d.days[gp.day].slate; }
   function gpStarted(g) { return !!g && Date.parse(g.start) <= Date.now(); }
   function gpLocked() { return gp.day === gp.d.today && !!(gp.d.now && gp.d.now.id) && gpStarted(gpFind(gp.d.now.id)); }
   function gpGo(day) { var p = gp.d.picks[day] || {}; gp.day = day; gp.all = false; gp.q = ""; gp.err = ""; gp.id = p.id || ""; gp.tags = {}; (p.tags || []).forEach(function (t) { gp.tags[t] = 1; }); gp.note = p.note || ""; gpFill(true); }
@@ -39,7 +41,7 @@
     // DJ (Dec 29): "Show me the order in which slate has picked for game of the day". The server's list is in Slate's order (scripts/gotd.py)
     var no = o.games.indexOf(g) + 1, nb = el("b", "gp-no", String(no)); nb.setAttribute("aria-label", "Slate's number " + no); top.appendChild(nb);
     top.appendChild(el("span", "gp-lg", info(g).tag));
-    if (o.slate === g.id) top.appendChild(el("span", "gp-tag", "Slate's pick"));
+    if (gpSlate() === g.id) top.appendChild(el("span", "gp-tag", "Slate's pick"));
     if (gpPicked(gp.day) === g.id) top.appendChild(el("span", "gp-tag you", "Your pick"));
     top.appendChild(el("span", "gp-when", (gpStarted(g) ? "Started " : "") + timeText(g.start) + ((g.tv || []).length ? " · " + g.tv[0] : "")));
     r.appendChild(top);
@@ -47,7 +49,7 @@
       var t = el("span", "gp-team"); t.appendChild(badgeFor(g[s + "Abbr"] || "", g[s], g[s + "Color"], g[s + "Alt"]));
       t.appendChild(el("b", null, (g[s + "Rank"] ? g[s + "Rank"] + " " : "") + (g[s + "Short"] || g[s]))); if (g[s + "Record"]) t.appendChild(el("i", null, g[s + "Record"])); r.appendChild(t);
     });
-    r.appendChild(el("span", "gp-why", [g.why === "pick" || (g.why === "post" && g.note) ? "" : SCN_WHY[g.why](g).replace(/ today$/, ""), g.note].filter(Boolean).join(" · ")));
+    r.appendChild(el("span", "gp-why", [g.why === "pick" || (/^(post|playoff)$/.test(g.why) && g.note) ? "" : SCN_WHY[g.why](g).replace(/ today$/, ""), g.note].filter(Boolean).join(" · ")));
     r.addEventListener("click", function () { gp.id = g.id; gp.err = ""; gpFill(); });
     return r;
   }
@@ -63,7 +65,7 @@
     var ids = o.top.slice(); [cur, gp.id].forEach(function (id) { if (id && ids.indexOf(id) === -1 && gpFind(id)) ids.unshift(id); });
     // the short list takes three games a league, so a number can be missing from it
     var gap = !gp.all && o.top.some(function (id, i) { return gs[i] && gs[i].id !== id; });
-    list.appendChild(el("p", "gp-msg gp-ord", "Numbered in Slate's order, mostly by the teams' records." + (gap ? " At most three games a league here, so some numbers are skipped." : "")));
+    list.appendChild(el("p", "gp-msg gp-ord", "Numbered in Slate's order, biggest game first: playoffs, primetime NFL, big ranked college games, then the rest." + (gap ? " At most three games a league here, so some numbers are skipped." : "")));
     var rows = el("div", "gp-rows"); rows.setAttribute("role", "radiogroup"); rows.setAttribute("aria-label", "Games");
     var draw = function () { rows.textContent = ""; var q = gp.q.trim().toLowerCase(), sh = gp.all ? gs.filter(function (x) { return !q || (x.away + " " + x.home + " " + info(x).tag + " " + info(x).name).toLowerCase().indexOf(q) !== -1; }) : gs.filter(function (x) { return ids.indexOf(x.id) !== -1; });
       sh.forEach(function (x) { rows.appendChild(gpRow(x)); }); if (!sh.length) rows.appendChild(el("p", "gp-msg", "No game matches that.")); };
@@ -78,7 +80,7 @@
       b.addEventListener("click", function () { if (gp.tags[t]) delete gp.tags[t]; else gp.tags[t] = 1; b.setAttribute("aria-checked", gp.tags[t] ? "true" : "false"); }); ch.appendChild(b); }); ft.appendChild(ch);
     var nt = el("input", "gp-in"); nt.type = "text"; nt.maxLength = 200; nt.placeholder = "Anything else Slate should know"; nt.setAttribute("aria-label", "Anything else Slate should know"); nt.value = gp.note; nt.addEventListener("input", function () { gp.note = nt.value; }); ft.appendChild(nt);
     if (gp.err) ft.appendChild(el("p", "gp-msg bad", gp.err));
-    var s = el("button", "gp-save", gp.busy ? "Saving…" : gpPicked(gp.day) === g.id ? "Save" : o.slate === g.id ? "Keep Slate's pick" : "Make it the Game of the day"); s.type = "button"; s.disabled = gp.busy; s.addEventListener("click", gpSave); ft.appendChild(s);
+    var s = el("button", "gp-save", gp.busy ? "Saving…" : gpPicked(gp.day) === g.id ? "Save" : gpSlate() === g.id ? "Keep Slate's pick" : "Make it the Game of the day"); s.type = "button"; s.disabled = gp.busy; s.addEventListener("click", gpSave); ft.appendChild(s);
   }
   function gpSave() {
     if (gp.busy) return; var day = gp.day, g = gpFind(gp.id); if (!g) return; gp.busy = true; gp.err = ""; gpFill();
