@@ -28,6 +28,7 @@
     ".find-star svg { width: 22px; height: 22px; }" +
     ".find-face { width: 42px; height: 42px; border-radius: 8px; background: var(--raise); overflow: hidden; display: grid; place-items: center; flex: none; font: 800 15px var(--font); color: var(--muted); }" +
     ".find-face img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }" +
+    ".find-lg { width: 40px; height: 40px; flex: none; display: grid; place-items: center; font: 800 12px var(--font); color: var(--muted); } .find-lg img { max-width: 32px; max-height: 32px; }" +
     ".find-g { display: grid; gap: 4px; flex: 1; min-width: 0; }" +
     ".find-g .ln { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; }" +
     ".find-g .ln .n { font-size: 15px; }" +
@@ -99,7 +100,7 @@
     return visibleGames().filter(function (g) {
       var names = normT([g.away, g.home, g.awayShort, g.homeShort].join(" "));
       if (alias && names.indexOf(alias) !== -1) return true;
-      var hay = normT([g.away, g.home, g.awayShort, g.homeShort, abbr(g, "away"), abbr(g, "home"), confOf(g, "away"), confOf(g, "home"), info(g).name, info(g).tag, (g.tv || []).join(" ")].join(" "));
+      var hay = normT([g.away, g.home, g.awayShort, g.homeShort, abbr(g, "away"), abbr(g, "home"), confOf(g, "away"), confOf(g, "home"), info(g).name, info(g).tag, g.note || "", (g.tv || []).join(" ")].join(" "));
       var words = hay.split(" ");
       if (qw.every(function (x) { return words.some(function (w) { return w.indexOf(x) === 0; }); })) return true;
       return q.length >= 4 && hay.indexOf(q) !== -1;
@@ -108,9 +109,10 @@
       return (r[ka] - r[kb]) || byStart(a, b);
     });
   }
-  function findGameRow(g) {
+  // tv: say the channel in place of the league (an answer to a question)
+  function findGameRow(g, tv) {
     var b = el("button", "find-row"); b.type = "button";
-    var sc = scoreRaw(g.id), st = status(g), has = sc && (sc.state === "in" || sc.state === "post");
+    var sc = scoreRaw(g.id), st = status(g), has = state.showScores && sc && (sc.state === "in" || sc.state === "post");
     var box = el("div", "find-g");
     sideOrder(g).forEach(function (s) {   // soccer: home on top (3.130.5)
       var ln = el("div", "ln");
@@ -125,7 +127,7 @@
     if (st.kind === "live") t = el("span", "t live", (sc && sc.detail) || "Live");
     else if (st.kind === "over") t = el("span", "t", "Final");
     else t = el("span", "t", timeText(g.start));
-    right.appendChild(t); right.appendChild(el("span", null, info(g).tag));
+    right.appendChild(t); right.appendChild(el("span", null, tv && st.kind !== "over" && (g.tv || [])[0] || info(g).tag));
     b.appendChild(right);
     b.setAttribute("aria-label", (g.awayShort || g.away) + " at " + (g.homeShort || g.home) + ", " + t.textContent + ". Open the matchup");
     b.addEventListener("click", function () { findClose(); openMatchup(g); });
@@ -174,6 +176,40 @@
     }
     return wrap;
   }
+
+  // ---- leagues and tournaments (4.14.0, DJ: "searching for a team or player or tournament or league"): a league opens its
+  // Explore page, a tour its standings, a tournament its bracket when it has one, else its Slate rule ----
+  var FIND_NICK = { epl: "epl english soccer football", ucl: "ucl uefa", uel: "uel uefa", ncaaf: "cfb ncaa football", ncaam: "cbb ncaa mens basketball", ncaaw: "wcbb ncaa womens basketball", intl: "world cup national teams friendlies", nfl: "football", nba: "basketball", nhl: "hockey", mlb: "baseball", golf: "golf", wgolf: "womens golf", f1: "f1 racing" };
+  var FIND_TOUR = [["ncaaf:cfp", "College Football Playoff", "cfp playoffs", "cfp"], ["ncaaf:bowls", "College football bowl games", "bowls"], ["ncaaf:confchamp", "College football conference championships", ""],
+    ["ncaam:ncaa", "Men's NCAA Tournament", "march madness final four"], ["ncaaw:ncaa", "Women's NCAA Tournament", "march madness final four"], ["ncaam:conftourn", "Men's conference tournaments", ""], ["ncaam:post", "NIT", "crown"],
+    ["nfl:sb", "Super Bowl", ""], ["nfl:playoffs", "NFL playoffs", "wild card"], ["nba:cup", "NBA Cup", "in season tournament"], ["nba:playoffs", "NBA playoffs", "play in finals"], ["nhl:playoffs", "Stanley Cup playoffs", "nhl"],
+    ["nhl:outdoor", "NHL outdoor games", "winter classic stadium series"], ["mlb:playoffs", "World Series and MLB postseason", "playoffs"], ["wnba:playoffs", "WNBA playoffs", ""], ["golf:majors", "Golf majors", "masters us open championship pga british"]];
+  function findPlaces(q) {
+    var ws = normT(q).split(" "), hit = function (t) { var h = normT(t).split(" "); return ws.every(function (w) { return h.some(function (x) { return x.indexOf(w) === 0; }); }); }, out = [];
+    if (ws.join("").length < 2) return out;
+    ORDER.concat(EV_ORDER).forEach(function (k) { var L = LEAGUES[k] || EV_SPORTS[k]; if (hit(L.name + " " + L.tag + " " + (FIND_NICK[k] || ""))) out.push({ lg: k, name: L.name, x: normT(L.name) === ws.join(" ") || normT(L.tag) === ws.join(" ") }); });
+    FIND_TOUR.forEach(function (t) { if (hit(t[1] + " " + t[2])) out.push({ ev: t[0], name: t[1], tour: t[3] }); });
+    return out.sort(function (a, b) { return (b.x ? 1 : 0) - (a.x ? 1 : 0); }).slice(0, 5);
+  }
+  function findPlaceRow(p) {
+    var b = el("button", "find-row"), sp = p.lg || p.ev.split(":")[0], tx = el("span", "tx"), n, sub, go; b.type = "button";
+    var i = el("span", "find-lg"), lo = agLogo(sp).querySelector("img"), tg = ((LEAGUES[sp] || EV_SPORTS[sp] || {}).tag || "").slice(0, 4);
+    if (lo) { lo.addEventListener("error", function () { i.textContent = tg; }); i.appendChild(lo); } else i.textContent = tg;
+    if (p.lg) {
+      n = visibleGames().filter(function (g) { return g.league === p.lg; }).length;
+      sub = LEAGUES[p.lg] ? (n ? n + (n === 1 ? " game " : " games ") : "No games ") + findDay() : "Tour";
+      go = LEAGUES[p.lg] ? function () { if (state.view !== "news") openSub("news"); dvGo(p.lg); } : glfHas(p.lg) ? function () { openStandings(p.lg); } : function () { askOpenRule("ev:" + p.lg); };
+    } else {
+      var gf = p.ev === "golf:majors", on = gf ? !!((((state.rules || {}).sports || {}).golf) || {}).majors : !!(state.rules || {}).events && evGroupOn(p.ev), br = p.tour && stdTours().some(function (t) { return t[0] === p.tour; });
+      n = gf ? 0 : visibleGames().filter(function (g) { return g.note && evGroup(eventKey(g), g.league) === p.ev; }).length;
+      sub = (n ? n + (n === 1 ? " game " : " games ") + findDay() + " · " : "") + (br ? "Bracket" : on ? "In your Slate rules" : "Not in your Slate rules");
+      go = br ? function () { openStandings(sp); SDG.tour = p.tour; sdgRedraw(); } : function () { askOpenRule(gf ? "ev:golf" : "events"); };
+    }
+    b.appendChild(i); tx.appendChild(el("span", "n", p.name)); tx.appendChild(el("span", "s", sub)); b.appendChild(tx);
+    b.addEventListener("click", function () { findClose(); go(); });
+    return b;
+  }
+  function findDay() { return state.date === todayInHome() ? "today" : fmtDate(state.date, { weekday: "long" }); }
 
   // ---- players: ESPN's search, a moment after typing stops ----
   function findPlayersSoon() {
@@ -232,11 +268,12 @@
     box.textContent = "";
     var q = FIND.q.trim();
     if (!normT(q)) {
-      box.appendChild(el("p", "find-note", "Find a team, a player, or a game on " + (state.date === todayInHome() ? "today's" : fmtDate(state.date, { weekday: "long" }) + "'s") + " schedule by team, conference or channel."));
+      box.appendChild(el("p", "find-note", "Find a team, a player, a league, a tournament, or a game on " + (state.date === todayInHome() ? "today's" : fmtDate(state.date, { weekday: "long" }) + "'s") + " schedule by team, conference or channel."));
       askDraw(box, ""); return;
     }
     var asked = askDraw(box, q);  // 3.330.0: a question or request (237-ask.js)
-    var teams = findTeams(q), gs = findGames(q), pk = normT(q), pc = FIND.cache[pk];
+    var teams = findTeams(q), gs = findGames(q), pk = normT(q), pc = FIND.cache[pk], pls = asked ? [] : findPlaces(q);
+    if (pls.length) { findHead(box, "Leagues and tournaments"); pls.forEach(function (p) { box.appendChild(findPlaceRow(p)); }); }
     if (teams.length) { findHead(box, "Teams"); teams.forEach(function (t) { box.appendChild(findTeamRow(t)); }); }
     if (gs.length) {
       var day = state.date === todayInHome() ? "Today" : fmtDate(state.date, { weekday: "short", month: "short", day: "numeric" });
@@ -252,11 +289,11 @@
     if (asked && !pc) return;
     if (pk.length >= 3) {
       if (pc && pc.list.length) { findHead(box, "Players"); pc.list.forEach(function (p) { box.appendChild(findPlayerRow(p)); }); }
-      else if (!pc || pc.busy) { if (!teams.length && !gs.length) findHead(box, "Players"); box.appendChild(el("p", "find-wait", "Looking up players…")); }
+      else if (!pc || pc.busy) { if (!teams.length && !gs.length && !pls.length) findHead(box, "Players"); box.appendChild(el("p", "find-wait", "Looking up players…")); }
       else if (pc.failed) box.appendChild(el("p", "find-wait", "Couldn't reach ESPN for players. Check the connection and try again."));
     }
     var waiting = pk.length >= 3 && (!pc || pc.busy);
-    if (!teams.length && !gs.length && !waiting && !(pc && pc.list.length) && !(pc && pc.failed)) {
+    if (!teams.length && !gs.length && !pls.length && !waiting && !(pc && pc.list.length) && !(pc && pc.failed)) {
       box.appendChild(el("p", "find-note", "Nothing matches “" + q + "”. Try a city, a nickname or a last name."));
     }
     if (pc && pc.list.length) box.appendChild(el("p", "find-src", "Players from ESPN."));

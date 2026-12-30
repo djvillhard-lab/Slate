@@ -4,12 +4,28 @@
   // ESPN's numbers. Changes wait for a tap and can be undone. What Slate can't answer can be sent to DJ through Send feedback.
   // Notes: docs/pages/search.md.
   var ASK = { q: "", busy: false, err: "", res: null, done: null, sent: "", all: false, seq: 0 };
-  var ASK_EX = ["Why is this game on my slate?", "Add today's playoff games", "Make sure the NBA playoffs are in my rules", "Who leads the NBA in assist-to-turnover ratio?"];
+  // sample questions (4.14.0, DJ: "Those are just examples"): made from the day's real games, the person's teams and what their
+  // rules leave out, each one of a kind Slate can answer. They change with the day.
+  function askExamples() {
+    var out = [], day = Number(state.date.slice(8)) || 0, gs = visibleGames(), mine = lineupGames().filter(function (g) { return !g.custom; }), of = function (a, k) { return a[(day + (k || 0)) % a.length]; };
+    if (mine.length) out.push("Why is " + askNames(of(mine)).replace(" @ ", " at ") + " on my slate?");
+    var up = gs.filter(function (g) { return status(g).kind === "upcoming"; }), when = " " + askWhen();
+    if (gs.some(function (g) { return status(g).kind === "live"; })) out.push("Which games are close right now?");
+    else if (up.some(function (g) { return g.awayRank && g.homeRank; })) out.push("Which ranked teams play each other" + when + "?");
+    else if (up.some(function (g) { return (g.tv || []).indexOf("ESPN") !== -1; })) out.push("What games are on ESPN" + when + "?");
+    var tm = myTeamList().filter(function (t) { return BX_SPORT[t.lg]; }); if (tm.length) out.push("When do the " + of(tm).name + " play next?");
+    var on = askOnRules(), off = ORDER.filter(function (k) { return LG_OPTS[k] && on.indexOf("lg:" + k) === -1 && gs.some(function (g) { return g.league === k; }); });
+    if (off.length) out.push("What would every " + LEAGUES[of(off)].name + " game add to my slate?");
+    out.push(of(["Make the text bigger", "Which alerts do I have on?", "Tell me about close finishes", "Hide scores so nothing gets spoiled"]));
+    var st = { nba: ["steals", "assist-to-turnover ratio", "blocks", "triple-doubles"], nfl: ["sacks", "passer rating", "rushing yards"], nhl: ["goals", "save percentage", "power play goals"], mlb: ["home runs", "ERA", "stolen bases"], epl: ["goals", "assists"], ncaaf: ["rushing yards", "passing yards"], ncaam: ["points a game", "rebounds a game"] };
+    var sl = Object.keys(st).filter(function (k) { return gs.some(function (g) { return g.league === k; }); }); if (sl.length) { var k = of(sl, 1); out.push("Who leads " + ((SOCCER[k] || k === "ncaaf" || k === "ncaam") ? (k === "epl" ? "the " : "") + LEAGUES[k].name.replace(/^College/, "college").replace(/Football$|Hoops$/, function (x) { return x.toLowerCase(); }) : "the " + LEAGUES[k].name) + " in " + of(st[k]) + "?"); }
+    return out;
+  }
   (function () {
     var st = document.createElement("style"); st.id = "ask-css"; st.textContent =
       ".ask-go:not(#_) { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 6px 16px; margin: 2px 0 8px; border: 0; border-radius: 16px; background: var(--accent-fill); color: var(--on-accent); font: 800 16px var(--font); text-align: left; box-shadow: var(--lg-hi); }" +
       ".ask-go svg { width: 18px; height: 18px; flex: none; } .ask-go:disabled { opacity: .7; }" +
-      ".ask-card { background: var(--raise); border-radius: 8px; padding: 12px; margin: 2px 0 12px; display: grid; gap: 8px; }" +
+      ".ask-card { background: var(--raise); border-radius: 8px; padding: 12px; margin: 2px 0 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }" +
       ".ask-card p { margin: 0; font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; } .ask-card p.b { font-weight: 800; } .ask-card p.m { font-size: 13px; color: var(--muted); }" +
       ".ask-card ul { margin: 0; padding: 0; list-style: none; } .ask-card li { display: grid; gap: 1px; padding: 8px 0; border-top: 1px solid var(--hair); font-size: 16px; font-weight: 800; } .ask-card li small { font-size: 13px; font-weight: 700; color: var(--muted); } .ask-card li.no { color: var(--muted); }" +
       ".ask-b { display: flex; flex-wrap: wrap; gap: 8px; } .ask-b button:not(#_) { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--lg-edge); background: var(--lg-fill); box-shadow: var(--lg-hi); color: var(--ink); font: 800 15px var(--font); }" +
@@ -35,9 +51,9 @@
     var q = FIND.q.trim(), pass = slatePass(); if (!q || (ASK.busy && askMine()) || !askOn()) return;   // a new question replaces one still waiting
     if (state.slateStatus === "loading" || !state.lineupLoaded || !state.settingsLoaded || !state.rules) { toast("Your slate is still loading. Try again in a moment."); return; }
     var my = ++ASK.seq, gs = games().slice().sort(byStart).slice(0, 260), day = state.date, inp = $("find-in"); if (inp) inp.blur();
-    var body = { pass: pass, q: q, day: day, today: todayInHome(), now: timeText(new Date().toISOString()), on: askOnRules(), games: gs.map(function (g, i) {
+    var body = { teams: state.teams.slice(0, 40), players: (state.players || []).slice(0, 40).map(function (p) { return p.name; }), pass: pass, q: q, day: day, today: todayInHome(), now: timeText(new Date().toISOString()), on: askOnRules(), games: gs.map(function (g, i) {
       var nm = function (s) { return (g[s + "Rank"] ? "#" + g[s + "Rank"] + " " : "") + g[s]; };
-      return [i, g.league, nm("away") + " @ " + nm("home"), timeText(g.start), (g.tv || []).slice(0, 4).join(", "), g.note || "", inLineup(g.id) ? 1 : 0];
+      return [i, g.league, nm("away") + " @ " + nm("home"), timeText(g.start), (g.tv || []).slice(0, 4).join(", "), g.note || "", inLineup(g.id) ? 1 : 0, askScore(g)];
     }) };
     ASK.q = q; ASK.busy = true; ASK.err = ""; ASK.res = null; ASK.done = null; ASK.all = false; findDraw();
     findFetch("/api/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }, 25000)
@@ -47,6 +63,17 @@
         else { j.day = day; j.ids = gs.map(function (g) { return g.id; }); ASK.res = j; }
         findDraw();
       }, function () { if (my !== ASK.seq) return; ASK.busy = false; ASK.err = "Slate's server didn't answer. Check the connection and try again."; findDraw(); });
+  }
+  // "live 88-85, 3rd 5:21" or "final 21-14", away first as the names are; without the numbers when the person hides scores
+  function askScore(g) {
+    var st = status(g).kind, sc = scoreRaw(g.id); if (st !== "live" && st !== "over") return "";
+    return (st === "live" ? "live" : "final") + (sc && state.showScores && sc.state !== "pre" ? " " + sc.a + "-" + sc.h : "") + (st === "live" && sc && sc.detail ? ", " + sc.detail : "");
+  }
+  // something still loading: look again until it's in, then draw once
+  var ASK_POLL = {};
+  function askPoll(key, busy) {
+    if (ASK_POLL[key]) return; var n = 0;
+    ASK_POLL[key] = setInterval(function () { if (busy() && n++ < 60) return; clearInterval(ASK_POLL[key]); delete ASK_POLL[key]; if (ASK.res) findDraw(); }, 250);
   }
   function askGames(nums) {
     var by = {}; games().forEach(function (g) { by[g.id] = g; });
@@ -94,6 +121,16 @@
       var v = Number(a.value), af = a.a === "after", ok = (af ? [0, 17, 18, 19, 20] : [0, 4, 6, 8, 10]).indexOf(v) !== -1 && a.value !== ""; if (!ok) return [];
       return [{ t: af ? (v ? "Only games starting at " + fmtHour(v) + " or later" : "Games at any time") : v ? "At most " + v + " games" : "No limit on games", s: "Slate rules, Limits", id: "limits", no: (af ? r.after : r.max) === v ? "Already set" : "", run: function () { state.rules[af ? "after" : "max"] = v; } }];
     }
+    if (a.a === "set") return askSetChange(a);
+    if (a.a === "player_add" || a.a === "player_remove") {
+      var add2 = a.a === "player_add", have = (state.players || []).filter(function (x) { return normT(x.name) === normT(a.key); })[0], P = add2 ? askPlayer(a.key, a.value) : have;
+      if (P === 1) return [{ wait: a.key }]; if (!P) return add2 ? [] : [{ t: "Stop following " + a.key, s: "Players you follow", no: "Not someone you follow" }];
+      var fol = isFavPlayer(P.id, P.lg);
+      return [{ t: (add2 ? "Follow " : "Stop following ") + P.name, s: [add2 ? P.team : P.teamName, (LEAGUES[P.lg] || {}).tag].filter(Boolean).join(" · "), tm: 1, no: fol === add2 ? (add2 ? "Already someone you follow" : "Not someone you follow") : "", run: function () {
+        state.players = (state.players || []).filter(function (x) { return !(String(x.id) === String(P.id) && x.lg === P.lg); });
+        if (add2) state.players = state.players.concat([{ id: String(P.id), name: P.name, lg: P.lg, team: "", teamName: P.team || "" }]).slice(-40);   // the team's letters are filled in by plrTeamsFresh
+      } }];
+    }
     if (a.a === "team_add" || a.a === "team_remove") {
       var t = findTeams(a.key)[0], ta = a.a === "team_add"; if (!t) return [];
       var lg = t.lg === "College" ? (COL_SPORT[a.value] ? a.value : findTeamLg(t)) : lgOfKnown(t), nm = t.name + (COL_SPORT[lg] ? " " + COL_SPORT[lg].toLowerCase() : "");
@@ -133,7 +170,7 @@
       if (!Object.keys(c).length) delete by[k];
     });
   }
-  function askSnap() { return { rules: clone(state.rules), added: state.lineup.added.slice(), removed: state.lineup.removed.slice(), teams: state.teams.slice(), day: state.date }; }
+  function askSnap() { return { rules: clone(state.rules), added: state.lineup.added.slice(), removed: state.lineup.removed.slice(), teams: state.teams.slice(), players: (state.players || []).slice(), day: state.date, un: [] }; }
   // how many games the rule changes add to or take off the day showing: tried out on a copy, then put back
   function askTry(chs) {
     var keep = state.rules, was = state.slateIds.length, n;
@@ -144,14 +181,128 @@
   function askApply(chs) {
     if (state.date !== ASK.res.day) { toast("You've moved to another day. Ask again."); return; }
     if (!state.lineupLoaded || !state.settingsLoaded) { toast("Your slate is still loading. Try again in a moment."); return; }
-    var before = askSnap(); chs.forEach(function (c) { c.run(); }); askSave();
+    var before = askSnap(); chs.forEach(function (c) { if (c.un) before.un.unshift(c.un()); c.run(); }); askSave();
     ASK.done = { n: chs.length, before: before, t: chs.map(function (c) { return c.t; }) }; findDraw();
   }
   function askUndo() {
     var b = ASK.done && ASK.done.before; if (!b) return;
     if (state.date !== b.day) { toast("Go back to " + fmtDate(b.day, { weekday: "long" }) + "'s slate to undo this"); return; }
-    state.rules = b.rules; state.teams = b.teams; state.lineup.added = b.added.slice(); state.lineup.removed = b.removed.slice();
+    b.un.forEach(function (f) { f(); }); state.rules = b.rules; state.teams = b.teams; state.players = b.players; state.lineup.added = b.added.slice(); state.lineup.removed = b.removed.slice();
     askSave(); ASK.done = { undone: true }; findDraw();
+  }
+
+  // ---- settings and alerts (4.14.0): each one's name, choices, what it is now, and how to change it ----
+  var ASK_SETS = null;
+  function askSets() { return ASK_SETS || (ASK_SETS = askSetsMake()); }   // made on first use: the designs' file comes after this one
+  function askSetsMake() {
+    var oo = { on: "On", off: "Off" }, names = function (o, f) { var r = {}; Object.keys(o).forEach(function (k) { r[k] = f(o[k]); }); return r; }, first = function (x) { return x[0]; };
+    // an alert for "my slate" and "my teams" goes on for whichever it covers
+    var al = function (n, paths) { return { n: n, al: 1, v: oo, get: function () { return paths.some(getPref) ? "on" : "off"; }, set: function (v) {
+      var on = v === "on"; if (on === paths.some(getPref) && (!on || state.notify.enabled)) return;
+      if (on) state.notify.enabled = true; paths.forEach(function (p) { setPref(p, on); }); if (paths[0].indexOf("liveAct") === 0) setPref("liveAct.on", on); saveNotify();
+    } }; };
+    var wide = function () { return isDuo ? "textSizeWide" : "textSize"; }, look = function () { applyLook(); saveLook(); };
+    return {
+      textSize: { n: "Text size", pg: "look", v: { auto: "Auto", xs: "XS", s: "S", m: "M", l: "L", xl: "XL" }, get: function () { return state[wide()] || state.textSize || "m"; }, set: function (v) { state[wide()] = v; look(); } },
+      theme: { n: "Theme", pg: "look", v: names(THEMES, first), get: function () { return lookKey(); }, set: function (v) { snowStop(); state.look = v; state.accent = THEMES[v][2]; look(); } },
+      accent: { n: "Accent color", pg: "look", v: names(ACCENTS, function (x) { return x.name; }), get: function () { return state.accent; }, set: function (v) { state.accent = v; look(); } },
+      design: { n: "Design", pg: "look", v: names(DESIGNS, first), get: function () { return DESIGN; }, set: function (v) { DESIGN = v; try { localStorage.setItem("slate-design", v); } catch (e) {} applyDesign(); applyLook(); } },
+      font: { n: "Font", pg: "look", v: names(FONTS, first), get: function () { return state.font || "archivo"; }, set: function (v) { state.font = v; applyFont(); saveLook(); } },
+      scores: { n: "Show scores", pg: "slate", v: oo, get: function () { return state.showScores ? "on" : "off"; }, set: function (v) { state.showScores = v === "on"; saveSettings(); } },
+      quickReads: { n: "Quick reads", pg: "slate", v: { para: "Paragraph", bullets: "Bullets" }, get: function () { return state.pvStyle || "para"; }, set: function (v) { state.pvStyle = v; saveSettings(); } },
+      worthALook: { n: "Worth a look", pg: "slate", v: oo, get: function () { return walRules().on ? "on" : "off"; }, set: function (v) { state.walRules = Object.assign({}, state.walRules || {}, { on: v === "on", on2: v === "on" }); saveSettings(); } },
+      watchingToo: { n: "Watching too", pg: "slate", v: oo, get: function () { return getPref("cowatch") === false ? "off" : "on"; }, set: function (v) { var b = document.querySelector('#cw-seg [data-v="' + v + '"]'); if (b) b.click(); } },
+      alertsOn: { n: "Alerts", al: 1, v: oo, get: function () { return state.notify.enabled ? "on" : "off"; }, set: function (v) { state.notify.enabled = v === "on"; saveNotify(); } },
+      starts: al("Game starting alerts", ["reminders.lineup", "reminders.myTeams"]), close: al("Close finish alerts", ["close.lineup", "close.myTeams"]), overtime: al("Overtime alerts", ["ot.lineup", "ot.myTeams"]),
+      finals: al("Final score alerts", ["finals.lineup", "finals.myTeams"]), goals: al("Goal alerts for my teams", ["goals.myTeams"]), lineups: al("Soccer lineup alerts", ["lineups.myTeams"]), upsets: al("Upset alerts", ["upsets.on"]),
+      special: al("Something special alerts", ["special.on"]), playerStarts: al("Alerts when a followed player's game starts", ["follow.start"]), playerFinals: al("Alerts with a followed player's final line", ["follow.final"]),
+      brief: al("Daily brief alert", ["brief.on"]), quiet: al("Quiet hours", ["quiet.on"]), lockScreen: al("Lock Screen scores", ["liveAct.lineup", "liveAct.myTeams"])
+    };
+  }
+  function askSetChange(a) {
+    var S = askSets()[a.rule], v = a.value, cur; if (!S || (S.al && !state.notifyLoaded)) return []; cur = S.get();
+    if (a.rule === "textSize" && (v === "bigger" || v === "smaller")) { var o = ["xs", "s", "m", "l", "xl"], i = o.indexOf(cur); if (i < 0) i = 2; v = o[Math.max(0, Math.min(4, i + (v === "bigger" ? 1 : -1)))]; }
+    if (!S.v[v]) return [];
+    var wake = S.al && v === "on" && a.rule !== "alertsOn" && !state.notify.enabled, same = cur === v && !wake;
+    return [{ t: S.n + ": " + S.v[v], s: same ? "" : (cur !== v ? "Now " + S.v[cur] : "") + (wake ? (cur !== v ? " · " : "") + "Also turns alerts on" : ""), no: same ? "Already set" : "", run: function () { S.set(v); }, un: function () {
+      if (S.al) { var was = clone(state.notify); return function () { state.notify = was; saveNotify(); }; }
+      var acc = state.accent, wd = state.textSizeWide; return function () { if (!S.v[cur] && a.rule !== "accent") return; S.set(cur); state.accent = acc; if (a.rule === "textSize" && isDuo) state.textSizeWide = wd; applyLook(); saveLook(); };
+    } }];
+  }
+  function askSetting(c, id, w) {
+    var Z = askSets(), S = Z[id], al = id === "alerts" || id === "alertsOn";
+    if ((al || (S && S.al)) && !state.notifyLoaded) { askP(c, "Your alert settings are still loading. Try again in a moment.", "b"); return true; }
+    if (al) {
+      var on = Object.keys(Z).filter(function (k) { return k !== "alertsOn" && Z[k].al && Z[k].get() === "on"; });
+      askP(c, !state.notify.enabled ? "All alerts are off." : on.length ? "Alerts are on for these:" : "Alerts are on, but none are picked.", "b");
+      if (state.notify.enabled && on.length) { var ul = el("ul"); on.forEach(function (k) { ul.appendChild(el("li", null, Z[k].n)); }); c.appendChild(ul); }
+    } else if (!S) return false;
+    else { askP(c, S.n + ": " + (S.v[S.get()] || S.get()) + ".", "b"); if (S.al && !state.notify.enabled) askP(c, "All alerts are off right now, so it isn't doing anything."); }
+    var pg = askPage({ page: al || S.al ? "alerts" : S.pg === "look" ? "look" : "mine" }); w.appendChild(askBtn(pg[0], pg[1])); c.appendChild(w); return true;
+  }
+
+  // ---- one player, team, table or game, answered with ESPN's own numbers instead of a link ----
+  function askPlayer(name, lg) {   // 1: still looking
+    var k = normT(name), c = FIND.cache[k]; if (k.length < 3) return null;
+    if (!c || c.busy) { findPlayers(k); askPoll("p" + k, function () { return (FIND.cache[k] || {}).busy; }); return 1; }
+    var hit = c.list.filter(function (p) { return !lg || p.lg === lg; }); return hit[0] || c.list[0] || null;
+  }
+  function askFacts(c, rows) { var ul = el("ul"); rows.forEach(function (r) { if (!r[1]) return; var li = el("li", null, r[1]); li.insertBefore(el("small", null, r[0]), li.firstChild); ul.appendChild(li); }); if (ul.children.length) c.appendChild(ul); }
+  function askPlayerCard(c, name, lg) {
+    var P = askPlayer(name, lg); if (P === 1) { askP(c, "Looking up " + name + "…", "m"); return 1; } if (!P) return 0;
+    c.appendChild(findPlayerRow(P)); if (!bxBase(P.lg)) return 1;
+    var d = plrLoad(P); if (d.busy && !d.a && !d.o) { askP(c, "Loading from ESPN…", "m"); askPoll("d" + P.id, function () { return d.busy; }); return 1; }
+    var sm = (d.a || {}).statsSummary || {}, o = d.o || {}, st = o.statistics || {}, sp = (st.splits || []).filter(function (x) { return x && (x.stats || []).length && !/project/i.test(x.displayName || ""); })[0];
+    askFacts(c, [["Season", (sm.statistics || []).slice(0, 4).map(function (x) { return (x.displayValue || "–") + " " + (x.shortDisplayName || x.abbreviation || ""); }).join(" · ")]]);
+    if ((st.labels || []).length && sp) { var box = el("div", "plr-sc"); box.appendChild(plrTable([""].concat(st.labels), [[sp.displayName || ""].concat(sp.stats)])); c.appendChild(box); }
+    var nx = (((o.nextGame || {}).league || {}).events || [])[0]; if (nx && nx.date && Date.parse(nx.date) > Date.now()) askFacts(c, [["Next game", (nx.shortName || nx.name || "") + " · " + plrWhen(nx.date)]]);
+    askP(c, "From ESPN.", "m"); return 1;
+  }
+  function askTeamCard(c, name, lg) {
+    var t = findTeams(name)[0]; if (!t) return 0;
+    lg = t.lg === "College" ? (COL_SPORT[lg] ? lg : findTeamLg(t)) : lgOfKnown(t);
+    c.appendChild(findTeamRow(t)); if (!lg || !BX_SPORT[lg]) return 1;
+    var T = { name: t.name, lg: lg }, k = tmKey(T); tmLoad(T); var x = tm.data[k]; if (!x) return 1;
+    if (!x.d) { askP(c, x.busy ? "Loading from ESPN…" : "ESPN's schedule didn't load.", "m"); if (x.busy) askPoll("t" + k, function () { return x.busy; }); return 1; }
+    var id = String((x.d.info || {}).id || (x.espn || {}).id || ""), said = function (e) {
+      if (!e) return ""; var q = (e.competitions || [])[0] || {}, me, op; (q.competitors || []).forEach(function (z) { if (String((z.team || {}).id) === id) me = z; else op = z; }); if (!me || !op) return "";
+      var on = (op.team || {}).displayName || "", vs = (q.neutralSite || me.homeAway === "home" ? "vs " : "at ") + on, d = new Date(e.date), sc = function (z) { return z.score && typeof z.score === "object" ? z.score.displayValue : z.score; };
+      var day = d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }), s0 = ((q.status || {}).type || {}).state;
+      if (s0 === "post") return (state.showScores ? (me.winner ? "Won " : op.winner ? "Lost " : "Drew ") + sc(me) + "-" + sc(op) + " " : "Played ") + vs + ", " + day;
+      if (s0 === "in") return "On now " + vs;
+      var tv = []; (q.broadcasts || []).forEach(function (b) { var n = (b.media || {}).shortName || (b.names || [])[0]; if (n && tv.indexOf(n) === -1) tv.push(n); });
+      return day + (e.timeValid === false || q.timeValid === false ? ", time not set" : ", " + timeText(e.date)) + " " + vs + (tv.length ? " on " + tv.slice(0, 2).join(", ") : "");
+    }, stt = function (e) { return ((((e.competitions || [])[0] || {}).status || {}).type || {}).state; };
+    var done = x.d.sched.filter(function (e) { return stt(e) === "post"; }), next = x.d.sched.filter(function (e) { return stt(e) === "in" || stt(e) === "pre" && Date.parse(e.date) > Date.now() - 4 * 36e5; })[0], I = x.d.info || {};
+    askFacts(c, [["Next game", next ? said(next) : "None scheduled"], ["Last game", said(done[done.length - 1])], ["Record", [I.recordSummary, I.standingSummary].filter(Boolean).join(", ")]]);
+    askP(c, "From ESPN.", "m"); return 1;
+  }
+  function askTable(c, op) {   // the division, conference or league table they mean; 0: not one Slate has
+    var lg = op.league, k = normT(op.name); if (SDG_LGS.indexOf(lg) === -1) return 0;
+    var isT = function (r) { return k && (normT(r.name) === k || normT(r.short) === k || teamMatch(r.name, op.name, lg)); };
+    var pick = function (gs) { return gs.filter(function (g) { return g.rows.some(isT); })[0] || (k ? gs.filter(function (g) { var n = normT(g.name); return n === k || n.indexOf(k) !== -1 || k.indexOf(n) !== -1; })[0] : null) || (gs.length === 1 ? gs[0] : null); };
+    var gr = null, lists = [!!SDG_DIV[lg] && lg !== "nba", false].concat(lg === "nba" ? [true] : []);
+    for (var i = 0; i < lists.length && !gr; i++) {
+      if (i && lists[i] === lists[0]) continue;
+      var d = sdgLoad(lg, lists[i]); if (!d.data) { if (d.busy) { (function (d) { askPoll("s" + lg, function () { return d.busy; }); })(d); askP(c, "Loading standings…", "m"); return 1; } continue; }
+      gr = pick(d.data);
+    }
+    if (!gr) return 0;
+    var at = gr.rows.map(isT).indexOf(true); askP(c, at >= 0 ? gr.rows[at].name + (k ? ": No. " : "") + (at + 1) + " in the " + gr.name + "." : "Top of the " + gr.name + ": " + gr.rows[0].name + ".", "b");
+    c.appendChild(sdgBox(gr, lg, isT, [], [])); askP(c, "From ESPN, in its order.", "m"); return 1;
+  }
+  function askList(c, p, gs) {
+    if (!games().length) { askP(c, "Slate hasn't loaded that day's games yet. Close this to see the day.", "b"); return; }
+    if (!gs.length) { askP(c, "No games " + askWhen() + " fit that.", "b"); if (p.open.page === "team") askTeamCard(c, p.open.name, p.open.league); return; }
+    var g = gs[0], sc = scoreRaw(g.id), st = status(g).kind, tv = (g.tv || []).slice(0, 2).join(" and "), nm = function (s) { return short(g, s); };
+    if (gs.length > 1) askP(c, gs.length + " games " + askWhen() + ":", "b");
+    else if (st === "over" || st === "live") {
+      var has = state.showScores && sc && (sc.state === "in" || sc.state === "post"), w = has && Number(sc.a) !== Number(sc.h) ? (Number(sc.a) > Number(sc.h) ? "away" : "home") : "", lo = w === "away" ? "home" : "away";
+      askP(c, !has ? askNames(g) + (st === "over" ? " is over." : " is on now.") : (w ? nm(w) + (st === "over" ? " beat " : " leads ") + nm(lo) + " " + (w === "away" ? sc.a + "-" + sc.h : sc.h + "-" + sc.a) : askNames(g) + (st === "over" ? " finished " : " is tied ") + sc.a + "-" + sc.h) + (st === "live" && sc.detail ? ", " + sc.detail : "") + (st === "live" && tv ? ". It's on " + tv : "") + ".", "b");
+    } else askP(c, askNames(g) + (st === "tbd" ? ": time not set" : " starts at " + timeText(g.start)) + (tv ? " on " + tv : "") + ".", "b");
+    var box = el("div"); gs.slice(0, ASK.all ? 60 : 6).forEach(function (x) { box.appendChild(findGameRow(x, true)); });
+    if (gs.length > 6 && !ASK.all) { var m = el("button", "ls-more", "Show all " + gs.length); m.type = "button"; m.addEventListener("click", function () { ASK.all = true; findDraw(); }); box.appendChild(m); }
+    c.appendChild(box);
   }
 
   // ---- the answer card ----
@@ -161,17 +312,14 @@
     var go = function (v) { return function () { findClose(); if (state.view !== v) { if (v === "lineup") setView(v); else openSub(v); } }; }, sp = function (pg) { return function () { findClose(); openSub("settings"); setPageOpen(pg); }; };
     return { scores: ["Open All games", go("games")], tv: ["Open On TV", go("tv")], news: ["Open Explore", go("news")], standings: ["Open Standings", go("standings")],
       stats: ["Open Stats", function () { if (stdOrder().indexOf(op.league) !== -1) LS.lg = op.league; findClose(); if (state.view === "stats") render(); else openSub("stats"); }], boxoffice: ["Open Box Office", go("moments")], teams: ["Open Teams", go("teams")],
-      rules: ["Open Slate rules", function () { askOpenRule(""); }], alerts: ["Open Notifications", go("notify")], settings: ["Open Settings", go("settings")], look: ["Open Look and text", sp("look")], account: ["Open Account", sp("account")], slate: ["Open your slate", go("lineup")] }[op.page];
+      rules: ["Open Slate rules", function () { askOpenRule(""); }], alerts: ["Open Notifications", go("notify")], settings: ["Open Settings", go("settings")], look: ["Open Look and text", sp("look")], account: ["Open Account", sp("account")], mine: ["Open My slate settings", sp("slate")], slate: ["Open your slate", go("lineup")] }[op.page];
   }
-  // a player or team page: the same rows Search shows, found by name. Returns how many it could draw (-1: still looking)
+  // a player, team or table, answered in place. Returns 0 when there's nothing to show
   function askRows(box, op, gs) {
     if (op.page === "game" && gs.length) { gs.slice(0, 4).forEach(function (g) { box.appendChild(findGameRow(g)); }); return gs.length; }
-    if (op.page === "team") { var t = findTeams(op.name).slice(0, 1); t.forEach(function (x) { box.appendChild(findTeamRow(x)); }); return t.length; }
-    if (op.page !== "player") return 0;
-    var k = normT(op.name), c = FIND.cache[k]; if (k.length < 3) return 0;
-    if (!c) { findPlayers(k); var w = setInterval(function () { if (!FIND.cache[k] || !FIND.cache[k].busy) { clearInterval(w); findDraw(); } }, 250); }
-    c = FIND.cache[k]; if (c.busy) { box.appendChild(el("p", "find-wait", "Looking up " + op.name + "…")); return -1; }
-    var ps = c.list.filter(function (p) { return !op.league || p.lg === op.league; }); (ps.length ? ps : c.list).slice(0, 2).forEach(function (p) { box.appendChild(findPlayerRow(p)); }); return c.list.length;
+    if (op.page === "team") return askTeamCard(box, op.name, op.league);
+    if (op.page === "standings") return askTable(box, op);
+    return op.page === "player" ? askPlayerCard(box, op.name, op.league) : 0;
   }
   function askSend(b) {
     var q = ASK.q; b.disabled = true; b.textContent = "Sending…";
@@ -195,6 +343,7 @@
         : lsRow(x.r, playerFace({ id: x.id, name: x.n, team: x.t, teamName: x.tn, color: x.c ? "#" + x.c : "" }, st.league), x.n, x.sub || [x.pos, x.t].filter(Boolean).join(" · "), x.v, x === mine, d.label, bxBase(st.league) ? function () { openPlayer({ id: x.id, lg: st.league, name: x.n }); } : null));
     });
     if (all.length > 5 && !ASK.all) { var m = el("button", "ls-more", "Show " + (st.side === "teams" ? "all " : "top ") + all.length); m.type = "button"; m.addEventListener("click", function () { ASK.all = true; findDraw(); }); box.appendChild(m); }
+    if (who && !mine && st.side === "players") askPlayerCard(box, st.name, st.league);
     c.appendChild(box); askP(c, [d.season, d.note, st.side === "teams" ? "Numbers from ESPN, ranked by Slate" : "From ESPN"].filter(Boolean).join(" · ") + ".", "m");
   }
   function askCant(c, p) {
@@ -221,8 +370,13 @@
     } else if (p.kind === "why" && !p.games.length) {
       askP(c, games().length ? "Slate has no game " + askWhen() + " that matches that." : "Slate hasn't loaded that day's games yet. Close this to see the day.", "b");
       if (p.open.page === "team") { var tb = el("div"); if (askRows(tb, p.open, [])) c.appendChild(tb); }
+    } else if (p.kind === "games") askList(c, p, gs);
+    else if (p.kind === "setting" && askSetting(c, p.rule, w)) { /* drawn */ }
+    else if (p.kind === "rule" && p.rule === "limits") {
+      askP(c, [state.rules.after ? "Your slate only takes games starting at " + fmtHour(state.rules.after) + " or later" : "Your slate takes games at any time", state.rules.max ? "stops at " + state.rules.max + " games" : "has no limit on how many"].join(", and ") + ".", "b");
+      askP(c, "Your teams' games always get on."); w.appendChild(rule("limits")); c.appendChild(w);
     } else if (p.kind === "rule" && (p.rule === "all" || !p.rule || [].concat.apply([], rlGroups().map(function (x) { return x[1]; })).indexOf(p.rule) !== -1)) {
-      if (p.rule === "all" || !p.rule) { askP(c, rulesSentence()); w.appendChild(rule("all")); }
+      if (p.rule === "all" || !p.rule) { askP(c, rulesSentence()); var ln = lineupGames().length; askP(c, ln ? "That's " + ln + (ln === 1 ? " game " : " games ") + askWhen() + ", with any you added or took off." : "Nothing is on your slate " + askWhen() + ".", "m"); w.appendChild(rule("all")); }
       else { var inf = rlInfo(p.rule); askP(c, inf.on ? rlName(p.rule) + " is one of your rules." : "You have no " + rlName(p.rule) + " rule.", "b"); if (inf.on) askP(c, "It picks: " + inf.sum + "."); askP(c, inf.on ? (inf.n ? "That's " + inf.n + (inf.n === 1 ? " game " : " games ") + askWhen() + "." : "Nothing fits it " + askWhen() + ".") : "Only games another rule picks, or ones you add, show up."); w.appendChild(rule(p.rule)); }
       c.appendChild(w);
     } else if (p.kind === "do") {
@@ -231,7 +385,8 @@
         if (!ASK.done.undone) { var dl = el("ul"); ASK.done.t.forEach(function (t) { dl.appendChild(el("li", null, t)); }); c.appendChild(dl); w.appendChild(askBtn("Undo", askUndo)); c.appendChild(w); }
         return c;
       }
-      var parts = p.actions.map(askChange), chs = [].concat.apply([], parts), todo = chs.filter(function (x) { return !x.no; });
+      var parts = p.actions.map(askChange), chs = [].concat.apply([], parts), todo = chs.filter(function (x) { return !x.no; }), wt = chs.filter(function (x) { return x.wait; })[0];
+      if (wt) { askP(c, "Looking up " + wt.wait + "…", "m"); return c; }
       // something in the request didn't match a real game, rule or team: say so instead of doing half of it silently
       var miss = parts.some(function (x) { return !x.length; }) || !parts.length;
       if (!chs.length) {
@@ -250,7 +405,7 @@
     else if (p.kind === "stats") { askP(c, "ESPN didn't have those numbers just now. Try again in a few minutes.", "b"); }
     else if (p.kind === "open") {
       var pg = askPage(p.open), bx = el("div"), n = askRows(bx, p.open, gs);
-      if (n) { askP(c, "You'll find that here:", "b"); c.appendChild(bx); } else if (pg) { askP(c, "You'll find that here:", "b"); w.appendChild(askBtn(pg[0], pg[1], true)); c.appendChild(w); } else { said = false; askCant(c, p); }
+      if (n) c.appendChild(bx); else if (pg) { askP(c, "You'll find that here:", "b"); w.appendChild(askBtn(pg[0], pg[1], true)); c.appendChild(w); } else { said = false; askCant(c, p); }
     } else { said = false; askCant(c, p); }
     if (said) askSendRow(c);
     return c;
@@ -265,9 +420,8 @@
     if (!askOn()) return false;
     if (!q) {
       findHead(box, "Or ask Slate");
-      ASK_EX.forEach(function (t, i) {
-        if (!i) { var g = lineupGames().filter(function (x) { return !x.custom; })[0]; if (!g) return; t = "Why is " + askNames(g).replace(" @ ", " at ") + " on my slate?"; }
-        var b = el("button", "ask-ex", t); b.type = "button"; b.addEventListener("click", function () { FIND.q = t; $("find-in").value = t; findDraw(); }); box.appendChild(b);
+      askExamples().forEach(function (t) {
+        var b = el("button", "ask-ex", t); b.type = "button"; b.addEventListener("click", function () { FIND.q = t; $("find-in").value = t; askGo(); if (!ASK.busy) findDraw(); }); box.appendChild(b);
       });
       return false;
     }

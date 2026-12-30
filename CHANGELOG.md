@@ -6,6 +6,14 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.14.0 (Dec 29, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+What's new:
+- Ask Slate (DJ: "Those are just examples") answers many more kinds of questions: which games are on, on ESPN, ranked or live, who won, when a team plays next, how a player is doing, and who is first in a division.
+- Ask about settings, or change them by asking: text size, light or dark, design, font, accent color, scores, and each kind of alert. You can also follow a player that way. Changes still wait for your tap and have an Undo.
+- The sample questions change every day, built from today's games and your teams. Tap one to ask it.
+- Search now finds leagues and tournaments too, like Premier League, March Madness or Super Bowl. This part is for everyone.
+
 ## 4.13.2 (Dec 29, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - One-liners: a soccer game that ends 0-0 always gets one (DJ, on Everton 0-0 Man City: "No one liner?"). When nothing stood out, the card stayed blank. It now shows each team's shots and shots on target, with who had more of the ball on top, like a live 0-0.

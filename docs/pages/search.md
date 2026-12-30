@@ -31,6 +31,16 @@ Questions and requests typed in the same box. Page: `src/app/237-ask.js`. Server
 - **Look up:** the Stats page's lists (`lgstats.js`) plus `EXTRA` in `ask.js`. Assist-to-turnover uses ESPN's own ranked order; if
   ESPN's order and the numbers shown disagree, there's no answer. Left out: college hoops assist-to-turnover (ESPN's list has no
   minimum), NHL time on ice (goalies come first), college rushing average (values missing). Current season only.
+- **Wider (4.14.0, DJ: "Those are just examples", then "ask about slate games and rules and settings"):**
+  - `games`: the games that fit a description, one game's score, time or channel (`askList`). The page sends each game's score and
+    clock, or only "live"/"final" when the person hides scores.
+  - A team (`askTeamCard`: next, last, record), a player (`askPlayerCard`: season line, next game) and a table (`askTable`) are
+    answered in place from ESPN, with the team page's, player page's and Standings page's own loaders.
+  - `setting` and the `set` action: `askSets()` lists every setting and alert it knows. A new setting goes there and in `HOW` in
+    `ask.js`. Following a player: `player_add`.
+  - Sample questions come from the day (`askExamples`), never a fixed list. A tap asks right away.
+- **Plain search** also finds leagues, tours and tournaments (`findPlaces`): Explore's league page, a tour's standings, a bracket, or the Slate rule.
+- **Still can't:** past seasons, careers, last N games, one game's player stats, comparing players, combined stats, injuries (it links the team).
 - **Can't:** says so, shows the closest page, and "Send this to DJ" posts to `/api/feedback` with page "Ask Slate".
 - **Another day:** "tomorrow" offers a button that opens that day and asks again, since games are read from the day showing.
 - **Cost and limit:** runs on a tap or Return only; counts toward the 10-a-day cap (none for DJ) and the daily budget.
