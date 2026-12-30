@@ -6,3 +6,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
+| DJ | Opening a box score or matchup (a flicker) | `src/app/140-game.js`, `110-box-score.js`, `070-navigation.js`, `docs/pages/loading.md` | Dec 30, 03:52 |
