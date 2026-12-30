@@ -56,8 +56,8 @@
       }
       // an early cup round (Coupe de France, Coppa Italia…) is a knockout but rarely a big game: it counts as a quiet reason
       why.forEach(function (x) { if (x.tag === "Knockout" && !/final|semi|quarter|round of (16|8)\b/i.test(String(g.note || "") + " " + String(g.stage || ""))) x.sc = 30; });
-      if (top) add(200, "Game of the day", why.length ? "" : (SCN_WHY[gotd.why] || SCN_WHY.pick)(g));
-      var bg = !top && bigN[g.id]; if (bg) add(25, "Big game", why.length ? "" : (SCN_WHY[bg.why] || SCN_WHY.pick)(g));
+      if (top) add(200, "Game of the day", why.length ? "" : gotdWhy(g, gotd.why));
+      var bg = !top && bigN[g.id]; if (bg) add(25, "Big game", why.length ? "" : gotdWhy(g, bg.why));
       if (!why.length) return;
       why.sort(function (a, b) { return b.sc - a.sc; });
       var fa = { adj: 0 }; try { fa = fbAdj(g, why[0].tag); } catch (e) {} if (fa.veto && !top) return;

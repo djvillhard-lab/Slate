@@ -15,7 +15,7 @@ import datetime, sys
 OPTIONS, PICKS = "users/gotd-options", "users/gotd-picks"
 DAYS, SHOW, PER_LEAGUE = 4, 8, 3
 KEEP = ("id", "league", "away", "home", "awayAbbr", "homeAbbr", "awayShort", "homeShort", "awayRecord", "homeRecord", "awayRank", "homeRank",
-        "awayColor", "homeColor", "awayAlt", "homeAlt", "start", "note")
+        "awayColor", "homeColor", "awayAlt", "homeAlt", "start", "note", "stage")
 
 
 def day_games(SL, day):

@@ -193,7 +193,7 @@ export async function daySlate(env, day, now, { getDoc, putDoc }) {
   if (pick) {
     const c = pick.g || {}, find = () => doc.games.find((g) => g.ev === String(c.ev || "")), can = pick.id && c.ev && PATHS[c.lg]; let read = true;
     if (can && !find()) { looks++; const e = await espnGame(c.lg, c.ev); if (e) { have[c.ev] = 1; await add(c, "gotd", e); } else read = false; }   // ESPN couldn't be read: the next ask tries again
-    if (read) { doc.games.forEach((g) => { delete g.gd; }); const g = can && find(); if (g) g.gd = pick.why || "pick"; doc.gdid = pick.id || "none"; }
+    if (read) { doc.games.forEach((g) => { delete g.gd; delete g.gn; delete g.gs; }); const g = can && find(); if (g) { g.gd = pick.why || "pick"; if (c.note) g.gn = String(c.note).slice(0, 120); if (c.stage) g.gs = String(c.stage).slice(0, 60); } doc.gdid = pick.id || "none"; }   // gn, gs: what the game is (its name and round), for the reason shown
   }
   // DJ, Dec 29, 2026 (picked "Both Make Picks and Suggestions" on a card): the day's big games, the same list Explore shows (slates/big,
   // scripts/slates.py), come before the write-up's. Only once today's list is settled. A lopsided one, or a football or basketball game

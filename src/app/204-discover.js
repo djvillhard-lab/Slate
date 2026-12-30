@@ -330,7 +330,13 @@
     return o.lg === g.league && Math.abs((o.ms || Date.parse(o.start) || 0) - Date.parse(g.start)) < 12 * 3600000 && teamMatch(o.away, g.away, o.lg) && teamMatch(o.home, g.home, o.lg);
   }
   function dvGotdGame() { var d = dvGotd(); if (!d) return null; var o = dvFromGame(d.g); if (state.date !== d.day) o.game = null; return o; }
-  function dvGotdTag(o) { var d = dvGotd(), w = o ? dvGdWhy(o) : "", r = el("div", "dv-gotd"); r.appendChild(el("span", null, "Game of the day")); if (!dv.at) r.appendChild(el("em", null, w ? (SCN_WHY[w] || SCN_WHY.pick)({ league: o.lg }) : (SCN_WHY[d.p.why] || SCN_WHY.pick)(d.g))); return r; }
+  // a listed game as the reason reads it: the app's own copy of the game when it is today's, else what the list keeps (gn: ESPN's name for the game, gs: its round)
+  function dvGdGame(o) {
+    var d = dvGotd(), x = o.ev && dvListed(o.ev) || o;
+    if (d && d.g.league === o.lg && teamMatch(o.away, d.g.away, o.lg) && teamMatch(o.home, d.g.home, o.lg) && Math.abs(Date.parse(x.start) - Date.parse(d.g.start)) < 12 * 3600000) return d.g;
+    return { league: o.lg, note: x.gn || "", stage: x.gs || "", start: x.start, awayRank: x.ak || 0, homeRank: x.hk || 0 };
+  }
+  function dvGotdTag(o) { var d = dvGotd(), w = o ? dvGdWhy(o) : "", r = el("div", "dv-gotd"); r.appendChild(el("span", null, "Game of the day")); if (!dv.at) r.appendChild(el("em", null, w ? gotdWhy(dvGdGame(o), w) : gotdWhy(d.g, d.p.why))); return r; }
   function dvSlateCard(o) {
     var g = o.game || games().filter(function (y) { return y.league === o.lg && teamMatch(o.away, y.away, o.lg) && teamMatch(o.home, y.home, o.lg); })[0]; if (!g) return null; var r = gameRow(g, "lineup", { peek: true }); r.classList.add("dv-sg");
     r.style.setProperty("--c1", nlHex(o.ac || g.awayColor) || "transparent"); r.style.setProperty("--c2", nlHex(o.hc || g.homeColor) || "transparent");

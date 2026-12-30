@@ -480,6 +480,8 @@ def gotd_facts(day, g):
             out = {"ev": str(e["id"]), "lg": g["league"], "away": g["away"], "home": g["home"], "start": g["start"], "tv": (g.get("tv") or [])[:2]}
             for k, s, f in (("aa", "away", "Abbr"), ("ha", "home", "Abbr"), ("ac", "away", "Color"), ("hc", "home", "Color"), ("ar", "away", "Record"), ("hr", "home", "Record"), ("ak", "away", "Rank"), ("hk", "home", "Rank")):
                 if g.get(s + f): out[k] = g[s + f]
+            for k in ("note", "stage"):   # what the game is, for the reason shown (gotdWhy in 292-scenes.js)
+                if g.get(k): out[k] = g[k]
             return out
     return {}
 

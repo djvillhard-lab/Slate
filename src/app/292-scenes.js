@@ -26,16 +26,51 @@
   // the Game of the day: one pick for everybody, made once each morning by scripts/slates.py (game_of_day) and kept all day, with
   // the records it was picked on (DJ, Dec 27, 2026). The page never picks: it only looks for that game among the games it's given,
   // so nothing plays when it isn't on your slate, or before the morning's pick is in.
-  var SCN_WHY = { records: function (g) { var n = info(g).name; return "Best pair of records in " + (/^(NFL|NBA|WNBA|NHL)$/.test(n) ? "the " : "") + n + " today"; }, ranked: function () { return "Two ranked teams"; }, winning: function () { return "Two winning teams"; },
+  var SCN_WHY = { records: function (g) { var n = info(g).name; return "Best pair of records in " + (/^(NFL|NBA|WNBA|NHL)$/.test(n) ? "the " : "") + n + " today"; }, ranked: function (g) { return g.awayRank && g.homeRank ? "Ranked matchup, No. " + g.awayRank + " vs. No. " + g.homeRank : "Two ranked teams"; }, winning: function () { return "Two winning teams"; },
     post: function () { return "Postseason game"; },
     playoff: function (g) { return SOCCER[g.league] && g.league !== "mls" ? "Knockout game" : "Playoff game"; }, prime: function () { return "NFL in primetime"; },  // by how big the game is (size_key in scripts/slates.py)
-    top25: function () { return "A top 25 team plays"; }, pick: function () { return "Slate's pick of today's games"; } };  // 3.319.1: the days nothing better can be said
+    top25: function (g) { var r = Math.min(g.awayRank || 99, g.homeRank || 99); return r < 26 ? "The No. " + r + " team in the country plays" : "A top 25 team plays"; }, pick: function () { return "Slate's pick of today's games"; } };  // 3.319.1: the days nothing better can be said
+  // DJ, Dec 30, 2026: "Want a better explanation for game of the day visual. Like tomorrows should say College Football Playoff or something".
+  // gotdOcc: the occasion, from ESPN's own name for the game (note), its round (stage) or the NFL's night; "" when it is an ordinary game.
+  // gotdWhy: what every place that shows the Game of the day says: the occasion first, else the reason it was picked. " · " splits it in two lines on the visual
+  var GOTD_RD = [[/quarter-?final|quarters/i, "quarterfinal"], [/semi-?final|semis\b/i, "semifinal"], [/knockout.round/i, "knockout round"], [/round.of.16/i, "round of 16"], [/round.of.32/i, "round of 32"], [/first.round|1st.round/i, "first round"], [/second.round|2nd.round/i, "second round"]];
+  function gotdRound(s) { var r = GOTD_RD.filter(function (x) { return x[0].test(s); })[0]; return r ? r[1] : ""; }
+  function gotdOcc(g, why) {
+    var n = String(g.note || "").replace(/ (Pres\.|presented|powered) by .*$/i, ""), L = g.league, big = /^(post|playoff)$/.test(why) || !!g.post, m, rd = gotdRound(n), nm = info(g).name;
+    var rk = g.awayRank && g.homeRank ? " \u00b7 No. " + g.awayRank + " vs. No. " + g.homeRank : "";
+    if (L === "ncaaf") {
+      if (/College Football Playoff|\bCFP\b/i.test(n)) { m = n.match(/(Fiesta|Cotton|Peach|Rose|Sugar|Orange) Bowl/i); return "College Football Playoff " + (/national championship/i.test(n) ? "national championship" : rd || "game") + (m ? " \u00b7 " + m[0] : ""); }
+      if (/^FCS Championship/i.test(n)) return rd ? "FCS playoff " + rd : "FCS national championship";
+      m = n.match(/(SEC|Big Ten|Big 12|ACC|American|Sun Belt|MAC|Mountain West|Pac-12|Conference USA|SWAC) Championship/); if (m) return m[0] + rk;
+      return big ? (n || "Bowl game") + rk : "";
+    }
+    if (/^ncaa[mw]$/.test(L)) {
+      if (/^(NCAA )?(Men's|Women's) Basketball Championship|^NCAA .*Tournament/i.test(n)) { m = n.match(/Sweet (16|Sixteen)|Elite (8|Eight)|Final Four|national championship/i); return "NCAA Tournament" + (m || rd ? ", " + (m ? m[0].replace(/^national championship$/i, "national championship") : rd) : "") + rk; }
+      return big && n ? n.replace(/ - /g, ", ") + rk : "";
+    }
+    if (L === "nfl") {
+      if (big) return /Super Bowl/i.test(n) ? n : /^[AN]FC /.test(n) ? n.replace(/ Playoffs?$/i, " playoff") : "NFL playoff game";
+      if (why !== "prime") return "";
+      var dt = new Date(g.start), wd = isNaN(dt) ? "" : new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "long", month: "numeric", day: "numeric" }).format(dt), nov = wd.match(/^Thursday, 11\/(\d+)$/);
+      return nov && nov[1] > 21 && nov[1] < 29 ? "NFL on Thanksgiving night" : /^(Sunday|Monday|Thursday)/.test(wd) ? wd.split(",")[0] + " Night Football" : "";
+    }
+    if (L === "nba" && /^NBA Cup/i.test(n)) return /Championship|Final$/i.test(n) ? "NBA Cup final" : rd ? "NBA Cup " + rd : "";
+    if (L === "nhl" && !big) return /Winter Classic|Stadium Series/i.test(n) ? n : "";
+    if (L === "mls") return !big || !n ? "" : n.split(" \u00b7 ").slice(0, 2).join(" \u00b7 ").replace("MLS Cup Playoffs", "MLS Cup playoffs");
+    if (SOCCER[L]) {
+      var st = String(g.stage || ""); if (why !== "playoff" || L === "intl" && !n) return "";
+      rd = /^final$/i.test(st) ? "final" : gotdRound(st) || rd; return rd ? (L === "intl" ? n.split(" \u00b7 ")[0] : nm) + " " + rd : "";
+    }
+    if (!big || !n) return big ? nm + " playoffs" : "";
+    return (/final|world series|[AN]L[CD]S|wild card|division|playoff/i.test(n) ? "" : nm + " playoffs \u00b7 ") + n.replace(/ - /g, ", ");
+  }
+  function gotdWhy(g, why) { return gotdOcc(g, why) || (SCN_WHY[why] || SCN_WHY.pick)(g); }
   function scnBigGame(gs) {
     var p = state.slate && state.slate.gotd, g = p && p.id && gs.filter(function (x) { return x.id === p.id; })[0];
     if (!g) return null;
     var rec = function (sd) { return p[sd + "Record"] || ""; };
     return { score: 1, g: g, why: pairText(g, function (sd) { return short(g, sd) + (rec(sd) ? " (" + rec(sd) + ")" : ""); }, " at ") + ", " + timeText(g.start), title: "Game of the day",
-      say: (SCN_WHY[p.why] || SCN_WHY.pick)(g) + (rec("away") && rec("home") ? "\n" + (status(g).kind === "over" ? "Coming in: " : "") + pairText(g, function (sd) { return short(g, sd) + " " + rec(sd); }, ", ").replace(" vs ", ", ") : "") };
+      say: gotdWhy(g, p.why).split(" \u00b7 ").join("\n") + (rec("away") && rec("home") ? "\n" + (status(g).kind === "over" ? "Coming in: " : "") + pairText(g, function (sd) { return short(g, sd) + " " + rec(sd); }, ", ").replace(" vs ", ", ") : "") };
   }
   // the scene to show now: the one being previewed, or the best approved one with a reason today
   function scnPick() {
@@ -105,13 +140,15 @@
     // where the card should stop: under the lamps and the words, and still clear of the bottom of the screen
     var from = window.scrollY, H = window.innerHeight, r = card ? card.getBoundingClientRect() : null;
     if (r && r.width < window.innerWidth - 60) { cap.style.left = r.left + "px"; cap.style.right = window.innerWidth - r.right + "px"; }  // two pages or two columns: the words stay over their card
+    // a short screen with a tall card (unfolded Duo, largest text): the lines under the title share one, so the words still fit above the card
+    if (r && H - 24 - r.height - cap.offsetHeight - 14 < 118) { var ln = [].slice.call(cap.querySelectorAll("span")); if (ln[1]) { ln[0].textContent = ln.map(function (x) { return x.textContent; }).join(" \u00b7 "); ln.slice(1).forEach(function (x) { x.remove(); }); } }
     var capH = cap.offsetHeight, top = 138 + capH + 14;
     if (r) top = Math.max(80, Math.min(top, H - 24 - r.height));
     var max = Math.max(0, document.documentElement.scrollHeight - H), to = r ? Math.max(0, Math.min(max, from + r.top - top)) : from, at = r ? r.top + from - to : H * .55, pad = DESIGN === "marquee" ? 8 : 0,  /* its cards have no box of their own */
        h = r ? r.height : 0;
     if (r) { hole.style.left = r.left - pad + "px"; hole.style.width = r.width + pad * 2 + "px"; hole.style.height = h + pad * 2 + "px"; hole.style.borderRadius = getComputedStyle(card).borderRadius; }
     else hole.classList.add("none");
-    cap.style.top = (!r ? 150 : at - capH - 14 >= 118 ? at - capH - 14 : Math.min(at + h + 14, H - capH - 12)) + "px";
+    cap.style.top = (!r ? 150 : at - capH - 14 >= (H < 600 ? 88 : 118) ? at - capH - 14 : Math.min(at + h + 14, H - capH - 12)) + "px";
     SCENES[k].draw(box, window.innerWidth / 2, at + h / 2);
     var t0 = performance.now(), me = SCN.play = { box: box, end: null };
     // glide there, then hold: a flick that is still coasting is brought back every frame
