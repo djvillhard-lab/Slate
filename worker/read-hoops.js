@@ -2,7 +2,7 @@
 // ESPN's summary turned into plays, the moments worth a line, the numbers Claude is given, and the calls with how each is marked.
 // Everything is counted from ESPN's own plays and box score. read.js does the rest (pace, writing, checking, saving) the same way for both sports.
 
-import { pastSay, avgOf, chance, open2 } from "./read-past.js";
+import { pastSay, avgOf, chance, open2, agrees } from "./read-past.js";
 
 const clean = (s) => String(s || "").replace(/\s+/g, " ").trim();
 const secs = (c) => { const m = /^(\d+):(\d+)/.exec(String(c || "")); return m ? +m[1] * 60 + +m[2] : parseFloat(c) || 0; };
@@ -59,12 +59,14 @@ export function hoopsSay(G, rd) {
   if (k === "take") return `The ${side(G, a)} take the lead before ${e}`;
   if (k === "cut5") return `The ${side(G, a)} get within 5 before ${e}`;
   if (k === "to20") return `The ${poss(side(G, a))} lead reaches 20 before ${e}`;
-  if (k === "out") return `The ${side(G, a)} outscore the ${side(G, a === "home" ? "away" : "home")} from here to ${e === "halftime" ? "halftime" : "when " + e}`;
+  if (k === "out") return `The ${side(G, a)} outscore the ${side(G, a === "home" ? "away" : "home")} ${e === "halftime" ? "from here to halftime" : "the rest of " + e.replace(/ ends$/, "") + (ORD.includes((/^the (\w+) ends$/.exec(e) || [])[1]) ? " quarter" : "")}`;
   if (k === "win") return `The ${side(G, a)} come back and win`;
   if (k === "by10") return `The ${side(G, a)} win by 10 or more`;
   const n = (G.names[a] || {}).name, t = String(rd.call).split(":")[2]; if (k === "pts") return `${n} reaches ${t} points`; if (k === "reb") return `${n} reaches ${t} rebounds`; if (k === "tri") return `${n} finishes with a triple-double`;
   return "";
 }
+// which team a prediction is good for, and what it's about (agrees in read-past.js). A player's points or rebounds take no side
+const hoopsView = (call) => { const [k, a] = String(call).split(":"); return /^(take|cut5|under10|out|to10|to20|lead|win|by10)$/.test(k) ? { side: a, idea: "score", long: /^(win|by10)$/.test(k) } : { side: "", idea: "" }; };
 export function hoopsMark(G, rd) {
   if (!rd.call) return null;
   const [k, a] = String(rd.call).split(":"), i = G.plays.findIndex((x) => x.id === rd.pid), none = G.over ? { r: 0, pid: "" } : null; if (i < 0) return none;
@@ -199,7 +201,8 @@ export function hoopsFacts(G, reads, last, past, stop) {
     if (n.reb >= 5 && n.reb < 10) offer(`reb:${s.id}:10`, ch("reb", 10), `${n.reb} rebounds now, ${Math.round(A("reb") || 0)} a game lately`);
     if (n.reb >= 4 && n.ast >= 4 && n.pts >= 8) offer(`tri:${s.id}`, ch("pts", 10) * ch("reb", 10) * ch("ast", 10), `${n.pts} points, ${n.reb} rebounds, ${n.ast} assists now`);
   });
-  return { sport: "hoops", women: G.women, facts: f, base, calls, stop, teams: T, pid: L.id };
+  const now = was.filter((x) => !x.res), views = now.map((x) => hoopsView(x.call));
+  return { sport: "hoops", women: G.women, facts: f, base, calls: calls.filter((c) => agrees(hoopsView(c.id), views, L.per >= G.reg)), held: now.map((x) => hoopsSay(G, x)).filter(Boolean), stop, teams: T, pid: L.id };
 }
 // the basketball half of the instructions (readPrompt in read.js)
 export const HOOPS_WORDS = {

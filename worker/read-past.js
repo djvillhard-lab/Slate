@@ -4,6 +4,10 @@
 
 // how often it came true, counted Dec 28, 2026 on 64 finished football and 82 finished basketball games (docs/pages/live-feed.md)
 const BAND = [.28, .6];
+// One view of the game at a time (DJ, Dec 30, 2026: "These predictions really contradict each other"): a new prediction has to agree with every one still open,
+// and not be the same idea again. Each prediction's view is { side: the team it's good for, or "", idea: what it's about, long: runs to the end of the game }.
+// final: the last period, when "before it ends" and "by the end of the game" are the same thing
+export const agrees = (v, open, final) => open.every((o) => !(v.side && o.side && v.side !== o.side) && !(v.idea && v.idea === o.idea && (final || !v.long === !o.long)));
 export const open2 = (p) => p >= BAND[0] && p <= BAND[1];   // not a long shot, not obvious
 const at = (rows, v) => (rows.find((r) => v <= r[0]) || [0, 0])[1];
 export const TD_FROM = [[5, .79], [10, .68], [20, .63], [30, .51], [40, .44], [50, .38], [60, .35], [70, .26], [80, .23], [100, .2]];

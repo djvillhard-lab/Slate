@@ -1,7 +1,7 @@
 // Slate's analysis for hockey (4.7.0; DJ, Dec 29, 2026: "Add new hockey live feed and analysis for everyone"): the hockey half of worker/read.js.
 // ESPN's summary turned into plays, the moments worth a line, the numbers Claude is given, and the predictions with how each is marked.
 // ESPN's play clock counts up from the start of a period; everything here is turned into time left, like the score bar.
-import { avgOf, open2 } from "./read-past.js";
+import { avgOf, open2, agrees } from "./read-past.js";
 
 const clean = (s) => String(s || "").replace(/\s+/g, " ").trim();
 const secs = (c) => { const m = /^(\d+):(\d+)/.exec(String(c || "")); return m ? +m[1] * 60 + +m[2] : 0; };
@@ -45,7 +45,7 @@ const LONG = /^(next|win|by2|by3|tot|sog|goal|pt|sv):/;
 const side = (G, s) => (G.teams[G.sides[s]] || {}).name || "", other = (s) => (s === "home" ? "away" : "home");
 export function hockeySay(G, rd) {
   const [k, a, n] = String(rd.call || "").split(":"), p = G.plays.find((x) => x.id === rd.pid), e = p ? (p.per > 3 ? "overtime" : "the " + perN(p.per)) + " ends" : "", who = (G.names[a] || {}).name; if (!p) return "";
-  return { next: `The ${side(G, a)} score the next goal`, g1: `A goal before ${e}`, g2: `Two more goals before ${e}`, tie: `The ${side(G, a)} pull even before ${e}`, out: `The ${side(G, a)} outshoot the ${side(G, other(a))} from here to when ${e}`, win: `The ${side(G, a)} come back and win`,
+  return { next: `The ${side(G, a)} score the next goal`, g1: `A goal before ${e}`, g2: `Two more goals before ${e}`, tie: `The ${side(G, a)} pull even before ${e}`, out: `The ${side(G, a)} outshoot the ${side(G, other(a))} the rest of ${e.replace(/ ends$/, "")}`, win: `The ${side(G, a)} come back and win`,
     by2: `The ${side(G, a)} win by 2 or more`, by3: `The ${side(G, a)} win by 3 or more`, tot: `This game gets to ${a} goals`, sog: `The ${side(G, a)} reach ${n} shots on goal`, goal: `${who} scores a goal before this one is over`, pt: +n === 1 ? `${who} gets a goal or an assist` : `${who} finishes with ${n} points or more`, sv: `${who} reaches ${n} saves` }[k] || "";
 }
 // a player's numbers today, counted from the plays; ESPN's box score, when there is one, has the last word
@@ -55,6 +55,8 @@ export function skater(G, id) {
 }
 const saves = (G, id) => { const b = G.box[id]; return b && int(b.saves) >= 0 ? int(b.saves) : G.plays.filter((x) => x.kind === "shot" && x.saver === id).length; };
 const sog = (P, tid) => P.filter((x) => x.sog && x.tid === tid).length;
+// which team a prediction is good for, and what it's about (agrees in read-past.js). A skater's goal or point takes no side
+const hockeyView = (call) => { const [k, a] = String(call).split(":"), idea = /^(next|tie|win|by2|by3)$/.test(k) ? "score" : /^(sog|out|sv)$/.test(k) ? "shots" : /^(g1|g2|tot)$/.test(k) ? "goals" : ""; return { side: idea && !/^(sv|g1|g2|tot)$/.test(k) ? a : "", idea, long: /^(win|by2|by3|sog|sv|tot)$/.test(k) }; };
 export function hockeyMark(G, rd) {
   if (!rd.call) return null;
   const [k, a, n] = String(rd.call).split(":"), i = G.plays.findIndex((x) => x.id === rd.pid), none = G.over ? { r: 0, pid: "" } : null; if (i < 0) return none;
@@ -174,7 +176,8 @@ export function hockeyFacts(G, reads, last, past, stop) {
       const pg = pois(g * min / 60, 1) * .78; if (!o.g) offer(`goal:${o.id}`, pg, `no goals today, ${Math.round(g * 12)} in his last 12 games`, .2); const n = o.p + 1, pn = pois(p * min / 60, 1) * (n > 1 ? .9 : 1); if (n <= 4) offer(`pt:${o.id}:${n}`, pn, `${count(o.p, "point")} today, about ${Math.round(p * 10)} every 10 games lately`); if (calls.length > c) pl++; });
     T.forEach((t) => { const id = goalieOf(G, t.id), a = avgOf(PP[id], "sv"); if (a == null || L.T < 900) return; const sv = saves(G, id), mu2 = (a * .6 + sv / (L.T / 3600) * .4) * min / 60; for (const n of [40, 35, 30]) { const pr = phi((mu2 + sv - n + .5) / Math.sqrt(mu2 * 1.6 + 1)) * .85; if (n - sv >= 4 && open2(pr)) { offer(`sv:${id}:${n}`, pr, `${sv} now, about ${Math.round(a)} a game lately`); break; } } });
   }
-  return { sport: "hockey", facts: f, base, calls, stop, teams: T, pid: L.id };
+  const now = was.filter((x) => !x.res), views = now.map((x) => hockeyView(x.call));
+  return { sport: "hockey", facts: f, base, calls: calls.filter((c) => agrees(hockeyView(c.id), views, L.per >= 3)), held: now.map((x) => hockeySay(G, x)).filter(Boolean), stop, teams: T, pid: L.id };
 }
 // the hockey half of the instructions (readPrompt in read.js)
 export const HOCKEY_WORDS = {

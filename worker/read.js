@@ -6,7 +6,7 @@
 // Football is in this file; basketball's plays, moments, numbers and calls are in read-hoops.js, hockey's in read-hockey.js.
 import { hoopsGame, hoopsCut, hoopsMoment, hoopsFacts, hoopsMark, hoopsSay, hoopsStars, HOOPS_WORDS } from "./read-hoops.js";
 import { hockeyGame, hockeyCut, hockeyMoment, hockeyFacts, hockeyMark, hockeySay, hockeyStars, HOCKEY_WORDS } from "./read-hockey.js";
-import { pastFill, pastSay, avgOf, chance, usual, open2, TD_FROM, POINTS_FROM } from "./read-past.js";
+import { pastFill, pastSay, avgOf, chance, usual, open2, agrees, TD_FROM, POINTS_FROM } from "./read-past.js";
 
 export const RD_V = 4;                       // the instructions' version, kept with each read
 export const RD_GAME = 90, RD_DAY = 400;     // most tries for one game (quiet ones count), and lines for all games in a day
@@ -295,7 +295,10 @@ export function readFacts(G, reads, last, past, stop) {
     // the most eye-catching target that is still a real question
     const t = (k === "pass" ? QY.slice(1) : RY).filter((v) => v > y && v >= (k === "pass" ? 250 : 75) && open2(chance(k, y, av, game / 3600, v))).pop(); if (t) can(`yds:${k}:${id}:${t}`, chance(k, y, av, game / 3600, t), `${y} now, ${Math.round(av)} a game lately`);
   }
-  return { sport: "football", teams: [O, D], facts: f, base, calls, stop, fresh: !d.plays.length, off: O, def: D, pid: L.id, poss: d.start };
+  // which team a prediction is good for, and what it's about (agrees in read-past.js). A drive's is good for the team with the ball; a player's yards take no side
+  const view = (x) => { const [k, a] = x.call.split(":"); return /^(win|by10)$/.test(k) ? { side: a, idea: "score", long: 1 } : /^(td|points|big)$/.test(k) ? { side: (G.poss.find((y) => y.start === x.poss) || d).off, idea: "drive" } : { side: "", idea: "" }; };
+  const now = all.filter((x) => !x.res), views = now.map(view);
+  return { sport: "football", teams: [O, D], facts: f, base, calls: calls.filter((c) => agrees(view({ call: c.id, poss: d.start }), views, false)), held: now.map((x) => callSay(x.call, G)).filter(Boolean), stop, fresh: !d.plays.length, off: O, def: D, pid: L.id, poss: d.start };
 }
 
 export const RD_SCHEMA = { type: "object", additionalProperties: false, required: ["from", "text", "call", "worth"], properties: { from: { type: "array", items: { type: "integer" } }, text: { type: "string" }, call: { type: "string" }, worth: { type: "boolean" } } };
@@ -325,7 +328,7 @@ Why now: ${F.stop ? STOP_WHY(F.stop) : W.why(F, moment)}.
 ${past.length ? "\nThe latest lines already shown, oldest first. Never the same player, stat or idea again:\n" + past.join("\n") + "\n" : ""}
 Predictions you may make. The app prints it under your line and keeps score of how many come true. Each could really go either way:
 ${F.calls.length ? F.calls.map((c) => `- ${c.id} = "${c.say}" (${c.why}; from a spot like this it comes true about ${Math.round(c.p * 10)} times in 10)`).join("\n") : "- none this time"}
-
+${(F.held || []).length ? "\nSlate's predictions still open, already on the page:\n" + F.held.map((x) => "- " + x).join("\n") + "\nThe line must not argue the other way as if these weren't there. When the game is going against one, say so plainly.\n" : ""}
 from: the numbers of the one or two facts your line is built on, and no more.
 text: ONE idea, in one or two short sentences, 120 characters at most.
 - Best of all is this game set against the season: a player far above or below their usual, a team strength that has gone missing. Say "this season" or "today" so it is clear which is which. Never "tonight": it may be an afternoon game.
