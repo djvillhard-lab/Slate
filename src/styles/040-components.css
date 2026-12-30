@@ -610,7 +610,9 @@ nav.dock, html.corner nav.dock, html.corner.roomy nav.dock, html.duo nav.dock { 
 .full-mu i { font-style: normal; font-size: 13px; font-weight: 700; opacity: .8; }
 .full-mu svg { width: 16px !important; height: 16px !important; }
 .g.panel.lp { transform: scale(.98); transition: transform .09s ease; }
-.g-main { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+/* holding a game card never highlights its words: the whole card, a schedule row or past result that opens a game, Explore's game cards (their previews stay
+   copyable), the top of the matchup page, and whatever opens under a finger still down after a long press (lp-held, 150-game-row.js) */
+.g.panel, .rg-tap, .dv-card.tap, .dv-m, .gv-head, html.lp-held body { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .csp { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
 .csp-c { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 8px; color: var(--sub); font: inherit; font-size: 13px; font-weight: 700; }
 .csp-c svg { width: 13px; height: 13px; }

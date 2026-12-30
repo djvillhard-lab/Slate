@@ -1,3 +1,7 @@
+  // after a long press opens the matchup, the finger rests on the new page: nothing there can be highlighted until it lifts.
+  // The next touch clears it too, in case the lift never reached the card.
+  function lpHold(on) { document.documentElement.classList.toggle("lp-held", on); }
+  document.addEventListener("touchstart", function () { lpHold(false); }, { capture: true, passive: true });
   function gameRow(g, mode, opts) {
     opts = opts || {};
     var on = inLineup(g.id), st = status(g), pick = mode !== "lineup", closed = pick && isPastDay(), openTray = null;
@@ -146,13 +150,13 @@
           // Before, the open counted as a redraw under a finger (renderHeld, 240-chrome.js), so the page scrolled to the top
           // and the matchup only drew 0.4s after you let go. A finger resting on the card isn't a tap that a redraw could drop.
           clearTimeout(lpT); lpT = setTimeout(function () {
-            lpFired = true; agDown = false; row.classList.add("lp"); setTimeout(function () { row.classList.remove("lp"); }, 250);
+            lpFired = true; agDown = false; lpHold(true); row.classList.add("lp"); setTimeout(function () { row.classList.remove("lp"); }, 250);
             var was = agTapping; agTapping = true; try { openMatchup(g); } finally { agTapping = was; }
           }, 450);
         }, { passive: true });
         main.addEventListener("touchmove", function (e) { var t = e.touches[0]; if (Math.abs(t.clientX - lpX) > 10 || Math.abs(t.clientY - lpY) > 10) clearTimeout(lpT); }, { passive: true });
-        main.addEventListener("touchend", function () { clearTimeout(lpT); if (lpFired) agSwipeAt = agUpAt = Date.now(); }, { passive: true });  // letting go after a long press: no 0.4s wait for the matchup's data to draw
-        main.addEventListener("touchcancel", function () { clearTimeout(lpT); }, { passive: true });
+        main.addEventListener("touchend", function () { clearTimeout(lpT); lpHold(false); if (lpFired) agSwipeAt = agUpAt = Date.now(); }, { passive: true });  // letting go after a long press: no 0.4s wait for the matchup's data to draw
+        main.addEventListener("touchcancel", function () { clearTimeout(lpT); lpHold(false); }, { passive: true });
         main.addEventListener("contextmenu", function (e) { e.preventDefault(); });
       }
       main.addEventListener("click", function (e) { if (lpFired) { lpFired = false; e.preventDefault(); return; } flip(e); });
