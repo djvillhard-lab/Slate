@@ -83,9 +83,10 @@
   function openFind() {
     var bd = findSheet(), inp = $("find-in");
     var ph = askOn() ? "Search, or ask Slate anything" : "Teams, players or games"; if (inp.placeholder !== ph) inp.placeholder = ph;
+    // every open starts empty (DJ, Dec 30: "saving last text and it's frozen"); a player page over the search leaves it open, so that keeps
+    if (!bd.classList.contains("open")) { FIND.q = inp.value = ""; FIND.more = false; askClear(); }
     bd.classList.add("open"); findDraw();
-    // the keyboard comes up with the box ready; it starts with the last search so a second look is one tap
-    setTimeout(function () { inp.focus(); try { inp.select(); } catch (e) {} }, 60);
+    setTimeout(function () { inp.focus(); }, 60);
   }
   function findClose() { var bd = document.getElementById("sheet-find"); if (bd) bd.classList.remove("open"); var i = $("find-in"); if (i) i.blur(); }
   // Back closes the search before anything else (after an open player page, which sits on top of it)
@@ -180,10 +181,16 @@
     var q = normT(FIND.q); if (q.length < 3 || FIND.cache[q] || (askOn() && askLooks(FIND.q))) return;
     FIND.timer = setTimeout(function () { findPlayers(q); }, 300);
   }
+  // a request that gives up: one that never came back used to leave the search waiting for good
+  function findFetch(u, o, ms) {
+    var c = new AbortController(), t = setTimeout(function () { c.abort(); }, ms); o.signal = c.signal;
+    var p = fetch(u, o).then(function (r) { return r.text().then(function (x) { clearTimeout(t); return { ok: r.ok, json: function () { return JSON.parse(x); } }; }); });
+    p.catch(function () { clearTimeout(t); }); return p;
+  }
   function findPlayers(q) {
     if (FIND.cache[q]) return;
     var my = ++FIND.seq; FIND.cache[q] = { busy: true, list: [] };
-    fetch("https://site.api.espn.com/apis/search/v2?type=player&limit=12&query=" + encodeURIComponent(q))
+    findFetch("https://site.api.espn.com/apis/search/v2?type=player&limit=12&query=" + encodeURIComponent(q), {}, 12000)
       .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
       .then(function (d) {
         var out = [];

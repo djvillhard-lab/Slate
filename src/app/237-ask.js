@@ -29,22 +29,24 @@
   function askWhen() { return state.date === todayInHome() ? "today" : fmtDate(state.date, { weekday: "long", month: "short", day: "numeric" }); }
   function askOnRules() { return [].concat.apply([], rlGroups().map(function (gr) { return gr[1]; })).filter(function (id) { return rlInfo(id).on; }); }
 
+  // forget the question and its answer; a reply still on its way is ignored (seq)
+  function askClear() { ASK.seq++; ASK.q = ""; ASK.busy = false; ASK.err = ""; ASK.res = null; ASK.done = null; ASK.all = false; }
   function askGo() {
-    var q = FIND.q.trim(), pass = slatePass(); if (!q || ASK.busy || !askOn()) return;
+    var q = FIND.q.trim(), pass = slatePass(); if (!q || (ASK.busy && askMine()) || !askOn()) return;   // a new question replaces one still waiting
     if (state.slateStatus === "loading" || !state.lineupLoaded || !state.settingsLoaded || !state.rules) { toast("Your slate is still loading. Try again in a moment."); return; }
     var my = ++ASK.seq, gs = games().slice().sort(byStart).slice(0, 260), day = state.date, inp = $("find-in"); if (inp) inp.blur();
-    ASK.q = q; ASK.busy = true; ASK.err = ""; ASK.res = null; ASK.done = null; ASK.all = false; findDraw();
     var body = { pass: pass, q: q, day: day, today: todayInHome(), now: timeText(new Date().toISOString()), on: askOnRules(), games: gs.map(function (g, i) {
       var nm = function (s) { return (g[s + "Rank"] ? "#" + g[s + "Rank"] + " " : "") + g[s]; };
       return [i, g.league, nm("away") + " @ " + nm("home"), timeText(g.start), (g.tv || []).slice(0, 4).join(", "), g.note || "", inLineup(g.id) ? 1 : 0];
     }) };
-    fetch("/api/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
+    ASK.q = q; ASK.busy = true; ASK.err = ""; ASK.res = null; ASK.done = null; ASK.all = false; findDraw();
+    findFetch("/api/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }, 25000)
       .then(function (r) { return r.json(); }).then(function (j) {
         if (my !== ASK.seq) return; ASK.busy = false;
         if (!j || !j.ok || !j.plan) ASK.err = (j && j.error) || "Slate didn't answer. Try again.";
         else { j.day = day; j.ids = gs.map(function (g) { return g.id; }); ASK.res = j; }
         findDraw();
-      }, function () { if (my !== ASK.seq) return; ASK.busy = false; ASK.err = "Couldn't reach Slate's server. Check the connection and try again."; findDraw(); });
+      }, function () { if (my !== ASK.seq) return; ASK.busy = false; ASK.err = "Slate's server didn't answer. Check the connection and try again."; findDraw(); });
   }
   function askGames(nums) {
     var by = {}; games().forEach(function (g) { by[g.id] = g; });
@@ -173,7 +175,7 @@
   }
   function askSend(b) {
     var q = ASK.q; b.disabled = true; b.textContent = "Sending…";
-    fetch("/api/feedback", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pass: slatePass(), kind: "idea", page: "Ask Slate", text: "Ask Slate: “" + q + "”", ctx: { version: SLATE_VERSION, device: deviceMode() === "duo" ? (isDuo ? "iPhone Duo, open" : "iPhone Duo, folded") : "iPhone" } }) })
+    findFetch("/api/feedback", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pass: slatePass(), kind: "idea", page: "Ask Slate", text: "Ask Slate: “" + q + "”", ctx: { version: SLATE_VERSION, device: deviceMode() === "duo" ? (isDuo ? "iPhone Duo, open" : "iPhone Duo, folded") : "iPhone" } }) }, 15000)
       .then(function (r) { return r.json(); }).then(function (j) { if (j && j.ok) ASK.sent = q; else toast((j && j.error) || "Couldn't send it. Try again."); findDraw(); }, function () { toast("Couldn't send it. Check the connection and try again."); findDraw(); });
   }
   function askSendRow(c, big) {
@@ -270,7 +272,9 @@
       return false;
     }
     var mine = askMine(), looks = askLooks(q);
-    if (mine && ASK.res) { box.appendChild(askCard()); return true; }
+    if (mine && ASK.res) {
+      try { box.appendChild(askCard()); return true; } catch (e) { ASK.res = null; ASK.err = "Slate couldn't show that answer. Try again."; }
+    }
     if (!looks && !(mine && (ASK.busy || ASK.err))) return false;
     if (mine && ASK.err) box.appendChild(el("p", "find-note", ASK.err));
     var b = el("button", "ask-go"); b.type = "button"; b.id = "ask-go"; b.disabled = mine && ASK.busy;

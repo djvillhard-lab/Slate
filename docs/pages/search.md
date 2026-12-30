@@ -17,7 +17,7 @@ One line each in shared files: `240-chrome.js` (the magnifier `#btn-find` shows 
 - Players: ESPN's free search `site.api.espn.com/apis/search/v2?type=player&query=` (CORS open), 300 ms after typing
   stops, 3+ letters, cached per query. Only leagues Slate follows (`FIND_LG`; national-team slugs go to `intl`).
   Tap = `openPlayer` sheet on top of the search; its Close or Back returns to the search.
-- Back closes the search; it remembers the last query (selected, so typing replaces it).
+- Back closes the search; every open starts with an empty box (DJ, Dec 30; it used to keep the last search).
 
 ## Ask Slate (3.330.0, DJ, Dec 29, 2026)
 Questions and requests typed in the same box. Page: `src/app/237-ask.js`. Server: `worker/ask.js` (`POST /api/ask`).
@@ -34,6 +34,8 @@ Questions and requests typed in the same box. Page: `src/app/237-ask.js`. Server
 - **Can't:** says so, shows the closest page, and "Send this to DJ" posts to `/api/feedback` with page "Ask Slate".
 - **Another day:** "tomorrow" offers a button that opens that day and asks again, since games are read from the day showing.
 - **Cost and limit:** runs on a tap or Return only; counts toward the 10-a-day cap (none for DJ) and the daily budget.
+- **Never stuck:** every request goes through `findFetch`, which gives up (25 s for a question, 12 s for players). A new question
+  replaces one still waiting, and closing the search drops it. Before, one question that never got an answer blocked every later one.
 - **Testing without spending:** override `window.fetch` for `/api/ask` with `shots.py --init`.
 
 ## Open
