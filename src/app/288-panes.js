@@ -405,7 +405,7 @@
     var pnToRight = function (r) { try { window.parent.slatePaneOpen(r); return true; } catch (e) { return false; } };
     var pnOpenM0 = openMatchup, pnOpenF0 = openFeed, pnOpenT0 = openTeam;
     openMatchup = function (g) { if (g && pnLeft() && pnToRight("game:" + g.id)) return; if (g && pnSolo() && pnBeside("game:" + g.id)) return; return pnOpenM0.apply(null, arguments); };
-    openFeed = function (g) { if (g && pnLeft() && pnToRight("feed:" + g.id)) return; if (g && pnSolo() && pnBeside("feed:" + g.id)) return; return pnOpenF0.apply(null, arguments); };
+    openFeed = function (g) { if (g && g.rg) return pnOpenF0.apply(null, arguments); /* a past game is only known on this side, as in rgOpen */ if (g && pnLeft() && pnToRight("feed:" + g.id)) return; if (g && pnSolo() && pnBeside("feed:" + g.id)) return; return pnOpenF0.apply(null, arguments); };
     openTeam = function (name, lg) { var tr = "team:" + JSON.stringify([name, lg || ""]); if (pnLeft() && pnToRight(tr)) return; if (pnSolo() && pnBeside(tr)) return; return pnOpenT0.apply(null, arguments); };
     // open the page this side had (#go=feed:<game>, game:<game>, or a menu page)
     var pnGo = function (r) { try { window.parent.slatePaneWake(PANE, r); } catch (e) {} pnGoTo(r, pnOpenM0, pnOpenF0, pnOpenT0); };

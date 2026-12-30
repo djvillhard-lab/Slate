@@ -529,3 +529,6 @@ DJ: "Can you attempt to add clips to live feed plays for big plays, game winners
 - `hpThen` (146) counts every player's line from ESPN's plays, in `hpOrder` order, and gives the line right after each play. Each stat is used only if its count matches the box score (live: the box may trail by up to 10 plays); shooting that doesn't add up falls back to points alone, then to the saved line, then nothing.
 - Checked on 116 finals: 99% of lines shown, points matched for all 2,478 player games. Mostly missing: college assists where ESPN's plays and box disagree. ESPN's NBA box leaves out missed heaves, so the count does too.
 - Step through passes every play as `allPlays` (`fxCut`) so its lines can be checked too. Other sports still use the saved lines.
+
+## 4.20.5: Game feed on past games
+- A game opened from Make Picks, a schedule or Recent results (`g.rg`, 137-past-game.js) isn't in the day's games, so `feedGame` found nothing and drew one line. It now falls back to `rgGame`, `fdList` adds the game to the switcher, and on two pages it opens on the same side (288-panes.js). No friends' reactions there: they're saved under today's date. Checked on 31 finals from Dec 21 to 29.

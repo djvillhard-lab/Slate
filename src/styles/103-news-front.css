@@ -646,4 +646,5 @@ html .dv-whos .dv-lgc.on:not(#_):not(#_):not(#_) { background: var(--accent-fill
 .dv-pc.ok { border-color: color-mix(in srgb, #2BB673 55%, transparent); background: color-mix(in srgb, #2BB673 14%, transparent); color: color-mix(in srgb, #2BB673 75%, var(--ink)); }
 .dv-pc.no { border-color: color-mix(in srgb, var(--live) 50%, transparent); background: color-mix(in srgb, var(--live) 10%, transparent); color: var(--live); }
 .dv-pc.no b { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
-.dv-pg.pn { display: flex; align-items: center; gap: 8px; } .dv-pg.pn b { font-weight: 900; color: var(--ink); } .dv-pg.pn span { flex: 1; min-width: 0; font-size: 12px; font-weight: 600; color: var(--muted); } .dv-pg.pn em { font-style: normal; font-weight: 900; color: color-mix(in srgb, #2BB673 75%, var(--ink)); }
+.dv-pg.pn { position: static; z-index: auto; touch-action: auto; overscroll-behavior: auto; display: flex; align-items: center; gap: 8px; }  /* 4.20.5: undoes the two-pane frame's own .pn (097-panes.css), which stretched this row over the whole screen */
+ .dv-pg.pn b { font-weight: 900; color: var(--ink); } .dv-pg.pn span { flex: 1; min-width: 0; font-size: 12px; font-weight: 600; color: var(--muted); } .dv-pg.pn em { font-style: normal; font-weight: 900; color: color-mix(in srgb, #2BB673 75%, var(--ink)); }

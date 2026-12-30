@@ -14,7 +14,7 @@
   function feedOk(g) { if (!feedHas(g)) return false; var k = status(g).kind; return k === "live" || k === "over"; }  // basketball since 3.37.0 (146-live-feed-hoops.js)
   // a finished football game opens on its scoring plays, a finished soccer match on its key events (3.87.0)
   function fdQuietStart(g) { var sp = BX_SPORT[g.league]; return (sp === "football" || sp === "soccer" || sp === "hockey" || sp === "baseball") && status(g).kind === "over"; }
-  function feedGame() { var id = state.feedId; return id ? games().filter(function (x) { return x.id === id; })[0] || null : null; }
+  function feedGame() { var id = state.feedId; return id ? games().filter(function (x) { return x.id === id; })[0] || rgGame(id) : null; }   // or a past game opened from Make Picks, a schedule or Recent results (137-past-game.js)
   function openFeed(g) {
     if (!g) return; state.boxOpen = state.boxOpen || {}; state.boxOpen[g.id] = true;
     if (state.view !== "feed") { FD.from = g.id;
@@ -576,6 +576,7 @@
     // you opened the page from. History: your teams' games (3.66.9), then the slate's (3.68.4, DJ), then filters for any league (3.70.0, DJ).
     var from = FD.from || "", sc = FD.scope || "slate";  /* 3.81.3: after a filter is picked nothing is pinned first. Before, the game on screen jumped to the front after every swipe, so a swipe right never had a game to go back to */
     var ids = {}, list = games().filter(function (x) { if (ids[x.id] || !(fdIn(x, sc) || x.id === g.id || x.id === from)) return false; ids[x.id] = 1; return true; });
+    if (g.rg && !ids[g.id]) list.push(g);   // a past game isn't in the day's games
     list.sort(function (a, b) { return ((b.id === from) - (a.id === from)) || byStart(a, b); });
     return list;
   }

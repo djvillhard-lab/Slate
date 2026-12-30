@@ -300,7 +300,7 @@
     setTimeout(function () { document.addEventListener("pointerdown", bye, true); window.addEventListener("scroll", bye2, true); }, 0);
   }
   function fxReacts(body, g) {
-    if (!CW.friends || g.custom || FX.stepOn(g) || !slatePass() || state.date !== todayInHome()) return;
+    if (!CW.friends || g.custom || g.rg || FX.stepOn(g) || !slatePass() || state.date !== todayInHome()) return;
     if (Date.now() - (FX.rxAt[g.id] || 0) > 30000 && document.visibilityState !== "hidden") fxRxAsk(g);
     var list = body.querySelector(".fd-list"); if (!list) return; var R = FX.rx[g.id] || { plays: {} };
     Array.prototype.forEach.call(list.querySelectorAll(".fd-play[data-id]"), function (card) {
