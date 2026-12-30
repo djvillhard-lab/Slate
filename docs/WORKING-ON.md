@@ -6,3 +6,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
+| DJ | Matchup page: finished soccer sections fold | 140-game.js, 141-preview-soccer.js, docs/pages/game.md | Dec 30 23:21 |
