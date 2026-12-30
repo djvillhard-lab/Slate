@@ -62,7 +62,7 @@
           var fmt = el("span", "fm-t"); fmt.appendChild(el("b", null, "Full matchup"));
           fm.appendChild(fmt); fm.appendChild(icon("more"));
           fm.setAttribute("aria-label", "Full matchup: " + (status(g).kind === "upcoming" ? "odds, season stats and preview" : "top performers, team stats and recap"));
-          fm.addEventListener("click", function (e) { e.stopPropagation(); openMatchup(g); });
+          fm.addEventListener("click", function (e) { e.stopPropagation(); (g.rg ? rgOpen : openMatchup)(g); });
           var fmr = el("div", "tray-fm"); fmr.appendChild(fm); tray.appendChild(fmr);
         }
         // remove this game from the slate: the × asks once ("Remove from slate?" with Keep beside it), a second tap removes it
@@ -99,7 +99,7 @@
         // the game's switches, one row of small capsules under Full matchup: Alerts and Lock Screen (its live score) on the
         // left, the team stars on the right (wraps to a second line only on the narrowest screens or the biggest text)
         var acts = el("div", "tray-acts qa-row");
-        if (!g.custom && liveCtl(g)) {
+        if (!g.custom && !g.rg && liveCtl(g)) {
           if (status(g).kind !== "over") acts.appendChild(notifyBtn(g, "alerts", true));  // a finished game has no alerts left
           acts.appendChild(notifyBtn(g, "live", true));
         }
@@ -155,7 +155,7 @@
           // and the matchup only drew 0.4s after you let go. A finger resting on the card isn't a tap that a redraw could drop.
           clearTimeout(lpT); lpT = setTimeout(function () {
             lpFired = true; agDown = false; lpHold(true); row.classList.add("lp"); setTimeout(function () { row.classList.remove("lp"); }, 250);
-            var was = agTapping; agTapping = true; try { openMatchup(g); } finally { agTapping = was; }
+            var was = agTapping; agTapping = true; try { (g.rg ? rgOpen : openMatchup)(g); } finally { agTapping = was; }
           }, 450);
         }, { passive: true });
         row.addEventListener("touchmove", function (e) { var t = e.touches[0]; if (Math.abs(t.clientX - lpX) > 10 || Math.abs(t.clientY - lpY) > 10) clearTimeout(lpT); }, { passive: true });

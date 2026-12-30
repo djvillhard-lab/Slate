@@ -56,6 +56,7 @@
     db.doc(path).onSnapshot(function (sn) {
       if (had) { var same = sn.exists && JSON.stringify(sn.data()) === had; had = ""; if (same) return; }   // that same copy again: already drawn
       nw.docs[path] = sn.exists ? sn.data() : null;
+      if (path === "slates/big" && SSG.open) ssgFill();   // Suggestions opened before the list was in
       if (state.view === "news") keepScroll(renderNews); else if (state.view === "lineup" && /play-/.test(path)) keepScroll(renderLineup);  // the picks banner (dvNudge)
     }, function () { if (nw.docs[path] === undefined) nw.docs[path] = null; if (state.view === "news") keepScroll(renderNews); });
   }

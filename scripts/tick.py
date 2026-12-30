@@ -948,6 +948,12 @@ def game_options(SL, today):
         print("game of the day options", GP.write_options(SL, today))
     except Exception as e: print("game of the day options failed", today, e)
 
+def big_games(SL, today, picks, morning):
+    try:
+        b = SL.big_days(today, picks, morning)
+        if b: print("big games", b)
+    except Exception as e: print("big games failed", today, e)
+
 def slates_work(now):
     """Day documents (every game) from ESPN, free: each morning after 4 AM, and right away for dates DJ asks to load."""
     import slates as SL
@@ -960,13 +966,14 @@ def slates_work(now):
         cur = sb_get(["prefs/load"]).get("prefs/load") or {}
         cur["dates"] = [x for x in cur.get("dates") or [] if x not in want]; cur["loading"] = [x for x in cur.get("loading") or [] if x not in want]
         sb_put("prefs/load", cur)
-    dj = ((d.get("users/gotd-picks") or {}).get("days") or {}).get(today)   # DJ's Game of the day for today, if he picked one
+    picks = (d.get("users/gotd-picks") or {}).get("days") or {}; dj = picks.get(today)   # DJ's Game of the day for today, if he picked one
     up = parse((d.get(f"slates/{today}") or {}).get("updatedAt"))
     morning = loc.replace(hour=4, minute=0, second=0, microsecond=0)
     if loc.hour >= 4 and (not up or up < morning):
         SL.run([(loc.date() + datetime.timedelta(days=k)).isoformat() for k in range(4)], False)
         pick_game(SL, today, dj)
         game_options(SL, today)
+        big_games(SL, today, picks, True)
         return
     on = (d.get(f"slates/{today}") or {}).get("gotd")
     if loc.hour >= 4 and (SL.gotd_due(on) or (dj and dj.get("id") != on.get("id"))): pick_game(SL, today, dj)
@@ -986,6 +993,10 @@ def slates_work(now):
             rk = SL.ranks([day])
             if rk: print("ranks updated", day, "; ".join(rk))
         except Exception as e: print("rank check failed", day, e)
+    # Explore's big games (slates/big), after today's pick, start times and ranks are in: once an hour, or right away when a day is missing
+    # or its Game of the day changed (tomorrow's games are about 200 KB, so they aren't read every ten minutes just for this)
+    tom = (loc.date() + datetime.timedelta(days=1)).isoformat(); gid = ((SL.sb_get([f"slates/{today}"]).get(f"slates/{today}") or {}).get("gotd") or {}).get("id")
+    if loc.minute < 10 or SL.big_stale({today: gid, tom: (picks.get(tom) or {}).get("id")}): big_games(SL, today, picks, loc.hour >= 4)
     # days loaded in full ahead of time (their own college documents) get fresh records at least every 6 hours (Nov 20, 2026:
     # SIUE's women showed 2-1 from a Nov 11 load while they were 4-2). Checked every tick; one day per tick, oldest first
     ahead = [(loc.date() + datetime.timedelta(days=k)).isoformat() for k in range(2, 8)]

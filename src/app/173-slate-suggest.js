@@ -28,6 +28,8 @@
     // 4.0.2 (DJ, Dec 29: "Expected to see Illinois basketball game today in suggestions"): the Game of the day always leads the
     // list, whatever your habits, thumbs or the league limits say, unless it's on your slate or you took it off or ✕'d it that day
     var gotd = (state.slate && state.slate.gotd) || {};
+    // DJ (Dec 29, on a card): the day's big games, the same list as Explore's (slates/big), come next, in its order. A thumbs down or an ✕ still holds
+    var bigN = {}; try { nwSub("slates/big"); (((nw.docs["slates/big"] || {}).days || {})[state.date] || { games: [] }).games.forEach(function (x, i) { bigN[x.id] = { n: 9 - i, why: x.why }; }); } catch (e) {}
     (state.lineup.removed || []).forEach(function (id) { removed[id] = 1; });
     games().forEach(function (g) {
       if (g.custom || removed[g.id] || sk[state.date + "|" + g.id]) return;
@@ -55,6 +57,7 @@
       // an early cup round (Coupe de France, Coppa Italia…) is a knockout but rarely a big game: it counts as a quiet reason
       why.forEach(function (x) { if (x.tag === "Knockout" && !/final|semi|quarter|round of (16|8)\b/i.test(String(g.note || "") + " " + String(g.stage || ""))) x.sc = 30; });
       if (top) add(200, "Game of the day", why.length ? "" : (SCN_WHY[gotd.why] || SCN_WHY.pick)(g));
+      var bg = !top && bigN[g.id]; if (bg) add(25, "Big game", why.length ? "" : (SCN_WHY[bg.why] || SCN_WHY.pick)(g));
       if (!why.length) return;
       why.sort(function (a, b) { return b.sc - a.sc; });
       var fa = { adj: 0 }; try { fa = fbAdj(g, why[0].tag); } catch (e) {} if (fa.veto && !top) return;
@@ -62,23 +65,22 @@
       var tags = [why[0].tag]; why.forEach(function (x) { if (tags.length < 2 && tags.indexOf(x.tag) === -1 && x.tag !== "Spotlight") tags.push(x.tag); });
       tags = tags.map(function (t) { return t === "Spotlight" ? "National TV" : t; });
       var text = why[0].text || (why[1] && why[1].text) || "";
-      out.push({ g: g, score: score, tags: tags, text: text, live: kind === "live", quiet: !top && (quiet || why[0].sc <= 30 || why[0].tag === "Spotlight") });
+      out.push({ g: g, score: score, tags: tags, text: text, big: top ? 10 : bg ? bg.n : 0, live: kind === "live", quiet: !top && !bg && (quiet || why[0].sc <= 30 || why[0].tag === "Spotlight") });
     });
-    out.sort(function (a, b) { return b.score - a.score; });
+    var ord = function (a, b) { return b.big - a.big || b.score - a.score; }; out.sort(ord);
     // at most four live games, so the day's big games still lead the sheet
-    var nLive = 0; out = out.filter(function (s) { return !s.live || s.g.id === gotd.id || ++nLive <= 4; });
+    var nLive = 0; out = out.filter(function (s) { return !s.live || s.big || ++nLive <= 4; });
     // DJ (Dec 29): "a few more suggestions listed". Up to 18 big games; when a day has fewer, the quiet ones (a ranked team,
     // winning records, national TV, an early cup round; a top 5 team is never quiet) fill the list to 14. Some variety: at most three from one league
     // (big or quiet) while others qualify.
     var pick = [], per = {};
     var take = function (list, nMax) {
-      list.forEach(function (s) { if (pick.length < nMax && (per[s.g.league] || 0) < 3) { pick.push(s); per[s.g.league] = (per[s.g.league] || 0) + 1; } });
+      list.forEach(function (s) { if (pick.length < nMax && (s.big || (per[s.g.league] || 0) < 3)) { pick.push(s); per[s.g.league] = (per[s.g.league] || 0) + 1; } });
       list.forEach(function (s) { if (pick.length < nMax && pick.indexOf(s) === -1) pick.push(s); });
     };
     take(out.filter(function (s) { return !s.quiet; }), 18);
     take(out.filter(function (s) { return s.quiet; }), 14);
-    pick.sort(function (a, b) { return b.score - a.score; });
-    return pick;
+    return pick.sort(ord);
   }
   function ssgItem(s) {
     // 3.240.2 (DJ: "add league/sport to matchup cards in top left corner like elsewhere in the app. And add the other tags

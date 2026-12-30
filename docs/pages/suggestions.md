@@ -103,3 +103,4 @@ good story, each tagged with why, only when tapped, easy to add, closing goes ba
   than above. It's hard to follow"): cards use gameRow's `{ league: true }` league line; the main reason is the card's corner
   tab (`.ctag.ssg-ctag`, accent tint, red tint for live drama); a second reason is a small tag in front of the why line
   (`p.hl.ssg-in`, inside the card before the tray), which replaces the card's usual one-liners. Line is ink, red only for live drama.
+- 4.12.0 (DJ, Dec 29): the day's big games (`slates/big`, the same five as Explore) lead the sheet after the Game of the day; see discover.md "Big games".

@@ -465,10 +465,11 @@ def best_game(games):
 GOTD_RULE = 4   # 4 (Dec 29, 2026): by how big the game is. 2 (Dec 28, 2026): NFL ties count as half a win. 3 (same day): next_best, so every day has one. Raise it when best_game changes: a day left empty under an older rule is judged once more
 def gotd_due(p): return not p or (not p.get("id") and (p.get("rule") or 1) < GOTD_RULE) or bool(p.get("id") and "g" not in p)
 
+_ev = {}   # a league's day, read once a run
 def gotd_facts(day, g):
     """The picked game for Make Picks (worker/play.js, 4.6.0), with ESPN's event number, which the day's games don't carry. {} when the game
     isn't on ESPN's scoreboard any more; None when ESPN couldn't be read, so the next tick tries again."""
-    try: es = events(g["league"], day)
+    try: es = _ev.get((g["league"], day)) or _ev.setdefault((g["league"], day), events(g["league"], day))
     except Exception: es = []
     if not es: return None
     for e in es:
@@ -496,6 +497,53 @@ def game_of_day(day):
     if v["gotd"] == old: return None
     sb_put(f"slates/{day}", v)
     return v["gotd"]["id"] or "no games"
+
+BIG, BIG_SHOW, BIG_LEAGUE, BIG_RULE = "slates/big", 5, 3, 1
+def big_list(games, first=""):
+    """The day's big games, in the Game of the day's order (size_key), with the Game of the day (first) leading. Below the playoffs and
+    the NFL in primetime, at most three from one league, so the list isn't all bowls or all women's basketball."""
+    ranked = by_size(games); top = [g for g in ranked if g["id"] == first][:1]; per = {}
+    for g in top: per[g["league"]] = 1
+    for g in ranked:
+        if len(top) >= BIG_SHOW: break
+        if g in top or (size_key(g)[0] < 2 and per.get(g["league"], 0) >= BIG_LEAGUE): continue
+        top.append(g); per[g["league"]] = per.get(g["league"], 0) + 1
+    return top
+
+def big_stale(first):
+    """A day isn't on the list yet, or doesn't start with its Game of the day. first: {day: game id, or None when nothing is picked}."""
+    days = (sb_get([BIG]).get(BIG) or {}).get("days") or {}
+    return any(d not in days or (g and ([x["id"] for x in days[d]["games"]] or [""])[0] != g) for d, g in first.items())
+
+def big_days(today, picks=None, morning=True):
+    """slates/big: today's, tomorrow's and the next day's big games for Explore, the same for everyone (DJ, Dec 29, 2026: "These sections
+    in explore don't make much sense ... Not consistent throughout the app"). Whole games, as on slates/<day>, so the page can draw
+    tomorrow's cards without loading tomorrow. Today's five are settled once the Game of the day is in and then only get fresh facts;
+    a Game of the day changed later moves to the front. Writes only a change."""
+    cur = sb_get([BIG]).get(BIG) or {}; days = {}
+    for k in range(3):
+        day = (datetime.date.fromisoformat(today) + datetime.timedelta(days=k)).isoformat()
+        docs = sb_get([f"slates/{day}{x}" for x in ("", "-ncaam", "-ncaaw", "-ncaaf")])
+        by = {g["id"]: g for d in docs.values() for g in d.get("games") or [] if g.get("id") and g.get("league") and g.get("away") and g.get("home")}
+        was = (cur.get("days") or {}).get(day) or {}
+        if not by:
+            if was: days[day] = was
+            continue
+        gotd = ((docs.get(f"slates/{day}") or {}).get("gotd") or {}).get("id") or "" if not k else ((picks or {}).get(day) or {}).get("id") or ""
+        out = big_list(list(by.values()), gotd)
+        if not k and was.get("set") and was.get("rule") == BIG_RULE:
+            keep = [by[g["id"]] for g in was.get("games") or [] if g.get("id") in by and g["id"] != gotd]
+            out = (([by[gotd]] if gotd in by else []) + keep + [g for g in out if g["id"] != gotd and g not in keep])[:BIG_SHOW]
+        # each game's reason (Suggestions shows it) and, for Make Picks, ESPN's event number: looked up once, today and tomorrow only
+        evs, gl = {g["id"]: g["ev"] for g in was.get("games") or [] if g.get("ev")}, list(by.values()); rows = []
+        for g in out:
+            ev = evs.get(g["id"]) or (((gotd_facts(day, g) or {}).get("ev") or "") if k < 2 else "")
+            rows.append({**g, "why": why_of(g, gl), **({"ev": ev} if ev else {})})
+        days[day] = {"rule": BIG_RULE, "games": rows}
+        if not k and morning and gotd: days[day]["set"] = True
+    if days == cur.get("days"): return None
+    sb_put(BIG, {"at": iso(datetime.datetime.now(UTC)), "days": days})
+    return {d: [g["id"] for g in v["games"]] for d, v in days.items()}
 
 def run(dates, on_demand):
     now = datetime.datetime.now(UTC)

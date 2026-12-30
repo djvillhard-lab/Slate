@@ -195,6 +195,15 @@ export async function daySlate(env, day, now, { getDoc, putDoc }) {
     if (can && !find()) { looks++; const e = await espnGame(c.lg, c.ev); if (e) { have[c.ev] = 1; await add(c, "gotd", e); } else read = false; }   // ESPN couldn't be read: the next ask tries again
     if (read) { doc.games.forEach((g) => { delete g.gd; }); const g = can && find(); if (g) g.gd = pick.why || "pick"; doc.gdid = pick.id || "none"; }
   }
+  // DJ, Dec 29, 2026 (picked "Both Make Picks and Suggestions" on a card): the day's big games, the same list Explore shows (slates/big,
+  // scripts/slates.py), come before the write-up's. Only once today's list is settled. A lopsided one, or a football or basketball game
+  // with no spread yet, waits (add's "fill"), so it goes on only when nothing closer is left
+  const bd = day >= GOTD_FROM && short() ? (((await getDoc(env, "slates/big")) || {}).days || {})[day] : null;
+  for (const g of (bd && bd.set && bd.games) || []) {
+    if (!short() || looks >= LOOKS) break;
+    if (!g.ev || have[g.ev] || !PATHS[g.league]) continue; have[g.ev] = 1;
+    await add({ ev: g.ev, lg: g.league, away: g.away, home: g.home, aa: g.awayAbbr, ha: g.homeAbbr, ac: g.awayColor, hc: g.homeColor, ak: g.awayRank, hk: g.homeRank, ar: g.awayRecord, hr: g.homeRecord, tv: g.tv }, "fill");
+  }
   for (const c of cands) {
     if (!short() || looks >= LOOKS - DAY_MAX) break;   // keeps enough looks for the games that fill in below
     if (have[c.ev]) continue; have[c.ev] = 1; await add(c, "named");

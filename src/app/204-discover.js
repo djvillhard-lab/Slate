@@ -338,6 +338,18 @@
     if (dvIsGotd({ game: g })) r.insertBefore(dvGotdTag(), r.firstChild);
     return r;
   }
+  // ----- the day's big games (slates/big, scripts/slates.py big_days): five a day, in the Game of the day's own order, the same for everyone
+  // (DJ, Dec 29, 2026: "These sections in explore don't make much sense with what is shown"). Today's are the slate's own games. Tomorrow's
+  // aren't loaded, so each is made from the list under its own id: teams that meet two days running never show today's score -----
+  function dvBigs(day) {
+    nwSub("slates/big"); var b = nw.docs["slates/big"], d = b && b.days && b.days[day], own = {}; if (day === state.date) games().forEach(function (g) { own[g.id] = g; });
+    return ((d && d.games) || []).map(function (x) {
+      var g = own[x.id], id = "rg-big-" + day + "-" + x.id, o; if (g) { o = dvFromGame(g); if (x.ev) o.ev = x.ev; return o; }
+      g = RG.games[id] = Object.assign(RG.games[id] || {}, x, { id: id, rg: true }); fixGameColors(g); o = dvFromGame(g); if (x.ev) o.ev = g.rgEv = x.ev;
+      if (day === todayInHome()) { o.game = null; o.rg = g; }   // today's while the slate shows another day: Explore's own card has the score
+      return o;
+    });
+  }
   function dvGame(o, kind, kcls, note, text, label, play) {
     var st = dvState(o), c = dvCard("grp" + (st === "live" ? " lv" : ""), nlHex(o.ac), nlHex(o.hc)), p = dvPart(c);
     p.appendChild(dvHead(o.lg, null, "", st === "live" ? "Live" : st === "fin" ? "Final" : kind, st === "live" ? "red" : st === "fin" ? "dim" : kcls, note || o.note || ""));
@@ -993,24 +1005,18 @@
       // live now
       var lives = nlLive().map(function (x) { return dvFromGame(x.g); }).filter(Boolean), gotdUp = function (a, b) { return (dvIsGotd(b) ? 1 : 0) - (dvIsGotd(a) ? 1 : 0); }; lives.sort(gotdUp);   // the Game of the day leads its list
       if (lives.length) { dvSec(wrap, "Live now", lives.length + (lives.length === 1 ? " game" : " games")); dvGrid(wrap, lives.slice(0, 6).map(function (o) { return dvSlateCard(o) || dvGame(o, "Live", "red", "", "", ""); })); any = true; }
-      // the day's games: the pick 'em list first, then the other big ones
-      var F = M.page && M.page.feature, big = listed.map(function (o) { return { o: o, text: o.text, label: o.label ? "Why watch" : "What decides it", kind: "Pick 'em" }; });
-      (F ? F.games : []).forEach(function (o) { if (!big.some(function (b) { return b.o.ev === o.ev; })) big.push({ o: o, text: o.text, label: "Why watch", kind: o.label || "Big game" }); });
-      M.previews.forEach(function (o) { if (!big.some(function (b) { return b.o.ev === o.ev; })) big.push({ o: o, text: o.text, label: "What decides it", kind: "Preview" }); });
-      var gd = big.some(function (b) { return dvIsGotd(b.o); }) ? null : dvGotdGame(); if (gd) big.push({ o: gd, text: "", label: "", kind: "Big game" });
-      big = big.filter(function (b) { return dvState(b.o) !== "fin" && !lives.some(function (l) { return (l.ev && l.ev === b.o.ev) || (dvIsGotd(l) && dvIsGotd(b.o)); }); }).sort(function (a, b) { return gotdUp(a.o, b.o); }).slice(0, 6);
-      // 3.209.0 (DJ, 9:59 PM CT: "This says today's games but I think they are tomorrow. Need to know the devices time zone"):
-      // the late write-ups preview the next day's games, so the games are split by the phone's own calendar day: today's
-      // under "Today's big games", tomorrow's under "Tomorrow's big games", anything later left out
-      var dayN = function (ms) { var d = new Date(ms), t = new Date(); d.setHours(12, 0, 0, 0); t.setHours(12, 0, 0, 0); return Math.round((d - t) / 864e5); };
-      [[0, "Today's big games"], [1, "Tomorrow's big games"]].forEach(function (x) {
-        var part = big.filter(function (b) { var ms = b.o.ms || Date.parse(b.o.start) || 0; return ms ? dayN(ms) === x[0] || (x[0] === 0 && dayN(ms) < 0) : x[0] === 0; });
-        if (part.length) { dvSec(wrap, x[1], part.length + (part.length === 1 ? " game" : " games")); dvGrid(wrap, part.map(function (b) { return dvSlateCard(b.o) || dvGame(b.o, b.kind, "gold", "", b.text, b.label); })); any = true; }
+      // the day's big games (dvBigs). Today's stay all day with their scores: the Game of the day first, then what is still to finish, then the
+      // finals. One already up in Live now isn't shown twice, the count says so. Days turn over with the slate's day
+      var tdy = todayInHome(), fin = function (o) { return o.game ? status(o.game).kind === "over" : dvState(o) === "fin"; }, bigUp = {};
+      [[tdy, "Today's big games"], [shiftDate(tdy, 1), "Tomorrow's big games"]].forEach(function (x) {
+        var all = dvBigs(x[0]), part = all.filter(function (o) { return !lives.slice(0, 6).some(function (l) { return l.game && o.game && l.game.id === o.game.id; }); }), up = all.length - part.length;
+        part.sort(function (a, b) { return gotdUp(a, b) || fin(a) - fin(b); }); part.forEach(function (o) { bigUp[o.ev || "-"] = 1; });
+        if (part.length) { dvSec(wrap, x[1], all.length + (all.length === 1 ? " game" : " games") + (up ? ", " + up + " live above" : "")); dvGrid(wrap, part.map(function (o) { return dvSlateCard(o) || dvGame(o, "Big game", "gold", "", "", ""); })); any = true; }
       });
       // Claude's breakdowns
       var more = M.stories.filter(function (x) { return !used[x.title]; }).slice(0, 4); if (more.length) { dvSec(wrap, "More on the stories", String(more.length)); dvGrid(wrap, more.map(dvStory)); any = true; }
       // finished games, with Claude's recap
-      var rc = M.recaps.slice(0, 3); if (rc.length) { dvSec(wrap, "In the books", rc.length + (rc.length === 1 ? " final" : " finals")); dvGrid(wrap, rc.map(function (o) { return dvGame(o, "Final", "dim", "", o.text, o.title || "How it ended"); })); any = true; }
+      var rc = M.recaps.filter(function (o) { return !bigUp[o.ev]; }).slice(0, 3); if (rc.length) { dvSec(wrap, "In the books", rc.length + (rc.length === 1 ? " final" : " finals")); dvGrid(wrap, rc.map(function (o) { return dvGame(o, "Final", "dim", "", o.text, o.title || "How it ended"); })); any = true; }
       // numbers
       var nums = M.nums.filter(dvOkNum).slice(0, 6); if (nums.length) { dvSec(wrap, "Stats", String(nums.length)); dvPairs(wrap, nums); any = true; }
       // the games: the week's board, the same for everyone, and a way in
