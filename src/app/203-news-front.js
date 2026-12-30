@@ -16,6 +16,18 @@
   function nlTime(ms) { return timeText(new Date(ms).toISOString()); }
   // ----- the model every layout draws from -----
   function nlFeedItem(url) { var it = null; if (url) Object.keys(nw.feeds).some(function (k) { it = nwItem(k, url); return !!it; }); return it; }
+  function nlWords(t) { return normT(t).split(" ").filter(function (w) { return w.length > 3; }); }
+  // the photo's caption shares a name with ESPN's headline and nothing with ours
+  function nlOffPic(it, x) { var c = nlWords(it.inm), n = nlWords(x.title), e = nlWords(it.title); return c.some(function (w) { return e.indexOf(w) !== -1; }) && !c.some(function (w) { return n.indexOf(w) !== -1; }); }
+  // another ESPN photo in the league's feed of a person our headline names (full name, or a long first or last name); "" = none
+  function nlNamePic(x) {
+    var nm = String(x.title).match(/[A-Z][\w'.-]+ [A-Z][\w'.-]+/g) || [], hit = "";
+    (((nw.feeds[x.lg] || {}).items) || []).some(function (a) {
+      if (!/\/photo\//.test(a.img || "") || nlWords(a.inm).length > 5) return false; var c = " " + normT(a.inm) + " ";
+      return nm.some(function (n) { n = normT(n); if (nwFindTeam(n, x.lg)) return false; if (c.indexOf(" " + n + " ") !== -1 || n.split(" ").some(function (w) { return w.length > 7 && c.indexOf(" " + w + " ") !== -1; })) hit = a.img; return !!hit; });
+    });
+    return hit;
+  }
   var NL_LGS = ["nfl", "nba", "ncaaf", "ncaam", "nhl", "mlb", "epl", "ncaaw"];   // the same leagues the server writes about
   function nlModel() {
     // 3.144.2 (DJ: "News doesn't need the day picker. Should only show the updated news for the current time"): always today
@@ -35,7 +47,10 @@
       var it = nlFeedItem(x.url); if (it && it.img) x.img = it.img;
       var ct = x.team ? nwTeam(x.team, x.lg) : null, tt = ct ? nwFindTeam(x.title, x.lg) : null;
       if (ct && tt && tt !== ct && nwFindTeam(x.title, x.lg, [ct])) ct = nwFindTeam(x.title, x.lg, [ct, tt]) || ct;   // 3.218.0: the headline names both teams: the one it names first is the card's team
-      x.t = ct || (it ? ncTeamOf(it) : null) || nwFindTeam(x.title, x.lg);
+      // DJ, Dec 30: "Why is this story showing sixers?" (the Warriors-Wizards trade, linked to ESPN's story on LeBron's reaction): a
+      // headline Slate wrote names its own team before ESPN's tags do, and keeps ESPN's photo only when it isn't of ESPN's other angle
+      var ht = x.free ? null : nwFindTeam(x.title, x.lg), et = it ? ncTeamOf(it) : null; x.t = ct || ht || et;
+      if (it && it.img && ht && et && et !== ht && et !== ct && nlOffPic(it, x)) x.img = nlNamePic(x);
       if (x.value && x.kind !== "fun" && x.kind !== "breaking") x.kind = "number";   // Claude sometimes files a number under "news"
       x.c = (x.t && nlHex(x.t.c1)) || ""; x.ms = Date.parse(x.at) || now; return x;
     };
