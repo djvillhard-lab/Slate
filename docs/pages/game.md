@@ -2,6 +2,8 @@
 Last updated: Dec 27, 2026, 3.313.0
 
 ## Done
+- 4.23.2 (DJ said yes, Dec 30): the favorite star beside a long name on the poster was cut off. `posterFit` (140-game.js) adds `.fv-in`
+  when the star has no room beside the centered name: name and star are centered together and both names shrink a little to fit.
 - Header: league, teams (tap for team page), status, standings, location, Add to slate, Live feed button.
 - Betting line strip under the header, then Claude's button (write preview / write recap / Regenerate) right under it, in every sport.
 - Upcoming: Preview, Player stats (this season, not soccer), Team stats (this season). Live: Top performers and players, Team stats, Preview. Final: Recap and players, Team stats.

@@ -431,9 +431,20 @@
   function posterFit() {
     var ns = Array.prototype.slice.call(document.querySelectorAll("#game-body .gv-poster .gv-teams > .tm .nm")), k = 1; if (!ns.length) return;
     ns.forEach(function (n) { n.style.overflowWrap = "normal"; });
-    ns.forEach(function (n) { var w = n.parentNode.clientWidth; if (w && n.scrollWidth > w) k = Math.min(k, w / n.scrollWidth); });
+    ns.forEach(function (n) {
+      var b = n.parentNode, w = b.clientWidth; if (!w) return;
+      // 4.23.2: the favorite star hangs off the name's right side so the name stays centered. With no room for it there, it was cut
+      // off at the card's edge ("BRENTFORD"): then the name and star are centered together, and the name fits in what's left (.fv-in)
+      var rk = b.querySelector(".rk"); if (b.querySelector(".fv")) { b.classList.toggle("fv-in", n.offsetWidth + (rk ? rk.offsetWidth + 4 : 0) + 36 > w); if (b.classList.contains("fv-in")) w -= 18; }
+      if (n.scrollWidth > w) k = Math.min(k, w / n.scrollWidth);
+    });
     k *= parseFloat(getComputedStyle(ns[0]).fontSize) * (k < 1 ? .98 : 1);
     ns.forEach(function (n) { if (k >= 12) n.style.fontSize = k + "px"; else n.style.overflowWrap = ""; });
+    // a name on two lines ("NOTTM / FOREST") is as wide as its words, so its star sits right beside them
+    ns.forEach(function (n) {
+      if (!n.parentNode.classList.contains("fv-in")) return;
+      var r = document.createRange(); r.selectNodeContents(n); var w = r.getBoundingClientRect().width; if (w && w < n.offsetWidth - 2) n.style.width = Math.ceil(w) + 1 + "px";
+    });
   }
   var renderGameFit = renderGame;
   renderGame = function () {

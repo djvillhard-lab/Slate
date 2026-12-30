@@ -6,5 +6,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
-| DJ | Matchup: favorite star cut off | `src/app/140-game.js`, `src/styles/120-matchup-poster.css` | 2026-12-30 21:59 |
 | DJ | Box Office (Premier League pictures, logos, ratings) | `120-box-office.js`, `122-box-office-epl.js`, `095-box-office.css`, `080-team-logos.css`, `090-box-data.js` and `092-soc-rating.js` (photo and rating helpers), `040-components.css` (rk-face rules only) | 2026-12-30 22:01 |
