@@ -337,14 +337,6 @@ def main():
             try: mvd_cache[k] = subprocess.run(["node", os.path.join(ROOT, "scripts", "moved_local.mjs"), q.get("lg", ""), q.get("team", "")], capture_output=True, text=True, timeout=60, env=dict(os.environ, NODE_USE_ENV_PROXY="1")).stdout or '{"error":"none"}'
             except Exception as e: mvd_cache[k] = json.dumps({"error": str(e)})
         route.fulfill(body=mvd_cache[k], content_type="application/json")
-    ssl_cache = {}
-    def socstats_local(route):  # /api/socstats (worker/socstats.js, 4.24.2) from this copy of the worker, before it's deployed
-        q = dict(x.split("=", 1) for x in route.request.url.split("?", 1)[1].split("&") if "=" in x); k = (q.get("ev", ""), q.get("tid", ""), q.get("p", "").replace("%2C", ","))
-        if k not in ssl_cache:
-            import subprocess
-            try: ssl_cache[k] = subprocess.run(["node", os.path.join(ROOT, "scripts", "socstats_local.mjs"), *k], capture_output=True, text=True, timeout=60, env=dict(os.environ, NODE_USE_ENV_PROXY="1")).stdout or '{"error":"none"}'
-            except Exception as e: ssl_cache[k] = json.dumps({"error": str(e)})
-        route.fulfill(body=ssl_cache[k], content_type="application/json")
     trk_cache = {}
     def tranks_local(route):  # /api/tranks (worker/tranks.js, 3.287.0) from this copy of the worker, before it's deployed
         q = dict(x.split("=", 1) for x in route.request.url.split("?", 1)[1].split("&") if "=" in x); k = q.get("lg", "") + " " + q.get("team", "")
@@ -390,7 +382,6 @@ def main():
             page.route(re.compile(r".*/api/leaders\?lg=\w+&p=\w+$"), leaders_local)  # the Stats page (worker/lgstats.js, 3.311.0)
             page.route(re.compile(r".*/api/tranks\?.*"), tranks_local)
             page.route(re.compile(r".*/api/moved\?.*"), moved_local)
-            page.route(re.compile(r".*/api/socstats\?.*"), socstats_local)
             page.route(re.compile(r".*/api/wire\?lg=\w+(&only=inj)?$"), wire_local)  # News injuries and moves from this copy of worker/wire.js (3.115.0)
             page.route(re.compile(r".*supabase\.co/rest/v1/docs.*user-settings.*"), settings_for(S["device"]))
             page.route(re.compile(r".*/api/docs$"), settings_for(S["device"]))  # 3.83.1: a person's own documents come from the server

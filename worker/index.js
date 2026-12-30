@@ -32,7 +32,6 @@ import { tranksRoute } from "./tranks.js";  // league ranks on team pages' Team 
 import OFFICIAL_VIDEOS from "./official-videos.json";  // game highlights from official channels only (DJ, Dec 13)  // weather on football, soccer and baseball cards (3.241.0)
 import { googleRoutes } from "./google.js";
 import { wireRoute } from "./wire.js";
-import { socStatsRoute } from "./socstats.js";  // the stats behind each player's Slate rating, for Box Office (4.24.2)
 import { movedRoute } from "./moved.js";  // players who left a team, and where they went (3.313.0)
 import { LW_V, LW_MIN, lastMatches, lineupOuts, lineupPrompt, lineupCheck } from "./lineup-why.js";  // why last match's starters are out of a soccer lineup
 import { playRoute } from "./play.js";
@@ -136,7 +135,7 @@ function userMatches(me, typed) {
 const FAIL_MAX = 20, FAIL_SECS = 900, WHO_SECS = 300;
 // the no-login addresses' daily count per network address (Cloudflare's cache, per data center, like the login limit).
 // A phone on a busy day makes a few hundred of these calls; 3,000 leaves room for a whole household on one address.
-const PUB_PATH = /^\/api\/(wire|moved|socstats|photos|photos\/img|wx|snowing|athletic|videos)$/, PUB_MAX = 3000;
+const PUB_PATH = /^\/api\/(wire|moved|photos|photos\/img|wx|snowing|athletic|videos)$/, PUB_MAX = 3000;
 async function pubOver(ip, ctx) {
   if (!ip || typeof caches === "undefined") return false;
   try {
@@ -354,8 +353,6 @@ export default {
     if (url.pathname === "/api/wire") return wireRoute(req, url, { json });
     // Players in a team's season stats who have left it, for the matchup page's Player stats (worker/moved.js, 3.313.0)
     if (url.pathname === "/api/moved") return movedRoute(req, url, ctx, { json });
-    // Premier League match stats for Box Office's ratings (worker/socstats.js, 4.24.2)
-    if (url.pathname === "/api/socstats") return socStatsRoute(req, url, ctx, { json });
     // Soccer player pictures for the lineup pitch, from TheSportsDB (worker/photos.js, 3.124.0)
     if (url.pathname === "/api/photos" || url.pathname === "/api/photos/img") return photosRoute(req, url, ctx, { json, env });
     // Weather at football, soccer and baseball games, from Open-Meteo (worker/weather.js, 3.241.0)

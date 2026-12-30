@@ -108,7 +108,8 @@
     return out;
   }
   // every player's Slate rating, the same number as on the matchup page's lineup (DJ, Dec 30: "Box office for premier league should
-  // be based on rating no?"). One small request a team (worker/socstats.js): once for a finished match, every two minutes while it's on
+  // be based on rating no?"). ESPN gives them one player at a time, about 15 a
+  // team: read once for a finished match, every three minutes while it's on. (Slate's server can't do it for everybody: ESPN answers it 403.)
   function plRating(r) {
     var c = PL.rt[r.ev + "|" + r.tid], st = c && c.st && c.st[r.id]; if (!st || !r.who) return null;
     return socRtOf(r.who.role ? r.who : Object.assign({}, r.who, { role: socRoleOf(c.pos[r.id]) }), st, r.tid);
@@ -120,21 +121,15 @@
     Object.keys(by).forEach(function (k) {
       var c = PL.rt[k] = PL.rt[k] || { at: 0 }, ids = by[k].map(function (r) { return r.id; }).sort().slice(0, 18);
       if (!c.back) ready = false;
-      if (c.busy || (c.done && c.n === ids.length) || Date.now() - c.at < 118000) return;
+      if (c.busy || (c.done && c.n === ids.length) || Date.now() - c.at < 178000) return;
       c.at = Date.now(); c.busy = true;
-      jobs.push(rkFetch("/api/socstats?ev=" + by[k][0].ev + "&tid=" + by[k][0].tid + "&p=" + ids.join(",")).then(function (j) {
-        // the server couldn't: read them from ESPN on the phone, the way the lineup does
-        if (j && j.st) return j;
-        var st = {}, one = by[k][0], subs = by[k].some(function (r) { return !r.who.role; });
-        return Promise.all(ids.map(function (id) { return socRtStat("eng.1", one.ev, one.tid, id).then(function (x) { if (x) st[id] = x; }); }).concat(subs ? socRtSquad("epl", one.tid) : [])).then(function () {
-          return Object.keys(st).length ? { st: st, pos: socRtPos[one.tid], fin: !one.live } : null;
-        });
-      }).then(function (j) {
-        c.busy = false; c.back = true; if (!j) { bad = true; return; }
-        c.st = j.st; c.pos = j.pos || {}; c.n = ids.length; c.done = j.fin && Object.keys(j.st).length === c.n;
+      var st = {}, one = by[k][0], subs = by[k].some(function (r) { return !r.who.role; });
+      jobs.push(Promise.all(ids.map(function (id) { return socRtStat("eng.1", one.ev, one.tid, id).then(function (x) { if (x) st[id] = x; }); }).concat(subs ? socRtSquad("epl", one.tid) : [])).then(function () {
+        c.busy = false; c.back = true; if (!Object.keys(st).length) { bad = true; return; }
+        c.st = st; c.pos = socRtPos[one.tid] || {}; c.n = ids.length; c.done = !one.live && Object.keys(st).length === c.n;
       }));
     });
-    if (jobs.length) Promise.all(jobs).then(function () { mmRerender(); if (bad) setTimeout(mmRerender, 120000); });
+    if (jobs.length) Promise.all(jobs).then(function () { mmRerender(); if (bad) setTimeout(mmRerender, 180000); });
     return ready;
   }
   // best rating first; anyone without one (under 15 minutes, or ESPN's stats didn't come) after them, by goals and assists as before.
