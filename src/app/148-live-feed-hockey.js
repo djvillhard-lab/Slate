@@ -72,6 +72,27 @@
     mk("path", { d: "M" + x + " " + y + "L" + nx + " " + ny, "class": "hk-puck", stroke: col }); mk("rect", far ? { x: 89, y: -6, width: 7, height: 12, "class": "hk-net" } : { x: -4, y: 6, width: 8, height: 5, "class": "hk-net" });
     mk("circle", { cx: x, cy: y, r: far ? 7 : 4, fill: col, "class": "hk-dot" }); return v;
   }
+  // Each player's line as it stood right after every play, counted from ESPN's plays (4.15.11, DJ: "Hockey, then the rest"; basketball's is hpThen).
+  // Over 151 finals (5,436 skater lines) goals and assists matched the box score every time, shots all but 6, penalty minutes all but 1. A stat whose
+  // count doesn't match the box score is left off; while the game is on, the box may trail the last 20 plays. Goalies keep the saved line.
+  function hkThen(all, ix, live, playoffs) {
+    var now = {}, at = {}, early = {}, n = all.length, add = function (id, k, m) { if (!id || !m) return; var o = now[id] = Object.assign({}, now[id]); o[k] = (o[k] || 0) + m; };
+    all.forEach(function (p, i) {
+      if (i === n - 20) early = Object.assign({}, now);
+      var T = p.type || {}, ty = String(T.text || ""), q = (p.participants || []).map(function (x) { return String(((x || {}).athlete || {}).id || ""); });
+      if (Number((p.period || {}).number) < 5 || playoffs) {  // shootout attempts aren't in the box score
+        if (/^goal$/i.test(ty)) { add(q[0], "goals", 1); add(q[0], "shotsTotal", 1); add(q[1], "assists", 1); add(q[2], "assists", 1); }
+        else if (/^shot$/i.test(ty)) add(q[0], "shotsTotal", 1);
+        else if (T.penaltyMinutes != null) add(q[0], "penaltyMinutes", parseInt(T.penaltyMinutes, 10) || 0);
+      }
+      var o = at[hpPid(p)] = {}; q.forEach(function (id) { if (id) o[id] = now[id] || {}; });
+    });
+    return function (pid, P) {
+      var id = String(P.id || ""), o = (at[pid] || {})[id], st = {}; if (!o || P.goalie || !ix[id]) return "";
+      ["goals", "assists", "shotsTotal", "penaltyMinutes"].forEach(function (k) { var b = parseInt((ix[id].st || {})[k], 10), hi = (now[id] || {})[k] || 0, lo = live ? (early[id] || {})[k] || 0 : hi; if (b >= lo && b <= hi) st[k] = o[k] || 0; });
+      return hkLine({ st: st });
+    };
+  }
   function hkRead(pl) {
     var ty = String((pl.type || {}).text || ""), tx = String(pl.text || "").replace(/\s+/g, " ").trim(), ps = pl.participants || [], nm = function (i) { return ((ps[i] || {}).athlete || {}).displayName || ""; };
     var last = function (i) { var w = nm(i).split(" "); return w.length > 1 ? w.slice(1).join(" ") : w[0] || ""; }, str = String((pl.strength || {}).text || "");
@@ -181,6 +202,7 @@
     // the plays, newest first
     var keyOnly = !!FD.scOnly, list = el("div", "fd-list"), cap = keyOnly ? 1e9 : 14 * (1 + (+FD.more || 0)), shown = 0, total = 0, fresh = FD.seen || null, seenNow = {};
     var ends = hkEnds(plays, sideOf), story = {}; try { story = hkStory(plays, g, sideOf, playoffs); } catch (e) { story = {}; }
+    var then = hkThen((sum.allPlays || sum.plays || []).filter(function (p) { return p && (p.id || p.sequenceNumber); }), ix, live, playoffs);
     fdFzStart(g);
     for (var i = plays.length - 1; i >= 0; i--) {
       var pl = plays[i], rd = hkRead(pl), pid = hpPid(pl); seenNow[pid] = 1;
@@ -200,7 +222,7 @@
       if (rd.goal && sp && sd) { card.classList.add("hk-goal"); card.appendChild(hkRink(sp, fdTint(g, sd), "Where the goal was scored from: " + sp.ft + " feet out")); }
       if (rd.tx && rd.tx !== rd.title) card.appendChild(el("p", "fd-px", rd.tx));
       rd.rows.forEach(function (r) { var P = ix[r.id] || { id: r.id, name: r.name, jer: "", st: {} }, psd = sideOf[P.tid] || sd || "away", row = el("div", "fd-pl"); row.appendChild(fdFace(g, psd, P, fdJerseyOnly(g, psd, P)));
-        var w = el("span", "fd-pn"); w.appendChild(el("b", null, fdShort({ name: r.name }))); w.appendChild(el("em", "fd-pos", r.role)); var ln = fdFzLine(pid, String(r.id || r.name || ""), hkLine(P)); if (ln) w.appendChild(el("i", null, ln)); row.appendChild(w); card.appendChild(row); });
+        var w = el("span", "fd-pn"); w.appendChild(el("b", null, fdShort({ name: r.name }))); w.appendChild(el("em", "fd-pos", r.role)); var ln = then(pid, P) || fdFzLine(pid, String(r.id || r.name || ""), hkLine(P)); if (ln) w.appendChild(el("i", null, ln)); row.appendChild(w); card.appendChild(row); });
       fdFlair(card, g, story[pid]);
       list.appendChild(card);
     }

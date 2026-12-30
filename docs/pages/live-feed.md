@@ -512,6 +512,11 @@ DJ: "Can you attempt to add clips to live feed plays for big plays, game winners
 - `hpOrder` (146): plays at the same clock go in score order, the basket first. `hpSettled`: a tie, lead, margin or run counts only when the play moved its own team's score by its own points. Hockey and baseball skip a lead word when the other team's score moved too; football already did.
 - Replayed 121 games plus the last 2:30 with a recent scoring play missing: wrong tie/lead/margin banners 707 of 9,928 before, 1 of 9,133 after. Final big play counts are about the same.
 
+## 4.15.11: hockey player lines as of the play, and the streak tag (DJ: "Hockey, then the rest")
+- `hkThen` (148) counts goals, assists, shots and penalty minutes from ESPN's plays. 151 finals, 5,436 skater lines: goals and assists all match, shots miss 6, penalty minutes 1. A stat that doesn't match the box score is left off (live: the box may trail 20 plays). Goalies use the saved line (`fdFzLine`).
+- Next, one release each: football, soccer, baseball, held to the same box score check.
+- Basketball tags: `.fd-tags` was capped at 46% wide, so a long tag hung out of its box over the headline. It's 75% now, and on a card whose banner has the score the tags sit beside the clock.
+
 ## 4.15.9: basketball player lines as of the play (DJ: "The big plays on basketball games don't show the players stats at time of play")
 - Cause: since 3.177.0 a past play only kept a line saved on that phone while the feed was open.
 - `hpThen` (146) counts every player's line from ESPN's plays, in `hpOrder` order, and gives the line right after each play. Each stat is used only if its count matches the box score (live: the box may trail by up to 10 plays); shooting that doesn't add up falls back to points alone, then to the saved line, then nothing.

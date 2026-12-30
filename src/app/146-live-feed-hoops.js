@@ -390,7 +390,7 @@
         var ph = el("div", "fd-ph"); ph.appendChild(el("span", null, hpPerName(lg, pn) + " " + ck + (sd2 ? " · " + abbr(g, sd2) : "")));
         /* 3.161.1 (DJ: "the game score is somewhat repetitive"): a banner that already shows the score ("Takes the lead, 70-68") leaves it off the line under it */
         if (!(sty && sty.ban && /^\d+-\d+$/.test(String(sty.ban.big || "")))) ph.appendChild(el("span", "fd-psc", abbr(g, "away") + " " + (pl.awayScore != null ? pl.awayScore : "") + "  " + abbr(g, "home") + " " + (pl.homeScore != null ? pl.homeScore : ""))); c2.appendChild(ph);
-        if (tg) { var tw = el("div", "fd-tags"); tg.forEach(function (x) { tw.appendChild(el("span", "fd-tag" + (x.c ? " " + x.c : ""), fdTagText(x.t))); }); c2.appendChild(tw); }
+        if (tg) { var tw = el("div", "fd-tags"); tg.forEach(function (x) { tw.appendChild(el("span", "fd-tag" + (x.c ? " " + x.c : ""), fdTagText(x.t))); }); if (ph.querySelector(".fd-psc")) c2.appendChild(tw); else c2.insertBefore(tw, ph); }  /* no score on the top line (the banner has it): the tags start there, beside the clock */
         var ttl = fdTitle(rd.title); c2.appendChild(ttl);
         // 3.161.2 (DJ: "I don't like the +2 and +3"): the points stamp beside a made basket's headline is gone
         // the gray and red boxes say it in the headline and the player's line; ESPN's sentence is kept where it adds something

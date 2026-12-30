@@ -6,6 +6,12 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.15.11 (Dec 30, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Hockey Live feed: every goal, assist and penalty now shows the player's stats as they stood right after that play, like "1 goal · 1 assist · 3 shots", live or finished. Before, a past play only had stats if your feed was open when it happened.
+- The numbers are counted from ESPN's plays and checked against the box score. If a stat doesn't add up, it's left off. A goalie's line still shows only if your feed was open.
+- Basketball Live feed: a streak tag like "Sheppard: 3 straight makes" no longer covers the end of the headline.
+
 ## 4.15.10 (Dec 30, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Ask Slate: "Kill the overtime notifications" now turns off that alert when it's asked along with another change. Before, only the other change came up.
