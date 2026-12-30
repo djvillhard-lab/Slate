@@ -675,26 +675,32 @@
     });
     return box.children.length > 1 ? box : null;
   }
-  // tap a player: his box score opens on the card and his game beneath, with the same quick look as on the slate (box score, recap or preview)
+  // tap a player: his box score opens on the card, with a button to the matchup page under it (DJ, Dec 30: a button, not the game's quick look)
   function mmPlayer(list, row, r) {
     var k = mm.date + "|" + mm.lg + "|" + (r.id || r.name) + "|" + (r.ev || r.team + "-" + r.opp), open = mm.pick === k;
     row.classList.add("mm-tap"); if (open) row.classList.add("mm-open");
-    row.addEventListener("click", function () {
-      mm.pick = open ? null : k; mm.picked = true;  // stay on this night: opening its game loads that day, and the page used to jump to today
-      if (!open) { state.openId = null; if (state.date !== mm.date) { slideDir = ""; setDate(mm.date); } }
-      keepScroll(renderMoments);
-    });
+    row.addEventListener("click", function () { mm.pick = open ? null : k; keepScroll(renderMoments); });
     list.appendChild(row);
     if (!open) return;
-    var bs = mmBox(r); if (bs) row.appendChild(bs);
-    var box = el("div", "mm-game");
-    if (state.date !== mm.date || !games().length) { box.appendChild(el("p", "pv-none", "Loading the game…")); list.appendChild(box); return; }
-    var T = String(r.team || "").toUpperCase(), O = String(r.opp || "").toUpperCase();
-    var g = games().filter(function (x) { if (x.league !== mm.lg) return false; var a = abbr(x, "away").toUpperCase(), h = abbr(x, "home").toUpperCase(); return (a === T && h === O) || (a === O && h === T); })[0];
-    if (!g) { box.appendChild(el("p", "pv-none", "Couldn't find this game on " + fmtDate(mm.date, { month: "short", day: "numeric" }) + "'s list.")); list.appendChild(box); return; }
-    state.openId = g.id;
-    box.appendChild(gameRow(g, "games"));
-    list.appendChild(box);
+    var bs = mmBox(r) || el("div", "mm-box");
+    var fm = el("button", "full-mu mm-fm"), t = el("span", "fm-t"); fm.type = "button"; t.appendChild(el("b", null, "Full matchup")); fm.appendChild(t); fm.appendChild(icon("more"));
+    fm.addEventListener("click", function (e) { e.stopPropagation(); mmMatchup(r, k); });
+    bs.appendChild(fm); row.appendChild(bs);
+  }
+  // the matchup page for a player's game. Another day's games load first. Back returns to this league, day and spot, card still open:
+  // mm.date, mm.lg and mm.pick stay as they are, mm.picked keeps the page on this day, and backTo.y is where the page was at the tap.
+  function mmMatchup(r, k) {
+    var day = mm.date, lg = mm.lg, y = paneY(), n = 0, T = String(r.team || "").toUpperCase(), O = String(r.opp || "").toUpperCase();
+    var find = function () { return state.date !== day ? null : games().filter(function (x) { if (x.league !== lg) return false; var a = abbr(x, "away").toUpperCase(), h = abbr(x, "home").toUpperCase(); return (a === T && h === O) || (a === O && h === T); })[0]; };
+    // openSub, not openMatchup: unfolded, openMatchup hands the game to the page beside, which can be on another day and never find it
+    var go = function (g) { state.gameId = g.id; if (!inLineup(g.id)) logAct("open", g); openSub("game"); if (state.view === "game" && state.backTo && state.backTo.view === "moments") state.backTo.y = y; };
+    mm.picked = true;
+    var g0 = find(); if (g0) { go(g0); return; }
+    if (state.date !== day) { slideDir = ""; setDate(day); toast("Opening the matchup…"); }
+    (function wait() { setTimeout(function () {
+      if (state.view !== "moments" || mm.pick !== k || mm.date !== day) return;  // moved on while it loaded
+      var g = find(); if (g) go(g); else if (++n < 27) wait(); else toast("Couldn't open this game. Try again.");
+    }, 300); })();
   }
   // build requests ride in prefs/load "box" (the 10-minute job picks them up)
   function mmBuildReq(day, lg) { var r = (state.loadReq || {}).box || []; return r.some(function (x) { return x && x.date === day && x.lg === lg; }); }

@@ -6,6 +6,13 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.20.1 (Dec 30, 2026)
+
+TestFlight: 4.3.1 (77), no new build (web only)
+
+- Box Office (DJ: "change the matchup shown to just be a button to the matchup page"): tapping a player shows the full box score line and a Full matchup button, in place of the whole game preview under the card.
+- Box Office: Back from that matchup returns to the same league, day and spot on the page, with the player's card still open.
+
 ## 4.20.0 (Dec 30, 2026)
 
 TestFlight: 4.3.1 (77), no new build (web only)

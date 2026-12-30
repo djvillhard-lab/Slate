@@ -752,8 +752,6 @@ nav.dock, html.corner nav.dock, html.corner.roomy nav.dock, html.duo nav.dock { 
 .soc-goal .soc-tx b { color: var(--head); }
 .mm-tap { cursor: pointer; }
 .mm-open { background: var(--card); border-radius: 8px; }
-.mm-game { grid-column: 1 / -1; margin: 4px 0 12px; }
-.mm-game .g { margin: 0; }
 /* Box Office: as many columns of players as the text size allows, best first reading left to right. The compact
    type is only for two or more columns (a single column keeps the same type as the rest of the app). */
 #mm-body { container-type: inline-size; }

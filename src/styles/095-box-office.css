@@ -37,6 +37,8 @@
 /* the whole box score line on an opened card (DJ, Dec 30) */
 #mm-body .mm-box { grid-column: 1 / -1; min-width: 0; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--hair); }
 #mm-body .mm-card:has(+ .mm-open) { align-self: start; }  /* two columns: the card beside an opened one keeps its own height */
+#mm-body .mm-box .mm-fm { min-height: 44px; margin: 12px 0 0; }
+#mm-body .mm-box .mm-fm:first-child { margin-top: 0; }
 .mm-bn { font-size: 13px; font-weight: 700; color: var(--ink); }
 .mm-bh { margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--muted); }
 .mm-bg { display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 8px 4px; margin-top: 8px; }

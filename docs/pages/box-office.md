@@ -1,10 +1,11 @@
 # Box Office (and Player rankings)
-Last updated: Dec 30, 2026, 4.19.0
+Last updated: Dec 30, 2026, 4.20.1
 
 **4.0.8:** the Player rankings page (`best` view), which nothing opened any more, is out of the app and saved in `docs/retired/player-rankings.js`. Mentions of it below are history.
 Code: `src/app/120-box-office.js` (Box Office = the `moments` view, `renderMoments`; Player rankings = the `best` view, `renderBest`, not in the menu). Styles: `src/styles/095-box-office.css` (plus older `rk-`/`mm-` rules in 040-components.css).
 
 ## Done
+- Matchup button (4.20.1, DJ Dec 30): an opened card has the box score and a Full matchup button; the game's quick look under it is gone. `mmMatchup` loads the game's day only at that tap, then opens the page with `openSub("game")` on the same side of the Duo (`openMatchup` hands it to the page beside, which can be on another day and never find it). Back returns to the same league, day and scroll spot with the card open.
 - Full box score on a tap (4.19.0, DJ Dec 30), every phone: `mmBox(r)` adds the player's full name and his whole ESPN line (`r.st`; Premier League `r.stx`, all of ESPN's roster stats) to the opened card, above the matchup. `MM_BOX` lists the labels per sport in order; a football part with only zeros is left out. ESPN's hockey "SOG" is shootout goals, so shots come from "S". Its soccer "shotsFaced" read 0 for a keeper with 3 saves, so it isn't shown. Baseball has no list yet, and Champions League rows have no box score, so those open the matchup only.
 - Regular iPhones (4.18.1, DJ Dec 30: "make all of the current stats fit on one line. Move the game result line to the bottom"): `mmSlim()` (not a Duo, 460 or narrower) adds `mm-slim` and puts `.mm-res` in the tag row at the bottom; styles in 095-box-office.css. Stats get about 260 points at 375 wide, and the longest basketball line on file is 259 in Saira. Long football lines still take two, and so do some at text size Large and up. DJ's rule: a player's name is never cut off (tags wrap under it). The Duo card is unchanged, because DJ asked for regular iPhones only.
 - Tap jumping to today (4.18.1): with the page fallen back to last night by itself (`mm.auto`), opening a game loaded that day, `mmDraw` looked at today again, and the page went to today's empty list. A tap now sets `mm.picked`.
@@ -27,6 +28,7 @@ Code: `src/app/120-box-office.js` (Box Office = the `moments` view, `renderMomen
 - Marquee filters (3.266.5, DJ's screenshot Dec 17): the All / Power conferences row is square chips (scoreboard capitals, padded, pressed = accent fill) and the league row is a flat card block, in 132-design-marquee.css scoped to #view-moments / .mm-strip. Teams and Standings filter rows in Marquee weren't touched.
 
 ## Open
+- Two pages side by side on the unfolded Duo: Box Office cards are narrow there, so names are cut hard ("L. D...") and stats take up to four lines. The regular iPhone card (`mm-slim`) would fix it; DJ limited it to regular iPhones, so ask first.
 - Unfolded Duo (two columns): a long name (S. Gilgeous-Alexander) is still cut short on the closed card; the opened card shows it in full. DJ asked for full names on regular iPhones.
 - Wild finishes don't follow the Power filter yet.
 - Best plus-minus tag: offered, DJ didn't pick it (3.78.0). Football/hockey season highs not built (only basketball points).
