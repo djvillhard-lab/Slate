@@ -6,6 +6,13 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.25.0 (Dec 30, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Live feed (DJ: "I just want a mode where I can pick the live games in my swipe list"): a new My games tab, first in the row at the top. Tap it and pick up to three live games from your slate.
+- While it's on, the row and the swipe have only those games, side by side. Close-game nudges keep to them too.
+- Edit, at the end of the row, changes your games. Tap My slate or a league to go back to every live game.
+- Your phone remembers your games. One that ends drops out by itself, and Slate never adds one for you.
+
 ## 4.24.6 (Dec 30, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - One-liners (DJ: "Comma error on Dayton game"): the Dayton card said "Dockery, La Salle Explorers to visit Derkack , Dayton Flyers", an ESPN headline with a stray space in it. Headlines that only name the two teams and a player from each no longer show, on any game.

@@ -1,0 +1,14 @@
+/* My games on the Live feed (154-feed-three.js, Dec 30, 2026): the games you picked all show at once, side by side. The row only scrolls when they can't fit (the biggest text, or a fourth game open).
+   Notes: docs/pages/live-feed.md. */
+html body #feed-body .fd3-row { gap: 6px; }
+html body #feed-body .fd3-row .fd-chip { flex: 1 1 0; min-width: max-content; max-width: 170px; flex-direction: column; align-items: stretch; justify-content: center; gap: 1px; padding: 6px 8px; }
+html body #feed-body .fd3-row .fd-cr { gap: 4px; }
+html body #feed-body .fd3-row .fd-cr b { flex: 1 1 auto; white-space: nowrap; }
+.fd3-go { flex: none; align-self: center; position: relative; min-height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--lg-edge); background: var(--lg-fill); box-shadow: var(--lg-hi); color: var(--ink); font-family: var(--font); font-size: 13px; font-weight: 700; -webkit-tap-highlight-color: transparent; }
+.fd3-go::after { content: ""; position: absolute; inset: -8px -4px; }
+#sheet-fd3 { overscroll-behavior: contain; }
+#sheet-fd3 .sheet { display: flex; flex-direction: column; gap: 12px; overflow: hidden; max-height: min(90%, 90dvh); }
+#sheet-fd3 .board-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none; }
+#sheet-fd3 .board-sub, #sheet-fd3 .solid { flex: none; }
+#sheet-fd3 .board-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; align-content: start; grid-auto-rows: max-content; }
+html:has(#sheet-fd3.open), html:has(#sheet-fd3.open) body, html:has(#sheet-fd3.open) .pane { overflow: hidden !important; }

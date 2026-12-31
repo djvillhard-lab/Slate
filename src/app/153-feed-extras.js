@@ -253,7 +253,7 @@
     if (FX.stepOn(g) || document.documentElement.classList.contains("fd-cmp") || document.querySelector(".fx-nudge")) return;
     var now = Date.now(), pick = null;
     games().forEach(function (o) {
-      if (pick || o.id === g.id || !inLineup(o.id) || !feedHas(o) || status(o).kind !== "live") return;
+      if (pick || o.id === g.id || !inLineup(o.id) || !feedHas(o) || status(o).kind !== "live" || (fd3On() && !fd3Has(o))) return;  // "My games" on: only the games you picked
       var x = scoreRaw(o.id); if (!x || x.state !== "in" || !fxTight(o, x)) return;
       if (now - (FX.nudged[o.id] || 0) < 600000) return; pick = { o: o, x: x };
     });

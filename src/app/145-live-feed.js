@@ -572,6 +572,7 @@
   // the live games in the switcher's order: your slate's first, then by start time
   function fdIn(x, sc) { return feedLive(x) && (sc === "all" || (sc === "slate" ? inLineup(x.id) : x.league === sc)); }
   function fdList(g) {
+    if (fd3On()) return fd3List(g);  // "My games" (154-feed-three.js): only the games you picked
     // The switcher and the swipe go between the live games (football and basketball) in the chosen filter, plus the game on screen and the one
     // you opened the page from. History: your teams' games (3.66.9), then the slate's (3.68.4, DJ), then filters for any league (3.70.0, DJ).
     var from = FD.from || "", sc = FD.scope || "slate";  /* 3.81.3: after a filter is picked nothing is pinned first. Before, the game on screen jumped to the front after every swipe, so a swipe right never had a game to go back to */
@@ -583,14 +584,15 @@
   // the filters above the switcher (3.70.0): My slate, All live, then each league with a live game that has a feed. Picking one whose games
   // don't include the game on screen opens its first game.
   function fdFilters(g) {
-    var sc = FD.scope || "slate", lgs = {}, opts = [["slate", "My slate"]]; if (sc === "all") sc = FD.scope = "slate";  /* DJ, Nov 17: no "All" tab */
+    var mine = fd3On(), sc = FD.scope || "slate", lgs = {}, opts = [["slate", "My slate"]]; if (sc === "all") sc = FD.scope = "slate";  /* DJ, Nov 17: no "All" tab */
     games().forEach(function (x) { if (feedLive(x)) lgs[x.league] = 1; });
     if (LEAGUES[sc]) lgs[sc] = 1;
     Object.keys(LEAGUES).forEach(function (k) { if (lgs[k]) opts.push([k, LEAGUES[k].tag || LEAGUES[k].name]); });
     var w = el("div", "fd-strip fd-filt"); w.setAttribute("role", "group"); w.setAttribute("aria-label", "Which live games to show");
+    var mt = fd3Tab(mine); if (mt) w.appendChild(mt);
     opts.forEach(function (o) {
-      var n = games().filter(function (x) { return fdIn(x, o[0]); }).length, b = el("button", "cf-tab" + (n ? "" : " cf-empty"), o[1]); b.type = "button"; b.setAttribute("aria-pressed", sc === o[0] ? "true" : "false");
-      b.addEventListener("click", function () { if (FD.scope === o[0]) return; FD.scope = o[0]; FD.from = null;
+      var n = games().filter(function (x) { return fdIn(x, o[0]); }).length, b = el("button", "cf-tab" + (n ? "" : " cf-empty"), o[1]); b.type = "button"; b.setAttribute("aria-pressed", !mine && sc === o[0] ? "true" : "false");
+      b.addEventListener("click", function () { if (!fd3On() && FD.scope === o[0]) return; fd3Set(false); FD.scope = o[0]; FD.from = null;
         var l = games().filter(function (x) { return fdIn(x, o[0]); }).sort(byStart);
         if (l.length && !l.some(function (x) { return x.id === g.id; })) openFeed(l[0]); else fdKeepY(renderFeed); });
       w.appendChild(b); });
@@ -626,7 +628,7 @@
   function fdStrip(g) {
     var ids = {}, list = fdList(g);
     if (!list.length) return null;  // shown even for one game (3.36.7): the page keeps the same shape, and the score box stays clear of the folded Duo's clock
-    var w = el("div", "fd-strip"); w.setAttribute("role", "tablist"); w.setAttribute("aria-label", "Live games");
+    var w = el("div", "fd-strip"); w.setAttribute("role", "tablist"); w.setAttribute("aria-label", "Live games"); if (fd3On()) w.classList.add("fd3-row");
     list.forEach(function (x) { if (ids[x.id]) return; ids[x.id] = 1;
       var on = x.id === g.id, b = el("button", "fd-chip" + (on ? " on" : "")); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", on ? "true" : "false");
       var v = scoreRaw(x.id) || {}, c1 = bx.live[x.id], fs = c1 && c1.sum && Date.now() - (c1.sumAt || 0) < 120000 ? fdSumScore(x.id, c1.sum) : null;
@@ -640,6 +642,7 @@
       var xo = sideOrder(x); b.setAttribute("aria-label", x[xo[0]] + sep(x) + x[xo[1]] + (show ? ", " + (xo[0] === "home" ? v.h + " to " + v.a : v.a + " to " + v.h) : "") + ", " + (v.detail || "live"));
       if (!on) b.addEventListener("click", function () { openFeed(x); });
       w.appendChild(b); });
+    if (fd3On()) w.appendChild(fd3Edit());
     // the switcher keeps its place between updates. When the chosen game changes (a tap, a swipe, the first look), the row moves so the
     // chosen game is whole and the game before it shows whole on its left (DJ, Nov 17: the highlighted box was cut off at the left edge
     // and the game you just left was gone). When both don't fit, the chosen game sits at the right so most of the one before it shows.
