@@ -6,7 +6,7 @@
   var BRK_LGS = {
     mls: {
       cup: "MLS Cup",
-      confs: [["E", "Eastern Conference"], ["W", "Western Conference"]],
+      confs: [["E", "East"], ["W", "West"]],
       // round from ESPN's season slug: 0 wild card, 1 round one, 2 conference semifinal, 3 conference final, 4 MLS Cup
       round: function (slug) { return /wild-?card/.test(slug) ? 0 : /round-one/.test(slug) ? 1 : /semi/.test(slug) ? 2 : /eastern|western/.test(slug) && /final/.test(slug) ? 3 : /cup|final/.test(slug) ? 4 : -1; },
       conf: function (slug) { return /^eastern/.test(slug) ? "E" : /^western/.test(slug) ? "W" : ""; },

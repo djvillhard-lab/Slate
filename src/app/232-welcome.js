@@ -238,7 +238,6 @@
     ["Premier League", "Premier League"], ["MLS", "MLS"], ["La Liga", "La Liga"], ["Serie A", "Serie A"], ["Bundesliga", "Bundesliga"], ["Ligue 1", "Ligue 1"]];
   // the polls and the conferences come straight from ESPN, once a visit (football: the playoff ranking once it's out, like the slate)
   var WL_COL_URL = { ncaaf: "football/college-football", ncaam: "basketball/mens-college-basketball", ncaaw: "basketball/womens-college-basketball" };
-  var WL_CONF = { sec: "SEC", big10: "Big Ten", big12: "Big 12", acc: "ACC", bige: "Big East", pac12: "Pac-12", American: "American", usa: "CUSA", ind: "Independents", midam: "MAC", mwest: "Mountain West", belt: "Sun Belt", atl10: "A10", wcc: "WCC", mvc: "MVC" };
   var WL_POWER = ["SEC", "Big Ten", "Big 12", "ACC", "Big East"];
   var wlCol = {};
   function wlColLoad(lg) {
@@ -249,7 +248,7 @@
       var rk = (r[0] && r[0].rankings) || [], poll = rk.filter(function (x) { return lg === "ncaaf" && x.type === "cfp"; })[0] || rk.filter(function (x) { return x.type === "ap"; })[0] || rk[0];
       ((poll && poll.ranks) || []).forEach(function (x) { var t = x.team || {}, n = normT((t.location || "") + " " + (t.name || "")); if (n && x.current) c.ranks[n] = x.current; });
       ((r[1] && r[1].children) || []).forEach(function (ch) {
-        var nm = WL_CONF[ch.abbreviation] || ch.shortName || String(ch.name || "").replace(/ Conference$/, ""), list = ((ch.standings || {}).entries) || [];
+        var nm = confShort(ch.name || ch.shortName), list = ((ch.standings || {}).entries) || [];
         if (!list.length) return;
         c.confs.push(nm);
         list.forEach(function (e) { var n = normT(((e.team || {}).displayName) || ""); if (n) c.conf[n] = nm; });

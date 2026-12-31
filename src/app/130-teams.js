@@ -174,7 +174,7 @@
     if (team.recordSummary) sub.push(team.recordSummary);
     var subl = el("span", "tc-lg"), sic = sportIcon(t.lg); if (sic) subl.appendChild(sic);  // the sport at a glance, same icons as the slate
     subl.appendChild(document.createTextNode(sub.filter(Boolean).join(" · "))); nm.appendChild(subl);
-    nm.appendChild(el("span", "tc-st", team.standingSummary ? team.standingSummary.replace(/ (Division|Conference)$/, "").replace("English Premier League", "Premier League") : "\u00a0"));
+    nm.appendChild(el("span", "tc-st", team.standingSummary ? standShort(team.standingSummary).replace(/ Division$/, "").replace("English Premier League", "Premier League") : "\u00a0"));
     top.appendChild(nm);
     c.appendChild(top);
     // two fixed rows on every tile: what's next (or today's game), then the last result
@@ -396,7 +396,7 @@
     var hd = el("div", "gv-head tm-head"), top = el("div", "tm-top");
     top.appendChild(known ? teamBadge(known) : badgeFor((e && e.abbr) || t.name.slice(0, 3).toUpperCase(), t.name));
     var nm = el("div", "tm-nm"); nm.appendChild(el("b", null, t.name));
-    var sub = [(LEAGUES[t.lg] || {}).name]; if (d && d.info) { var rec = d.info.recordSummary || (((d.info.record || {}).items || [])[0] || {}).summary; if (rec) sub.push(rec); if (d.info.standingSummary) sub.push(String(d.info.standingSummary).replace(/ in (English )?Premier League$/, "").replace(new RegExp(" in " + String((LEAGUES[t.lg] || {}).name || "~").replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$"), "")); }
+    var sub = [(LEAGUES[t.lg] || {}).name]; if (d && d.info) { var rec = d.info.recordSummary || (((d.info.record || {}).items || [])[0] || {}).summary; if (rec) sub.push(rec); if (d.info.standingSummary) sub.push(standShort(d.info.standingSummary).replace(/ in (English )?Premier League$/, "").replace(new RegExp(" in " + String((LEAGUES[t.lg] || {}).name || "~").replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$"), "")); }
     nm.appendChild(el("span", null, sub.filter(Boolean).join(" · ")));
     top.appendChild(nm);
     var fav = isFav(t.name, t.lg), st = el("button", "star" + (fav ? " on" : "")); st.type = "button"; st.appendChild(icon(fav ? "star" : "star-o"));
@@ -432,7 +432,7 @@
     if (skey && window.SLATE_SELF) {
       var tf = function () {
         var o = { name: t.name, league: (LEAGUES[t.lg] || {}).name || t.lg };
-        if (d && d.info) { o.record = d.info.recordSummary; o.standing = d.info.standingSummary; }
+        if (d && d.info) { o.record = d.info.recordSummary; o.standing = standShort(d.info.standingSummary); }
         if (d && d.sched) {
           var now = Date.now(), done = [], up = [];
           d.sched.forEach(function (ev) { var c = (ev.competitions || [])[0] || {}, st = ((c.status || {}).type || {}).state, me = null, op = null; (c.competitors || []).forEach(function (x) { if (String((x.team || {}).id) === String(e.id)) me = x; else op = x; }); if (!me || !op) return; var sv = function (x) { return x.score && typeof x.score === "object" ? x.score.displayValue : x.score; }; var row = { date: ev.date, opp: (op.team || {}).displayName, home: me.homeAway === "home" }, cp = socComp(t.lg, ev.league); if (cp) row.comp = cp; if (st === "post") { row.score = sv(me) + "-" + sv(op); row.result = me.winner ? "W" : op.winner ? "L" : "T"; done.push(row); } else if (new Date(ev.date).getTime() > now - 6 * 3600000) up.push(row); });

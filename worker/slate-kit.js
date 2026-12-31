@@ -479,7 +479,7 @@ export function slateKit(opts) {
     // a slump: one or no wins in the last five, without a current four-game skid
     // the division race (pro leagues; ESPN's summary carries each team's division): first place by how much, or last place
     if (/^(nba|wnba|nhl|nfl|mlb)$/.test(lg)) (((sum.standings || {}).groups) || []).forEach(function (gr) {
-      var es = ((gr.standings || {}).entries || []), dv = String(gr.header || "").replace(/^\d{4}(-\d{2,4})?\s+/, "").replace(/\s+Standings$/i, "").trim();
+      var es = ((gr.standings || {}).entries || []), dv = String(gr.header || "").replace(/^\d{4}(-\d{2,4})?\s+/, "").replace(/\s+Standings$/i, "").replace(/^American League/, "AL").replace(/^National League/, "NL").trim();
       if (es.length < 4 || !dv || dv.length > 20) return;
       var st = function (e, ab) { var s = (e.stats || []).filter(function (x) { return x.abbreviation === ab; })[0]; return s ? s.displayValue : ""; };
       var gp = function (e) { return (+st(e, "W") || 0) + (+st(e, "L") || 0); };

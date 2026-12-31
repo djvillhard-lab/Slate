@@ -52,6 +52,21 @@
     });
     return c;
   }
+  // 4.25.5 (DJ, Dec 31: "Use SEC for conference name instead of southeastern. Do that convention for all"): the one short name for
+  // every conference, the same ones the games carry (CONF in scripts/slates.py). Takes ESPN's full or short name, and gives back
+  // anything that isn't a conference (a pro division, a soccer league) as it was
+  var CONF_SHORT = { "american": "AAC", "atlantic 10": "A-10", "a10": "A-10", "atlantic coast": "ACC", "atlantic sun": "ASUN", "am. east": "America East", "coastal athletic association": "CAA",
+    "conference usa": "CUSA", "fbs independents": "Independents", "fcs independents": "Independents", "fbs indep.": "Independents", "fcs indep.": "Independents", "horizon league": "Horizon", "ivy league": "Ivy",
+    "metro atlantic athletic": "MAAC", "metro": "MAAC", "mid-american": "MAC", "mid-eastern athletic": "MEAC", "missouri valley": "MVC", "missouri valley football": "MVFC", "mountain west": "MWC", "northeast": "NEC",
+    "ohio valley": "OVC", "patriot league": "Patriot", "pioneer football league": "Pioneer", "southeastern": "SEC", "southern": "SoCon", "southwestern athletic": "SWAC", "summit league": "Summit",
+    "united athletic": "UAC", "west coast": "WCC", "western athletic": "WAC", "american football": "AFC", "national football": "NFC", "american league": "AL", "national league": "NL", "eastern": "East", "western": "West" };
+  function confShort(name) {
+    var s = String(name || ""), n = s.replace(/ Conference$/, ""), m = /^(American|National) League (East|Central|West)$/.exec(s) || /^(.+?) - (East|West)$/.exec(s);
+    if (m) return m[1] === "American" ? "AL " + m[2] : m[1] === "National" ? "NL " + m[2] : confShort(m[1]) + " " + m[2];
+    return CONF_SHORT[n.toLowerCase()] || n;
+  }
+  // a team's place in words, from ESPN: "11th in Eastern Conference" reads "11th in East"
+  function standShort(s) { return String(s || "").replace(/ in (.+)$/, function (_, c) { return " in " + confShort(c); }); }
   function sdgParse(d) {
     var groups = [];
     (function walk(n, up) {
@@ -65,7 +80,8 @@
       var num = function (r, k) { var v = parseFloat(r.st[k]); return isFinite(v) && v > 0 ? v : null; };
       var key = rows.every(function (r) { return num(r, "rank") != null; }) ? "rank" : rows.every(function (r) { return num(r, "playoffSeed") != null; }) ? "playoffSeed" : "";
       if (key) rows.sort(function (a, b) { return num(a, key) - num(b, key); });
-      groups.push({ name: String(n.name || "").replace(/^\d{4}(-\d{2})? /, ""), seeded: key === "playoffSeed", rows: rows });
+      var full = String(n.name || "").replace(/^\d{4}(-\d{2})? /, "");
+      groups.push({ name: confShort(full), full: full, seeded: key === "playoffSeed", rows: rows });
     })(d, "");
     return groups;
   }
@@ -221,7 +237,7 @@
       var pick = ord.filter(function (g) { return g.name === SDG.conf[lg]; })[0] || ord[0];
       var cs = el("div", "substrip");
       ord.forEach(function (g) {
-        var b = el("button", "cf-tab", g.name.replace(/ Conference$/, "")); b.type = "button"; b.setAttribute("aria-pressed", g === pick ? "true" : "false");
+        var b = el("button", "cf-tab", g.name); b.type = "button"; b.setAttribute("aria-pressed", g === pick ? "true" : "false");
         b.addEventListener("click", function () { SDG.conf[lg] = g.name; sdgRedraw(); });
         cs.appendChild(b);
       });

@@ -104,7 +104,7 @@
       if (!rows.length) return;
       var c = gvCard("Standings", "gv-stand"), tb = el("div", "st-rows");
       rows.forEach(function (h) {
-        var tr = el("div", "st-row on"), gn = String(h.gr.name || L.name || "").replace(/\s+standings$/i, "").replace(/\s+(Conference|Division)$/i, "");
+        var tr = el("div", "st-row on"), gn = confShort(String(h.gr.name || L.name || "").replace(/\s+standings$/i, "")).replace(/\s+Division$/i, "");
         tr.appendChild(el("span", "st-rk", String(h.r.rank != null ? h.r.rank : h.at)));
         tr.appendChild(el("span", "st-tm", (h.r.team || h.r.abbr || "") + (gn ? " \u00b7 " + gn : "")));
         tr.appendChild(el("span", "st-rec", h.r.record || ""));

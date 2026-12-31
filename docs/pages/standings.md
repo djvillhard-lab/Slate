@@ -63,3 +63,9 @@ DJ: "Make sure the soccer and other sports standings are shown correctly and in 
 
 ## 4.25.4 (Dec 30, 2026): the championship is part of the playoff bracket
 Drew's feedback: the final sat below the bracket. `cfpRender` now draws four columns in `.cfp-sc`, which scrolls sideways when the bracket (462px, wider with larger text) doesn't fit; `CFP.x` keeps the place through a redraw, and `.cfp-sc` is on the no-swipe list in 280-ios-bridge.js. Once both finalists are set, the final also still shows on top.
+
+## 4.25.5 (Dec 31, 2026): short conference names everywhere
+DJ: "Use SEC for conference name instead of southeastern. Do that convention for all".
+- `confShort(name)` in 132-standings.js is the one list for the page; it matches `CONF` in `scripts/slates.py` (what games carry in `awayConf`/`homeConf`). Add a new or renamed conference to both. `standShort` does the same for ESPN's "11th in Eastern Conference".
+- `sdgParse` groups carry `name` (short, shown) and `full` (ESPN's, only so Ask Slate can match a typed full name).
+- Pro divisions keep their names (Pacific Division), except baseball's, which read AL East and so on.

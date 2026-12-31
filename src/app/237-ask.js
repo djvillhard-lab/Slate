@@ -274,13 +274,13 @@
       return day + (e.timeValid === false || q.timeValid === false ? ", time not set" : ", " + timeText(e.date)) + " " + vs + (tv.length ? " on " + tv.slice(0, 2).join(", ") : "");
     }, stt = function (e) { return ((((e.competitions || [])[0] || {}).status || {}).type || {}).state; };
     var done = x.d.sched.filter(function (e) { return stt(e) === "post"; }), next = x.d.sched.filter(function (e) { return stt(e) === "in" || stt(e) === "pre" && Date.parse(e.date) > Date.now() - 4 * 36e5; })[0], I = x.d.info || {};
-    askFacts(c, [["Next game", next ? said(next) : "None scheduled"], ["Last game", said(done[done.length - 1])], ["Record", [I.recordSummary, I.standingSummary].filter(Boolean).join(", ")]]);
+    askFacts(c, [["Next game", next ? said(next) : "None scheduled"], ["Last game", said(done[done.length - 1])], ["Record", [I.recordSummary, standShort(I.standingSummary)].filter(Boolean).join(", ")]]);
     askP(c, "From ESPN.", "m"); return 1;
   }
   function askTable(c, op) {   // the division, conference or league table they mean; 0: not one Slate has
     var lg = op.league, k = normT(op.name); if (SDG_LGS.indexOf(lg) === -1) return 0;
     var isT = function (r) { return k && (normT(r.name) === k || normT(r.short) === k || teamMatch(r.name, op.name, lg)); };
-    var pick = function (gs) { return gs.filter(function (g) { return g.rows.some(isT); })[0] || (k ? gs.filter(function (g) { var n = normT(g.name); return n === k || n.indexOf(k) !== -1 || k.indexOf(n) !== -1; })[0] : null) || (gs.length === 1 ? gs[0] : null); };
+    var pick = function (gs) { return gs.filter(function (g) { return g.rows.some(isT); })[0] || (k ? gs.filter(function (g) { return normT(g.name) === k || normT(confShort(op.name)) === normT(g.name); })[0] || gs.filter(function (g) { var n = normT(g.full); return n.indexOf(k) !== -1 || k.indexOf(n) !== -1; })[0] : null) || (gs.length === 1 ? gs[0] : null); };
     var gr = null, lists = [!!SDG_DIV[lg] && lg !== "nba", false].concat(lg === "nba" ? [true] : []);
     for (var i = 0; i < lists.length && !gr; i++) {
       if (i && lists[i] === lists[0]) continue;
