@@ -532,3 +532,15 @@ DJ: "Can you attempt to add clips to live feed plays for big plays, game winners
 
 ## 4.20.5: Game feed on past games
 - A game opened from Make Picks, a schedule or Recent results (`g.rg`, 137-past-game.js) isn't in the day's games, so `feedGame` found nothing and drew one line. It now falls back to `rgGame`, `fdList` adds the game to the switcher, and on two pages it opens on the same side (288-panes.js). No friends' reactions there: they're saved under today's date. Checked on 31 finals from Dec 21 to 29.
+
+## 4.25.0: My games, the live games you pick (DJ, Dec 30, 2026)
+- DJ: "When following live games, I basically only want to see 3 games currently live on my slate and be able to swipe between just those three
+  live feeds", then "I just want a mode where I can pick the live games in my swipe list". He first tapped "I pick, Slate fills the gaps" on a card,
+  then said the wording wasn't clear, so Slate never adds a game by itself.
+- Code: `154-feed-three.js` + `styles/148-feed-three.css`. "My games" is the first tab of `fdFilters` (shown with two or more live slate games).
+  Tap it: turns the mode on, or opens the sheet (`#sheet-fd3`) when nothing is picked yet or it's already on. "Edit" at the end of the row opens it too.
+- While on (`fd3On()`): `fdList` (row and swipe) is only the picked games that are still live, three at most, by start time; a game opened from
+  somewhere else is in the row only while it's on screen. The close-game nudge (153) keeps to the picked games. Any other tab turns it off.
+- Saved on the phone: `localStorage["slate-feed-mine"]` = `{on, ids}`. A game that ends drops out; with none left the feed is back to My slate.
+- The picked games show side by side (`.fd3-row`); the row scrolls only when they can't fit. Checked with 7 live games on iPhone, folded, open
+  (two pages and full screen) and upright, all three designs at the smallest and largest text. Not yet seen on DJ's phone.
