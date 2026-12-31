@@ -6,6 +6,12 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.32.2 (Dec 31, 2026)
+TestFlight: 4.28.2, no new build (web only)
+- Game of the day: when two games are about as big, the closer one goes first (DJ chose "Yes, favor closer games"). Slate uses the point spread for football and basketball. A game with no spread out yet isn't moved up or down.
+- Friday, Jan 1: Texas at Wake Forest (Texas by 3.5) is now Slate's first choice, ahead of Iowa at Notre Dame and BYU at Georgia. Playoff games still rank above everything else, and your own picks always stand.
+- Explore, Make Picks and Suggestions use the same order.
+
 ## 4.32.1 (Dec 31, 2026)
 TestFlight: 4.28.2, no new build (web only)
 - Tonight's Texas Bowl shows the right quarterbacks: Matt Zollers for Missouri and Nate Bennett for Baylor (DJ: "Slate is showing the wrong mizzou QB for tonight. Doesn't it know that Simmons isn't playing?"). It didn't: ESPN has no injury report or depth chart for college football, and still lists Austin Simmons and DJ Lagway as active.

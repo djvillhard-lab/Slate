@@ -30,7 +30,7 @@ def write_options(SL, today):
         day = (datetime.date.fromisoformat(today) + datetime.timedelta(days=k)).isoformat()
         gs = day_games(SL, day)
         if not gs: continue
-        ranked, per, top = SL.by_size(gs), {}, []
+        ranked, per, top = SL.by_size(SL.lines(day, gs)), {}, []
         for g in ranked:
             if len(top) < SHOW and per.get(g["league"], 0) < PER_LEAGUE: top.append(g["id"]); per[g["league"]] = per.get(g["league"], 0) + 1
         rows = []
@@ -57,7 +57,7 @@ def settle(SL, day, pick):
         for x in (g, by.get(cur.get("id"))):
             t = x and SL.parse(x.get("start"))
             if t and t <= now: return None
-    sp = SL.best_game(gs)
+    sp = SL.best_game(SL.lines(day, gs))
     new = {"id": g["id"], "why": SL.why_of(g, gs), **{k: g[k] for k in ("awayRecord", "homeRecord") if g.get(k)},
            "by": "dj", "slate": cur.get("slate") or {"id": sp["id"], "why": sp["why"]}, "rule": SL.GOTD_RULE, "at": SL.iso(now)}
     if cur.get("id") == g["id"] and cur.get("g"): new["g"] = cur["g"]

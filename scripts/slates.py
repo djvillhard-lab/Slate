@@ -433,6 +433,29 @@ def big_college(g):
     rk = [g.get("awayRank") or 0, g.get("homeRank") or 0]
     return g["league"] in COLLEGE and all(rk) and (_national(g) or max(rk) <= 10)
 
+_ev, _line = {}, {}   # a league's day, read once a run; each game's point spread
+def lines(day, games):
+    """Reads the day's football and basketball point spreads for closeness(). A league ESPN can't give is left out: those games count as average."""
+    for lg in sorted({g["league"] for g in games} & {"nfl", "ncaaf", "ncaam", "ncaaw", "nba", "wnba"}):
+        try: es = _ev.get((lg, day)) or _ev.setdefault((lg, day), events(lg, day))
+        except Exception: continue
+        by = {}
+        for e in es:
+            c = (e.get("competitions") or [{}])[0]; o = (c.get("odds") or [None])[0] or {}
+            sd = {x.get("homeAway"): (x.get("team") or {}).get("displayName") for x in c.get("competitors") or []}
+            try: by[sd.get("away"), sd.get("home")] = abs(float(o["spread"]))
+            except (KeyError, TypeError, ValueError): pass
+        for g in games:
+            sp = by.get((g.get("away"), g.get("home")))
+            if g["league"] == lg and sp is not None: _line[g["id"], day] = sp
+    return games
+
+def closeness(g):
+    """DJ, Dec 31, 2026 (picked "Yes, favor closer games" on a card): among games of similar size the closer one goes first. +.05 for
+    a pick'em, 0 at a touchdown or with no spread out, down to -.15 for a rout, so it never lifts a small game past a much bigger one."""
+    t = parse(g.get("start")); sp = t and _line.get((g["id"], t.astimezone(CT).date().isoformat()))
+    return 0 if sp is None else max(-.15, (7 - sp) / 7 * .05)
+
 def size_key(g):
     """How big the game is (DJ picked "By how big the game is", Dec 29, 2026): playoffs, then the big NFL and ranked college games on one
     scale, then the rest. DJ, Dec 30: "nfl primetime is being ranked too high now"; Dec 31: "it still chose primetime nfl instead of the
@@ -441,15 +464,15 @@ def size_key(g):
     are ranked. His Jan 3 order holds: Lions (12-3) at Bears (12-3), No. 1 at No. 3 in women's basketball, Broncos (11-4) at Patriots
     (8-7) at night."""
     lg, a, h = g["league"], _won(g, "away"), _won(g, "home")
-    rec = (a + h + min(a, h)) / 3   # the weaker team counts double: a great team against a poor one isn't a big game
+    cl, rec = closeness(g), (a + h + min(a, h)) / 3   # the weaker team counts double: a great team against a poor one isn't a big game
     ps = playoff_size(g)
-    if ps: return (3, ps, rec)
-    if lg == "nfl" and no_losers(g): return (2, 2 * rec - .45 + (.15 if primetime(g) else 0), rec)   # 2x: 12-3 at 12-3 is 1.0, 8-7 at 8-7 .6
-    if big_college(g): return (2, (52 - g["awayRank"] - g["homeRank"]) / 50 + {"ncaaf": .4, "ncaam": .1}.get(lg, 0), rec)
+    if ps: return (3, ps, rec + cl)
+    if lg == "nfl" and no_losers(g): return (2, 2 * rec - .45 + (.15 if primetime(g) else 0) + cl, rec)   # 2x: 12-3 at 12-3 is 1.0, 8-7 at 8-7 .6
+    if big_college(g): return (2, (52 - g["awayRank"] - g["homeRank"]) / 50 + {"ncaaf": .4, "ncaam": .1}.get(lg, 0) + cl, rec)
     # the rest: records first, with some help for football, national TV, ranked teams and bowls. College basketball records run
     # high (soft early schedules), so they are marked down, and a college game without a ranked team or a bowl comes last
     rk = bool(g.get("awayRank")) + bool(g.get("homeRank"))
-    v = rec + {"nfl": .12, "ncaaf": .06, "ncaam": -.15, "ncaaw": -.2}.get(lg, 0) + (.06 if _national(g) else 0) + .03 * rk + (.03 if g.get("post") else 0) + (.1 if primetime(g) and not both_losing(g) else 0)
+    v = rec + {"nfl": .12, "ncaaf": .06, "ncaam": -.15, "ncaaw": -.2}.get(lg, 0) + (.06 if _national(g) else 0) + .03 * rk + (.03 if g.get("post") else 0) + (.1 if primetime(g) and not both_losing(g) else 0) + cl
     return (0, 1 if lg not in COLLEGE or rk else 0, v)
 
 def why_of(g, games):
@@ -475,10 +498,9 @@ def best_game(games):
     if not ok: return None
     g = ok[0]; return {"id": g["id"], "why": why_of(g, games), **{k: g[k] for k in ("awayRecord", "homeRecord") if g.get(k)}}
 
-GOTD_RULE = 6   # 6 (Dec 31, 2026): the NFL and ranked college games on one scale. 5 (Dec 30, 2026): an NFL night game leads only without a losing team. 4 (Dec 29, 2026): by how big the game is. 2 (Dec 28, 2026): NFL ties count as half a win. 3 (same day): next_best, so every day has one. Raise it when best_game changes: a day left empty under an older rule is judged once more
+GOTD_RULE = 7   # 7 (Dec 31, 2026): the point spread favors the closer of two similar games. 6 (Dec 31, 2026): the NFL and ranked college games on one scale. 5 (Dec 30, 2026): an NFL night game leads only without a losing team. 4 (Dec 29, 2026): by how big the game is. 2 (Dec 28, 2026): NFL ties count as half a win. 3 (same day): next_best, so every day has one. Raise it when best_game changes: a day left empty under an older rule is judged once more
 def gotd_due(p): return not p or (not p.get("id") and (p.get("rule") or 1) < GOTD_RULE) or bool(p.get("id") and "g" not in p)
 
-_ev = {}   # a league's day, read once a run
 def gotd_facts(day, g):
     """The picked game for Make Picks (worker/play.js, 4.6.0), with ESPN's event number, which the day's games don't carry. {} when the game
     isn't on ESPN's scoreboard any more; None when ESPN couldn't be read, so the next tick tries again."""
@@ -505,7 +527,7 @@ def game_of_day(day):
     seen = {g["id"]: g for d in docs.values() for g in d.get("games") or [] if g.get("id") and g.get("league")}
     gs = list(seen.values())
     old = v.get("gotd") or {}
-    if not old.get("id"): v["gotd"] = {**(best_game(gs) or {"id": ""}), "rule": GOTD_RULE, "at": iso(datetime.datetime.now(UTC))}
+    if not old.get("id"): v["gotd"] = {**(best_game(lines(day, gs)) or {"id": ""}), "rule": GOTD_RULE, "at": iso(datetime.datetime.now(UTC))}
     if v["gotd"]["id"]:   # a pick that's already made only gets its facts filled in
         g = seen.get(v["gotd"]["id"]); fx = gotd_facts(day, g) if g else {}
         if fx is not None: v["gotd"] = {**v["gotd"], "g": fx}
@@ -545,7 +567,7 @@ def big_days(today, picks=None, morning=True):
             if was: days[day] = was
             continue
         gotd = ((docs.get(f"slates/{day}") or {}).get("gotd") or {}).get("id") or "" if not k else ((picks or {}).get(day) or {}).get("id") or ""
-        out = big_list(list(by.values()), gotd)
+        out = big_list(lines(day, list(by.values())), gotd)
         if not k and was.get("set") and was.get("rule") == BIG_RULE:
             keep = [by[g["id"]] for g in was.get("games") or [] if g.get("id") in by and g["id"] != gotd]
             out = (([by[gotd]] if gotd in by else []) + keep + [g for g in out if g["id"] != gotd and g not in keep])[:BIG_SHOW]
