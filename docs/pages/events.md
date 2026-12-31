@@ -132,3 +132,4 @@ day's `lineup.added` with the games; `computeSlate` skips `ev-` ids (they aren't
 - Times: only a session's first start is official. Which semi-final goes first wasn't announced; the order on Wikipedia's page is used once it's there.
 - Not covered: alerts, Board, morning email, Simple mode, rounds before Dec 28, live leg-by-leg scores.
 - Next year: new PAGE, PLAYERS, MATCHES and DARTS_DAYS. Check with `scripts/shots.py --readonly --darts-demo pre|live|over`.
+- 4.29.3: Wikipedia answers the worker with 429 at times (shared server addresses), so the last good answer is kept a day at the edge and by the page. `at` = when it was read.

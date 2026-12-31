@@ -88,18 +88,27 @@ export function dartsList(text) {
   return ms;
 }
 
-// one read of Wikipedia a minute at most while a session is on, else every 10 minutes, shared by every phone
+// one read of Wikipedia a minute at most while a session is on, else every 10 minutes, shared by every phone. Wikipedia turns
+// shared servers away now and then (429), so the last good answer is kept a day and stands in until the next read works
 export async function dartsRoute(ctx, h) {
-  const cache = caches.default, key = new Request("https://slate.cache/darts/v3"), kept = await cache.match(key); if (kept) return kept;
-  let text = "", ok = false, why = "";
+  const cache = caches.default, key = new Request("https://slate.cache/darts/v4"), good = new Request("https://slate.cache/darts/good1");
+  const kept = await cache.match(key); if (kept) return kept;
+  let text = "", why = "";
   try {
     const r = await fetch("https://en.wikipedia.org/w/api.php?action=parse&prop=wikitext&format=json&formatversion=2&redirects=1&page=" + encodeURIComponent(PAGE),
       { headers: { "user-agent": "SlateSportsApp/4 (sports scores)" } });
-    if (r.ok) { text = (((await r.json()) || {}).parse || {}).wikitext || ""; ok = !!text; }
-    why = ok ? "" : "status " + r.status;
+    if (r.ok) text = (((await r.json()) || {}).parse || {}).wikitext || "";
+    if (!text) why = "status " + r.status;
   } catch (e) { why = "no answer"; }
-  const ms = dartsList(text), now = Date.now(), on = ms.some((m) => !m.over && now > Date.parse(m.t) - 300000 && now < Date.parse(m.t) + 5 * 3600000);
-  const res = h.json(ok ? { ms, live: ok, read: ms.filter((m) => m.seen).length } : { ms, live: ok, why }); res.headers.set("cache-control", "public, max-age=" + (!ok || on ? 60 : 600));
-  ctx.waitUntil(cache.put(key, res.clone()));
-  return res;
+  let out = null;
+  if (text) { const ms = dartsList(text); out = { ms, live: true, read: ms.filter((m) => m.seen).length, at: new Date().toISOString() }; }
+  else {
+    const last = await cache.match(good);
+    out = last ? Object.assign(await last.json(), { why }) : { ms: dartsList(""), live: false, why };
+  }
+  const now = Date.now(), on = out.ms.some((m) => !m.over && now > Date.parse(m.t) - 300000 && now < Date.parse(m.t) + 5 * 3600000);
+  const answer = (secs) => { const res = h.json(out); res.headers.set("cache-control", "public, max-age=" + secs); return res; };
+  if (text) ctx.waitUntil(cache.put(good, answer(86400)));
+  ctx.waitUntil(cache.put(key, answer(why || on ? 60 : 600)));
+  return answer(30);
 }
