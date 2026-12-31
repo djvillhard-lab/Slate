@@ -9,6 +9,8 @@ Last updated: Nov 17, 2026, 3.77.0
   style settings the same selector always overrides later. Paused features live in `docs/retired/` now, each with how to bring it back.
   `pvStatAlts` is gone (only `scripts/lines_check.js` ran it). Looked dead but isn't: the old split layout (`isDuo`, 030-duo.css) still shows
   on the unfolded Duo while someone isn't logged in or is in the welcome. Next candidates: that layout, the Classic menu, designs (DJ decides in January).
+- 4.28.4 (DJ, Dec 31): **Daily games** swap, DJ's picks: C'mon Ump! (cmonump.com) for Immaculate Grid, Career Path (futbolle.com/career-path) for
+  Missing 11. He passed on Tipoff, Two-Minute Drill, The Heatmap and GroundIQ. The rest of the list is unchanged.
 - 3.328.1 (DJ: "After selecting a daily game, fade it out"): a tapped Daily game gets `.read` (half strength) until the day turns over. Kept on this
   phone only (localStorage `slate-dg`, `{d: day, k: {url: 1}}`). It marks opened, not finished: the sites tell Slate nothing.
 - 3.328.0 (DJ, Dec 29: "add links to the bottom of Slate page"): **Daily games**, `dailyGames()` in `178-daily-games.js`, last section on today's slate

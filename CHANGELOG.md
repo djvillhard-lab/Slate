@@ -6,6 +6,10 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.28.4 (Dec 31, 2026)
+TestFlight: 4.28.2, no new build (web only)
+- Daily games on Today's Slate (DJ: "I want to replace immaculate grid and missing XI games"): C'mon Ump! replaces Immaculate Grid, and Career Path replaces Missing 11. In C'mon Ump! you're the umpire, calling every pitch of one inning. In Career Path you name a soccer player from his clubs, shown one at a time.
+
 ## 4.28.3 (Dec 31, 2026)
 TestFlight: 4.28.2, no new build (web only)
 - Game of the day: afternoon NFL games and ranked college games now compete with primetime NFL on one scale (DJ: "it still chose primetime nfl instead of the bears lions game which is clearly bigger. Also a huge wcbb game that I'd put above slates pick"). The two teams' records or ranks count most, and primetime is a boost.

@@ -4,8 +4,8 @@
   var DAILY_GAMES = [
     ["Connections: Sports Edition", "All sports", "Sort 16 sports words into four hidden groups.", "https://www.nytimes.com/athletic/connections-sports-edition/"],
     ["Poeltl", "NBA", "Guess the mystery player in eight tries.", "https://poeltl.nbpa.com/"],
-    ["Immaculate Grid", "All sports", "Fill a 3x3 grid with players who fit each row and column.", "https://www.sports-reference.com/immaculate-grid/"],
-    ["Missing 11", "Soccer", "Name the starting lineup from a classic match.", "https://playfootball.games/missing-11/"],
+    ["C'mon Ump!", "Baseball", "Be the umpire: call every pitch of one inning, ball or strike.", "https://cmonump.com/"],
+    ["Career Path", "Soccer", "Name the player from his clubs, shown one at a time.", "https://futbolle.com/career-path"],
     ["QB Dimes", "Football", "Read the defense, pick your receiver and make the throw. Five snaps a day.", "https://qbdimes.io/"]
   ];
   // 3.328.1 (DJ: "After selecting a daily game, fade it out"): games opened today, on this phone; a new day starts fresh
