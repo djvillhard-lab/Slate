@@ -65,8 +65,8 @@
     }
     var mybc = mybCard(g); if (mybc) body.appendChild(mybc);  // Your bets, under the line (3.86.0)
     // 3.242.0 (DJ: "add the more detailed weather report to the full matchup page"): football, soccer and baseball (046-weather.js)
-    var foldPg = sport === "soccer" && kind !== "live" && (kind !== "over" || boxShown(g)), foldEnd = foldPg ? el("div", "gv-sec ps-list ps-end") : null;   // DJ (Dec 30): a soccer match is all dropdowns, before kickoff and after full time (pvFold, 141-preview-soccer.js)
-    var wxr = wxReport(g); if (wxr && foldPg) { var wxb = wxr.querySelector(".wx-main b"); wxr = pvFold("wx", "Weather", wxb ? wxb.textContent : "", wxr); wxr.style.marginBottom = "12px"; body.appendChild(wxr); } else if (wxr) { var wxs = el("div", "gv-sec open gv-sec-flat wx-sec"), wxh = el("div", "gv-sech"); wxh.appendChild(el("h2", null, "Weather")); wxs.appendChild(wxh); var wxi = el("div", "gv-sec-in"); wxi.appendChild(wxr); wxs.appendChild(wxi); body.appendChild(wxs); }
+    var foldPg = sport === "soccer" && kind !== "live" && (kind !== "over" || boxShown(g)), foldEnd = foldPg ? el("div", "gv-sec ps-list ps-end") : null;   // DJ (Dec 30): before kickoff and after full time, a soccer match shows its short sections and folds the long ones, here at the end (pvShow, pvFold, 141-preview-soccer.js)
+    var wxr = wxReport(g); if (wxr && foldPg) { var wxb = wxr.querySelector(".wx-main b"); var wxF = pvFold("wx", "Weather", wxb ? wxb.textContent : "", wxr); } else if (wxr) { var wxs = el("div", "gv-sec open gv-sec-flat wx-sec"), wxh = el("div", "gv-sech"); wxh.appendChild(el("h2", null, "Weather")); wxs.appendChild(wxh); var wxi = el("div", "gv-sec-in"); wxi.appendChild(wxr); wxs.appendChild(wxi); body.appendChild(wxs); }
     // Claude's write (or regenerate) button sits right under the location and the betting line, in every sport (DJ, 3.52.5)
     // 3.231.0 (DJ, Dec 11: "I'm confused by the generate button as I don't know what it generates. Feels out of place"):
     // it now sits at the top of the section it writes (Preview before the game and while it's on, Recap after), named for it
@@ -122,11 +122,11 @@
       if (!sport) standFill(box);
     }
     function boxFill(box) {
-      if (live && foldPg) {   // a finished match: the match summary and the lineups each fold
+      if (live && foldPg) {   // a finished match: the match summary is shown, the lineups fold
         var fbj = boxJump(); if (fbj && fbj.id === g.id) state.boxJumped = g.id;
-        var fl = el("div", "ps-list"), fst = socTimeline(g, b, false); if (fst) { fst.removeChild(fst.firstChild); fl.appendChild(pvFold("sum", "Match summary", pgScorers(b), fst)); }
+        var fst = socTimeline(g, b, false); if (fst) { fst.removeChild(fst.firstChild); box.appendChild(pvShow("Match summary", fst)); }
         var flu = el("div"); flu.appendChild(bxPlayers(g, b, false, false)); flu.appendChild(el("p", "pv-at bx-at", bxStamp(b)));
-        var flf = pvFold("box", "Lineups", "Both teams", flu, state.boxJumped === g.id); flf.id = "gv-boxscore"; fl.appendChild(flf); box.appendChild(fl);
+        var flf = pvFold("box", "Lineups", "Both teams", flu, state.boxJumped === g.id); flf.id = "gv-boxscore"; foldEnd.appendChild(flf);
       } else if (live) {
         var bc = gvCard(null, "gv-box"); bc.id = "gv-boxscore";   // where a finished card's Box score button lands
         if (BX_SPORT[g.league] === "soccer" && boxShown(g)) { var ftl = socTimeline(g, b, false); if (ftl) bc.appendChild(ftl); }
@@ -164,7 +164,7 @@
         // 3.189.0: the post-game layout (141-preview-deep.js) once the score is shown and ESPN's box score is in
         var tp = live ? boxStars(g, b) : null, rcN = el("div"); previewSections(g, pv, rcN, "recap", true);
         var pg = boxShown(g) ? pgBlock(g, pv, tp, rcN.firstChild ? rcN : null) : null;
-        if (pg) box.appendChild(foldPg ? pgFolds(pg, tp) : pg); else { while (rcN.firstChild) box.appendChild(rcN.firstChild); if (tp) box.appendChild(tp); }
+        if (pg) box.appendChild(foldPg ? pgFolds(pg, tp, foldEnd) : pg); else { while (rcN.firstChild) box.appendChild(rcN.firstChild); if (tp) box.appendChild(tp); }
         var kp = foldPg ? pgVideos(g) : kpSlot(g); if (kp) box.appendChild(kp);   // 3.260.0: the game's ESPN clips (207-story-clips.js)
         var scbF = live && boxShown(g) ? scoringBlock(g, true) : null; if (scbF) { var scfc = gvCard(null, "gv-box"); scfc.appendChild(scbF); box.appendChild(scfc); }  // the scoring timeline
         if (sport) boxFill(box);
@@ -190,9 +190,10 @@
       });
       // soccer before kickoff (3.185.0): both lineups, the real ones once announced, before that each team's likely lineup (a guess)
       if (sport === "soccer" && b && b.state === "pre" && (b.teams || []).length === 2) {
-        var luB = socLineupsBlock(g, b); if (luB) foldEnd.appendChild(pvFold("lu", "Lineups", b.teams.some(function (t) { return t.xi && t.xi.length; }) ? "Starting lineups" : "Likely lineups, a guess", luB));
+        var luB = socLineupsBlock(g, b); var luX = b.teams.some(function (t) { return t.xi && t.xi.length; }); if (luB) foldEnd.appendChild(luX ? pvFold("xi11", "Lineups", "Starting lineups", luB, false, true) : pvFold("lu", "Lineups", "Likely lineups, a guess", luB));
       }
       // season player stats before the start, except soccer (DJ, 3.52.7): soccer's arrive with the box score once the game is on
+      if (wxF) foldEnd.appendChild(wxF);
       if (sport) { if (sport !== "soccer") section("box", "Player stats", "This season", boxFill);
         // 3.309.0: soccer's goals for and against are in the preview's comparison, so only the table is left here
         if (sport === "soccer") { var tb0 = el("div"); standFill(tb0); if (tb0.firstChild) foldEnd.appendChild(pvFold("table", "Table", pvPlace(g), tb0)); } else teamSec(); }
@@ -200,9 +201,8 @@
     if (gcTop) body.appendChild(gcTop);
     // 3.232.3 (DJ, Dec 11: "Move these headlines to the bottom of this matchup page"): The Athletic's stories end the page
     var ath = athFor(g.league, [short(g, "away"), short(g, "home")]);
-    if (ath.length && foldPg) { var atl = linkList(null, ath.slice(0, 5)), atn = Math.min(5, ath.length); foldEnd.appendChild(pvFold("ath", "From The Athletic", atn + (atn === 1 ? " story" : " stories"), atl)); }
-    else if (ath.length) body.appendChild(linkList("From The Athletic", ath.slice(0, 5)));
     if (foldPg && foldEnd.firstChild) body.appendChild(foldEnd);
+    if (ath.length) body.appendChild(linkList("From The Athletic", ath.slice(0, 5)));
   }
   // the matchup page's preview sections (odds, quick read or recap, deep dive, players, form, headlines)
   // the game's top performers straight from the box score, each with a full line (at least four stats)
@@ -372,7 +372,7 @@
       var qh = BX_SPORT[g.league] === "soccer" && pv.deep && (pv.deep.parts || []).length && pv.deep.question;   // 3.309.0: the big question heads the quick read
       var socQ = BX_SPORT[g.league] === "soccer", q = socQ ? el("div") : gvCard("The quick read"); if (qh) q.appendChild(el("b", "ps-q", qh)); q.appendChild(readNode(pv.summary, pv.bullets, "gv-sum"));
       var qs = gameStamp(g, pvAt(pv), false, true); if (qs) q.appendChild(qs);
-      body.appendChild(socQ ? pvFold("quick", "The quick read", "", q) : q);
+      body.appendChild(socQ ? pvShow("The quick read", q) : q);
     }
     if (part === "recap") {
       var st0 = [];

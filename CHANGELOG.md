@@ -6,6 +6,13 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.24.7 (Dec 30, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Soccer matchups (DJ: "too many drop downs. Some of those should be out of dropdowns and always shown"): the short sections are always shown again, and only the long ones fold, together in one group below them.
+- Before kickoff, always shown: the quick read, how they compare, recent results, players to watch, what decides it and The Athletic. Dropdowns: storylines, last meetings, team news, lineups, weather and the table.
+- Once the real lineups are out, Lineups starts open.
+- After full time, always shown: the story, what it means, videos, match summary and The Athletic. Dropdowns: how it was won, lineups, team stats and the table.
+
 ## 4.24.6 (Dec 30, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - One-liners (DJ: "Comma error on Dayton game"): the Dayton card said "Dockery, La Salle Explorers to visit Derkack , Dayton Flyers", an ESPN headline with a stray space in it. Headlines that only name the two teams and a player from each no longer show, on any game.
