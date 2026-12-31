@@ -122,17 +122,17 @@
         if (inp.value.trim() !== q) return;
         hits.textContent = "";
         if (!j.ok) { hits.appendChild(el("p", "frd-msg", j.error || "Couldn't search.")); return; }
-        if (!j.people.length) { if (q) hits.appendChild(el("p", "frd-msg", "No one by that name yet.")); return; }
-        // 3.257.1 (DJ: "I don't see Drew and Doug listed"): before anything is typed, the family is listed to tap
-        if (!q) hits.appendChild(el("p", "frd-msg", "People you know"));
+        if (!j.people.length) { hits.appendChild(el("p", "frd-msg", "No one by that name yet.")); return; }
         j.people.forEach(function (p) {
           var lab = { friend: "Friends", sent: "Asked" }[p.is];
           if (lab) { var r = el("div", "frd-row"); r.appendChild(el("span", "frd-who", frdName(p))); r.appendChild(el("span", "frd-state", lab)); hits.appendChild(r); }
           else hits.appendChild(frdPerson(p, [p.is === "asks" ? ["Accept", "accept", 1] : ["Ask", "ask", 1]]));
         });
       }
-      if (got) show(got);
-      else qt = setTimeout(function () { frdAsk({ action: "search", q: q }, show); }, q ? 300 : 0);
+      // nobody is listed until you type (DJ, Dec 30: "Friends is listing Drew and Doug for some reason")
+      if (!q) hits.textContent = "";
+      else if (got) show(got);
+      else qt = setTimeout(function () { frdAsk({ action: "search", q: q }, show); }, 300);
     }
     inp.addEventListener("input", function () { FRD.q = inp.value; look(); });
     function sync() {
@@ -142,7 +142,7 @@
       note.textContent = FRD.msg; note.hidden = !FRD.msg;
       mine.textContent = FRD.data && FRD.data.me ? "Your username is @" + FRD.data.me + "." : ""; mine.hidden = !mine.textContent;
       if (inp.value !== FRD.q) inp.value = FRD.q;
-      if (on) look();   // the typed search, or the people you know when nothing is typed
+      if (on) look();   // the typed search
     }
     top.frdSync = sync;
     box.appendChild(fm); box.appendChild(hits); box.appendChild(mine);

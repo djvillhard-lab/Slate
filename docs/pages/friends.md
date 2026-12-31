@@ -23,15 +23,18 @@ for a new request that's easy to accept, and showing them how to see a friend's 
 - The list is asked once when the slate draws, at most every 10 minutes, no timer; the sheet asks again when opened.
 - Tour stop "Friends" after Suggestions (234-tour.js). Check with `scripts/shots.py lineup --readonly --frd-demo`.
 - 3.330.1: Watching too shows friends (`friendsOf(registry, owner, friendsDoc, meId)` → id: first name, last initial when two share one).
-- 4.0.10: Live feed reactions too. Nothing uses a family list now except the "People you know" list in Add a friend.
+- 4.0.10: Live feed reactions too. Nothing uses a family list now ("People you know" went in 4.25.1).
 - 4.0.12 (DJ, Dec 29: "Move add a friend to be a button at top of friends menu"): Add a friend is a full-width button on top
-  of the sheet; it opens the name box, the people you know and your username right under it, and shuts when the sheet closes.
+  of the sheet; it opens the name box and your username right under it, and shuts when the sheet closes.
   `frdAddBox` builds it once and `frdFill` redraws only what's below, so typing keeps its focus. People are looked up only
-  once it's open. The keyboard doesn't open by itself, so the people you know can be tapped.
+  once it's open.
 - 4.10.3 (DJ, Dec 30: picking a friend "shows nothing then loads their slate moving around the buttons and menu"): the sheet
   hangs from the bottom and its height followed what was in it. With friends it now keeps one height (`.frd-tall`); empty cards
   hold the spot (`.frd-sk`), and Remove and "Waiting for a yes" come in with the games. `FRD.slates` is kept while the app is
   open: a slate seen before is drawn at once and asked again once per opening (`FRD.no`), redrawn only if it changed.
+
+- 4.25.1 (DJ, Dec 30: "Friends is listing Drew and Doug for some reason. Beneath where I search"): the "People you know" list from
+  3.257.1 is gone. Nobody shows until you type, and the server answers an empty search with no one. Friendships weren't touched.
 
 ## Open
 - Marquee, light look: quiet buttons in the sheet (Close, No thanks, friend chips) have no outline, so the picked friend doesn't show.
