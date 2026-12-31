@@ -94,7 +94,7 @@ export function dueGames(events, done, want, now, once) {
   const gs = all.slice(0, QB.MAX); let next = now + 60 * MIN;
   for (const g of gs) {
     const free = (p) => { const x = done[g.ev + "|" + p]; return !x || (x.fail && (x.n || 1) < 2); }, left = g.t - now;
-    const pass = once ? "once" : left <= QB.PRE * MIN && left >= QB.LAST * MIN ? "pre" : left > QB.PRE * MIN + 60 * MIN ? "am" : "";
+    const pass = once ? "once-" + QB.ONCE : left <= QB.PRE * MIN && left >= QB.LAST * MIN ? "pre" : left > QB.PRE * MIN + 60 * MIN ? "am" : "";
     if (pass && free(pass)) due.push(Object.assign({}, g, { pass, n: ((done[g.ev + "|" + pass] || {}).n || 0) + 1 }));
     if (left > QB.PRE * MIN) next = Math.min(next, g.t - QB.PRE * MIN);
   }
