@@ -11,6 +11,29 @@ concurrency:
 permissions:
   contents: write
 jobs:
+  # the Home Screen widget with sample games, every size (ios/tools/widgetcheck); beside the build, so it's quick
+  widget:
+    runs-on: xcode-27
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Draw the Home Screen widget
+        run: |
+          NEW=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$NEW" ]; then sudo xcode-select -s "$NEW"; fi
+          which xcodegen > /dev/null || brew install xcodegen > /dev/null 2>&1
+          mkdir -p shots; bash ios/tools/widgetcheck/run.sh shots
+      # on the ios-screenshots branch, like the app's own below (which replace these when that job ends)
+      - name: Save the pictures to the ios-screenshots branch
+        if: always()
+        run: |
+          ls shots/*.png >/dev/null 2>&1 || exit 0
+          cd shots
+          git init -q -b ios-screenshots
+          git config user.name "slate-ci"; git config user.email "slate-ci@users.noreply.github.com"
+          git add . && git commit -q -m "Widget pictures from ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" HEAD:ios-screenshots
+
   build:
     runs-on: xcode-27
     timeout-minutes: 55

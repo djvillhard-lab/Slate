@@ -70,12 +70,15 @@ enum SlateLogos {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)?.appendingPathComponent("Logos2", isDirectory: true)  // 3.81.7: new folder, so every logo is saved again with the pick below
     }
     // "nba/bos.png" -> Logos/nba-bos.png; anything that isn't a plain league/file name is ignored
-    static func file(_ seg: String) -> URL? {
+    // large: a sharper copy for the Home Screen widget's big tiles, in its own folder. Live notifications never use it:
+    // iOS can refuse one whose pictures are bigger than its spot in the Dynamic Island.
+    static func file(_ seg: String, large: Bool = false) -> URL? {
         let clean = seg.lowercased().replacingOccurrences(of: "/", with: "-")
         guard seg.split(separator: "/").count == 2, clean.range(of: "^[a-z0-9_-]+\\.png$", options: .regularExpression) != nil else { return nil }
-        return dir?.appendingPathComponent(clean)
+        return (large ? dir?.appendingPathComponent("large", isDirectory: true) : dir)?.appendingPathComponent(clean)
     }
-    static func image(_ seg: String?) -> UIImage? {
+    static func image(_ seg: String?, large: Bool = false) -> UIImage? {
+        if large, let seg, !seg.isEmpty, let u = file(seg, large: true), let d = try? Data(contentsOf: u), let img = UIImage(data: d) { return img }
         guard let seg, !seg.isEmpty, let u = file(seg), let d = try? Data(contentsOf: u) else { return nil }
         return UIImage(data: d)
     }
@@ -83,20 +86,23 @@ enum SlateLogos {
     // or the regular one when a team has no dark version
     static func fetch(_ segs: [String]) {
         guard let dir else { return }
-        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        for seg in Set(segs).prefix(300) {
-            guard let f = file(seg) else { continue }
-            if let at = (try? FileManager.default.attributesOfItem(atPath: f.path))?[.modificationDate] as? Date,
-               Date().timeIntervalSince(at) < 7 * 86400 { continue }
-            let p = seg.lowercased().split(separator: "/").map(String.init)
-            // 3.81.7: ESPN's version for dark backgrounds, unless it's a plain white mark and the regular logo has color
-            // and is bright enough to show on the dark card (Clemson's orange paw, not a white one); no dark one: the regular
-            SlateLogos.load(p, dark: true) { d in
-                if let d, let lk = SlateLogos.look(d), lk.sat >= 0.12 { try? d.write(to: f, options: .atomic); return }
-                SlateLogos.load(p, dark: false) { r in
-                    if let r, let rl = SlateLogos.look(r), rl.sat > 0.3, rl.lum >= 0.3 { try? r.write(to: f, options: .atomic); return }
-                    if let pick = d ?? r { try? pick.write(to: f, options: .atomic) }
-                }
+        try? FileManager.default.createDirectory(at: dir.appendingPathComponent("large", isDirectory: true), withIntermediateDirectories: true)
+        for seg in Set(segs).prefix(300) { save(seg, large: false) }
+        // the page lists the slate's own games first: the ones the widget can show (12 games)
+        for seg in segs.prefix(24) { save(seg, large: true) }
+    }
+    private static func save(_ seg: String, large: Bool) {
+        guard let f = file(seg, large: large) else { return }
+        if let at = (try? FileManager.default.attributesOfItem(atPath: f.path))?[.modificationDate] as? Date,
+           Date().timeIntervalSince(at) < 7 * 86400 { return }
+        let p = seg.lowercased().split(separator: "/").map(String.init), px = large ? 200 : 64
+        // 3.81.7: ESPN's version for dark backgrounds, unless it's a plain white mark and the regular logo has color
+        // and is bright enough to show on the dark card (Clemson's orange paw, not a white one); no dark one: the regular
+        load(p, dark: true, px: px) { d in
+            if let d, let lk = look(d), lk.sat >= 0.12 { try? d.write(to: f, options: .atomic); return }
+            load(p, dark: false, px: px) { r in
+                if let r, let rl = look(r), rl.sat > 0.3, rl.lum >= 0.3 { try? r.write(to: f, options: .atomic); return }
+                if let pick = d ?? r { try? pick.write(to: f, options: .atomic) }
             }
         }
     }
@@ -123,8 +129,8 @@ enum SlateLogos {
         }
         return n > 0 ? (sat / n, lum / n) : nil
     }
-    private static func load(_ p: [String], dark: Bool, done: @escaping (Data?) -> Void) {
-        guard let url = URL(string: "https://a.espncdn.com/combiner/i?img=/i/teamlogos/\(p[0])/\(dark ? "500-dark" : "500")/\(p[1])&w=64&h=64") else { done(nil); return }
+    private static func load(_ p: [String], dark: Bool, px: Int, done: @escaping (Data?) -> Void) {
+        guard let url = URL(string: "https://a.espncdn.com/combiner/i?img=/i/teamlogos/\(p[0])/\(dark ? "500-dark" : "500")/\(p[1])&w=\(px)&h=\(px)") else { done(nil); return }
         URLSession.shared.dataTask(with: url) { d, r, _ in
             let ok = (r as? HTTPURLResponse)?.statusCode == 200 && d.flatMap { UIImage(data: $0) } != nil
             done(ok ? d : nil)

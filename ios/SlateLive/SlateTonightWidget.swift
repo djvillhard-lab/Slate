@@ -94,10 +94,12 @@ enum TonightLook {
 struct TonightView: View {
     @Environment(\.widgetFamily) private var family
     let entry: TonightEntry
+    var sized: WidgetFamily? = nil   // only ios/tools/widgetcheck sets it, to draw every size outside a widget
 
     var body: some View {
+        let family = sized ?? self.family
         let large = family == .systemLarge
-        // 3.113.0 (DJ): the large size fits up to eight games
+        // 3.113.0 (DJ): the large size fits up to eight games; with four or fewer each one gets the full width
         let list = TonightLook.next(entry.data, at: entry.date, count: large ? 8 : 3)
         let fresh = TonightLook.fresh(entry.data, entry.date)
         let small = family == .systemSmall
@@ -128,22 +130,25 @@ struct TonightView: View {
             } else if large {
                 // 3.113.0 (DJ): the large size in the live notifications' new look, 8 games in 2 columns of 4: each team
                 // a slanted pill of its color with its logo and score, the clock or start time under them
-                // DJ: no empty space under it, so the four rows share the widget's whole height (an empty slot stays
-                // blank when fewer than eight games are left)
+                // DJ: no empty space under it, so the rows share the widget's whole height. Up to four games
+                // take the full width, one to a row, and grow with the room; five to eight sit two to a row.
+                let cols = list.count > 4 ? 2 : 1
                 VStack(spacing: 10) {
-                    ForEach(0..<4, id: \.self) { r in
+                    ForEach(0..<((list.count + cols - 1) / cols), id: \.self) { r in
                         HStack(spacing: 10) {
-                            ForEach(0..<2, id: \.self) { c in
-                                let i = r * 2 + c
-                                if i < list.count {
-                                    Link(destination: SlateLook.gameURL(list[i].id)) { TonightTile(g: TonightLook.tile(list[i], now: entry.date, fresh: fresh), fill: true, league: true) }
-                                } else {
-                                    Color.clear
-                                }
+                            ForEach(0..<cols, id: \.self) { c in
+                                let i = r * cols + c
+                                if i < list.count { tile(list[i], fresh, TileLook.large(list.count)) } else { Color.clear }
                             }
                         }
                         .frame(maxHeight: .infinity)
                     }
+                }
+                .frame(maxHeight: .infinity)
+            } else if !small && list.count < 3 {
+                // the medium size with one or two games left: the large size's tiles, filling the widget
+                HStack(spacing: 10) {
+                    ForEach(list, id: \.id) { g in tile(g, fresh, TileLook.medium(list.count)) }
                 }
                 .frame(maxHeight: .infinity)
             } else {
@@ -161,6 +166,33 @@ struct TonightView: View {
         .foregroundStyle(SlateLook.ink)
         .containerBackground(SlateLook.card, for: .widget)
         .widgetURL(small ? SlateLook.slateURL : nil)
+    }
+
+    private func tile(_ g: SlateBoardGame, _ fresh: Bool, _ look: TileLook) -> some View {
+        Link(destination: SlateLook.gameURL(g.id)) {
+            TonightTile(g: TonightLook.tile(g, now: entry.date, fresh: fresh), fill: true, league: true, look: look)
+        }
+    }
+}
+
+// how big a tile's logo and score are; stacked puts the logo over the score (tall pills)
+struct TileLook {
+    var logo: CGFloat = 26
+    var num: CGFloat = 26
+    var stacked = false
+    var big: Bool { num > 26 }   // bigger than the two-to-a-row tile: a larger clock and start time under it too
+
+    static func large(_ games: Int) -> TileLook {
+        switch games {
+        case 1: return TileLook(logo: 84, num: 64, stacked: true)
+        case 2: return TileLook(logo: 52, num: 44)
+        case 3: return TileLook(logo: 46, num: 42)
+        case 4: return TileLook(logo: 38, num: 36)
+        default: return TileLook()
+        }
+    }
+    static func medium(_ games: Int) -> TileLook {
+        games == 1 ? TileLook(logo: 54, num: 46) : TileLook(logo: 38, num: 34, stacked: true)
     }
 }
 
@@ -217,7 +249,7 @@ private struct TonightSmallRow: View {
         let on = TonightLook.started(g, now), score = g.s == "post" || (on && fresh && g.s == "in")
         HStack(spacing: 4) {
             Chip(abbr: g.aa, color: g.ac, alt: g.ax, width: 20, height: 20, size: 8, stripe: 2, radius: 3, logo: g.al)
-            if score { Text("\(g.a)–\(g.h)").font(SlateLook.num(15)).lineLimit(1) }
+            if score { Text("\(g.a)–\(g.h)").font(SlateLook.num(15)).lineLimit(1).minimumScaleFactor(0.7) }   // "128–131" beside a Live tag
             Chip(abbr: g.ha, color: g.hc, alt: g.hx, width: 20, height: 20, size: 8, stripe: 2, radius: 3, logo: g.hl)
             Spacer(minLength: 2)
             TonightStatus(g: g, on: on, score: false, compact: true)
@@ -280,12 +312,14 @@ struct TonightTile: View {
     var pillHeight: CGFloat? = nil   // 3.113.0: the Board's Lock Screen, under its header
     var fill = false   // 3.113.0: the large widget, where the pills grow to fill the row
     var league = false   // 3.121.9 (DJ): the large widget, a small league tag ("CBB") before the time
+    var look = TileLook()   // the Home Screen widget with a few games: a bigger logo and score
     // 3.128.0: in iOS's clear and tinted Home Screen styles the team-color pills become even see-through glass tiles
     // (the system would flatten the colors anyway, and the scores must stay readable on them)
     @Environment(\.widgetRenderingMode) var mode
 
     var body: some View {
         let pre = BoardLook.pre(g), live = g.s == "in", fin = g.s == "post"
+        let line: CGFloat = look.big ? 13 : 11, lineH: CGFloat = look.big ? 18 : 16
         VStack(spacing: 5) {
             HStack(spacing: 3) {
                 pill(abbr: g.aa, color: g.ac, alt: g.ax, logo: g.al, score: pre ? nil : g.a, other: g.h, left: true, fin: fin, live: live)
@@ -297,18 +331,18 @@ struct TonightTile: View {
                 HStack(spacing: 5) {
                     if league { LeagueTag(g: g) }
                     Text([g.d, g.tv ?? ""].filter { !$0.isEmpty }.joined(separator: " · "))
-                        .font(SlateLook.semi(11))
+                        .font(SlateLook.semi(line))
                         .foregroundStyle(SlateLook.muted)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 }
-                .frame(height: 16)
+                .frame(height: lineH)
             } else {
                 HStack(spacing: 5) {
                     if league { LeagueTag(g: g) }
-                    ClockTag(text: pre ? "Live" : BoardLook.clock(g), live: live || pre, size: 11, height: 16, fill: dark ? Color.white.opacity(0.1) : SlateLook.raise)
+                    ClockTag(text: pre ? "Live" : BoardLook.clock(g), live: live || pre, size: line, height: lineH, fill: dark ? Color.white.opacity(0.1) : SlateLook.raise)
                     if pre, let tv = g.tv, !tv.isEmpty {
-                        Text(tv).font(SlateLook.semi(11)).foregroundStyle(SlateLook.muted).lineLimit(1)
+                        Text(tv).font(SlateLook.semi(line)).foregroundStyle(SlateLook.muted).lineLimit(1)
                     }
                 }
             }
@@ -321,21 +355,27 @@ struct TonightTile: View {
     private func pill(abbr: String, color: String, alt: String?, logo: String?, score: Int?, other: Int, left: Bool, fin: Bool, live: Bool) -> some View {
         let c = Color(slateHex: SlateLook.panelHex(color, alt), fallback: SlateLook.raise)
         let behind = score.map { $0 < other } ?? false
-        return HStack(spacing: 5) {
-            if left { badge(abbr: abbr, color: color, alt: alt, logo: logo) }
+        // a score in the hundreds needs the room: beside it the logo and digits are smaller, the same on both sides
+        // (Dec 30, DJ's widget cut Rockets-Warriors to "1…")
+        let wide = !look.big && !look.stacked && score != nil && max(score ?? 0, other) >= 100
+        let size: CGFloat = wide ? 22 : dark ? 24 : look.num, mark: CGFloat = wide ? 20 : look.logo
+        let row = look.stacked ? AnyLayout(VStackLayout(spacing: 4)) : AnyLayout(HStackLayout(spacing: wide ? 3 : 5))
+        let edge: CGFloat = wide ? 5 : look.big ? 10 : 6, lean: CGFloat = wide ? 11 : look.big ? 14 : 12
+        return row {
+            if left || look.stacked { badge(abbr: abbr, color: color, alt: alt, logo: logo, size: mark) }
             if let score {
                 Text("\(score)")
-                    .font(SlateLook.num(dark ? 24 : 26))
+                    .font(SlateLook.num(size))
                     // DJ (Nov 27): never grayed while the game is on; the losing side dims only after the final (below)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .minimumScaleFactor(0.5)
             } else {
-                Text(abbr).font(SlateLook.bold(12)).lineLimit(1).minimumScaleFactor(0.6)
+                Text(abbr).font(SlateLook.bold(look.big ? look.num * 0.5 : 12)).lineLimit(1).minimumScaleFactor(0.6)
             }
-            if !left { badge(abbr: abbr, color: color, alt: alt, logo: logo) }
+            if !left && !look.stacked { badge(abbr: abbr, color: color, alt: alt, logo: logo, size: mark) }
         }
-        .padding(left ? EdgeInsets(top: 0, leading: 6, bottom: 0, trailing: 12) : EdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 6))
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: left ? .leading : .trailing)
+        .padding(EdgeInsets(top: 0, leading: left ? edge : lean, bottom: 0, trailing: left ? lean : edge))
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: look.stacked ? .center : left ? .leading : .trailing)
         .background(
             LeanShape(left: left)
                 .fill(mode == .fullColor
@@ -347,11 +387,11 @@ struct TonightTile: View {
     }
 
     @ViewBuilder
-    private func badge(abbr: String, color: String, alt: String?, logo: String?) -> some View {
+    private func badge(abbr: String, color: String, alt: String?, logo: String?, size: CGFloat) -> some View {
         if SlateLogos.image(logo) != nil {
-            Chip(abbr: abbr, color: color, alt: alt, width: 26, height: 26, logo: logo)
+            Chip(abbr: abbr, color: color, alt: alt, width: size, height: size, logo: logo, large: size > 26)
         } else {
-            Chip(abbr: abbr, color: color, alt: alt, width: 26, height: 16, size: 8, stripe: 2, radius: 3, logo: logo)
+            Chip(abbr: abbr, color: color, alt: alt, width: size, height: size * 16 / 26, size: size * 8 / 26, stripe: 2, radius: 3, logo: logo)
         }
     }
 }

@@ -107,6 +107,18 @@ Code: `worker/alerts.js` (minute cron: alerts, live notifications, scoreboard), 
   fails (GitHub emails DJ) if no "Slate | TestFlight" check appeared. Fix: App Store Connect > Xcode Cloud > Start Build.
 - Ship iPhone work to main as a plain fast-forward or a commit that itself changes ios/, not a merge of main into the branch.
 
+## Home Screen widget with few games, and scores over 99 (4.28.2, Dec 31, 2026; DJ said yes to the build)
+- DJ's screenshot (unfolded Duo, 365 x 386 pt large widget): one final in the top left corner, both scores cut to "1…".
+  A pill two to a row is about 77 pt wide, too narrow for a 26 pt logo and three digits. Now a score over 99 (either
+  side) uses a 20 pt logo and 22 pt digits on both. The Board shares the tile, so it changes too.
+- Large: one to four games are one to a row at full width and share the height (TileLook.large); five to eight stay two
+  to a row. Medium: one or two games as tiles, three as rows. Small: only the score shrinks to fit ("128–131" was cut beside a Live tag).
+- Big tiles use a 200 px logo copy (SlateLogos `large`, first 24 logos the page sends). Live notifications keep the
+  64 px ones: iOS can refuse one whose pictures are too big for the Dynamic Island.
+- Why one game: finals leave 30 minutes after they end (DJ, 3.113.0). Kept.
+- `ios/tools/widgetcheck` draws every size with sample games on GitHub's Mac (the widget job in ios.yml; pictures on
+  the ios-screenshots branch until the app's own replace them about 25 minutes later). It is not a real Home Screen: check there after the build.
+
 ## Lock Screen widgets and Apple Watch app (3.120.0)
 - SlateLockWidget (ios/SlateLive/SlateLockWidget.swift, kind "SlateLock"): inline, rectangular, circular, from the
   same tonight.json as the home widget. Several live: the page sends each game's slate position `r`; live games sort

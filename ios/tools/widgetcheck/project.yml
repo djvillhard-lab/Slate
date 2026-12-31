@@ -1,0 +1,17 @@
+# Draws the Home Screen widget with sample games in the simulator (run.sh, called by .github/workflows/ios.yml), because
+# GitHub's Mac can't put a widget on a Home Screen by itself. Its own little project: the real app's is untouched.
+name: WidgetCheck
+options: { bundleIdPrefix: com.djvillhard.widgetcheck, deploymentTarget: { iOS: "18.0" } }
+settings: { CODE_SIGNING_ALLOWED: NO, SWIFT_VERSION: "5.0" }
+targets:
+  WidgetCheck:
+    type: application
+    platform: iOS
+    sources:
+      - Host.swift
+      - { path: src, excludes: ["SlateLive/SlateLiveBundle.swift"] }
+    info:
+      path: Info.plist
+      properties:
+        UILaunchScreen: {}
+        UIAppFonts: [SlateArchivo-SemiBold.ttf, SlateArchivo-Bold.ttf, SlateArchivo-CondensedExtraBold.ttf]

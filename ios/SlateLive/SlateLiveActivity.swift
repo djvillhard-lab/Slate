@@ -249,13 +249,14 @@ struct Chip: View {
     var stripe: CGFloat = 3
     var radius: CGFloat = 4
     var logo: String? = nil   // 3.67.0: the team's ESPN logo ("nba/bos.png"), when the app has saved it; else the chip
+    var large = false   // the Home Screen widget's big tiles: the sharper copy of the logo
     // 3.128.0: iOS's clear and tinted Home Screen styles flatten every solid color to one tint, so a solid chip with
     // letters on it would be a blank block. There the logo keeps its own colors and the chip is a see-through tile.
     @Environment(\.widgetRenderingMode) var mode
 
     @ViewBuilder
     var body: some View {
-        if let img = SlateLogos.image(logo) {
+        if let img = SlateLogos.image(logo, large: large) {
             Image(uiImage: img)
                 .resizable()
                 .widgetAccentedRenderingMode(.fullColor)
