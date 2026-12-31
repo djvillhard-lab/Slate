@@ -7,4 +7,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
 | DJ | shared: iPhone Home Screen widget (on a branch, waits for DJ's yes) | ios/SlateLive/SlateTonightWidget.swift, ios/Shared/SlateGameAttributes.swift, ios/tools/widgetcheck/ (new), .github/workflows/ios.yml, docs/pages/notifications.md | Dec 31 06:05 |
-| DJ | Live feed: soccer stats at the time of the play | 147-live-feed-soccer.js | Dec 31, 14:05 |

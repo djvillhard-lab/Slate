@@ -88,6 +88,31 @@
     out.play = { type: { text: ty }, text: tx, team: team ? { displayName: team } : null, participants: names.map(function (n) { return { athlete: { displayName: n } }; }) };
     return out;
   }
+  // Each player's line as it stood right after every event, counted from ESPN's commentary (4.28.1, DJ: "Hockey, then the rest"; hockey's is hkThen).
+  // A stat is used only if its count matches ESPN's own for the player (live: it may trail the last 6 events). Goals or shots that don't match leave
+  // the whole line to the saved one. Shootout kicks aren't match stats. evs = the events after scFill, in order.
+  function scThen(evs, ix, live) {
+    var now = {}, at = [], early = {}, n = evs.length;
+    evs.forEach(function (c, i) {
+      if (i === n - 6) early = Object.assign({}, now);
+      var rd = scRead(c), p = c.play || {}, ty = rd.ty, per = Number((p.period || {}).number) || 0, k = rd.names.map(scNorm), o = at[i] = {};
+      var add = function (j, x) { if (!k[j]) return; var v = now[k[j]] = Object.assign({}, now[k[j]]); x.forEach(function (y) { v[y] = (v[y] || 0) + 1; }); };
+      if (per !== 5 && !/overturned/i.test(rd.tx)) {
+        if (rd.goal) { if (!/own goal/i.test(ty)) { add(0, ["totalGoals", "totalShots", "shotsOnTarget"]); if (/assisted by/i.test(rd.tx)) add(1, ["goalAssists"]); } }
+        else if (/shot on target|penalty - saved/i.test(ty)) add(0, ["totalShots", "shotsOnTarget"]);
+        else if (/shot (off target|blocked|hit woodwork)|penalty - missed/i.test(ty)) add(0, ["totalShots"]);
+        else if (/^yellow card/i.test(ty)) add(0, ["yellowCards"]);
+      }
+      k.forEach(function (x) { o[x] = now[x] || {}; });
+    });
+    return function (i, P) {
+      var x = scNorm(P.name), o = (at[i] || {})[x], st = {}; if (!o || !ix[x]) return "";
+      var fit = function (y) { var hi = (now[x] || {})[y] || 0, lo = live ? (early[x] || {})[y] || 0 : hi, b = (ix[x].st || {})[y] || 0; return b >= lo && b <= hi; };
+      if (!fit("totalGoals") || !fit("totalShots")) return "";
+      ["totalGoals", "goalAssists", "totalShots", "shotsOnTarget", "yellowCards"].forEach(function (y) { if (fit(y)) st[y] = o[y] || 0; });
+      return scLine({ st: st });
+    };
+  }
   function scStatsOpen() { try { return localStorage.getItem("slate-feed-stats") === "1"; } catch (e) { return false; } }
   // 3.167.0: what each event meant, counted from the events in order. Goals get a banner (Opens the scoring, Equalizer, Takes the lead, Hat trick) with
   // the scorer and the score, a red card gets one too; one line adds a second goal of the match, a three-goal lead, or a team's yellow card count.
@@ -160,7 +185,7 @@
         var cr = run.away > was.away ? "away" : run.home > was.home ? "home" : sd, min0 = (c.time || {}).displayValue || ((p.clock || {}).displayValue) || "";
         if (cr && rd.names[0]) goalsC.push({ sd: cr, nm: scLast(rd.names[0]), min: min0 + (/penalty/i.test(rd.ty) ? " pen" : "") + (/own goal/i.test(rd.ty) ? " og" : "") }); }
       if (rd.kind === "to" && sd && rd.names[0]) goalsC.push({ sd: sd, nm: scLast(rd.names[0]), min: (c.time || {}).displayValue || "", red: true });
-      rows.push({ c: c, rd: rd, sd: sd, pid: pid, a: run.away, h: run.home, min: (c.time || {}).displayValue || ((p.clock || {}).displayValue) || "" }); });
+      rows.push({ i: i, c: c, rd: rd, sd: sd, pid: pid, a: run.away, h: run.home, min: (c.time || {}).displayValue || ((p.clock || {}).displayValue) || "" }); });
     // 3.91.5: ESPN's match details (the scorers card above) can trail its commentary by a minute or more after a goal. When the events
     // already hold more goals than the details do, the card is drawn from the events so the new scorer is there right away.
     if (!fromKey && goalsC.filter(function (x) { return !x.red; }).length > (comp.details || []).filter(function (d) { return d.scoringPlay; }).length) {
@@ -170,8 +195,9 @@
       if (!top.parentNode) body.insertBefore(top, bug.nextSibling); }
     var keyOnly = !!FD.scOnly && !fromKey, list = el("div", "fd-list"), cap = keyOnly ? 1e9 : 14 * (1 + (+FD.more || 0)), shown = 0, total = 0, fresh = FD.seen || null, seenNow = {};
     var plRow = function (nm, sd, role) { var P = ix[scNorm(nm)] || { name: nm, jer: "", st: {} }, psd = sideOf[P.tid] || sd || "away", row = el("div", "fd-pl"); row.appendChild(fdJerseyOnly(g, psd, P));
-      var w = el("span", "fd-pn"); w.appendChild(el("b", null, fdShort({ name: nm }))); if (role) w.appendChild(el("em", "fd-pos", role)); var ln = role === "on" || role === "off" ? "" : fdFzLine(R.pid, scNorm(nm), scLine(P)); if (ln) w.appendChild(el("i", null, ln)); row.appendChild(w); return row; };
+      var w = el("span", "fd-pn"); w.appendChild(el("b", null, fdShort({ name: nm }))); if (role) w.appendChild(el("em", "fd-pos", role)); var ln = role === "on" || role === "off" ? "" : then && then(R.i, P) || fdFzLine(R.pid, scNorm(nm), scLine(P)); if (ln) w.appendChild(el("i", null, ln)); row.appendChild(w); return row; };
     var story = {}; try { story = scStory(rows, g); } catch (e) { story = {}; }
+    var then = null; try { then = scThen(evs, ix, live); } catch (e) { then = null; }
     fdFzStart(g);
     for (var i = rows.length - 1; i >= 0; i--) {
       var R = rows[i], rd = R.rd; seenNow[R.pid] = 1;
