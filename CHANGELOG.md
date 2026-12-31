@@ -6,6 +6,13 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.25.2 (Dec 30, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Live feed, My games (DJ: "Allow picking as many live games from the users slate as they want"): the limit of three is gone. Pick any live games on your slate.
+- Your games show in the same one-line row as My slate (DJ: "These shouldn't look different"), and it slides sideways when there are more than fit.
+- To change your games, tap My games again while it's lit. The small icon on it shows you can. This takes the place of the Edit button.
+- On the upright unfolded Duo, the first game in the row lines up with the rest of the page, on every tab.
+
 ## 4.25.1 (Dec 30, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Friends (DJ: "Friends is listing Drew and Doug for some reason. Beneath where I search"): Add a friend no longer lists anyone under the search box. Names show up only when you type one. Your friends and requests are unchanged.

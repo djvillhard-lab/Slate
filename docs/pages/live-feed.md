@@ -544,3 +544,6 @@ DJ: "Can you attempt to add clips to live feed plays for big plays, game winners
 - Saved on the phone: `localStorage["slate-feed-mine"]` = `{on, ids}`. A game that ends drops out; with none left the feed is back to My slate.
 - The picked games show side by side (`.fd3-row`); the row scrolls only when they can't fit. Checked with 7 live games on iPhone, folded, open
   (two pages and full screen) and upright, all three designs at the smallest and largest text. Not yet seen on DJ's phone.
+- 4.25.2 (DJ, same night: "Allow picking as many live games from the users slate as they want", "These shouldn't look different"): no limit; the
+  row is the plain `.fd-strip` like every other tab (the side-by-side boxes and the Edit button are gone). The lit tab carries a sliders icon and
+  opens the sheet. `fdStrip` now measures from the row's own left edge (`w.offsetLeft`): on the upright unfolded Duo the first chip sat 14px left.

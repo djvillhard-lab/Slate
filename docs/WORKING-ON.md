@@ -6,5 +6,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
-| DJ | Live feed: My games, no limit | src/app/154-feed-three.js, src/styles/148-feed-three.css, src/app/145-live-feed.js | 2026-12-31 02:55 |
 | DJ | Live feed: Slate's analysis, wrong scoring run | worker/read*.js only | 2026-12-31 02:57 |

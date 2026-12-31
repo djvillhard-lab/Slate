@@ -628,7 +628,7 @@
   function fdStrip(g) {
     var ids = {}, list = fdList(g);
     if (!list.length) return null;  // shown even for one game (3.36.7): the page keeps the same shape, and the score box stays clear of the folded Duo's clock
-    var w = el("div", "fd-strip"); w.setAttribute("role", "tablist"); w.setAttribute("aria-label", "Live games"); if (fd3On()) w.classList.add("fd3-row");
+    var w = el("div", "fd-strip"); w.setAttribute("role", "tablist"); w.setAttribute("aria-label", "Live games");
     list.forEach(function (x) { if (ids[x.id]) return; ids[x.id] = 1;
       var on = x.id === g.id, b = el("button", "fd-chip" + (on ? " on" : "")); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", on ? "true" : "false");
       var v = scoreRaw(x.id) || {}, c1 = bx.live[x.id], fs = c1 && c1.sum && Date.now() - (c1.sumAt || 0) < 120000 ? fdSumScore(x.id, c1.sum) : null;
@@ -642,15 +642,15 @@
       var xo = sideOrder(x); b.setAttribute("aria-label", x[xo[0]] + sep(x) + x[xo[1]] + (show ? ", " + (xo[0] === "home" ? v.h + " to " + v.a : v.a + " to " + v.h) : "") + ", " + (v.detail || "live"));
       if (!on) b.addEventListener("click", function () { openFeed(x); });
       w.appendChild(b); });
-    if (fd3On()) w.appendChild(fd3Edit());
     // the switcher keeps its place between updates. When the chosen game changes (a tap, a swipe, the first look), the row moves so the
     // chosen game is whole and the game before it shows whole on its left (DJ, Nov 17: the highlighted box was cut off at the left edge
     // and the game you just left was gone). When both don't fit, the chosen game sits at the right so most of the one before it shows.
     var old = document.querySelector("#feed-body .fd-strip:not(.fd-filt)"), x0 = old ? old.scrollLeft : null, moved = FD.stripOn !== g.id || Date.now() - (FD.stripAt || 0) < 700 /* a redraw in the middle of the slide finishes it */; if (FD.stripOn !== g.id) FD.stripAt = Date.now(); FD.stripOn = g.id;
     requestAnimationFrame(function () { if (x0 != null) w.scrollLeft = x0; var c = w.querySelector(".fd-chip.on"); if (!c || w.scrollWidth <= w.clientWidth) return;
       var pad = parseFloat(getComputedStyle(w).paddingLeft) || 16, padR = parseFloat(getComputedStyle(w).paddingRight) || 16, pv = c.previousElementSibling;
-      var l = c.offsetLeft - pad, r = c.offsetLeft + c.offsetWidth + padR - w.clientWidth, to = null;
-      if (moved || x0 == null) { to = pv && c.offsetLeft + c.offsetWidth - pv.offsetLeft + pad + padR <= w.clientWidth ? pv.offsetLeft - pad : pv ? r + (padR > 20 ? 0 : 44) /* both don't fit: the chosen game sits at the right (leaving a peek of the next one where no island covers that corner), so as much as possible of the game before it shows */ : l; to = Math.max(r, Math.min(l, to)); }
+      var cx = c.offsetLeft - w.offsetLeft;  /* from the row's own left edge, so the first game lines up with the page on the upright unfolded Duo too (4.25.2) */
+      var l = cx - pad, r = cx + c.offsetWidth + padR - w.clientWidth, to = null;
+      if (moved || x0 == null) { to = pv && c.offsetLeft + c.offsetWidth - pv.offsetLeft + pad + padR <= w.clientWidth ? pv.offsetLeft - w.offsetLeft - pad : pv ? r + (padR > 20 ? 0 : 44) /* both don't fit: the chosen game sits at the right (leaving a peek of the next one where no island covers that corner), so as much as possible of the game before it shows */ : l; to = Math.max(r, Math.min(l, to)); }
       else if (w.scrollLeft > l || w.scrollLeft < r) to = w.scrollLeft > l ? l : r;
       if (to == null) return; to = Math.max(0, to);
       if (x0 == null) w.scrollLeft = to; else w.scrollTo({ left: to, behavior: REDUCED ? "auto" : "smooth" }); });
