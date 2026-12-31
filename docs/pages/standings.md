@@ -69,3 +69,4 @@ DJ: "Use SEC for conference name instead of southeastern. Do that convention for
 - `confShort(name)` in 132-standings.js is the one list for the page; it matches `CONF` in `scripts/slates.py` (what games carry in `awayConf`/`homeConf`). Add a new or renamed conference to both. `standShort` does the same for ESPN's "11th in Eastern Conference".
 - `sdgParse` groups carry `name` (short, shown) and `full` (ESPN's, only so Ask Slate can match a typed full name).
 - Pro divisions keep their names (Pacific Division), except baseball's, which read AL East and so on.
+- 4.26.1: the summaries Slate writes follow the same rule (one sentence in `RULES`, worker/index.js).
