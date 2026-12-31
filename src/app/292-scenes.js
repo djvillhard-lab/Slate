@@ -21,8 +21,8 @@
     // and in football's (DJ said yes Dec 30)
     clash: { name: "Helmet clash", ok: true, find: function (gs, any) { var r = scnBigGame(gs); if (!r || (!any && BX_SPORT[r.g.league] !== "football")) return null; r.score = 2; return r; }, draw: function (b, x, y) { scnMeet(b, x, y, true); }, ms: 5200,
       art: "M4 15C2 7 8 3 13 4c5 .5 7.5 4 7.5 8H13l-1 5c-3 2-6 1-8-2zM13 12l1 6h5l1-6" },
-    // whatever the sport, on New Year's Eve and New Year's Day
-    year: { name: "New Year's fireworks", ok: false, find: function (gs, any) { var r = scnBigGame(gs); if (!r || (!any && !/-(12-31|01-01)$/.test(todayInHome()))) return null; r.score = 3; return r; }, draw: scnYear, ms: 5200,
+    // whatever the sport, on New Year's Eve and New Year's Day (DJ said yes Dec 31)
+    year: { name: "New Year's fireworks", ok: true, find: function (gs, any) { var r = scnBigGame(gs); if (!r || (!any && !/-(12-31|01-01)$/.test(todayInHome()))) return null; r.score = 3; return r; }, draw: scnYear, ms: 5200,
       art: "M12 21v-6M12 11V7M12 11l-4-2M12 11l4-2M12 11l-3 3M12 11l3 3M12 3v1M5 6l1 .7M19 6l-1 .7M4 12h1M19 12h1" }
   };
   var SCN = { id: "", pick: null, played: false, seen: false, play: null, late: false, down: false, moved: false, upAt: 0, since: 0, io: null, wait: 0 };

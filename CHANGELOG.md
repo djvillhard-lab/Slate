@@ -6,6 +6,14 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.28.0 (Dec 31, 2026)
+
+TestFlight: 4.3.1 (77), no new build (web only)
+
+What's new: New Year's fireworks are on for everyone (DJ: "Use it for New Year's"). On New Year's Eve and New Year's Day, fireworks in the two teams' colors go off behind the Game of the day, with the new year in gold.
+
+- It plays once when the game is in view, and the "Game of the day" label on the card plays it again. From January 2 the usual looks are back: helmets for football, Arena intro for basketball, Stadium lights for the rest.
+
 ## 4.27.0 (Dec 31, 2026)
 
 TestFlight: 4.3.1 (77), no new build (web only)
