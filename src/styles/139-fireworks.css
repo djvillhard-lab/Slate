@@ -6,5 +6,24 @@ html[data-look="light"] #fw, html[data-look="paper"] #fw { background: rgba(4,6,
 #fw canvas { display: block; width: 100%; height: 100%; }
 @keyframes fwIn { from { opacity: 0; } }
 html:not([data-view="lineup"]) #fw, html.panes #fw, html.wl-on #fw { display: none; }
-#lineup-body .fw-btn svg { color: var(--ink); }
-#lineup-body .fw-btn + .ssg-btn { margin-left: 0; }
+/* The button (4.31.1): bottom right under the thumb, centered over the day arrows, in the same glass as the Board button. It stays
+   above the fireworks, and slides away with the bar while reading down. */
+#fw-fab { position: fixed; z-index: 12; right: max(24px, calc((var(--strip-w, 0px) - 56px) / 2)); bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 66px); width: 56px; height: 56px; padding: 0; border-radius: 50%; display: grid; place-items: center; color: var(--ink);
+  background: var(--n3-glass); border: 1px solid var(--n3-line); -webkit-backdrop-filter: blur(6px) saturate(1.8); backdrop-filter: blur(6px) saturate(1.8); box-shadow: var(--n3-hi); transition: scale .12s ease-out, translate .22s, opacity .22s; -webkit-tap-highlight-color: transparent; }
+#fw-fab svg { display: block; width: 28px; height: 28px; }
+#fw-fab:active { scale: .92; }
+html:not([data-view="lineup"]) #fw-fab, html.panes:not(.in-pane) #fw-fab, html.wl-on #fw-fab, body:has(#n3-scrim:not([hidden])) #fw-fab { display: none; }
+body:has(#n3.n3-away) #fw-fab { translate: 0 150px; opacity: 0; pointer-events: none; }
+/* another day: the Today chip has that spot */
+body:has(#n3:not([hidden]) #n3-dt:not([hidden])) #fw-fab { bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 116px); }
+/* two pages: beside each page's upright bar, at its foot */
+html.pn-rail[data-nav3]:not([data-l5]):not([data-side]) #fw-fab { right: 94px; bottom: max(12px, env(safe-area-inset-bottom, 0px)); translate: none; opacity: 1; pointer-events: auto; }
+html.pn-rail.pn-left[data-nav3]:not([data-l5]):not([data-side]) #fw-fab { right: auto; left: 94px; }
+html.pn-rail[data-nav3]:not([data-l5]):not([data-side]) body:has(#n3-dt:not([hidden])) #fw-fab { bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 60px); }
+/* the Duo's sidebar: nothing else is at the bottom */
+html[data-side] #fw-fab:not(#_) { right: 16px; bottom: max(16px, env(safe-area-inset-bottom, 0px)); }
+/* the Classic menu: above the menu button, clear of the folded Duo's side column */
+html:not([data-nav3]):not([data-side]) #fw-fab { right: calc(var(--strip-w, 0px) + 14px); bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 76px); }
+html[data-design="marquee"] #fw-fab { border-radius: 0; background: var(--mq-bar); border: 1.5px solid var(--mq-edge); box-shadow: 0 10px 26px var(--mq-shadow); }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { #fw-fab { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--card); border-color: var(--line); } }
+@media (prefers-reduced-motion: reduce) { #fw-fab { transition: none; } }

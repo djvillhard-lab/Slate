@@ -1,6 +1,7 @@
   // ---------- Fireworks (4.31.0, DJ Dec 31, 2026) ----------
   // DJ: "For new years today and tomorrow, add a fireworks button to the app. Pressing makes fireworks. Can be just on slate page".
-  // The button sits left of Friends on New Year's Eve and New Year's Day only (fwDay); every press sends up five more rockets over a
+  // 4.31.1 (DJ: "Move fireworks button to be more accessible on slate page"): a round glass button floating bottom right, just above the
+  // day arrows, instead of in the row at the top. New Year's Eve and New Year's Day only (fwDay); every press sends up five more rockets over a
   // dimmed page. Nothing takes a tap, so the slate still works under them, and nothing runs or stays once the last one is out.
   // fwShell and fwPaint draw one firework; the Game of the day's New Year's visual uses them too (scnYear, 292-scenes.js).
   function fwDay() { return /-(12-31|01-01)$/.test(todayInHome()); }
@@ -36,11 +37,14 @@
   // ---- the button ----
   var FW = null, FW_HUES = ["255,92,92", "96,165,255", "88,226,140", "214,120,255", "255,140,60", "90,230,240", "255,110,190"];
   var FW_ART = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5.5V2.5M15.2 6.3l2.1-2.1M8.8 6.3 6.7 4.2M16.5 9.5h3M7.5 9.5h-3M15.2 12.7l2.1 2.1M8.8 12.7l-2.1 2.1M12 9.5v12"/></svg>';
-  function fwBtn() {
-    if (!fwDay()) return null;
-    var b = el("button", "ssg-btn fw-btn"); b.type = "button"; b.innerHTML = FW_ART; b.setAttribute("aria-label", "Set off fireworks");
+  // renderLineup calls this: the button is made once, and gone once the day is over. 139-fireworks.css places it and hides it off the slate
+  function fwFab() {
+    var b = $("fw-fab");
+    if (!fwDay()) { if (b) b.remove(); return; }
+    if (b) return;
+    b = el("button"); b.id = "fw-fab"; b.type = "button"; b.innerHTML = FW_ART; b.setAttribute("aria-label", "Set off fireworks");
     b.addEventListener("click", function (e) { e.stopPropagation(); if (typeof slMenuClose === "function") slMenuClose(); fwGo(); });
-    return b;
+    document.body.appendChild(b);
   }
   function fwGo() {
     var W = window.innerWidth, H = window.innerHeight, still = REDUCED;

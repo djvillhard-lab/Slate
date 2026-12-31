@@ -240,7 +240,7 @@
     nativePost({ t: "nav", web: want });
   }
   // stays at the bottom of the screen with the dock (iPhone's toolbar and zoom move fixed things)
-  function n3Pin() { if (N3.el) { var t = dockShift(); if (N3.el.style.transform !== t) N3.el.style.transform = t; } }
+  function n3Pin() { if (N3.el) { var t = dockShift(); if (N3.el.style.transform !== t) N3.el.style.transform = t; var f = $("fw-fab"); if (f && f.style.transform !== t) f.style.transform = t; } }
   window.addEventListener("scroll", n3Pin, { passive: true });
   // 3.144.0 (DJ, Nov 26): "scrolling up should hide all buttons. Scrolling down at all makes them appear again."
   // Reading further down the page slides the bar, the day arrows, the filter and layout buttons and Back away; the

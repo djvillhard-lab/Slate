@@ -225,6 +225,7 @@
   function slBan() { return document.querySelector("#app-upd:not([hidden]), #lineup-body > .frd-card, #lineup-body > .app-upd"); }
   function renderLineup() {
     var body = $("lineup-body"); body.textContent = "";
+    fwFab();  // New Year's fireworks, bottom right (022-fireworks.js)
     // 3.170.0 (DJ: "Want two columns option on my slate page too"): the same small cards as All games' "2 columns",
     // from a square-grid button after Time | League; remembered on this phone (styles/109-slate-two.css)
     body.classList.toggle("sl2", slTwo());
@@ -249,14 +250,13 @@
         // 3.235.0 (DJ, Dec 12): Suggestions, left of Sort, opens other games worth adding (173-slate-suggest.js)
         // 3.257.0 (DJ, Dec 16): Friends, left of Suggestions, opens your friends' slates for the day (174-friends.js)
         var snb = snowBtn(); if (snb) lo.appendChild(snb);  // 3.300.0 (DJ, Dec 25): falling snow, left of Friends, while it is snowing outside (021-snow.js)
-        var fwb = fwBtn(); if (fwb) lo.appendChild(fwb);  // 4.31.0 (DJ, Dec 31): fireworks, New Year's Eve and New Year's Day only (022-fireworks.js)
         var frb = frdBtn(); if (frb) lo.appendChild(frb);
         if (!isPastDay()) lo.appendChild(ssgBtn());
         lo.appendChild(slSortBtn());
         body.appendChild(lo);
       } else if (!isPastDay() && state.slateStatus === "ready") {
         // nothing on the slate yet: Suggestions still gets its own row
-        var sr = el("div", "lo-row ssg-row"), frb2 = frdBtn(), snb2 = snowBtn(), fwb2 = fwBtn(); if (snb2) sr.appendChild(snb2); if (fwb2) sr.appendChild(fwb2); if (frb2) sr.appendChild(frb2); sr.appendChild(ssgBtn()); body.appendChild(sr);
+        var sr = el("div", "lo-row ssg-row"), frb2 = frdBtn(), snb2 = snowBtn(); if (snb2) sr.appendChild(snb2); if (frb2) sr.appendChild(frb2); sr.appendChild(ssgBtn()); body.appendChild(sr);
       }
       if (state.date === todayInHome() && lg.length) {
         // 3.155.1: Board sits at the end of the row (DJ, Dec 11, 3.226.1: the Live button and its count are gone from the slate)

@@ -425,3 +425,7 @@ DJ: "Motor city won hole 3 should show as a one liner like the football one. All
 - DJ: "Comma error on Dayton game" ("Dockery, La Salle Explorers to visit Derkack , Dayton Flyers", ESPN's own text). `pvBlandHead` now drops a headline that is only names, a host/visit/face/square off verb and more names, with players on either side and "to visit" / "to host". Saved lines are checked too. Run against the 273 games with ESPN headlines from Dec 27 to 31, it dropped five more, all of this kind, and no real storyline.
 - A space before a comma, semicolon or colon is removed from ESPN's headline when it's read.
 - `pvMatchOpen` ignores hyphens in names: ESPN's "SIU-Edwardsville plays Lindenwood, seeks 5th straight home win" got past it and landed on Lindenwood's row.
+
+## Fireworks button (4.31.0 and 4.31.1, Dec 31)
+- DJ: "Move fireworks button to be more accessible on slate page". `#fw-fab` (fwFab in 022-fireworks.js, 139-fireworks.css) floats bottom right above the day arrows instead of sitting in the top button row. It is not in the Duo sidebar's menu any more: the same button shows there in the corner.
+- New Year's Eve and New Year's Day only, so nothing to remove on January 2.
