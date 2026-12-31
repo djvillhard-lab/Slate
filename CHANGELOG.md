@@ -6,6 +6,10 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.29.4 (Dec 31, 2026)
+TestFlight: 4.28.2, no new build (web only)
+- Darts: averages and sets show for every match since December 28. Seven were missing them, because the page also lists those players in its highest averages table.
+
 ## 4.29.3 (Dec 31, 2026)
 TestFlight: 4.28.2, no new build (web only)
 - Darts: when Wikipedia turns Slate away for a moment, the last scores stay up until the next read works. Slate tries again every minute.

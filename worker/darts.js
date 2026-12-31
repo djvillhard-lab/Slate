@@ -42,14 +42,15 @@ export function wikiRows(text) {
 }
 // one match from those rows: sets won, averages and each set's legs, from a's side. null when the page has no score for it
 export function findMatch(rows, a, b, need) {
-  const A = fold(a), B = fold(b);
-  for (let n = rows.length - 1; n >= 0; n--) {
+  const A = fold(a), B = fold(b); let none = null;
+  // the match tables come first; the page's later lists (highest averages) can name both players too, so the first row with a score wins
+  for (let n = 0; n < rows.length; n++) {
     const r = rows[n], i = r.indexOf(A), j = r.indexOf(B); if (i < 0 || j < 0) continue;
     const all = [...r.matchAll(/(?<![\d.])(\d) ?- ?(\d)(?![\d.])/g)], lo = Math.min(i, j), hi = Math.max(i, j);
     const k = all.findIndex((m) => m.index > lo && m.index < hi), out = { row: n };
-    if (k < 0) return out;
+    if (k < 0) { none = none || out; continue; }
     const m = all[k], turn = (x) => (i < j ? x : [x[1], x[0]]), sc = [Number(m[1]), Number(m[2])];
-    if (Math.max(...sc) > need || Math.min(...sc) >= need) return out;
+    if (Math.max(...sc) > need || Math.min(...sc) >= need) { none = none || out; continue; }
     out.sc = turn(sc);
     const av = (s) => { const v = (/(?<![\d.])(\d{2,3}\.\d{1,2})(?!\d)/.exec(s) || [])[1]; return v ? Number(v) : null; };
     const avg = [av(r.slice(0, m.index)), av(r.slice(m.index))]; if (avg[0] && avg[1]) out.avg = turn(avg);
@@ -58,7 +59,7 @@ export function findMatch(rows, a, b, need) {
     if (sets.length === sc[0] + sc[1] && [0, 1].every((s) => sets.filter((x) => x[s] > x[1 - s]).length === out.sc[s])) out.sets = sets;
     return out;
   }
-  return null;
+  return none;
 }
 
 export function dartsList(text) {
@@ -91,7 +92,7 @@ export function dartsList(text) {
 // one read of Wikipedia a minute at most while a session is on, else every 10 minutes, shared by every phone. Wikipedia turns
 // shared servers away now and then (429), so the last good answer is kept a day and stands in until the next read works
 export async function dartsRoute(ctx, h) {
-  const cache = caches.default, key = new Request("https://slate.cache/darts/v4"), good = new Request("https://slate.cache/darts/good1");
+  const cache = caches.default, key = new Request("https://slate.cache/darts/v5"), good = new Request("https://slate.cache/darts/good2");
   const kept = await cache.match(key); if (kept) return kept;
   let text = "", why = "";
   try {
