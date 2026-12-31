@@ -38,6 +38,7 @@ import { playRoute } from "./play.js";
 import { askRoute } from "./ask.js";  // Ask Slate: questions and requests typed in Search (3.330.0)
 import { checkPage } from "./cards.js";  // Discover's games: picks and the weekly leaderboard (3.202.0)
 import { wireDue, wireSoon, WIRE_AUTO, SOC, soccerWord } from "./newswire.js";  // the News wire, written without a tap when there is news (3.138.0)
+import { recapSoon, recapDue, recapPrompt, checkRecap } from "./dayrecap.js";  // the day recap on Explore (4.26.0)
 
 const SB = "https://xpkzcdaawaqiqgwkkwst.supabase.co";
 const PUB = "sb_publishable_G7sLoJ7ihWxKivYsmkxRJw_CgomPngZ";
@@ -269,6 +270,39 @@ async function newsWireStart(env) {
   return { p: { user: "wire", kind: "deep", date: due.day, id: null, key: "w-wire", at, size: null, game: JSON.stringify({ page: "News wire" }), facts: JSON.stringify(due.facts).slice(0, 40000) } };
 }
 
+// The day recap on Explore (4.26.0; DJ, Dec 31, 2026: "Explore page at end of day should write a day recap"), worker/dayrecap.js.
+// The same shape as the News wire above: a cheap look here, the ESPN check in its own run, the write-up in another
+async function runDayRecap(env) {
+  if (!(await recapSoon(env, getDoc))) return;
+  await env.SUMMARY.create({ params: { kind: "recapcheck", at: new Date().toISOString() } });
+}
+async function dayRecapStart(env) {
+  const due = await recapDue(env, getDoc); if (!due) return null;
+  if (due.facts) {
+    const day = (((await getDoc(env, "stats/usage")) || {}).days || {})[ctDay()] || {};
+    if ((Number(day.usd) || 0) >= (Number(env.CLAUDE_DAY_USD) || 15)) return null;
+  }
+  await putDoc(env, "newsdeep/recap-auto", due.state);   // counted before it's written: a run that dies can't be tried forever
+  return due.facts ? { kind: "dayrecap", date: due.day, user: "wire", facts: JSON.stringify(due.facts) } : null;
+}
+async function writeDayRecap(env, step, p) {
+  const note = (x) => step.do("day recap: state", async () => { const st = (await getDoc(env, "newsdeep/recap-auto")) || {}; if (st.day === p.date) await putDoc(env, "newsdeep/recap-auto", Object.assign({}, st, x)); return true; });
+  try {
+    const res = await step.do("day recap: ask Claude", { retries: { limit: 0, delay: "10 seconds" }, timeout: "5 minutes" }, async () => {
+      const b = await claudeStream(env, { model: MODEL, max_tokens: 6000, output_config: { effort: "low" }, messages: [{ role: "user", content: recapPrompt(p, RULES) }] });
+      if (!b.ok) throw new Error("Claude API " + b.status + ": " + (((b.body || {}).error || {}).message || "").slice(0, 160));
+      return { usage: b.body.usage || {}, stop: b.body.stop_reason || "", text: (b.body.content || []).filter((x) => x.type === "text").map((x) => x.text).join("\n") };
+    });
+    await step.do("day recap: log cost", async () => { try { await logUsage(env, "wire", res.usage, null, res.stop !== "end_turn"); } catch (e) {} return true; });
+    const m = /<json>([\s\S]*?)<\/json>/.exec(res.text) || /(\{[\s\S]*\})/.exec(res.text); if (!m) throw new Error("no recap in the answer (" + res.stop + ")");
+    const out = checkRecap(tidy(stripCites(JSON.parse(fixJson(m[1].trim()).replace(/,\s*([\]}])/g, "$1")))), JSON.parse(p.facts), p.date, new Date().toISOString());
+    if (out.dropped.length) console.log("day recap left out", JSON.stringify(out.dropped).slice(0, 1500));
+    if (!out.doc) throw new Error("nothing passed the check: " + out.dropped.join(" / ").slice(0, 200));
+    await step.do("day recap: save", { retries: { limit: 2, delay: "5 seconds" } }, async () => { const r = await putDoc(env, "newsdeep/recap-" + p.date, out.doc); if (r && r.ok === false) throw new Error("save " + r.status); return true; });
+    await note({ done: "written", error: "" });
+  } catch (e) { console.log("day recap failed", String(e)); await note({ error: String(e && e.message || e).slice(0, 300) }); }
+}
+
 export default {
   // every minute: phone alerts from live ESPN scores
   async scheduled(event, env, ctx) {
@@ -295,6 +329,7 @@ export default {
     // the number job (scripts/tick.py on GitHub) every 10 minutes, started from here: GitHub's own schedule only
     // ran it every few hours at night. Needs a GitHub token (Actions: read and write on this repo) saved in Cloudflare as GH_TOKEN.
     if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() % 10 === 6) ctx.waitUntil(runNewsWire(env).catch((e) => console.log("news wire error", String(e))));
+    if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() % 10 === 9) ctx.waitUntil(runDayRecap(env).catch((e) => console.log("day recap error", String(e))));
     if (env.GH_TOKEN && new Date(event.scheduledTime || Date.now()).getUTCMinutes() % 10 === 3) ctx.waitUntil(startTick(env).catch((e) => console.log("tick error", String(e))));
   },
   async fetch(req, env, ctx) {
@@ -1153,6 +1188,12 @@ export class SummaryWorkflow extends WorkflowEntrypoint {
       await step.do("news wire: hand off the write-up", async () => { await this.env.SUMMARY.create({ params: st.p }); return true; });
       return;
     }
+    if (p.kind === "recapcheck") {   // is the day over? The write-up then runs on its own, with a fresh 50 outside requests
+      const q = await step.do("day recap: is the day over?", { retries: { limit: 0, delay: "20 seconds" }, timeout: "2 minutes" }, async () => dayRecapStart(this.env));
+      if (q) await step.do("day recap: hand off", async () => { await this.env.SUMMARY.create({ params: q }); return true; });
+      return;
+    }
+    if (p.kind === "dayrecap") return writeDayRecap(this.env, step, p);
     const t = target(p);
     if (p.user === "wire") await step.do("news wire: trail start", async () => { await wireTrail(this.env, "pass started", { pass: p.at, id: event.instanceId || "", facts: JSON.stringify(p.facts || "").length, prompt: prompt(p).length }); return true; });
     // 3.299.1: who is still in the race, clinched or out (stakes.js), for the instructions and the fact check

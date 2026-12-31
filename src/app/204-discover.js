@@ -1007,12 +1007,13 @@
       // Home: the same for everyone; the league row on top opens one league (the More / Normal / Hide choices went Dec 27, DJ)
       // 4.0.7: the day's card used to arrive on top of Live now and push it down the page. Until the day's page has been read (3
       // seconds at most) empty cards hold the spot, then everything is drawn at once
-      if (M.doc === undefined && db && !dv.late) {
+      if ((M.doc === undefined || drcWait()) && db && !dv.late) {
         var sk = el("div", "sk-l"); sk.setAttribute("role", "status"); sk.setAttribute("aria-label", "Loading Explore\u2026"); [320, 180].forEach(function (h) { var s = el("div", "sk"); s.style.height = h + "px"; sk.appendChild(s); }); wrap.appendChild(ldSign(sk, "explore"));
         if (!dv.lateT) dv.lateT = setTimeout(function () { dv.late = true; nwRedraw(); }, 3000);
         nlSbPoll(); return true;
       }
-      var shown = dvTheme(wrap, M); if (Object.keys(shown).length || wrap.querySelector(".dv-run")) any = true;
+      if (dvRecap(wrap, true)) any = true;   // 4.26.0: the day recap (209-day-recap.js) leads the page once the day's games are over
+      var shown = dvTheme(wrap, M); if (dvRecap(wrap, false)) any = true; if (Object.keys(shown).length || wrap.querySelector(".dv-run")) any = true;
       // headlines
       var newsAll = [M.lead].concat(M.items.filter(function (x) { return !((x.kind === "number" || x.kind === "fun") && x.value); })).filter(Boolean), brk = M.brk.filter(function (x) { return x.img; })[0] || M.brk[0] || M.lead, used = {};
       if (brk) {

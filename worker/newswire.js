@@ -13,7 +13,7 @@
 // doc newsdeep/wire-auto. Notes: docs/pages/news.md.
 import { rss } from "./newsletters.js";
 
-const LGS = [  // key (the app's league key), ESPN path, The Athletic's feed, how much a game here counts
+export const LGS = [  // key (the app's league key), ESPN path, The Athletic's feed, how much a game here counts
   ["nfl", "football/nfl", "nfl", 5], ["nba", "basketball/nba", "nba", 3], ["ncaaf", "football/college-football", "college-football", 3],
   ["ncaam", "basketball/mens-college-basketball", "college-basketball", 2], ["nhl", "hockey/nhl", "nhl", 2], ["mlb", "baseball/mlb", "mlb", 2],
   ["epl", "soccer/eng.1", "premier-league", 2], ["ncaaw", "basketball/womens-college-basketball", "womens-college-basketball", 1],
@@ -40,7 +40,7 @@ export function soccerWord(t, all) {
 const FRESH_MS = 30 * 3600000;
 const NATIONAL = /^(ABC|CBS|NBC|FOX|ESPN|ESPN2|TNT|TBS|FS1|Prime Video|Peacock|NFL Network|NBA TV|truTV|USA Net|USA)$/i;
 const slot = (h) => Math.floor((h - WIRE_AUTO.FROM_HOUR) / WIRE_AUTO.EVERY);   // which 2-hour block of the day an hour falls in (6 AM is block 0)
-const ctParts = (t) => { const p = {}; new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" }).formatToParts(new Date(t)).forEach((x) => { p[x.type] = x.value; }); return { day: `${p.year}-${p.month}-${p.day}`, hour: Number(p.hour) }; };
+export const ctParts = (t) => { const p = {}; new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" }).formatToParts(new Date(t)).forEach((x) => { p[x.type] = x.value; }); return { day: `${p.year}-${p.month}-${p.day}`, hour: Number(p.hour) }; };
 const et = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 const hex = (c) => (/^[0-9a-f]{6}$/i.test(String(c || "")) ? "#" + c : "");
@@ -70,7 +70,7 @@ async function apPoll(lg, path) {
 }
 
 // one league's games on one ESPN (Eastern) date, as plain facts
-async function board(lg, path, weight, ymd) {
+export async function board(lg, path, weight, ymd) {
   const [d, ap] = await Promise.all([fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/scoreboard?dates=${ymd}`, { cf: { cacheTtl: 60 } }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})), apPoll(lg, path)]);
   const list = ((d || {}).events || []).map((ev) => {
     const c = (ev.competitions || [])[0] || {}, cs = c.competitors || [], A = cs.find((x) => x.homeAway === "away"), H = cs.find((x) => x.homeAway === "home");
@@ -89,6 +89,7 @@ async function board(lg, path, weight, ymd) {
     if (state === "final") { const hd = []; [A, H].forEach((x) => (x.leaders || []).forEach((l) => { const q = (l.leaders || [])[0], at = q && q.athlete; if (at && at.headshot && at.displayName && !hd.some((y) => y[0] === at.displayName)) hd.push([at.displayName, String(at.headshot.href || at.headshot).replace("https://a.espncdn.com/i/headshots/", "")]); })); if (hd.length) g.heads = hd.slice(0, 6); }
     const note = ((c.notes || [])[0] || {}).headline, hl = ((c.headlines || [])[0] || {}).shortLinkText; if (note) g.note = String(note).slice(0, 90); if (hl) g.headline = String(hl).slice(0, 140);
     g.w = weight + (g.ak && g.hk ? 4 : g.ak || g.hk ? 2 : 0) + (tv.some((n) => NATIONAL.test(n)) ? 2 : 0) + (note ? 1 : 0);
+    const dsc = state === "final" ? ((c.headlines || [])[0] || {}).description : ""; if (dsc) Object.defineProperty(g, "desc", { value: String(dsc).replace(/^[\s\u2014-]+/, "").slice(0, 400) });   // ESPN's opening sentence, for the day recap only (dayrecap.js): hidden, as sp is
     const od = state === "not started" ? (c.odds || []).find(Boolean) : null, sp = od && od.spread != null ? Math.abs(Number(od.spread)) : NaN; if (sp >= 0) Object.defineProperty(g, "sp", { value: sp });   // the point spread, for bigGames only: hidden, so it never goes into Claude's facts
     return g;
   }).filter(Boolean);

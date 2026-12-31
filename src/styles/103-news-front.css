@@ -665,3 +665,16 @@ html .dv-whos .dv-lgc.on:not(#_):not(#_):not(#_) { background: var(--accent-fill
 .td-n { flex: none; display: flex; flex-direction: column; align-items: flex-end; }
 .td-n strong { font-size: 22px; line-height: 1; font-weight: 900; font-stretch: 66%; color: var(--ink); }
 .td-n em { font-style: normal; font-size: 11px; font-weight: 700; color: var(--dim); }
+/* the day recap (4.26.0, 209-day-recap.js): one line a game, the winner in ink, the loser muted, then a sentence */
+.dv .drc-h { font-size: 15px; font-weight: 800; color: var(--head); }
+.drc-g { display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 44px; }
+.drc-g + .drc-g { padding-top: 10px; border-top: 1px solid var(--hair); }
+.drc-l { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; min-width: 0; }
+.drc-t { display: inline-flex; align-items: center; gap: 6px; min-width: 0; color: var(--ink); }
+.drc-t b { font-size: 15px; font-weight: 800; }
+.drc-t strong { font-size: 18px; line-height: 1; font-weight: 900; font-stretch: 66%; }
+.drc-t.lost { color: var(--muted); }
+.drc-k { display: flex; align-items: center; gap: 8px; }
+.drc-k em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--dim); }
+.dv .drc-g p { font-size: 14px; line-height: 1.4; font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+.dv .td-m p.drc-w { font-size: 12px; color: var(--dim); }

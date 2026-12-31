@@ -139,6 +139,7 @@ const VAGUE = /\b(?:(?:something|plenty|lots?|a lot|much|more|everything|a great
 const NAMED = /\b(play-?offs?|post-?season|play-in|wild.?card|seed(?:s|ing)?|division|conference|title|crown|championship|first place|top (?:spot|two|three|four|five|six|seven|eight)|relegat\w+|drop zone|bowl|berth|home[- ](?:field|ice|court)|bye|Europe\w*|Champions League|Europa|Cup|trophy|tournament|elimination|draft|streak|record|round|rivalry|bragging)\b/i;
 const ALIVE = /\b(?:something|plenty|lots?|more|everything) (?:still |left )*(?:to play for|to gain|at stake|on the line)\b|\b(?:still|remains?|stays?|staying|keeps?) (?:\w+ ){0,3}(?:alive|in the (?:\w+ )?(?:hunt|mix|race|picture))\b|\bplay-?off (?:hopes?|push|chances?|chase)\b|\bmust-win\b|\bneeds? (?:a win|wins|to win)\b/i;
 const GONE = /\b(out of|eliminated|no|not|never|nothing|without|over|ended|ending|ends|gone|missed|dashed|officially|spoil\w*|knocked|last season|last year|next season|next year)\b|n't\b/i;
+export const vagueStakes = (s) => VAGUE.test(s) && !NAMED.test(s);
 function stakesWrong(s, next, T) {
   if (VAGUE.test(s) && !NAMED.test(s) && !NAMED.test(next || "")) return "stakes: doesn't say what is at stake";
   const named = T.filter((t) => t.rx.test(s)), who = named.length ? named : T;

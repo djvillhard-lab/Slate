@@ -6,6 +6,14 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.26.0 (Dec 31, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Explore (DJ: "Explore page at end of day should write a day recap"): once the day's last big game is over, Slate writes a recap of the day by itself, the same for everyone. It takes about 15 to 25 minutes to show up after the last final.
+- It leads Explore that night. The next morning it sits under Top headlines until noon.
+- Closed, it's a headline and a few sentences. "Read the full recap" opens up to five of the biggest games, each with its final score and how it was won, and the day's best player in each league from Box Office. Tap a game to open its matchup page.
+- Scores come straight from ESPN's finals. Every number, name and winner in Slate's sentences is checked against ESPN before it's saved, and a sentence that doesn't match is left out.
+- With scores hidden in Settings, the card says the recap is ready and shows nothing else until you tap it.
+
 ## 4.25.5 (Dec 31, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Conference names (DJ: "Use SEC for conference name instead of southeastern. Do that convention for all"): every conference goes by its short name. Southeastern is SEC, Atlantic Coast is ACC, Mid-American is MAC, Missouri Valley is MVC, and so on.
