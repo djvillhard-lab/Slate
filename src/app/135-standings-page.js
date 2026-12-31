@@ -19,9 +19,12 @@
     ".std-b[aria-current] .std-i { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }" +
     ".std-h { margin: 14px 0 0; font-size: 20px; font-weight: 800; font-stretch: 108%; color: var(--ink); }" +
     ".std-sub { margin: 2px 0 0; font-size: 13px; color: var(--muted); }" +
-    // the College Football Playoff bracket: first round, quarterfinals, semifinals side by side; the final on top once it's set
-    ".cfp-rh { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 10px; margin: 12px 0 4px; font-size: 11px; font-weight: 700; color: var(--dim); }" +
-    ".cfp-g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 10px; align-items: center; }" +
+    // the College Football Playoff bracket: first round, quarterfinals, semifinals and the final side by side; the final also on top once it's set
+    // four rounds side by side: they share the width when it fits, else the bracket scrolls sideways to the edge of the screen (Drew, Dec 30)
+    ".cfp-sc { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; margin: 12px -16px 0; padding: 0 16px; }" +
+    ".cfp-sc::-webkit-scrollbar { display: none; }" +
+    ".cfp-g { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 10px; align-items: center; min-width: 100%; width: max(462px, 46.2rem); }" +
+    ".cfp-g > span { font-size: 11px; font-weight: 700; color: var(--dim); margin-bottom: -4px; }" +
     ".cfp-m { display: block; width: 100%; min-width: 0; padding: 2px 6px; border: 1px solid var(--hair); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; text-align: left; position: relative; }" +
     ".cfp-m.tbd { background: none; }" +
     ".cfp-t { display: flex; align-items: center; gap: 5px; min-height: 30px; min-width: 0; }" +
@@ -258,16 +261,17 @@
     var finBox = function () { var f = el("div", "cfp-fin"); f.appendChild(cfpBox(fin, ["", ""])); f.appendChild(el("p", null, "National Championship")); return f; };
     var finSet = fin && cfpSides(fin).filter(function (s) { return !s.tbd; }).length === 2;
     if (finSet) body.appendChild(finBox());
-    var rh = el("div", "cfp-rh"); ["First round", "Quarterfinals", "Semifinals"].forEach(function (t) { rh.appendChild(el("span", null, t)); }); body.appendChild(rh);
-    var g = el("div", "cfp-g");
+    var sc = el("div", "cfp-sc"), g = el("div", "cfp-g");
+    ["First round", "Quarterfinals", "Semifinals", "Championship"].forEach(function (t) { g.appendChild(el("span", null, t)); });
+    var tall = function (e, n) { var cell = cfpBox(e, ["", ""]); cell.style.gridRow = "span " + n; g.appendChild(cell); };
     paths.forEach(function (p, i) {
       g.appendChild(cfpBox(fr[i], [p[0] + "/" + p[1], ""]));
       g.appendChild(cfpBox(qf[i], ["", p[0] + "/" + p[1]]));
-      var sfi = i < 2 ? 0 : 1;
-      if (i % 2 === 0) { var cell = cfpBox(sf[sfi], ["", ""]); cell.style.gridRow = "span 2"; g.appendChild(cell); }
+      if (i % 2 === 0) tall(sf[i / 2], 2);
+      if (!i) tall(fin, 4);
     });
-    body.appendChild(g);
-    if (!finSet && fin) body.appendChild(finBox());
+    sc.appendChild(g); body.appendChild(sc);
+    sc.scrollLeft = CFP.x || 0; sc.addEventListener("scroll", function () { CFP.x = sc.scrollLeft; }, { passive: true });  // a redraw keeps your place
     body.appendChild(el("p", "sdg-src", "Seeds from the College Football Playoff committee and games from ESPN. Tap a game for its matchup."));
   }
 

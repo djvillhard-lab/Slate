@@ -165,7 +165,7 @@
     function belowStrip(id, t) { var s2 = document.querySelector(id); if (!s2 || !t) return false; var r = s2.getBoundingClientRect(); return r.height > 0 && t.clientY > r.bottom; }
     function swipeMode(target, t) {
       if (!target || !target.closest || state.menuOpen) return null;
-      if (target.closest(".ticker, input, select, textarea, .sheet-backdrop, .menu-pop, nav.dock, .strip, .dates, .substrip, .bs-pills, .n3, .std-strip")) return null;
+      if (target.closest(".ticker, input, select, textarea, .sheet-backdrop, .menu-pop, nav.dock, .strip, .dates, .substrip, .bs-pills, .n3, .std-strip, .cfp-sc")) return null;
       if (n3SwipeOk()) return "page";  // 3.128.0 (DJ): on News, the slate and All games a swipe only ever changes page
       if (isDuo && target.closest("#pane-l")) return "day";
       if (state.view === "games" && !target.closest(".tray, nav.dock, .menu-pop") && (belowStrip("#strip", t) || target.closest("#view-games"))) return "league";

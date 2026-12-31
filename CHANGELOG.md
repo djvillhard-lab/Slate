@@ -6,6 +6,10 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.25.4 (Dec 30, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Standings, College Football Playoff (Drew: "The national championship game is below the rest of the bracket. It should either fit or be scrollable"): the championship is now the fourth column of the bracket, after the semifinals. Unfolded, the whole bracket fits. On an iPhone and the folded Duo it slides sideways.
+
 ## 4.25.3 (Dec 30, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Live feed, football: every play card shows the right score. ESPN sometimes lists a score that came later or an old one on a play (Miami-Utah had a touchdown's points on plays before it), and the cards repeated it.
