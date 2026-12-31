@@ -135,5 +135,8 @@ day's `lineup.added` with the games; `computeSlate` skips `ev-` ids (they aren't
 - 4.34.0 (DJ: "add more players to favorite for PDC"): `dartsStars` in Slate rules has More players: the world's top 32 (`?v=rank`) and everyone who played this year (`field` in /api/darts,
   read from the page's {{PDCFlag}} names by `fieldList`). Stars also on Standings > Darts > Rankings. A starred player with no match left shows nothing until the next
   World Championship, the only darts in Slate; the toast and the page say so. The shared stars list holds 160 (was 40). `renderRules` skips a background redraw while Find a player has the keyboard.
-- DJ picked Bzzoiro's free account for live scores (Dec 31): waits on the Cloudflare secret DARTS_KEY. 100 requests a day, so read once for everyone.
+- 4.35.0: live scores from Bzzoiro's free account (Cloudflare secret DARTS_KEY; DJ picked it Dec 31, no paying). Tested Dec 31: 100 darts requests a day (header `"darts";q=100`, reset midnight UTC), live endpoints
+  included. `liveRead` in worker/darts.js keeps one shared answer in Supabase `darts/live` (by pair of players, match ids, reads left, next read), reads only when someone has Slate open during play, one match at
+  a time (`matches/<id>/` has sets and this set's legs), and spreads the reads left over the play left that day (`liveGap`). 429 waits for retry-after. The score that's further along wins, Bzzoiro's or Wikipedia's.
+  Next year: the dates in `liveRead` and the Jan 1 gate in `dartsRoute`.
 - 4.29.3: Wikipedia answers the worker with 429 at times (shared server addresses), so the last good answer is kept a day at the edge and by the page. `at` = when it was read.

@@ -1,8 +1,9 @@
 // The PDC World Darts Championship (Web 4.29.0, DJ, Dec 31, 2026: "I want to add it to slate"). GET /api/darts
 // Answers { ms: [match] }: every match from Dec 28 on, in playing order, with results as they come in.
-// ESPN's feeds have no darts at all (checked Dec 31, 2026), and the live score services want a paid key. So the order of play
+// ESPN's feeds have no darts at all (checked Dec 31, 2026), so the order of play
 // is kept here by hand (sources: PDC order of play as printed by Sky Sports, Alexandra Palace and Flashscore) and results are read
 // from Wikipedia's page for the tournament through its free public API. Winners move into the next round by themselves.
+// Since 4.35.0 the live score comes from Bzzoiro (below), with that page as the backup and for averages.
 // Nothing is guessed: a score that isn't on that page yet is left out. Next year: a new PAGE, PLAYERS and MATCHES
 // (and DARTS_DAYS in src/app/167-darts.js).
 const PAGE = "2027 PDC World Darts Championship";
@@ -71,7 +72,8 @@ export function fieldList(text) {
   return Object.values(by);
 }
 
-export function dartsList(text) {
+// by = live scores by pair of players (liveRead); base = the last good answer, for when the page can't be read
+export function dartsList(text, by2, base) {
   const rows = wikiRows(text), by = {}, ms = [];
   const who = (p) => {
     if (p[1] !== ":") return p;
@@ -80,11 +82,19 @@ export function dartsList(text) {
   // "Soutar or Joyce" until that match is over
   const tbd = (p) => { const m = by[p.slice(2)] || {}; return m.k && m.k[0] && m.k[1] ? m.k.map((k) => PLAYERS[k][0].split(" ").slice(1).join(" ")).join(" or ") : "Winner of semi-final " + p.slice(-1); };
   for (const [id, rd, t, a, b, done, after] of MATCHES) {
-    const k = [who(a), who(b)], f = k[0] && k[1] ? findMatch(rows, PLAYERS[k[0]][0], PLAYERS[k[1]][0], NEED[rd]) : null;
+    const k = [who(a), who(b)], nm = k[0] && k[1] ? k.map((x) => PLAYERS[x][0]) : null;
+    let f = nm ? findMatch(rows, nm[0], nm[1], NEED[rd]) : null;
+    if (nm && !rows.length && base) { const o = base.find((x) => x.id === id && x.seen && x.p[0].n === nm[0] && x.p[1].n === nm[1]); if (o) f = { row: -1, sc: o.sc, avg: o.avg, sets: o.sets }; }
     const m = { id, rd, t: t.replace("Z", ":00Z"), need: NEED[rd], k, sc: done || (f && f.sc) || null, row: f ? f.row : -1, found: !!(f && f.sc) };
     if (after) m.after = after;
     if (f && f.avg) m.avg = f.avg;
     if (f && f.sets) m.sets = f.sets;
+    // the live score, when it's at least as far along as the page's
+    const lv = nm && by2 && by2[pairKey(nm[0], nm[1])], ls = lv && nm.map((x) => lv.s[fold(x)]);
+    if (ls && Math.max(...ls) <= m.need && Math.min(...ls) < m.need && (!m.sc || ls[0] + ls[1] >= m.sc[0] + m.sc[1])) {
+      if (m.sets && ls[0] + ls[1] > m.sc[0] + m.sc[1]) delete m.sets;
+      m.sc = ls; if (lv.l && Math.max(...ls) < m.need) m.legs = nm.map((x) => lv.l[fold(x)]);
+    }
     m.over = !!m.sc && Math.max(...m.sc) === m.need;
     m.p = [a, b].map((p, i) => (k[i] ? { n: PLAYERS[k[i]][0], c: PLAYERS[k[i]][1], s: PLAYERS[k[i]][2] || 0 } : { n: tbd(p), c: "", s: 0 }));
     by[id] = m; ms.push(m);
@@ -120,6 +130,64 @@ export function rankList(html) {
   return rows.length > 9 ? { rows, asOf } : null;
 }
 
+// ---- live scores (4.35.0): Bzzoiro's free account, which DJ picked and signed up for on Dec 31 (the key is the Cloudflare secret DARTS_KEY) ----
+// It gives 100 reads a day, counted from midnight UTC. So one answer is kept in Supabase (darts/live) for every phone, a new read
+// happens only when someone has Slate open during play, and what's left is spread over the play still to come that day
+const BZ = "https://sports.bzzoiro.com/darts/api/v2/", LIVE_DOC = "darts/live", KEEP_BACK = 10;
+const pairKey = (a, b) => [fold(a), fold(b)].sort().join("|");
+// one Bzzoiro match -> sets won and this set's legs by player name; null when its numbers can't be a darts score
+export function bzMatch(x) {
+  const a = ((x || {}).player1 || {}).name, b = ((x || {}).player2 || {}).name; if (!a || !b) return null;
+  const n = (v) => (Number.isInteger(v) && v >= 0 && v < 10 ? v : null), st = x.status, sa = n(x.player1_sets), sb = n(x.player2_sets);
+  if (st !== "live" && st !== "finished") return null;
+  if (st === "finished" && (sa === null || sb === null || sa === sb)) return null;
+  const out = { st, s: { [fold(a)]: sa || 0, [fold(b)]: sb || 0 } }, la = n(x.player1_legs), lb = n(x.player2_legs);
+  if (st === "live" && la !== null && lb !== null) out.l = { [fold(a)]: la, [fold(b)]: lb };
+  return out;
+}
+// how long to wait until the next read: the minutes of play left today over the reads left. A session runs from its first start to about 105 minutes after its last
+export function liveGap(ms, now, left) {
+  const day = new Date(now).toISOString().slice(0, 10), ses = [];
+  ms.filter((m) => m.t.slice(0, 10) === day).forEach((m) => { const t = Date.parse(m.t); if (m.after && ses.length) ses[ses.length - 1][1] = t; else ses.push([t, t]); });
+  const mins = ses.reduce((n, s) => n + Math.max(0, s[1] + 105 * 60000 - Math.max(now, s[0])), 0) / 60000, n = left - KEEP_BACK;
+  return n <= 0 ? 1800000 : Math.min(600000, Math.max(55000, Math.max(mins, 30) * 60000 / n));
+}
+// the match being played: the first with no result whose start has come, or whose match before it is over
+export function nowOn(ms, now) {
+  return ms.filter((m) => {
+    const t = Date.parse(m.t), b = m.after && ms.find((x) => x.id === m.after);
+    return !m.over && m.p[0].c && m.p[1].c && now < t + 4 * 3600000 && (b && b.over ? now > t - 3600000 : now > t - 120000) && !(b && !b.over && now < Date.parse(b.t) + 4 * 3600000);
+  })[0] || null;
+}
+async function liveRead(env, h, text, base, on, now) {
+  const doc = (await h.get(LIVE_DOC)) || {}, day = new Date(now).toISOString().slice(0, 10), by = doc.by || {}, ids = doc.ids || {};
+  const ms = dartsList(text, by, base), cur = nowOn(ms, now), res = { by, at: doc.at || "", any: Object.keys(by).length > 0 };
+  if (!on || !cur || !env.DARTS_KEY || now < (doc.next || 0)) return res;
+  let left = doc.day === day && Number.isInteger(doc.left) ? doc.left : 100; if (left <= 2) return res;
+  // claimed first, so two phones opening Slate together don't both read
+  await h.put(LIVE_DOC, Object.assign({}, doc, { by, ids, day, left, next: now + 55000 }));
+  let wait = 0;
+  const ask = async (path) => {
+    const r = await fetch(BZ + path, { headers: { authorization: "Token " + env.DARTS_KEY.trim(), "user-agent": "SlateSportsApp/4 (sports scores)" }, signal: AbortSignal.timeout(8000) });
+    const q = /r=(\d+)/.exec(r.headers.get("ratelimit") || ""); left = q ? Number(q[1]) : left - 1;
+    if (r.status === 429) wait = Math.max(60000, 1000 * Number(r.headers.get("retry-after") || 1800));
+    return r.ok ? r.json() : null;
+  };
+  const take = (x) => { const v = bzMatch(x); if (v) { by[pairKey(x.player1.name, x.player2.name)] = v; res.any = true; } return !!v; };
+  const k = pairKey(cur.p[0].n, cur.p[1].n); let got = false;
+  try {
+    if (!ids[k]) { // the day's list gives each match its number, and the scores so far
+      const l = await ask("matches/?date_from=2027-01-01&date_to=2027-01-03&limit=20");
+      ((l || {}).results || []).forEach((x) => { if (x.player1 && x.player2) { ids[pairKey(x.player1.name, x.player2.name)] = x.id; if (take(x)) got = true; } });
+    }
+    if (ids[k] && !wait) { const x = await ask("matches/" + ids[k] + "/"); if (x && x.id === ids[k]) { got = true; take(x); } }
+  } catch (e) { /* no answer: the next try is after the usual wait */ }
+  if (got) res.at = new Date(now).toISOString();
+  await h.put(LIVE_DOC, { by, ids, day, left, at: res.at, next: now + (wait || liveGap(ms, now, left)) });
+  return res;
+}
+const stamp = (res, secs) => { res.headers.set("cache-control", "public, max-age=" + secs); return res; };
+
 async function wiki(page, prop) {
   try {
     const r = await fetch("https://en.wikipedia.org/w/api.php?action=parse&prop=" + prop + "&format=json&formatversion=2&redirects=1&page=" + encodeURIComponent(page),
@@ -132,21 +200,10 @@ async function wiki(page, prop) {
 // Shared by every phone. Wikipedia turns shared servers away now and then (429), so the last good answer is kept (results a day,
 // rankings a week) and stands in until the next read works
 export async function dartsRoute(url, ctx, h, env) {
-  if (url.searchParams.get("v") === "bztest") { // temporary: does the free key answer, and with what (Dec 31; removed in the next push)
-    const c = caches.default, k = new Request("https://slate.cache/darts/bztest1"), hit = await c.match(k); if (hit) return hit;
-    const out = { key: !!(env && env.DARTS_KEY), t: [] };
-    if (out.key) for (const p of ["matches/?date_from=2026-12-30&date_to=2027-01-03&limit=20", "matches/live/"]) {
-      try {
-        const r = await fetch("https://sports.bzzoiro.com/darts/api/v2/" + p, { headers: { authorization: "Token " + env.DARTS_KEY.trim(), "user-agent": "SlateSportsApp/4 (sports scores)" } });
-        out.t.push({ p, s: r.status, q: r.headers.get("ratelimit"), pol: r.headers.get("ratelimit-policy"), b: (await r.text()).slice(0, 9000) });
-      } catch (e) { out.t.push({ p, s: "no answer" }); }
-    }
-    const res = h.json(out); res.headers.set("cache-control", "public, max-age=3600"); ctx.waitUntil(c.put(k, res.clone())); return res;
-  }
   const rank = url.searchParams.get("v") === "rank", id = rank ? "rank1" : "v7";
   const cache = caches.default, key = new Request("https://slate.cache/darts/" + id), good = new Request("https://slate.cache/darts/good-" + id);
   const kept = await cache.match(key); if (kept) return kept;
-  const w = await wiki(rank ? "PDC Order of Merit" : PAGE, rank ? "text" : "wikitext");
+  const w = await wiki(rank ? "PDC Order of Merit" : PAGE, rank ? "text" : "wikitext"), now = Date.now();
   let out = null, why = w.why;
   if (w.text) {
     if (rank) { out = rankList(w.text); if (!out) why = "no table"; }
@@ -154,13 +211,17 @@ export async function dartsRoute(url, ctx, h, env) {
     if (out) out.at = new Date().toISOString();
   }
   const fresh = !!out;
+  if (fresh) ctx.waitUntil(cache.put(good, stamp(h.json(out), rank ? 604800 : 86400)));
   if (!out) {
     const last = await cache.match(good);
     out = last ? Object.assign(await last.json(), { why }) : rank ? { rows: [], why } : { ms: dartsList(""), live: false, why };
   }
-  const now = Date.now(), on = !rank && out.ms.some((m) => !m.over && now > Date.parse(m.t) - 300000 && now < Date.parse(m.t) + 5 * 3600000);
-  const answer = (secs) => { const res = h.json(out); res.headers.set("cache-control", "public, max-age=" + secs); return res; };
-  if (fresh) ctx.waitUntil(cache.put(good, answer(rank ? 604800 : 86400)));
-  ctx.waitUntil(cache.put(key, answer(!fresh || on ? 60 : rank ? 21600 : 600)));
-  return answer(30);
+  const on = !rank && out.ms.some((m) => !m.over && now > Date.parse(m.t) - 300000 && now < Date.parse(m.t) + 5 * 3600000);
+  // live scores on top of the page's (4.35.0); a problem there leaves the page's own answer as it was
+  if (!rank && h.get && now > Date.parse("2027-01-01T12:00:00Z")) try {
+    const x = await liveRead(env, h, w.text, out.ms, on, now);
+    if (x) { out.ms = dartsList(w.text, x.by, out.ms); if (x.any) out.live = true; if (x.at) out.scoresAt = x.at; }
+  } catch (e) { out.lwhy = "live read failed"; }
+  ctx.waitUntil(cache.put(key, stamp(h.json(out), !fresh || on ? 60 : rank ? 21600 : 600)));
+  return stamp(h.json(out), 30);
 }

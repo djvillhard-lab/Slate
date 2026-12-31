@@ -18,7 +18,7 @@
     if (day < DARTS_DAYS[0] || day > DARTS_DAYS[1] || DARTS.busy || Date.now() - DARTS.at < (dartsOn() || !DARTS.ms.length ? 55000 : 900000)) return;
     DARTS.busy = true;
     fetch("/api/darts").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (d) {
-      var old = JSON.stringify(DARTS.ms); DARTS.busy = false; DARTS.at = Date.now(); if (d && d.ms && (d.live || !DARTS.good)) { DARTS.ms = d.ms; DARTS.good = d.live; if (d.field) DARTS.field = d.field; }
+      var old = JSON.stringify(DARTS.ms); DARTS.busy = false; DARTS.at = Date.now(); if (d && d.ms && (d.live || !DARTS.good)) { DARTS.ms = d.ms; DARTS.good = d.live; DARTS.sat = d.scoresAt || ""; if (d.field) DARTS.field = d.field; }
       if (JSON.stringify(DARTS.ms) !== old) { liveRender(); if (SDG.lg === "darts") sdgRedraw(); }
       clearTimeout(dartsT); if (dartsOn()) dartsT = setTimeout(function () { if (!document.hidden) dartsNeed(todayInHome()); }, 60000);
     });
@@ -37,6 +37,7 @@
   }
   // its line: both averages once the page has them, else the round's length and, for a later match, what it follows
   function dartsLine(x, scored) {
+    if (scored && x.kind === "live" && x.m.legs) return [[null, "Set " + (x.m.sc[0] + x.m.sc[1] + 1) + ", legs " + x.m.legs.join("-") + (DARTS.sat ? ", as of " + timeText(DARTS.sat) : "")]];  // 4.35.0
     var m = x.m, n = function (i) { return dartsLast(m.p[i].n); }, b = x.kind === "upcoming" && m.after && DARTS.ms.filter(function (z) { return z.id === m.after; })[0];
     if (scored && m.avg) return [[null, "3-dart average: " + n(0) + " " + m.avg[0].toFixed(2) + ", " + n(1) + " " + m.avg[1].toFixed(2)]];
     if (x.kind === "over" && !m.sc) return [[null, "The result isn't in yet"]];
@@ -61,7 +62,7 @@
         l.appendChild(el("span", null, dartsLast(z.p[0].n))); l.appendChild(el("b", null, on ? z.sc[0] + "-" + z.sc[1] : "vs")); l.appendChild(el("span", null, dartsLast(z.p[1].n))); tray.appendChild(l);
       });
     });
-    tray.appendChild(el("p", "ev-none", "Scores come from Wikipedia, so they can take a while to show. ESPN doesn't track darts."));
+    tray.appendChild(el("p", "ev-none", "Live scores come from Bzzoiro and update every few minutes. Averages and past results come from Wikipedia."));
   }
   // your players (DJ, Dec 31: "would like to be able to favorite players and see their matches on my slate"): a starred player's
   // matches come onto the slate with the darts rules off too. In a match's quick look, its two players; in Slate rules, everyone

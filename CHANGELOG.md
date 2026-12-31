@@ -6,6 +6,15 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.35.0 (Dec 31, 2026)
+TestFlight: 4.28.2, no new build (web only)
+
+What's new: live darts scores (DJ: "Can you find a better live score place to pull from than Wikipedia?", then "Key is in").
+- World Darts matches get live scores from Bzzoiro, on the free account DJ set up: the sets, plus the legs in the set being played and the time of the last update.
+- The free account allows 100 reads a day, so one read is shared by everyone. That's about every 5 minutes on quarter-final day, and every minute or two in the semi-finals and final.
+- Wikipedia stays as the backup, and still gives the averages.
+- Slate rules: two darts players no longer show twice under More players.
+
 ## 4.34.0 (Dec 31, 2026)
 TestFlight: 4.28.2, no new build (web only)
 

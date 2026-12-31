@@ -13,6 +13,6 @@ const q1 = row("Ryan Joyce", "92.10", "5-3", "Alan Soutar", "90.44", "3-1 || 0-3
 const text = mode === "pre" ? "" : mode === "live" ? q1 : q1 + row("Gary Anderson", "99.02", "5-1", "Ross Smith", "95.00", "3-1 || 3-0 || 3-2 || 0-3 || 3-2 || 3-1")
   + row("Luke Humphries", "98.70", "5-2", "Andrew Gilding", "91.33", "") + row("Luke Littler", "104.21", "5-4", "Rob Cross", "99.87", "");
 const N128 = ["Ricky Evans", "Jeffrey de Zwaan", "Greg Ritchie", "Rusty-Jake Rodriguez", "Cristo Reyes", "Sebastian Białecki", "Kaya Baysal", "Kam Weng Cheng", "Cor Dekker", "Beau Greaves", "Raymond van Barneveld", "Luke Littler"];
-const ms = dartsList(text);
+const ms = dartsList(text, mode === "live" ? { "gary anderson|ross smith": { st: "live", s: { "gary anderson": 2, "ross smith": 1 }, l: { "gary anderson": 1, "ross smith": 2 } } } : null);
 if (mode === "live") { const d = Date.now() - 40 * 60000 - Date.parse("2027-01-01T14:30:00Z"); ms.forEach((m) => { m.t = new Date(Date.parse(m.t) + d).toISOString(); }); }
-process.stdout.write(JSON.stringify({ ms, live: mode !== "pre", field: fieldList(text + N128.map((n) => `{{PDCFlag|${n}|avg=90.00}}`).join("\n")) }));
+process.stdout.write(JSON.stringify({ ms, live: mode !== "pre", scoresAt: mode === "live" ? new Date().toISOString() : "", field: fieldList(text + N128.map((n) => `{{PDCFlag|${n}|avg=90.00}}`).join("\n")) }));
