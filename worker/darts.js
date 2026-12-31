@@ -62,6 +62,13 @@ export function findMatch(rows, a, b, need) {
   return none;
 }
 
+// everyone who has played this year, by name: the player in each match row's {{PDCFlag|name|...}} (4.34.0)
+export function fieldList(text) {
+  const by = {};
+  for (const m of String(text || "").matchAll(/\{\{\s*PDCFlag\s*\|([^|{}]+)/gi)) { const n = flat(m[1]).trim(); if (/^\p{L}[\p{L}'’.-]*( [\p{L}'’.-]+)+$/u.test(n) && n.length < 40) by[fold(n)] = by[fold(n)] || n; }
+  return Object.values(by);
+}
+
 export function dartsList(text) {
   const rows = wikiRows(text), by = {}, ms = [];
   const who = (p) => {
@@ -123,14 +130,14 @@ async function wiki(page, prop) {
 // Shared by every phone. Wikipedia turns shared servers away now and then (429), so the last good answer is kept (results a day,
 // rankings a week) and stands in until the next read works
 export async function dartsRoute(url, ctx, h) {
-  const rank = url.searchParams.get("v") === "rank", id = rank ? "rank1" : "v6";
+  const rank = url.searchParams.get("v") === "rank", id = rank ? "rank1" : "v7";
   const cache = caches.default, key = new Request("https://slate.cache/darts/" + id), good = new Request("https://slate.cache/darts/good-" + id);
   const kept = await cache.match(key); if (kept) return kept;
   const w = await wiki(rank ? "PDC Order of Merit" : PAGE, rank ? "text" : "wikitext");
   let out = null, why = w.why;
   if (w.text) {
     if (rank) { out = rankList(w.text); if (!out) why = "no table"; }
-    else { const ms = dartsList(w.text); out = { ms, live: true, read: ms.filter((m) => m.seen).length }; }
+    else { const ms = dartsList(w.text); out = { ms, live: true, read: ms.filter((m) => m.seen).length, field: fieldList(w.text) }; }
     if (out) out.at = new Date().toISOString();
   }
   const fresh = !!out;

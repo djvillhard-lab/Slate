@@ -261,7 +261,7 @@
     sp = evFavSp(sp);
     var list = evGolfers().filter(function (g) { return !(g.sp === sp && String(g.id) === String(id)); });
     if (on) list.push({ id: String(id), name: name, sp: sp });
-    state.rules.golfers = list.slice(-40);
+    state.rules.golfers = list.slice(-160);
     saveSettings();
   }
   function evStarTap(x, r, where) {

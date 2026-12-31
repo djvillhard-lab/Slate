@@ -132,4 +132,8 @@ day's `lineup.added` with the games; `computeSlate` skips `ev-` ids (they aren't
 - Times: only a session's first start is official. Which semi-final goes first wasn't announced; the order on Wikipedia's page is used once it's there.
 - Not covered: alerts, Board, morning email, Simple mode, rounds before Dec 28, live leg-by-leg scores.
 - Next year: new PAGE, PLAYERS, MATCHES and DARTS_DAYS. Check with `scripts/shots.py --readonly --darts-demo pre|live|over`.
+- 4.34.0 (DJ: "add more players to favorite for PDC"): `dartsStars` in Slate rules has More players: the world's top 32 (`?v=rank`) and everyone who played this year (`field` in /api/darts,
+  read from the page's {{PDCFlag}} names by `fieldList`). Stars also on Standings > Darts > Rankings. A starred player with no match left shows nothing until the next
+  World Championship, the only darts in Slate; the toast and the page say so. The shared stars list holds 160 (was 40). `renderRules` skips a background redraw while Find a player has the keyboard.
+- DJ picked Bzzoiro's free account for live scores (Dec 31): waits on the Cloudflare secret DARTS_KEY. 100 requests a day, so read once for everyone.
 - 4.29.3: Wikipedia answers the worker with 429 at times (shared server addresses), so the last good answer is kept a day at the edge and by the page. `at` = when it was read.

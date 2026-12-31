@@ -60,7 +60,9 @@
   function rlCount(n, zero, ev) { return n ? n + " " + whenWord() : zero ? "None " + whenWord() : ""; }
 
   function renderRules() {
-    var body = $("rules-body"); body.textContent = "";
+    var body = $("rules-body"), ae = document.activeElement;
+    if (ae && ae.id === "dt-q" && state.rulesEdit === "ev:darts" && Date.now() - liveTouchAt > 1500) return;  // 4.34.0: a live score redraw doesn't close the keyboard on Find a player
+    body.textContent = "";
     if (!state.rules) state.rules = normRules();
     if (state.rulesMain == null) { state.rulesMain = 1; state.rulesEdit = null; }  // setView clears rulesMain on the way in: start on the main page
     if (state.rulesEdit) { renderRuleEdit(body, state.rulesEdit); return; }

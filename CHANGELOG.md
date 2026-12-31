@@ -6,6 +6,15 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.34.0 (Dec 31, 2026)
+TestFlight: 4.28.2, no new build (web only)
+
+What's new: more darts players to favorite (DJ: "Can you add more players to favorite for PDC?").
+- Slate rules > World Darts > Your players has a More players button: the world's top 32 and everyone else who played in this year's World Championship, with a box to find one by name.
+- Standings > Darts > Rankings has a star on every player.
+- A player who is already out can be starred too. Slate says they have no matches left this year, and they show when they play in the next World Championship.
+- You can keep up to 160 starred golfers and darts players together (it was 40, and the oldest dropped off without a word).
+
 ## 4.33.0 (Dec 31, 2026)
 TestFlight: 4.28.2, no new build (web only)
 

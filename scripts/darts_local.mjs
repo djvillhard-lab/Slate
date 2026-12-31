@@ -1,6 +1,6 @@
 // /api/darts for shots.py and a check of worker/darts.js: node scripts/darts_local.mjs pre|live|over
 // live = the second quarter-final started 40 minutes ago; over = the quarter-finals are done (made-up scores)
-import { dartsList, rankList } from "../worker/darts.js";
+import { dartsList, fieldList, rankList } from "../worker/darts.js";
 if (process.argv[2] === "rank") { // the page's layout: rank, change, player with a flag, earnings (made-up order below the top 4)
   const N = [["Luke Littler", "England", "2,947,500", "Steady", ""], ["Gian van Veen", "Netherlands", "1,131,250", "Steady", ""], ["Gerwyn Price", "Wales", "1,034,500", "Steady", ""], ["Luke Humphries", "England", "969,500", "Steady", ""], ["Michael van Gerwen", "Netherlands", "684,500", "Increase", "2"], ["Ross Smith", "England", "682,000", "Decrease", "1"], ["Gary Anderson", "Scotland", "500,000", "Increase", "1"], ["Raymond van Barneveld", "Netherlands", "400,000", "Decrease", "12"], ["Krzysztof Ratajski", "Poland", "300,000", "Steady", ""], ["Josh Rock", "Northern Ireland", "200,000", "Steady", ""]];
   process.stdout.write(JSON.stringify(rankList("<p>as of 29 November 2026</p><table><tr><th>Rank</th><th>Change</th><th>Player</th><th>Earnings</th></tr>" + N.map((r, i) => `<tr><td>${i + 1}</td><td><img alt="${r[3]}"/>${r[4]}</td><td><img alt="${r[1]}"/> <a title="${r[0]}">${r[0]}</a></td><td>&#163;${r[2]}</td></tr>`).join("") + "</table>")));
@@ -12,6 +12,7 @@ const row = (a, x, s, b, y, sets) => ds(`\n|-\n| '''121''' || rowspan="2" | QF |
 const q1 = row("Ryan Joyce", "92.10", "5-3", "Alan Soutar", "90.44", "3-1 || 0-3 || 3-2 || 3-0 || 2-3 || 1-3 || 3-1 || 3-2");
 const text = mode === "pre" ? "" : mode === "live" ? q1 : q1 + row("Gary Anderson", "99.02", "5-1", "Ross Smith", "95.00", "3-1 || 3-0 || 3-2 || 0-3 || 3-2 || 3-1")
   + row("Luke Humphries", "98.70", "5-2", "Andrew Gilding", "91.33", "") + row("Luke Littler", "104.21", "5-4", "Rob Cross", "99.87", "");
+const N128 = ["Ricky Evans", "Jeffrey de Zwaan", "Greg Ritchie", "Rusty-Jake Rodriguez", "Cristo Reyes", "Sebastian Białecki", "Kaya Baysal", "Kam Weng Cheng", "Cor Dekker", "Beau Greaves", "Raymond van Barneveld", "Luke Littler"];
 const ms = dartsList(text);
 if (mode === "live") { const d = Date.now() - 40 * 60000 - Date.parse("2027-01-01T14:30:00Z"); ms.forEach((m) => { m.t = new Date(Date.parse(m.t) + d).toISOString(); }); }
-process.stdout.write(JSON.stringify({ ms, live: mode !== "pre" }));
+process.stdout.write(JSON.stringify({ ms, live: mode !== "pre", field: fieldList(text + N128.map((n) => `{{PDCFlag|${n}|avg=90.00}}`).join("\n")) }));

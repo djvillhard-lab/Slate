@@ -121,7 +121,7 @@ export function slateKit(opts) {
     o.tvg = 1;
     // 3.214.0: golfers you starred on a leaderboard (165-events.js); their tournaments come onto the slate
     o.golfers = Array.isArray(r.golfers) ? r.golfers.filter(function (g) { return g && g.id && (g.sp === "golf" || g.sp === "wgolf" || g.sp === "darts"); })
-      .slice(-40).map(function (g) { return { id: String(g.id), name: String(g.name || "").slice(0, 60), sp: g.sp }; }) : [];
+      .slice(-160).map(function (g) { return { id: String(g.id), name: String(g.name || "").slice(0, 60), sp: g.sp }; }) : [];
     if (r.v === 2 && !r.tvg) o.sports.golf = Object.assign({}, o.sports.golf || {}, { tv: true });
     // 3.121.2: before golf was split, one Golf card held both tours; carry its picks over to Women's golf
     var og = r.sports && r.sports.golf; if (og && typeof og === "object" && !r.sports.wgolf && (og.lpga === true || og.majors === true)) {

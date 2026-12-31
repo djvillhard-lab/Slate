@@ -168,6 +168,7 @@ html.iphone.bigtext .ev-tgl .nmw > .ev-fs { display: none; }   /* the biggest te
 /* Standings > Darts (4.30.0) */
 .std-b .std-i svg { width: 28px; height: 28px; color: var(--ink); }
 .cfp-g.dt-g { width: max(520px, 52rem); }
-.dt-rk { grid-template-columns: 24px minmax(0, 1fr) 34px 5.6em; column-gap: 6px; }
+.dt-rk { grid-template-columns: 24px minmax(0, 1fr) 34px 5.6em 36px; column-gap: 6px; }
+.dt-more { margin-top: 12px; } .ev-golfers .rtext .dt-hint:not(#_) { margin: 12px 0 8px; }
 .dt-rk .up { color: var(--accent); }
 .dt-rk .dn { color: var(--live); }
