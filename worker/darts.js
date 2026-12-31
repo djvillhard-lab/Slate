@@ -66,6 +66,8 @@ export function findMatch(rows, a, b, need) {
 export function fieldList(text) {
   const by = {};
   for (const m of String(text || "").matchAll(/\{\{\s*PDCFlag\s*\|([^|{}]+)/gi)) { const n = flat(m[1]).trim(); if (/^\p{L}[\p{L}'’.-]*( [\p{L}'’.-]+)+$/u.test(n) && n.length < 40) by[fold(n)] = by[fold(n)] || n; }
+  // the same player written two ways on the page
+  delete by["william o’connor"]; if (by["rob owen"]) delete by["robert owen"];
   return Object.values(by);
 }
 
@@ -129,7 +131,18 @@ async function wiki(page, prop) {
 // Results: one read of Wikipedia a minute at most while a session is on, else every 10 minutes; the rankings (?v=rank) every 6 hours.
 // Shared by every phone. Wikipedia turns shared servers away now and then (429), so the last good answer is kept (results a day,
 // rankings a week) and stands in until the next read works
-export async function dartsRoute(url, ctx, h) {
+export async function dartsRoute(url, ctx, h, env) {
+  if (url.searchParams.get("v") === "bztest") { // temporary: does the free key answer, and with what (Dec 31; removed in the next push)
+    const c = caches.default, k = new Request("https://slate.cache/darts/bztest1"), hit = await c.match(k); if (hit) return hit;
+    const out = { key: !!(env && env.DARTS_KEY), t: [] };
+    if (out.key) for (const p of ["matches/?date_from=2026-12-30&date_to=2027-01-03&limit=20", "matches/live/"]) {
+      try {
+        const r = await fetch("https://sports.bzzoiro.com/darts/api/v2/" + p, { headers: { authorization: "Token " + env.DARTS_KEY.trim(), "user-agent": "SlateSportsApp/4 (sports scores)" } });
+        out.t.push({ p, s: r.status, q: r.headers.get("ratelimit"), pol: r.headers.get("ratelimit-policy"), b: (await r.text()).slice(0, 9000) });
+      } catch (e) { out.t.push({ p, s: "no answer" }); }
+    }
+    const res = h.json(out); res.headers.set("cache-control", "public, max-age=3600"); ctx.waitUntil(c.put(k, res.clone())); return res;
+  }
   const rank = url.searchParams.get("v") === "rank", id = rank ? "rank1" : "v7";
   const cache = caches.default, key = new Request("https://slate.cache/darts/" + id), good = new Request("https://slate.cache/darts/good-" + id);
   const kept = await cache.match(key); if (kept) return kept;
