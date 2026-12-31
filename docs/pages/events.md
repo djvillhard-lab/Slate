@@ -124,7 +124,8 @@ day's `lineup.added` with the games; `computeSlate` skips `ev-` ids (they aren't
 ## 4.29.0 (Dec 31): the PDC World Darts Championship (DJ: "I want to add it to slate", "favorite players and see their matches on my slate")
 - `worker/darts.js` (GET /api/darts): order of play kept by hand from Dec 28 to the Jan 3 final, results read from Wikipedia's page
   (public API, one read a minute at most while a session is on). ESPN has no darts in any feed; other live score services need a paid key.
-  Winners fill the next round. A row counts only if both full names and a possible score are in it, and set scores only when they add up.
+  4.29.2: the page writes each score as {{dart score|4|1}}, one table row a match. The answer's `live` = the page was read, `read` = how many
+  matches have a score on it, `why` = what went wrong. Winners fill the next round. A row counts only if both full names and a possible score are in it, and set scores only when they add up.
 - `src/app/167-darts.js`: read only on the tournament's days (`DARTS_DAYS`), every minute while a match is on. `evDarts` makes TGL-shaped
   matches (`x.m` = the darts match) that `tglCard` draws. Live goes by the clock and by the match before it being over; no score shows until the page has one.
 - Rules `sports.darts` {post, every}, off by default like every sport. Starred players live in `rules.golfers` with sp "darts" (id = full name).

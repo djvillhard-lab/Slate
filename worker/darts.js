@@ -34,9 +34,11 @@ export const MATCHES = [
 
 const flat = (s) => s.replace(/&ndash;|&#8211;|[–—−]/g, "-").replace(/&nbsp;|&#160;/g, " ").replace(/<[^>]*>/g, " ").replace(/\{\{(?:snd|dash|ndash|en dash)\}\}/gi, "-").replace(/'{2,}|[[\]{}|]/g, " ").replace(/\s+/g, " ");
 const fold = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-// the page's table rows, plain text. Each match is one row: player, score, player (with their averages), then the sets
+// the page's table rows, plain text. Each match is one row: {{PDCFlag|player|avg=}}, {{dart score|4|1}}, the other player, then a
+// {{dart score}} per set. A row ends with its table, so the bracket and the text after the last one are never read as a match
 export function wikiRows(text) {
-  return String(text || "").replace(/<!--[\s\S]*?-->/g, "").replace(/<ref[^>]*\/>|<ref[\s\S]*?<\/ref>/g, "").split(/\n\s*\|-/).map((r) => fold(flat(r)));
+  return String(text || "").replace(/<!--[\s\S]*?-->/g, "").replace(/<ref[^>]*\/>|<ref[\s\S]*?<\/ref>/g, "").split(/\n\s*\|-/).slice(1)
+    .map((r) => fold(flat(r.split(/\n\s*\|\}/)[0].slice(0, 2000).replace(/\{\{\s*dart score\s*\|\s*(\d+)\s*\|\s*(\d+)[^}]*\}\}/gi, " $1-$2 "))));
 }
 // one match from those rows: sets won, averages and each set's legs, from a's side. null when the page has no score for it
 export function findMatch(rows, a, b, need) {
@@ -49,7 +51,7 @@ export function findMatch(rows, a, b, need) {
     const m = all[k], turn = (x) => (i < j ? x : [x[1], x[0]]), sc = [Number(m[1]), Number(m[2])];
     if (Math.max(...sc) > need || Math.min(...sc) >= need) return out;
     out.sc = turn(sc);
-    const av = (s) => { const v = (/(?<![\d.])(\d{2,3}\.\d\d)(?!\d)/.exec(s) || [])[1]; return v ? Number(v) : null; };
+    const av = (s) => { const v = (/(?<![\d.])(\d{2,3}\.\d{1,2})(?!\d)/.exec(s) || [])[1]; return v ? Number(v) : null; };
     const avg = [av(r.slice(0, m.index)), av(r.slice(m.index))]; if (avg[0] && avg[1]) out.avg = turn(avg);
     const sets = all.slice(k + 1).map((x) => turn([Number(x[1]), Number(x[2])]));
     // each set's legs, only when they add up to the score
@@ -87,8 +89,8 @@ export function dartsList(text) {
 }
 
 // one read of Wikipedia a minute at most while a session is on, else every 10 minutes, shared by every phone
-export async function dartsRoute(ctx, h, url) {
-  const cache = caches.default, key = new Request("https://slate.cache/darts/v2"), kept = url && url.searchParams.get("look") ? null : await cache.match(key); if (kept) return kept;
+export async function dartsRoute(ctx, h) {
+  const cache = caches.default, key = new Request("https://slate.cache/darts/v3"), kept = await cache.match(key); if (kept) return kept;
   let text = "", ok = false, why = "";
   try {
     const r = await fetch("https://en.wikipedia.org/w/api.php?action=parse&prop=wikitext&format=json&formatversion=2&redirects=1&page=" + encodeURIComponent(PAGE),
@@ -96,8 +98,6 @@ export async function dartsRoute(ctx, h, url) {
     if (r.ok) { text = (((await r.json()) || {}).parse || {}).wikitext || ""; ok = !!text; }
     why = ok ? "" : "status " + r.status;
   } catch (e) { why = "no answer"; }
-  // a look at the page's own text around a player, to fit the reader to its layout (public text; comes out once it reads right)
-  const q = url && url.searchParams.get("look"); if (q) { const at = []; for (let i = text.indexOf(q); i >= 0 && at.length < 40; i = text.indexOf(q, i + 1)) at.push(i); return h.json({ len: text.length, why, at, t: at.map((i) => text.slice(Math.max(0, i - 250), i + 450)).slice(-14) }); }
   const ms = dartsList(text), now = Date.now(), on = ms.some((m) => !m.over && now > Date.parse(m.t) - 300000 && now < Date.parse(m.t) + 5 * 3600000);
   const res = h.json(ok ? { ms, live: ok, read: ms.filter((m) => m.seen).length } : { ms, live: ok, why }); res.headers.set("cache-control", "public, max-age=" + (!ok || on ? 60 : 600));
   ctx.waitUntil(cache.put(key, res.clone()));
