@@ -394,7 +394,7 @@ export default {
     // Weather at football, soccer and baseball games, from Open-Meteo (worker/weather.js, 3.241.0)
     if (url.pathname === "/api/wx") return weatherRoute(req, url, ctx, { json });
     // The PDC World Darts Championship: order of play and results (worker/darts.js, 4.29.0)
-    if (url.pathname === "/api/darts") return dartsRoute(ctx, { json });
+    if (url.pathname === "/api/darts") return dartsRoute(ctx, { json }, url);
     // Is it snowing where this person is: yes or no, for the slate's falling snow (worker/snowing.js, 3.302.0)
     if (url.pathname === "/api/snowing") return snowingRoute(req, ctx, { json });
     // Season stat leaders for Explore's league pages, trimmed from ESPN's 1 MB file (worker/leaders.js, 3.254.0)
