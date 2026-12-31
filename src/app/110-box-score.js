@@ -32,15 +32,45 @@
   // quick look, Players to watch, Simple mode, Claude's facts) then shows him. Depth charts and his stats are kept 20 minutes, so a
   // change on ESPN reaches Slate on the next look after that. When the starter is already the leader, nothing changes.
   var BX_DEPTH = {}, BX_QBST = {};
+  // 4.32.1 (DJ, Dec 31: "Slate is showing the wrong mizzou QB for tonight. Doesn't it know that Simmons isn't playing?"): ESPN has no
+  // injury report or depth chart for college football, and still lists players who left for the draft or the portal as active, so a
+  // bowl game named the season's passing leader. This list is kept by hand from team news: til = after the game, qb = the named or expected
+  // starter, out = [ESPN id, name, position, why]. It stops counting at til. Sources and how to add a game: docs/pages/game.md.
+  var BX_BOWL = {
+    "142": { til: "2027-01-01T10:00Z", qb: ["5195300", "Matt Zollers"], out: [["5141684", "Austin Simmons", "QB", "draft"], ["4870727", "Cayden Green", "OL", "draft"], ["4808749", "Chris Graves Jr.", "CB", "draft"], ["4708355", "Darris Smith", "EDGE", "draft"], ["5109866", "Cameron Keys", "CB", "portal"]] },
+    "239": { til: "2027-01-01T10:00Z", qb: ["5145459", "Nate Bennett"], out: [["5079555", "DJ Lagway", "QB", "portal"], ["5295723", "Caden Knighten", "RB", "portal"], ["5093198", "Garrick Ponder", "DE", "portal"], ["5147178", "Devon Jordan", "CB", "portal"]] },
+    "235": { til: "2027-01-03T06:00Z", qb: ["5079548", "Air Noland"], out: [["5165807", "Marcus Stokes", "QB", "portal"], ["5148995", "Brady Kluse", "WR", "portal"]] },
+    "2348": { til: "2027-01-03T06:00Z", qb: ["5215381", "Brady Vodicka"], out: [["5150998", "Blake Baker", "QB", "portal"], ["5296376", "Trey Kukuk", "QB", "portal"], ["5218381", "Jalen Mickens", "WR", "portal"], ["5121453", "Eli Finley", "TE", "draft"], ["5091822", "Hayden Christman", "OL", "portal"], ["5382988", "Janard Lockhardt", "DB", "portal"], ["5197102", "Alonzo Jackson Jr.", "LB", "portal"], ["5296375", "Sam Fongang", "DB", "portal"], ["5225413", "Ty Jones", "DB", "portal"]] },
+    "99": { til: "2027-01-03T10:00Z", out: [["5114311", "Jackson Harris", "WR", "draft"], ["5079420", "Trey'Dez Green", "TE", "draft"], ["5121334", "Jayce Brown", "WR", "portal"], ["5122231", "Harlem Berry", "RB", "portal"], ["5117455", "Ty Benefield", "S", "draft"], ["5209113", "Jhase Thomas", "S", "portal"]] }
+  };
+  function bxBowl(path, id) { var b = /college-football/.test(String(path || "")) ? BX_BOWL[String(id || "")] : null; return b && Date.now() < Date.parse(b.til) ? b : null; }
+  // puts those players on the summary's injury report as Out, and takes them off the team's leaders. The passing leader stays until
+  // bxStarterIn puts the starter in his place, because it notes who the season's leader was.
+  function bxBowlOut(sum, url) {
+    var comp = ((((sum || {}).header || {}).competitions || [])[0]) || {}; if (((comp.status || {}).type || {}).state !== "pre") return sum;
+    (comp.competitors || []).forEach(function (k) {
+      var tm = k.team || {}, id = String(tm.id || ""), b = bxBowl(url, id), gone = {}; if (!b) return;
+      if (!Array.isArray(sum.injuries)) sum.injuries = [];
+      var T = sum.injuries.filter(function (t) { return String((t.team || {}).id || "") === id; })[0]; if (!T) sum.injuries.push(T = { team: tm, injuries: [] });
+      T.injuries = T.injuries || [];
+      b.out.forEach(function (o) { gone[o[0]] = 1;
+        if (!T.injuries.some(function (x) { return String((x.athlete || {}).id || "") === o[0]; })) T.injuries.push({ status: "Out", athlete: { id: o[0], displayName: o[1], fullName: o[1], shortName: o[1].replace(/^(\S)\S*\s+/, "$1. "), position: { abbreviation: o[2] } }, details: { type: o[3] === "draft" ? "opted out for the draft" : "transfer portal" } }); });
+      (sum.leaders || []).forEach(function (t) { if (String((t.team || {}).id || "") !== id || !Array.isArray(t.leaders)) return;
+        t.leaders = t.leaders.filter(function (c) { var a = (((c || {}).leaders || [])[0] || {}).athlete; return c.name === "passingYards" || !a || !gone[String(a.id)]; }); });
+    });
+    return sum;
+  }
   function bxDepth(path, id) {  // a team's offense from its ESPN depth chart, first name at each spot: { qb, qb2, rb, wr1, wr2, wr3, te }
     var k = path + "|" + id, c = BX_DEPTH[k]; if (c && Date.now() - c.at < 20 * 60000) return c.p;
     // 3.249.2: ESPN's depth charts refuse other websites (no CORS header), so the app asks Slate's server (/api/depth, the same shape,
     // trimmed). The server's own copy of this code (worker/slate-kit.js, which has no window) still asks ESPN directly.
     var web = typeof window !== "undefined" && window.location && /^https?:$/.test(window.location.protocol);
     var p = rkFetch(web ? "/api/depth?path=" + encodeURIComponent(path) + "&team=" + encodeURIComponent(id) : "https://site.api.espn.com/apis/site/v2/sports/" + path + "/teams/" + id + "/depthcharts").then(function (d) {
-      var off = ((d && d.depthchart) || []).filter(function (x) { return x.positions && x.positions.qb; })[0], o = {}; if (!off) return null;
+      var off = ((d && d.depthchart) || []).filter(function (x) { return x.positions && x.positions.qb; })[0], o = {}, bw = (bxBowl(path, id) || {}).qb;
+      if (!off) return bw ? { qb: { id: bw[0], name: bw[1], pos: "QB" } } : null;
       ["qb", "rb", "wr1", "wr2", "wr3", "te"].forEach(function (k2) { var a = ((off.positions[k2] || {}).athletes || [])[0]; if (a && a.id) o[k2] = { id: String(a.id), name: a.displayName || "", pos: k2.replace(/\d/, "").toUpperCase() }; });
       var b2 = ((off.positions.qb || {}).athletes || [])[1]; if (b2 && b2.id) o.qb2 = { id: String(b2.id), name: b2.displayName || "", pos: "QB" };
+      if (bw) o.qb = { id: bw[0], name: bw[1], pos: "QB" };
       return o; });
     BX_DEPTH[k] = { at: Date.now(), p: p }; return p;
   }
@@ -66,6 +96,7 @@
     return (o.p = rkFetch("/api/wire?lg=" + lg + "&only=inj").then(function (d) { if (!d || !Array.isArray(d.inj)) { o.keep = 60000; return []; } return d.inj; }));
   }
   function bxFullInj(sum, url) {
+    sum = bxBowlOut(sum, url);
     var lg = BX_INJ_LG[(/\/sports\/([a-z]+\/[a-z0-9.\-]+)\/summary/.exec(String(url || "")) || [])[1]], comp = ((((sum || {}).header || {}).competitions || [])[0]) || {};
     var full = sum && lg && Array.isArray(sum.injuries) ? sum.injuries.filter(function (t) { return t && (t.injuries || []).length >= 5; }) : [];
     if (!full.length || ((comp.status || {}).type || {}).state === "post" && !(Date.now() - Date.parse(comp.date) < 864e5)) return Promise.resolve(sum);
@@ -99,7 +130,7 @@
         var cat = T.leaders.filter(function (c) { return c && c.name === "passingYards"; })[0], was = cat && ((cat.leaders || [])[0] || {}).athlete;
         if (was && String(was.id) === qb.id) { cat.starter = qb.id; return null; }
         return bxQBSeason(path, qb.id, yr).then(function (q) {
-          if (!q) return;
+          if (!q) { if (was && hurt[String(was.id)]) T.leaders = T.leaders.filter(function (c) { return c !== cat; }); return; }   // no numbers for the starter: never show the one who's out instead
           var nm = qb.name, sh = nm.replace(/^(\S)\S*\s+/, "$1. ");
           var L = { displayValue: q.c + "/" + q.a + ", " + q.y.toLocaleString("en-US") + " YDS, " + q.td + " TD, " + q.i + " INT", value: q.y,
             athlete: { id: qb.id, displayName: nm, fullName: nm, shortName: sh, jersey: "", position: { abbreviation: "QB", name: "Quarterback" }, status: { type: "active", name: "Active" },

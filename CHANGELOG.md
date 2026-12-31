@@ -6,6 +6,13 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.32.1 (Dec 31, 2026)
+TestFlight: 4.28.2, no new build (web only)
+- Tonight's Texas Bowl shows the right quarterbacks: Matt Zollers for Missouri and Nate Bennett for Baylor (DJ: "Slate is showing the wrong mizzou QB for tonight. Doesn't it know that Simmons isn't playing?"). It didn't: ESPN has no injury report or depth chart for college football, and still lists Austin Simmons and DJ Lagway as active.
+- Players sitting out that bowl are listed as out, and no longer show as players to watch.
+- Same fix for Saturday's Memphis at Louisiana Tech (Air Noland and Brady Vodicka start) and for the LSU players skipping the Liberty Bowl.
+- This list is kept by hand from team news for these bowls. Slate can't yet spot a college player sitting out by itself.
+
 ## 4.32.0 (Dec 31, 2026)
 
 TestFlight: 4.28.2, no new build (web only)

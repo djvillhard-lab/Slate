@@ -316,8 +316,9 @@
       var tm = {}; (cp.competitors || []).forEach(function (k) { tm[k.homeAway === "home" ? "home" : "away"] = k; }); if (!tm.home || !tm.away) return;
       var j = { header: { competitions: [{ date: e.date, competitors: cp.competitors }] }, leaders: [], lastFiveGames: [] };
       cp.competitors.forEach(function (k) {
+        var bw = lg === "ncaaf" ? bxBowl("college-football", (k.team || {}).id) : null, sat = {}; if (bw) bw.out.forEach(function (x) { sat[x[0]] = 1; });   // 4.32.1: not playing in the bowl
         j.leaders.push({ team: k.team, leaders: (k.leaders || []).map(function (c) {
-          var l = (c.leaders || [])[0]; if (!l || !l.athlete) return { name: c.name };
+          var l = (c.leaders || [])[0]; if (!l || !l.athlete || sat[String(l.athlete.id)]) return { name: c.name };
           var a = l.athlete, dv = String(l.displayValue || ""), hd = a.headshot;
           if (BX_SPORT[lg] === "football") dv = dv.replace(/\b(\d{4,})(?= YDS)/, function (m) { return Number(m).toLocaleString("en-US"); });
           return { name: QLS_NM[c.name] || c.name, leaders: [{ displayValue: dv, value: l.value, athlete: { id: a.id, displayName: a.displayName, position: a.position, headshot: typeof hd === "string" ? { href: hd } : hd } }] };

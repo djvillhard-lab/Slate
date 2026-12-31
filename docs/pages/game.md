@@ -1,7 +1,12 @@
 # Matchup page (game detail)
-Last updated: Dec 27, 2026, 3.313.0
+Last updated: Dec 31, 2026, 4.32.1
 
 ## Done
+- 4.32.1 (DJ: "Slate is showing the wrong mizzou QB"): ESPN has no depth charts, injuries or transactions for college football, and keeps
+  players who left as active. `BX_BOWL` in `110-box-score.js` is a hand-kept list for bowls, by ESPN team id: `til`, `qb`, `out`. It feeds the
+  starter (`bxDepth`), the injury report and leaders (`bxBowlOut`), and the scoreboard's quick look players (`qlLearn`). To add a game: check
+  team news (Covers' bowl opt-out tracker plus a local story naming the starter), ids from ESPN's team roster. Left out because news wasn't
+  settled on Dec 31: Ohio QB Nick Poulos (hurt; Levi Davis if he can't go), LSU QB Sam Leavitt (expected to play).
 - 4.23.2 (DJ said yes, Dec 30): the favorite star beside a long name on the poster was cut off. `posterFit` (140-game.js) adds `.fv-in`
   when the star has no room beside the centered name: name and star are centered together and both names shrink a little to fit.
 - Header: league, teams (tap for team page), status, standings, location, Add to slate, Live feed button.
