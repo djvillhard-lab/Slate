@@ -25,8 +25,8 @@ export const MATCHES = [
   ["b4", "r3", "2026-12-29T19:00Z", "gerwen", "joyce", [2, 4]], ["b5", "r4", "2026-12-29T20:15Z", "greaves", "cross", [2, 4], "b4"], ["b6", "r4", "2026-12-29T21:30Z", "littler", "dekker", [4, 1], "b5"],
   ["c1", "r4", "2026-12-30T12:30Z", "soutar", "crabtree", [4, 3]], ["c2", "r4", "2026-12-30T14:00Z", "gilding", "schindler", [4, 3], "c1"], ["c3", "r4", "2026-12-30T15:30Z", "gurney", "anderson", [0, 4], "c2"],
   ["c4", "r4", "2026-12-30T19:00Z", "smith", "bunting", [4, 2]], ["c5", "r4", "2026-12-30T20:15Z", "humphries", "wattimena", [4, 1], "c4"], ["c6", "r4", "2026-12-30T21:30Z", "joyce", "chisnall", [4, 3], "c5"],
-  ["q1", "qf", "2027-01-01T12:30Z", "soutar", "joyce"], ["q2", "qf", "2027-01-01T14:30Z", "anderson", "smith", null, "q1"],
-  ["q3", "qf", "2027-01-01T19:00Z", "humphries", "gilding"], ["q4", "qf", "2027-01-01T21:00Z", "littler", "cross", null, "q3"],
+  ["q1", "qf", "2027-01-01T12:45Z", "soutar", "joyce"], ["q2", "qf", "2027-01-01T14:30Z", "anderson", "smith", null, "q1"],
+  ["q3", "qf", "2027-01-01T19:15Z", "humphries", "gilding"], ["q4", "qf", "2027-01-01T21:00Z", "littler", "cross", null, "q3"],
   // which semi-final goes first isn't announced; the order on Wikipedia's page wins once both pairs are on it (below)
   ["s1", "sf", "2027-01-02T19:30Z", "w:q1", "w:q2"], ["s2", "sf", "2027-01-02T21:15Z", "w:q4", "w:q3", null, "s1"],
   ["f1", "f", "2027-01-03T20:00Z", "w:s2", "w:s1"],
@@ -89,27 +89,58 @@ export function dartsList(text) {
   return ms;
 }
 
-// one read of Wikipedia a minute at most while a session is on, else every 10 minutes, shared by every phone. Wikipedia turns
-// shared servers away now and then (429), so the last good answer is kept a day and stands in until the next read works
-export async function dartsRoute(ctx, h) {
-  const cache = caches.default, key = new Request("https://slate.cache/darts/v5"), good = new Request("https://slate.cache/darts/good2");
-  const kept = await cache.match(key); if (kept) return kept;
-  let text = "", why = "";
-  try {
-    const r = await fetch("https://en.wikipedia.org/w/api.php?action=parse&prop=wikitext&format=json&formatversion=2&redirects=1&page=" + encodeURIComponent(PAGE),
-      { headers: { "user-agent": "SlateSportsApp/4 (sports scores)" } });
-    if (r.ok) text = (((await r.json()) || {}).parse || {}).wikitext || "";
-    if (!text) why = "status " + r.status;
-  } catch (e) { why = "no answer"; }
-  let out = null;
-  if (text) { const ms = dartsList(text); out = { ms, live: true, read: ms.filter((m) => m.seen).length, at: new Date().toISOString() }; }
-  else {
-    const last = await cache.match(good);
-    out = last ? Object.assign(await last.json(), { why }) : { ms: dartsList(""), live: false, why };
+// ---- the PDC world rankings (Order of Merit) for the Standings page (4.30.0, DJ: "Pull in world darts (PDC) to standings page") ----
+// Wikipedia's "PDC Order of Merit" page, the table headed Rank, Change, Player, Earnings: prize money over two years
+const FLAGS = { England: "eng", Scotland: "sco", Wales: "wal", "Northern Ireland": "nir", Ireland: "irl", "Republic of Ireland": "irl", Netherlands: "ned", Germany: "ger", Belgium: "bel", Australia: "aus", Austria: "aut", Poland: "pol",
+  "Czech Republic": "cze", Czechia: "cze", Sweden: "swe", Croatia: "cro", Hungary: "hun", "United States": "usa", Canada: "can", Latvia: "lat", Lithuania: "ltu", "South Africa": "rsa", Philippines: "phi", Japan: "jpn", Switzerland: "sui",
+  Portugal: "por", Spain: "esp", France: "fra", Denmark: "den", "New Zealand": "nzl", "Hong Kong": "hkg", Finland: "fin" };
+export function rankList(html) {
+  const t = String(html || "").split(/<table/i).slice(1).map((x) => x.split(/<\/table>/i)[0]).filter((x) => /Rank/.test(x) && /Player/.test(x) && /Earnings/.test(x))[0];
+  if (!t) return null;
+  const plain = (x) => x.replace(/<sup[\s\S]*?<\/sup>/gi, "").replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<[^>]*>/g, " ").replace(/&#160;|&nbsp;/g, " ").replace(/&#163;|&pound;/g, "£").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
+  const rows = [];
+  for (const tr of t.split(/<tr/i).slice(1)) {
+    const td = tr.split(/<t[dh]\b/i).slice(1).map((x) => x.slice(x.indexOf(">") + 1)); if (td.length < 4) continue;
+    const k = td.findIndex((x) => /£/.test(plain(x))); if (k < 2) continue;
+    const r = Number(plain(td[0]).replace(/[^\d]/g, "")), n = plain(td[k - 1]), e = (/£[\d,]+/.exec(plain(td[k])) || [])[0]; if (!r || !n || !e) continue;
+    const alt = (/alt="([^"]*)"/.exec(td[k - 1]) || [])[1] || (/title="([^"]*)"/.exec(td[k - 1]) || [])[1] || "";
+    const mv = k > 2 ? td[1] : "", by = Number((/\d+/.exec(plain(mv)) || [])[0]) || 0, m = /Increase|▲/i.test(mv) ? by : /Decrease|▼/i.test(mv) ? -by : 0;
+    rows.push({ r, n, e, m, c: FLAGS[alt] || "" });
   }
-  const now = Date.now(), on = out.ms.some((m) => !m.over && now > Date.parse(m.t) - 300000 && now < Date.parse(m.t) + 5 * 3600000);
+  const all = plain(String(html)), asOf = (/as of (\d{1,2} [A-Z][a-z]+ \d{4})/i.exec(all) || [])[1] || "";
+  return rows.length > 9 ? { rows, asOf } : null;
+}
+
+async function wiki(page, prop) {
+  try {
+    const r = await fetch("https://en.wikipedia.org/w/api.php?action=parse&prop=" + prop + "&format=json&formatversion=2&redirects=1&page=" + encodeURIComponent(page),
+      { headers: { "user-agent": "SlateSportsApp/4 (sports scores)" } });
+    const text = r.ok ? (((await r.json()) || {}).parse || {})[prop] || "" : "";
+    return { text, why: text ? "" : "status " + r.status };
+  } catch (e) { return { text: "", why: "no answer" }; }
+}
+// Results: one read of Wikipedia a minute at most while a session is on, else every 10 minutes; the rankings (?v=rank) every 6 hours.
+// Shared by every phone. Wikipedia turns shared servers away now and then (429), so the last good answer is kept (results a day,
+// rankings a week) and stands in until the next read works
+export async function dartsRoute(url, ctx, h) {
+  const rank = url.searchParams.get("v") === "rank", id = rank ? "rank1" : "v6";
+  const cache = caches.default, key = new Request("https://slate.cache/darts/" + id), good = new Request("https://slate.cache/darts/good-" + id);
+  const kept = await cache.match(key); if (kept) return kept;
+  const w = await wiki(rank ? "PDC Order of Merit" : PAGE, rank ? "text" : "wikitext");
+  let out = null, why = w.why;
+  if (w.text) {
+    if (rank) { out = rankList(w.text); if (!out) why = "no table"; }
+    else { const ms = dartsList(w.text); out = { ms, live: true, read: ms.filter((m) => m.seen).length }; }
+    if (out) out.at = new Date().toISOString();
+  }
+  const fresh = !!out;
+  if (!out) {
+    const last = await cache.match(good);
+    out = last ? Object.assign(await last.json(), { why }) : rank ? { rows: [], why } : { ms: dartsList(""), live: false, why };
+  }
+  const now = Date.now(), on = !rank && out.ms.some((m) => !m.over && now > Date.parse(m.t) - 300000 && now < Date.parse(m.t) + 5 * 3600000);
   const answer = (secs) => { const res = h.json(out); res.headers.set("cache-control", "public, max-age=" + secs); return res; };
-  if (text) ctx.waitUntil(cache.put(good, answer(86400)));
-  ctx.waitUntil(cache.put(key, answer(why || on ? 60 : 600)));
+  if (fresh) ctx.waitUntil(cache.put(good, answer(rank ? 604800 : 86400)));
+  ctx.waitUntil(cache.put(key, answer(!fresh || on ? 60 : rank ? 21600 : 600)));
   return answer(30);
 }

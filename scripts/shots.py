@@ -309,7 +309,7 @@ def main():
 
     def darts_local(route):  # /api/darts (worker/darts.js, 4.29.0) from this copy of the worker, without Wikipedia
         import subprocess
-        route.fulfill(body=subprocess.run(["node", os.path.join(ROOT, "scripts", "darts_local.mjs"), dartsdemo], capture_output=True, text=True, timeout=20).stdout, content_type="application/json")
+        route.fulfill(body=subprocess.run(["node", os.path.join(ROOT, "scripts", "darts_local.mjs"), "rank" if "v=rank" in route.request.url else dartsdemo], capture_output=True, text=True, timeout=20).stdout, content_type="application/json")
     wire_cache = {}
     def wire_local(route):
         lg = route.request.url.split("lg=", 1)[-1]  # "nba", or "nba&only=inj"
@@ -376,7 +376,7 @@ def main():
             page.route(re.compile(r"^https://slate\.djvillhard\.workers\.dev/media/[\w.-]+(\?.*)?$"), lambda r: r.fulfill(path=os.path.join(ROOT, "media", r.request.url.split("?")[0].rsplit("/", 1)[-1]), content_type="video/mp4"))  # the Slate video (3.261.0), from this copy
             page.route(re.compile(r".*/version\.json.*"), lambda r: r.fulfill(path=ver, content_type="application/json"))
             page.route(re.compile(r"^https://site\.api\.espn\.com/.*"), espn)
-            if dartsdemo: page.route(re.compile(r".*/api/darts$"), darts_local)
+            if dartsdemo: page.route(re.compile(r".*/api/darts(\?.*)?$"), darts_local)
             if wxdemo: page.route(re.compile(r".*/api/wx\?.*"), wx_demo)
             if cwdemo: page.route(re.compile(r".*/api/cowatch$"), cw_demo)
             if frddemo: page.route(re.compile(r".*/api/friends$"), frd_demo)

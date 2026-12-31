@@ -19,7 +19,7 @@
     DARTS.busy = true;
     fetch("/api/darts").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (d) {
       var old = JSON.stringify(DARTS.ms); DARTS.busy = false; DARTS.at = Date.now(); if (d && d.ms && (d.live || !DARTS.good)) { DARTS.ms = d.ms; DARTS.good = d.live; }
-      if (JSON.stringify(DARTS.ms) !== old) liveRender();
+      if (JSON.stringify(DARTS.ms) !== old) { liveRender(); if (SDG.lg === "darts") sdgRedraw(); }
       clearTimeout(dartsT); if (dartsOn()) dartsT = setTimeout(function () { if (!document.hidden) dartsNeed(todayInHome()); }, 60000);
     });
   }
@@ -88,4 +88,63 @@
       chips.appendChild(c);
     });
     tx.appendChild(chips); w.appendChild(tx); return w;
+  }
+
+  // ---- Standings > Darts (4.30.0, DJ, Dec 31: "Pull in world darts (PDC) to standings page"): the bracket and the world rankings ----
+  // the bracket from the last 16, top to bottom as the PDC draws it (match ids in worker/darts.js)
+  var DARTS_DRAW = [["b6", "b5", "c5", "c2", "c3", "c4", "c1", "c6"], ["q4", "q3", "q2", "q1"], ["s2", "s1"], ["f1"]], DARTS_V = "bracket", DARTS_RK = { at: 0, busy: false, d: null }, dartsX = 0;
+  function dartsLink() {
+    var b = el("button", "qa-cap", "Bracket"); b.type = "button"; b.setAttribute("aria-label", "World Championship bracket and rankings");
+    b.addEventListener("click", function (e) { e.stopPropagation(); DARTS_V = "bracket"; openStandings("darts"); }); return b;
+  }
+  function dartsStd(body) {
+    body.appendChild(el("h2", "std-h", "PDC darts"));
+    var sg = el("div", "seg segw2");
+    [["bracket", "Bracket"], ["rank", "Rankings"]].forEach(function (o) {
+      var b = el("button", null, o[1]); b.type = "button"; b.setAttribute("aria-pressed", o[0] === DARTS_V ? "true" : "false");
+      b.addEventListener("click", function () { DARTS_V = o[0]; sdgRedraw(); }); sg.appendChild(b);
+    });
+    body.appendChild(sg);
+    if (DARTS_V === "rank") dartsRanks(body); else dartsBracket(body);
+  }
+  function dartsBracket(body) {
+    dartsNeed(DARTS_DAYS[1]);
+    body.appendChild(el("p", "std-sub", "World Championship, through " + fmtDate(DARTS_DAYS[1], { month: "short", day: "numeric" })));
+    if (!DARTS.ms.length) { body.appendChild(el("p", "notice", DARTS.at && !DARTS.busy ? "The bracket didn't load. Check the connection and open it again." : "Loading the bracket…")); return; }
+    var by = {}; DARTS.ms.forEach(function (m) { by[m.id] = m; });
+    var sc = el("div", "cfp-sc"), g = el("div", "cfp-g dt-g");
+    ["Last 16", "Quarter-finals", "Semi-finals", "Final"].forEach(function (t) { g.appendChild(el("span", null, t)); });
+    var box = function (m, n) {
+      var k = dartsKind(m), sn = state.showScores && m.sc, both = m.p[0].c && m.p[1].c, c = el("div", "cfp-m" + (both ? "" : " tbd"));
+      m.p.forEach(function (p, i) {
+        var r = el("div", "cfp-t" + (p.c ? "" : " tbd") + (sn && m.over && m.sc[i] < m.sc[1 - i] ? " out" : "") + (p.c && evIsFav("darts", p.n) ? " mine" : ""));
+        r.appendChild(el("small", null, p.s ? String(p.s) : "")); r.appendChild(el("span", "n", p.c ? dartsLast(p.n) : "Winner"));
+        if (sn) r.appendChild(el("span", "s", String(m.sc[i]))); c.appendChild(r);
+      });
+      if (k === "live") c.appendChild(el("i", "lv"));
+      var w = el("div"), d = evDay(m.t); w.appendChild(c); w.style.gridRow = "span " + n;
+      w.appendChild(el("div", "cfp-w", k === "live" ? "Live" : k === "over" ? "Final" : fmtDate(d, { weekday: "short" }) + " " + timeText(m.t))); g.appendChild(w);
+    };
+    DARTS_DRAW[0].forEach(function (id, i) { DARTS_DRAW.forEach(function (col, r) { var n = 1 << r; if (i % n === 0) box(by[col[i / n]], n); }); });
+    sc.appendChild(g); body.appendChild(sc);
+    sc.scrollLeft = dartsX; sc.addEventListener("scroll", function () { dartsX = sc.scrollLeft; }, { passive: true });
+    body.appendChild(el("p", "sdg-src", "Results from Wikipedia. The number by a name is the seed. Your players are lit. Later matches in a session start when the one before ends, so their times are estimates."));
+  }
+  function dartsRanks(body) {
+    var c = DARTS_RK;
+    if (!c.busy && Date.now() - c.at > (c.d ? 1800000 : 60000)) {
+      c.busy = true;
+      fetch("/api/darts?v=rank").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (d) { c.busy = false; c.at = Date.now(); if (d && (d.rows || []).length) c.d = d; if (SDG.lg === "darts") sdgRedraw(); });
+    }
+    if (!c.d) { body.appendChild(el("p", "notice", c.busy ? "Loading the rankings…" : "The rankings didn't load. Check the connection and open it again.")); return; }
+    var p = c.d.asOf.split(" "); body.appendChild(el("p", "std-sub", "PDC Order of Merit" + (p.length === 3 ? ", as of " + p[1].slice(0, 3) + " " + p[0] + ", " + p[2] : "")));
+    var bx = el("div", "sdg-grp"); bx.appendChild(glfRow("hd dt-rk", ["", "", "Move", "Money"]));
+    c.d.rows.forEach(function (r) {
+      var nm = el("span", "ev-nm"); if (r.c) { var im = el("img", "ev-flag"); im.src = "https://a.espncdn.com/combiner/i?img=/i/teamlogos/countries/500/" + r.c + ".png&w=48&h=48"; im.alt = ""; im.loading = "lazy"; nm.appendChild(im); }
+      nm.appendChild(el("span", "ev-pn", r.n)); var fav = evIsFav("darts", r.n); if (fav) { var fs = icon("star"); fs.setAttribute("class", "ev-fs"); fs.setAttribute("aria-label", "Your player"); nm.appendChild(fs); }
+      var mv = el("span", r.m > 0 ? "up" : r.m < 0 ? "dn" : null, r.m > 0 ? "▲" + r.m : r.m < 0 ? "▼" + -r.m : "–"); mv.setAttribute("aria-label", r.m ? (r.m > 0 ? "up " : "down ") + Math.abs(r.m) : "no change");
+      bx.appendChild(glfRow((fav ? "on " : "") + "dt-rk", [el("b", null, String(r.r)), nm, mv, el("b", null, r.e)]));
+    });
+    body.appendChild(bx);
+    body.appendChild(el("p", "sdg-src", "From Wikipedia. Players are ranked by prize money won over the last two years."));
   }

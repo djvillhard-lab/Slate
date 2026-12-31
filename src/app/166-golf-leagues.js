@@ -130,7 +130,7 @@
         l.appendChild(el("span", null, p[0].name)); l.appendChild(el("b", null, on ? p[0].score + "-" + p[1].score : "vs")); l.appendChild(el("span", null, p[1].name)); tray.appendChild(l);
       });
     } else tray.appendChild(el("p", "ev-none", "ESPN hasn't listed the lineups yet."));
-    var acts = el("div", "tray-acts qa-row"); if (GLF[x.sport]) acts.appendChild(glfLink(x.sport)); acts.appendChild(el("span", "qa-sp"));
+    var acts = el("div", "tray-acts qa-row"); if (GLF[x.sport]) acts.appendChild(glfLink(x.sport)); else if (x.m) acts.appendChild(dartsLink()); acts.appendChild(el("span", "qa-sp"));
     if (mode === "lineup") {
       var rm = el("button", "rm qa-x"); rm.type = "button"; rm.appendChild(icon("x")); rm.setAttribute("aria-label", "Remove " + x.name + " from the slate"); rm.title = "Remove from slate";
       rm.addEventListener("click", function (e) { e.stopPropagation(); state.openId = null; evRemove(x); }); acts.appendChild(rm);

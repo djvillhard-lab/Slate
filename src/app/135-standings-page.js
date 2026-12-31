@@ -75,7 +75,7 @@
   // Jan, the playoff bracket); the Champions League is a league tile in its months; MLS keeps its Table / Bracket switch.
   // SDG.tour now holds the view inside a college league: "" or "ap" = AP Top 25, "conf" = conferences, "cfp" = the playoff.
   function stdPoll(lg) { return STD_POLLS.filter(function (p) { return p[5] === lg; })[0]; }
-  function stdLgOk(lg) { return SDG_LGS.indexOf(lg) !== -1 || glfHas(lg) || lg === "ucl" && stdTours().some(function (t) { return t[0] === "ucl"; }); }
+  function stdLgOk(lg) { return SDG_LGS.indexOf(lg) !== -1 || glfHas(lg) || lg === "darts" || lg === "ucl" && stdTours().some(function (t) { return t[0] === "ucl"; }); }
   (function () { try {
     var o = JSON.parse(localStorage.getItem("slate-std") || "{}"), t = o.tour || "", ap = STD_POLLS.filter(function (p) { return p[0] === t; })[0];
     if (o.lg && stdLgOk(o.lg)) SDG.lg = o.lg;
@@ -97,7 +97,8 @@
   function stdBtn(logoLg, label, aria, on, go) {
     var b = el("button", "std-b"); b.type = "button"; if (on) b.setAttribute("aria-current", "true"); b.setAttribute("aria-label", aria);
     var i = el("span", "std-i"), lo = agLogo(logoLg).querySelector("img");
-    if (lo) { lo.addEventListener("error", function () { i.appendChild(el("b", null, label.slice(0, 3))); }); i.appendChild(lo); } else i.appendChild(el("b", null, label.slice(0, 3)));
+    if (logoLg === "darts") i.appendChild(svgIcon(RL_DARTS, false));
+    else if (lo) { lo.addEventListener("error", function () { i.appendChild(el("b", null, label.slice(0, 3))); }); i.appendChild(lo); } else i.appendChild(el("b", null, label.slice(0, 3)));
     b.appendChild(i); b.appendChild(el("span", null, label));
     b.addEventListener("click", function () { go(); stdSave(); sdgRedraw(); });
     return b;
@@ -124,7 +125,9 @@
     });
     // the golf leagues after them (3.307.0, 166-golf-leagues.js)
     GLF_ORDER.forEach(function (k) { lgs.push(stdBtn(k, GLF[k].tile, EV_SPORTS[k].name + " standings and schedule", SDG.lg === k, function () { SDG.tour = ""; SDG.lg = k; })); });
+    lgs.push(stdBtn("darts", "Darts", "PDC darts bracket and rankings", SDG.lg === "darts", function () { SDG.tour = ""; SDG.lg = "darts"; }));  // 4.30.0
     stdStrip(body, "lg", lgs);
+    if (SDG.lg === "darts") { dartsStd(body); return; }
     if (glfHas(SDG.lg)) { glfRender(body, SDG.lg); return; }
     body.appendChild(el("h2", "std-h", SDG.lg === "ucl" ? "Champions League" : LEAGUES[SDG.lg].name));
     var p = stdPoll(SDG.lg), v = stdView();

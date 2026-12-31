@@ -70,3 +70,8 @@ DJ: "Use SEC for conference name instead of southeastern. Do that convention for
 - `sdgParse` groups carry `name` (short, shown) and `full` (ESPN's, only so Ask Slate can match a typed full name).
 - Pro divisions keep their names (Pacific Division), except baseball's, which read AL East and so on.
 - 4.26.1: the summaries Slate writes follow the same rule (one sentence in `RULES`, worker/index.js).
+
+## 4.30.0 (Dec 31, 2026): Darts
+DJ: "Pull in world darts (PDC) to standings page". A Darts tile after golf (`dartsStd` in 167-darts.js): Bracket (the World Championship from the last 16,
+`DARTS_DRAW` = match ids in the PDC's draw order, on the CFP bracket's styles) and Rankings (PDC Order of Merit from Wikipedia, `/api/darts?v=rank`, read every
+6 hours, with the page's own "as of" date). Next year: new `DARTS_DRAW` with the new match list. Check with `shots.py standings --darts-demo over`.
