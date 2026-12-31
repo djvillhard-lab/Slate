@@ -101,7 +101,7 @@
       { title: "View", ask: "Back on your slate. Tap View.", text: "Pick a design, light or dark, and text size. Try a few, then tap Next.", solo: true,
         tap: ["#lineup-body .sl-sort"], done: function () { return !!$("sl-menu"); }, at: ["#sl-menu"], plus: ["#lineup-body .sl-sort"], go: slate },
       { title: "Suggestions", ask: "Tap ✦.", text: "Good games your rules didn't pick. + adds one to your slate.",
-        tap: ["#lineup-body .ssg-btn:not(.frd-btn):not(.snow-btn)"], done: function () { return sheet("sheet-ssg"); }, at: ["#sheet-ssg"], go: slate },
+        tap: ["#lineup-body .ssg-btn:not(.frd-btn):not(.snow-btn):not(.fw-btn)"], done: function () { return sheet("sheet-ssg"); }, at: ["#sheet-ssg"], go: slate },
       { title: "Friends", ask: "Tap the two-people button.", text: "Tap Add a friend to find someone. Once they say yes, you see each other's slate.",
         tap: ["#lineup-body .frd-btn"], done: function () { return sheet("sheet-frd"); }, at: ["#sheet-frd"], go: slate },
       { title: "Board", ask: "Tap Board.", text: "Your slate's games as one live scoreboard on your Lock Screen.",

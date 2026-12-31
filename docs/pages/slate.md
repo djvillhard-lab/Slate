@@ -356,6 +356,10 @@ Page budget (727/728 KB gzip): removed dead code in pvCompute to fit: the soccer
 ## 3.298.1 (Dec 23, 2026): one-liners on one line
 DJ: "Would like one liners to stick to one line as much as possible" (folded Duo screenshot: "(4-8 FG)", "(6-6 FG)", "INT" wrapping). hlRows: `lastN` shortens a two-word player name (+ Jr./Sr./II/III/IV) to the last name in a team row's stat clause (needs a stat word: pts, reb, yds, goals…), keeps "QB ". Injury lines keep full names. 050-ux-review.css: a live card's one-liner rows drop the 92px Feed padding when a p (the watching-too line, News) follows them; that last p.g-cw gets the padding instead. Predictor line: "ESPN's predictor picks underdog X over Y, 58%". Playoff race: the second team's conference is left out when it's the same; "out of a playoff spot"; division without the conference ("in the West").
 
+## Fireworks button (4.31.0, DJ Dec 31, 2026)
+- DJ: "For new years today and tomorrow, add a fireworks button to the app. Pressing makes fireworks. Can be just on slate page." Everyone, Dec 31 and Jan 1 (`fwDay`, by `todayInHome`), left of Friends; also in the Duo sidebar's menu in Slate Labs. Not in Simple mode.
+- `022-fireworks.js` + `139-fireworks.css`. Five a press, 40 at most at once, on one canvas that never takes a tap; removed after the last one or on leaving the slate, no timer between presses. Reduce Motion: a still burst that fades. `fwShell`/`fwPaint` also draw the Game of the day's New Year's visual.
+
 ## Falling snow (3.300.0, DJ Dec 25, 2026)
 - DJ: "I want to do the same thing for slate, with a button by the friends button to turn off the falling snow feature. Snow should only fall in dark mode, so turning it off returns to the users previous design choices. But turning on makes it dark mode with snow fall. Only on slate page."
 - Christmas (3.302.1, DJ, Dec 25: "It should show all day for Christmas"): on December 25 by the phone's own date `snowRead` counts as snowing whatever the weather. A saved off still wins.

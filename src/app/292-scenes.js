@@ -289,41 +289,19 @@
 
   // ---- New Year's fireworks: rockets in the two teams' colors go up behind the card, and the new year lights up between the logos ----
   function scnYear(box, cx, cy) {
-    var rnd = function (a, b) { return a + Math.random() * (b - a); }, p = scnPlace(box, cy), W = p.W, H = p.H, top = p.h ? cy - p.h / 2 : p.capY + p.cap.offsetHeight, foot = p.h ? cy + p.h / 2 : top;
+    var p = scnPlace(box, cy), W = p.W, H = p.H, top = p.h ? cy - p.h / 2 : p.capY + p.cap.offsetHeight, foot = p.h ? cy + p.h / 2 : top;
     var cv = document.createElement("canvas"), x = cv.getContext("2d"), dpr = Math.min(2, window.devicePixelRatio || 1); cv.className = "scn-sky"; cv.width = W * dpr; cv.height = Math.max(1, top * dpr); cv.style.height = top + "px"; p.add(cv);
     var sea = p.h && H - foot > 60 ? document.createElement("canvas") : null, deep = Math.min(H - foot - 14, top * .7), sx = sea && sea.getContext("2d");  // the same sky on the water under the card, at half the detail
     if (sea) { sea.className = "scn-sea"; sea.width = W / 2; sea.height = deep / 2; sea.style.top = foot + 14 + "px"; sea.style.height = deep + "px"; var dark = p.add(el("i", "scn-deep")); dark.style.top = foot + 10 + "px"; p.add(sea); }
     var gold = "255,205,110", L = p.duel[0].c, R = p.duel[1].c, ref = Math.min(W, 620), shells = [];
     // when it bursts (seconds), how far from the middle (-1 to 1), height, color, size, kind (1 = gold willow that hangs and falls)
     [[.75, -.62, .3, L, 1], [1.05, .62, .24, R, 1], [1.45, 0, .34, gold, .8], [1.75, -.85, .62, R, .7], [1.95, .85, .58, L, .7], [2.35, -.45, .12, L, .95], [2.55, .5, .16, R, .95], [2.9, .9, .5, gold, .85, 1], [3.05, -.9, .46, gold, .85, 1], [3.4, -.3, .2, R, 1.05], [3.5, .32, .2, L, 1.05], [3.75, 0, .08, gold, 1.25, 1]].forEach(function (d) {
-      var s = { at: d[0], x: p.mid + d[1] * Math.min(W / 2, ref * .5), y: Math.max(24, d[2] * top), c: d[3], fall: d[5], bits: [], sway: rnd(-26, 26) }, n = d[5] ? 54 : 76, v = ref * .3 * d[4];
-      for (var i = 0; i < n; i++) { var u = rnd(-1, 1), a = rnd(0, 6.283), q = Math.sqrt(1 - u * u), k = rnd(.88, 1.06) * v * (i % 4 ? 1 : .55); s.bits.push({ x: Math.cos(a) * q * k, y: Math.sin(a) * q * k, w: i % 4 ? 0 : 1, f: rnd(0, 6.283), l: rnd(.8, 1.1) }); }
-      shells.push(s);
+      shells.push(fwShell(d[0], p.mid + d[1] * Math.min(W / 2, ref * .5), Math.max(24, d[2] * top), d[3], ref * .3 * d[4], d[5]));
     });
-    var end = function (a, t) { return 1 - Math.exp(-a * t); };
     function paint(t) {
       x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, top); x.globalCompositeOperation = "lighter"; x.lineCap = "round";
       x.save(); x.beginPath(); x.rect(0, 0, W, top - 3); x.clip();  // the card stays clear: they go off behind it
-      shells.forEach(function (s) {
-        var up = (t - s.at + .7) / .7, d = t - s.at;
-        if (up > 0 && up < 1) {  // the climb, with its tail
-          for (var j = 0; j < 9; j++) { var e = Math.max(0, up - j * .028), h = 1 - Math.pow(1 - e, 2.2), px = s.x + s.sway * (1 - h), py = top + 10 + (s.y - top - 10) * h; x.fillStyle = "rgba(255,226,170," + (.95 - j * .1) + ")"; x.beginPath(); x.arc(px, py, 1.9 - j * .16, 0, 7); x.fill(); }
-          return;
-        }
-        var life = s.fall ? 2 : 1.45; if (d < 0 || d > life) return;
-        if (d < .4) { var gr = x.createRadialGradient(s.x, s.y, 0, s.x, s.y, 150), al = 1 - d / .4; gr.addColorStop(0, "rgba(255,255,255," + .85 * al + ")"); gr.addColorStop(.18, "rgba(" + s.c + "," + .5 * al + ")"); gr.addColorStop(1, "rgba(" + s.c + ",0)"); x.fillStyle = gr; x.fillRect(s.x - 150, s.y - 150, 300, 300); }
-        var drag = s.fall ? 2.6 : 3, g = s.fall ? 46 : 30, back = Math.max(0, d - (s.fall ? .34 : .13)), a1 = end(drag, d), a0 = end(drag, back);
-        // lines of one color and nearly one brightness are drawn together: a few strokes a burst instead of 76
-        var set = {}, tips = d < .7 ? new Path2D() : null;
-        s.bits.forEach(function (b) {
-          var q = d / (life * b.l); if (q >= 1) return;
-          var al = Math.pow(1 - q, .8); if (q > .5) al *= .55 + .45 * Math.sin(t * 34 + b.f);
-          var X = s.x + b.x * a1, Y = s.y + b.y * a1 + g * d * d, key = (b.w ? "255,255,255," : s.c + ",") + (Math.ceil(al * 6) / 6).toFixed(2), l = set[key] || (set[key] = new Path2D());
-          l.moveTo(s.x + b.x * a0, s.y + b.y * a0 + g * back * back); l.lineTo(X, Y); if (tips) tips.rect(X - 1.3, Y - 1.3, 2.6, 2.6);
-        });
-        x.lineWidth = s.fall ? 1.3 : 1.9; for (var key in set) { x.strokeStyle = "rgba(" + key + ")"; x.stroke(set[key]); }
-        if (tips) { x.fillStyle = "rgba(255,255,255," + (1 - d / .7).toFixed(2) + ")"; x.fill(tips); }
-      });
+      shells.forEach(function (s) { fwPaint(x, s, t, top + 10); });
       x.restore();
       if (sea) { sx.setTransform(1, 0, 0, 1, 0, 0); sx.clearRect(0, 0, sea.width, sea.height); sx.setTransform(1, 0, 0, -1, 0, sea.height); sx.drawImage(cv, 0, 0, sea.width, sea.height); }
     }
