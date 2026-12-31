@@ -434,18 +434,18 @@ def big_college(g):
     return g["league"] in COLLEGE and all(rk) and (_national(g) or max(rk) <= 10)
 
 def size_key(g):
-    """How big the game is (DJ picked "By how big the game is", Dec 29, 2026: "I would choose primetime nfl above a lot of these college
-    games"): playoffs, then the NFL in primetime when neither team has a losing record, then big ranked college games, then the
-    rest. The two records settle it inside a group. DJ, Dec 30, 2026: "nfl primetime is being ranked too high now" (Chiefs at the 3-12
-    Chargers beat No. 8 Florida at No. 2 Texas): a night game with a losing team is ranked with the rest, with some help."""
+    """How big the game is (DJ picked "By how big the game is", Dec 29, 2026): playoffs, then the big NFL and ranked college games on one
+    scale, then the rest. DJ, Dec 30: "nfl primetime is being ranked too high now"; Dec 31: "it still chose primetime nfl instead of the
+    bears lions game which is clearly bigger. Also a huge wcbb game that I'd put above slates pick". So on that scale an NFL game (neither
+    team with a losing record) counts its two records, and primetime only adds to them; a college game counts how high the two teams
+    are ranked. His Jan 3 order holds: Lions (12-3) at Bears (12-3), No. 1 at No. 3 in women's basketball, Broncos (11-4) at Patriots
+    (8-7) at night."""
     lg, a, h = g["league"], _won(g, "away"), _won(g, "home")
     rec = (a + h + min(a, h)) / 3   # the weaker team counts double: a great team against a poor one isn't a big game
     ps = playoff_size(g)
     if ps: return (3, ps, rec)
-    if primetime(g) and no_losers(g): return (2, 0, rec)
-    if big_college(g):
-        # how high the two teams are ranked, football first, then men's basketball
-        return (1, (52 - g["awayRank"] - g["homeRank"]) / 50 + {"ncaaf": .4, "ncaam": .2}.get(lg, 0), rec)
+    if lg == "nfl" and no_losers(g): return (2, 2 * rec - .45 + (.15 if primetime(g) else 0), rec)   # 2x: 12-3 at 12-3 is 1.0, 8-7 at 8-7 .6
+    if big_college(g): return (2, (52 - g["awayRank"] - g["homeRank"]) / 50 + {"ncaaf": .4, "ncaam": .1}.get(lg, 0), rec)
     # the rest: records first, with some help for football, national TV, ranked teams and bowls. College basketball records run
     # high (soft early schedules), so they are marked down, and a college game without a ranked team or a bowl comes last
     rk = bool(g.get("awayRank")) + bool(g.get("homeRank"))
@@ -475,7 +475,7 @@ def best_game(games):
     if not ok: return None
     g = ok[0]; return {"id": g["id"], "why": why_of(g, games), **{k: g[k] for k in ("awayRecord", "homeRecord") if g.get(k)}}
 
-GOTD_RULE = 5   # 5 (Dec 30, 2026): an NFL night game leads only without a losing team. 4 (Dec 29, 2026): by how big the game is. 2 (Dec 28, 2026): NFL ties count as half a win. 3 (same day): next_best, so every day has one. Raise it when best_game changes: a day left empty under an older rule is judged once more
+GOTD_RULE = 6   # 6 (Dec 31, 2026): the NFL and ranked college games on one scale. 5 (Dec 30, 2026): an NFL night game leads only without a losing team. 4 (Dec 29, 2026): by how big the game is. 2 (Dec 28, 2026): NFL ties count as half a win. 3 (same day): next_best, so every day has one. Raise it when best_game changes: a day left empty under an older rule is judged once more
 def gotd_due(p): return not p or (not p.get("id") and (p.get("rule") or 1) < GOTD_RULE) or bool(p.get("id") and "g" not in p)
 
 _ev = {}   # a league's day, read once a run
@@ -515,13 +515,13 @@ def game_of_day(day):
 
 BIG, BIG_SHOW, BIG_LEAGUE, BIG_RULE = "slates/big", 5, 3, 1
 def big_list(games, first=""):
-    """The day's big games, in the Game of the day's order (size_key), with the Game of the day (first) leading. Below the playoffs and
-    the NFL in primetime, at most three from one league, so the list isn't all bowls or all women's basketball."""
+    """The day's big games, in the Game of the day's order (size_key), with the Game of the day (first) leading. Below the
+    playoffs, at most three from one league, so the list isn't all bowls or all women's basketball."""
     ranked = by_size(games); top = [g for g in ranked if g["id"] == first][:1]; per = {}
     for g in top: per[g["league"]] = 1
     for g in ranked:
         if len(top) >= BIG_SHOW: break
-        if g in top or (size_key(g)[0] < 2 and per.get(g["league"], 0) >= BIG_LEAGUE): continue
+        if g in top or (size_key(g)[0] < 3 and per.get(g["league"], 0) >= BIG_LEAGUE): continue
         top.append(g); per[g["league"]] = per.get(g["league"], 0) + 1
     return top
 

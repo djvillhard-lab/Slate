@@ -92,7 +92,7 @@
     var ids = o.top.slice(); [cur, gp.id].forEach(function (id) { if (id && ids.indexOf(id) === -1 && gpFind(id)) ids.unshift(id); });
     // the short list takes three games a league, so a number can be missing from it
     var gap = !gp.all && o.top.some(function (id, i) { return gs[i] && gs[i].id !== id; });
-    list.appendChild(el("p", "gp-msg gp-ord", "Numbered in Slate's order, biggest game first: playoffs, primetime NFL between good teams, big ranked college games, then the rest." + (gap ? " At most three games a league here, so some numbers are skipped." : "")));
+    list.appendChild(el("p", "gp-msg gp-ord", "Numbered in Slate's order, biggest game first: playoffs, then the best NFL and ranked college games, then the rest." + (gap ? " At most three games a league here, so some numbers are skipped." : "")));
     var rows = el("div", "gp-rows"); rows.setAttribute("role", "radiogroup"); rows.setAttribute("aria-label", "Games");
     var draw = function () { rows.textContent = ""; var q = gp.q.trim().toLowerCase(), sh = gp.all ? gs.filter(function (x) { return !q || (x.away + " " + x.home + " " + info(x).tag + " " + info(x).name).toLowerCase().indexOf(q) !== -1; }) : gs.filter(function (x) { return ids.indexOf(x.id) !== -1; });
       sh.forEach(function (x) { rows.appendChild(gpRow(x)); }); if (!sh.length) rows.appendChild(el("p", "gp-msg", "No game matches that.")); };
