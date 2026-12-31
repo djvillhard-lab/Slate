@@ -309,7 +309,7 @@
     (function step() { if (!cv.isConnected) return; paint((run && run.currentTime != null ? run.currentTime : performance.now() - t0) / 1000); requestAnimationFrame(step); })();
     var off = Math.min(116, p.w / 2 - 42);
     p.duel.forEach(function (t, k) { var c = p.add(scnMark(el("div", "scn-crest"), p.g, t.sd)); c.style.left = p.mid + (k ? off : -off) + "px"; c.style.top = p.y + "px"; c.style.setProperty("--c", t.c); c.style.animationDelay = k ? "1.1s" : ".8s"; });
-    var yr = p.add(el("b", "scn-year", String(+todayInHome().slice(0, 4) + (todayInHome().slice(5, 7) === "12" ? 1 : 0)))); yr.style.left = p.mid + "px"; yr.style.fontSize = Math.min(50, (off * 2 - 92) / 2.1) + "px"; yr.style.top = p.y + "px";
+    var yr = p.add(el("b", "scn-year", fwYear())); yr.style.left = p.mid + "px"; yr.style.fontSize = Math.min(50, (off * 2 - 92) / 2.1) + "px"; yr.style.top = p.y + "px";
   }
 
   // ---- the preview, for the admin account only ----

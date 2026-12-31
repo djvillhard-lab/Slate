@@ -4,6 +4,12 @@
 html[data-look="light"] #fw, html[data-look="paper"] #fw { background: rgba(4,6,14,.8); }
 #fw.out { opacity: 0; }
 #fw canvas { display: block; width: 100%; height: 100%; }
+/* the words stay up while anything is in the air; more presses don't restart them */
+.fw-say { position: absolute; left: 0; right: 0; top: 40%; transform: translateY(-50%); text-align: center; line-height: 1; white-space: nowrap; animation: fwSay .7s cubic-bezier(.2,1.4,.4,1) .45s both; }
+.fw-say span { display: block; font-weight: 800; font-stretch: 112%; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.8), 0 0 18px rgba(0,0,0,.9); }
+.fw-say b { display: block; margin-top: 4px; font-weight: 900; font-stretch: 85%; background: linear-gradient(#fff7dc 20%, #ffd36b 55%, #d9922e); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 1px 2px rgba(0,0,0,.7)) drop-shadow(0 0 14px rgba(255,190,80,.6)); }
+@keyframes fwSay { from { opacity: 0; transform: translateY(-50%) scale(.5); } }
+@media (prefers-reduced-motion: reduce) { .fw-say, #fw { animation: none; } }
 @keyframes fwIn { from { opacity: 0; } }
 html:not([data-view="lineup"]) #fw, html.panes #fw, html.wl-on #fw { display: none; }
 /* The button (4.31.1): bottom right under the thumb, centered over the day arrows, in the same glass as the Board button. It stays

@@ -360,6 +360,8 @@ DJ: "Would like one liners to stick to one line as much as possible" (folded Duo
 - DJ: "For new years today and tomorrow, add a fireworks button to the app. Pressing makes fireworks. Can be just on slate page." Everyone, Dec 31 and Jan 1 (`fwDay`, by `todayInHome`), left of Friends; also in the Duo sidebar's menu in Slate Labs. Not in Simple mode.
 - `022-fireworks.js` + `139-fireworks.css`. Five a press, 40 at most at once, on one canvas that never takes a tap; removed after the last one or on leaving the slate, no timer between presses. Reduce Motion: a still burst that fades. `fwShell`/`fwPaint` also draw the Game of the day's New Year's visual.
 
+- 4.32.0 (DJ, same day: "also say happy new year 2027 on screen", "include some sports balls or something in the fireworks every once in a while. And slate logo"): `.fw-say`, sized by the screen so it fits at any text size. `FW_PICS` are small drawings read into dots once (`fwPics`); presses 2 and 5 of every six end in a ball, press 6 in the logo (random start), placed clear of the words.
+
 ## Falling snow (3.300.0, DJ Dec 25, 2026)
 - DJ: "I want to do the same thing for slate, with a button by the friends button to turn off the falling snow feature. Snow should only fall in dark mode, so turning it off returns to the users previous design choices. But turning on makes it dark mode with snow fall. Only on slate page."
 - Christmas (3.302.1, DJ, Dec 25: "It should show all day for Christmas"): on December 25 by the phone's own date `snowRead` counts as snowing whatever the weather. A saved off still wins.
