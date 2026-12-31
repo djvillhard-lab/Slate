@@ -188,9 +188,47 @@ async function liveRead(env, h, text, base, on, now) {
 }
 const stamp = (res, secs) => { res.headers.set("cache-control", "public, max-age=" + secs); return res; };
 
-async function wiki(page, prop) {
+// ---- a player's page (4.36.0, DJ: "Allow selecting players names and seeing their player page") ----
+// everything the tournament page lists for the year, first round on: { no, p: [name, name], sc, avg }. The match number gives the round
+export function allMatches(text) {
+  const out = [], seen = {};
+  String(text || "").replace(/<!--[\s\S]*?-->/g, "").replace(/<ref[^>]*\/>|<ref[\s\S]*?<\/ref>/g, "").split(/\n\s*\|-/).slice(1).forEach((r) => {
+    r = r.split(/\n\s*\|\}/)[0].slice(0, 2000);
+    const f = [...r.matchAll(/\{\{\s*PDCFlag\s*\|([^{}]*)\}\}/gi)], d = /\{\{\s*dart score\s*\|\s*(\d+)\s*\|\s*(\d+)/i.exec(r), no = Number((/'{3}\s*(\d{1,3})\s*'{3}/.exec(r) || [])[1]) || 0;
+    if (f.length !== 2 || !d || d.index < f[0].index || d.index > f[1].index) return;
+    const p = f.map((m) => flat(m[1].split("|")[0]).trim().replace("’", "'")), k = pairKey(p[0], p[1]); if (seen[k]) return; seen[k] = 1;
+    const av = f.map((m) => Number((/avg\s*=\s*(\d{2,3}\.\d{1,2})/.exec(m[1]) || [])[1]) || 0), m = { no, p, sc: [Number(d[1]), Number(d[2])] };
+    if (av[0] && av[1]) m.avg = av;
+    out.push(m);
+  });
+  return out;
+}
+// the facts box on a darts player's Wikipedia page; null when the page isn't about a darts player
+export function playerBox(html) {
+  const t = (/<table[^>]*class="[^"]*infobox[\s\S]*?<\/table>/i.exec(String(html || "")) || [])[0]; if (!t || !/darts/i.test(t)) return null;
+  const plain = (x) => x.replace(/<sup[\s\S]*?<\/sup>|<style[\s\S]*?<\/style>|<span[^>]*display:\s*none[^>]*>[\s\S]*?<\/span>/gi, "").replace(/<br\s*\/?>|<\/li>|<\/div>/gi, ", ").replace(/<[^>]*>/g, " ")
+    .replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(Number(n))).replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&[a-z]+;/g, " ")
+    .replace(/\(\s*\d{4}-\d\d-\d\d\s*\)/g, "").replace(/\s+/g, " ").replace(/\s+([,)])/g, "$1").replace(/\(\s+/g, "(").replace(/(,\s*)+/g, ", ").replace(/^[, ]+|[, ]+$/g, "");
+  const by = {}, best = []; let sec = "";
+  t.split(/<tr/i).slice(1).forEach((r) => {
+    const th = /<th[^>]*>([\s\S]*?)<\/th>/i.exec(r), td = /<td[^>]*>([\s\S]*?)<\/td>/i.exec(r), a = th ? plain(th[1]) : "", v = td ? plain(td[1]).slice(0, 160) : "";
+    if (a && !v) sec = a; else if (a && v) { if (/PDC (premier|major)/i.test(sec)) best.push([a, v]); else if (!by[a.toLowerCase()]) by[a.toLowerCase()] = v; }
+  });
+  const g = (re) => { const k = Object.keys(by).find((x) => re.test(x)); return k ? by[k] : ""; };
+  return { nick: g(/^nickname/).replace(/^["“]|["”]$/g, ""), born: g(/^born/), home: g(/^home ?town/), since: g(/darts since/), hand: g(/laterality/), darts: g(/^darts$/), music: g(/walk-on/), best: best.slice(0, 14) };
+}
+async function playerFacts(n) {
+  let why = "";
+  for (const page of [n, n + " (darts player)"]) {
+    const w = await wiki(page, "text", "&section=0"); if (!w.text) { why = w.why; if (/429|no answer/.test(why)) return { why }; continue; }
+    const b = playerBox(w.text); if (b) return { b, page };
+  }
+  return { b: {}, none: true, why };
+}
+
+async function wiki(page, prop, more) {
   try {
-    const r = await fetch("https://en.wikipedia.org/w/api.php?action=parse&prop=" + prop + "&format=json&formatversion=2&redirects=1&page=" + encodeURIComponent(page),
+    const r = await fetch("https://en.wikipedia.org/w/api.php?action=parse&prop=" + prop + "&format=json&formatversion=2&redirects=1&page=" + encodeURIComponent(page) + (more || ""),
       { headers: { "user-agent": "SlateSportsApp/4 (sports scores)" } });
     const text = r.ok ? (((await r.json()) || {}).parse || {})[prop] || "" : "";
     return { text, why: text ? "" : "status " + r.status };
@@ -200,7 +238,18 @@ async function wiki(page, prop) {
 // Shared by every phone. Wikipedia turns shared servers away now and then (429), so the last good answer is kept (results a day,
 // rankings a week) and stands in until the next read works
 export async function dartsRoute(url, ctx, h, env) {
-  const rank = url.searchParams.get("v") === "rank", id = rank ? "rank1" : "v7";
+  const v = url.searchParams.get("v");
+  if (v === "all" || v === "player") { // this year's results (10 minutes), or one player's facts (a day); the last good answer stands in for a week
+    const n = String(url.searchParams.get("n") || "").trim(); if (v === "player" && (n.length > 40 || !/^\p{L}[\p{L}'.-]*( [\p{L}'.-]+){1,4}$/u.test(n))) return h.json({ error: "Which player?" }, 400);
+    const c = caches.default, k = "https://slate.cache/darts/" + v + "1/" + (v === "player" ? encodeURIComponent(fold(n)) : ""), key = new Request(k), good = new Request(k + "/good"), hit = await c.match(key); if (hit) return hit;
+    let out = null, why = "";
+    if (v === "all") { const w = await wiki(PAGE, "wikitext"), ms = allMatches(w.text); why = w.why; if (ms.length) out = { ms }; }
+    else { const x = await playerFacts(n); why = x.why; if (x.b) out = Object.assign({ n }, x.b, x.none ? { none: true } : { page: x.page }); }
+    const ok = !!out; if (ok) { out.at = new Date().toISOString(); ctx.waitUntil(c.put(good, stamp(h.json(out), 604800))); }
+    else { const last = await c.match(good); out = last ? await last.json() : { ms: [], why: why || "nothing found" }; }
+    ctx.waitUntil(c.put(key, stamp(h.json(out), !ok ? 60 : v === "all" ? 600 : 86400))); return stamp(h.json(out), 60);
+  }
+  const rank = v === "rank", id = rank ? "rank1" : "v7";
   const cache = caches.default, key = new Request("https://slate.cache/darts/" + id), good = new Request("https://slate.cache/darts/good-" + id);
   const kept = await cache.match(key); if (kept) return kept;
   const w = await wiki(rank ? "PDC Order of Merit" : PAGE, rank ? "text" : "wikitext"), now = Date.now();
