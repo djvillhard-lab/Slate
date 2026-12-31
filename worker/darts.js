@@ -69,7 +69,7 @@ export function dartsList(text) {
   const tbd = (p) => { const m = by[p.slice(2)] || {}; return m.k && m.k[0] && m.k[1] ? m.k.map((k) => PLAYERS[k][0].split(" ").slice(1).join(" ")).join(" or ") : "Winner of semi-final " + p.slice(-1); };
   for (const [id, rd, t, a, b, done, after] of MATCHES) {
     const k = [who(a), who(b)], f = k[0] && k[1] ? findMatch(rows, PLAYERS[k[0]][0], PLAYERS[k[1]][0], NEED[rd]) : null;
-    const m = { id, rd, t: t.replace("Z", ":00Z"), need: NEED[rd], k, sc: done || (f && f.sc) || null, row: f ? f.row : -1 };
+    const m = { id, rd, t: t.replace("Z", ":00Z"), need: NEED[rd], k, sc: done || (f && f.sc) || null, row: f ? f.row : -1, found: !!(f && f.sc) };
     if (after) m.after = after;
     if (f && f.avg) m.avg = f.avg;
     if (f && f.sets) m.sets = f.sets;
@@ -81,21 +81,23 @@ export function dartsList(text) {
   if (s1.row >= 0 && s2.row >= 0 && s2.row < s1.row) {
     [s1.t, s2.t] = [s2.t, s1.t]; delete s2.after; s1.after = "s2"; ms.splice(ms.indexOf(s1), 2, s2, s1);
   }
-  ms.forEach((m) => { delete m.k; delete m.row; });
+  // seen = the page has this match's score too (a check that the reading works)
+  ms.forEach((m) => { if (m.found) m.seen = 1; delete m.found; delete m.k; delete m.row; });
   return ms;
 }
 
 // one read of Wikipedia a minute at most while a session is on, else every 10 minutes, shared by every phone
 export async function dartsRoute(ctx, h) {
-  const cache = caches.default, key = new Request("https://slate.cache/darts/v1"), kept = await cache.match(key); if (kept) return kept;
-  let text = "", ok = false;
+  const cache = caches.default, key = new Request("https://slate.cache/darts/v2"), kept = await cache.match(key); if (kept) return kept;
+  let text = "", ok = false, why = "";
   try {
     const r = await fetch("https://en.wikipedia.org/w/api.php?action=parse&prop=wikitext&format=json&formatversion=2&redirects=1&page=" + encodeURIComponent(PAGE),
       { headers: { "user-agent": "SlateSportsApp/4 (sports scores)" } });
     if (r.ok) { text = (((await r.json()) || {}).parse || {}).wikitext || ""; ok = !!text; }
-  } catch (e) {}
+    why = ok ? "" : "status " + r.status;
+  } catch (e) { why = "no answer"; }
   const ms = dartsList(text), now = Date.now(), on = ms.some((m) => !m.over && now > Date.parse(m.t) - 300000 && now < Date.parse(m.t) + 5 * 3600000);
-  const res = h.json({ ms, live: ok }); res.headers.set("cache-control", "public, max-age=" + (!ok || on ? 60 : 600));
+  const res = h.json(ok ? { ms, live: ok, read: ms.filter((m) => m.seen).length } : { ms, live: ok, why }); res.headers.set("cache-control", "public, max-age=" + (!ok || on ? 60 : 600));
   ctx.waitUntil(cache.put(key, res.clone()));
   return res;
 }
