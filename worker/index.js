@@ -39,6 +39,7 @@ import { playRoute } from "./play.js";
 import { askRoute } from "./ask.js";  // Ask Slate: questions and requests typed in Search (3.330.0)
 import { checkPage } from "./cards.js";  // Discover's games: picks and the weekly leaderboard (3.202.0)
 import { wireDue, wireSoon, WIRE_AUTO, SOC, soccerWord } from "./newswire.js";  // the News wire, written without a tap when there is news (3.138.0)
+import { qbSoon, qbDue, qbGame, depthCollege } from "./qbcheck.js";  // college starting QBs and who is out, from the news (4.33.0)
 import { recapSoon, recapDue, recapPrompt, checkRecap } from "./dayrecap.js";  // the day recap on Explore (4.26.0)
 
 const SB = "https://xpkzcdaawaqiqgwkkwst.supabase.co";
@@ -137,7 +138,7 @@ function userMatches(me, typed) {
 const FAIL_MAX = 20, FAIL_SECS = 900, WHO_SECS = 300;
 // the no-login addresses' daily count per network address (Cloudflare's cache, per data center, like the login limit).
 // A phone on a busy day makes a few hundred of these calls; 3,000 leaves room for a whole household on one address.
-const PUB_PATH = /^\/api\/(wire|moved|photos|photos\/img|wx|darts|snowing|athletic|videos)$/, PUB_MAX = 3000;
+const PUB_PATH = /^\/api\/(wire|moved|depth|photos|photos\/img|wx|darts|snowing|athletic|videos)$/, PUB_MAX = 3000;
 async function pubOver(ip, ctx) {
   if (!ip || typeof caches === "undefined") return false;
   try {
@@ -304,6 +305,18 @@ async function writeDayRecap(env, step, p) {
   } catch (e) { console.log("day recap failed", String(e)); await note({ error: String(e && e.message || e).slice(0, 300) }); }
 }
 
+// College starting quarterbacks (4.33.0; DJ picked "Build both parts", Dec 31, 2026), worker/qbcheck.js. A cheap look here, which games are
+// due in its own run, and each game's search in a run of its own
+async function runQBCheck(env) {
+  if (!(await qbSoon(env, getDoc))) return;
+  await env.SUMMARY.create({ params: { kind: "qbcheck", at: new Date().toISOString() } });
+}
+async function qbStart(env) {
+  const day = (((await getDoc(env, "stats/usage")) || {}).days || {})[ctDay()] || {};
+  if ((Number(day.usd) || 0) >= (Number(env.CLAUDE_DAY_USD) || 15)) return [];
+  return qbDue(env, { getDoc, putDoc, patchDoc, mergeDoc });
+}
+
 export default {
   // every minute: phone alerts from live ESPN scores
   async scheduled(event, env, ctx) {
@@ -331,6 +344,7 @@ export default {
     // ran it every few hours at night. Needs a GitHub token (Actions: read and write on this repo) saved in Cloudflare as GH_TOKEN.
     if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() % 10 === 6) ctx.waitUntil(runNewsWire(env).catch((e) => console.log("news wire error", String(e))));
     if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() % 10 === 9) ctx.waitUntil(runDayRecap(env).catch((e) => console.log("day recap error", String(e))));
+    if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() % 10 === 1) ctx.waitUntil(runQBCheck(env).catch((e) => console.log("qb check error", String(e))));
     if (env.GH_TOKEN && new Date(event.scheduledTime || Date.now()).getUTCMinutes() % 10 === 3) ctx.waitUntil(startTick(env).catch((e) => console.log("tick error", String(e))));
   },
   async fetch(req, env, ctx) {
@@ -406,6 +420,12 @@ export default {
     if (url.pathname === "/api/depth") {
       const path = url.searchParams.get("path") || "", team = url.searchParams.get("team") || "";
       if (!/^football\/(nfl|college-football)$/.test(path) || !/^\d{1,6}$/.test(team)) return json({ error: "path and team needed" }, 400);
+      // 4.33.0: ESPN has none for college, so that answer is the news check's, or the last game's starter (worker/qbcheck.js)
+      if (path === "football/college-football") {
+        const k2 = new Request("https://slate.cache/depth/v2/cfb/" + team), had = await caches.default.match(k2); if (had) return had;
+        const r2 = new Response(JSON.stringify(await depthCollege(team, env, getDoc)), { headers: { "content-type": "application/json", "cache-control": "public, max-age=300" } });
+        ctx.waitUntil(caches.default.put(k2, r2.clone())); return r2;
+      }
       const key = new Request("https://slate.cache/depth/v1/" + path + "/" + team), kept = await caches.default.match(key); if (kept) return kept;
       const d = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/teams/${team}/depthcharts`, { cf: { cacheTtl: 600 } }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
       if (!d) return json({ error: "Couldn't reach ESPN" }, 502);
@@ -1197,6 +1217,12 @@ export class SummaryWorkflow extends WorkflowEntrypoint {
       return;
     }
     if (p.kind === "dayrecap") return writeDayRecap(this.env, step, p);
+    if (p.kind === "qbcheck") {   // college games whose starting quarterbacks are due a look; one new run for each
+      const due = await step.do("qb: which games?", { retries: { limit: 0, delay: "20 seconds" }, timeout: "2 minutes" }, async () => qbStart(this.env));
+      for (const g of due || []) await step.do("qb: start " + g.ev, async () => { await this.env.SUMMARY.create({ params: { kind: "qbgame", g } }); if (g.pass === "once") await this.env.SUMMARY.create({ params: { kind: "qbgame", g: Object.assign({}, g, { trial: true, model: "sonnet" }) } }); return true; });
+      return;
+    }
+    if (p.kind === "qbgame") return qbGame(this.env, step, p.g, { getDoc, putDoc, patchDoc, askClaude, logUsage });
     const t = target(p);
     if (p.user === "wire") await step.do("news wire: trail start", async () => { await wireTrail(this.env, "pass started", { pass: p.at, id: event.instanceId || "", facts: JSON.stringify(p.facts || "").length, prompt: prompt(p).length }); return true; });
     // 3.299.1: who is still in the race, clinched or out (stakes.js), for the instructions and the fact check
