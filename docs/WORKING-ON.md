@@ -7,3 +7,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
 | DJ | Explore: day recap | src/app/204-discover.js, 209-day-recap.js (new), styles/103-news-front.css, worker/dayrecap.js (new), worker/index.js | Dec 31 05:57 |
+| DJ | Conference names (Standings, Teams, setup) | 132-standings.js, 133-brackets.js, 130-teams.js, 140-game.js, 232-welcome.js, 237-ask.js, 100-highlights.js | Dec 31 05:58 |
