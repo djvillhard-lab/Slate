@@ -12,7 +12,8 @@ import { LGS, board, ctParts } from "./newswire.js";
 import { cleanText, sentences } from "./cards.js";
 import { wrongTeamLine, vagueStakes } from "./factcheck.js";
 
-const TRIES = 3, FROM = 18, TILL = 4, LAST = 3, SETTLE = 15 * 60000, MIN = 60000;
+// V: raise it to have the newest recap written again under new instructions (4.26.2)
+const V = 2, TRIES = 3, FROM = 18, TILL = 4, LAST = 3, SETTLE = 15 * 60000, MIN = 60000;
 const BOARDS = LGS.map(([lg, path, , w]) => [lg, path, w]).concat([["ucl", "soccer/uefa.champions", 4], ["uel", "soccer/uefa.europa", 1], ["facup", "soccer/eng.fa", 1], ["mls", "soccer/usa.1", 1], ["wnba", "basketball/wnba", 2]]);
 const NAMES = { nfl: "NFL", nba: "NBA", ncaaf: "college football", ncaam: "men's college basketball", nhl: "NHL", mlb: "MLB", epl: "Premier League", ncaaw: "women's college basketball", ucl: "Champions League", uel: "Europa League", facup: "FA Cup", mls: "MLS", wnba: "WNBA" };
 const SOC = /^(epl|ucl|uel|facup|mls)$/;
@@ -24,7 +25,7 @@ const open = (hour) => hour >= FROM || hour < TILL;
 export async function recapSoon(env, getDoc, nowMs) {
   const now = nowMs || Date.now(), d = dayOf(now); if (!open(d.hour)) return false;
   const st = (await getDoc(env, "newsdeep/recap-auto")) || {};
-  return st.day !== d.day || !(st.done || (st.n || 0) >= TRIES || now < (Number(st.next) || 0));
+  return st.day !== d.day || st.v !== V || !(st.done || (st.n || 0) >= TRIES || now < (Number(st.next) || 0));
 }
 
 const won = (g) => { const a = Number(g.as), h = Number(g.hs); return a > h ? "a" : h > a ? "h" : ""; };
@@ -43,7 +44,7 @@ function size(g, gotd) {
 // Is it time? Returns { state } to save, and { state, day, facts } when the recap should be written now
 export async function recapDue(env, getDoc, nowMs) {
   const now = nowMs || Date.now(), { hour, day } = dayOf(now); if (!open(hour)) return null;
-  const saved = (await getDoc(env, "newsdeep/recap-auto")) || {}, st = saved.day === day ? saved : { day, n: 0, next: 0, over: 0 };
+  const saved = (await getDoc(env, "newsdeep/recap-auto")) || {}, st = saved.day === day && saved.v === V ? saved : { v: V, day, n: 0, next: 0, over: (saved.day === day && saved.over) || 0 };
   if (st.done || (st.n || 0) >= TRIES || now < (Number(st.next) || 0)) return null;
   const last = hour >= LAST && hour < TILL;   // the last hour: whatever is over gets its recap
   const lists = await Promise.all(BOARDS.map(([lg, path, w]) => board(lg, path, w, day.replace(/-/g, "")).catch(() => Object.assign([], { failed: true }))));
@@ -64,10 +65,10 @@ export async function recapDue(env, getDoc, nowMs) {
 // what Claude is given. The best players are Box Office's own order (DJ's rule for any "best player"): the first of each league.
 export function recapFacts(fin, so, still) {
   const games = fin.slice(0, 14).map((g, i) => { const o = { g: i + 1, ev: g.ev, lg: g.lg, league: NAMES[g.lg] || g.lg, result: resultOf(g), how: g.detail || "Final" };
-    ["away", "home", "aa", "ha", "ac", "hc", "as", "hs", "ak", "hk", "ar", "hr", "start", "loc"].forEach((k) => { o[k] = g[k]; });
+    ["away", "home", "aa", "ha", "ac", "hc", "as", "hs", "ak", "hk", "start", "loc"].forEach((k) => { o[k] = g[k]; });
     if (g.note) o.event = g.note; if (g.headline) o.espn = g.headline; if (g.desc) o.story = g.desc; if ((g.leaders || []).length) o.leaders = g.leaders; return o; });
   const stars = [], by = (so || {}).leagues || {};
-  LGS.concat([["wnba"]]).forEach(([lg]) => { const x = (Array.isArray(by[lg]) ? by[lg] : []).find((r) => r && r.name && r.line && /^[WLDT] /.test(r.result || "") && still.indexOf(String(r.ev)) < 0); if (x) stars.push({ lg, id: String(x.id || ""), ev: String(x.ev || ""), name: x.name, team: x.teamName || x.team, line: x.line, result: x.result, opp: x.opp || "" }); });
+  LGS.concat([["wnba"]]).forEach(([lg]) => { const x = (Array.isArray(by[lg]) ? by[lg] : []).find((r) => r && r.name && r.line && /^[WLDT] /.test(r.result || "") && still.indexOf(String(r.ev)) < 0); if (x) stars.push({ lg, id: String(x.id || ""), ev: String(x.ev || ""), name: x.name, team: x.teamName || x.team, line: String(x.line).replace(/ \+\/-/g, "").split(" · ").slice(0, 5).join(" · "), result: x.result, opp: x.opp || "" }); });
   return { games, stars: stars.slice(0, 5), more: fin.slice(14, 40).map((g) => ({ league: NAMES[g.lg] || g.lg, result: resultOf(g) })), finals: fin.length };
 }
 
@@ -75,11 +76,11 @@ export function recapPrompt(p, rules) {
   const f = JSON.parse(p.facts), day = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "long", month: "long", day: "numeric", year: "numeric" }).format(new Date(p.date + "T12:00:00Z"));
   const show = { games: f.games.map(({ ev, ac, hc, loc, start, as, hs, ...g }) => g), stars: f.stars.map(({ id, ev, ...s }) => s), more: f.more };
   return `You're writing the day recap for Slate, a sports fan's app: a short look back at the day in sports, the same for every person, read that night or the next morning. The day was ${day}. Every game below is over.
-Facts (JSON): "games" are the day's biggest finished games, biggest first, each with a number "g", its league, the "result" (always right: who won and the final score), "how" it ended, each team's record after the game ("ar" away, "hr" home: the whole season, never its record at home or away), ranks ("ak", "hk", 0 = unranked), the "event" when it has a name, ESPN's headline ("espn") and opening sentence ("story"), and each team's statistical leader. "stars" are the best individual games of the day, one a league. "more" are other results. Facts: ${JSON.stringify(show)}
+Facts (JSON): "games" are the day's biggest finished games, biggest first, each with a number "g", its league, the "result" (always right: who won and the final score), "how" it ended, ranks ("ak", "hk", 0 = unranked), the "event" when it has a name, ESPN's headline ("espn") and opening sentence ("story"), and each team's statistical leader. "stars" are the best individual games of the day, one a league. "more" are other results. Facts: ${JSON.stringify(show)}
 ${rules}
-You have no web search here: everything must come from the facts above. Never add a play, a quote, a streak, a reason, a playoff consequence or any background the facts do not state, and never count or add anything up yourself (no "three upsets", no margins, no totals). Copy every score and stat exactly. Write in the past tense, except the title, which is in the present tense like a headline. Never say "today", "tonight", "yesterday" or "last night": it is read on both days. Give a name in full the first time. Never write a rank or a seed ("No. 6 Miami", "sixth-ranked", "ranked"): the card shows each team's rank.
+You have no web search here: everything must come from the facts above. Never add a play, a quote, a streak, a reason, a playoff consequence or any background the facts do not state, and never count or add anything up yourself (no "three upsets", no margins, no totals), never say a team is unbeaten, or how its season has gone, or that a play came late or early, unless the facts say so. Copy every score and stat exactly. Write in the past tense, except the title, which is in the present tense like a headline. Never say "today", "tonight", "yesterday" or "last night": it is read on both days. Give a name in full the first time. Never write a rank or a seed ("No. 6 Miami", "sixth-ranked", "ranked"): the card shows each team's rank.
 Answer with only this JSON inside <json></json> tags:
-{"title": "a headline for the day, 5-10 words, naming its biggest result or performance", "text": "two or three sentences, 35-60 words: the day in short. Lead with what mattered most, then the next thing worth knowing, from another league when there is one", "games": [{"g": 1, "text": "one sentence, 15-28 words: how it was won, who decided it or what it means. The card already shows the teams and the final score, so do not repeat the score"}]}
+{"title": "a headline for the day, 5-10 words, in sentence case (only the first word and names capitalized), naming its biggest result or performance", "text": "two or three sentences, 35-60 words: the day in short. Lead with what mattered most, then the next thing worth knowing, from another league when there is one", "games": [{"g": 1, "text": "one sentence, 15-28 words: how it was won, who decided it or what it means. The card already shows the teams and the final score, so do not repeat the score"}]}
 games: the ${Math.min(5, f.games.length)} most worth knowing about, most important first, from more than one league when more than one played; leave out any game the facts say too little about. Inside the JSON strings, never use double quotation marks.`;
 }
 
@@ -90,6 +91,8 @@ const BEAT = "(?:beats?|beating|defeat(?:s|ed|ing)?|top(?:s|ped|ping)?|edge[sd]?
 const LOST = "(?:los(?:es|t|ing) to|f(?:alls?|ell|alling) to)";
 const HOLLOW = /\b(today|tonight|yesterday|last night|the facts|on paper|this recap)\b/i;
 const FREE = /^(League|Ten|East|West|North|South|Conference|Cup|Bowl|Playoffs?|Championship|Division|State|Football|Basketball|Hockey|Soccer|Saturday|Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|December|January|February|March|April|May|June|July|August|September|October|November|Eve|Day)$/;
+const PERFECT = /\b(unbeaten|undefeated|perfect (season|start|record))\b/i;
+const CLAIMS = [[PERFECT], [/\bwinless\b/i], [/\bregular season\b/i], [/\b(season|career)[- ](high|best)\b/i], [/\b(late|in the final (seconds|minutes?|moments))\b/i], [/\b(buzzer|walk-?off|last-second)\b/i], [/\b(comeback|c(?:ame|ome|omes|oming) from behind|rall(y|ied|ies))\b/i], [/\b(first|only) time\b/i], [/\b(record|history|historic)\b/i]];
 const words = (g) => [...new Set([g.away, g.home].concat(g.loc || []))].filter(Boolean);
 const sides = (g) => ({ a: [...new Set([g.away, (g.loc || [])[0], (g.loc || [])[1]])].filter(Boolean), h: [...new Set([g.home, (g.loc || [])[2], (g.loc || [])[3]])].filter(Boolean) });
 const has = (s, names) => names.some((n) => new RegExp("(^|[^\\w])" + esc(n) + "(?![\\w])").test(s));
@@ -105,12 +108,14 @@ export function wrongLine(s, gs, stars) {
   const nums = (s.replace(/\b\d+(?:-\d+)+\b/g, " ").match(/\d+(?:\.\d+)?/g) || []);
   for (const n of nums) if (!new RegExp("(^|[^\\d.])" + esc(n) + "(?!\\.?\\d)").test(blob)) return "a number that isn't in the facts: " + n;
   for (const w of s.toLowerCase().match(/[a-z]+/g) || []) if (WORDS[w] && !new RegExp("\\b(" + w + "|" + WORDS[w] + "(st|nd|rd|th)?)\\b", "i").test(blob)) return "a number that isn't in the facts: " + w;
+  // what a season or a finish is called: only when ESPN says it (Dec 30: "finished the regular season unbeaten at 14-0", which counted the bowl win)
+  for (const [w, ok] of CLAIMS) if (w.test(s) && !(ok || w).test(blob)) return "a claim that isn't in the facts: " + s.match(w)[0];
   for (const g of use) {   // the winner the wrong way round
     const w = won(g); if (!w) continue; const sd = sides(g), any = (l) => "(?:" + l.map(esc).join("|") + ")", W = any(sd[w]), L = any(sd[w === "a" ? "h" : "a"]);
     if (new RegExp("\\b" + L + "\\b[^.;,]{0,40}\\b" + BEAT + "\\s(?:the |No\\. \\d+ |\\w+-ranked )*" + W + "\\b", "i").test(s) || new RegExp("\\b" + W + "\\b[^.;,]{0,30}\\b" + LOST + "\\s(?:the |No\\. \\d+ |\\w+-ranked )*" + L + "\\b", "i").test(s)) return "the wrong winner: " + g.result;
   }
   // a name the facts don't have: two capitalized words in a row whose last one appears nowhere
-  for (const m of s.matchAll(/(?<![\w.])[A-Z][\w'\u2019.-]+ (?=([A-Z][\w'\u2019-]+))/g)) { const n = m[1].replace(/['\u2019]s?$/, ""); if (!FREE.test(n) && blob.indexOf(n) < 0) return "a name that isn't in the facts: " + m[0] + m[1]; }
+  for (const m of s.matchAll(/(?<![\w.])[A-Z][\w'\u2019.-]+ (?=([A-Z][\w'\u2019-]+))/g)) { const n = m[1].replace(/['\u2019]s?$/, ""); if (!FREE.test(n) && blob.toLowerCase().indexOf(n.toLowerCase()) < 0) return "a name that isn't in the facts: " + m[0] + m[1]; }
   const teams = use.flatMap((g) => { const sd = sides(g); return [{ key: g.aa, names: sd.a }, { key: g.ha, names: sd.h }]; }), players = {};
   use.forEach((g) => (g.leaders || []).forEach((l) => { const m = /^([^:]+): (\D+?) \d/.exec(l); if (m) players[m[2].trim()] = m[1]; }));
   return wrongTeamLine(s, teams, players) || "";
@@ -119,9 +124,11 @@ export function wrongLine(s, gs, stars) {
 // ESPN's headlines and its scoreboard can give a team two different ranks (Miami, Dec 30: "No. 6" and 7), and DJ's rule is a small number
 // beside the team, never "No. 6 Miami": ranks stay on the card
 const noRank = (t) => String(t || "").replace(/\b(?:No\. ?\d{1,2}|[Nn]umber \d{1,2}|(?:\d{1,2}(?:st|nd|rd|th)|[A-Za-z]+(?:th|st|nd|rd))-(?:ranked|seeded)) (?=[A-Z])/g, "").replace(/(^|[.!?]\s+)([a-z])/g, (m, a, b) => a + b.toUpperCase());
+// the headline when Slate's own can't be used: "Utah beats Miami, 35-18"
+function plainTitle(g) { const l = g.loc || [], w = won(g), a = l[0] || g.away, h = l[2] || g.home; return w === "a" ? `${a} beats ${h}, ${g.as}-${g.hs}` : w ? `${h} beats ${a}, ${g.hs}-${g.as}` : `${h} and ${a} finish level, ${g.hs}-${g.as}`; }
 // Claude's answer -> the document to save, or null when too little is left. dropped: what was left out and why
 export function checkRecap(ans, facts, date, at) {
-  const dropped = [], keep = (t, gs) => sentences(noRank(cleanText(t, true))).filter((s) => { const why = wrongLine(s, gs, facts.stars); if (why) dropped.push(why + " | " + s); return !why; }).join(" ").trim();
+  const dropped = [], keep = (t, gs) => sentences(noRank(cleanText(t, true))).filter((s) => { const why = wrongLine(s, gs, facts.stars); if (why) dropped.push(why + " | " + s); return !why; }).join(" ").trim().replace(/^(?:Elsewhere|Meanwhile|Also|Then),? (\w)/, (m, c) => c.toUpperCase());   // a sentence left on its own doesn't open with "Elsewhere"
   const games = [], seen = {};
   (Array.isArray(ans.games) ? ans.games : []).slice(0, 6).forEach((x) => {
     const g = facts.games.find((y) => y.g === Number((x || {}).g)); if (!g || seen[g.ev]) return; seen[g.ev] = 1;
@@ -129,7 +136,7 @@ export function checkRecap(ans, facts, date, at) {
   });
   const text = keep(ans.text, facts.games); let title = noRank(String(ans.title || "")).trim().replace(/\.$/, "");
   const bad = !title || title.length > 90 ? "no usable title" : wrongLine(title, facts.games, facts.stars);
-  if (bad) { dropped.push(bad + " | " + title); title = facts.games[0].result.replace(" beat ", " beats "); }
+  if (bad) { dropped.push(bad + " | " + title); title = plainTitle(facts.games[0]); }
   if (!text) return { doc: null, dropped };
-  return { doc: { v: 1, date, at, title, text, games, stars: facts.stars, finals: facts.finals, writing: null, fc: dropped.slice(0, 20) }, dropped };
+  return { doc: { v: V, date, at, title, text, games, stars: facts.stars, finals: facts.finals, writing: null, fc: dropped.slice(0, 20) }, dropped };
 }
