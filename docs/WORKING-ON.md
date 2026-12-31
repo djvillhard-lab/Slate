@@ -6,3 +6,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
+| DJ | Game of the day ranking: closer games | scripts/slates.py, scripts/gotd.py, 239-gotd-pick.js | Dec 31, 21:40 |
