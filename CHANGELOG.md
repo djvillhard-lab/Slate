@@ -7,7 +7,7 @@ From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last nu
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
 ## 4.28.3 (Dec 31, 2026)
-TestFlight: 4.28.2, new build (DJ said yes, Dec 31: "Yes, build it now")
+TestFlight: 4.28.2, no new build (web only)
 - Game of the day: afternoon NFL games and ranked college games now compete with primetime NFL on one scale (DJ: "it still chose primetime nfl instead of the bears lions game which is clearly bigger. Also a huge wcbb game that I'd put above slates pick"). The two teams' records or ranks count most, and primetime is a boost.
 - Sunday, Jan 3: Lions at Bears leads, then South Carolina at Texas, then Broncos at Patriots.
 - Explore, Make Picks and Suggestions use the same order.
