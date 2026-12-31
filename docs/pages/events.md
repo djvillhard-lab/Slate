@@ -140,3 +140,6 @@ day's `lineup.added` with the games; `computeSlate` skips `ev-` ids (they aren't
   a time (`matches/<id>/` has sets and this set's legs), and spreads the reads left over the play left that day (`liveGap`). 429 waits for retry-after. The score that's further along wins, Bzzoiro's or Wikipedia's.
   Next year: the dates in `liveRead` and the Jan 1 gate in `dartsRoute`.
 - 4.29.3: Wikipedia answers the worker with 429 at times (shared server addresses), so the last good answer is kept a day at the edge and by the page. `at` = when it was read.
+- 4.36.0: a darts player's page (`dartsPlayer` in 167-darts.js, in the shared player sheet of 134-player.js), opened by `dartsTap` on names and flags. `/api/darts?v=all` = every match this year
+  (the match number gives the round), `?v=player&n=<name>` = the facts box from their Wikipedia page, tried as "<name>" then "<name> (darts player)". Not on it: 180s and checkout rates (no free source).
+  The name chips in Slate rules still star a player; they don't open the page.

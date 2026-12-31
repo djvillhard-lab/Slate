@@ -6,6 +6,15 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.36.0 (Dec 31, 2026)
+TestFlight: 4.28.2, no new build (web only)
+
+What's new: darts player pages (DJ: "Allow selecting players names and seeing their player page, anywhere where the player is listed").
+- Tap a darts player's name or flag on a slate or All games card, in a match's quick look, or in the Standings bracket or rankings to open their page. Tapping anywhere else on a card still opens the quick look.
+- The page has their world ranking and prize money, next match, every match at this World Championship with the score and three-dart average, and a short profile: nickname, home town, darts, walk-on music and best results at the big events. A star at the top adds them to your players.
+- Opponents' names on the page open their pages too.
+- Cor Dekker's flag is Norway's (it was the Netherlands').
+
 ## 4.35.0 (Dec 31, 2026)
 TestFlight: 4.28.2, no new build (web only)
 
