@@ -6,7 +6,7 @@
 // Football is in this file; basketball's and hockey's plays, moments and numbers are in read-hoops.js and read-hockey.js, the callouts for all three in read-fun.js.
 import { hoopsGame, hoopsCut, hoopsMoment, hoopsFacts, hoopsNums, hoopsStars, HOOPS_WORDS } from "./read-hoops.js";
 import { hockeyGame, hockeyCut, hockeyMoment, hockeyFacts, hockeyNums, hockeyStars, HOCKEY_WORDS } from "./read-hockey.js";
-import { pastFill, pastSay } from "./read-past.js";
+import { pastFill, pastSay, evenScores } from "./read-past.js";
 import { funFacts, aroundOf, kindOf, KINDS, ONCE } from "./read-fun.js";
 
 export const RD_V = 5;                       // the instructions' version, kept with each read
@@ -85,6 +85,9 @@ export function readGame(sum) {
     }
   }
   // possessions: each starts when a kickoff, a punt, a turnover or a missed kick hands the ball over. start = the play that did it
+  // the newest plays can't be checked against later ones yet: more than a conversion's points with no scoring play beside it isn't believed until three plays agree
+  evenScores(plays).forEach((x, i) => { x.i0 = i; });
+  for (let k = Math.max(1, plays.length - 3); k < plays.length; k++) { const x = plays[k], w = plays[k - 1]; if (x.away + x.home - w.away - w.home > 2 && !x.score && !plays.slice(Math.max(1, k - 3), k).some((y) => y.score && y.away === plays[y.i0 - 1].away && y.home === plays[y.i0 - 1].home)) { x.away = w.away; x.home = w.home; } }
   const poss = []; let cur = null;
   plays.forEach((x, i) => {
     x.i = i;
@@ -205,7 +208,9 @@ export function readFacts(G, reads, last, past, stop) {
   let hot = 0; while (hot < old.length && SCORE.test(old[old.length - 1 - hot].done)) hot++; if (hot >= 2) add(`The ${o} have scored on each of their latest ${hot} drives.`);
   // points in a row by one team
   let run = 0, who = ""; for (let k = G.plays.length - 1; k > 0; k--) { const a = G.plays[k], b = G.plays[k - 1], da = a.away - b.away, dh = a.home - b.home; if (da > 0 || dh > 0) { const w = da > 0 ? A.name : H.name; if (who && w !== who) break; who = w; run += Math.max(da, dh); } }
-  if (run >= 10) add(`The ${who} have scored the last ${run} points.`);
+  // a score that isn't on the board yet (the points can arrive a play or two late) may have ended the run: say nothing until it is
+  const late = G.plays.slice(-3).some((x) => x.score && x.i && x.away === G.plays[x.i - 1].away && x.home === G.plays[x.i - 1].home && L.away === x.away && L.home === x.home);
+  if (run >= 10 && !late) add(`The ${who} have scored the last ${run} points.`);
   // one team's side of it: habits, receivers and runners, the quarterback, sacks taken, big gains, trips near the end zone
   const about = (O, D) => {
     const o = O.name, df = D.name, mine = snaps.filter((x) => x.off === O.id), old = G.poss.filter((x) => x.off === O.id && x.done && x.plays.length);
@@ -375,7 +380,9 @@ const HOOPS = { game: (sum, path) => Object.assign(hoopsGame(sum, path), { nba: 
 const HOCKEY = { game: (sum) => hockeyGame(sum), cut: hockeyCut, moment: hockeyMoment, facts: hockeyFacts, nums: hockeyNums, stars: hockeyStars, max: 4 };
 export const kitOf = (path) => (/^football\//.test(path) ? FOOT : /^hockey\//.test(path) ? HOCKEY : HOOPS);
 // what the page gets: every line so far, oldest first. Lines from before Dec 30, 2026 have no kind, and any prediction they made is left out
-const shown = (reads) => reads.filter((x) => x.text).map((x) => ({ pid: x.pid, text: x.text, at: x.at, k: KINDS[x.k] ? x.k : "" }));
+// FIXED: lines that turned out wrong, by play, with what they should have said (Miami at Utah, Dec 30, 2026: it said "the last 14 points"; it was 7)
+const FIXED = { "401874299486": "The Utes' offense still comes in bursts: an 85-yard gain is one of only 2 plays of 20 or more." };
+const shown = (reads) => reads.filter((x) => x.text).map((x) => ({ pid: x.pid, text: FIXED[x.pid] || x.text, at: x.at, k: KINDS[x.k] ? x.k : "" }));
 // a tuning run may bring the lines a replay has shown so far
 const prevOf = (p) => (Array.isArray(p) ? p : []).slice(-RD_GAME).map((x) => ({ pid: String(x.pid || ""), poss: String(x.poss || ""), text: clean(x.text).slice(0, 200), k: String(x.k || "").slice(0, 10), at: String(x.at || "").slice(0, 30), quiet: x.quiet ? 1 : 0, stop: x.stop ? 1 : 0, on: (Array.isArray(x.on) ? x.on : []).slice(0, 3).map((t) => String(t).slice(0, 80)) }));
 

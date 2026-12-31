@@ -1,6 +1,21 @@
 // Slate's analysis, everything from before today: each team's season rates and results, and each star's earlier games, background and career numbers.
 // All of it comes from ESPN, each thing is read once a game and kept with the game's lines (read.js). Never this game's own numbers.
 
+// The score on each play, made safe to count from. ESPN sometimes files a play with a later score on it, or an old one: on Dec 30, 2026 a 2-yard run in Miami
+// at Utah carried 14 points before the touchdown that made it 14, so one touchdown was counted twice ("the last 14 points"; it was 7). A team's score never
+// goes down, so the longest run of plays that agree with that is kept, and any play outside it takes the score of the kept play before it. When two
+// versions fit equally well, the newest plays win (a touchdown that was taken back)
+export function evenScores(plays) {
+  for (const k of ["away", "home"]) {
+    const v = plays.map((x) => x[k]); if (!v.some((n, i) => i && n < v[i - 1])) continue;
+    const len = [], from = []; let end = 0;
+    for (let i = 0; i < v.length; i++) { let b = -1; for (let j = i - 1; j >= 0; j--) if (v[j] <= v[i] && (b < 0 || len[j] > len[b])) b = j; from[i] = b; len[i] = b < 0 ? 1 : len[b] + 1; if (len[i] >= len[end]) end = i; }
+    const ok = new Set(); for (let i = end; i >= 0; i = from[i]) ok.add(i);
+    let last = 0; plays.forEach((x, i) => { if (ok.has(i)) last = v[i]; else x[k] = last; });
+  }
+  return plays;
+}
+
 const num = (s) => { const n = parseFloat(String(s == null ? "" : s).replace(/,/g, "")); return isNaN(n) ? null : n; };
 const get = (u) => fetch(u, { cf: { cacheTtl: 3600 } }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const TEAM = { football: { third: "thirdDownConvPct", rz: "redzoneTouchdownPct", ppg: "totalPointsPerGame", sacks: "defensive/sacks", g: "teamGamesPlayed" }, basketball: { p3: "threePointPct", ppg: "avgPoints", to: "avgTurnovers", or: "avgOffensiveRebounds" }, hockey: { gf: "goals", ga: "avgGoalsAgainst", sog: "shotsTotal", g: "general/games" } };

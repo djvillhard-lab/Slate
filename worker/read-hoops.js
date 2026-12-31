@@ -2,7 +2,7 @@
 // ESPN's summary turned into plays, the moments worth a line, and the numbers Claude is given.
 // Everything is counted from ESPN's own plays and box score. read.js does the rest (pace, writing, checking, saving) the same way for both sports.
 
-import { pastSay } from "./read-past.js";
+import { pastSay, evenScores } from "./read-past.js";
 
 const clean = (s) => String(s || "").replace(/\s+/g, " ").trim();
 const secs = (c) => { const m = /^(\d+):(\d+)/.exec(String(c || "")); return m ? +m[1] * 60 + +m[2] : parseFloat(c) || 0; };
@@ -35,6 +35,7 @@ export function hoopsGame(sum, path) {
     if (x.kind === "sub") { const ps = (p.participants || []).map((q) => String((q.athlete || {}).id || "")); if (/enters the game for/i.test(t)) { x.in = ps[0]; x.out = ps[1]; } else if (/subbing out/i.test(t)) x.out = ps[0]; else x.in = ps[0]; }
     plays.push(x);
   }
+  evenScores(plays).forEach((x) => { x.lead = x.home - x.away; });
   return { sport: "hoops", teams, sides, names, box, tbox, plays, men, reg: men ? 2 : 4, live: ty.state === "in", over: ty.state === "post", brk: /half ?time|^half$|^end of|delay/i.test(clean(ty.shortDetail || ty.detail)) };
 }
 // the same summary as it stood after its first n plays (tuning on finished games)

@@ -1,7 +1,7 @@
 // Slate's analysis for hockey (4.7.0; DJ, Dec 29, 2026: "Add new hockey live feed and analysis for everyone"): the hockey half of worker/read.js.
 // ESPN's summary turned into plays, the moments worth a line, and the numbers Claude is given.
 // ESPN's play clock counts up from the start of a period; everything here is turned into time left, like the score bar.
-import { avgOf } from "./read-past.js";
+import { avgOf, evenScores } from "./read-past.js";
 
 const clean = (s) => String(s || "").replace(/\s+/g, " ").trim();
 const secs = (c) => { const m = /^(\d+):(\d+)/.exec(String(c || "")); return m ? +m[1] * 60 + +m[2] : 0; };
@@ -30,6 +30,7 @@ export function hockeyGame(sum) {
     // goals in ESPN's text: "Tyler Bertuzzi Goal (8) Snap Shot, assists: ..."
     plays.push(x);
   }
+  evenScores(plays).forEach((x) => { x.lead = x.home - x.away; });
   return { sport: "hockey", teams, sides, names, box, tbox, final, plays, playoffs, live: ty.state === "in", over: ty.state === "post", brk: /intermission|^end of|delay/i.test(clean(ty.shortDetail || ty.detail)) };
 }
 // the same summary as it stood after its first n plays (tuning on finished games)
