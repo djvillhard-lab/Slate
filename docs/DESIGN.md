@@ -111,7 +111,6 @@ Short (0.15–0.3s), and none at all with Reduce Motion (`@media (prefers-reduce
 pulse is the only motion that loops. One exception, asked for by DJ (Dec 25, 2026): the falling snow a person turns
 on with the slate's snowflake button (`021-snow.js`). Daily visuals (`292-scenes.js`, DJ, Dec 27, 2026) may take the
 screen for about 5 seconds, once a day, when their game scrolls into view; a tap skips them and they never loop.
-A popup someone opens for fun (LeBron's birthday, `293-birthday.js`, DJ, Dec 30, 2026) may move for as long as it is open.
 
 ## Words
 - Plain and specific, sentence case: "Starts 7:20 PM", "Live · Q3 5:12", "Final", "5 of last 6", "Show all 12".

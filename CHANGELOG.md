@@ -6,6 +6,10 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.26.4 (Dec 31, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- LeBron's birthday banner and popup are out of the app now that his birthday is over (DJ: "Remove it tomorrow"). A copy is saved so it can come back next year.
+
 ## 4.26.3 (Dec 31, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Day recap on Explore: it called Auburn's Gator Bowl win, a morning kickoff, a "big-play night". Slate now says night or afternoon only when ESPN does. Wednesday's recap is written again.

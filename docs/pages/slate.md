@@ -2,11 +2,8 @@
 Last updated: Nov 17, 2026, 3.77.0
 
 ## Done
-- 4.20.0 (DJ, Dec 30: "Add something special for LeBron's birthday ... a banner that says to press it"): `293-birthday.js` +
-  `styles/147-birthday.css`, Dec 30, 2026 only (`BD_DAY`), for everyone, Simple mode too since 4.20.2 (DJ: "for everyone today"). ESPN's headshot, never edited; the rest is
-  drawn. The popup is a `.sheet-backdrop.open`, so swipes and the Game of the day visual wait while it's up. Banner order: first of all, all day, until its
-  ✕ is tapped (4.20.4, DJ; `slate-bday-lbj` = "hid" on that phone). **To do after Dec 30:** delete both files, the `bdCard` call in
-  `renderLineup`, the one in `smHome` (287-simple.js), the line in shell.html and this feature's line in DESIGN.md, or reuse it for the next birthday.
+- 4.20.0 to 4.20.4 (DJ, Dec 30): LeBron's birthday banner and popup, that day only. DJ wanted it for everyone (Simple mode too), ahead of every
+  other banner, up until its ✕ was tapped. Taken out Dec 31 on his yes; the code and how to bring it back: `docs/retired/birthday.js`.
 - 4.0.8 (DJ, Dec 29: "Do both", raise the size limit for now and clear out unused code, then lower it again): app-wide cleanup, limit back at
   728 / 2,430 KB (757 / 2,527 since that evening, DJ's yes). How it was found: functions nothing can reach, pages nothing opens (Player rankings), style rules for classes nothing makes, and
   style settings the same selector always overrides later. Paused features live in `docs/retired/` now, each with how to bring it back.

@@ -1,3 +1,13 @@
+// LeBron's birthday banner and popup (DJ, Dec 30, 2026; Web 4.20.0 to 4.20.4). Shown that day only, taken out Dec 31 to free room
+// ("Remove it tomorrow"). To bring it back, for him or someone else:
+// 1. Put the code below in src/app/293-birthday.js and the styles at the end in src/styles/147-birthday.css, with a
+//    {{styles/147-birthday.css}} line in src/shell.html.
+// 2. Set BD_DAY, and update the age and season line, the headshot (BD_IMG), the balloons, the team (its game and cake color), and use a new BD_KEY,
+//    so people who closed the last one see it.
+// 3. In renderLineup (170-slate-page.js) put "td && bdCard()" first in the banner list. In smHome (287-simple.js), before the live/next/done
+//    lists: var bd = state.date === t && bdCard(true); if (bd) body.appendChild(bd);
+// 4. DESIGN.md, Motion: a popup someone opens for fun may move for as long as it is open.
+
   // ---------- LeBron's birthday (DJ, Dec 30, 2026) ----------
   // "a banner that says to press it and it'll be a LeBron head popup saying happy birthday with a fun visual". Today's slate, that
   // day only, for everyone. His face is ESPN's own headshot, never edited: the cake, balloons, chalk and confetti are drawn around
@@ -53,3 +63,39 @@
     b.addEventListener("touchmove", function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
     b.tabIndex = -1; b.focus({ preventScroll: true }); setTimeout(function () { bdToss(false); }, 650);
   }
+
+/* ---- styles/147-birthday.css ----
+// LeBron's birthday, Dec 30, 2026 (293-birthday.js): the banner's little photo and the popup. Can go after the day. 
+.bd-go img { width: 44px; height: 44px; flex: none; border-radius: 50%; object-fit: cover; object-position: 50% 30%; background: #1d428a; }
+#bday { flex-direction: column; align-items: center; justify-content: center; overflow: hidden; box-sizing: border-box; padding: calc(max(16px, env(safe-area-inset-top, 0px)) + 28px) 16px calc(max(16px, env(safe-area-inset-bottom, 0px)) + 8px) 16px; background: radial-gradient(circle at 50% 55%, #1c3f86, #081229 75%) !important; color: #fff; text-align: center; outline: 0; animation: bdIn .25s ease-out; z-index: 46 !important; }
+#bday > * { position: relative; }
+#bday h3 { margin: 0; font-size: 28px; line-height: 1.1; font-weight: 800; font-stretch: 112%; color: #fff; }
+#bday p { margin: 6px 0 0; font-size: 15px; font-weight: 700; color: #d5def0; }
+#bday .bd-gm { margin-top: 2px; font-size: 13px; }
+#bday .bd-rays { position: absolute; left: 50%; top: 55%; width: 220vmax; height: 220vmax; margin: -110vmax 0 0 -110vmax; background: repeating-conic-gradient(rgba(242,191,63,.17) 0 9deg, transparent 9deg 24deg); -webkit-mask-image: radial-gradient(#000, transparent 42%); mask-image: radial-gradient(#000, transparent 42%); animation: bdSpin 80s linear infinite; }
+.bd-stage { flex: 0 1 460px; min-height: 0; width: 100%; max-width: 430px; margin-top: 12px; cursor: pointer; }
+.bd-stage svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.bd-stage text { font: 900 118px var(--font); fill: url(#bd-au); stroke: #9a6508; stroke-width: 2; }
+.bd-man { animation: bdMan .9s cubic-bezier(.2,1.5,.4,1) .25s both; }
+.bd-bl { animation: bdUp .9s ease-out both, bdBob 3.4s ease-in-out 1s infinite alternate; }
+.bd-bl.b { animation-delay: .15s, 1.6s; }
+.bd-fl { transform-box: fill-box; transform-origin: 50% 100%; animation: bdFl .5s ease-in-out infinite alternate; }
+.bd-stage i { position: absolute; left: 50%; pointer-events: none; opacity: 0; }
+.bd-puff { top: 72%; width: var(--s); height: var(--s); margin: calc(var(--s) / -2); border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.85), rgba(255,255,255,.3) 45%, transparent 70%); animation: bdPuff 1.7s ease-out; }
+.bd-conf { top: 72%; left: calc(50% + var(--x)) !important; width: 8px; height: 13px; border-radius: 1px; background: var(--c); animation: bdConf 2.6s linear; }
+.bd-foot { display: flex; gap: 8px; width: 100%; max-width: 430px; margin-top: 16px; }
+.bd-foot button { flex: 1; min-height: 48px; border-radius: 16px; font: 800 16px var(--font); color: #fff; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28); }
+.bd-foot .bd-toss { flex: 2; background: #fff; color: #10275a; }
+@keyframes bdIn { from { opacity: 0; } }
+@keyframes bdSpin { to { transform: rotate(360deg); } }
+@keyframes bdMan { from { transform: translateY(250px); } }
+@keyframes bdUp { from { opacity: 0; transform: translateY(260px); } }
+@keyframes bdBob { from { transform: rotate(-1.5deg); } to { transform: translateY(-9px) rotate(1.5deg); } }
+@keyframes bdFl { from { transform: scale(.85,.8) rotate(-4deg); } to { transform: scale(1.05,1.15) rotate(4deg); } }
+@keyframes bdPuff { 0% { opacity: 0; transform: scale(.3); } 18% { opacity: .95; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(2.1); } }
+@keyframes bdConf { 0% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(.1,.7,.4,1); } 35% { opacity: 1; transform: translate(calc(var(--dx) * .7), var(--up)) rotate(calc(var(--r) * .4)); animation-timing-function: cubic-bezier(.5,0,.9,.7); } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)); } }
+// first in line that day, even before a new iPhone version; bigger words in Simple mode 
+#view-lineup:has(.bd-1) > #app-upd { display: none; }
+#lineup-body > .bd-1.app-upd { display: flex !important; }
+#sm .bd-1 { margin: 0; } #sm .bd-1 b { font-size: 1.3em; } #sm .bd-1 em { font-size: 1.1em; }
+*/
