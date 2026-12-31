@@ -1,12 +1,15 @@
 # Matchup page (game detail)
-Last updated: Dec 31, 2026, 4.32.1
+Last updated: Dec 31, 2026, 4.33.0
 
 ## Done
-- 4.32.1 (DJ: "Slate is showing the wrong mizzou QB"): ESPN has no depth charts, injuries or transactions for college football, and keeps
-  players who left as active. `BX_BOWL` in `110-box-score.js` is a hand-kept list for bowls, by ESPN team id: `til`, `qb`, `out`. It feeds the
-  starter (`bxDepth`), the injury report and leaders (`bxBowlOut`), and the scoreboard's quick look players (`qlLearn`). To add a game: check
-  team news (Covers' bowl opt-out tracker plus a local story naming the starter), ids from ESPN's team roster. Left out because news wasn't
-  settled on Dec 31: Ohio QB Nick Poulos (hurt; Levi Davis if he can't go), LSU QB Sam Leavitt (expected to play).
+- 4.33.0 college starting QBs (DJ picked "Build both parts", Dec 31, after "Slate is showing the wrong mizzou QB"): ESPN has no depth charts,
+  injuries or transactions for college football and keeps players who left as active. `worker/qbcheck.js` searches the news on game day (from 7 AM
+  Central, and 100 minutes before kickoff) and falls back to who started the last game (first passer in ESPN's play-by-play). The answer is in
+  `live/cfb-qb`, what each look found, dropped and cost in `live/cfb-qb-log` (both readable with the public key). The app gets it through `/api/depth`:
+  `bxDepth` (starter), `bxCollegeOut` (injury report and leaders), `BX_SAT` (scoreboard leaders in `qlLearn`).
+  Checked before saving: the page must be one the search returned; a change of starter needs a page that names him or two sites that expect him; "out"
+  needs a reason. To correct one by hand: `BY_HAND` in worker/qbcheck.js (used when the news check has nothing for that team). `QB.ONCE`: a new label checks the next three days at once.
+  Test, Dec 31, 8 games: Haiku 4.3 cents a look, Sonnet 7.8; both named all 16 starters, Sonnet found more players out, so bowls use Sonnet and the regular season Haiku.
 - 4.23.2 (DJ said yes, Dec 30): the favorite star beside a long name on the poster was cut off. `posterFit` (140-game.js) adds `.fv-in`
   when the star has no room beside the centered name: name and star are centered together and both names shrink a little to fit.
 - Header: league, teams (tap for team page), status, standings, location, Add to slate, Live feed button.

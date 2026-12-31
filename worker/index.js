@@ -422,7 +422,7 @@ export default {
       if (!/^football\/(nfl|college-football)$/.test(path) || !/^\d{1,6}$/.test(team)) return json({ error: "path and team needed" }, 400);
       // 4.33.0: ESPN has none for college, so that answer is the news check's, or the last game's starter (worker/qbcheck.js)
       if (path === "football/college-football") {
-        const k2 = new Request("https://slate.cache/depth/v2/cfb/" + team), had = await caches.default.match(k2); if (had) return had;
+        const k2 = new Request("https://slate.cache/depth/v3/cfb/" + team), had = await caches.default.match(k2); if (had) return had;
         const r2 = new Response(JSON.stringify(await depthCollege(team, env, getDoc)), { headers: { "content-type": "application/json", "cache-control": "public, max-age=300" } });
         ctx.waitUntil(caches.default.put(k2, r2.clone())); return r2;
       }
@@ -1219,7 +1219,7 @@ export class SummaryWorkflow extends WorkflowEntrypoint {
     if (p.kind === "dayrecap") return writeDayRecap(this.env, step, p);
     if (p.kind === "qbcheck") {   // college games whose starting quarterbacks are due a look; one new run for each
       const due = await step.do("qb: which games?", { retries: { limit: 0, delay: "20 seconds" }, timeout: "2 minutes" }, async () => qbStart(this.env));
-      for (const g of due || []) await step.do("qb: start " + g.ev, async () => { await this.env.SUMMARY.create({ params: { kind: "qbgame", g } }); if (g.pass === "once") await this.env.SUMMARY.create({ params: { kind: "qbgame", g: Object.assign({}, g, { trial: true, model: "sonnet" }) } }); return true; });
+      for (const g of due || []) await step.do("qb: start " + g.ev, async () => { await this.env.SUMMARY.create({ params: { kind: "qbgame", g } }); return true; });
       return;
     }
     if (p.kind === "qbgame") return qbGame(this.env, step, p.g, { getDoc, putDoc, patchDoc, askClaude, logUsage });

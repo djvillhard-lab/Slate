@@ -296,6 +296,7 @@ def main():
         return handle
 
     def depth_local(route):  # /api/depth (worker/index.js, 3.249.2) answered here the same way, before it's deployed
+        if "college-football" in route.request.url: return route.continue_()  # college: the server's own answer (worker/qbcheck.js)
         try:
             q = urllib.parse.parse_qs(urllib.parse.urlparse(route.request.url).query)
             d = json.loads(urllib.request.urlopen(urllib.request.Request("https://site.api.espn.com/apis/site/v2/sports/%s/teams/%s/depthcharts" % (q["path"][0], q["team"][0]), headers={"User-Agent": "slate-shots"}), timeout=20).read())

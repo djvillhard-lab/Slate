@@ -65,7 +65,7 @@ Elsewhere: `worker/` (API, cron, alerts), `scripts/` (tick.py, score/odds jobs, 
 If a change would break one, stop and tell DJ.
 - **Secrets:** no key, token, passcode or hash in code, commits, workflow inputs or logs.
 - **Server:** anything beyond public sports data checks the passcode (`whoIs`); people touch only their own `u/<id>/`; admin actions check `me.admin`.
-- **Claude costs money:** it runs only on a tap (exceptions: the News write-up, the day recap and Slate's analysis in the Live feed, `docs/STANDARDS.md`), is counted (`logUsage`), and is stopped by the 10-a-day cap (for everyone but DJ) and the daily budget before the call. Nothing else that costs money. Free ESPN data needs no limits.
+- **Claude costs money:** it runs only on a tap (exceptions: the News write-up, the day recap, the college starting QB check and Slate's analysis in the Live feed, `docs/STANDARDS.md`), is counted (`logUsage`), and is stopped by the 10-a-day cap (for everyone but DJ) and the daily budget before the call. Nothing else that costs money. Free ESPN data needs no limits.
 - **Database:** row level security on every table; the public key reads only shared game data; read only needed fields, batched, never in a loop or blind on a timer.
 - **Page:** outside text goes in as text (`el`, `textContent`), never `innerHTML`; data links are https.
 - **iPhone bridge:** accept messages only from Slate's own address; validate every message.

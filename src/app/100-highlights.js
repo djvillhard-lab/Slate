@@ -452,8 +452,8 @@
   // 3.134.6 (DJ: "Please reset all the one liners so I can test the new ones"): once per phone, the one-liners saved on it (finals'
   // lines and preview lines) are dropped, so every line is worked out again with the current rules. Change the stamp to reset again
   (function () { try { if (localStorage.getItem("slate-lines-reset") !== "3.232.1") { localStorage.removeItem("slate-hlc"); localStorage.removeItem("slate-pv"); localStorage.setItem("slate-lines-reset", "3.232.1"); }
-    // 4.32.1: preview lines and quick look players kept from before the bowl list (BX_BOWL), so nobody keeps seeing a QB who left
-    if (localStorage.getItem("slate-bowl-reset") !== "4.32.1") { ["slate-pv", "slate-ql", "slate-qs"].forEach(function (k) { localStorage.removeItem(k); }); localStorage.setItem("slate-bowl-reset", "4.32.1"); }
+    // 4.33.0: preview lines and quick look players kept from before the college QB check, so nobody keeps seeing a QB who left
+    if (localStorage.getItem("slate-bowl-reset") !== "4.33.0") { ["slate-pv", "slate-ql", "slate-qs"].forEach(function (k) { localStorage.removeItem(k); }); localStorage.setItem("slate-bowl-reset", "4.33.0"); }
     // 4.12.4: finals' lines once more, so the ones already on the phone name Box Office's best players too
     if (localStorage.getItem("slate-lines-bo") !== "1") { localStorage.removeItem("slate-hlc"); localStorage.setItem("slate-lines-bo", "1"); } } catch (e) {} })();
   var HLC = (function () { try { var m = JSON.parse(localStorage.getItem("slate-hlc") || "{}") || {}, cut = Date.now() - 3 * 864e5; Object.keys(m).forEach(function (k) { if (!(m[k].at > cut) || !m[k].t || !("mu" in m[k]) || /^[^:]{3,40}: \d+ (passing|rushing|receiving) yds/.test(m[k].t || "")) delete m[k]; }); return m; } catch (e) { return {}; } })();

@@ -6,6 +6,16 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.33.0 (Dec 31, 2026)
+TestFlight: 4.28.2, no new build (web only)
+
+What's new: Slate checks college starting quarterbacks by itself (DJ: "how can slate check automatically", then "Build both parts").
+
+- On game day Slate searches the news for each team's starter and who is sitting out, once from 7 AM Central and again within about 100 minutes of kickoff. It covers bowl and playoff games, games on people's slates and the day's big games, up to 12 a day.
+- Every other college game shows whoever started the team's last game, not the season's top passer.
+- Players sitting out are listed as out with the reason, and don't show as players to watch.
+- A new starter shows only when the coach or a report names him, or two different sites expect him. A change in the last minutes before kickoff can still be missed.
+
 ## 4.32.2 (Dec 31, 2026)
 TestFlight: 4.28.2, no new build (web only)
 - Game of the day: when two games are about as big, the closer one goes first (DJ chose "Yes, favor closer games"). Slate uses the point spread for football and basketball. A game with no spread out yet isn't moved up or down.

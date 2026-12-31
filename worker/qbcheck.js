@@ -3,12 +3,14 @@
 // injury report or transactions for college football, and keeps players who left for the draft or the portal as active.
 //   1. The news: on game day Slate searches the web for each team's starter and the players sitting out, once in the morning and once
 //      shortly before kickoff (bowl and playoff games, games on people's slates, and the day's big games). No tap needed.
+//      Bowls and the playoff use Sonnet (about 8 cents a look, measured Dec 31, 2026: it found more of the players sitting out), the regular
+//      season Haiku (about 4 cents; it named the same starters, all 16 right).
 //   2. The fallback, for every college game: whoever started the team's last game, from ESPN's play-by-play. No Claude, free.
 // Held tight: 12 games a day, two passes a game, one more try when a pass fails, never past the daily budget (index.js).
 // Nothing Claude says is taken on its word (checkQB): a name must be on ESPN's roster, and a page its searches really returned must be behind it.
 // live/cfb-qb = { teams: { ESPN team id: { ev, til, qb: [id, name], by: "news"|"last", src, out: [[id, name, position, why]], at } }, games: { "event|pass": { at, n, fail } } }
 // live/cfb-qb-log = { runs: { "event|pass": what was found, left out, and what it cost } }. The phone gets it all through /api/depth (depthCollege).
-export const QB = { MAX: 12, FROM: 7, PRE: 100, LAST: 5, SEARCHES: 4, ONCE: "2026-12-31a" };   // ONCE: change the label to check the next three days' games right away, once
+export const QB = { MAX: 12, FROM: 7, PRE: 100, LAST: 5, SEARCHES: 4, ONCE: "2026-12-31b" };   // ONCE: change the label to check the next three days' games right away, once
 export const DOC = "live/cfb-qb", LOG = "live/cfb-qb-log";
 // a correction typed in by a person, used only while the news check has nothing for the team: { team id: { til, qb: [id, name], out: [[id, name, position, why]] } }
 export const BY_HAND = {
@@ -19,9 +21,15 @@ export const BY_HAND = {
   "99": { til: "2027-01-03T10:00Z", out: [["5114311", "Jackson Harris", "WR", "draft"], ["5079420", "Trey'Dez Green", "TE", "draft"]] },
 };
 const SITE = "https://site.api.espn.com/apis/site/v2/sports/football/college-football/", MIN = 60000;
-const get = (u, ttl) => fetch(u, { cf: { cacheTtl: ttl || 300 } }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const get = (u, ttl) => fetch(u, { headers: { "user-agent": "Mozilla/5.0 (compatible; Slate)" }, cf: { cacheTtl: ttl || 300 } }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const clean = (s) => String(s || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
 const nameKey = (s) => clean(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b\.?/g, "").replace(/[^a-z]/g, "");
+// a player by name: the same name, or the same last name with one first name the start of the other ("Cam" and "Cameron"), when only one fits
+function match(list, n) {
+  const k = nameKey(n); if (!k) return null; const same = list.filter((p) => nameKey(p.name) === k); if (same.length) return same[0];
+  const cut = (x) => { const w = clean(x).replace(/ (Jr|Sr|II|III|IV)\.?$/, "").split(" "); return [nameKey(w[0]), nameKey(w.slice(1).join(" "))]; }, [a, z] = cut(n), near = list.filter((p) => { const [b, y] = cut(p.name); return y && y === z && a.length > 2 && b.length > 2 && (a.startsWith(b.slice(0, 3)) || b.startsWith(a.slice(0, 3))); });
+  return near.length === 1 ? near[0] : null;
+}
 const ct = (ms) => { const p = {}; new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" }).formatToParts(new Date(ms)).forEach((x) => { p[x.type] = x.value; }); return { day: `${p.year}-${p.month}-${p.day}`, hour: Number(p.hour) }; };
 const inSeason = (day) => { const m = Number(day.slice(5, 7)); return m >= 8 || m === 1; };
 
@@ -79,7 +87,7 @@ export function dueGames(events, done, want, now, once) {
     if (!post && !want.has(id)) continue;
     const team = (x) => ({ id: String(x.team.id), name: clean(x.team.displayName), lead: (x.leaders || []).map((l) => { const p = (l.leaders || [])[0]; return p && p.athlete ? { id: String(p.athlete.id), name: clean(p.athlete.displayName), pos: ((p.athlete.position || {}).abbreviation) || "", cat: clean(l.displayName), v: clean(p.displayValue) } : null; }).filter(Boolean) });
     const rank = (x) => { const r = Number((x.curatedRank || {}).current); return r > 0 && r <= 25 ? 1 : 0; };
-    all.push({ ev: String(e.id), start: e.date, t, note: clean(((c.notes || [])[0] || {}).headline), teams: [team(A), team(H)], w: (post ? 4 : 0) + rank(A) + rank(H) });
+    all.push({ post, ev: String(e.id), start: e.date, t, note: clean(((c.notes || [])[0] || {}).headline), teams: [team(A), team(H)], w: (post ? 4 : 0) + rank(A) + rank(H) });
   }
   // the day's 12: bowls and ranked teams first. The same games keep their place all day, so no 13th is ever added to the bill
   const kept = new Set(Object.keys(done).map((k) => k.split("|")[0])); all.sort((a, b) => (kept.has(b.ev) ? 1 : 0) - (kept.has(a.ev) ? 1 : 0) || b.w - a.w || a.t - b.t);
@@ -122,11 +130,11 @@ For each team give:
 - qb: the full name of the quarterback who will start this game. "" when the pages don't settle it, for example when he is a game-time decision.
 - sure: "named" when the coach or the team said he starts, or a report states it as settled; "expected" when reporters expect or project it; "same" when you found nothing that says last game's starter won't start; "unclear" when it isn't settled.
 - urls: up to 3 pages, exactly as they were in the search results, that say who starts THIS game. [] when sure is "same" or "unclear".
-- out: up to 8 players a page says will NOT play in this game: every quarterback and season leader who is out first, then other starters. Each with "name" (full), "why" ("draft", "portal", "injury", "suspended" or "other") and "url" (the page, exactly as in the results).
+- out: up to 8 players a page says will NOT play in this game: every quarterback and season leader who is out first, then other starters. Each with "name" (full), "why" ("draft", "portal", "injury", "suspended", or "other" when the page gives no reason) and "url" (the page, exactly as in the results).
 
 Rules:
 - It has to be about this game. A page about an earlier game or an earlier season says nothing.
-- Entering the portal or the draft doesn't mean a player is out: some play the bowl. List him in out only when a page says he won't play, has opted out or has left the team. Leave out anyone questionable or probable.
+- Entering the portal or the draft doesn't mean a player is out: some play the bowl. List him in out only when a page says he won't play, has opted out or has left the team. Leave out anyone questionable, probable or still deciding.
 - Never guess and never fill a gap from memory.
 Answer with only <json>{"teams": [{"team": "${g.teams[0].id}", "qb": "...", "sure": "named", "urls": ["https://..."], "out": [{"name": "...", "why": "draft", "url": "https://..."}]}, {"team": "${g.teams[1].id}", "qb": "...", "sure": "named", "urls": [], "out": []}]}</json>`;
 }
@@ -135,18 +143,21 @@ const page = (u) => { try { const x = new URL(String(u)); return /^https?:$/.tes
 export async function checkQB(ans, g, last, people, urls, find) {
   const seen = new Set((urls || []).map(page).filter(Boolean)), res = {}, drop = [];
   for (let i = 0; i < g.teams.length; i++) {
-    const t = g.teams[i], a = ((ans && Array.isArray(ans.teams) && ans.teams) || []).find((x) => String((x || {}).team) === t.id) || {}, who = async (n) => { const k = nameKey(n), h = k && (people[t.id] || []).filter((p) => nameKey(p.name) === k); return h && h.length ? h[0] : k && find ? find(clean(n), t.name) : null; };
+    const t = g.teams[i], a = ((ans && Array.isArray(ans.teams) && ans.teams) || []).find((x) => String((x || {}).team) === t.id) || {}, who = async (n) => match(people[t.id] || [], n) || (nameKey(n) && find ? find(clean(n), t.name) : null);
     const out = [];
     for (const o of (Array.isArray(a.out) ? a.out : []).slice(0, 8)) {
       if (!o || !o.name) continue; if (!seen.has(page(o.url))) { drop.push("no page behind out: " + clean(o.name)); continue; }
-      const p = (people[t.id] || []).find((x) => nameKey(x.name) === nameKey(o.name)); if (!p) { drop.push("not on the roster: " + clean(o.name)); continue; }
-      if (!out.some((x) => x[0] === p.id)) out.push([p.id, p.name, p.pos || "", /^(draft|portal|injury|suspended)$/.test(o.why) ? o.why : "other"]);
+      if (!/^(draft|portal|injury|suspended)$/.test(o.why)) { drop.push("no reason given: " + clean(o.name)); continue; }   // an opt-out list named three Oklahoma players "out, reason not given" (Dec 31, 2026)
+      const p = match(people[t.id] || [], o.name); if (!p) { drop.push("not on the roster: " + clean(o.name)); continue; }
+      if (!out.some((x) => x[0] === p.id)) out.push([p.id, p.name, p.pos || "", o.why]);
     }
     const L = last[i], good = [...new Set((Array.isArray(a.urls) ? a.urls : []).map(String).filter((u) => seen.has(page(u))))], hosts = new Set(good.map((u) => page(u).split("/")[0]));
     let qb = null, by = "last";
     if (a.qb && /^(named|expected)$/.test(a.sure)) {
-      const p = await who(a.qb), same = p && L && p.id === L.id;
-      if (!p) drop.push("QB ESPN doesn't know: " + clean(a.qb)); else if (out.some((x) => x[0] === p.id)) { drop.push("named to start and out: " + p.name); out.splice(out.findIndex((x) => x[0] === p.id), 1); }
+      let p = await who(a.qb); const same = p && L && p.id === L.id;
+      // a name ESPN can't match still counts when the pages do: he is shown by name, without numbers or a photo, never last game's starter instead
+      if (!p && /^[A-Z][\w.'’-]+(?: [A-Z][\w.'’-]+){1,3}$/.test(clean(a.qb))) { drop.push("QB ESPN doesn't know: " + clean(a.qb)); p = { id: "n-" + nameKey(a.qb), name: clean(a.qb) }; }
+      if (!p) drop.push("no usable name: " + clean(a.qb).slice(0, 60)); else if (out.some((x) => x[0] === p.id)) { drop.push("named to start and out: " + p.name); out.splice(out.findIndex((x) => x[0] === p.id), 1); }
       // a change from last game's starter needs the team's word, or two different sites that expect it
       else if (!same && !(a.sure === "named" ? good.length : hosts.size >= 2)) drop.push("not enough behind a change to " + p.name + " (" + a.sure + ", " + hosts.size + " sites)");
       else { qb = [p.id, p.name]; if (good.length) by = "news"; }
@@ -165,17 +176,21 @@ export async function qbGame(env, step, g, h) {
       g.teams.forEach((t, i) => { const l = [].concat(...(((ros[i] || {}).athletes) || []).map((x) => x.items || [])).map((a) => ({ id: String(a.id), name: clean(a.displayName), pos: ((a.position || {}).abbreviation) || "" })); t.lead.concat(last[i] ? [{ id: last[i].id, name: last[i].name, pos: "QB" }] : []).forEach((x) => { if (!l.some((y) => y.id === x.id)) l.push({ id: x.id, name: x.name, pos: x.pos }); }); people[t.id] = l; });
       return { last, people };
     });
-    const res = await step.do("qb: ask Claude", { retries: { limit: 0, delay: "10 seconds" }, timeout: "5 minutes" }, async () => { const t0 = Date.now(), r = await h.askClaude(env, qbPrompt(g, f.last, g.teams.map((t) => f.people[t.id].filter((p) => p.pos === "QB").map((p) => p.name))), 3000, QB.SEARCHES, g.model === "sonnet" ? { effort: "low", search1: true } : { effort: "low", model: "claude-haiku-5-5" }); return { ans: r.ans, usage: r.usage, urls: [...new Set(r.urls || [])], model: r.model || "", why: r.why || "", secs: Math.round((Date.now() - t0) / 1000) }; });
+    const res = await step.do("qb: ask Claude", { retries: { limit: 0, delay: "10 seconds" }, timeout: "5 minutes" }, async () => { const t0 = Date.now(), r = await h.askClaude(env, qbPrompt(g, f.last, g.teams.map((t) => f.people[t.id].filter((p) => p.pos === "QB").map((p) => p.name))), 3000, QB.SEARCHES, g.post || g.model === "sonnet" ? { effort: "low", search1: true } : { effort: "low", model: "claude-haiku-5-5" }); return { ans: r.ans, usage: r.usage, urls: [...new Set(r.urls || [])], model: r.model || "", why: r.why || "", secs: Math.round((Date.now() - t0) / 1000) }; });
     await step.do("qb: log cost", async () => { try { await h.logUsage(env, "qb", res.usage || {}, res.model || null, !res.ans); } catch (e) {} return true; });
     if (!res.ans) throw new Error(res.why || "no answer");
     const out = await step.do("qb: check", opt, async () => checkQB(res.ans, g, f.last, f.people, res.urls, async (n, team) => {
-      const s = await get("https://site.web.api.espn.com/apis/search/v2?limit=5&type=player&query=" + encodeURIComponent(n), 3600), c = [].concat(...((s || {}).results || []).filter((x) => x.type === "player").map((x) => x.contents || [])).find((x) => nameKey(x.displayName) === nameKey(n) && x.subtitle === team && x.sport === "football"), id = c && /a:(\d+)/.exec(c.uid || "");
-      return id ? { id: id[1], name: clean(c.displayName), pos: "QB" } : null; }));
+      for (const base of ["site.web.api.espn.com", "site.api.espn.com"]) {
+        const x = await get("https://" + base + "/apis/search/v2?limit=5&query=" + encodeURIComponent(n), 3600), c = [].concat(...((x || {}).results || []).filter((y) => y.type === "player").map((y) => y.contents || [])).find((y) => nameKey(y.displayName) === nameKey(n) && y.subtitle === team && y.sport === "football"), id = c && /a:(\d+)/.exec(c.uid || "");
+        if (id) return { id: id[1], name: clean(c.displayName), pos: "QB" };
+        console.log("qb search", base, n, x ? (x.totalFound || 0) + " found" : "no answer");
+      }
+      return null; }));
     const u = res.usage || {}, log = { at: new Date().toISOString(), game: g.teams.map((t) => t.name).join(" vs "), model: res.model || "sonnet", in: u.input_tokens, out: u.output_tokens, search: (u.server_tool_use || {}).web_search_requests, secs: res.secs, said: res.ans.teams, last: f.last.map((x) => x && x.name), drop: out.drop, teams: out.teams };
-    if (!g.trial) await step.do("qb: save", { retries: { limit: 2, delay: "5 seconds" } }, async () => { const r = await h.patchDoc(env, DOC, "teams", out.teams); if (!r || r.ok === false) throw new Error("save"); return true; });
-    await step.do("qb: log", async () => { const d = await h.getDoc(env, LOG); if (!d) await h.putDoc(env, LOG, { runs: {} }); const runs = (d && d.runs) || {}, old = Object.keys(runs).sort((a, b) => String(runs[b].at).localeCompare(String(runs[a].at))).slice(40); await h.patchDoc(env, LOG, "runs", { [k + (g.trial ? "|" + g.model : "")]: log }, old); return true; });
+    await step.do("qb: save", { retries: { limit: 2, delay: "5 seconds" } }, async () => { const r = await h.patchDoc(env, DOC, "teams", out.teams); if (!r || r.ok === false) throw new Error("save"); return true; });
+    await step.do("qb: log", async () => { const d = await h.getDoc(env, LOG); if (!d) await h.putDoc(env, LOG, { runs: {} }); const runs = (d && d.runs) || {}, old = Object.keys(runs).sort((a, b) => String(runs[b].at).localeCompare(String(runs[a].at))).slice(40); await h.patchDoc(env, LOG, "runs", { [k]: log }, old); return true; });
   } catch (e) {
     console.log("qb check failed", k, String(e));
-    if (!g.trial) await step.do("qb: note the failure", async () => { await h.patchDoc(env, DOC, "games", { [k]: { at: new Date().toISOString(), n: g.n, fail: String(e && e.message || e).slice(0, 200) } }); return true; });
+    await step.do("qb: note the failure", async () => { await h.patchDoc(env, DOC, "games", { [k]: { at: new Date().toISOString(), n: g.n, fail: String(e && e.message || e).slice(0, 200) } }); return true; });
   }
 }

@@ -209,7 +209,7 @@
     else if (d.meet && d.meet.label) h2h = d.meet.label + ".";
     else if (pv && pv.series) h2h = pv.series;
     if (h2h) { var hl = el("p", "gv-line pd-fhh"); hl.appendChild(el("b", null, "Head to head ")); hl.appendChild(document.createTextNode(h2h)); fc.appendChild(hl); }
-    var nt = el("p", "pv-at", g.league === "ncaaf" && (bxBowl("college-football", d.tid.away) || bxBowl("college-football", d.tid.home)) ? "Players out are from team news. Records are from ESPN." : "From ESPN's injury report and standings."); nt.style.marginTop = "6px"; fc.appendChild(nt);
+    var nt = el("p", "pv-at", g.league === "ncaaf" && (d.inj.away.length || d.inj.home.length) ? "Players out are from team news. Records are from ESPN." : "From ESPN's injury report and standings."); nt.style.marginTop = "6px"; fc.appendChild(nt);
     return any ? fc : null;
   }
   function pdBadge(g, sd) { return badgeFor(abbr(g, sd), g[sd], g[sd + "Color"], g[sd + "Alt"]); }
