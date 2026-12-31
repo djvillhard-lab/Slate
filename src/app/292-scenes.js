@@ -20,7 +20,10 @@
       art: "M4 21L9 7h6l5 14M12 3v4M9 7L5 4M15 7l4-3" },
     // and in football's (DJ said yes Dec 30)
     clash: { name: "Helmet clash", ok: true, find: function (gs, any) { var r = scnBigGame(gs); if (!r || (!any && BX_SPORT[r.g.league] !== "football")) return null; r.score = 2; return r; }, draw: function (b, x, y) { scnMeet(b, x, y, true); }, ms: 5200,
-      art: "M4 15C2 7 8 3 13 4c5 .5 7.5 4 7.5 8H13l-1 5c-3 2-6 1-8-2zM13 12l1 6h5l1-6" }
+      art: "M4 15C2 7 8 3 13 4c5 .5 7.5 4 7.5 8H13l-1 5c-3 2-6 1-8-2zM13 12l1 6h5l1-6" },
+    // whatever the sport, on New Year's Eve and New Year's Day
+    year: { name: "New Year's fireworks", ok: false, find: function (gs, any) { var r = scnBigGame(gs); if (!r || (!any && !/-(12-31|01-01)$/.test(todayInHome()))) return null; r.score = 3; return r; }, draw: scnYear, ms: 5200,
+      art: "M12 21v-6M12 11V7M12 11l-4-2M12 11l4-2M12 11l-3 3M12 11l3 3M12 3v1M5 6l1 .7M19 6l-1 .7M4 12h1M19 12h1" }
   };
   var SCN = { id: "", pick: null, played: false, seen: false, play: null, late: false, down: false, moved: false, upAt: 0, since: 0, io: null, wait: 0 };
   function scnGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -255,12 +258,16 @@
     c.querySelector(".sh").style.fill = t.h; c.querySelector(".st").style.stroke = alt;
     c.appendChild(scnMark(el("div", "scn-decal"), g, t.sd)); return c;
   }
-  // the two sides come in from the edges and meet over the card: logos in spotlights (basketball), or helmets that collide on the turf (football)
-  function scnMeet(box, cx, cy, clash) {
-    var rnd = function (a, b) { return a + Math.random() * (b - a); }, g = SCN.pick.r.g, duel = scnDuel(g), hole = box.firstChild, cap = box.querySelector(".scn-cap"), W = window.innerWidth, H = window.innerHeight;
+  // where a scene can draw: y is the line for the logos, over the words (or under them when the words are below the card)
+  function scnPlace(box, cy) {
+    var g = SCN.pick.r.g, hole = box.firstChild, cap = box.querySelector(".scn-cap"), W = window.innerWidth, H = window.innerHeight;
     var h = parseFloat(hole.style.height) || 0, w = parseFloat(hole.style.width) || Math.min(W - 32, 420), mid = h ? parseFloat(hole.style.left) + w / 2 : W / 2, capY = parseFloat(cap.style.top), above = !h || capY < cy;
     if (h && above) { capY = Math.max(108, cy - h / 2 - 14 - cap.offsetHeight); cap.style.top = capY + "px"; }
-    var y = above ? Math.max(56, capY - 56) : Math.min(H - 60, capY + cap.offsetHeight + 56), add = function (n) { box.insertBefore(n, cap); return n; };
+    return { g: g, duel: scnDuel(g), cap: cap, W: W, H: H, h: h, w: w, mid: mid, capY: capY, y: above ? Math.max(56, capY - 56) : Math.min(H - 60, capY + cap.offsetHeight + 56), add: function (n) { box.insertBefore(n, cap); return n; } };
+  }
+  // the two sides come in from the edges and meet over the card: logos in spotlights (basketball), or helmets that collide on the turf (football)
+  function scnMeet(box, cx, cy, clash) {
+    var rnd = function (a, b) { return a + Math.random() * (b - a); }, p = scnPlace(box, cy), g = p.g, duel = p.duel, cap = p.cap, W = p.W, h = p.h, w = p.w, mid = p.mid, capY = p.capY, y = p.y, add = p.add;
     var floor = add(el("i", "scn-floor" + (clash ? " turf" : ""))); floor.style.top = (h ? cy + h / 2 : capY + cap.offsetHeight) + 18 + "px"; floor.appendChild(el("i"));
     for (var i = 0; i < 36; i++) { var f = add(el("i", "scn-phone")); f.style.left = rnd(1, 99) + "%"; f.style.top = rnd(8, Math.max(40, y + 40)) + "px"; f.style.animationDelay = rnd(0, 1.6) + "s"; }
     if (!clash) [[-.04, 0], [1.04, 1], [.3, 1], [.7, 0]].forEach(function (b, k) {  // four spotlights: they search the dark, then settle on the logos
@@ -278,6 +285,53 @@
       var sp = add(el("i", "scn-spark")), burst = j < 20, side = j % 2, v = burst ? { x: 0, y: 0, dx: rnd(-150, 150), dy: rnd(-90, 60), at: 1.42 } : { x: (side ? 1 : -1) * (w / 2 - 14), y: 0, dx: rnd(-34, 34), dy: rnd(-190, -80), at: rnd(1.5, 2.6) };
       sp.style.left = mid + v.x + "px"; sp.style.top = (burst || !h ? y : cy - h / 2) + "px"; sp.style.setProperty("--dx", v.dx + "px"); sp.style.setProperty("--dy", v.dy + "px"); sp.style.setProperty("--c", rnd(0, 1) < .4 ? "255,255,255" : duel[side].c); sp.style.animationDelay = v.at + "s";
     }
+  }
+
+  // ---- New Year's fireworks: rockets in the two teams' colors go up behind the card, and the new year lights up between the logos ----
+  function scnYear(box, cx, cy) {
+    var rnd = function (a, b) { return a + Math.random() * (b - a); }, p = scnPlace(box, cy), W = p.W, H = p.H, top = p.h ? cy - p.h / 2 : p.capY + p.cap.offsetHeight, foot = p.h ? cy + p.h / 2 : top;
+    var cv = document.createElement("canvas"), x = cv.getContext("2d"), dpr = Math.min(2, window.devicePixelRatio || 1); cv.className = "scn-sky"; cv.width = W * dpr; cv.height = Math.max(1, top * dpr); cv.style.height = top + "px"; p.add(cv);
+    var sea = p.h && H - foot > 60 ? document.createElement("canvas") : null, deep = Math.min(H - foot - 14, top * .7), sx = sea && sea.getContext("2d");  // the same sky on the water under the card, at half the detail
+    if (sea) { sea.className = "scn-sea"; sea.width = W / 2; sea.height = deep / 2; sea.style.top = foot + 14 + "px"; sea.style.height = deep + "px"; var dark = p.add(el("i", "scn-deep")); dark.style.top = foot + 10 + "px"; p.add(sea); }
+    var gold = "255,205,110", L = p.duel[0].c, R = p.duel[1].c, ref = Math.min(W, 620), shells = [];
+    // when it bursts (seconds), how far from the middle (-1 to 1), height, color, size, kind (1 = gold willow that hangs and falls)
+    [[.75, -.62, .3, L, 1], [1.05, .62, .24, R, 1], [1.45, 0, .34, gold, .8], [1.75, -.85, .62, R, .7], [1.95, .85, .58, L, .7], [2.35, -.45, .12, L, .95], [2.55, .5, .16, R, .95], [2.9, .9, .5, gold, .85, 1], [3.05, -.9, .46, gold, .85, 1], [3.4, -.3, .2, R, 1.05], [3.5, .32, .2, L, 1.05], [3.75, 0, .08, gold, 1.25, 1]].forEach(function (d) {
+      var s = { at: d[0], x: p.mid + d[1] * Math.min(W / 2, ref * .5), y: Math.max(24, d[2] * top), c: d[3], fall: d[5], bits: [], sway: rnd(-26, 26) }, n = d[5] ? 54 : 76, v = ref * .3 * d[4];
+      for (var i = 0; i < n; i++) { var u = rnd(-1, 1), a = rnd(0, 6.283), q = Math.sqrt(1 - u * u), k = rnd(.88, 1.06) * v * (i % 4 ? 1 : .55); s.bits.push({ x: Math.cos(a) * q * k, y: Math.sin(a) * q * k, w: i % 4 ? 0 : 1, f: rnd(0, 6.283), l: rnd(.8, 1.1) }); }
+      shells.push(s);
+    });
+    var end = function (a, t) { return 1 - Math.exp(-a * t); };
+    function paint(t) {
+      x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, top); x.globalCompositeOperation = "lighter"; x.lineCap = "round";
+      x.save(); x.beginPath(); x.rect(0, 0, W, top - 3); x.clip();  // the card stays clear: they go off behind it
+      shells.forEach(function (s) {
+        var up = (t - s.at + .7) / .7, d = t - s.at;
+        if (up > 0 && up < 1) {  // the climb, with its tail
+          for (var j = 0; j < 9; j++) { var e = Math.max(0, up - j * .028), h = 1 - Math.pow(1 - e, 2.2), px = s.x + s.sway * (1 - h), py = top + 10 + (s.y - top - 10) * h; x.fillStyle = "rgba(255,226,170," + (.95 - j * .1) + ")"; x.beginPath(); x.arc(px, py, 1.9 - j * .16, 0, 7); x.fill(); }
+          return;
+        }
+        var life = s.fall ? 2 : 1.45; if (d < 0 || d > life) return;
+        if (d < .4) { var gr = x.createRadialGradient(s.x, s.y, 0, s.x, s.y, 150), al = 1 - d / .4; gr.addColorStop(0, "rgba(255,255,255," + .85 * al + ")"); gr.addColorStop(.18, "rgba(" + s.c + "," + .5 * al + ")"); gr.addColorStop(1, "rgba(" + s.c + ",0)"); x.fillStyle = gr; x.fillRect(s.x - 150, s.y - 150, 300, 300); }
+        var drag = s.fall ? 2.6 : 3, g = s.fall ? 46 : 30, back = Math.max(0, d - (s.fall ? .34 : .13)), a1 = end(drag, d), a0 = end(drag, back);
+        // lines of one color and nearly one brightness are drawn together: a few strokes a burst instead of 76
+        var set = {}, tips = d < .7 ? new Path2D() : null;
+        s.bits.forEach(function (b) {
+          var q = d / (life * b.l); if (q >= 1) return;
+          var al = Math.pow(1 - q, .8); if (q > .5) al *= .55 + .45 * Math.sin(t * 34 + b.f);
+          var X = s.x + b.x * a1, Y = s.y + b.y * a1 + g * d * d, key = (b.w ? "255,255,255," : s.c + ",") + (Math.ceil(al * 6) / 6).toFixed(2), l = set[key] || (set[key] = new Path2D());
+          l.moveTo(s.x + b.x * a0, s.y + b.y * a0 + g * back * back); l.lineTo(X, Y); if (tips) tips.rect(X - 1.3, Y - 1.3, 2.6, 2.6);
+        });
+        x.lineWidth = s.fall ? 1.3 : 1.9; for (var key in set) { x.strokeStyle = "rgba(" + key + ")"; x.stroke(set[key]); }
+        if (tips) { x.fillStyle = "rgba(255,255,255," + (1 - d / .7).toFixed(2) + ")"; x.fill(tips); }
+      });
+      x.restore();
+      if (sea) { sx.setTransform(1, 0, 0, 1, 0, 0); sx.clearRect(0, 0, sea.width, sea.height); sx.setTransform(1, 0, 0, -1, 0, sea.height); sx.drawImage(cv, 0, 0, sea.width, sea.height); }
+    }
+    var run = cv.getAnimations && cv.getAnimations()[0], t0 = performance.now();
+    (function step() { if (!cv.isConnected) return; paint((run && run.currentTime != null ? run.currentTime : performance.now() - t0) / 1000); requestAnimationFrame(step); })();
+    var off = Math.min(116, p.w / 2 - 42);
+    p.duel.forEach(function (t, k) { var c = p.add(scnMark(el("div", "scn-crest"), p.g, t.sd)); c.style.left = p.mid + (k ? off : -off) + "px"; c.style.top = p.y + "px"; c.style.setProperty("--c", t.c); c.style.animationDelay = k ? "1.1s" : ".8s"; });
+    var yr = p.add(el("b", "scn-year", String(+todayInHome().slice(0, 4) + (todayInHome().slice(5, 7) === "12" ? 1 : 0)))); yr.style.left = p.mid + "px"; yr.style.fontSize = Math.min(50, (off * 2 - 92) / 2.1) + "px"; yr.style.top = p.y + "px";
   }
 
   // ---- the preview, for the admin account only ----

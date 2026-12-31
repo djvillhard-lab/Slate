@@ -383,7 +383,8 @@ DJ: "Would like one liners to stick to one line as much as possible" (folded Duo
 - Arena intro (`intro`, 3.331.0, Dec 29): approved by DJ Dec 29, live for everyone in Web 3.332.0. The same Game of the day (`scnBigGame`), only a different look when it's basketball; score 2 puts it ahead of the lights. Colors from `pairColors`, or the second color when the first is gray; logos the 500-dark kind. A preview takes the day's game in any sport. Test with a Game of the day on the tester's slate through `shots.py --doc`.
 - Helmet clash (`clash`, 4.17.0, Dec 30): approved by DJ Dec 30, live for everyone in Web 4.18.0. Football days. Shares `scnMeet` with Arena intro (last argument true = helmets, smoke and turf; false = logos, spotlights and hardwood). The helmet is our own drawing (`scnHelm`), shell in the team's color, stripe in its second color.
 - A card too tall to share the screen with the words runs off the bottom (`least` and `.tight` in `scnPlay`).
-- Next: one scene a day, each previewed by DJ first.
+- New Year's fireworks (`year`, 4.27.0, Dec 31): PREVIEW, waiting for DJ's yes. Dec 31 and Jan 1, any sport, score 3 (ahead of the other looks). `scnYear` draws on a canvas timed by its own CSS animation, so tests can freeze it; about 1.5 ms of script a frame (lines of one color are drawn together; the water is one flipped copy at half size). To approve: `ok: true`, then test without `--scene`.
+- This was the last of DJ's "few days" of visuals (Dec 27 to 31). Any more: only if DJ asks, each previewed by DJ first.
 
 ## One format for every one-liner (Dec 27, 2026)
 DJ: "Motor city won hole 3 should show as a one liner like the football one. All matchups should show one liners in that format". Every card (slate, All games, Explore): a line about both teams in italics, a thin divider (Classic), then one "ABBR: ..." row per team in its color, in the order the card lists the teams.
