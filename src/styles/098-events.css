@@ -161,3 +161,7 @@ html.iphone.bigtext .g.ev-g .ev-md { display: none; }
 html.iphone.bigtext .glf-usd .ev-flag { display: none; }
 html.iphone.bigtext .glf-tgl { column-gap: 6px; }
 .glf-r .ev-on { color: var(--accent); } .glf-r .ev-lv { color: var(--live); }
+/* darts (4.29.0): a player's flag is wider than it is tall, and the two star chips in the quick look */
+.ev-dstar .ev-gchips { margin: 4px 0 8px; }
+#games-body .sec.ag-sec .sec-logo > svg { width: 26px; height: 26px; margin: 0; flex: none; transform: none; }
+html.iphone.bigtext .ev-tgl .nmw > .ev-fs { display: none; }   /* the biggest text on a regular iPhone: the whole last name needs the room */

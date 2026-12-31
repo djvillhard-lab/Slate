@@ -50,6 +50,7 @@
   // each team, in its color; above them in italics the last hole's result and the next singles pairing, or once it's over where
   // the points came from (ESPN's numbers only)
   function tglLine(x, scored) {
+    if (x.m) return dartsLine(x, scored);
     var a = x.sides[0], b = x.sides[1], men = a.men.length && b.men.length ? [a, b].map(function (s) { return [s, s.men.map(tglLast).join(", ")]; }) : [], top = function (t) { return (t ? [[null, t]] : []).concat(men); };
     if (x.kind === "upcoming" || !scored) return men;
     if (x.kind === "live") {
@@ -76,15 +77,15 @@
   }
   // a TGL match drawn as a game card (the same parts as gameRow, so every design and the two-column view size it like a game)
   function tglCard(x, mode) {
-    var day = state.date, open = state.openId === x.id, scored = state.showScores && x.kind !== "upcoming", redraw = function () { keepScroll(mode === "games" ? renderGames : renderLineup); };
+    var day = state.date, open = state.openId === x.id, scored = state.showScores && x.kind !== "upcoming" && !(x.m && !x.m.sc), redraw = function () { keepScroll(mode === "games" ? renderGames : renderLineup); };
     var row = el("div", "g panel ev-tgl" + (mode === "games" ? " gpick" : "") + (x.kind === "over" && day >= todayInHome() ? " over" : ""));
     var main = el("div", "g-main"); main.setAttribute("role", "button"); main.tabIndex = 0; main.setAttribute("aria-expanded", open ? "true" : "false");
-    main.setAttribute("aria-label", x.sides[0].name + " versus " + x.sides[1].name + ", TGL, " + timeText(x.start) + ". " + (open ? "Hide" : "Show") + " the match");
-    if (mode !== "games" || x.post) { var lg = el("span", "g-lg"); lg.appendChild(svgIcon(RL_GOLF, false)); lg.appendChild(el("span", "lgn", "TGL")); if (x.post) lg.appendChild(el("span", "nt", "Playoffs")); main.appendChild(lg); }
+    main.setAttribute("aria-label", x.sides[0].name + " versus " + x.sides[1].name + ", " + EV_SPORTS[x.sport].name + ", " + timeText(x.start) + ". " + (open ? "Hide" : "Show") + " the match");
+    if (mode !== "games" || x.post || x.m) { var lg = el("span", "g-lg"); lg.appendChild(svgIcon(x.m ? RL_DARTS : RL_GOLF, false)); lg.appendChild(el("span", "lgn", EV_SPORTS[x.sport].name)); if (x.m) lg.appendChild(el("span", "lgt", "Darts")); if (x.m || x.post) lg.appendChild(el("span", "nt", x.m ? DARTS_RD[x.m.rd][0] : "Playoffs")); main.appendChild(lg); }
     x.sides.forEach(function (s, i) {
       var o = x.sides[1 - i], tm = el("span", "tm" + (x.kind === "over" && scored && Number(s.score) < Number(o.score) ? " lose" : ""));
       tm.appendChild(tglBadge(s));
-      var w = el("span", "nmw"); w.appendChild(el("span", "nm", s.short)); if (s.rec) w.appendChild(el("span", "rec", s.rec)); tm.appendChild(w);
+      var w = el("span", "nmw"); if (s.seed) w.appendChild(el("span", "rk", String(s.seed))); w.appendChild(el("span", "nm", s.short)); if (x.m) w.lastChild.dataset.short = dartsLast(s.name); if (s.rec) w.appendChild(el("span", "rec", s.rec)); if (x.m && evIsFav("darts", s.id)) { var fs = icon("star"); fs.setAttribute("class", "ev-fs"); fs.setAttribute("aria-label", "Your player"); w.appendChild(fs); } tm.appendChild(w);
       tm.appendChild(scored ? el("span", "sc", s.score) : el("span")); main.appendChild(tm);
     });
     row.appendChild(main);
@@ -110,6 +111,7 @@
   // its quick look: points hole by hole, the singles pairings, then Standings (and Remove on the slate)
   function tglTray(x, mode, scored) {
     var tray = el("div", "tray ev-tray");
+    if (x.m) dartsBody(tray, x, scored);
     if (scored && x.thru) {
       [[1, 9, "Triples, holes 1 to 9"], [10, 15, "Singles, holes 10 to 15"]].forEach(function (r) {
         if (r[0] > 1 && x.thru < 10) return;
@@ -121,14 +123,14 @@
         tray.appendChild(t);
       });
     }
-    if (x.singles.length) {
+    if (x.m) { /* no pairings in darts */ } else if (x.singles.length) {
       tray.appendChild(el("div", "ev-of", "Singles pairings"));
       x.singles.forEach(function (p) {
         var l = el("div", "tgl-p"), on = scored && x.thru > 9;
         l.appendChild(el("span", null, p[0].name)); l.appendChild(el("b", null, on ? p[0].score + "-" + p[1].score : "vs")); l.appendChild(el("span", null, p[1].name)); tray.appendChild(l);
       });
     } else tray.appendChild(el("p", "ev-none", "ESPN hasn't listed the lineups yet."));
-    var acts = el("div", "tray-acts qa-row"); acts.appendChild(glfLink("tgl")); acts.appendChild(el("span", "qa-sp"));
+    var acts = el("div", "tray-acts qa-row"); if (GLF[x.sport]) acts.appendChild(glfLink(x.sport)); acts.appendChild(el("span", "qa-sp"));
     if (mode === "lineup") {
       var rm = el("button", "rm qa-x"); rm.type = "button"; rm.appendChild(icon("x")); rm.setAttribute("aria-label", "Remove " + x.name + " from the slate"); rm.title = "Remove from slate";
       rm.addEventListener("click", function (e) { e.stopPropagation(); state.openId = null; evRemove(x); }); acts.appendChild(rm);

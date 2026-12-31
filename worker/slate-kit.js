@@ -120,7 +120,7 @@ export function slateKit(opts) {
     // done, so turning it off sticks); new people start with it off like every other rule
     o.tvg = 1;
     // 3.214.0: golfers you starred on a leaderboard (165-events.js); their tournaments come onto the slate
-    o.golfers = Array.isArray(r.golfers) ? r.golfers.filter(function (g) { return g && g.id && (g.sp === "golf" || g.sp === "wgolf"); })
+    o.golfers = Array.isArray(r.golfers) ? r.golfers.filter(function (g) { return g && g.id && (g.sp === "golf" || g.sp === "wgolf" || g.sp === "darts"); })
       .slice(-40).map(function (g) { return { id: String(g.id), name: String(g.name || "").slice(0, 60), sp: g.sp }; }) : [];
     if (r.v === 2 && !r.tvg) o.sports.golf = Object.assign({}, o.sports.golf || {}, { tv: true });
     // 3.121.2: before golf was split, one Golf card held both tours; carry its picks over to Women's golf
@@ -909,7 +909,9 @@ export function slateKit(opts) {
             ["every", "Every PGA Tour Champions event", "Every tournament for players 50 and over."]],
     liv: [["every", "Every LIV Golf event", "Every LIV tournament ESPN lists."]],
     f1: [["race", "Race days", "The day of each Grand Prix."],
-         ["qual", "Qualifying and sprint days", "The days with qualifying or a sprint race."]]
+         ["qual", "Qualifying and sprint days", "The days with qualifying or a sprint race."]],
+    darts: [["post", "Quarter-finals, semi-finals and final", "The last eight players at the PDC World Championship."],
+            ["every", "Every match", "Every World Championship match Slate has."]]
   };
   state.rules = normRules(state.rules || RULE_DEFAULTS);
   return { ruleHits: ruleHits, pvCompute: pvCompute, pvQB: pvQB, trimEspn: trimEspn, clGame: clGame, short: short, sideOrder: sideOrder, sep: sep, SPORT: SPORT, SPORT_PATH: SPORT_PATH, hourCT: hourCT, rkFetch: rkFetch, bxFullInj: bxFullInj, bxSummaryUrl: bxSummaryUrl, info: info, abbr: abbr, BX_SPORT: BX_SPORT, LEAGUES: LEAGUES };

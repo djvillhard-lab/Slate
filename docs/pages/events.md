@@ -1,5 +1,5 @@
 # Events: golf and F1 (sports without two teams)
-Last updated: Dec 26, 2026, 3.307.0
+Last updated: Dec 31, 2026, 4.29.0
 Code: `src/app/165-events.js` (data + card + All games sections + slate block), hooks in `160-all-games.js` (tabs in
 `filterOpts`, a GOLF/F1 tab in `renderGames`, sections under the leagues on ALL) and `170-slate-page.js` (`evSlateBlock`
 under the games, above Finished). Styles `src/styles/098-events.css`.
@@ -120,3 +120,14 @@ day's `lineup.added` with the games; `computeSlate` skips `ev-` ids (they aren't
 - Card lines (`tglLine`), same shape as every game's: in italics the last hole's result and, in singles, the next pairing (finished: who won the triples and singles), then each team's players in its color.
 - Checked during the first live match (Boston vs Motor City): score and holes match ESPN. ESPN's own status text said "Hole 15" after three
   holes, so it's never shown; "Thru N" counts the holes with a value.
+
+## 4.29.0 (Dec 31): the PDC World Darts Championship (DJ: "I want to add it to slate", "favorite players and see their matches on my slate")
+- `worker/darts.js` (GET /api/darts): order of play kept by hand from Dec 28 to the Jan 3 final, results read from Wikipedia's page
+  (public API, one read a minute at most while a session is on). ESPN has no darts in any feed; other live score services need a paid key.
+  Winners fill the next round. A row counts only if both full names and a possible score are in it, and set scores only when they add up.
+- `src/app/167-darts.js`: read only on the tournament's days (`DARTS_DAYS`), every minute while a match is on. `evDarts` makes TGL-shaped
+  matches (`x.m` = the darts match) that `tglCard` draws. Live goes by the clock and by the match before it being over; no score shows until the page has one.
+- Rules `sports.darts` {post, every}, off by default like every sport. Starred players live in `rules.golfers` with sp "darts" (id = full name).
+- Times: only a session's first start is official. Which semi-final goes first wasn't announced; the order on Wikipedia's page is used once it's there.
+- Not covered: alerts, Board, morning email, Simple mode, rounds before Dec 28, live leg-by-leg scores.
+- Next year: new PAGE, PLAYERS, MATCHES and DARTS_DAYS. Check with `scripts/shots.py --readonly --darts-demo pre|live|over`.

@@ -14,9 +14,10 @@
     dpwt: { tag: "DPWT", name: "DP World Tour", golf: true, feeds: [["golf/eur", "DP World Tour"]] },
     champ: { tag: "CHAMPS", name: "PGA Tour Champions", golf: true, feeds: [["golf/champions-tour", "PGA Tour Champions"]] },
     liv: { tag: "LIV", name: "LIV Golf", golf: true, feeds: [["golf/liv", "LIV Golf"]] },
-    f1: { tag: "F1", name: "Formula 1", feeds: [["racing/f1", "Formula 1"]] }
+    f1: { tag: "F1", name: "Formula 1", feeds: [["racing/f1", "Formula 1"]] },
+    darts: { tag: "DARTS", name: "World Darts", match: true, feeds: [] }   // 167-darts.js (4.29.0)
   };
-  var EV_ORDER = ["golf", "wgolf", "tgl", "dpwt", "champ", "liv", "f1"];
+  var EV_ORDER = ["golf", "wgolf", "tgl", "dpwt", "champ", "liv", "f1", "darts"];
   var EV = {}, EV_OPEN = {}, evPollT = null;
   var evEtFmt = null, evHomeFmt = null;
   function evDay(iso, tz) {  // "2026-11-19" for a time, in that time zone
@@ -204,6 +205,7 @@
 
   // fetch a day's events (shared by every page asking at once); live days refresh every minute, others every 15
   function evNeed(day) {
+    dartsNeed(day);
     var e = EV[day], now = Date.now();
     if (e && (e.busy || now - e.at < (e.live ? 55000 : 15 * 60000))) return;
     EV[day] = { at: e ? e.at : 0, busy: true, list: e ? e.list : [], live: e ? e.live : false };
@@ -239,7 +241,7 @@
     evPollT = setTimeout(function () { if (!document.hidden && (state.view === "games" || state.view === "lineup" || isDuo)) evNeed(todayInHome()); else evSchedule(); }, 60000);
   }
   document.addEventListener("visibilitychange", function () { if (!document.hidden && state.date) evNeed(state.date); });
-  function evList(day, sp) { evNeed(day); return ((EV[day] || {}).list || []).concat(evTv(day)).filter(function (x) { return !sp || x.sport === sp; }); }
+  function evList(day, sp) { evNeed(day); return ((EV[day] || {}).list || []).concat(evTv(day), evDarts(day)).filter(function (x) { return !sp || x.sport === sp; }); }
 
   // ---------- the card ----------
   // closed: the top 5 (golf) or 3 (F1); open: the whole field (golf, 3.214.0, DJ: "see full leaderboard") or the top 10 (F1)
@@ -249,11 +251,12 @@
   // Star a golfer on any full leaderboard. They're kept with the Slate rules (rules.golfers: id, name, men's or women's
   // golf), their rows show on the card under the top 5, and any tournament they play comes onto the slate even when
   // that tour's Slate rules are off. Tap the star again, or the x in Slate rules > Men's golf, to let them go.
+  // Darts players are kept in the same list (sp "darts", 4.29.0): dartsStars in 167-darts.js.
   function evGolfers() { return ((state.rules || {}).golfers) || []; }
   // 3.307.0: a golfer starred on one men's tour counts on all of them (saved as "golf"); the LPGA keeps its own list
-  function evFavSp(sp) { return sp === "wgolf" ? "wgolf" : "golf"; }
+  function evFavSp(sp) { return sp === "wgolf" || sp === "darts" ? sp : "golf"; }
   function evIsFav(sp, id) { return evGolfers().some(function (g) { return g.sp === evFavSp(sp) && String(g.id) === String(id); }); }
-  function evFavRows(x) { return x.golf && !x.tv ? x.rows.filter(function (r) { return evIsFav(x.sport, r.id); }) : []; }
+  function evFavRows(x) { if (x.m) return x.sides.filter(function (s) { return evIsFav("darts", s.id); }); return x.golf && !x.tv ? x.rows.filter(function (r) { return evIsFav(x.sport, r.id); }) : []; }
   function evSetGolfer(sp, id, name, on) {
     sp = evFavSp(sp);
     var list = evGolfers().filter(function (g) { return !(g.sp === sp && String(g.id) === String(id)); });
@@ -454,7 +457,9 @@
             ["every", "Every PGA Tour Champions event", "Every tournament for players 50 and over."]],
     liv: [["every", "Every LIV Golf event", "Every LIV tournament ESPN lists."]],
     f1: [["race", "Race days", "The day of each Grand Prix."],
-         ["qual", "Qualifying and sprint days", "The days with qualifying or a sprint race."]]
+         ["qual", "Qualifying and sprint days", "The days with qualifying or a sprint race."]],
+    darts: [["post", "Quarter-finals, semi-finals and final", "The last eight players at the PDC World Championship."],
+            ["every", "Every match", "Every World Championship match Slate has."]]
   };
   var GOLF_BIG = /\bmasters\b|\bpga championship\b|\bu\.?s\.? (women's )?open\b|\bthe open\b|open championship|\bplayers championship\b|tour championship|ryder cup|presidents cup|chevron championship|evian championship|women's open|solheim cup/i;
   var GOLF_SR = /senior pga|regions tradition|senior open|kaulig companies/i;

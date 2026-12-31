@@ -1,0 +1,101 @@
+// The PDC World Darts Championship (Web 4.29.0, DJ, Dec 31, 2026: "I want to add it to slate"). GET /api/darts
+// Answers { ms: [match] }: every match from Dec 28 on, in playing order, with results as they come in.
+// ESPN's feeds have no darts at all (checked Dec 31, 2026), and the live score services want a paid key. So the order of play
+// is kept here by hand (sources: PDC order of play as printed by Sky Sports, Alexandra Palace and Flashscore) and results are read
+// from Wikipedia's page for the tournament through its free public API. Winners move into the next round by themselves.
+// Nothing is guessed: a score that isn't on that page yet is left out. Next year: a new PAGE, PLAYERS and MATCHES
+// (and DARTS_DAYS in src/app/167-darts.js).
+const PAGE = "2027 PDC World Darts Championship";
+const PLAYERS = { // name, country (ESPN's flag file), seed
+  littler: ["Luke Littler", "eng", 1], veen: ["Gian van Veen", "ned", 2], humphries: ["Luke Humphries", "eng", 4], gerwen: ["Michael van Gerwen", "ned", 6],
+  smith: ["Ross Smith", "eng", 7], bunting: ["Stephen Bunting", "eng", 10], schindler: ["Martin Schindler", "ger", 12], anderson: ["Gary Anderson", "sco", 18],
+  wattimena: ["Jermaine Wattimena", "ned", 20], cross: ["Rob Cross", "eng", 24], zonneveld: ["Niels Zonneveld", "ned", 26], joyce: ["Ryan Joyce", "eng", 27],
+  gilding: ["Andrew Gilding", "eng", 28], springer: ["Niko Springer", "ger", 30], gurney: ["Daryl Gurney", "nir", 31], soutar: ["Alan Soutar", "sco"],
+  crabtree: ["Cam Crabtree", "eng"], leung: ["Man Lok Leung", "hkg"], chisnall: ["Dave Chisnall", "eng"], hopp: ["Max Hopp", "ger"],
+  barneveld: ["Raymond van Barneveld", "ned"], greaves: ["Beau Greaves", "eng"], dekker: ["Cor Dekker", "ned"], self: ["Archie Self", "eng"],
+  hood: ["Justin Hood", "eng"], edhouse: ["Ritchie Edhouse", "eng"],
+};
+const NEED = { r3: 4, r4: 4, qf: 5, sf: 6, f: 7 };  // sets to win
+// [id, round, start (UTC), player or "w:<match>" for its winner, the same, result when it was already in, the match it follows].
+// Only a session's first start is announced; a later match's time is about when it should start.
+export const MATCHES = [
+  ["a1", "r3", "2026-12-28T12:30Z", "soutar", "springer", [4, 1]], ["a2", "r3", "2026-12-28T14:00Z", "self", "gilding", [2, 4], "a1"], ["a3", "r3", "2026-12-28T15:30Z", "hood", "anderson", [1, 4], "a2"],
+  ["a4", "r3", "2026-12-28T19:00Z", "smith", "zonneveld", [4, 1]], ["a5", "r3", "2026-12-28T20:15Z", "humphries", "edhouse", [4, 0], "a4"], ["a6", "r3", "2026-12-28T21:30Z", "veen", "gurney", [3, 4], "a5"],
+  ["b1", "r3", "2026-12-29T12:30Z", "crabtree", "leung", [4, 2]], ["b2", "r3", "2026-12-29T14:00Z", "hopp", "chisnall", [2, 4], "b1"], ["b3", "r3", "2026-12-29T15:30Z", "bunting", "barneveld", [4, 1], "b2"],
+  ["b4", "r3", "2026-12-29T19:00Z", "gerwen", "joyce", [2, 4]], ["b5", "r4", "2026-12-29T20:15Z", "greaves", "cross", [2, 4], "b4"], ["b6", "r4", "2026-12-29T21:30Z", "littler", "dekker", [4, 1], "b5"],
+  ["c1", "r4", "2026-12-30T12:30Z", "soutar", "crabtree", [4, 3]], ["c2", "r4", "2026-12-30T14:00Z", "gilding", "schindler", [4, 3], "c1"], ["c3", "r4", "2026-12-30T15:30Z", "gurney", "anderson", [0, 4], "c2"],
+  ["c4", "r4", "2026-12-30T19:00Z", "smith", "bunting", [4, 2]], ["c5", "r4", "2026-12-30T20:15Z", "humphries", "wattimena", [4, 1], "c4"], ["c6", "r4", "2026-12-30T21:30Z", "joyce", "chisnall", [4, 3], "c5"],
+  ["q1", "qf", "2027-01-01T12:30Z", "soutar", "joyce"], ["q2", "qf", "2027-01-01T14:30Z", "anderson", "smith", null, "q1"],
+  ["q3", "qf", "2027-01-01T19:00Z", "humphries", "gilding"], ["q4", "qf", "2027-01-01T21:00Z", "littler", "cross", null, "q3"],
+  // which semi-final goes first isn't announced; the order on Wikipedia's page wins once both pairs are on it (below)
+  ["s1", "sf", "2027-01-02T19:30Z", "w:q1", "w:q2"], ["s2", "sf", "2027-01-02T21:15Z", "w:q4", "w:q3", null, "s1"],
+  ["f1", "f", "2027-01-03T20:00Z", "w:s2", "w:s1"],
+];
+
+const flat = (s) => s.replace(/&ndash;|&#8211;|[–—−]/g, "-").replace(/&nbsp;|&#160;/g, " ").replace(/<[^>]*>/g, " ").replace(/\{\{(?:snd|dash|ndash|en dash)\}\}/gi, "-").replace(/'{2,}|[[\]{}|]/g, " ").replace(/\s+/g, " ");
+const fold = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+// the page's table rows, plain text. Each match is one row: player, score, player (with their averages), then the sets
+export function wikiRows(text) {
+  return String(text || "").replace(/<!--[\s\S]*?-->/g, "").replace(/<ref[^>]*\/>|<ref[\s\S]*?<\/ref>/g, "").split(/\n\s*\|-/).map((r) => fold(flat(r)));
+}
+// one match from those rows: sets won, averages and each set's legs, from a's side. null when the page has no score for it
+export function findMatch(rows, a, b, need) {
+  const A = fold(a), B = fold(b);
+  for (let n = rows.length - 1; n >= 0; n--) {
+    const r = rows[n], i = r.indexOf(A), j = r.indexOf(B); if (i < 0 || j < 0) continue;
+    const all = [...r.matchAll(/(?<![\d.])(\d) ?- ?(\d)(?![\d.])/g)], lo = Math.min(i, j), hi = Math.max(i, j);
+    const k = all.findIndex((m) => m.index > lo && m.index < hi), out = { row: n };
+    if (k < 0) return out;
+    const m = all[k], turn = (x) => (i < j ? x : [x[1], x[0]]), sc = [Number(m[1]), Number(m[2])];
+    if (Math.max(...sc) > need || Math.min(...sc) >= need) return out;
+    out.sc = turn(sc);
+    const av = (s) => { const v = (/(?<![\d.])(\d{2,3}\.\d\d)(?!\d)/.exec(s) || [])[1]; return v ? Number(v) : null; };
+    const avg = [av(r.slice(0, m.index)), av(r.slice(m.index))]; if (avg[0] && avg[1]) out.avg = turn(avg);
+    const sets = all.slice(k + 1).map((x) => turn([Number(x[1]), Number(x[2])]));
+    // each set's legs, only when they add up to the score
+    if (sets.length === sc[0] + sc[1] && [0, 1].every((s) => sets.filter((x) => x[s] > x[1 - s]).length === out.sc[s])) out.sets = sets;
+    return out;
+  }
+  return null;
+}
+
+export function dartsList(text) {
+  const rows = wikiRows(text), by = {}, ms = [];
+  const who = (p) => {
+    if (p[1] !== ":") return p;
+    const m = by[p.slice(2)]; return m && m.over ? (m.sc[0] > m.sc[1] ? m.k[0] : m.k[1]) : null;
+  };
+  // "Soutar or Joyce" until that match is over
+  const tbd = (p) => { const m = by[p.slice(2)] || {}; return m.k && m.k[0] && m.k[1] ? m.k.map((k) => PLAYERS[k][0].split(" ").slice(1).join(" ")).join(" or ") : "Winner of semi-final " + p.slice(-1); };
+  for (const [id, rd, t, a, b, done, after] of MATCHES) {
+    const k = [who(a), who(b)], f = k[0] && k[1] ? findMatch(rows, PLAYERS[k[0]][0], PLAYERS[k[1]][0], NEED[rd]) : null;
+    const m = { id, rd, t: t.replace("Z", ":00Z"), need: NEED[rd], k, sc: done || (f && f.sc) || null, row: f ? f.row : -1 };
+    if (after) m.after = after;
+    if (f && f.avg) m.avg = f.avg;
+    if (f && f.sets) m.sets = f.sets;
+    m.over = !!m.sc && Math.max(...m.sc) === m.need;
+    m.p = [a, b].map((p, i) => (k[i] ? { n: PLAYERS[k[i]][0], c: PLAYERS[k[i]][1], s: PLAYERS[k[i]][2] || 0 } : { n: tbd(p), c: "", s: 0 }));
+    by[id] = m; ms.push(m);
+  }
+  const s1 = by.s1, s2 = by.s2;
+  if (s1.row >= 0 && s2.row >= 0 && s2.row < s1.row) {
+    [s1.t, s2.t] = [s2.t, s1.t]; delete s2.after; s1.after = "s2"; ms.splice(ms.indexOf(s1), 2, s2, s1);
+  }
+  ms.forEach((m) => { delete m.k; delete m.row; });
+  return ms;
+}
+
+// one read of Wikipedia a minute at most while a session is on, else every 10 minutes, shared by every phone
+export async function dartsRoute(ctx, h) {
+  const cache = caches.default, key = new Request("https://slate.cache/darts/v1"), kept = await cache.match(key); if (kept) return kept;
+  let text = "", ok = false;
+  try {
+    const r = await fetch("https://en.wikipedia.org/w/api.php?action=parse&prop=wikitext&format=json&formatversion=2&redirects=1&page=" + encodeURIComponent(PAGE),
+      { headers: { "user-agent": "SlateSportsApp/4 (sports scores)" } });
+    if (r.ok) { text = (((await r.json()) || {}).parse || {}).wikitext || ""; ok = !!text; }
+  } catch (e) {}
+  const ms = dartsList(text), now = Date.now(), on = ms.some((m) => !m.over && now > Date.parse(m.t) - 300000 && now < Date.parse(m.t) + 5 * 3600000);
+  const res = h.json({ ms, live: ok }); res.headers.set("cache-control", "public, max-age=" + (!ok || on ? 60 : 600));
+  ctx.waitUntil(cache.put(key, res.clone()));
+  return res;
+}

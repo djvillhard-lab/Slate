@@ -179,7 +179,7 @@
 
   // ---- leagues and tournaments (4.14.0, DJ: "searching for a team or player or tournament or league"): a league opens its
   // Explore page, a tour its standings, a tournament its bracket when it has one, else its Slate rule ----
-  var FIND_NICK = { epl: "epl english soccer football", ucl: "ucl uefa", uel: "uel uefa", ncaaf: "cfb ncaa football", ncaam: "cbb ncaa mens basketball", ncaaw: "wcbb ncaa womens basketball", intl: "world cup national teams friendlies", nfl: "football", nba: "basketball", nhl: "hockey", mlb: "baseball", golf: "golf", wgolf: "womens golf", f1: "f1 racing" };
+  var FIND_NICK = { epl: "epl english soccer football", ucl: "ucl uefa", uel: "uel uefa", ncaaf: "cfb ncaa football", ncaam: "cbb ncaa mens basketball", ncaaw: "wcbb ncaa womens basketball", intl: "world cup national teams friendlies", nfl: "football", nba: "basketball", nhl: "hockey", mlb: "baseball", golf: "golf", wgolf: "womens golf", f1: "f1 racing", darts: "darts pdc world championship" };
   var FIND_TOUR = [["ncaaf:cfp", "College Football Playoff", "cfp playoffs", "cfp"], ["ncaaf:bowls", "College football bowl games", "bowls"], ["ncaaf:confchamp", "College football conference championships", ""],
     ["ncaam:ncaa", "Men's NCAA Tournament", "march madness final four"], ["ncaaw:ncaa", "Women's NCAA Tournament", "march madness final four"], ["ncaam:conftourn", "Men's conference tournaments", ""], ["ncaam:post", "NIT", "crown"],
     ["nfl:sb", "Super Bowl", ""], ["nfl:playoffs", "NFL playoffs", "wild card"], ["nba:cup", "NBA Cup", "in season tournament"], ["nba:playoffs", "NBA playoffs", "play in finals"], ["nhl:playoffs", "Stanley Cup playoffs", "nhl"],

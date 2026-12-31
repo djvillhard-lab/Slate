@@ -118,7 +118,7 @@
       // running it again: start from what they have now
       var r = state.rules || normRules(), by = r.by || {};
       Object.keys(by).forEach(function (k) { if (wlSportOf(k)) { a.leagues.push(k); a.ans[k] = wlAnsFrom(k, by[k], r.eventGroups || {}); a.sports[wlSportOf(k)] = true; } });
-      a.sp = clone(r.sports || {}); if (Object.keys(a.sp).some(function (k) { return k !== "f1"; })) a.sports.golf = true; if (a.sp.f1) a.sports.f1 = true;
+      a.sp = clone(r.sports || {}); if (Object.keys(a.sp).some(function (k) { return k !== "f1" && k !== "darts"; })) a.sports.golf = true; if (a.sp.f1) a.sports.f1 = true;
       a.max = r.max; a.after = r.after;  // not asked anymore: running it again keeps what they had
       a.pick = {}; a.pickAuto = {}; a.leagues.forEach(function (k) { a.pick[k] = true; });
       var wr = typeof walRules === "function" ? walRules() : null; if (wr && wr.on) a.wal = { close: wr.close, upset: wr.upset, big: wr.big };
@@ -471,7 +471,7 @@
     {
       var gl = [];
       EV_ORDER.map(function (k) { return [k, EV_SPORTS[k].name]; }).forEach(function (x) { var b = a.sp[x[0]] || {}, on = (EV_RULES[x[0]] || []).filter(function (o) { return b[o[0]]; }).map(function (o) { return o[1].toLowerCase(); }); if (on.length) gl.push(x[1] + ": " + joinList(on)); });
-      line("Golf and F1", gl.length ? gl.join(". ") + "." : "None.", "golf");
+      line("Golf, F1 and darts", gl.length ? gl.join(". ") + "." : "None.", "golf");
     }
     var wo = [["close", "close finishes"], ["upset", "upsets"], ["big", "big nights"]].filter(function (o) { return a.wal[o[0]]; }).map(function (o) { return o[1]; });
     line("Worth a look", wo.length ? "On: " + joinList(wo) + "." : "Off.", "wal");

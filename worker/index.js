@@ -20,6 +20,7 @@ import { readRoute } from "./read.js";  // Slate's analysis: short lines in a li
 import { usageRoute } from "./usage.js";
 import { photosRoute } from "./photos.js";
 import { weatherRoute } from "./weather.js";
+import { dartsRoute } from "./darts.js";  // the PDC World Darts Championship (4.29.0)
 import { snowingRoute } from "./snowing.js";
 import { cowatchRoute } from "./cowatch.js";
 import { iceRoute } from "./ice.js";  // who is on the power play, from the NHL's own feed
@@ -136,7 +137,7 @@ function userMatches(me, typed) {
 const FAIL_MAX = 20, FAIL_SECS = 900, WHO_SECS = 300;
 // the no-login addresses' daily count per network address (Cloudflare's cache, per data center, like the login limit).
 // A phone on a busy day makes a few hundred of these calls; 3,000 leaves room for a whole household on one address.
-const PUB_PATH = /^\/api\/(wire|moved|photos|photos\/img|wx|snowing|athletic|videos)$/, PUB_MAX = 3000;
+const PUB_PATH = /^\/api\/(wire|moved|photos|photos\/img|wx|darts|snowing|athletic|videos)$/, PUB_MAX = 3000;
 async function pubOver(ip, ctx) {
   if (!ip || typeof caches === "undefined") return false;
   try {
@@ -392,6 +393,8 @@ export default {
     if (url.pathname === "/api/photos" || url.pathname === "/api/photos/img") return photosRoute(req, url, ctx, { json, env });
     // Weather at football, soccer and baseball games, from Open-Meteo (worker/weather.js, 3.241.0)
     if (url.pathname === "/api/wx") return weatherRoute(req, url, ctx, { json });
+    // The PDC World Darts Championship: order of play and results (worker/darts.js, 4.29.0)
+    if (url.pathname === "/api/darts") return dartsRoute(ctx, { json });
     // Is it snowing where this person is: yes or no, for the slate's falling snow (worker/snowing.js, 3.302.0)
     if (url.pathname === "/api/snowing") return snowingRoute(req, ctx, { json });
     // Season stat leaders for Explore's league pages, trimmed from ESPN's 1 MB file (worker/leaders.js, 3.254.0)

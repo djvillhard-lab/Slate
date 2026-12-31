@@ -2,6 +2,7 @@
   // Main page: what the slate picks, then "Your rules" (only the rules that are on, one row each), "Add a rule" (a sheet of
   // everything else, by sport) and Limits. Tapping a rule opens its own page (state.rulesEdit) with its choices and
   // "Remove this rule". The saved rules (state.rules, normRules) are unchanged, so everyone's rules carry over as they are.
+  var RL_DARTS = "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 3v5M12 16v5M3 12h5M16 12h5M12 12h.01";
   var RL_GOLF = "M8 21V3l9 4-9 4M4.5 21h9", RL_F1 = "M6 21V4h12l-2.5 4L18 12H6M6 8h3v4M12 4v4h3.5M12 8v4";
   function rlScrollTop() { if (isDuo && $("pane-r")) $("pane-r").scrollTop = 0; else window.scrollTo(0, 0); }
   function rlOpen(id) { rlSheetClose(); state.rulesEdit = id; renderRules(); rlScrollTop(); }
@@ -15,7 +16,7 @@
   function rlIcon(id) {
     var ic;
     if (RULE_ICONS[id]) ic = svgIcon(RULE_ICONS[id][0], RULE_ICONS[id][1]);
-    else if (id.indexOf("ev:") === 0) { var k = id.slice(3); ic = svgIcon(k === "f1" ? RL_F1 : RL_GOLF, false); }
+    else if (id.indexOf("ev:") === 0) { var k = id.slice(3); ic = svgIcon(k === "f1" ? RL_F1 : k === "darts" ? RL_DARTS : RL_GOLF, false); }
     else ic = sportIcon(id.slice(3));
     var w = el("span", "rl-ic"); if (ic) w.appendChild(ic); return w;
   }
@@ -43,7 +44,7 @@
       var k = id.slice(3), b = (r.sports || {})[k] || {}, on = (EV_RULES[k] || []).filter(function (x) { return b[x[0]]; });
       var today = evList(state.date, k), mine = evGolfers().filter(function (g) { return g.sp === k; }), sum = on.map(function (x) { return x[1]; });
       // your golfers (3.214.0) count as part of the golf rule: their tournaments come onto the slate
-      if (mine.length) sum.push(mine.length === 1 ? mine[0].name : mine.length + " of your golfers");
+      if (mine.length) sum.push(mine.length === 1 ? mine[0].name : mine.length + (k === "darts" ? " of your players" : " of your golfers"));
       return { on: sum.length > 0, sum: sum.join(", "), n: sum.length ? today.filter(function (x) { return evRuleOn(x) || evFavRows(x).length; }).length : 0, all: today.length, ev: true };
     }
     var lk = id.slice(3), lb = (r.by || {})[lk] || {}, lon = (LG_OPTS[lk] || []).filter(function (key) { return lb[key]; });
@@ -54,7 +55,7 @@
   function rlGroups() {
     var col = [], pro = [], soc = [];
     ORDER.forEach(function (k) { if (!LG_OPTS[k]) return; (LEAGUES[k] && LEAGUES[k].college ? col : SOCCER[k] ? soc : pro).push("lg:" + k); });
-    return [["Your teams and events", ["favorites", "players", "events"]], ["College", col], ["Pro", pro], ["Soccer", soc], ["Golf and racing", EV_ORDER.map(function (k) { return "ev:" + k; })]];
+    return [["Your teams and events", ["favorites", "players", "events"]], ["College", col], ["Pro", pro], ["Soccer", soc], ["Golf, racing and darts", EV_ORDER.map(function (k) { return "ev:" + k; })]];
   }
   function rlCount(n, zero, ev) { return n ? n + " " + whenWord() : zero ? "None " + whenWord() : ""; }
 
@@ -135,6 +136,7 @@
         panel.appendChild(row);
       });
       if (k === "golf" || k === "wgolf") panel.appendChild(evGolfersRow(k, renderRules));
+      if (k === "darts") panel.appendChild(dartsStars(null, renderRules));
     } else {
       var lk = id.slice(3);
       panel.appendChild(el("h3", "rl-ask", "Pick games that are"));

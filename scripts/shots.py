@@ -22,7 +22,7 @@ upcoming games), --full (the whole page, not just the first screen), --wait seco
 --doc "path=file.json" (show a shared document, e.g. newsdeep/play-day-2026-12-02, with that file's contents for this run),
 --scene lights (the admin preview of a daily visual on the slate; use with --readonly),
 --snow (as if it's snowing where the person is: falling snow, and the page is dark whatever --look says),
---readonly (with a passcode: log in but block every save), --golf-demo over|live|pre (a past golf Sunday and a TGL match on the day shown, golf rules on; use with --readonly), --wx-demo (made-up weather on football, soccer and baseball games, every icon in turn), --cw-demo (made-up "watching too" names on every slate game), --frd-demo (made-up friends, an ask and a friend's slate in the Friends sheet), --gate [invite] (no passcode: show the log-in page, or the sign-up page with a pretend invite),
+--readonly (with a passcode: log in but block every save), --golf-demo over|live|pre (a past golf Sunday and a TGL match on the day shown, golf rules on; use with --readonly), --darts-demo pre|live|over (the World Darts Championship from this copy of the worker), --wx-demo (made-up weather on football, soccer and baseball games, every icon in turn), --cw-demo (made-up "watching too" names on every slate game), --frd-demo (made-up friends, an ask and a friend's slate in the Friends sheet), --gate [invite] (no passcode: show the log-in page, or the sign-up page with a pretend invite),
 --ice 1451 (the hockey Live feed's power play line as if the NHL sent that: away goalie, away skaters, home skaters, home goalie),
 --safari (the website in Safari on an iPhone, not the app; invites get a pretend TestFlight link).
 
@@ -121,7 +121,7 @@ def main():
     pane = "right"
     font = ""  # --font: the Font setting for this run (233-fonts.js)
     ev, name, readonly, gate = None, "", False, None
-    wxdemo = False; golfdemo = ""  # --wx-demo: made-up weather for every game (3.241.0)
+    dartsdemo = ""; wxdemo = False; golfdemo = ""  # --wx-demo: made-up weather for every game (3.241.0)
     frddemo = False  # --frd-demo: made-up friends in the Friends sheet (3.257.0)
     cwdemo = False  # --cw-demo: made-up "watching too" names on every game (3.255.0)
     inits = []  # --init "js": run before the page loads, every load (e.g. localStorage.setItem('slate-welcome','1') opens the new-person welcome)
@@ -172,6 +172,7 @@ def main():
         if a == "--cw-demo": cwdemo = True; i += 1; continue  # 3.255.0: made-up "watching too" names on every game of the day (/api/cowatch)
         if a == "--golf-demo": golfdemo = args[i + 1]; i += 2; continue  # 3.307.0: over|live|pre, a past golf Sunday and a TGL match moved to the day shown, with every golf rule on
         if a == "--ice": i += 2; continue
+        if a == "--darts-demo": dartsdemo = args[i + 1]; i += 2; continue  # 4.29.0: pre|live|over, the darts from worker/darts.js (over = with made-up quarter-final results)
         if a == "--wx-demo": wxdemo = True; i += 1; continue  # 3.241.0: made-up weather from /api/wx (every kind of icon, in turn), since Open-Meteo can't be reached from a sandbox
         if a == "--doc": k, f = args[i + 1].split("=", 1); fake_docs[k] = json.load(open(f)); i += 2; continue  # a shared document as this file has it, for this run only
         if a == "--font": font = args[i + 1]; i += 2; continue
@@ -284,6 +285,7 @@ def main():
                         if text: row["data"]["textSize"] = text; row["data"]["textSizeWide"] = text
                         if teams: row["data"]["teams"] = teams
                         if players: row["data"]["players"] = players
+                        if dartsdemo: row["data"]["rules"] = dict(row["data"].get("rules") or {}, sports={"darts": {"post": True}}, golfers=[{"id": "Gary Anderson", "name": "Gary Anderson", "sp": "darts"}])
                         if golfdemo: row["data"]["rules"] = dict(row["data"].get("rules") or {}, sports={k: {r: True for r in ("majors", "pga", "lpga", "tv", "every", "post", "race", "qual")} for k in ("golf", "wgolf", "tgl", "dpwt", "champ", "liv", "f1")}, golfers=[{"id": g, "name": n, "sp": "golf"} for g, n in (("10140", "Xander Schauffele"), ("9478", "Scottie Scheffler"), ("3470", "Rory McIlroy"), ("5539", "Tommy Fleetwood"))])
                         if nls: row["data"]["newsletters"] = nls
                         if font: row["data"]["font"] = font
@@ -305,6 +307,9 @@ def main():
         except Exception:
             route.fulfill(status=502, body=b"{}", content_type="application/json")
 
+    def darts_local(route):  # /api/darts (worker/darts.js, 4.29.0) from this copy of the worker, without Wikipedia
+        import subprocess
+        route.fulfill(body=subprocess.run(["node", os.path.join(ROOT, "scripts", "darts_local.mjs"), dartsdemo], capture_output=True, text=True, timeout=20).stdout, content_type="application/json")
     wire_cache = {}
     def wire_local(route):
         lg = route.request.url.split("lg=", 1)[-1]  # "nba", or "nba&only=inj"
@@ -371,6 +376,7 @@ def main():
             page.route(re.compile(r"^https://slate\.djvillhard\.workers\.dev/media/[\w.-]+(\?.*)?$"), lambda r: r.fulfill(path=os.path.join(ROOT, "media", r.request.url.split("?")[0].rsplit("/", 1)[-1]), content_type="video/mp4"))  # the Slate video (3.261.0), from this copy
             page.route(re.compile(r".*/version\.json.*"), lambda r: r.fulfill(path=ver, content_type="application/json"))
             page.route(re.compile(r"^https://site\.api\.espn\.com/.*"), espn)
+            if dartsdemo: page.route(re.compile(r".*/api/darts$"), darts_local)
             if wxdemo: page.route(re.compile(r".*/api/wx\?.*"), wx_demo)
             if cwdemo: page.route(re.compile(r".*/api/cowatch$"), cw_demo)
             if frddemo: page.route(re.compile(r".*/api/friends$"), frd_demo)

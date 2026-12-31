@@ -6,9 +6,20 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.29.0 (Dec 31, 2026)
+TestFlight: 4.28.2, no new build (web only)
+
+What's new: the PDC World Darts Championship is in Slate (DJ: "I want to add it to slate"). All games has a World Darts tab with each day's matches through the final on January 3. Slate rules can put the matches on your slate.
+
+- Favorite players (DJ: "would like to be able to favorite players and see their matches on my slate"): star a player in a match's quick look, or in Slate rules > World Darts, and every match they play goes on your slate.
+- Tap a match for the bracket, and each player's average and each set's legs once they're posted. Winners move into the next round by themselves.
+- ESPN doesn't cover darts scores, so results come from Wikipedia's tournament page and can take a while to show. Only each session's first start time is official. Later matches show about when they start.
+- No alerts, Live scoreboard or morning email for darts.
+
 ## 4.28.4 (Dec 31, 2026)
 TestFlight: 4.28.2, no new build (web only)
 - Daily games on Today's Slate (DJ: "I want to replace immaculate grid and missing XI games"): C'mon Ump! replaces Immaculate Grid, and Career Path replaces Missing 11. In C'mon Ump! you're the umpire, calling every pitch of one inning. In Career Path you name a soccer player from his clubs, shown one at a time.
+
 
 ## 4.28.3 (Dec 31, 2026)
 TestFlight: 4.28.2, no new build (web only)

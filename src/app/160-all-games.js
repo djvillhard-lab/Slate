@@ -358,7 +358,7 @@
   var AG_LOGO_DARK = { epl: "leaguelogos/soccer/500-dark/23", ucl: "leaguelogos/soccer/500-dark/2",
     golf: "teamlogos/leagues/500-dark/pgatour", wgolf: "teamlogos/leagues/500-dark/lpga", tgl: "teamlogos/leagues/500-dark/tgl", liv: "teamlogos/leagues/500-dark/livgolf" };
   function agLogo(lg) {
-    var w = el("span", "sec-logo"); if (!AG_LOGO[lg]) return w;
+    var w = el("span", "sec-logo"); if (lg === "darts") w.appendChild(svgIcon(RL_DARTS, false)); if (!AG_LOGO[lg]) return w;
     var im = document.createElement("img"); im.alt = ""; im.crossOrigin = "anonymous";   // like the team logos: kept on the phone (sw.js), so it's there with the page
     im.addEventListener("error", function () { im.remove(); });
     im.src = "https://a.espncdn.com/combiner/i?img=/i/" + (themeIsDark() && AG_LOGO_DARK[lg] || AG_LOGO[lg]) + ".png&w=64&h=64"; w.appendChild(im); return w;
