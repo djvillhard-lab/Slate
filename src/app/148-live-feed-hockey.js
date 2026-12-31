@@ -214,7 +214,7 @@
       var sd = tmOf(pl), card = el("div", "fd-play sc-play" + (rd.kind ? " fd-k-" + rd.kind : "") + (isNew ? " fd-new" : "")); card.setAttribute("data-id", pid);
       if (sd) card.style.setProperty("--fd-team", fdTint(g, sd));
       var ph = el("div", "fd-ph"); ph.appendChild(el("span", null, when(pl).trim() + (sd ? " · " + abbr(g, sd) : "")));
-      if (pl.awayScore != null && pl.homeScore != null) ph.appendChild(el("span", "fd-psc", abbr(g, "away") + " " + pl.awayScore + "  " + abbr(g, "home") + " " + pl.homeScore)); card.appendChild(ph);
+      if (pl.awayScore != null && pl.homeScore != null) ph.appendChild(el("span", "fd-psc", (pl.so ? "Shootout: " : "") + abbr(g, "away") + " " + (pl.so ? pl.so.a : pl.awayScore) + "  " + abbr(g, "home") + " " + (pl.so ? pl.so.h : pl.homeScore))); card.appendChild(ph);
       if (rd.tags.length) { var tw = el("div", "fd-tags"); rd.tags.forEach(function (t) { tw.appendChild(el("span", "fd-tag", t)); }); card.appendChild(tw); }
       card.appendChild(el("p", "fd-pt", (rd.emoji ? rd.emoji + " " : "") + rd.title));
       var isSh = rd.goal || /^(shot|missed)$/i.test(rd.ty), sp = isSh ? hkSpot(pl, sideOf, ends, playoffs) : null, shT = isSh ? hkShot(rd.tx, sp) : "";

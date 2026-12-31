@@ -85,9 +85,9 @@
     if (!add.length) return changed;
     add.forEach(function (p) { list.push(p); });
     var nw = add[add.length - 1], A = Number(nw.awayScore), H = Number(nw.homeScore);
-    if (!isNaN(A) && !isNaN(H)) {
+    if (!isNaN(A) && !isNaN(H) && !(sp === "hockey" && Number((nw.period || {}).number) > 4 && Number(((sum.header || {}).season || {}).type) !== 3)) {  // a shootout's plays count the shootout, not the game
       var ks = comp.competitors || [], tot = 0; ks.forEach(function (k) { tot += Number(k.score) || 0; });
-      if (A + H >= tot) ks.forEach(function (k) { k.score = String(k.homeAway === "home" ? H : A); });  // a shootout's plays carry 0-0: never step a score back
+      if (A + H >= tot) ks.forEach(function (k) { k.score = String(k.homeAway === "home" ? H : A); });  // never step a score back
     }
     return true;
   }

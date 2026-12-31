@@ -238,7 +238,7 @@
         var g = r.g, v = LIVE[g.id], f = r.f; if (!v || !f || !f.st || !f.st.type || f.st.type.state !== "in") return;
         var n = Object.assign({}, v, { p: Number(f.st.period) || v.p, ck: Number(f.st.clock) || 0, detail: f.st.type.shortDetail || f.st.type.detail || v.detail, fx: 1 });
         var pl = (f.plays || []).slice(-1)[0], A = pl ? Number(pl.awayScore) : NaN, H = pl ? Number(pl.homeScore) : NaN;
-        if (!isNaN(A) && !isNaN(H) && A + H >= (v.a || 0) + (v.h || 0)) { n.a = A; n.h = H; }  /* LIVE keeps ESPN's own away/home order, like the scoreboard */
+        if (!isNaN(A) && !isNaN(H) && A + H >= (v.a || 0) + (v.h || 0) && !(BX_SPORT[g.league] === "hockey" && /shootout|\bSO\b/i.test(n.detail || ""))) { n.a = A; n.h = H; }  /* LIVE keeps ESPN's own away/home order, like the scoreboard */
         if (!fastLiveAhead(g, n, v)) return;
         if (n.a !== v.a || n.h !== v.h || n.detail !== v.detail) { LIVE[g.id] = n; changed = true; }
       });

@@ -548,3 +548,9 @@ DJ: "Can you attempt to add clips to live feed plays for big plays, game winners
 - 4.25.2 (DJ, same night: "Allow picking as many live games from the users slate as they want", "These shouldn't look different"): no limit; the
   row is the plain `.fd-strip` like every other tab (the side-by-side boxes and the Edit button are gone). The lit tab carries a sliders icon and
   opens the sheet. `fdStrip` now measures from the row's own left edge (`w.offsetLeft`): on the upright unfolded Duo the first chip sat 14px left.
+
+## 4.25.3: right scores on plays, shootouts, hurried throws (DJ, Dec 30)
+- `fdTrue(sum)` (145) fixes `awayScore`/`homeScore` on ESPN's plays in place, once per update, right after `fastMerge` and again from `fdSumScore`. Same rules as `evenScores` in `worker/read-past.js`: a score never goes down. Football also: a non-scoring play that jumps by 3 or more waits for the scoring play next to it. Change one, change the other.
+- Checked on 64 finished football games against ESPN's scoring list: 40 plays were off, now 0; last play equals the final in all of them, and in 82 basketball and 90 hockey games.
+- NHL shootout (period 5, not the playoffs): ESPN's plays carry the shootout count. They now keep the game's score, and `pl.so` ({ a, h }, counted from the goals) shows on the play as "Shootout: BUF 1  FLA 0".
+- `fdRead`: "broken up by", "QB hurried by" and the like come out of a pass before names are read, and a pass is never meant for the other team. 67 of 3,871 passes named a defender before, 0 now. A target ESPN names without a stat line this game shows by name, with no line.

@@ -6,6 +6,12 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.25.3 (Dec 30, 2026)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Live feed, football: every play card shows the right score. ESPN sometimes lists a score that came later or an old one on a play (Miami-Utah had a touchdown's points on plays before it), and the cards repeated it.
+- Live feed, hockey: a shootout no longer changes the game's score. Buffalo at Florida read 0-1 during its shootout when the game was 3-3. The score at the top stays 3-3 until it's over, and the plays say "Shootout" with the shootout's own count.
+- Live feed, college football: a defender who hurried or broke up a throw is no longer named as the player it was meant for, and no longer gets a receiving line. When ESPN names the real target, the card now does too.
+
 ## 4.25.2 (Dec 30, 2026)
 TestFlight: 4.3.1 (77), no new build (web only)
 - Live feed, My games (DJ: "Allow picking as many live games from the users slate as they want"): the limit of three is gone. Pick any live games on your slate.

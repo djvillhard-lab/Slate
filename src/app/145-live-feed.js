@@ -104,7 +104,7 @@
     var cur = bx.live[g.id] || (bx.live[g.id] = {});
     // Dec 19, 2026 (DJ): ESPN's fast feed (041-espn-fast.js) is asked at the same time; its newer clock, score and plays go into the summary
     (cur.ev ? Promise.resolve(cur.ev) : bxFindEvent(g)).then(function (ev) { if (!ev) return null; cur.ev = ev; var sp = BX_SPORT[g.league];
-      return Promise.all([fdGet(bxSummaryUrl(g.league, ev)), status(g).kind === "live" ? fastPull(g.league, ev, cur.rawN && FAST_N[ev] ? Math.min(cur.rawN, FAST_N[ev]) : cur.rawN || FAST_N[ev] || 0, !(sp === "bball" || sp === "hockey" || sp === "football")) : null]).then(function (r) { if (r[0]) cur.rawN = fdPlayCount(r[0]); if (r[0] && r[1]) { try { fastMerge(sp, r[0], r[1]); } catch (e) {} } return r[0]; }); }).then(function (sum) {
+      return Promise.all([fdGet(bxSummaryUrl(g.league, ev)), status(g).kind === "live" ? fastPull(g.league, ev, cur.rawN && FAST_N[ev] ? Math.min(cur.rawN, FAST_N[ev]) : cur.rawN || FAST_N[ev] || 0, !(sp === "bball" || sp === "hockey" || sp === "football")) : null]).then(function (r) { if (r[0]) cur.rawN = fdPlayCount(r[0]); if (r[0] && r[1]) { try { fastMerge(sp, r[0], r[1]); } catch (e) {} } try { fdTrue(r[0]); } catch (e) {} return r[0]; }); }).then(function (sum) {
       FD.busy = false; if (state.feedId !== g.id) return feedPoll();
       var changed = true;
       if (sum) { FD.err = 0; FD.at = Date.now(); cur.sum = sum; cur.sumAt = Date.now(); changed = fdTake(g, sum); try { if (BX_SPORT[g.league] === "hockey" && status(g).kind === "live") hkIceAsk(g, sum); } catch (e) {} try { rdAsk(g, cur.ev, cur.rawN); } catch (e) {} /* 3.314.0: Slate's analysis */ }
@@ -298,12 +298,15 @@
     var ya = function (v) { v = Math.abs(v); return v + (v === 1 ? " yd" : " yds"); };  // short, like the lines under it (3.36.8)
     var inParens = /sack/i.test(ty), names = [], seen = {};
     var src = inParens ? tx : tx.replace(/\([^)]*\)|\[[^\]]*\]/g, " ");
+    // 4.25.3 (DJ): college writes the defender into the throw, "thrown to UTH43 QB hurried by #8 E.Day". He isn't the target, so he comes out first
+    if (/^pass (incompletion|reception)|passing touchdown/i.test(ty)) src = src.replace(/(?:broken up|(?:QB )?hurried|hit|tipped|deflected|defended) by (?:(?:,|;| and)?\s*(?:#?\d+ )?[A-Z][A-Za-z]{0,2}\.\s?[A-Z][A-Za-z'\-]+(?: (?:Jr|Sr|II|III|IV|V)\b\.?)?)+/g, " ");
     src.replace(/\b([A-Z][a-z]{0,2})\.((?:St\. ?)?[A-Z][A-Za-z'\-]+)/g, function (m, i, l) { var P = fdFind(ix, i, l, offTid); if (P && !seen[P.id]) { seen[P.id] = 1; names.push(P); } return m; });
     var ln = function (P) { return P ? String(P.name).split(" ").slice(1).join(" ").replace(/\s+(Jr|Sr|II|III|IV|V)\.?$/, "") || P.name : ""; };
-    var a = names[0], b = names[1], m, out = { title: ty || "Play", ps: [], kind: "", offTid: offTid };
+    var a = names[0], b = names[1], tn = "", m, out = { title: ty || "Play", ps: [], kind: "", offTid: offTid };
     // a pass: the passer and the target come from "X pass ... to Y" itself, not from the order the names turn up in
-    if (/pass/i.test(ty) && !/interception/i.test(ty)) { var NM2 = "([A-Z][a-z]{0,2})\\.((?:St\\. ?)?[A-Z][A-Za-z'\\-]+)", pm = new RegExp(NM2 + " pass (?:incomplete )?[^.]*? (?:to|intended for) " + NM2).exec(src);
-      if (pm) { var pa2 = fdFind(ix, pm[1], pm[2], offTid), pb2 = fdFind(ix, pm[3], pm[4], offTid); if (pa2 && pb2 && pa2.id !== pb2.id) { a = pa2; b = pb2; } } }
+    if (/pass/i.test(ty) && !/interception/i.test(ty)) { var NM2 = "([A-Z][a-z]{0,2})\\.((?:St\\. ?)?[A-Z][A-Za-z'\\-]+)", pm = new RegExp(NM2 + " pass (?:incomplete )?[^.]*? (?:to|intended for) (?:#\\d+ )?" + NM2).exec(src);
+      if (pm) { tn = pm[4]; var pa2 = fdFind(ix, pm[1], pm[2], offTid), pb2 = fdFind(ix, pm[3], pm[4], offTid); if (pa2 && pb2 && pa2.id !== pb2.id) { a = pa2; b = pb2; } }
+      if (a && b && a.tid !== b.tid) b = null; }  // a pass is never meant for the other team
     // an interception: the second name in the text is the receiver the pass was meant for. The man who caught it is the one after "INTERCEPTED by"
     // (before 3.170.1 the card said "Intercepted by" the intended receiver).
     if (/interception/i.test(ty)) { var im = /INTERCEPTED by ([A-Z][a-z]{0,2})\.((?:St\. ?)?[A-Z][A-Za-z'\-]+)/i.exec(src), IP = im ? fdFind(ix, im[1], im[2], "") || fdFind(ix, im[1], im[2], offTid) : null; b = IP && (!a || IP.id !== a.id) ? IP : null; }
@@ -315,7 +318,7 @@
     else if (/Pass Reception/i.test(ty)) { out.title = (a && b ? ln(a) + " to " + ln(b) : "Pass complete") + (y > 0 ? " for " + ya(y) : y < 0 ? ", loss of " + ya(y) : ", no gain"); lead(a, "passing"); lead(b, "receiving"); }
     else if (/spiked the ball/i.test(tx)) { out.title = "Spike to stop the clock"; lead(a, "passing"); }
     else if (/\bkneels\b/i.test(tx)) { out.title = (a ? ln(a) + " kneels" : "Kneel-down"); }
-    else if (/Pass Incompletion/i.test(ty)) { out.title = "Incomplete" + (b ? ", intended for " + ln(b) : ""); lead(a, "passing"); lead(b, "receiving"); }
+    else if (/Pass Incompletion/i.test(ty)) { out.title = "Incomplete" + (b || tn ? ", intended for " + (b ? ln(b) : tn) : ""); lead(a, "passing"); lead(b, "receiving"); }
     else if (/^Rush/i.test(ty)) { out.title = a ? ln(a) + (y > 0 ? " runs for " + ya(y) : y < 0 ? " loses " + ya(y) : ", no gain") : (y > 0 ? "Run for " + ya(y) : y < 0 ? "Run, loss of " + ya(y) : "Run, no gain"); lead(a, "rushing"); }
     else if (/Sack/i.test(ty)) { out.title = (a ? ln(a) + " sacked" : "Sack") + (y < 0 ? " for a loss of " + ya(y) : "") + (/fumble/i.test(ty) ? ", fumble" : ""); if (/fumble/i.test(ty)) out.kind = "turn"; lead(a, "passing"); lead(b, "defensive"); out.def = true; }
     else if (/Interception/i.test(ty)) { out.kind = "turn"; out.title = "Intercepted" + (b ? " by " + ln(b) : ""); lead(a, "passing"); lead(b, "interceptions"); out.def = true; }
@@ -611,15 +614,41 @@
   function fdSlideIn(dir) { if (REDUCED) return; fdKids().forEach(function (c) { c.classList.remove("fd-in-l", "fd-in-r"); void c.offsetWidth; c.classList.add(dir === "l" ? "fd-in-l" : "fd-in-r"); }); }
   // the score on this page moves only when the scoring play itself is in the play-by-play (3.35.3): ESPN's header (and the
   // scoreboard) can update first. If the play still hasn't come through after 90 seconds, the header's score shows anyway.
+  // 4.25.3 (DJ): the score on every play, made right before anything is drawn from it (the same rules as evenScores in worker/read-past.js).
+  // ESPN sometimes files a play with a later score or an old one on it: a 2-yard run at Miami-Utah carried the touchdown that came four plays later.
+  // A score never goes down, so the longest run of plays that agree is kept and the odd ones take the score before them. On the newest plays, more than a
+  // conversion's points with no scoring play beside them wait until three plays agree. In a shootout ESPN's plays count the shootout, not the game:
+  // they keep the game's score, and the count goes to pl.so ({ a, h }), counted from the goals. Done once per update (sum.trueN)
+  function fdTrue(sum) {
+    if (!sum) return sum; var dr = sum.drives || {}, ds = (dr.previous || []).concat(dr.current ? [dr.current] : []), foot = ds.length > 0, seen = {}, P = [], head = ((sum.header || {}).competitions || [])[0] || {};
+    (foot ? [].concat.apply([], ds.map(function (d) { return d.plays || []; })) : sum.plays || []).forEach(function (p) { var id = p && (p.id || p.sequenceNumber); if (!id || p.awayScore == null || p.homeScore == null) return; if (seen[id]) { seen[id].push(p); return; } seen[id] = [p]; P.push(p); });
+    if (!P.length || sum.trueN === P.length) return sum; sum.trueN = P.length;
+    var per = function (p) { return Number((p.period || {}).number) || 0; }, reg = Number(((sum.header || {}).season || {}).type) !== 3, hockey = !foot && P.some(function (p) { return /^(period start|face ?off)/i.test((p.type || {}).text || ""); });
+    if (hockey && reg) { var so = P.filter(function (p) { return per(p) > 4; }), gm = P.filter(function (p) { return per(p) <= 4; }), end = gm[gm.length - 1], c = { away: 0, home: 0 };
+      if (so.length && end) { so.forEach(function (p) { var t = String((p.team || {}).id || ""), k = (head.competitors || []).filter(function (x) { return String((x.team || {}).id || "") === t; })[0]; if (k && /^goal$/i.test((p.type || {}).text || "")) c[k.homeAway]++; p.so = { a: c.away, h: c.home }; p.awayScore = end.awayScore; p.homeScore = end.homeScore; }); P = gm; } }
+    var was = P.map(function (p) { return [p.awayScore, p.homeScore]; });
+    ["awayScore", "homeScore"].forEach(function (k) {
+      var v = P.map(function (p) { return Number(p[k]) || 0; }); if (!v.some(function (n, i) { return i && n < v[i - 1]; })) return;
+      var len = [], from = [], e = 0, i, j, b, ok = {}, last = 0; for (i = 0; i < v.length; i++) { b = -1; for (j = i - 1; j >= 0; j--) if (v[j] <= v[i] && (b < 0 || len[j] > len[b])) b = j; from[i] = b; len[i] = b < 0 ? 1 : len[b] + 1; if (len[i] >= len[e]) e = i; }
+      for (i = e; i >= 0; i = from[i]) ok[i] = 1; P.forEach(function (p, n) { if (ok[n]) last = v[n]; else p[k] = last; });
+    });
+    // a timeout can also be listed just ahead of the touchdown it followed: a non-scoring play that jumps waits for the scoring play right after it
+    if (foot) for (var k = 1; k < P.length; k++) { var x = P[k], w = P[k - 1], tot = function (p) { return Number(p.awayScore) + Number(p.homeScore); }, up = Number(x.awayScore) > Number(w.awayScore) ? "awayScore" : "homeScore";
+      if (tot(x) - tot(w) < 3 || x.scoringPlay || P.slice(Math.max(1, k - 3), k).some(function (y) { return y.scoringPlay && tot(y) === tot(P[P.indexOf(y) - 1]); })) continue;
+      if (k >= P.length - 3 || P.slice(k + 1, k + 5).some(function (y) { return y.scoringPlay && Number(y[up]) > Number(w[up]) && tot(y) - tot(w) < 9; })) { x.awayScore = w.awayScore; x.homeScore = w.homeScore; } }
+    P.forEach(function (p, i) { if (was[i][0] !== p.awayScore || was[i][1] !== p.homeScore) seen[p.id || p.sequenceNumber].forEach(function (q) { q.awayScore = p.awayScore; q.homeScore = p.homeScore; }); });
+    return sum;
+  }
   function fdSumScore(id, sum) {
-    if (!sum) return null; var comp = ((sum.header || {}).competitions || [])[0] || {}, hd = {};
+    if (!sum) return null; fdTrue(sum); var comp = ((sum.header || {}).competitions || [])[0] || {}, hd = {};
     (comp.competitors || []).forEach(function (k) { hd[k.homeAway === "home" ? "h" : "a"] = Number(k.score); });
     if (hd.a == null || isNaN(hd.a) || hd.h == null || isNaN(hd.h)) return null;
     var dr = sum.drives || {}, ds = (dr.previous || []).concat(dr.current ? [dr.current] : []), p = null;
     if (!ds.length && sum.plays) ds = [{ plays: sum.plays }];  // basketball: one flat list of plays
-    ds.forEach(function (d) { (d.plays || []).forEach(function (pl) { if (pl.awayScore != null && pl.homeScore != null) p = { a: Number(pl.awayScore), h: Number(pl.homeScore) }; }); });
+    ds.forEach(function (d) { (d.plays || []).forEach(function (pl) { if (pl.awayScore != null && pl.homeScore != null) p = { a: Number(pl.awayScore), h: Number(pl.homeScore), so: pl.so }; }); });
     FD.hold = FD.hold || {};
-    if (!p || (p.a === hd.a && p.h === hd.h)) { delete FD.hold[id]; return hd; }
+    if (p && p.so && ((comp.status || {}).type || {}).state === "in") { delete FD.hold[id]; return p; }  // a shootout: the game's score stands until it's over
+    if (!p || p.so || (p.a === hd.a && p.h === hd.h)) { delete FD.hold[id]; return hd; }
     var key = hd.a + "-" + hd.h, H = FD.hold[id]; if (!H || H.k !== key) H = FD.hold[id] = { k: key, at: Date.now() };
     if (Date.now() - H.at > 90000) return hd;
     if (!FD.ht) FD.ht = setTimeout(function () { FD.ht = null; if (state.view === "feed") renderFeed(true); }, 91000 - (Date.now() - H.at));  // let the header's score through on time
