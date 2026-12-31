@@ -208,14 +208,14 @@ export function playerBox(html) {
   const t = (/<table[^>]*class="[^"]*infobox[\s\S]*?<\/table>/i.exec(String(html || "")) || [])[0]; if (!t || !/darts/i.test(t)) return null;
   const plain = (x) => x.replace(/<sup[\s\S]*?<\/sup>|<style[\s\S]*?<\/style>|<span[^>]*display:\s*none[^>]*>[\s\S]*?<\/span>/gi, "").replace(/<br\s*\/?>|<\/li>|<\/div>/gi, ", ").replace(/<[^>]*>/g, " ")
     .replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(Number(n))).replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&[a-z]+;/g, " ")
-    .replace(/\(\s*\d{4}-\d\d-\d\d\s*\)/g, "").replace(/\s+/g, " ").replace(/\s+([,)])/g, "$1").replace(/\(\s+/g, "(").replace(/(,\s*)+/g, ", ").replace(/^[, ]+|[, ]+$/g, "");
+    .replace(/\(\s*\d{4}-\d\d-\d\d\s*\)/g, "").replace(/\s+/g, " ").replace(/\s+([,)])/g, "$1").replace(/\(\s+/g, "(").replace(/(,\s*)+/g, ", ").replace(/" ?([^"]*?) ?"/g, "“$1”").replace(/ :/g, ":").replace(/^[, )]+|[, ]+$/g, "");
   const by = {}, best = []; let sec = "";
   t.split(/<tr/i).slice(1).forEach((r) => {
     const th = /<th[^>]*>([\s\S]*?)<\/th>/i.exec(r), td = /<td[^>]*>([\s\S]*?)<\/td>/i.exec(r), a = th ? plain(th[1]) : "", v = td ? plain(td[1]).slice(0, 160) : "";
     if (a && !v) sec = a; else if (a && v) { if (/PDC (premier|major)/i.test(sec)) best.push([a, v]); else if (!by[a.toLowerCase()]) by[a.toLowerCase()] = v; }
   });
   const g = (re) => { const k = Object.keys(by).find((x) => re.test(x)); return k ? by[k] : ""; };
-  return { nick: g(/^nickname/).replace(/^["“]|["”]$/g, ""), born: g(/^born/), home: g(/^home ?town/), since: g(/darts since/), hand: g(/laterality/), darts: g(/^darts$/), music: g(/walk-on/), best: best.slice(0, 14) };
+  return { nick: g(/^nickname/).replace(/[“”"]/g, ""), born: g(/^born/), home: g(/^home ?town/), since: g(/since/), hand: g(/laterality/), darts: g(/^darts$/), music: g(/walk-on/), best: best.slice(0, 14) };
 }
 async function playerFacts(n) {
   let why = "";
@@ -241,7 +241,7 @@ export async function dartsRoute(url, ctx, h, env) {
   const v = url.searchParams.get("v");
   if (v === "all" || v === "player") { // this year's results (10 minutes), or one player's facts (a day); the last good answer stands in for a week
     const n = String(url.searchParams.get("n") || "").trim(); if (v === "player" && (n.length > 40 || !/^\p{L}[\p{L}'.-]*( [\p{L}'.-]+){1,4}$/u.test(n))) return h.json({ error: "Which player?" }, 400);
-    const c = caches.default, k = "https://slate.cache/darts/" + v + "1/" + (v === "player" ? encodeURIComponent(fold(n)) : ""), key = new Request(k), good = new Request(k + "/good"), hit = await c.match(key); if (hit) return hit;
+    const c = caches.default, k = "https://slate.cache/darts/" + v + "2/" + (v === "player" ? encodeURIComponent(fold(n)) : ""), key = new Request(k), good = new Request(k + "/good"), hit = await c.match(key); if (hit) return hit;
     let out = null, why = "";
     if (v === "all") { const w = await wiki(PAGE, "wikitext"), ms = allMatches(w.text); why = w.why; if (ms.length) out = { ms }; }
     else { const x = await playerFacts(n); why = x.why; if (x.b) out = Object.assign({ n }, x.b, x.none ? { none: true } : { page: x.page }); }
