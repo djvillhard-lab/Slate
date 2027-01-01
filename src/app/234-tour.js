@@ -85,7 +85,7 @@
   // the open Duo: a matchup opened from the slate sits beside it; the next stop gives the slate the whole screen back
   function tourSolo() { if (typeof PANE !== "undefined" && PANE && document.documentElement.classList.contains("pn-left")) ["a", "b"].forEach(function (id) { try { window.parent.slatePaneClose(id); } catch (e) {} }); }
   function tourSteps() {
-    var nav3 = tourNav3() && !(typeof SD === "object" && SD && SD.on);   // the Duo sidebar test draws the bar in the app instead
+    var nav3 = tourNav3();
     function sheet(id) { var x = $(id); return !!(x && x.classList.contains("open")); }
     function today() { if (typeof n3SetDay === "function" && state.date !== todayInHome()) n3SetDay(todayInHome()); }
     function slate() { tourRow(false); tourExplore("home"); tourGo("lineup"); today(); tourTop(); }

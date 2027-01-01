@@ -104,6 +104,6 @@ html[data-design="marquee"] #lineup-body:not(#_) .scn-tag:not(#_):not(#_) { bott
 .scn-set { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--hair); }
 .scn-set > b { font-size: 16px; font-weight: 800; }
 .scn-set > .hint { margin: 4px 0 0; }
-.scn-set > .l5-set-r { margin-top: 12px; }
+.scn-set > .labs-r { margin-top: 12px; }
 .scn-set-n { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; }
 .scn-set-n svg { width: 20px; height: 20px; color: var(--muted); }

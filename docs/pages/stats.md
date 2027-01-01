@@ -5,7 +5,7 @@ Standings / Stats switch on the Standings page.
 
 ## What's built
 - View `stats` (`#view-stats`), `renderStats` in `src/app/138-stats-page.js`. Reached from the hammer row (5 buttons now, `.n3-row` 346px),
-  the Classic menu (`#nav-stats`), Slate Labs' bar and Duo sidebar. Same swipe and Back rules as Standings.
+  and the Classic menu (`#nav-stats`). Same swipe and Back rules as Standings.
 - One row of league tiles (Standings' `.std-strip`, no golf), a Players / Teams switch, a card a stat: top 3, then "Show top 10" (players),
   "Show all" (teams) or "Show top 25" (college teams). Your teams are lit and always listed in Teams, wherever they rank. Kept in `slate-stats`.
 - `lsMine`: in college the whole name must match (`isFav` matches any part, so Kansas lit Arkansas State).

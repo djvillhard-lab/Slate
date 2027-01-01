@@ -105,7 +105,7 @@ function duoFolded() { var d = duoDims(), s = Math.min(d[0], d[1]); return s > 0
   if (!N || N.platform === "preview") return;
   function check() {
     var d = duoDims(), s = Math.min(d[0], d[1]), l = Math.max(d[0], d[1]);
-    var r = document.documentElement, on = s >= 520 && l / s < 1.8 && !r.hasAttribute("data-side");  // data-side: iOS's sidebar sits beside the page, not over it (291-duo-sidebar.js)
+    var r = document.documentElement, on = s >= 520 && l / s < 1.8;
     // DJ (Dec 28, 2026, screenshot: "Fix just the WiFi covering buttons"): the open Duo held sideways with Slate on one
     // half beside another app. That window is about 468 x 669, nearly the folded cover screen's shape (466 x 678), so the
     // page lays out as folded; but iOS draws its own clock, location and Wi-Fi over the top right there, starting about
@@ -117,7 +117,7 @@ function duoFolded() { var d = duoDims(), s = Math.min(d[0], d[1]); return s > 0
     if (split !== r.classList.contains("duo-split")) { r.classList.toggle("duo-split", split); try { fitTitle($("title-t")); } catch (e) {} }
     if (on !== r.classList.contains("open-duo")) { r.classList.toggle("open-duo", on); try { if (state.view === "lineup") render(); } catch (e) {} }
   }
-  check(); window.slateOpenDuo = check;
+  check();
   window.addEventListener("resize", check);
   try { if (window.top !== window) window.top.addEventListener("resize", check); } catch (e) {}
 })();

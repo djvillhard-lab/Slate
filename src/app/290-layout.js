@@ -17,11 +17,11 @@
     // is folded (233, the middle of the cover screen), and its new number comes at least 0.4s after the unfold, sometimes
     // still measured on the old screen. Used on the open screen it made one page a thin strip. The fold is always close to the
     // middle, so a number far from it belongs to the other screen: until the right one comes, use the last good one for this
-    // width, or the middle (the app's page covers the whole screen; beside iOS's sidebar the fold is half a column right).
+    // width, or the middle (the app's page covers the whole screen).
     if (NATIVE && NATIVE.platform !== "preview") {
       var fk = "slate-fold-" + iw, off = nativeFoldX - iw / 2, ok = typeof nativeFoldX === "number" && nativeFoldX > 0 && Math.abs(off) <= iw * 0.08;
       try { if (ok) localStorage.setItem(fk, String(off)); else { var kept = localStorage.getItem(fk); off = kept === null ? NaN : Number(kept); } } catch (e) { if (!ok) off = NaN; }
-      if (!isFinite(off)) off = document.documentElement.hasAttribute("data-side") ? 42 : 0;
+      if (!isFinite(off)) off = 0;
       return Math.round(off + (Number(state.foldNudge) || 0));
     }
     var sw = Math.max(screen.width || 0, screen.height || 0);
@@ -42,7 +42,7 @@
     root.style.setProperty("--fold-shift", (split ? foldShift() : 0) + "px");
     if (host) { split = false; big = false; enterPanes(); } else if (panesOn()) exitPanes();
     var corner = !split;
-    if (!force && split === isDuo && corner === isCorner && big === isBig && root.classList.contains("iphone") === phoneLook() && root.classList.contains("duo") === split && root.classList.contains("corner") === corner) return;
+    if (!force && split === isDuo && corner === isCorner && big === isBig && root.classList.contains("iphone") === (deviceMode() !== "duo") && root.classList.contains("duo") === split && root.classList.contains("corner") === corner) return;
     var folded = split !== isDuo;
     isDuo = split; isCorner = corner; isBig = big;
     // folding or unfolding: iPhone can keep the old zoom, which un-pins the menu (it then scrolls with the page)

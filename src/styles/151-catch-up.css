@@ -54,4 +54,4 @@ html.cu-on, html.cu-on body { overflow: hidden; }
 .cu-dots { flex: 1; min-width: 0; display: flex; justify-content: center; }
 .cu-dots button { flex: 0 1 24px; min-width: 0; height: 44px; padding: 0; border: 0; background: none; display: grid; place-items: center; }
 .cu-dots i { max-width: 65%; width: 7px; height: 7px; border-radius: 9px; background: color-mix(in srgb, var(--ink) 28%, transparent); } .cu-dots .was i { background: var(--muted); } .cu-dots .on i { width: 14px; background: var(--accent); }
-#l5-set > .l5-set-r:has(#cu-sw) { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--hair); }
+#labs-set > .labs-r:has(#cu-sw) { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--hair); }

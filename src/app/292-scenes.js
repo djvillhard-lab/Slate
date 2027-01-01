@@ -356,13 +356,13 @@
   var scnSettings0 = renderSettings;
   renderSettings = function () { scnSettings0(); scnRow(); };
   function scnRow() {
-    var box = $("l5-set"), r = $("scn-row"); if (!box || r) return;  // only the admin account has the Slate Labs card
+    var box = $("labs-set"), r = $("scn-row"); if (!box || r) return;  // only the admin account has the Slate Labs card
     r = el("div", "scn-set"); r.id = "scn-row";
     r.appendChild(el("b", null, "Daily visuals")); r.appendChild(el("p", "hint", "New visuals for Today's Slate. Nobody else sees one until you approve it."));
     var ks = Object.keys(SCENES).filter(function (k) { return !SCENES[k].ok; });
     if (!ks.length) r.querySelector(".hint").textContent = "Nothing is waiting for you. A new visual shows up here and on your slate.";
     ks.forEach(function (k) {
-      var l = el("div", "l5-set-r"), n = el("span", "scn-set-n"), b = el("button", "scn-bar-b", "Preview"); n.innerHTML = scnIcon(k); n.appendChild(el("span", null, SCENES[k].name));
+      var l = el("div", "labs-r"), n = el("span", "scn-set-n"), b = el("button", "scn-bar-b", "Preview"); n.innerHTML = scnIcon(k); n.appendChild(el("span", null, SCENES[k].name));
       b.type = "button"; b.setAttribute("aria-label", "Preview " + SCENES[k].name); b.addEventListener("click", function () { scnPreview(k); });
       l.appendChild(n); l.appendChild(b); r.appendChild(l);
     });

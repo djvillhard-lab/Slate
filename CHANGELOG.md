@@ -6,6 +6,11 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.47.3 (Dec 31, 2026)
+TestFlight: 4.41.1, no new build (web only)
+- New navigation and Duo sidebar are gone from Slate Labs, and their code is deleted (DJ: "Remove new navigation and duo sidebar and delete code"). Only DJ's account ever had them.
+- If either was on, Slate goes back to the regular glass bar by itself. Catch Up stories and the daily visuals stay in Slate Labs.
+
 ## 4.47.2 (Dec 31, 2026)
 TestFlight: 4.41.1, no new build (web only)
 - Today's Slate, once every game is over (DJ: "would still like to see the start time for each of the games"): each card shows its start time in front of Final, "11:00 AM · Final". Sorted by time, by league or in two columns, and on past days too. Cards stay the same height; at the largest text size a card can run one line longer.

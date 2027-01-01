@@ -20,8 +20,7 @@
 - Still DJ only (TOUR_ALL false), TOUR_REV 8.
 
 ## 3.297.0 (DJ, Dec 22): "Rework the new user guided tour"
-- Written for someone who just finished the setup. 7 stops (5 without the three-page bar or with the Duo sidebar test
-  on): Your slate (tap a game) > Full matchup (tap it in the quick look) > View > ✦ Suggestions > Explore > All games >
+- Written for someone who just finished the setup. 7 stops (5 without the three-page bar): Your slate (tap a game) > Full matchup (tap it in the quick look) > View > ✦ Suggestions > Explore > All games >
   the gear, which lights My slate (slate rules). Friends and the hammer's pages dropped (a new person has no friends).
 - Open Duo: Full matchup opens beside the slate, so the tap itself counts (`paneDone`), and the View stop gives the
   slate the whole screen back (`tourSolo`, parent `slatePaneClose`). Stop 1 only: a lit card's Feed and links count as

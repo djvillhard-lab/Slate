@@ -23,13 +23,11 @@ body:has(#n3.n3-away) #fw-fab { translate: 0 150px; opacity: 0; pointer-events: 
 /* another day: the Today chip has that spot */
 body:has(#n3:not([hidden]) #n3-dt:not([hidden])) #fw-fab { bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 116px); }
 /* two pages: beside each page's upright bar, at its foot */
-html.pn-rail[data-nav3]:not([data-l5]):not([data-side]) #fw-fab { right: 94px; bottom: max(12px, env(safe-area-inset-bottom, 0px)); translate: none; opacity: 1; pointer-events: auto; }
-html.pn-rail.pn-left[data-nav3]:not([data-l5]):not([data-side]) #fw-fab { right: auto; left: 94px; }
-html.pn-rail[data-nav3]:not([data-l5]):not([data-side]) body:has(#n3-dt:not([hidden])) #fw-fab { bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 60px); }
-/* the Duo's sidebar: nothing else is at the bottom */
-html[data-side] #fw-fab:not(#_) { right: 16px; bottom: max(16px, env(safe-area-inset-bottom, 0px)); }
+html.pn-rail[data-nav3] #fw-fab { right: 94px; bottom: max(12px, env(safe-area-inset-bottom, 0px)); translate: none; opacity: 1; pointer-events: auto; }
+html.pn-rail.pn-left[data-nav3] #fw-fab { right: auto; left: 94px; }
+html.pn-rail[data-nav3] body:has(#n3-dt:not([hidden])) #fw-fab { bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 60px); }
 /* the Classic menu: above the menu button, clear of the folded Duo's side column */
-html:not([data-nav3]):not([data-side]) #fw-fab { right: calc(var(--strip-w, 0px) + 14px); bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 76px); }
+html:not([data-nav3]) #fw-fab { right: calc(var(--strip-w, 0px) + 14px); bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 76px); }
 html[data-design="marquee"] #fw-fab { border-radius: 0; background: var(--mq-bar); border: 1.5px solid var(--mq-edge); box-shadow: 0 10px 26px var(--mq-shadow); }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { #fw-fab { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--card); border-color: var(--line); } }
 @media (prefers-reduced-motion: reduce) { #fw-fab { transition: none; } }

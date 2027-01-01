@@ -11,7 +11,7 @@
   // up, EACH page now has its own bar, Back and layout button and works like the folded phone, and what you tap opens on
   // the page you tapped. The old rules above (one menu for the right side, left taps open on the right, hold to lock)
   // only remain for a page with something opened beside it (PN.beside: the list on the left still opens on the right).
-  // Buttons that are not on a page (the iPhone app's own, the Labs sidebar) work the page touched last: pnAct().
+  // Buttons that are not on a page (the iPhone app's own) work the page touched last: pnAct().
   var PN = { on: false, el: null, frames: {}, left: "a", drag: null, routes: {} };
   var PN_KEY = "slate-panes";
   var PN_PAGES = [["lineup", "Tonight's Slate"], ["games", "All games"], ["moments", "Box Office"], ["news", "News"], ["teams", "Teams"], ["standings", "Standings"], ["stats", "Stats"], ["settings", "Settings"]];
@@ -162,7 +162,6 @@
   // the page that buttons outside the pages work: the one touched last, or the right one (always the page in view when
   // one page has the whole screen)
   function pnAct() { return !PN.full && (PN.touched === "a" || PN.touched === "b") ? PN.touched : pnRight(); }
-  function pnActMark() { if (PN.el) { var act = pnAct(); ["a", "b"].forEach(function (id) { if (PN.frames[id]) PN.frames[id].classList.toggle("pn-act", id === act); }); PN.el.classList.toggle("pn-act-l", !PN.full && act === PN.left); } }
   function pnMark() {
     if (!PN.on) return;
     var nm = !!(NATIVE && (NATIVE.float || NATIVE.strip));
@@ -185,7 +184,6 @@
       // the app draws the menu capsule over the right side: that side hides its own, like the app's floating menu does
       if (!left && nm) d.setAttribute("data-float", ""); else d.removeAttribute("data-float");
     });
-    pnActMark();
   }
   // the grip on the fold: drag a page across, or tap to bring the right page left
   function pnGrip(grip) {
@@ -306,7 +304,7 @@
   }
   // the iPhone app's menu and Back reach the right side. Locked, Back works whichever side was touched last, since the
   // left side has no Back of its own.
-  window.slatePaneTouch = function (id) { if (PN.touched === id) return; PN.touched = id; pnActMark(); if (typeof nativeSync === "function") nativeSync(); };
+  window.slatePaneTouch = function (id) { if (PN.touched === id) return; PN.touched = id; if (typeof nativeSync === "function") nativeSync(); };
   ["go", "today", "back", "openGame", "day", "toggleMenu", "watch"].forEach(function (k) {
     var f0 = window.SlateApp[k];
     window.SlateApp[k] = function () {

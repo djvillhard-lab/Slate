@@ -145,6 +145,9 @@
     $("au-x").addEventListener("click", function () { try { localStorage.setItem("slate-upd-hide", box.dataset.key || String(want)); } catch (e) {} box.hidden = true; });
     box.hidden = true; check(); setInterval(check, 5 * 60000); document.addEventListener("visibilitychange", function () { if (!document.hidden) check(); });
   })();
+  // iPhone builds from 3.296.0 on can draw a Duo sidebar (removed in Web 4.47.3) and reopen with the one they last showed until
+  // the page says no. Delete this line once nobody is on those builds.
+  if (!PANE && NATIVE && NATIVE.sidebar) nativePost({ t: "side", on: false });
   if (NATIVE) { nativePost({ t: "ready", version: SLATE_VERSION }); var sp = slatePass(); nativePost(sp ? { t: "pass", pass: sp } : { t: "nopass" }); setTimeout(nativeSync, 0); }
 
   document.addEventListener("keydown", function (e) {

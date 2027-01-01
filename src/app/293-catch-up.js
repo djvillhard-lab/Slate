@@ -185,9 +185,9 @@
   var cuSettings0 = renderSettings;
   renderSettings = function () { cuSettings0(); cuRow(); };
   function cuRow() {
-    var box = $("l5-set"), sw = $("cu-sw"); if (!box) return;   // only the admin account has the Slate Labs card
+    var box = $("labs-set"), sw = $("cu-sw"); if (!box) return;   // only the admin account has the Slate Labs card
     if (!sw) {
-      var r = el("div", "l5-set-r"), tx = el("div", "l5-set-t"); tx.appendChild(el("b", null, "Catch Up stories")); tx.appendChild(el("p", "hint", "A card on top of Explore that plays the day's finished games like stories: the score, the big plays and the best player."));
+      var r = el("div", "labs-r"), tx = el("div", "labs-t"); tx.appendChild(el("b", null, "Catch Up stories")); tx.appendChild(el("p", "hint", "A card on top of Explore that plays the day's finished games like stories: the score, the big plays and the best player."));
       sw = el("button", "switch"); sw.type = "button"; sw.id = "cu-sw"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-label", "Catch Up stories"); sw.appendChild(el("span", "knob"));
       sw.addEventListener("click", function () { var on = !cuPref(); try { if (on) localStorage.setItem("slate-labs-catch", "1"); else localStorage.removeItem("slate-labs-catch"); } catch (e) {} cuRow(); toast(on ? "Catch Up is on top of Explore" : "Catch Up is off"); });
       r.appendChild(tx); r.appendChild(sw); box.appendChild(r);

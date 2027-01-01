@@ -1,0 +1,4 @@
+/* Settings > Look and text size > Slate Labs (289-slate-labs.js): a row is words on the left, its switch or button on the right */
+.labs-r { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.labs-t b { font-size: 16px; font-weight: 800; }
+#labs-set > .hint, .labs-t .hint { margin: 4px 0 0; }
