@@ -6,6 +6,15 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.53.0 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+What's new: read your notifications (DJ: "Ensure users can read their alerts and remove the red dot icon").
+- Tap a notification to read it, or tap Mark all read. Unread ones stand out, and the bell's dot goes away once everything is read. Opening the list no longer clears it by itself.
+- Settings is a gear at the top of the notifications list.
+- What's new is one notification. Tapping it opens the release notes, with a link to the full history in Settings.
+- The dot on the Friends button goes away once you've read the friend request.
+
 ## 4.52.4 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 

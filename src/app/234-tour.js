@@ -125,7 +125,7 @@
       { title: "Search", ask: "Tap the magnifier.", text: "Find any team or player. Follow a player and their games go on your slate.",
         tap: ["#btn-find"], done: function () { return sheet("sheet-find"); }, at: ["#sheet-find"], go: slate },
       // 4.50.0: the bell took the gear's place; Settings is in the hammer's row
-      { title: "Notifications", ask: "Tap the bell.", text: "Friend requests, picks reminders and what's new in Slate. A dot means something is new.",
+      { title: "Notifications", ask: "Tap the bell.", text: "Friend requests, picks reminders and what's new in Slate. A dot means something is unread. The gear opens Settings.",
         tap: ["#btn-bell"], done: function () { return sheet("sheet-bell"); }, at: ["#sheet-bell"], when: bellOn, go: slate },
       { title: "Settings", ask: bellOn() ? "Settings is in the hammer's row. Tap it." : "Tap the gear.", text: "My slate holds your slate rules: teams, players and leagues. Send feedback is at the bottom. This tour lives under Help and about.", end: true,
         tap: bellOn() ? ['#n3-row [data-p="settings"]'] : ["#l-btn-settings", "#btn-settings"], done: function () { return state.view === "settings"; }, go: function () { slate(); if (bellOn()) tourRow(true); } }

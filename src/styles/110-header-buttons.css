@@ -36,3 +36,15 @@ html:has(#sheet-bell.open), html:has(#sheet-bell.open) body { overflow: hidden !
 .bl-ft { flex: none; display: flex; justify-content: space-between; gap: 12px; padding-top: 4px; border-top: 1px solid var(--hair); }
 .bl-ft button { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--accent); font: inherit; font-size: 14px; font-weight: 700; }
 html[data-design="marquee"] #sheet-bell .bl-ic { border-radius: 0; }
+/* 4.53.0 (DJ, Jan 1): Settings as a gear at the top of the list, and the release notes as the sheet's second page */
+#sheet-bell .ssg-head h3 { flex: 1; min-width: 0; }
+.bl-rd { position: relative; flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 50%; background: var(--lg-fill); border: 1px solid var(--lg-edge); box-shadow: var(--lg-hi); color: var(--head); }
+.bl-rd::after { content: ""; position: absolute; inset: -4px; }
+.bl-rd svg { width: 20px; height: 20px; }
+#sheet-bell:not(.notes) .bl-bk, #sheet-bell.notes .bl-gr { display: none; }
+.bl-nt { padding: 10px 2px; border-bottom: 1px solid var(--hair); }
+.bl-nt b { display: block; font-size: 16px; font-weight: 800; line-height: 1.25; color: var(--head); }
+.bl-nt em { display: block; margin-top: 2px; font-style: normal; font-size: 14px; line-height: 1.4; color: var(--muted); }
+html[data-design="marquee"] #sheet-bell .bl-rd { border-radius: 0; }
+.bl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.bl-ft button[hidden], #sheet-bell.notes .bl-all { display: none; }
