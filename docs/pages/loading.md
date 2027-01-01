@@ -60,6 +60,12 @@ DJ: "The explore header picture glitches when I swipe to that page". Filmed on a
 ## The hammer on the iPhone app's own opening screen
 DJ said yes on Dec 30, "with the next build". It is one commit on branch `claude/project-thread-4cp5im` ("DJ: iPhone app: the hammer shows while Slate is opening", only `ios/` files). Whoever makes the next iPhone build DJ approves: cherry-pick it. Never merge it to main before that.
 
+## A smaller page (4.68.1, Jan 1, 2027)
+- `build.py` runs the app's code through terser (`scripts/shorten.js`): short names for variables, unused ones dropped, function names kept. 44 KB less as sent. Building takes about 10 seconds and needs node. `--plain` still builds the code as written.
+- `SLATE_VERSION` must keep its name (the iPhone build reads it from index.html); it is on the reserved list in `shorten.js`.
+- Code that looks itself up by a variable's name as text (`eval`, `new Function`) would break. There is none; don't add any.
+- Hand-removable unused code was about 1 KB. DJ chose to keep every feature (card, Jan 1, 2027).
+
 ## Checked
 Filmed on a slow connection, before and after: reopening, quick look (upcoming, live, never seen), Explore, All games, matchup, coming back to the app. All three designs at XS and XL.
 

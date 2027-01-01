@@ -79,7 +79,6 @@ main.wrap, html.corner main.wrap, html.corner.roomy main.wrap, html.duo main.wra
 
 /* slate summary: the rules at work */
 
-.secondary { display: flex; flex-wrap: wrap; }
 
 /* Slate rules */
 
@@ -158,9 +157,6 @@ html[data-native] #games-body .lo-row { padding-right: 0 !important; }  /* Live 
 html[data-native].side-col:not(.duo) #games-body .lo-row { padding-right: calc(var(--strip-w, 0px) / var(--z, 1)) !important; }  /* folded Duo (3.52.10): the clock and Wi-Fi now reach this row, so Live stops just left of the side column */
 .cf-tab { background: none; padding: 8px 0; border-radius: 0; }
 .cf-tab[aria-pressed="true"] { background: none; color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent-fill); }
-.secondary { gap: 16px; margin-top: 16px; }
-.secondary .outline { height: auto; padding: 8px 0; border: 0; border-radius: 0; color: var(--muted); font-size: 15px; font-weight: 700; }
-.secondary .outline:first-child { color: var(--accent); }
 .notice { background: none; padding: 16px 0; border-radius: 0; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
 .rows, .navrow, .optrow.master { background: none; border: 0; border-radius: 0; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); padding-left: 0; padding-right: 0; }
 .seg { border: 0; background: var(--card); }

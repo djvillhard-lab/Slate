@@ -84,6 +84,7 @@ notes in docs/pages/security.md and docs/pages/data-use.md). Budgets sit a littl
 - Anything that needs a new build waits for DJ's yes (CLAUDE.md).
 
 ## 6. Dependencies
+- Build tool: `scripts/terser.min.js`, a copy of terser 5 (BSD), run with node by `build.py` through `scripts/shorten.js` (DJ's yes, Jan 1, 2027). It never goes to the phone.
 
 - Slate has almost none, on purpose: the Supabase library (a copy in `supabase.js`), `pywebpush` for the score job,
   two small minifiers copied into `scripts/`, and GitHub's own actions. Adding one needs DJ's yes and a reason a few
