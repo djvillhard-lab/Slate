@@ -129,8 +129,9 @@
     function show() {
       var have = NATIVE && Number(NATIVE.build) || 0, hid = ""; try { hid = localStorage.getItem("slate-upd-hide") || ""; } catch (e) {}
       var byVer = !!(have && admin() && wantVer && vnum(wantVer) > vnum(NATIVE.app));
-      var key = byVer ? wantVer : String(want), on = !!(have && (byVer || want > have) && hid !== key);
+      var key = byVer ? wantVer : String(want), up = !!(have && (byVer || want > have)), on = up && hid !== key;
       box.hidden = !on; box.dataset.key = key;
+      box.dataset.up = up ? (byVer ? wantVer : label(want)) : ""; bellPaint();   // the bell's list keeps it until the update, closed banner or not
       if (on) $("au-t").textContent = "New app version " + (byVer ? wantVer : label(want)) + " is ready";
     }
     function check() {

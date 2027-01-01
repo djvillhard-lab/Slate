@@ -6,6 +6,15 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.50.0 (Jan 1, 2027)
+TestFlight: 4.41.1, no new build (web only)
+
+What's new: a notifications bell (DJ: "a notifications icon and menu in the app so we can avoid banners and users losing messages or announcements").
+- The bell sits beside Search, where the gear was. A dot means something is new. Tap it for one list, newest first: friend requests, the picks reminder, new iPhone versions, the app tour and what's new in Slate. Messages stay after you've read them.
+- Settings is now in the row over the hammer (tap the hammer on your slate) and at the bottom of the list, next to Send feedback.
+- Friend requests and new iPhone versions still show a banner on Today's Slate. The tour, picks reminder and Send feedback banners are gone. Score alerts aren't in the list.
+- The app tour has a stop for the bell, and its Settings stop points to the new spot.
+
 ## 4.49.0 (Jan 1, 2027)
 TestFlight: 4.41.1, no new build (web only)
 

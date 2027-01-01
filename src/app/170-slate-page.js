@@ -200,7 +200,7 @@
     // which also keeps it clear of the folded Duo's clock
     var fb = $("btn-find"), fr = fb && fb.getClientRects().length ? fb.getBoundingClientRect() : null, rr0 = row.getBoundingClientRect();
     // 3.234.2 (DJ: "Center the sort button with the settings and search buttons"): its middle sits under the middle of the pair
-    var gb = $("btn-settings"), gr = gb && gb.getClientRects().length ? gb.getBoundingClientRect() : null, pw = row.querySelector(".sl-sort").offsetWidth || 84;
+    var gb = bellOn() ? $("btn-bell") : $("btn-settings"), gr = gb && gb.getClientRects().length ? gb.getBoundingClientRect() : null, pw = row.querySelector(".sl-sort").offsetWidth || 84;
     if (fr && gr && rr0.width && fr.right <= rr0.right + 1 && gr.left > rr0.left + 60) body.style.setProperty("--sl-pr", Math.max(0, Math.round(rr0.right - ((gr.left + fr.right) / 2 + pw / 2))) + "px");
     else if (fr && rr0.width && fr.right < rr0.right && fr.right > rr0.left + 120) body.style.setProperty("--sl-pr", Math.round(rr0.right - fr.right) + "px");  // a failed measure keeps the last good one
     if (row.querySelector(".lo-board")) return;  // Classic menu: Board shares the row
@@ -244,7 +244,10 @@
     // tour, DJ's Game of the day pick (239-gotd-pick.js, only he gets it), today's picks, feedback (225-feedback.js). All that apply are drawn here and 050-ux-review.css shows only the first, so the next one is
     // there as soon as the one above it goes.
     var td = state.date === todayInHome();
-    [td && frdCard(), tourCard(), td && gpCard(), td && dvNudge(), td && sfbCard()].forEach(function (c) { if (c) body.appendChild(c); });
+    // 4.50.0 (DJ, Jan 1): the tour, the picks reminder and Send feedback are in the bell's list instead (231-bell.js); they are
+    // banners only where there is no bell
+    var bl = bellOn(); if (bl) bellPicks();
+    [td && frdCard(), !bl && tourCard(), td && gpCard(), !bl && td && dvNudge(), !bl && td && sfbCard()].forEach(function (c) { if (c) body.appendChild(c); });
     // until your settings (rules, teams) arrive, show the loading note rather than a slate built from the defaults
     var waitMine = (!state.settingsLoaded || (uid && !state.lineupLoaded)) && state.slateStatus !== "nodb";
     var lg = waitMine ? [] : lineupGames(), lgAll = lg, loading = (state.slateStatus !== "ready" && state.slateStatus !== "empty") || waitMine;

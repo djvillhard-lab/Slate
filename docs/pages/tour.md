@@ -1,5 +1,10 @@
 # App tour: back to a guided tour, 8 stops (3.265.0, DJ Dec 16, 2026)
 
+
+## 4.50.0 (Jan 1, 2027)
+- The gear became the notifications bell. New Notifications stop (tap the bell), and the Settings stop now taps Settings in the hammer's row. 14 stops. TOUR_REV unchanged, so nobody gets the tour again for it.
+- With the bell, the tour is a row in its list instead of a banner on the slate.
+
 ## 3.324.0 (DJ, Dec 29): "Add the app tour for all users"
 - TOUR_ALL is true: everyone gets the "A quick tour of Slate" banner on the slate, the Settings row and the tour at the end of setup.
 - Starting the tour marks it taken ("taken:8"), so the banner goes. ✕ hides it for good ("skip:8", no second question) with a toast pointing to Settings > Help and about > Take the app tour.

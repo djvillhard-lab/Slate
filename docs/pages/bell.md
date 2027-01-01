@@ -1,0 +1,30 @@
+# Notifications bell (Web 4.50.0, Jan 1, 2027)
+
+DJ: "I wonder if we need to incorporate a notifications icon and menu in the app so we can avoid banners and users losing
+messages or announcements." He saw mockups and picked "In place of the gear".
+
+**Where:** `src/app/231-bell.js`; buttons `#btn-bell` / `#l-btn-bell` in `src/body.html`, shown by `n3Gear` (`283-three-pages.js`);
+styles at the end of `styles/110-header-buttons.css`. Beside Search on every page that had the gear.
+
+**Settings** moved to the row over the hammer (`N3_MORE`) and a link at the bottom of the list. The tour has a stop for each.
+
+**In the list, newest first**
+- Friend requests (Accept / No thanks) and new friends. Requests keep their banner too.
+- Make today's picks: same rules as the old banner (`dvNudge`); leaves once a pick is made or every game has started.
+- New iPhone version: stays until updated, even if its banner was closed (`#app-upd` `data-up`). Keeps its banner.
+- App tour: until taken.
+- What's new and notes from DJ: `BELL_NEWS` at the top of the file.
+- Send feedback and Settings are links at the bottom.
+Score alerts are left out on purpose, so games don't bury messages. DJ's own Game of the day pick is still a banner (only he sees it).
+
+**Adding to What's new:** one line in `BELL_NEWS`, newest first, for a new feature everyone can use. Not fixes: on Dec 31 there
+were dozens of releases, and a bell that is always lit gets ignored. A note from DJ: same list with `dj: 1`; he asks for it in chat.
+
+**How it works:** the dot clears when the list opens. What was seen is kept on the phone (`slate-bell`), so a second phone shows
+its own dot. Messages leave after 30 days. Nothing new is fetched. People who just joined don't get What's new from before they came.
+No bell (Classic menu, old app builds, Simple mode, not logged in): the gear and the old banners, as before.
+
+**Check it:** `shots.py lineup --readonly --frd-demo --app 4.41.1 --page-clock --eval "document.querySelector('#btn-bell').click()"`.
+Picks need `--doc newsdeep/play-day-<day>=file.json` and a pretend answer from /api/play.
+
+**Open:** times are days ("Today"), since the server doesn't say when a friend asked. Writing notes inside the app isn't built.

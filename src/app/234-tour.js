@@ -69,6 +69,7 @@
     try { if ($("sl-menu") && typeof slMenuClose === "function") slMenuClose(); } catch (e) {}
     try { if ($("sheet-ssg") && $("sheet-ssg").classList.contains("open")) ssgClose(); } catch (e) {}
     try { if ($("sheet-frd") && $("sheet-frd").classList.contains("open")) frdClose(); } catch (e) {}
+    try { if (BELL.open) bellClose(); } catch (e) {}
     try { if ($("sheet-board") && $("sheet-board").classList.contains("open")) closeBoard(); } catch (e) {}
     try { if ($("sheet-find") && $("sheet-find").classList.contains("open")) findClose(); } catch (e) {}
   }
@@ -118,13 +119,16 @@
         go: function () { tourRow(false); tourGo("news"); tourExplore("home"); tourTop(); } },
       // 3.325.3 (DJ, Dec 29: "make sure it's obvious showing the second touch of the hammer icon to open more menu
       // options"): the tour puts you on your slate first, then asks for the hammer AGAIN with a "Tap again" tag on the finger
-      { title: "More pages", ask: "You're on your slate. Tap the hammer again: a second tap opens more pages.", text: "Box Office, Teams, Standings and Stats. Tap the hammer twice from your slate any time.",
+      { title: "More pages", ask: "You're on your slate. Tap the hammer again: a second tap opens more pages.", text: "Box Office, Teams, Standings, Stats and Settings. Tap the hammer twice from your slate any time.",
         again: true, tap: ['#n3-bar [data-p="lineup"]'], done: function () { return state.view === "lineup" && typeof N3 === "object" && N3.row; }, at: ["#n3-row"], plus: ['#n3-bar [data-p="lineup"]'], when: function () { return nav3; },
         go: function () { tourRow(false); tourGo("lineup"); tourTop(); } },
       { title: "Search", ask: "Tap the magnifier.", text: "Find any team or player. Follow a player and their games go on your slate.",
         tap: ["#btn-find"], done: function () { return sheet("sheet-find"); }, at: ["#sheet-find"], go: slate },
-      { title: "Settings", ask: "Tap the gear.", text: "My slate holds your slate rules: teams, players and leagues. Send feedback is at the bottom. This tour lives under Help and about.", end: true,
-        tap: ["#l-btn-settings", "#btn-settings"], done: function () { return state.view === "settings"; }, go: slate }
+      // 4.50.0: the bell took the gear's place; Settings is in the hammer's row
+      { title: "Notifications", ask: "Tap the bell.", text: "Friend requests, picks reminders and what's new in Slate. A dot means something is new.",
+        tap: ["#btn-bell"], done: function () { return sheet("sheet-bell"); }, at: ["#sheet-bell"], when: bellOn, go: slate },
+      { title: "Settings", ask: bellOn() ? "Settings is in the hammer's row. Tap it." : "Tap the gear.", text: "My slate holds your slate rules: teams, players and leagues. Send feedback is at the bottom. This tour lives under Help and about.", end: true,
+        tap: bellOn() ? ['#n3-row [data-p="settings"]'] : ["#l-btn-settings", "#btn-settings"], done: function () { return state.view === "settings"; }, go: function () { slate(); if (bellOn()) tourRow(true); } }
     ].filter(function (s) { return !s.when || s.when(); });
   }
   function tourStart(preview) {

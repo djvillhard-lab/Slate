@@ -7,7 +7,7 @@
   // its header. The old layout is kept whole: Settings > Look and text size > Navigation > Classic menu.
   // The iPhone app draws its own menu button, so this layout only runs there on builds that can hand the bottom of the
   // screen to the page (SLATE_NATIVE.webNav); older builds stay on the Classic menu by themselves.
-  var N3_PAGES = ["news", "lineup", "games"], N3_MORE = [["moments", "Box Office"], ["teams", "Teams"], ["standings", "Standings"], ["stats", "Stats"]];  // 3.234.0 (DJ): Standings joins them  // 3.129.3 (DJ): Settings moved to a button beside Search
+  var N3_PAGES = ["news", "lineup", "games"], N3_MORE = [["moments", "Box Office"], ["teams", "Teams"], ["standings", "Standings"], ["stats", "Stats"], ["settings", "Settings"]];  // 4.50.0 (DJ): Settings is back here, the bell took the gear's place  // 3.234.0 (DJ): Standings joins them  // 3.129.3 (DJ): Settings moved to a button beside Search
   var N3_UNDER = ["moments", "teams", "standings", "stats", "settings"];
   var N3 = { row: false, filt: false, el: null, sig: "", fsig: "", told: null };
   function n3Pref() { try { return localStorage.getItem("slate-nav") === "classic" ? "classic" : "three"; } catch (e) { return "three"; } }
@@ -62,7 +62,7 @@
     var row = el("div", "n3-row"); row.id = "n3-row"; row.setAttribute("role", "menu"); row.setAttribute("aria-label", "More pages"); row.hidden = true;
     N3_MORE.forEach(function (m) {
       var b = el("button", "n3-more"); b.type = "button"; b.setAttribute("role", "menuitem");
-      b.appendChild(n3Icon(m[0] === "settings" ? "nav-settings2" : "nav-" + m[0])); b.appendChild(el("span", null, m[1]));
+      b.setAttribute("data-p", m[0]); b.appendChild(n3Icon(m[0] === "settings" ? "nav-settings2" : "nav-" + m[0])); b.appendChild(el("span", null, m[1]));
       b.addEventListener("click", function () { n3Go(m[0]); });
       row.appendChild(b);
     });
@@ -275,7 +275,10 @@
   // 3.129.3 (DJ): Settings is a permanent button beside Search at the top of every page (not on Settings itself)
   function n3Gear() {
     var on = n3On() && state.view !== "settings" && state.view !== "notify" && state.view !== "rules";  // 3.180.0: not on the pages inside Settings either (Alerts and email, Slate rules)
-    ["btn-settings", "l-btn-settings"].forEach(function (id) { var b = $(id), f = $(id.replace("settings", "find")); if (b && on && f && !f.hidden) { b.hidden = false; if (f.parentNode === b.parentNode) f.parentNode.insertBefore(b, f); } });
+    // 4.50.0 (DJ, Jan 1: "In place of the gear"): the notifications bell (231-bell.js). The gear stays only where there is no bell (not logged in)
+    var bl = on && bellOn(); ["btn-bell", "l-btn-bell"].forEach(function (id) { if ($(id)) $(id).hidden = true; });
+    (bl ? ["btn-bell", "l-btn-bell"] : ["btn-settings", "l-btn-settings"]).forEach(function (id) { var b = $(id), f = $(id.replace(/settings|bell/, "find")); if (b && on && f && !f.hidden) { b.hidden = false; if (f.parentNode === b.parentNode) f.parentNode.insertBefore(b, f); } });
+    if (bl) bellPaint();
   }
   function n3Top() {
     n3Gear();

@@ -6,7 +6,7 @@
   // uses fb*, so this uses sfb*).
   // 4.5.0 (DJ, Dec 29: "make a banner for leaving feedback ... Add for me and I'll approve for everyone"): Send feedback is a
   // button on the main Settings page, and a banner on today's slate leads to it. For everyone since 4.5.1 (DJ approved it).
-  var sfbCard;
+  var sfbCard, sfbOpen;
   (function () {
     var sfb = { kind: "bug", shot: "", lastPage: "", lastDetail: "", busy: false };
     var CSS = [
@@ -144,6 +144,7 @@
     // there when the sheet closes.
     var HID = "slate-sfb-hid";
     function putAway() { try { localStorage.setItem(HID, String(Date.now())); } catch (e) {} var c = document.getElementById("sfb-card"); if (c) c.remove(); }
+    sfbOpen = function () { putAway(); openSheet(); };   // the bell's list (231-bell.js): the sheet opens over the page you are on
     sfbCard = function () {
       var seen = ""; try { seen = localStorage.getItem(HID); } catch (e) {}
       if (!slatePass() || seen || smOn() || tour.open) return null;

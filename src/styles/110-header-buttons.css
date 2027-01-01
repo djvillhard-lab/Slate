@@ -11,5 +11,28 @@ html:root header.top .pillgroup > #l-btn-settings:not([hidden]),
 html:root header.top .toprow.lineup-top > .pillgroup > #btn-find:not([hidden]),
 html:root header.top .toprow.lineup-top > .pillgroup > #btn-settings:not([hidden]),
 html:root header.top .toprow.lineup-top > .pillgroup > #l-btn-settings:not([hidden]) { color: var(--head) !important; }
-html:root header.top .pillgroup > :is(#btn-find, #btn-settings, #l-btn-settings) > svg { width: 20px !important; height: 20px !important; }
-html:root header.top .pillgroup > :is(#btn-find, #btn-settings, #l-btn-settings) > svg { stroke-width: 2.2; }
+html:root header.top .pillgroup > :is(#btn-find, #btn-settings, #l-btn-settings, #btn-bell, #l-btn-bell) > svg { width: 20px !important; height: 20px !important; }
+html:root header.top .pillgroup > :is(#btn-find, #btn-settings, #l-btn-settings, #btn-bell, #l-btn-bell) > svg { stroke-width: 2.2; }
+
+/* The notifications bell and its list (4.50.0, DJ, Jan 1, 2027; 231-bell.js). The button is the gear's twin; the list is the
+   Friends and Suggestions sheet with one row a message. The accent marks what is new, never red. */
+html:root header.top .pillgroup > :is(#btn-bell, #l-btn-bell):not([hidden]) { color: var(--head) !important; position: relative; overflow: visible; }
+:is(#btn-bell, #l-btn-bell).bl-new::before { content: ""; position: absolute; top: 1px; right: 1px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--bg); }
+#sheet-bell { overscroll-behavior: contain; }
+html body #sheet-bell .sheet.ssg-sheet { display: flex; flex-direction: column; gap: 6px; overflow: hidden; max-height: min(90%, 90dvh); padding-left: 16px !important; padding-right: 16px !important; }
+html:has(#sheet-bell.open), html:has(#sheet-bell.open) body { overflow: hidden !important; }
+.bl-it { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 0 12px; width: 100%; padding: 12px 0; border: 0; border-bottom: 1px solid var(--hair); background: none; color: var(--ink); font: inherit; text-align: left; align-items: start; }
+.bl-it:last-child { border-bottom: 0; }
+.bl-ic { width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center; background: var(--raise); color: var(--muted); }
+.bl-ic svg { width: 20px; height: 20px; }
+.bl-it.new .bl-ic { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--card)); }
+.bl-tx b, .bl-tx em { display: block; overflow-wrap: anywhere; }
+.bl-tx b { font-size: 16px; font-weight: 700; line-height: 1.25; color: var(--muted); }
+.bl-it.new .bl-tx b { font-weight: 800; color: var(--head); }
+.bl-tx em { margin-top: 2px; font-style: normal; font-size: 14px; line-height: 1.35; color: var(--muted); }
+.bl-wh { display: flex; align-items: center; gap: 6px; padding-top: 2px; font-size: 13px; color: var(--dim); white-space: nowrap; }
+.bl-it.new .bl-wh::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.bl-bt { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.bl-ft { flex: none; display: flex; justify-content: space-between; gap: 12px; padding-top: 4px; border-top: 1px solid var(--hair); }
+.bl-ft button { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--accent); font: inherit; font-size: 14px; font-weight: 700; }
+html[data-design="marquee"] #sheet-bell .bl-ic { border-radius: 0; }

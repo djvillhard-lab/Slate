@@ -41,4 +41,4 @@ html.tour-on .vh { display: none; }
 html.tour-on .vh-side, html.tour-on .vh-in { display: none; }
 html.tour-on #sl-menu { z-index: 54; }
 /* 3.258.2: the sheets the tour opens (Suggestions, Friends, Board) sit under its shade; the ring lights them */
-html.tour-on #sheet-ssg, html.tour-on #sheet-frd, html.tour-on #sheet-board { z-index: 54; }
+html.tour-on #sheet-ssg, html.tour-on #sheet-frd, html.tour-on #sheet-bell, html.tour-on #sheet-board { z-index: 54; }

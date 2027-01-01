@@ -18,6 +18,7 @@ Live at https://slate.djvillhard.workers.dev (Cloudflare Workers, deploys every 
 | Best plays of the day (Explore) | `294-best-plays.js` (`worker/best-plays.js`, `scripts/bestplays.py`, `docs/pages/best-plays.md`) |
 | Channel links on cards and the Watch sheet | `watchLink` / `openWatch` in `010-core.js`, `013-channels.js`, `216-espn-game.js` (`docs/pages/channels.md`) |
 | Notifications | `220-notifications.js` |
+| The bell and its list (messages, what's new) | `231-bell.js` (`docs/pages/bell.md`) |
 | Settings (and team search) | `230-settings.js` |
 | Live scores, Lock Screen scoreboard | `040-live.js` |
 | Weather icon on cards | `046-weather.js` (`worker/weather.js`, `docs/pages/weather.md`) |
@@ -58,7 +59,7 @@ Elsewhere: `worker/` (API, cron, alerts), `scripts/` (tick.py, score/odds jobs, 
 6. Check it: `python3 scripts/shots.py <pages> [--sizes folded,open,iphone]` and look at every screenshot; it prints page errors, too-wide pages and script-rule blocks. Sign in only as the **test account** (`tester`; passcode in `/mnt/project-files/test-account/passcode`, which shots.py reads itself). Never use anyone else's passcode, never put one in the repo. Show DJ screenshots only when asked or when a request could go two ways.
 7. Check the **Standards** below, commit per **Commit messages**, push. Rejected: pull --rebase, renumber, rebuild, push. On a conflict in `index.html` or `version.json`, resolve `src/` and CHANGELOG.md, then `python3 build.py --force`.
 8. If it fixes in-app feedback: after it ships, `python3 scripts/feedback.py --open`, then `--done <id> --note "<few words>" --version <v>` (needs the reader key; skip without it).
-9. **Keep the app tour current (DJ, Dec 2, 2026):** a new feature, or a renamed, moved or removed page, tab, button, bar, Board, Explore, picks or Settings row the tour shows, updates `tourSteps` in `src/app/234-tour.js` in the same push, noted in the changelog.
+9. **Keep the app tour current (DJ, Dec 2, 2026):** a new feature, or a renamed, moved or removed page, tab, button, bar, Board, Explore, picks or Settings row the tour shows, updates `tourSteps` in `src/app/234-tour.js` in the same push, noted in the changelog. A new feature everyone can use also gets one line in `BELL_NEWS` (`231-bell.js`), never a fix.
 10. Start the reply with the new version number and what changed.
 
 **The page's script rule (CSP):** never write `on...=` attributes or `javascript:` links into HTML (use `addEventListener`). No script files from other sites (copy them into the repo). Fetching from a new outside address needs it added to `connect-src` in `_headers`, or it fails silently.
