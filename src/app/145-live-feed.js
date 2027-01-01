@@ -668,6 +668,10 @@
     if (foot) for (var k = 1; k < P.length; k++) { var x = P[k], w = P[k - 1], tot = function (p) { return Number(p.awayScore) + Number(p.homeScore); }, up = Number(x.awayScore) > Number(w.awayScore) ? "awayScore" : "homeScore";
       if (tot(x) - tot(w) < 3 || x.scoringPlay || P.slice(Math.max(1, k - 3), k).some(function (y) { return y.scoringPlay && tot(y) === tot(P[P.indexOf(y) - 1]); })) continue;
       if (k >= P.length - 3 || P.slice(k + 1, k + 5).some(function (y) { return y.scoringPlay && Number(y[up]) > Number(w[up]) && tot(y) - tot(w) < 9; })) { x.awayScore = w.awayScore; x.homeScore = w.homeScore; } }
+    // 4.45.1 (DJ): right after a touchdown ESPN can call the extra point good, then missed, and leave both in the text: the one that fits the points stays
+    if (foot) P.forEach(function (p, i) { var t = String(p.text || ""); if (!p.scoringPlay || !/, for a TD\b/.test(t)) return; var pts = Number(p.awayScore) + Number(p.homeScore) - (i ? Number(P[i - 1].awayScore) + Number(P[i - 1].homeScore) : 0), rx = /\s*\([^()]*\b(?:kick|PAT|conversion)\b[^()]*\)/gi, all = t.match(rx) || [];
+      if (all.length > 1) { var fit = all.filter(function (x) { return /miss|fail|block|no good/i.test(x) === (pts <= 6); }).pop(); t = t.replace(rx, "") + (fit || ""); }
+      t = t.replace(/\b([A-Z][a-z]{0,2})\. (?=[A-Z])/g, "$1."); seen[p.id || p.sequenceNumber].forEach(function (q) { q.text = t; }); });   // "N. Bennett" -> "N.Bennett", the way every other play writes a name
     P.forEach(function (p, i) { if (was[i][0] !== p.awayScore || was[i][1] !== p.homeScore) seen[p.id || p.sequenceNumber].forEach(function (q) { q.awayScore = p.awayScore; q.homeScore = p.homeScore; }); });
     return sum;
   }

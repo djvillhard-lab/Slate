@@ -6,6 +6,13 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.45.1 (Dec 31, 2026)
+TestFlight: 4.41.1, no new build (web only)
+- Live feed, Slate's analysis (DJ: "an error from espn where they thought the extra point was good but it wasn't"): when ESPN corrects a score after a line was written, a line about the score comes down, or a new one takes its place. That goes for lines already on your screen.
+- After a touchdown, the analysis waits for the extra point or two-point try before it writes, 90 seconds at most.
+- A touchdown card shows only the kick result that matches the score. At Baylor-Missouri it had both the good kick and the miss. It also names the passer and receiver right away, with their stats.
+- The Baylor line now says the lead went from 9 to 3.
+
 ## 4.45.0 (Dec 31, 2026)
 TestFlight: 4.41.1, no new build (web only)
 

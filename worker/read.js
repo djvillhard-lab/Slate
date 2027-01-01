@@ -7,7 +7,7 @@
 import { hoopsGame, hoopsCut, hoopsMoment, hoopsFacts, hoopsNums, hoopsStars, HOOPS_WORDS } from "./read-hoops.js";
 import { hockeyGame, hockeyCut, hockeyMoment, hockeyFacts, hockeyNums, hockeyStars, HOCKEY_WORDS } from "./read-hockey.js";
 import { pastFill, pastSay, evenScores } from "./read-past.js";
-import { nowFacts, teamsIn, wrongTeam, tellApart, outOfDate } from "./read-now.js";
+import { nowFacts, teamsIn, wrongTeam, tellApart, outOfDate, aboutScore, scoreMoved, tryPending } from "./read-now.js";
 import { funFacts, aroundOf, kindOf, KINDS, ONCE } from "./read-fun.js";
 
 export const RD_V = 6;                       // the instructions' version, kept with each read
@@ -22,7 +22,7 @@ const count = (n, one, many) => n + " " + (n === 1 ? one : many || one + "s");
 const stood = (t) => { const k = t.search(/play was REVERSED\.?/i); return k < 0 ? t : t.slice(k).replace(/^play was REVERSED\.?/i, "").trim() || t; };
 
 // a touchdown without its extra point: a failed two-point pass after a run made the run read as a touchdown pass (Baylor at Missouri, Dec 31, 2026)
-const bareTd = (t) => t.replace(/\b(TOUCHDOWN)\b.*$/, "$1").replace(/\((?=[^()]*(?:two.?point|conversion|pass|run)).*$/i, (m, i) => (/ Yd (?:pass from .+|Run) $/i.test(t.slice(0, i)) ? "(Kick)" : m));
+const bareTd = (t) => t.replace(/(, for a TD)\b.*$/, "$1").replace(/\b(TOUCHDOWN)\b.*$/, "$1").replace(/\((?=[^()]*(?:two.?point|conversion|pass|run)).*$/i, (m, i) => (/ Yd (?:pass from .+|Run) $/i.test(t.slice(0, i)) ? "(Kick)" : m));
 
 // every player in ESPN's box score by team: full name -> jersey number, to turn "J.Brissett" or "#2 J.Curtis" into one full name
 function rosterOf(sum) {
@@ -392,8 +392,9 @@ const HOCKEY = { game: (sum) => hockeyGame(sum), cut: hockeyCut, moment: hockeyM
 export const kitOf = (path) => (/^football\//.test(path) ? FOOT : /^hockey\//.test(path) ? HOCKEY : HOOPS);
 // what the page gets: every line so far, oldest first. Lines from before Dec 30, 2026 have no kind, and any prediction they made is left out
 // FIXED: lines that turned out wrong, by play, with what they should have said (Miami at Utah, Dec 30, 2026: it said "the last 14 points"; it was 7)
-const FIXED = { "401874299486": "The Utes' offense still comes in bursts: an 85-yard gain is one of only 2 plays of 20 or more." };
-const shown = (reads, G) => reads.filter((x) => x.text).map((x) => ({ pid: x.pid, t: x.t || teamsIn(x.text, G).side, text: FIXED[x.pid] || x.text, at: x.at, k: KINDS[x.k] ? x.k : "" }));
+// The Bears line (Dec 31, 2026): ESPN had the extra point good at first, so it said "from 9 to 2"
+const FIXED = { "401874431704": "The Bears went 76 yards in 11 plays, 10 of them throws, and the touchdown cut the Tigers' lead from 9 to 3.", "401874299486": "The Utes' offense still comes in bursts: an 85-yard gain is one of only 2 plays of 20 or more." };
+const shown = (reads, G) => reads.filter((x) => x.text).map((x) => ({ pid: x.pid, t: x.t || teamsIn(x.text, G).side, s: x.s && aboutScore(x.text) ? x.s : undefined, text: FIXED[x.pid] || x.text, at: x.at, k: KINDS[x.k] ? x.k : "" }));
 // a tuning run may bring the lines a replay has shown so far
 const prevOf = (p) => (Array.isArray(p) ? p : []).slice(-RD_GAME).map((x) => ({ pid: String(x.pid || ""), poss: String(x.poss || ""), text: clean(x.text).slice(0, 200), k: String(x.k || "").slice(0, 10), at: String(x.at || "").slice(0, 30), quiet: x.quiet ? 1 : 0, stop: x.stop ? 1 : 0, w: x.w ? 1 : 0, on: (Array.isArray(x.on) ? x.on : []).slice(0, 3).map((t) => String(t).slice(0, 80)) }));
 
@@ -413,12 +414,12 @@ export async function readRoute(env, me, p, x) {   // x: { json, ctx, getDoc, pu
   if (!RD_OPEN[path.split("/")[0]] && !me.admin && me.id !== "tester") return x.json({ ok: true, off: true, reads: [] });
   const docPath = "live/read-" + ev, tune = me.id === "tester" && Number(p.at) > 0;
   const espn = fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/summary?event=${ev}`, { cf: { cacheTtl: 5 } }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  const K = kitOf(path), doc = tune ? {} : (await x.getDoc(env, docPath)) || {}, reads = (tune ? prevOf(p.prev) : Object.values(doc.reads || {})).sort((a, b) => (a.at < b.at ? -1 : 1));
+  const K = kitOf(path), doc = tune ? {} : (await x.getDoc(env, docPath)) || {}, all = (tune ? prevOf(p.prev) : Object.values(doc.reads || {})).sort((a, b) => (a.at < b.at ? -1 : 1));
   const sum = await espn; if (!sum) return x.json({ error: "Couldn't reach ESPN" }, 502);
-  const G = K.game(tune ? K.cut(sum, Math.min(900, Number(p.at))) : sum, path), last = reads[reads.length - 1], now = tune ? (G.plays[G.plays.length - 1] || {}).wall + (p.late ? STILL : 0) || 0 : Date.now();   // late: as if nothing had happened since that play
+  const G = K.game(tune ? K.cut(sum, Math.min(900, Number(p.at))) : sum, path), reads = all.filter((x) => !scoreMoved(x, G)), last = reads[reads.length - 1], now = tune ? (G.plays[G.plays.length - 1] || {}).wall + (p.late ? STILL : 0) || 0 : Date.now();   // late: as if nothing had happened since that play
   tellApart(G); G.around = aroundOf(sum, path);
   if (!tune && !x.keep && G.live && !(Date.now() - Date.parse(doc.followed) < KEEP_MARK)) x.ctx.waitUntil(follow(env, x, ev, path, docPath).catch(() => {}));
-  const moment = reads.length >= RD_GAME ? null : K.moment(G, reads, now);
+  const moment = reads.length >= RD_GAME || (!tune && /^football/.test(path) && tryPending(G, now)) ? null : K.moment(G, reads, now);
   const done = (more) => x.json(Object.assign({ ok: true, reads: shown(reads, G) }, more));
   if (!moment) return done();
   const lock = doc.lock || {}; if (lock.pid === moment.pid && Date.now() - Date.parse(lock.at) < LOCK_MS) return done({ busy: true });
@@ -451,7 +452,7 @@ export async function readRoute(env, me, p, x) {   // x: { json, ctx, getDoc, pu
       const again = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/summary?event=${ev}&late=1`, { cf: { cacheTtl: 2 } }).then((r) => (r.ok ? r.json() : null)).catch(() => null), late = again ? outOfDate(G, K.game(again, path)) : "";
       if (late) { console.log("read late", ev, moment.pid, late, w.ans.text); return null; }
     }
-    const rd = Object.assign({ v: RD_V, poss: moment.poss, pid: moment.pid, at: new Date().toISOString() }, moment.stop ? { stop: 1 } : {}, w.ans || { quiet: 1 });
+    const rd = Object.assign({ v: RD_V, s: (G.plays[G.plays.length - 1] || {}).away + "-" + (G.plays[G.plays.length - 1] || {}).home, poss: moment.poss, pid: moment.pid, at: new Date().toISOString() }, moment.stop ? { stop: 1 } : {}, w.ans || { quiet: 1 });
     await x.mergeDoc(env, docPath, { reads: { [moment.pid]: rd } }); return rd;
   })();
   x.ctx.waitUntil(job.catch(() => {}));   // finishes and is saved for everyone even if this phone closes the page

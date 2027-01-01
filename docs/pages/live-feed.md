@@ -599,3 +599,10 @@ DJ: "Can you attempt to add clips to live feed plays for big plays, game winners
 - DJ: "Remove from the start for live feed delay, and add in its place a plus minus button for adding or removing 5 seconds from the delay".
 - `fdDelayRow`: Off, the slider, then `.fd-dlpm` (−, the delay, +). Each tap goes through `fdDelayPick`, so the row stays open and the feed never steps backwards: more delay holds the page until the game catches up, less shows what is now old enough. − is off at 0, + at 90. Every sport, soccer too.
 - Step-through has no way in on a live game now, only on finished ones.
+
+## 4.45.1: scores ESPN corrects later (DJ, Dec 31)
+- Baylor at Missouri, Q4 1:01: ESPN had "(R. Armstrong KICK)" and 29, then added "(R. Armstrong PAT MISSED)" and went to 28 about two minutes later. The line was written in between.
+- Each saved line keeps `s`, the score of its play when it was written. `scoreMoved` (`worker/read-now.js`) leaves out a line about the score when that play's score is different now; the moment is then open again, so a fresh line can be written. The page (154) does the same check with its own plays, and asks again when the score changes without a new play. Lines that don't mention the score stay.
+- `tryPending`: no line on a touchdown until its text says how the extra point went, 90 seconds at most. `outOfDate` also drops a line whose play's score changed during the writing.
+- `fdTrue` (145): in ESPN's quick touchdown text ("..., for a TD (X KICK) (X PAT MISSED)") only the result that fits the points stays, and "N. Bennett" becomes "N.Bennett" so the card reads the names.
+- Lines from before this release have no `s`. Hand fixes go in `FIXED` (read.js).

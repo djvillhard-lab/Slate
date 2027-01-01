@@ -9,7 +9,7 @@
   function rdOn(g) { return RD_OPEN[BX_SPORT[g.league]] != null && !g.custom && (RD_OPEN[BX_SPORT[g.league]] || isAdmin() || localStorage.getItem("slate-user") === "tester") && !!slatePass(); }
   // called with every fresh summary (feedPoll in 145): n = how many plays ESPN's summary has. Asks when that number moved (basketball at most every 10 seconds), when another phone's line was still being written, or once when nothing has happened for 100 seconds (a long stoppage)
   function rdAsk(g, ev, n) {
-    if (!rdOn(g) || !ev || !n) return;
+    if (!rdOn(g) || !ev || !n) return; var pz = rdScore((bx.live[g.id] || {}).sum); if (pz) n += "|" + pz;   // a score ESPN corrects without a new play counts as news too
     var R = RD[g.id] || (RD[g.id] = { n: 0, at: 0, reads: [] }), now = Date.now(), over = !feedLive(g), still = false; if (R.n !== n) R.moved = now;
     if (R.off || R.busy || (R.n === n && !(R.again && now >= R.again) && !(still = !over && now - (R.moved || now) >= 100000 && R.stood !== n)) || now - R.at < (BX_SPORT[g.league] === "bball" ? 10000 : 6000)) return;
     R.busy = true; R.n = n; if (still) R.stood = n; R.at = now; R.again = 0; R.over = over;
@@ -21,17 +21,20 @@
         if (JSON.stringify(R.reads) !== was && state.view === "feed" && state.feedId === g.id) renderFeed(true);
       }).then(null, function () { R.busy = false; });
   }
+  function rdScore(sum) { var l = []; (((((sum || {}).header || {}).competitions || [])[0] || {}).competitors || []).forEach(function (c) { l.push(c.score); }); return l.join("-"); }
   // what kind of line it is, on the right of its card (KINDS in worker/read-fun.js)
   var RD_KIND = { watch: "\ud83d\udc40 Watch for", fun: "\ud83d\udca1 Fun fact", stat: "\ud83d\udcca By the numbers", flow: "\ud83d\udd04 How it\u2019s going", near: "\ud83c\udfaf Within reach", vs: "\ud83d\udcc5 Earlier meeting", form: "\ud83d\udcc8 Coming in" };
   function rdDraw(body, g) {
     var R = RD[g.id], sum = FD.id === g.id ? FD.sum : null, list = body.querySelector(".fd-list"); if (!R || !sum || !list || !R.reads.length || FX.stepOn(g) || FD.scOnly || !rdOn(g)) return;
-    var foot = BX_SPORT[g.league] === "football", ds = (sum.drives || {}).previous || [], cur = (sum.drives || {}).current, ord = [], at = {}, endOf = {}, sdOf = {}, wait = {}, typ = {}, dsd = {}; ((((sum.header || {}).competitions || [])[0] || {}).competitors || []).forEach(function (c) { sdOf[String((c.team || {}).id || c.id)] = c.homeAway; });
+    var foot = BX_SPORT[g.league] === "football", ds = (sum.drives || {}).previous || [], cur = (sum.drives || {}).current, ord = [], at = {}, endOf = {}, sdOf = {}, wait = {}, typ = {}, dsd = {}, pts = {}; ((((sum.header || {}).competitions || [])[0] || {}).competitors || []).forEach(function (c) { sdOf[String((c.team || {}).id || c.id)] = c.homeAway; });
     if (cur && !ds.some(function (d) { return d.id === cur.id; })) ds = ds.concat([cur]);
     // every play on the page in order, and which ones end a drive. A line written on a drive's last play stays on that play when it is about that team or both (4.43.0); about the other team, it is for the next
     // drive: it goes above this one's heading, and waits until the next one has begun (DJ liked it there, Dec 31, 2026)
-    if (foot) ds.forEach(function (d) { var ps = d.plays || []; ps.forEach(function (p, k) { var id = String(p.id || p.sequenceNumber); if (at[id] == null) { at[id] = ord.length; ord.push(id); typ[id] = (p.type || {}).text; dsd[id] = sdOf[String((d.team || {}).id || "")] || ""; } if (k === ps.length - 1) { var sd = sdOf[String((d.team || {}).id || "")]; if (d !== ds[ds.length - 1]) endOf[id] = sd || 1; else if (d.displayResult) wait[id] = sd; } }); });
-    else (sum.plays || []).forEach(function (p) { var id = hpPid(p); if (id && at[id] == null) { at[id] = ord.length; ord.push(id); } });
-    var seen = R.reads.filter(function (x) { return at[x.pid] != null && !(wait[x.pid] && /^(away|home)$/.test(x.t) && x.t !== wait[x.pid] && !/^End /i.test(typ[x.pid] || "")); });
+    if (foot) ds.forEach(function (d) { var ps = d.plays || []; ps.forEach(function (p, k) { var id = String(p.id || p.sequenceNumber); if (at[id] == null) { at[id] = ord.length; ord.push(id); typ[id] = (p.type || {}).text; if (p.awayScore != null) pts[id] = p.awayScore + "-" + p.homeScore; dsd[id] = sdOf[String((d.team || {}).id || "")] || ""; } if (k === ps.length - 1) { var sd = sdOf[String((d.team || {}).id || "")]; if (d !== ds[ds.length - 1]) endOf[id] = sd || 1; else if (d.displayResult) wait[id] = sd; } }); });
+    else (sum.plays || []).forEach(function (p) { var id = hpPid(p); if (id && at[id] == null) { at[id] = ord.length; ord.push(id); if (p.awayScore != null) pts[id] = p.awayScore + "-" + p.homeScore; } });
+    // 4.45.1 (DJ): a line about the score (x.s, the score it was written on) is hidden when ESPN has changed that play's score since, here or on the server, and asked for again
+    var off = function (x) { if (!x.s || !pts[x.pid] || pts[x.pid] === x.s) return false; var w = R.fix || (R.fix = {}); w[x.pid] = (w[x.pid] || 0); if (w[x.pid] < 4 && !R.again) { w[x.pid]++; R.again = Date.now() + 6000; } return true; };
+    var seen = R.reads.filter(function (x) { return at[x.pid] != null && !off(x) && !(wait[x.pid] && /^(away|home)$/.test(x.t) && x.t !== wait[x.pid] && !/^End /i.test(typ[x.pid] || "")); });
     if (!seen.length) return;
     var cards = {}, kids = Array.prototype.slice.call(list.children);
     kids.forEach(function (c) { var id = c.getAttribute("data-id"); if (id && at[id] != null) cards[id] = c; });

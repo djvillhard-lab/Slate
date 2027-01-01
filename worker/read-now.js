@@ -91,9 +91,18 @@ export function wrongTeam(text, G) {
 export function tellApart(G) { const [a, b] = Object.values(G.teams); if (a && b && a.name === b.name) for (const t of [a, b]) if (t.city) t.name = t.city; return G; }
 // did something bigger happen while the line was being written? G: the game when it was asked for, H: the game now
 export function outOfDate(G, H) {
-  const L = G.plays[G.plays.length - 1], k = H.plays.findIndex((x) => x.id === L.id); if (k < 0) return ""; const was = H.plays[k], news = H.plays.slice(k + 1), E = H.plays[H.plays.length - 1]; if (!news.length) return "";
+  const L = G.plays[G.plays.length - 1], k = H.plays.findIndex((x) => x.id === L.id); if (k < 0) return ""; if (H.plays[k].away !== L.away || H.plays[k].home !== L.home) return "ESPN changed the score"; const was = H.plays[k], news = H.plays.slice(k + 1), E = H.plays[H.plays.length - 1]; if (!news.length) return "";
   const pts = Math.abs(E.away - was.away) + Math.abs(E.home - was.home);
   if (H.sport === "hoops") return news.some((x) => x.kind === "end") ? "the period ended" : pts >= 6 ? "6 points since" : Math.sign(leadOf(E)) * Math.sign(leadOf(was)) < 0 ? "the lead changed" : "";
   if (H.sport === "hockey") return news.some((x) => x.kind === "goal") ? "a goal since" : news.some((x) => x.kind === "end") ? "the period ended" : "";
   return pts > 2 || news.some((x) => x.td) ? "a score since" : news.some((x) => x.lost) ? "a turnover since" : news.filter((x) => x.snap).length > 2 ? "three plays since" : "";
+}
+// does the line say anything about the score? Those are checked against ESPN's score again every time they are sent out
+export const aboutScore = (t) => /\b(lead|leads|led|leading|trail\w*|behind|ahead|deficit|margin|tie[sd]?|tying|points?|score|(?:one|full|two)[- ]score|(?:up|down)(?: by| to)? \d+|\d+[- ]to[- ]\d+|\d+-\d+)\b/i.test(t);
+// a saved line on a play whose score ESPN has changed since (an extra point first called good, then missed: Baylor at Missouri, Dec 31, 2026)
+export function scoreMoved(x, G) { if (!x.text || !x.s || !aboutScore(x.text)) return false; const p = G.plays.find((y) => y.id === x.pid); return !!p && p.away + "-" + p.home !== x.s; }
+// a touchdown with no word yet on what came after it: a line now would soon have the wrong score
+export function tryPending(G, now) {
+  const L = G.plays.filter((x) => x.kind !== "note").pop(); if (!L || !L.td || !(now - L.wall < 90000)) return false;
+  return !/\b(kick|extra point|PAT|conversion|attempt)\b/i.test(L.t);
 }
