@@ -359,6 +359,7 @@
     var dp = (pv && pv.deep) || {}, full = Array.isArray(dp.parts) && dp.parts.length > 0;
     if (!full && g.custom) return null;
     var c = pdLoad(g), d = c.data, tc = pdColors(g), wrap = el("div", "pd-wrap");
+    if (d && scHeld(g.id) && !(c.at < Date.parse(g.start))) d = Object.assign({}, d, { leaders: { away: [], home: [] }, stats: { away: {}, home: {} } });  // behind a delay (040-live.js): once it's on, ESPN's leaders are today's
     if (!full && !d) return null;   // nothing from ESPN yet: the page redraws when it arrives
     if (!full && d && !d.last.away.length && !d.last.home.length && !d.leaders.away.length && !d.leaders.home.length) return null;
     if (BX_SPORT[g.league] === "soccer") return pdSoccer(g, pv || {}, d, dp, full, wrap);   // 3.309.0

@@ -171,9 +171,10 @@
   }
   function rkData(lgx) {
     var lg = lgx, live = rk.live[rk.date + "|" + lg];
-    if (window.SLATE_SELF && live) return { rows: live.rows, games: live.games, live: live.live, at: live.at, src: "live" };
+    var open = function (rows) { return rk.date !== state.date || !Object.keys(fdDelayMap()).length ? rows : (rows || []).filter(function (r) { return !scHeldPair(lg, r.team, r.opp); }); };  // players in a game behind a delay wait (040-live.js)
+    if (window.SLATE_SELF && live) return { rows: open(live.rows), games: live.games, live: live.live, at: live.at, src: "live" };
     var d = rk.docDate === rk.date ? rk.doc : null;
-    if (d && d.leagues && d.leagues[lg]) return { rows: d.leagues[lg], games: (d.games || {})[lg], live: (d.live || {})[lg] || 0, at: new Date(d.updatedAt).getTime(), src: "saved" };
+    if (d && d.leagues && d.leagues[lg]) return { rows: open(d.leagues[lg]), games: (d.games || {})[lg], live: (d.live || {})[lg] || 0, at: new Date(d.updatedAt).getTime(), src: "saved" };
     return null;
   }
   // football box scores don't say a player's position: look it up on the team roster once (kept on the phone), and guess from the line meanwhile
@@ -561,6 +562,7 @@
       if (!checked && !mm.wait[wk]) { mm.wait[wk] = Date.now(); setTimeout(function () { if (state.view === "moments") keepScroll(renderMoments); }, 15100); }
       var stillLoading = !rk.loaded || (!checked && (rk.busyK[lkey] || Date.now() - (mm.wait[wk] || 0) < 15000));
       if (!rows.length && mmPowerOn(mm.lg) && dk && dk.rows.length) { body.appendChild(el("div", "notice", gcBoard(day, mm.lg) ? "No players from the power conferences yet today. Tap All for everyone." : "Loading…")); return; }
+      if (!rows.length && games().some(function (g) { return g.league === mm.lg && day === state.date && scHeld(g.id); })) { body.appendChild(el("div", "notice", "You set a delay on a live " + nm0 + " game, so its top performers stay hidden here.")); return; }
       if (!rows.length) { body.appendChild(el("div", "notice", stillLoading ? "Loading…" : "No " + nm0 + " games have started yet today. Top performers show up here live once they do.")); return; }
       var topT = rows.slice(0, 20);
       body.appendChild(mmSec("Top performers", gamesLine(day, mm.lg, dk.live) || "Top " + topT.length));

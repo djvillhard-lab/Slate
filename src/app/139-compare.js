@@ -208,7 +208,7 @@
   }
   function cmpLive() {
     clearTimeout(CMP.tm); var box = $("cmp-live"), d = (CMP.c[CMP.lg] || {}).d; if (!box || !d || !CMP.a || !CMP.b || !cmpOpen() || document.hidden) return;
-    var A = cmpGame(CMP.a), B = cmpGame(CMP.b), gs = [A, B].filter(function (g, i, l) { return g && l.map(function (x) { return x && x.id; }).indexOf(g.id) === i; }); if (!gs.length) { box.textContent = ""; return; }
+    var A = cmpGame(CMP.a), B = cmpGame(CMP.b), gs = [A, B].filter(function (g, i, l) { return g && !scHeld(g.id) && l.map(function (x) { return x && x.id; }).indexOf(g.id) === i; }); if (!gs.length) { box.textContent = ""; return; }
     var on = false, wait = false, sum = function (g) { return g && (bx.live[g.id] || {}).sum; };
     gs.forEach(function (g) { var c = bx.live[g.id] || {}, live = status(g).kind === "live"; on = on || live; if (!c.busy && (c.sum ? live && Date.now() - c.sumAt > 18000 : Date.now() - (c.at || 0) > 18000)) bxFetch(g); if (!sum(g)) wait = true; });
     CMP.tm = on || wait ? setTimeout(cmpLive, wait || gs.some(function (g) { return (bx.live[g.id] || {}).busy; }) ? 1500 : 20000) : 0;

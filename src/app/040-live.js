@@ -21,7 +21,38 @@
   // "Bulls @ Knicks"; the joiner can be passed ("–", " at "): a soccer game always gets " vs " in place of " at "
   function pairText(g, f, j) { var o = sideOrder(g); j = j == null ? sep(g) : homeFirst(g) && / at | @ /.test(j) ? " vs " : j; return f(o[0]) + j + f(o[1]); }
   var LIVE_PRE = {};  // games ESPN still lists as pre-game, by id: when it was last seen that way
-  function scoreRaw(id) { if (LIVE_DATE === state.date && LIVE[id]) return LIVE[id]; return state.scores && state.scores[id]; }
+  function scReal(id) { if (LIVE_DATE === state.date && LIVE[id]) return LIVE[id]; return state.scores && state.scores[id]; }
+  // DJ (Jan 1, 2027: "nothing is spoiled before the delay time set", then "Hide it inside Slate only"): while a live game has a delay in the Live feed
+  // (fdDelay, 145-live-feed.js), every other page gets this in place of its score: on now, "Delayed", no score, clock, leaders or ball. The final is held
+  // for the delay too. What goes to the Lock Screen, the Board and the widget reads scReal (laState0): those stay live, DJ's pick.
+  function scoreRaw(id) { return scHeld(id) ? SC_HOLD : scReal(id); }
+  var SC_HOLD = { state: "in", detail: "Delayed", hold: true }, SC_FIN = {}, scHoldT = null;
+  function scHeld(id) {
+    var d = id ? fdDelay(id) : 0; if (!d) return false;
+    var s = scReal(id) || {}, now = Date.now(); if (s.state === "in") { delete SC_FIN[id]; return true; }
+    if (s.state !== "post") return (((bx.live[id] || {}).data) || {}).state === "in";
+    if (state.date < todayInHome()) return false;
+    var end = Date.parse(s.end || "") || 0; if (!SC_FIN[id]) SC_FIN[id] = end && end < now ? end : now;
+    var left = SC_FIN[id] + d * 1000 + FD_LAG - now; if (left <= 0) return false;
+    if (!scHoldT) scHoldT = setTimeout(function () { scHoldT = null; liveRender(); }, left + 200);
+    return true;
+  }
+  // the same question for pages that read ESPN themselves (Explore, brackets, Box Office): is this league's game between these two held?
+  // By full name or abbreviation, in either order (no league = any of them)
+  function scHeldPair(lg, a, b) {
+    var m = fdDelayMap(), ids = Object.keys(m); if (!ids.length) return false;
+    var nz = function (x) { return String(x || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }, A = nz(a), B = nz(b); if (!A || !B) return false;
+    return games().some(function (g) {
+      if (lg && g.league !== lg || !m[g.id]) return false; var is = function (x, sd) { return x === nz(g[sd]) || x === nz(abbr(g, sd)) || x === nz(g[sd + "Abbr"]); };
+      return (is(A, "away") && is(B, "home") || is(A, "home") && is(B, "away")) && scHeld(g.id);
+    });
+  }
+  function scHeldEv(lg, e) { var c = (((e || {}).competitions || [])[0] || {}).competitors || [], n = function (k) { return ((c[k] || {}).team || {}).displayName; }; return scHeldPair(lg, n(0), n(1)); }
+  // what stands where a held game's numbers would be (quick look, matchup)
+  function holdNote(g) {
+    var w = el("div", "pv-gate"); w.appendChild(el("span", null, "You set a " + fdDelay(g.id) + "-second delay, so the score and stats stay hidden here. The Live feed shows them on your delay."));
+    return w;
+  }
   var ESPN_URLS = {
     nfl: ["football/nfl"], ncaaf: ["football/college-football&groups=80&limit=500", "football/college-football&groups=81&limit=500"],
     nba: ["basketball/nba"], wnba: ["basketball/wnba"], ncaam: ["basketball/mens-college-basketball&groups=50&limit=500"],
@@ -74,7 +105,7 @@
   // a live game's standout so far, from the scoreboard's leaders ("A. Flora 126 rush yds, 3 TD"); only once someone has scored
   function liveLeadLine(g) {
     // 3.208.1: football at 0-0 too (a scoreless game still has its yardage leaders), so a live card stops showing the pre-game line
-    var v = scoreRaw(g.id); if (!v || v.state !== "in" || !state.showScores || (((v.a || 0) + (v.h || 0)) === 0 && BX_SPORT[g.league] !== "football")) return "";
+    var v = scoreRaw(g.id); if (!v || v.hold || v.state !== "in" || !state.showScores || (((v.a || 0) + (v.h || 0)) === 0 && BX_SPORT[g.league] !== "football")) return "";
     var sp = BX_SPORT[g.league], ld = v.ld || [], top = function (rx) { return ld.filter(function (L) { return rx.test(L.c); }).sort(function (a, b) { return (b.v || 0) - (a.v || 0); })[0]; };
     if (sp === "bball") { var t = top(/^points$/); return t ? (t.full || t.n) + " has " + (t.v || t.d) + " points" : ""; }
     if (sp === "football") {
@@ -259,7 +290,7 @@
     setInterval(livePoll, 10000);
     document.addEventListener("visibilitychange", function () { if (!document.hidden) { LIVE_AT = {}; livePoll(); } });
   }
-  function scoreOf(g) { var s = scoreRaw(g.id); return s && (s.state === "in" || s.state === "post") ? s : null; }
+  function scoreOf(g) { var s = scoreRaw(g.id); return s && !s.hold && (s.state === "in" || s.state === "post") ? s : null; }
   function status(g) {
     var sc = scoreRaw(g.id);
     if (sc && sc.state === "post") return { kind: "over", final: true };
@@ -477,7 +508,7 @@
   }
   function laStateOf(g) { var st = laState0(g); return homeFirst(g) ? laFlip(st) : st; }
   function laState0(g) {
-    var v = scoreRaw(g.id) || {}, k = status(g).kind, st = k === "over" ? "post" : k === "live" ? "in" : "pre";
+    var v = (g.rg ? scoreRaw : scReal)(g.id) || {}, k = v.state === "post" ? "over" : v.state === "in" ? "live" : status(g).kind, st = k === "over" ? "post" : k === "live" ? "in" : "pre";
     var out = { a: Number(v.a) || 0, h: Number(v.h) || 0, detail: st === "post" ? (v.detail || "Final") : st === "pre" ? timeText(g.start) : (v.detail || ""), state: st };
     var x = (v.ld || []).slice().sort(function (p, q) { return (q.v || 0) - (p.v || 0); })[0]; if (x && x.n && x.d) out.line = (x.n + " " + x.d).slice(0, 60);
     // live football: "MIN ball · 3rd & 4 at GB 35", and which side has it (the server keeps both current after this)

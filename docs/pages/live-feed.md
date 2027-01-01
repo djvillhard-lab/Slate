@@ -619,3 +619,11 @@ DJ: "Can you attempt to add clips to live feed plays for big plays, game winners
 - `tryPending`: no line on a touchdown until its text says how the extra point went, 90 seconds at most. `outOfDate` also drops a line whose play's score changed during the writing.
 - `fdTrue` (145): in ESPN's quick touchdown text ("..., for a TD (X KICK) (X PAT MISSED)") only the result that fits the points stays, and "N. Bennett" becomes "N.Bennett" so the card reads the names.
 - Lines from before this release have no `s`. Hand fixes go in `FIXED` (read.js).
+
+## 4.61.3: a game behind a delay is hidden on every other page (DJ, Jan 1, 2027)
+- DJ picked "Hide it inside Slate only": alerts, the Board, the Lock Screen and the widget stay live on purpose (the server doesn't know the delay; `laState0` reads `scReal`).
+- `scHeld(id)` (040-live.js) is the one test. `scoreRaw` answers `{state:"in", detail:"Delayed", hold:true}` for a held game, so `scoreOf` is null and every card follows. A final is held for the delay + `FD_LAG` (45 s), then `liveRender`. New code that needs the real score anyway reads `scReal`, and says why.
+- Pages that read ESPN themselves ask `scHeldPair(lg, teamA, teamB)` or `scHeldEv(lg, event)`: Explore's scoreboard (203), league pages (206), brackets (133), CFP and live tables (135), Box Office (120, 122), team schedules (130), search answers (237). **A new page that draws a live score, leader or stat from ESPN must ask too.**
+- Watch out: ESPN's summary swaps season leaders for today's once a game starts, so a preview line or preview leaders read after kickoff are spoilers (`pvShowText`, `pdBlock`).
+- A delay counts for the day it was set (`slate-feed-delay-day`).
+- Open: headlines and clips aren't filtered. Not tested on a real iPhone.

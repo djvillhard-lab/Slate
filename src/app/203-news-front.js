@@ -191,6 +191,7 @@
           var ch = recLearn(lg, (d || {}).events); ((d || {}).events || []).forEach(function (e) {
             var c = (e.competitions || [])[0] || {}, cs = c.competitors || [], A = cs.filter(function (x) { return x.homeAway === "away"; })[0], H = cs.filter(function (x) { return x.homeAway === "home"; })[0], st = ((c.status || e.status || {}).type) || {};
             if (!A || !H) return; var v = { a: String(A.score == null ? "" : A.score), h: String(H.score == null ? "" : H.score), state: st.state || "", detail: st.shortDetail || st.detail || "" }, old = nl.sb[e.id];
+            if (v.state !== "pre" && scHeldEv(lg, e)) { v.a = v.h = ""; v.state = "in"; v.detail = "Delayed"; }  // behind a delay (040-live.js)
             // 3.202.0, for Discover: the spread, and who is playing (so a live game from the app's own list can be matched to ESPN's
             // event number). 3.204.0 (DJ: "there's an issue with the soccer spread - seemed to have taken the moneyline odds"): the
             // spread comes from ESPN's own spread field and its favorite flag. The "details" text read before is the moneyline in

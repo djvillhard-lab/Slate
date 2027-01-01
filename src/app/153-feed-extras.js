@@ -253,7 +253,7 @@
     var now = Date.now(), pick = null;
     games().forEach(function (o) {
       if (pick || o.id === g.id || !inLineup(o.id) || !feedHas(o) || status(o).kind !== "live" || (fd3On() && !fd3Has(o))) return;  // "My games" on: only the games you picked
-      var x = scoreRaw(o.id); if (!x || x.state !== "in" || !fxTight(o, x)) return;
+      var x = scoreRaw(o.id); if (!x || x.hold || x.state !== "in" || !fxTight(o, x)) return;
       if (now - (FX.nudged[o.id] || 0) < 600000) return; pick = { o: o, x: x };
     });
     if (!pick) return; var o = pick.o, x = pick.x, d = Math.abs(x.a - x.h); FX.nudged[o.id] = now;
@@ -334,6 +334,7 @@
   function fxMood(body, g) {
     var bug = body.querySelector(".fd-bug"); if (!bug) return;
     var x = typeof scoreRaw === "function" ? scoreRaw(g.id) : null, sp = BX_SPORT[g.league];
+    if (x && x.hold && FD.id === g.id && FD.sum) { var xs = fxScore(FD.sum), xt = (((FD.sum.header || {}).competitions || [])[0] || {}).status || {}; x = xs ? { a: xs.a, h: xs.h, p: xt.period, state: "in", detail: (xt.type || {}).shortDetail || "" } : x; }  // the delayed score on this page, never the real one
     if (status(g).kind !== "live" || !x || x.a == null || x.h == null) { bug.style.backgroundImage = ""; return; }
     var A = Number(x.a) || 0, H = Number(x.h) || 0, d = Math.abs(A - H), p = Number(x.p) || 0;
     if (!d) { bug.style.backgroundImage = ""; return; }

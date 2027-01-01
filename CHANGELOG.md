@@ -6,6 +6,14 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.61.3 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+- Live feed delay (DJ: "nothing is spoiled before the delay time set"; DJ picked "Hide it inside Slate only"): while a live game has a delay, the rest of Slate says "Delayed" instead of its score. That covers the slate, All games, quick look, matchup, Explore, Make Picks, Box Office, brackets, standings, search, your bets and Compare players.
+- Its stats, clock, live lines and top performers are hidden on those pages too, and the final score waits for your delay. The Live feed still shows everything on your delay. Turn the delay off and the scores come straight back.
+- Not delayed: alerts, the Board, the Lock Screen and the Home Screen widget. News headlines and video clips can still mention a game.
+- A delay now lasts only for the day you set it.
+
 ## 4.61.2 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 

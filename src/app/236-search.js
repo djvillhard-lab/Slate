@@ -112,7 +112,7 @@
   // tv: say the channel in place of the league (an answer to a question)
   function findGameRow(g, tv) {
     var b = el("button", "find-row"); b.type = "button";
-    var sc = scoreRaw(g.id), st = status(g), has = state.showScores && sc && (sc.state === "in" || sc.state === "post");
+    var sc = scoreRaw(g.id), st = status(g), has = state.showScores && sc && !sc.hold && (sc.state === "in" || sc.state === "post");
     var box = el("div", "find-g");
     sideOrder(g).forEach(function (s) {   // soccer: home on top (3.130.5)
       var ln = el("div", "ln");

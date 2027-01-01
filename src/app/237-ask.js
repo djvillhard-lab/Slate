@@ -67,7 +67,7 @@
   // "live 88-85, 3rd 5:21" or "final 21-14", away first as the names are; without the numbers when the person hides scores
   function askScore(g) {
     var st = status(g).kind, sc = scoreRaw(g.id); if (st !== "live" && st !== "over") return "";
-    return (st === "live" ? "live" : "final") + (sc && state.showScores && sc.state !== "pre" ? " " + sc.a + "-" + sc.h : "") + (st === "live" && sc && sc.detail ? ", " + sc.detail : "");
+    return (st === "live" ? "live" : "final") + (sc && !sc.hold && state.showScores && sc.state !== "pre" ? " " + sc.a + "-" + sc.h : "") + (st === "live" && sc && sc.detail ? ", " + sc.detail : "");
   }
   // something still loading: look again until it's in, then draw once
   var ASK_POLL = {};
@@ -267,7 +267,7 @@
     var id = String((x.d.info || {}).id || (x.espn || {}).id || ""), said = function (e) {
       if (!e) return ""; var q = (e.competitions || [])[0] || {}, me, op; (q.competitors || []).forEach(function (z) { if (String((z.team || {}).id) === id) me = z; else op = z; }); if (!me || !op) return "";
       var on = (op.team || {}).displayName || "", vs = (q.neutralSite || me.homeAway === "home" ? "vs " : "at ") + on, d = new Date(e.date), sc = function (z) { return z.score && typeof z.score === "object" ? z.score.displayValue : z.score; };
-      var day = d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }), s0 = ((q.status || {}).type || {}).state;
+      var day = d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }), s0 = ((q.status || {}).type || {}).state; if (s0 === "post" && scHeldEv("", e)) s0 = "in";  // behind a delay (040-live.js)
       if (s0 === "post") return (state.showScores ? (me.winner ? "Won " : op.winner ? "Lost " : "Drew ") + sc(me) + "-" + sc(op) + " " : "Played ") + vs + ", " + day;
       if (s0 === "in") return "On now " + vs;
       var tv = []; (q.broadcasts || []).forEach(function (b) { var n = (b.media || {}).shortName || (b.names || [])[0]; if (n && tv.indexOf(n) === -1) tv.push(n); });
@@ -297,7 +297,7 @@
     var g = gs[0], sc = scoreRaw(g.id), st = status(g).kind, tv = (g.tv || []).slice(0, 2).join(" and "), nm = function (s) { return short(g, s); };
     if (gs.length > 1) askP(c, gs.length + " games " + askWhen() + ":", "b");
     else if (st === "over" || st === "live") {
-      var has = state.showScores && sc && (sc.state === "in" || sc.state === "post"), w = has && Number(sc.a) !== Number(sc.h) ? (Number(sc.a) > Number(sc.h) ? "away" : "home") : "", lo = w === "away" ? "home" : "away";
+      var has = state.showScores && sc && !sc.hold && (sc.state === "in" || sc.state === "post"), w = has && Number(sc.a) !== Number(sc.h) ? (Number(sc.a) > Number(sc.h) ? "away" : "home") : "", lo = w === "away" ? "home" : "away";
       askP(c, !has ? askNames(g) + (st === "over" ? " is over." : " is on now.") : (w ? nm(w) + (st === "over" ? " beat " : " leads ") + nm(lo) + " " + (w === "away" ? sc.a + "-" + sc.h : sc.h + "-" + sc.a) : askNames(g) + (st === "over" ? " finished " : " is tied ") + sc.a + "-" + sc.h) + (st === "live" && sc.detail ? ", " + sc.detail : "") + (st === "live" && tv ? ". It's on " + tv : "") + ".", "b");
     } else askP(c, askNames(g) + (st === "tbd" ? ": time not set" : " starts at " + timeText(g.start)) + (tv ? " on " + tv : "") + ".", "b");
     var box = el("div"); gs.slice(0, ASK.all ? 60 : 6).forEach(function (x) { box.appendChild(findGameRow(x, true)); });

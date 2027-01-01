@@ -175,6 +175,7 @@
   // ---- where a bet stands: s is pre, live, won, lost, push or void; m is the margin for the live line ----
   // Counting numbers only go up, so an over that has passed its line is won (and an under lost) before the final.
   function mybResult(b) {
+    if (scHeld(b.gid)) return { s: "live", hold: true };  // behind a delay (040-live.js): how the bet is going would give the score away
     if (b.res && b.res.fin) return b.res;
     var g = mybGame(b), sc = scoreRaw(b.gid) || {}, kind = status(g).kind, out = null;
     if (b.kind !== "prop") {
@@ -211,6 +212,7 @@
   // the status line: "Covering by 2.5", "47 so far, needs 1 more", "Won · Final 118-109"
   function mybSay(b, r, g, noScore) {  // noScore: the game card already shows the score (DJ, 3.113.6)
     var sc = scoreRaw(b.gid) || {}, kind = status(g).kind;
+    if (r.hold) return { t: "Delayed", c: "" };
     if (r.s === "pre") return { t: kind === "over" ? "Final" : "Starts " + timeText(g.start), c: "" };
     var fs = r.a != null && !noScore ? " · " + pairText(g, function (sd) { return abbr(g, sd) + " " + (sd === "away" ? r.a : r.h); }, ", ") : "";
     var tally = function (noun) { var n = r.now == null ? 0 : r.now, room = Number(b.line) - n; var t = mybNum(n) + " " + noun + " so far"; if (r.s !== "live") return t; return t + (b.ou === "over" ? ", needs " + mybNum(Math.floor(room) + 1) + " more" : ", room for " + mybNum(Math.max(0, Math.ceil(room) - 1)) + " more"); };
@@ -484,6 +486,7 @@
   }
   // the game card's short result: a tag (t) and an optional detail (d) shown before it when it fits
   function mybTag(b, r) {
+    if (r.hold) return { t: "Delayed", c: "" };
     var n = r.now == null ? null : mybNum(r.now), noun = mybNoun(b), cnt = n != null && (b.kind === "total" || b.kind === "prop") ? n + " " + noun : "";
     if (r.s === "won") return { t: "✓ Won", c: "won", d: cnt };
     if (r.s === "lost") return { t: "✗ Lost", c: "lost", d: cnt };

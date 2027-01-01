@@ -40,12 +40,23 @@
   // Set per game from the page (0 to 90 seconds, in fives), remembered on this phone for that game only; a game nobody has set starts
   // with none. What ESPN sends is held and shown that many seconds after it arrived: the plays, the score bar, the timer, the box score.
   function fdDelays() { try { return JSON.parse(localStorage.getItem("slate-feed-delay") || "{}") || {}; } catch (e) { return {}; } }
-  function fdDelay(id) { var v = Number(fdDelays()[id]) || 0; return Math.max(0, Math.min(90, v)); }
+  // read often (every score on every page asks, scHeld in 040-live.js), so the saved text is only taken apart when it changes. A delay counts for the day it
+  // was set on: two teams that meet again tomorrow can share a game id
+  var FD_DM = { s: null, m: {} };
+  function fdDelayMap() {
+    var s = ""; try { s = localStorage.getItem("slate-feed-delay") || ""; } catch (e) {} s = s + "|" + state.date; if (s === FD_DM.s) return FD_DM.m;
+    var m = fdDelays(), on = {}; try { on = JSON.parse(localStorage.getItem("slate-feed-delay-day") || "{}") || {}; } catch (e) {}
+    Object.keys(m).forEach(function (k) { if (on[k] && on[k] !== state.date) delete m[k]; }); FD_DM = { s: s, m: m }; return m;
+  }
+  function fdDelay(id) { var v = Number(fdDelayMap()[id]) || 0; return Math.max(0, Math.min(90, v)); }
   function fdSetDelay(id, secs) {
     var m = fdDelays(); secs = Math.max(0, Math.min(90, Math.round(secs / 5) * 5)); if (secs) m[id] = secs; else delete m[id];
     var live = {}; games().forEach(function (x) { live[x.id] = 1; }); Object.keys(m).forEach(function (k) { if (!live[k]) delete m[k]; });  // only today's games are kept
-    try { localStorage.setItem("slate-feed-delay", JSON.stringify(m)); } catch (e) {}
+    try { var on = {}; Object.keys(m).forEach(function (k) { on[k] = state.date; }); localStorage.setItem("slate-feed-delay-day", JSON.stringify(on)); localStorage.setItem("slate-feed-delay", JSON.stringify(m)); } catch (e) {}
+    nl.sbAt = {};  // Explore's own scores: read again at the next look, so they hide or come back too
+    setTimeout(liveRender, 0);  // the slate beside the feed on an unfolded Duo
   }
+  window.addEventListener("storage", function (e) { if (e.key === "slate-feed-delay") { nl.sbAt = {}; liveRender(); } });  // set in the other page of an unfolded Duo
   function fdTake(g, sum) {
     FD.bufs = FD.bufs || {}; var B = FD.bufs[g.id] || (FD.bufs[g.id] = []), sg = fdSig(sum), now = Date.now(), L = fdLastAt(sum);
     FD.look = FD.look || {}; var heard = FD.look[g.id] || 0, away = heard && now - heard > 12000 ? heard : 0; FD.look[g.id] = now;  // away: when this page last heard from ESPN, if that's a while ago

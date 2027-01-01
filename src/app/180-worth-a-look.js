@@ -157,7 +157,7 @@
   }
   // one live game against the Worth a look rules: the best reason it's worth a look ({score, tag, why}), or null
   function walEval(g, v, wr, aff) {
-    if (!v || v.state !== "in") return null;
+    if (!v || v.hold || v.state !== "in") return null;
     var sport = BX_SPORT[g.league], m = Math.abs((v.a || 0) - (v.h || 0)), p = v.p || 0, ck = v.ck || 0, d = String(v.detail || ""), follow = (aff[g.league] || 0) >= 3, best = null;
     var pick = function (sc, tag, why) { if (!best || sc > best.score) best = { g: g, score: sc, tag: tag, why: why, live: true }; };
     var ot = /OT|SO|ET/.test(d), coll = (LEAGUES[g.league] || {}).college;
@@ -203,7 +203,7 @@
     (state.lineup.removed || []).forEach(function (id) { removed[id] = 1; });
     games().forEach(function (g) {
       if (g.custom || keptIds[g.id] || removed[g.id] || sk[state.date + "|" + g.id]) return;
-      var v = scoreRaw(g.id); if (!v || v.state !== "in") return;
+      var v = scoreRaw(g.id); if (!v || v.hold || v.state !== "in") return;
       if (inLineup(g.id)) return;  // on your slate: its card carries the tag instead
       var best = walEval(g, v, wr, aff);
       // it must be in your Worth a look leagues and pass its filters (national TV, and that league's own picks)
