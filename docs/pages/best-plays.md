@@ -16,6 +16,7 @@ DJ, Dec 31, 2026: "Slate builds a series of the best plays from the previous day
 - **On the phone** (`294-best-plays.js`, `152-best-plays.css`): the card on top of Explore Home, then full screen: watch each play in the order it happened and like any number, then pick up to five in order, then the results (DJ, Jan 1: "watch each one, be able to like them, then at the end select my top ones. Showing the thumbnail or highlight and brief description to jog memory"). In the list, liked plays come first, and each has its picture (tap to watch it again and come back), the moment and the score. Seen plays, likes and an unsaved ranking are kept on the phone (`slate-bp`). The `cu-` names are left from Catch Up stories, which DJ had removed on Jan 1 (4.52.2).
 
 - **The video** is the phone's normal player with its own controls (DJ, Jan 1: "control the embedded video like usual but it should auto play"). It starts by itself with sound; the player's sound button is remembered (`slate-bp-sound`). Before 4.52.1 clips started muted. Swipes work beside the video only.
+- **Bottom buttons:** Previous in the corner, then Close, Like, Next (DJ, Jan 1). A reminder sits in the bell until you've ranked the set.
 - **The rules:** DJ edits them by asking in chat. He chose that over a settings page.
 
 - **Starting over:** `FRESH` in the worker clears one person's ranking, likes and watched plays for one day (DJ's for Dec 31, at his request).

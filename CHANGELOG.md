@@ -6,6 +6,13 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.52.3 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+- Notifications: yesterday's best plays show in the bell's list when a new set is ready, until you've ranked them. Only DJ's account until best plays is released.
+- Notifications: the Make Picks reminder now stays in the list even if you closed its old banner that day. It leaves once you've picked.
+- Best plays of the day: Previous and Close traded places.
+
 ## 4.52.2 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 

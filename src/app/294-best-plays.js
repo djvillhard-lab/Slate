@@ -11,7 +11,7 @@
   function cuLg(g) { return el("span", "dv-lg", (LEAGUES[g.league] || {}).tag || dvLgName(g.league)); }
   function cuName(n) { return String(n || "").replace(/\s+(presented|pres\.?) by .*$/i, "").replace(/^College Football Playoff /i, "CFP "); }   // the event without its sponsor line
   ["slate-labs-catch", "slate-cu", "slate-cu-sound"].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
-  function bpOn() { return isAdmin() && !!slatePass(); }
+  function bpOn() { return !!BP && isAdmin() && !!slatePass(); }   // BP: the bell can ask while the app is still starting
   function bpPost(body, done) {
     body.pass = slatePass();
     fetch("/api/best-plays", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
@@ -19,8 +19,8 @@
   }
   // asked when Explore is opened, at most every 10 minutes; a failed ask waits a minute
   function bpLoad() {
-    if (BP.busy || Date.now() - BP.at < (BP.d ? 600000 : 60000)) return; BP.busy = true;
-    bpPost({ action: "get" }, function (j) { BP.busy = false; BP.at = Date.now(); if (!j || BP.on) return; var was = JSON.stringify(BP.d); BP.d = j; if (JSON.stringify(j) !== was && state.view === "news") keepScroll(renderNews); });
+    if (!bpOn() || BP.busy || Date.now() - BP.at < (BP.d ? 600000 : 60000)) return; BP.busy = true;
+    bpPost({ action: "get" }, function (j) { BP.busy = false; BP.at = Date.now(); if (!j || BP.on) return; setTimeout(bellPaint, 0); var was = JSON.stringify(BP.d); BP.d = j; if (JSON.stringify(j) !== was && state.view === "news") keepScroll(renderNews); });
   }
   // what this phone remembers of a series: the plays seen, the ones liked, and a ranking not saved yet
   function bpMem() { try { var x = JSON.parse(localStorage.getItem("slate-bp") || "null"); if (x && BP.d && x.day === BP.d.day && (x.fresh || "") === (BP.d.fresh || "")) return { seen: x.seen || [], fav: x.fav || [], pick: x.pick || [] }; } catch (e) {} return { seen: [], fav: [], pick: [] }; }
@@ -35,6 +35,12 @@
   // the top play so far: most points, then most first places
   function bpOrder() { var by = (BP.d.all || {}).by || {}; return bpPlays().filter(function (p) { return by[p.id]; }).sort(function (x, y) { return by[y.id][0] - by[x.id][0] || by[y.id][1] - by[x.id][1]; }); }
 
+  // the bell's message (231-bell.js): up from the moment a new set is out until you've ranked it
+  function bpBell() {
+    if (!bpOn() || !bpPlays().length || BP.d.mine.length) return null;
+    var P = bpPlays(), m = bpMem(), left = P.filter(function (p) { return m.seen.indexOf(p.id) === -1; }).length;
+    return { day: BP.d.day, t: (bpYest() ? "Yesterday's best plays" : "Best plays, " + bpDay(BP.d.day)) + " are ready", s: left === P.length ? P.length + " plays to watch, then pick your top five." : left ? left + " of " + P.length + " left to watch." : "You've seen them all. Pick your top five." };
+  }
   function bpCard(wrap) {
     if (!bpOn() || smOn()) return; bpLoad(); var P = bpPlays(); if (!P.length) return;
     var m = bpMem(), left = P.filter(function (p) { return m.seen.indexOf(p.id) === -1; }).length, done = BP.d.mine.length > 0, secs = P.reduce(function (n, p) { return n + (p.d || 20); }, 0);
@@ -68,7 +74,7 @@
   function bpClose() {
     if (!BP.on) return; BP.on = BP.held = false; clearInterval(BP.watch); bpAudio(); BP.v.pause(); BP.v.removeAttribute("src"); BP.v.load();
     document.removeEventListener("keydown", BP.key); document.removeEventListener("visibilitychange", BP.vis); document.documentElement.classList.remove("cu-on"); BP.box.remove();
-    if (state.view === "news") keepScroll(renderNews);
+    bellPaint(); if (state.view === "news") keepScroll(renderNews);
   }
   // Sound (DJ, Jan 1, 2027: "I also have no sound on the clips"): on from the first clip, since the tap on Watch starts it. The player's own sound
   // button turns it off or on, and that stays for every clip after. If iOS refuses to start a clip with sound, it starts muted (held) instead.
@@ -87,7 +93,7 @@
   }
   function bpBtn(t, fn, cls) { var x = el("button", "cu-b" + (cls ? " " + cls : ""), t); x.type = "button"; x.addEventListener("click", fn); return x; }
   function bpDraw() {
-    if (BP.mode !== "play") BP.from = ""; BP.v.pause(); [BP.st, BP.bars, BP.hd, BP.ft].forEach(function (x) { x.textContent = ""; }); BP.st.className = "cu-st"; BP.ft.appendChild(bpBtn("Close", bpClose));
+    if (BP.mode !== "play") BP.from = ""; BP.v.pause(); [BP.st, BP.bars, BP.hd, BP.ft].forEach(function (x) { x.textContent = ""; }); BP.st.className = "cu-st"; var x = bpBtn("Close", bpClose); x.id = "bp-x"; BP.ft.appendChild(x);
     if (BP.mode === "play") bpClip(); else { if (BP.mode === "rank") bpRank(); else bpRes(); BP.st.scrollTop = BP.y; BP.y = 0; }
   }
   function bpClip() {
@@ -98,7 +104,7 @@
     S.classList.add("clip"); var f = el("div", "cu-v"), no = el("p", "cu-no", "This clip won't play here."); no.hidden = true; f.appendChild(BP.v); f.appendChild(no); S.appendChild(f);
     tx.appendChild(el("p", "cu-k", "Play " + (BP.i + 1) + " of " + P.length + (at ? " \u00b7 " + p.when : ""))); tx.appendChild(el("h2", null, p.h)); if (p.why) tx.appendChild(el("p", "bp-why", p.why.replace(/(\d)-(\d)/g, "$1\u2011$2")));
     var fin = el("p", "bp-fin"); cuSides(g).forEach(function (sd, i) { var t = sd === "away" ? p.a : p.h_; if (i) fin.appendChild(el("i", null, "\u00b7")); fin.appendChild(cuBadge(g, sd)); fin.appendChild(el("b", null, t.s + " " + t.p)); }); fin.appendChild(el("span", null, p.fin)); tx.appendChild(fin); S.appendChild(tx);
-    var pv = bpBtn("Previous", function () { bpStep(-1); }); pv.disabled = !BP.i; if (!BP.from) BP.ft.appendChild(pv);
+    var pv = bpBtn("Previous", function () { bpStep(-1); }); pv.disabled = !BP.i; if (!BP.from) BP.ft.insertBefore(pv, $("bp-x"));   // Previous in the corner, then Close (DJ, Jan 1, 2027)
     BP.ft.appendChild(el("span", "bp-gap"));
     var h = bpBtn("", function () { var q = bpMem(), k = q.fav.indexOf(p.id); if (k !== -1) q.fav.splice(k, 1); else q.fav.push(p.id); bpKeep(q); heart(); }, "bp-heart"), heart = function () { var on = bpMem().fav.indexOf(p.id) !== -1; h.textContent = on ? "\u2665 Liked" : "\u2661 Like"; h.setAttribute("aria-pressed", on ? "true" : "false"); }; heart(); BP.ft.appendChild(h);
     BP.ft.appendChild(bpBtn(BP.from ? "Back to list" : BP.i === P.length - 1 ? (BP.d.mine.length ? "Ranking" : "Pick top 5") : "Next", function () { bpStep(1); }, "bp-next"));

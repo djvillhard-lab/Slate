@@ -202,9 +202,10 @@
   // Up while a game on today's list is still to start and none of today's games has a pick from you. Tapping it, closing it
   // or making a pick ends it until tomorrow (the day is remembered on this phone). It waits for the saved picks to load, so
   // it never flashes for someone who already picked, and asks the server for the day's list at most once a visit.
-  function dvNudge() {
+  // all: for the bell's list, where closing the old banner doesn't count (4.52.3)
+  function dvNudge(all) {
     var day = dvDay(), seen = day; try { seen = localStorage.getItem("slate-picks-hid"); } catch (e) {}
-    if (seen === day || !slatePass() || smOn() || tour.open || (dvDoc(), nw.docs[dvPath(dvWeek(Date.now()))]) === undefined) return null;
+    if ((seen === day && !all) || !slatePass() || smOn() || tour.open || (dvDoc(), nw.docs[dvPath(dvWeek(Date.now()))]) === undefined) return null;
     var gs = dv.ask.list ? (nw.docs["newsdeep/play-day-" + day] || {}).games || [] : dvList(), n = gs.filter(function (g) { return Date.parse(g.start) > Date.now(); }).length;
     if (!n || gs.some(function (g) { return dvMine(g.ev, "win") || dvMine(g.ev, "cov") || dvMine(g.ev, "ou"); })) return null;
     var c = el("div", "app-upd"), go = el("button", "au-go"), sp = el("span"), x = el("button", "au-x", "\u2715"); c.id = "picks-card";

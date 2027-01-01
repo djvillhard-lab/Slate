@@ -10,7 +10,8 @@ styles at the end of `styles/110-header-buttons.css`. Beside Search on every pag
 
 **In the list, newest first**
 - Friend requests (Accept / No thanks) and new friends. Requests keep their banner too.
-- Make today's picks: same rules as the old banner (`dvNudge`); leaves once a pick is made or every game has started.
+- Make today's picks: same rules as the old banner (`dvNudge`), except that closing the banner doesn't hide it here (4.52.3). It appears once the day's list is out, about 6 AM Central; leaves once a pick is made or every game has started.
+- Yesterday's best plays: from when the set is out until you've ranked it (`bpBell`, 294-best-plays.js). Only DJ until best plays is released. Tapping opens Explore, where the card is on top.
 - New iPhone version: stays until updated, even if its banner was closed (`#app-upd` `data-up`). Keeps its banner.
 - App tour: until taken.
 - What's new and notes from DJ: `BELL_NEWS` at the top of the file.
@@ -21,7 +22,7 @@ Score alerts are left out on purpose, so games don't bury messages. DJ's own Gam
 were dozens of releases, and a bell that is always lit gets ignored. A note from DJ: same list with `dj: 1`; he asks for it in chat.
 
 **How it works:** the dot clears when the list opens. What was seen is kept on the phone (`slate-bell`), so a second phone shows
-its own dot. Messages leave after 30 days. Nothing new is fetched. People who just joined don't get What's new from before they came.
+its own dot. Messages leave after 30 days. Only the best plays are fetched for it (at most every 10 minutes). People who just joined don't get What's new from before they came.
 No bell (Classic menu, old app builds, Simple mode, not logged in): the gear and the old banners, as before.
 
 **Check it:** `shots.py lineup --readonly --frd-demo --app 4.41.1 --page-clock --eval "document.querySelector('#btn-bell').click()"`.
