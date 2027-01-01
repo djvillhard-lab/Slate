@@ -24,7 +24,7 @@
   }
   function vidRedraw() {
     try {
-      if (state.view === "game" && !($("view-lineup") && !$("view-lineup").hidden) && !($("view-games") && !$("view-games").hidden)) keepScroll(renderGame);
+      if (state.view === "game" && !($("view-lineup") && !$("view-lineup").hidden) && !($("view-games") && !$("view-games").hidden)) gameFresh();
       else render();   // the cards show Highlights too (4.15.0); render draws only the pages on screen and waits for a finger to lift
     } catch (e) {}
   }

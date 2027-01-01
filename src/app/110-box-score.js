@@ -270,6 +270,19 @@
     } else if (cur && cur.err && Date.now() - cur.at < 60000) return;
     bxFetch(g);
   }
+  // Dec 31, 2026 (DJ: "Scrolling on box score is not always smooth"): the matchup page is rebuilt when new numbers land (every 10 seconds in a
+  // live game), which stopped a scroll dead while the page was still coasting after your finger lifted. gameFresh waits for the page to stop.
+  // mvAt is the last moment the page or a table moved because of a finger: a drag, or the coast right after one. Scrolls Slate makes itself don't count.
+  var mvAt = 0, gfT = null, gfFrom = 0;
+  ["touchmove", "wheel"].forEach(function (t) { window.addEventListener(t, function () { mvAt = Date.now(); }, { capture: true, passive: true }); });
+  window.addEventListener("scroll", function () { if (agDown || Date.now() - mvAt < 250) mvAt = Date.now(); }, { capture: true, passive: true });
+  function gameFresh() {
+    clearTimeout(gfT); gfT = null; if (!gfFrom) gfFrom = Date.now();
+    if (!agTapping && (agDown || Date.now() - mvAt < 350) && Date.now() - gfFrom < 15000) { gfT = setTimeout(gameFresh, 150); return; }
+    gfFrom = 0; if (state.view === "game") keepScroll(renderGame);
+  }
+  // how far each table is slid sideways, so a redraw leaves it where you put it
+  var BX_X = {};
   function bxRedraw(g) {
     var cur = bx.live[g.id], hl = !!(cur && cur.hlNew), bt = false; if (hl) cur.hlNew = false;
     // 3.188.0: a soccer game's lineups just came out: its slate card gets the "📋 Lineups" tag (socLuTag in 090-box-data.js)
@@ -278,7 +291,7 @@
     if ((hl || bt) && (inLineup(g.id) || WAL_ON[g.id]) && (state.view === "lineup" || isDuo)) keepScroll(renderLineup);
     if (hl) agRedraw();
     if (hl && dv.end && dv.end[g.id]) nwRedraw();   // Explore's finished lead game was waiting for this line (dvEndLine)
-    if (state.view === "game" && state.gameId === g.id) keepScroll(renderGame);
+    if (state.view === "game" && state.gameId === g.id) gameFresh();
     trayFresh(g);
     if (state.view === "moments" && mm.pick && state.openId === g.id) keepScroll(renderMoments);
   }
@@ -513,11 +526,12 @@
         row.appendChild(right); sc.appendChild(row);
       });
     });
-    if (played.length) { wrap.appendChild(sc);
+    if (played.length) { var scw = el("div", "bxp-scw"); scw.appendChild(sc); wrap.appendChild(scw);
       // Dec 2026 (DJ: FG cut off at the right edge): a fade at the right edge says the table scrolls on; it goes once the last column is in view
-      var edge = function () { sc.classList.toggle("bxp-more", sc.scrollWidth - sc.clientWidth - sc.scrollLeft > 4); };
-      sc.addEventListener("scroll", edge, { passive: true });
-      var fit = function () { bxShortNames(sc); edge(); };
+      var edge = function () { scw.classList.toggle("bxp-more", sc.scrollWidth - sc.clientWidth - sc.scrollLeft > 4); };
+      var moved = false;
+      sc.addEventListener("scroll", function () { if (!sc.isConnected || !sc.clientWidth) return; edge(); BX_X[allKey] = sc.scrollLeft; if (moved) FD.scrollAt = Date.now(); moved = true; }, { passive: true });  // the Live feed waits for a sliding table too
+      var fit = function () { bxShortNames(sc); if (!sc.clientWidth) return; if (!moved && BX_X[allKey]) sc.scrollLeft = BX_X[allKey]; moved = true; edge(); };
       requestAnimationFrame(fit); setTimeout(fit, 250); }
     if (!played.length && title) wrap.appendChild(el("b", "bxp-grp", title));
     if (!played.length) wrap.appendChild(el("p", "bx-dnp", live ? "Nobody has played yet." : "No stats."));
@@ -692,7 +706,7 @@
   // open quick look swaps only the quick look, not the whole page around it, and any change in its height glides
   function trayFresh(g) {
     if (state.openId !== g.id) return;
-    if (!agTapping && agBusy()) { clearTimeout(trayFresh.t); trayFresh.t = setTimeout(function () { trayFresh(g); }, 120); return; }
+    if (!agTapping && (agBusy() || Date.now() - mvAt < 350)) { clearTimeout(trayFresh.t); trayFresh.t = setTimeout(function () { trayFresh(g); }, 120); return; }
     Array.prototype.forEach.call(document.querySelectorAll(".g.panel > .tray"), function (t) {
       var row = t.parentNode; if (row._tray !== g.id || !row.offsetParent) return;
       var h = t.offsetHeight, nt = row._mkTray(); row.replaceChild(nt, t); glide(nt, h);

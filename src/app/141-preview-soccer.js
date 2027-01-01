@@ -75,7 +75,7 @@
     EO.at = Date.now();
     db.doc("live/epl-out").get().then(function (sn) {
       EO.d = sn.exists ? sn.data() : null;
-      if (EO.d && state.view === "game" && state.gameId && /^epl/.test(state.gameId)) { try { keepScroll(renderGame); } catch (e) {} }
+      if (EO.d && state.view === "game" && state.gameId && /^epl/.test(state.gameId)) { try { gameFresh(); } catch (e) {} }
     }, function () {});
   }
   // a player's names, plain: "Matthijs de Ligt" and "M. De Ligt" are the same man

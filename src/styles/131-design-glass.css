@@ -130,3 +130,6 @@ html[data-design="glass"] #lineup-body:not(.sl2) .g.panel.ev-g > .g-side:not(#_)
 html[data-design="glass"] #lineup-body .g.panel.ev-g .g-lg:not(#_):not(#_):not(#_):not(#_):not(#_) { display: flex !important; height: 18px !important; -webkit-line-clamp: none; }
 html[data-design="glass"] #lineup-body .g.panel.ev-g:has(> .tray) .g-lg:not(#_):not(#_):not(#_):not(#_):not(#_) { height: auto !important; }
 html[data-design="glass"] #lineup-body .g.panel.ev-g .g-lg .nt:not(#_):not(#_):not(#_):not(#_)::before { content: none; }
+/* box score tables: the card is see-through here, so the fade at the edge stays a mask (Classic and Marquee lay a strip over it, 040-components.css) */
+html[data-design="glass"] .bxp-scw.bxp-more::after { display: none; }
+html[data-design="glass"] .bxp-scw.bxp-more > .bxp-sc { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); }

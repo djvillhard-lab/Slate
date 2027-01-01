@@ -250,6 +250,12 @@ DJ, on Man Utd v Nottm Forest: "Rework the premier league full matchup preview f
 - Open: other leagues have no injury source. Meetings and tape checked on EPL only.
 - 3.309.1: the first live rewrite still got two sums wrong (what a win or draw does, a tally of the meetings). `stakes.js` now does the sums (`ifWin`, `ifDraw`), the prompt bars its own arithmetic and tallies, and the official team sheet goes in the facts (`lineups`) once it's out. The fact check no longer drops a true "unbeaten in their last five".
 
+## Box score scrolling (4.44.5, Dec 31, 2026)
+- DJ: "Scrolling on box score is not always smooth". Only in live games: every rebuild (matchup 10 s, Live feed 4 s) replaced the table. Measured on Knicks-Suns; it was there before 4.38.1.
+- `gameFresh` (110-box-score.js) is how new data redraws the matchup page: it waits while a finger is down or the page is still coasting (at most 15 s). Use it, not `keepScroll(renderGame)`, for anything that isn't a tap.
+- `BX_X` keeps each table's sideways position through a redraw. Sliding a table also sets `FD.scrollAt`, so the Live feed's poll waits (sideways scrolls don't reach its window listener).
+- The fade at a table's right edge is a strip on `.bxp-scw`, not a mask on the scroller, except in Glass (see-through cards).
+
 ## Box score tables: stats fill the width (4.38.1, Dec 31, 2026)
 - DJ, on Baylor-Missouri on the folded Duo: "Feels like still not utilizing the space here efficiently for box score". Every box score, every sport (`bxRows`, `122-box-headers.css`).
 - Columns spread over the whole width (`flex: 1 0 0` with a rem `min-width` from `bxRows`); football's five-stat tables nearly line up with each other.

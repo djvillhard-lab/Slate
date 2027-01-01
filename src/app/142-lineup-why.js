@@ -5,7 +5,7 @@
   // on his row in Lineup changes (pdLineup, 141-preview-deep.js), with where it came from.
   var LW = { docs: {}, at: {}, busy: {} }, LW_WAIT = 30, LW_V = 3;   // LW_WAIT (minutes) = LW_MIN in worker/lineup-why.js, and LW_V is the same there
   function lwEv(g) { return String((((PD.cache[g.id] || {}).raw || {}).header || {}).id || ""); }
-  function lwDraw(g) { if (state.view === "game" && state.gameId === g.id) { try { keepScroll(renderGame); } catch (e) {} } }
+  function lwDraw(g) { if (state.view === "game" && state.gameId === g.id) { try { gameFresh(); } catch (e) {} } }
   // the saved reasons: read when the lineup changes are first drawn, then at most every 2 minutes as the page redraws
   function lwLoad(g) {
     var ev = lwEv(g); if (!ev) return null;

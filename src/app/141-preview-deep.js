@@ -80,7 +80,7 @@
     bxFindEvent(g).then(function (ev) { return ev ? rkFetch(bxSummaryUrl(g.league, ev)) : null; }).then(null, function () { return null; }).then(function (j) {
       c.busy = false; c.done = true; c.at = Date.now();
       if (j) { try { c.data = pdParse(g, j); c.raw = { header: j.header }; } catch (e) { c.data = null; } }
-      if (state.view === "game" && state.gameId === g.id) { try { keepScroll(renderGame); } catch (e) {} }
+      if (state.view === "game" && state.gameId === g.id) { try { gameFresh(); } catch (e) {} }
     });
     return c;
   }
@@ -297,7 +297,7 @@
       c.done = true; var out = {};
       ((j && j.rosters) || []).forEach(function (t) { var tid = String((t.team || {}).id || ""); out[tid] = (t.roster || []).filter(function (p) { return p.starter; }).map(function (p) { var a = p.athlete || {}; return { id: String(a.id || ""), n: a.displayName || "", jer: String(p.jersey || a.jersey || ""), p: ((p.position || {}).abbreviation || "") }; }); });
       c.data = out;
-      if (state.view === "game" && state.gameId === g.id) { try { keepScroll(renderGame); } catch (e) {} }
+      if (state.view === "game" && state.gameId === g.id) { try { gameFresh(); } catch (e) {} }
     });
     return null;
   }

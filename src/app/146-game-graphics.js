@@ -27,7 +27,7 @@
     bxFindEvent(g).then(function (ev) { return ev ? rkFetch(bxSummaryUrl(g.league, ev)) : null; }).then(null, function () { return null; }).then(function (j) {
       c.busy = false; c.done = true; c.at = Date.now();
       if (j) { c.data = gfxParse(j); c.fin = c.data.fin; } else c.failed = !c.data;
-      if (state.view === "game" && state.gameId === g.id) { try { keepScroll(renderGame); } catch (e) {} }
+      if (state.view === "game" && state.gameId === g.id) { try { gameFresh(); } catch (e) {} }
     });
     return c;
   }

@@ -6,6 +6,12 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.44.5 (Dec 31, 2026)
+TestFlight: 4.41.1, no new build (web only)
+- Box scores scroll smoothly during live games (DJ: "Scrolling on box score is not always smooth"). New numbers no longer stop the page or a table while it's still moving; they wait until it stops. Live feed, matchup page and quick look, every sport.
+- A stat table you've slid sideways stays where you left it. Before, each update sent it back to the first column.
+- The fade at a table's right edge is lighter work for the phone while you scroll (Classic and Marquee).
+
 ## 4.44.4 (Dec 31, 2026)
 TestFlight: 4.41.1, no new build (web only)
 
