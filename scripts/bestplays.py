@@ -18,7 +18,8 @@ import concurrent.futures as cf, datetime, html, json, re, sys, unicodedata
 TOP, LEAST = 10, 5          # plays in a series; fewer than LEAST good ones = no series that day
 PER_LEAGUE = 4              # no limit for one game or one player (DJ, Jan 1, 2027: "Remove two from one game and one play from one player")
 WAIT = 45 * 60             # how long Claude gets before the rules' list goes out instead
-TRY = ["2026-12-30", "2026-12-29"]   # past days to have picked once, to check the picking
+CHOOSE = ["2026-12-31"]    # days DJ picks the ten himself (worker/best-plays.js has the same list): every clip is saved, the ordinary ones too
+TRY = ["2026-12-31", "2026-12-30", "2026-12-29"]   # past days to have picked once, to check the picking
 REMAKE = {"2026-12-31": 2}  # lists made again on purpose, {day: its version}. DJ asked for this one while only he could see it
 BIG = {"nfl": 4, "nba": 3, "ncaaf": 3, "nhl": 3, "mlb": 3, "epl": 4, "ucl": 4, "intl": 3, "wnba": 2, "mls": 2, "uel": 2, "facup": 2,
        "laliga": 2, "seriea": 2, "bundesliga": 2, "ligue1": 1, "ncaam": 1, "ncaaw": 1}
@@ -210,8 +211,8 @@ def choose(day, games, T):
         t = [t for t in (x["h"], x["ds"]) if t]
         late = re.search(r"Overtime|(?:4th quarter|2nd half), (?:[0-2]:\d\d|[\d.]+ seconds) left", x.get("when", "")) and x.get("sa") is not None and abs(x["sa"] - x["sh"]) <= 8
         return bool(late or any(SPECIAL.search(y) or not STOCK.search(y) for y in t))
-    good = [x for x in cands if worth(x)]
-    return pick([x for x in near if x["n"] >= 4]), n, {"cands": good, "games": {k[1]: sums[k][1] for k in {(x["lg"], x["ev"]) for x in good}}}   # under 4 is an ordinary play: a shorter series beats a filler
+    good = [x for x in cands if worth(x)]; ok = {x["id"] for x in good}
+    return pick([x for x in near if x["n"] >= 4]), n, {"cands": good, "rest": [x for x in cands if x["id"] not in ok], "games": {k[1]: sums[k][1] for k in {(x["lg"], x["ev"]) for x in good}}}   # under 4 is an ordinary play: a shorter series beats a filler
 
 OWN = ("n", "k", "who", "pid", "ds")   # for choosing only, never saved with the series
 def doc_of(day, plays, n, at):
@@ -221,7 +222,7 @@ def hand_over(key, day, plays, n, more, at, sb_put):
     """what worker/plays-pick.js needs to ask Claude: the clips and the stories, and the rules' own list in case Claude can't answer"""
     cands = sorted(more["cands"], key=lambda x: (x["lg"], x["start"] or "", x["ev"], x["at"]))
     sb_put(f"plays/in-{key}", {"v": 1, "day": day, "at": at, "n": n, "games": more["games"], "cands": [{k: v for k, v in x.items() if k not in ("n", "k", "who")} for x in cands],
-                               "backup": doc_of(day, plays if len(plays) >= LEAST else [], n, at)})
+                               **({"rest": [{k: v for k, v in x.items() if k not in OWN} for x in more["rest"]]} if day in CHOOSE else {}), "backup": doc_of(day, plays if len(plays) >= LEAST else [], n, at)})
     sb_put("plays/auto", {"key": key, "at": at, "tries": 0, "next": 0, "done": ""}); print("best plays: handed over", key, len(cands), "of", n)
 
 def run(now, sb_fields, sb_put, T):
