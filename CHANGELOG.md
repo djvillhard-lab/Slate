@@ -6,6 +6,13 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.53.5 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+What's new: Explore's top photo is from the day's games again (DJ: "This photo has nothing to do with today's games").
+- New Year's Day showed the Missouri-Baylor brawl from the night before. Texas plays in the Rose Bowl today, and Slate read "Texas" in "Texas Bowl" as the team.
+- A bowl's name no longer counts as a team, and a story ESPN files under other teams is never used.
+
 ## 4.53.4 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 

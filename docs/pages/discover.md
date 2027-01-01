@@ -297,3 +297,9 @@ DJ: "Build a world darts page for explore and add a recap of the world champions
 
 ## More menu: pills only (4.51.0, Jan 1, 2027)
 DJ: "It's confusing this menu and having to select world darts instead of a pill". In `dvLgSheet` only pills navigate; sport names are plain headings; a sport with several leagues starts with an "All <sport>" pill. A new sport or event gets a heading and a pill, never a tappable heading.
+
+## The top photo was from the night before's Texas Bowl (4.53.5, Jan 1, 2027)
+DJ, of the Missouri-Baylor brawl over "New Year's Day Playoff Triple": "This photo has nothing to do with today's games".
+- Cause: `nlSays` read "Texas" in "Texas Bowl" as the Longhorns, who play in the Rose Bowl, and a photo dated today scores extra. ESPN had tagged the story only Missouri and Baylor.
+- `nlSays`: a name followed by "bowl" (or San Antonio, El Paso, Rio Grande, Arlington) isn't the team. `nlNotOurs`: a story whose ESPN team tags hold none of the card's teams never counts, in the league's feed and the teams' own; more than eight tags (each college has two) is a roundup and says nothing.
+- ESPN can also put the wrong photo on a story: its Rose Bowl preview carried the brawl photo. The tags caught that too.

@@ -262,7 +262,7 @@
     return { who: who, say: say, at: a.at || "", fin: a.kind === "Recap" || /\b(beats?|tops?|rall(y|ies)|routs?|wins?|defeats?|edges?|downs?|holds? off|upsets?|loss|loses?|falls?|victory|blowout|comeback|advances?|into|clinch\w*|eliminat\w*|semis|\d+-\d+)\b/i.test(say) };
   }
   function nlFeaturePic(F, M) {
-    var best = nlFeaturePick(F, M), wait = Object.keys(nl.rost).some(function (k) { return nl.rost[k].busy; }) || (!best && nl.tfWait), key = "4|" + String((M.doc || {}).date || "") + "|" + F.title + "|" + (F.lg || ""), sv = null;
+    var best = nlFeaturePick(F, M), wait = Object.keys(nl.rost).some(function (k) { return nl.rost[k].busy; }) || (!best && nl.tfWait), key = "5|" + String((M.doc || {}).date || "") + "|" + F.title + "|" + (F.lg || ""), sv = null;
     try { sv = JSON.parse(localStorage.getItem("slate-fpic") || "null"); } catch (e) {}
     sv = sv && sv.k === key && sv.img ? sv : null;
     // DJ, Dec 31: "There should always be a relevant picture shown on explore page". The place is held 6 seconds at most, then
@@ -284,7 +284,12 @@
   }
   function nlSays(txt, names) {
     var x = " " + normT(txt).replace(/ s /g, " ") + " ";
-    return names.some(function (n) { var m = n && new RegExp("(\\S*) " + n + " (?!state|tech|christian|southern|a and m|ohio)").exec(x); return m && !/^(north|south|east|west|.*ern|central|new)$/.test(m[1]); });   // "Virginia" isn't West Virginia or Virginia Tech
+    return names.some(function (n) { var m = n && new RegExp("(\\S*) " + n + " (?!state|tech|christian|southern|a and m|a m |ohio|san antonio|el paso|rio grande|arlington|bowl)").exec(x); return m && !/^(north|south|east|west|.*ern|central|new)$/.test(m[1]); });   // "Virginia" isn't West Virginia or Virginia Tech, and "Texas Bowl" isn't Texas (DJ, Jan 1: a Missouri-Baylor brawl on a card with Texas in the Rose Bowl)
+  }
+  // ESPN's own team tags settle it: a story tagged only with teams that aren't in these games is about another game (a long list is a roundup and says nothing)
+  function nlNotOurs(a, gs) {
+    var t = (a.teams || []).map(function (x) { return normT(x); }); if (!t.length || t.length > 8) return false;
+    return !gs.some(function (g) { return [g.away, g.home].some(function (n) { return n && (t.indexOf(normT(n)) !== -1 || nlNames(n, g.lg).some(function (x) { return t.indexOf(x) !== -1; })); }); });
   }
   function nlShows(a, name, lg) {
     var names = nlNames(name, lg); if (NL_OFF.test(a.title)) return false; if (nlSays(a.inm, names)) return true;
@@ -299,12 +304,12 @@
     gs.slice(0, 3).forEach(function (g) { [[g.away, g.aa], [g.home, g.ha]].forEach(function (t) {
       if (!t[0] || !t[1]) return; var k = lg + "|" + t[1], c = nl.tf[k];
       if (!c) { c = nl.tf[k] = { busy: true, list: [] }; rkFetch(bxApi(lg, "news?limit=25&team=" + encodeURIComponent(t[1]))).then(function (d) {
-        c.list = ((d || {}).articles || []).map(function (a) { var im = (a.images || []).filter(function (m) { return m && /^https:\/\//.test(m.url || "") && !/stitcher/.test(m.url); })[0] || {}; return { title: String(a.headline || ""), desc: a.description || "", url: ((a.links || {}).web || {}).href || "", inn: im.name || "", lg: lg, at: a.published || "", img: im.url || "", inm: String(im.name || "").replace(/\[[^\]]*\]/g, " ") + " " + String(im.caption || "") }; });
+        c.list = ((d || {}).articles || []).map(function (a) { var im = (a.images || []).filter(function (m) { return m && /^https:\/\//.test(m.url || "") && !/stitcher/.test(m.url); })[0] || {}; return { title: String(a.headline || ""), desc: a.description || "", url: ((a.links || {}).web || {}).href || "", inn: im.name || "", lg: lg, teams: (a.categories || []).filter(function (x) { return x.type === "team" && x.description; }).map(function (x) { return x.description; }), at: a.published || "", img: im.url || "", inm: String(im.name || "").replace(/\[[^\]]*\]/g, " ") + " " + String(im.caption || "") }; });
         c.busy = false; nwRedraw();
       }); }
       if (c.busy) { nl.tfWait = true; return; }
       c.list.forEach(function (a) {
-        var age = (end - Date.parse(a.at)) / 864e5; if (!a.img || !(age < 21) || /fantasy|betting|\bodds\b/i.test(a.title) || !nlShows(a, t[0], lg)) return;
+        var age = (end - Date.parse(a.at)) / 864e5; if (!a.img || !(age < 21) || /fantasy|betting|\bodds\b/i.test(a.title) || nlNotOurs(a, gs) || !nlShows(a, t[0], lg)) return;
         var nt = normT(g.note), sc = 2 + (hasTeam(t[0]) ? 4 : 0) + (nt && normT(a.title).indexOf(nt) !== -1 ? 3 : 0) + (/\/photo\//.test(a.img) ? 1 : 0) - Math.max(0, age) / 30;
         if (sc > top) { top = sc; best = a; }
       });
@@ -338,7 +343,7 @@
     var said = " " + normT([F.text].concat(F.games.map(function (g) { return g.text; }), ((M.doc || {}).rundown || {}).line, (((M.doc || {}).rundown || {}).today || []).map(function (x) { return x.text; })).join(" ")) + " ";
     var fkw = ftl.trim().split(" ").filter(function (w) { return w.length >= 3 && !/^(the|and|for|day|night|today|tonight|monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekend|week|big|game|games|slate|full|all|its|with|from)$/.test(w); });
     fmain.map(function (g) { return g.lg; }).filter(function (k, ki, ka) { return k && ka.indexOf(k) === ki; }).forEach(function (lg) { (M.per[lg] || []).forEach(function (a) {
-    if (!a.img || a.kind === "Media") return; var bet = /fantasy|betting|\bodds\b|\bDFS\b/i.test(a.title);   // a betting story's photo is used only when it shows this person's team (below)
+    if (!a.img || a.kind === "Media" || nlNotOurs(a, fmain.filter(function (g) { return g.lg === lg; }))) return; var bet = /fantasy|betting|\bodds\b|\bDFS\b/i.test(a.title);   // a betting story's photo is used only when it shows this person's team (below)
     var favs = fmain.filter(function (g) { return g.lg === lg; }).reduce(function (o, g) { [g.away, g.home].forEach(function (n) { if (n && hasTeam(n)) o.push({ n: n, who: nlRoster(lg, n), opp: nlRoster(lg, n === g.away ? g.home : g.away) }); }); return o; }, []);
     var nm = String(a.inm || "").toLowerCase(), tl = (a.title + " " + (a.events || []).join(" ")).toLowerCase(), tg = (a.teams || []).filter(function (t, ti, ta) { return ta.indexOf(t) === ti; }), sc = 0;
     if (tg.length > 4) tg = []; tg = tg.map(function (t) { return String(t).toLowerCase(); });
