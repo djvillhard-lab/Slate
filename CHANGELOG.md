@@ -6,6 +6,15 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.52.1 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+Best plays of the day, after DJ's first look (still only on his account):
+- Each clip now plays in the phone's normal video player, so pause, the time bar and sound all work as usual. Clips start by themselves, and a Previous button goes back a play.
+- Clips start with sound instead of muted. Turn it off or on in the player and it stays that way for the next clips.
+- Like as many plays as you want while you watch. At the end you pick your top five from a list with each play's picture, what it meant and the score. The ones you liked come first, and tapping a picture plays it again.
+- New rules for the list: no limit on plays from one game or one player. Two clips of the same play count once. The Dec 31 list was made again with them.
+
 ## 4.52.0 (Jan 1, 2027)
 TestFlight: 4.52.0, new build (DJ: "Its own build now" and "Yes, build it now")
 

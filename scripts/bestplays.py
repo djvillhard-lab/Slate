@@ -2,7 +2,7 @@
 all and rank their favorites"). Free ESPN data and fixed rules, no Claude.
 
 tick.py runs run() on every tick. Once all of yesterday's games (Central) are over, or from 5 AM whatever is left, it picks up to
-TOP plays and saves plays/<day> ONCE: the list never changes after that, so everyone ranks the same plays.
+TOP plays and saves plays/<day> ONCE: the list never changes after that, so everyone ranks the same plays (REMAKE is the one way to make a list again).
   {"v": 1, "day", "at", "n": clips looked at, "plays": [{"id", "h": headline, "d": seconds, "mp4", "th", "web", "at": when ESPN posted it,
      "lg", "ev", "start", "note", "a"/"h_": {"n": name, "s": short name, "ab", "c": color, "r": rank, "p": final score}, "fin": "Final/OT",
      "why": "Put USC ahead 21-17", "when": "4th quarter, 1:12 left", "sa"/"sh": the score just after the play}]}
@@ -14,7 +14,8 @@ worker/best-plays.js serves it. Notes: docs/pages/best-plays.md.
 import concurrent.futures as cf, datetime, json, re, sys, unicodedata
 
 TOP, LEAST = 10, 5          # plays in a series; fewer than LEAST good ones = no series that day
-PER_GAME, PER_LEAGUE = 2, 4
+PER_LEAGUE = 4              # no limit for one game or one player (DJ, Jan 1, 2027: "Remove two from one game and one play from one player")
+REMAKE = {"2026-12-31": 2}  # lists made again on purpose, {day: its version}. DJ asked for this one while only he could see it
 BIG = {"nfl": 4, "nba": 3, "ncaaf": 3, "nhl": 3, "mlb": 3, "epl": 4, "ucl": 4, "intl": 3, "wnba": 2, "mls": 2, "uel": 2, "facup": 2,
        "laliga": 2, "seriea": 2, "bundesliga": 2, "ligue1": 1, "ncaam": 1, "ncaaw": 1}
 # what makes a play special, from ESPN's headline: (pattern, points)
@@ -128,16 +129,25 @@ def tell(c, p):
     if p["yd"] >= 40: pts += min(4, p["yd"] // 20)
     return out, pts
 
+def same(x, y):
+    """two clips of one play: the same play in ESPN's play-by-play, or posted within 15 minutes about the same thing"""
+    if x["ev"] != y["ev"]: return False
+    if x.get("pid") and y.get("pid"): return x["pid"] == y["pid"]
+    try: near = abs((datetime.datetime.fromisoformat(x["at"]) - datetime.datetime.fromisoformat(y["at"])).total_seconds()) <= 900
+    except Exception: near = False
+    rare = lambda c: set(re.findall(r"safety|intercept|pick-six|sack|fumble|hat trick|shootout|block", c["h"].lower()))
+    return near and ((x["who"] and x["who"] == y["who"] and x["k"] == y["k"]) or bool(rare(x) & rare(y)))
+
 def pick(cands):
-    """the best ones, mixing games, leagues, players and kinds of play; returned in the order they happened"""
+    """the best ones, mixing leagues and kinds of play; returned in the order they happened"""
     out, left = [], sorted(cands, key=lambda c: -c["n"])
     while left and len(out) < TOP:
         def cost(c):
-            return c["n"] - (2.5 if c["k"] in ("block", "save", "dunk", "three") else 1) * sum(x["k"] == c["k"] for x in out) - 0.7 * sum(x["lg"] == c["lg"] for x in out) - 1.5 * sum(x["ev"] == c["ev"] for x in out)
-        ok = [c for c in left if sum(x["ev"] == c["ev"] for x in out) < PER_GAME and not any(x["who"] and x["who"] == c["who"] for x in out)]
-        if not ok: break
+            return c["n"] - (2.5 if c["k"] in ("block", "save", "dunk", "three") else 1) * sum(x["k"] == c["k"] for x in out) - 0.7 * sum(x["lg"] == c["lg"] for x in out)
+        left = [c for c in left if not any(same(x, c) for x in out)]
+        if not left: break
         # a fifth from one league only when nothing else is left
-        left = ok; b = max([c for c in ok if sum(x["lg"] == c["lg"] for x in out) < PER_LEAGUE] or ok, key=cost); out.append(b); left.remove(b)
+        b = max([c for c in left if sum(x["lg"] == c["lg"] for x in out) < PER_LEAGUE] or left, key=lambda c: (cost(c), -c["d"])); out.append(b); left.remove(b)
     return sorted(out, key=lambda c: c["at"])
 
 def build(day, T):
@@ -176,15 +186,16 @@ def choose(day, games, T):
     with cf.ThreadPoolExecutor(8) as ex: sums = dict(zip(evs, ex.map(lambda k: plays_of(k[0], site(k[0], f"summary?event={k[1]}")), evs)))
     for x in near:
         p = match(x["lg"], x["h"], sums[(x["lg"], x["ev"])])
-        if p: more, pts = tell(x, p); x.update(more); x["n"] += pts
+        if p: more, pts = tell(x, p); x.update(more, pid=f"{p['n']}|{p['ck']}|{p['who']}"); x["n"] += pts
     return pick([x for x in near if x["n"] >= 4]), n   # under 4 is an ordinary play: a shorter series beats a filler
 
 def doc_of(day, plays, n, at):
-    return {"v": 1, "day": day, "at": at, "n": n, "plays": [{k: v for k, v in x.items() if k not in ("n", "k", "who")} for x in plays]}
+    return {"v": REMAKE.get(day, 1), "day": day, "at": at, "n": n, "plays": [{k: v for k, v in x.items() if k not in ("n", "k", "who", "pid")} for x in plays]}
 
 def run(now, sb_fields, sb_put, T):
     ct = now.astimezone(T.CT); day = (ct.date() - datetime.timedelta(days=1)).isoformat()
-    if ct.hour >= 15 or sb_fields([f"plays/{day}"], ["at"]).get(f"plays/{day}"): return
+    was = sb_fields([f"plays/{day}"], ["v"]).get(f"plays/{day}")
+    if ct.hour >= 15 or was and was.get("v") == REMAKE.get(day, 1): return
     games, open_ = build(day, T)
     if open_ and ct.hour < 5: return
     # clips go up about 10 minutes after the play: give the last game's half an hour (3 hours from its start)

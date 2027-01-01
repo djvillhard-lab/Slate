@@ -25,3 +25,10 @@
 @media (min-width: 560px) { .bp-four .bp-th { aspect-ratio: 16 / 9; } }
 /* four buttons fit one row on a narrow phone at the largest text */
 .bp .cu-b { font-size: min(14px, 3.5vw); padding: 0 min(13px, 3vw); }
+/* the phone's own video controls take every touch on the clip (DJ, Jan 1, 2027: "control the embedded video like usual") */
+.bp .cu-v, .bp .cu-v video { pointer-events: auto; touch-action: auto; }
+.bp-w { flex-basis: 112px; } .bp-row { align-items: flex-start; } .bp-row > .bp-n { align-self: center; }
+.bp-w .bp-th { position: relative; } .bp-th.no { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.bp-pl { position: absolute; right: 6px; bottom: 6px; width: 24px; height: 24px; border-radius: 99px; background: rgba(0, 0, 0, .62); } .bp-pl::after { content: ""; position: absolute; inset: 7px 6px 7px 8px; background: #fff; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.bp-t .bp-n { grid-row: 1 / span 4; } .bp-tell { font-weight: 700; } .bp-t small.bp-tell { color: var(--ink); } .bp-t small.bp-pts { color: var(--accent); font-weight: 700; }
+.bp-h { margin: 16px 0 6px; font-size: 15px; font-weight: 800; }

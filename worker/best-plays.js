@@ -50,10 +50,11 @@ export async function bestPlaysRoute(req, env, { json, whoIs, rpc, patchDoc }, n
     ranks[me.id] = mine;
   } else if (p.action !== "get") return json({ error: "bad request" }, 400);
 
-  const out = { ok: true, day, plays: p.action === "get" ? doc.plays : undefined, mine: (ranks[me.id] || {}).r || [] };
+  const onList = (u) => ((ranks[u] || {}).r || []).filter((id) => ids[id]);   // a list remade with new rules can lose a ranked play
+  const out = { ok: true, day, plays: p.action === "get" ? doc.plays : undefined, mine: onList(me.id) };
   if (out.mine.length) {
     const names = friendsOf(d["users/registry"], d["users/owner"], d["users/friends"], me.id);
-    out.all = tally(ranks, ids); out.friends = Object.keys(ranks).filter((id) => id !== me.id && names[id]).map((id) => ({ n: names[id], r: ranks[id].r }));
+    out.all = tally(ranks, ids); out.friends = Object.keys(ranks).filter((id) => id !== me.id && names[id] && onList(id).length).map((id) => ({ n: names[id], r: onList(id) }));
   }
   // the day before's top play, once anyone ranked it
   const was = days[days.indexOf(day) + 1], t = has(was) ? tally((d[pre + was] || {}).ranks, idsOf(d["plays/" + was])) : { n: 0, by: {} }, w = t.n ? d["plays/" + was].plays.find((x) => x.id === winner(t)) : null;

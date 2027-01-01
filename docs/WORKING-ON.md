@@ -6,4 +6,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
-| DJ | Explore: best plays, clip controls | 294-best-plays.js, styles/152-best-plays.css, docs/pages/best-plays.md | 2027-01-01 06:19 |
