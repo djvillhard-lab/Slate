@@ -263,7 +263,9 @@
     setInterval(livePoll, 10000);
     document.addEventListener("visibilitychange", function () { if (!document.hidden) { LIVE_AT = {}; livePoll(); } });
   }
-  function scoreOf(g) { var s = scoreRaw(g.id); return s && !s.hold && (s.state === "in" || s.state === "post") ? s : null; }
+  // a game that was called off before it started: ESPN's word for it ("Postponed", "Canceled"), or ""
+  function gOff(g) { var s = scoreRaw(g.id); return s && s.state === "post" && GC_OFF.test(s.detail || "") && !((s.a || 0) + (s.h || 0)) ? s.detail : ""; }
+  function scoreOf(g) { var s = scoreRaw(g.id); return s && !gOff(g) && !s.hold && (s.state === "in" || s.state === "post") ? s : null; }
   function status(g) {
     var sc = scoreRaw(g.id);
     if (sc && sc.state === "post") return { kind: "over", final: true };
@@ -441,7 +443,7 @@
       if (s.line) o.st = String(s.line).slice(0, 60);
       var bt = laBetOf(g); if (bt && bt.l) o.bl = bt.l;
       var eu = (ESPN_URLS[g.league] || [])[0]; if (eu && kick > 0) { var ep = eu.split("&");
-        o.u = ("https://site.api.espn.com/apis/site/v2/sports/" + ep[0] + "/scoreboard?dates=" + etDate(kick) + (ep.length > 1 ? "&" + ep.slice(1).join("&") : "")).slice(0, 240); }
+        o.u = ("https://site.api.espn.com/apis/site/v2/sports/" + ep[0] + "/scoreboard?dates=" + (g.on || etDate(kick)) + (ep.length > 1 ? "&" + ep.slice(1).join("&") : "")).slice(0, 240); }
       return o;
     });
     // DJ (Dec 31): the widgets stay full, with finished games after the live and coming ones. Twelve go over: what's

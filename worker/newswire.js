@@ -12,6 +12,7 @@
 // so Claude can preview what's coming and recap what's finished. State (what's been seen, how many today) lives in the
 // doc newsdeep/wire-auto. Notes: docs/pages/news.md.
 import { rss } from "./newsletters.js";
+import { movesOf, strays, gone } from "./moves.js";
 
 export const LGS = [  // key (the app's league key), ESPN path, The Athletic's feed, how much a game here counts
   ["nfl", "football/nfl", "nfl", 5], ["nba", "basketball/nba", "nba", 3], ["ncaaf", "football/college-football", "college-football", 3],
@@ -70,8 +71,14 @@ async function apPoll(lg, path) {
 }
 
 // one league's games on one ESPN (Eastern) date, as plain facts
-export async function board(lg, path, weight, ymd) {
-  const [d, ap] = await Promise.all([fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/scoreboard?dates=${ymd}`, { cf: { cacheTtl: 60 } }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})), apPoll(lg, path)]);
+export async function board(lg, path, weight, ymd, moves) {
+  const read = (day) => fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/scoreboard?dates=${day}`, { cf: { cacheTtl: 60 } }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  const [d, ap] = await Promise.all([read(ymd), apPoll(lg, path)]);
+  // a game moved to another day (moves.js): off the list it left, and on this one when ESPN still files it under the old date
+  if (moves && Array.isArray((d || {}).events)) {
+    const off = gone(moves, lg, ymd); if (off.size) d.events = d.events.filter((e) => !off.has(String(e.id)));
+    for (const [ev, on] of strays(moves, lg, ymd)) if (!d.events.some((e) => String(e.id) === ev)) { const o = await read(on), e = ((o || {}).events || []).find((x) => String(x.id) === ev); if (e) d.events.push(e); }
+  }
   const list = ((d || {}).events || []).map((ev) => {
     const c = (ev.competitions || [])[0] || {}, cs = c.competitors || [], A = cs.find((x) => x.homeAway === "away"), H = cs.find((x) => x.homeAway === "home");
     if (!A || !H || !A.team || !H.team) return null;
@@ -121,9 +128,10 @@ export async function wireDue(env, getDoc, nowMs) {
   if (!first && !hourly && !test) return null;   // too soon for anything: don't even fetch
   // 3.140.7: the Central day, not the Eastern one (after 11 PM Central, Eastern is already tomorrow and the night's finals were missed): today's, plus yesterday's until noon Central so last night's late games get their recap
   const ymd = (off) => new Date(Date.parse(ct.day + "T12:00:00Z") + off * 86400000).toISOString().slice(0, 10).replace(/-/g, ""), days = [ymd(0)].concat(ct.hour < 12 ? [ymd(-1)] : [], ct.hour >= 18 ? [ymd(1)] : []);   // and tomorrow's from 6 PM, for the next games up
+  const mv = await movesOf(env, getDoc);
   const [lists, boards] = await Promise.all([
     Promise.all(LGS.map(([lg, path, slug]) => feed(lg, path, slug, now))),
-    Promise.all([].concat(...LGS.map(([lg, path, , w]) => days.map((d) => board(lg, path, w, d))))),
+    Promise.all([].concat(...LGS.map(([lg, path, , w]) => days.map((d) => board(lg, path, w, d, mv))))),
   ]);
   // the same order the app used: each league's first story, then each league's second, and so on
   const hs = [], dup = {};
@@ -157,8 +165,8 @@ export async function wireDue(env, getDoc, nowMs) {
 }
 
 // the day's College Football Playoff games, for Make Picks (one request). null when ESPN can't be read
-export async function cfpGames(day) {
-  const l = await board("ncaaf", "football/college-football", 3, day.replace(/-/g, "")).catch(() => null);
+export async function cfpGames(day, moves) {
+  const l = await board("ncaaf", "football/college-football", 3, day.replace(/-/g, ""), moves).catch(() => null);
   return !l || l.failed ? null : l.filter((g) => /college football playoff/i.test(g.note || ""));
 }
 
@@ -167,10 +175,10 @@ export async function cfpGames(day) {
 // facts (league, ranked teams, national TV, a named event), a tie going to the bigger league. All of them (3.331.1: it stopped at ten, two a
 // league, so a list could run dry with good games still to play); daySlate mixes the leagues. Each may carry sp, the scoreboard's spread.
 // failed on the list: a league couldn't be read, so more games may exist.
-export async function bigGames(day, now) {
+export async function bigGames(day, now, moves) {
   const ymd = day.replace(/-/g, "");
   const lgs0 = LGS.concat([["ucl", "soccer/uefa.champions", "", 6], ["uel", "soccer/uefa.europa", "", 1]]);   // Europe's midweek nights too
-  const boards = await Promise.all(lgs0.map(([lg, path, , w]) => board(lg, path, w, ymd).catch(() => Object.assign([], { failed: true }))));
+  const boards = await Promise.all(lgs0.map(([lg, path, , w]) => board(lg, path, w, ymd, moves).catch(() => Object.assign([], { failed: true }))));
   const all = [].concat(...boards).filter((g) => g.status === "not started" && Date.parse(g.start) > now);
   // soccer has no rankings: the two sides' points a game from their records (W-D-L) stand in, so a meeting of two strong sides ranks first
   const ppg = (r) => { const m = /^(\d+)-(\d+)-(\d+)$/.exec(String(r || "")); if (!m) return 0; const n = +m[1] + +m[2] + +m[3]; return n ? (3 * m[1] + +m[2]) / n : 0; };

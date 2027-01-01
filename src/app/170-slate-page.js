@@ -234,20 +234,34 @@
   }
   // is a banner up? The "New designs" bubble and DJ's "New visual" strip wait while one is
   function slBan() { return document.querySelector("#app-upd:not([hidden]), #lineup-body > .frd-card, #lineup-body > .app-upd"); }
+  // 4.75.0 (DJ, Jan 1, 2027: "Maybe a banner that says rose bowl delayed and new game of day chosen"): today's Game of the day moved to another day.
+  // For everyone, that day only, until it's closed. A tap opens the new one. The move is on slates/<day> (moved, scripts/slates.py)
+  function mvCard() {
+    var d = state.slate, m = ((d && d.moved) || []).filter(function (x) { return x.gd && x.from === state.date; })[0]; if (!m) return null;
+    var key = m.ev + "|" + (m.start || ""), hid = ""; try { hid = localStorage.getItem("slate-moved-hid"); } catch (e) {} if (hid === key) return null;
+    var bowl = /(\S+ Bowl)\b/.exec(m.note || ""), t = m.start && new Date(m.start), id = (d.gotd || {}).id, g = id && games().filter(function (x) { return x.id === id; })[0];
+    var c = el("div", "app-upd"), go = el("button", "au-go"), sp = el("span"), x = el("button", "au-x", "\u2715"); c.id = "moved-card"; go.type = x.type = "button"; go.appendChild(icon("star"));
+    sp.appendChild(el("b", null, (bowl ? bowl[1] : pairText(m, function (sd) { return m[sd]; }, " at ")) + (t ? " moved to " + new Intl.DateTimeFormat("en-US", { weekday: "short" }).format(t) + ", " + timeText(m.start).replace(" ", "\u00a0") : " postponed, no new time yet")));
+    if (g) sp.appendChild(el("em", null, "New Game of the day: " + pairText(g, function (sd) { return short(g, sd); }, " at ")));
+    go.appendChild(sp); if (g) go.addEventListener("click", function () { openMatchup(g); });
+    x.setAttribute("aria-label", "Close"); x.addEventListener("click", function () { try { localStorage.setItem("slate-moved-hid", key); } catch (e) {} c.remove(); });
+    c.appendChild(go); c.appendChild(x); return c;
+  }
+  window.addEventListener("storage", function (e) { if (e.key === "slate-moved-hid" && $("moved-card")) $("moved-card").remove(); });  // the open Duo's other page
   function renderLineup() {
     var body = $("lineup-body"); picHarvest(body); body.textContent = "";
     fwFab();  // New Year's fireworks, bottom right (022-fireworks.js)
     // 3.170.0 (DJ: "Want two columns option on my slate page too"): the same small cards as All games' "2 columns",
     // from a square-grid button after Time | League; remembered on this phone (styles/109-slate-two.css)
     body.classList.toggle("sl2", slTwo());
-    // One banner at a time (DJ, Dec 29). In order: a new iPhone version (#app-upd, in body.html), a friend request, the app
-    // tour, DJ's Game of the day pick (239-gotd-pick.js, only he gets it), today's picks, feedback (225-feedback.js). All that apply are drawn here and 050-ux-review.css shows only the first, so the next one is
+    // One banner at a time (DJ, Dec 29). In order: a new iPhone version (#app-upd, in body.html), a friend request, a
+    // Game of the day that moved (mvCard), the app tour, DJ's Game of the day pick (239-gotd-pick.js, only he gets it), today's picks, feedback (225-feedback.js). All that apply are drawn here and 050-ux-review.css shows only the first, so the next one is
     // there as soon as the one above it goes.
     var td = state.date === todayInHome();
     // 4.50.0 (DJ, Jan 1): the tour, the picks reminder and Send feedback are in the bell's list instead (231-bell.js); they are
     // banners only where there is no bell
     var bl = bellOn(); if (bl) bellPicks();
-    [td && frdCard(), !bl && tourCard(), td && gpCard(), !bl && td && dvNudge(), !bl && td && sfbCard()].forEach(function (c) { if (c) body.appendChild(c); });
+    [td && frdCard(), td && mvCard(), !bl && tourCard(), td && gpCard(), !bl && td && dvNudge(), !bl && td && sfbCard()].forEach(function (c) { if (c) body.appendChild(c); });
     // until your settings (rules, teams) arrive, show the loading note rather than a slate built from the defaults
     var waitMine = (!state.settingsLoaded || (uid && !state.lineupLoaded)) && state.slateStatus !== "nodb";
     var lg = waitMine ? [] : lineupGames(), lgAll = lg, loading = (state.slateStatus !== "ready" && state.slateStatus !== "empty") || waitMine;

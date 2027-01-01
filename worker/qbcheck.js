@@ -10,6 +10,7 @@
 // Nothing Claude says is taken on its word (checkQB): a name must be on ESPN's roster, and a page its searches really returned must be behind it.
 // live/cfb-qb = { teams: { ESPN team id: { ev, til, qb: [id, name], by: "news"|"last", src, out: [[id, name, position, why]], at } }, games: { "event|pass": { at, n, fail } } }
 // live/cfb-qb-log = { runs: { "event|pass": what was found, left out, and what it cost } }. The phone gets it all through /api/depth (depthCollege).
+import { movesOf, strays, gone } from "./moves.js";
 export const QB = { MAX: 12, FROM: 7, PRE: 100, LAST: 5, SEARCHES: 4, ONCE: "2026-12-31b" };   // ONCE: change the label to check the next three days' games right away, once
 export const DOC = "live/cfb-qb", LOG = "live/cfb-qb-log";
 // a correction typed in by a person, used only while the news check has nothing for the team: { team id: { til, qb: [id, name], out: [[id, name, position, why]] } }
@@ -103,9 +104,11 @@ export function dueGames(events, done, want, now, once) {
 export async function qbDue(env, h, now = Date.now()) {
   const doc = (await h.getDoc(env, DOC)) || null, once = !!QB.ONCE && (doc || {}).once !== QB.ONCE, c = ct(now), day = c.hour < 2 ? ct(now - 3 * 3600000).day : c.day;
   const days = (once ? [0, 1, 2] : [0]).map((n) => ct(Date.parse(day + "T18:00:00Z") + n * 864e5).day.replace(/-/g, ""));   // one day a request: ESPN refuses a range here
-  const [sbs, set, big] = await Promise.all([Promise.all(days.map((x) => get(SITE + `scoreboard?dates=${x}&groups=80&limit=300`, 60))), h.getDoc(env, "alertsets/" + day), h.getDoc(env, "slates/big")]);
+  const mv = await movesOf(env, h.getDoc), extra = [...new Set([].concat(...days.map((x) => strays(mv, "ncaaf", x).map((s) => s[1]))))].filter((x) => !days.includes(x));   // a game moved here that ESPN still lists under its old date
+  const [sbs, set, big] = await Promise.all([Promise.all(days.concat(extra).map((x) => get(SITE + `scoreboard?dates=${x}&groups=80&limit=300`, 60))), h.getDoc(env, "alertsets/" + day), h.getDoc(env, "slates/big")]);
   if (sbs.some((x) => !x || !Array.isArray(x.events))) return [];
-  const events = [].concat(...sbs.map((x) => x.events));
+  const seen = new Set(), here = new Set([].concat(...days.map((x) => strays(mv, "ncaaf", x).map((s) => s[0])))), off = new Set([].concat(...days.map((x) => [...gone(mv, "ncaaf", x)])));
+  const events = [].concat(...sbs.map((x, i) => x.events.filter((e) => { const ev = String(e.id); if (seen.has(ev) || (i < days.length ? off.has(ev) && !here.has(ev) : !here.has(ev))) return false; seen.add(ev); return true; })));
   const want = new Set(); (((set || {}).people) || []).forEach((p) => (p.slate || []).forEach((i) => want.add(String(i)))); (((((big || {}).days || {})[day] || {}).games) || []).forEach((g) => want.add(String(g.id)));
   if (!doc) await h.putDoc(env, DOC, { teams: {}, games: {} });
   const games = (doc || {}).games || {}, r = dueGames(events, games, want, now, once), set1 = {}, old = Object.keys(games).filter((k) => now - Date.parse(games[k].at) > 3 * 864e5);

@@ -145,6 +145,8 @@
     dvPicks(doc).forEach(function (p) { if (p.u !== me || String(p.ev) !== ev) return; var ok = dvRight(p, rr); out.by[p.k] = { ok: ok, pts: ok ? dvWorth(p, locks) : 0 }; if (ok === true) { out.right++; out.pts += dvWorth(p, locks); } else if (ok === false) out.wrong++; });
     return out;
   }
+  // the day a pick counts for: the day its game was really played (the final's st), or the day it has moved to (MVD, 012-espn-once.js)
+  function dvPkDay(p, res) { var r = res && res[p.ev], m = MVD[p.ev]; return dvDayOf((r && r.st) || (!r && m && m.start) || p.st || p.at); }
   function dvDayOf(iso) { try { return dvCt().format(new Date(iso)); } catch (e) { return String(iso).slice(0, 10); } }
   // everyone's week: points, picks right and wrong by kind, picks still open, and each day's bonus
   // (dvBonus). The same sums as scoreWeek in worker/play.js, which keeps each finished week in newsdeep/play-stats.
@@ -158,7 +160,7 @@
     dvPicks(doc).forEach(function (p) {
       var u = by[p.u] || (by[p.u] = { u: p.u, n: p.n || p.u, pts: 0, right: 0, wrong: 0, open: 0, nights: 0, sweeps: 0, win: [0, 0], cov: [0, 0], ou: [0, 0], days: {} }), ok = dvRight(p, res), k = p.k === "live" ? "win" : p.k;
       if (ok === true) { u.pts += dvWorth(p, locks); u.right++; if (u[k]) u[k][0]++; } else if (ok === false) { u.wrong++; if (u[k]) u[k][1]++; } else if (!res[p.ev]) u.open++;
-      var dk = dvDayOf(p.st || p.at), d = u.days[dk] || (u.days[dk] = { n: 0, ok: 0, all: 0, right: 0 });
+      var dk = dvPkDay(p, res), d = u.days[dk] || (u.days[dk] = { n: 0, ok: 0, all: 0, right: 0 });
       d.all++; if (ok === true) d.right++; if (p.k === "win") { d.n++; if (ok === true) d.ok++; }
     });
     Object.keys(by).forEach(function (k) { var u = by[k]; Object.keys(u.days).forEach(function (d) { var b = dvBonus(d, u.days[d]); if (b) { u[b + "s"]++; u.pts += DV_PTS[b]; } }); });
@@ -240,7 +242,7 @@
     if (!doc || !slatePass()) return; var res = doc.res || {}, n = 0;
     // my picks, and games other people picked (doc.due: just the game, never who), so everyone's results get marked
     dvPicks(doc).filter(function (p) { return !p.hid; }).concat(doc.due || []).forEach(function (p) {
-      if (res[p.ev] || n >= 3) return; var st = Date.parse(p.st) || 0, sb = nl.sb[p.ev], over = sb ? sb.state === "post" : st && Date.now() > st + 2 * 3600000;
+      if (res[p.ev] || n >= 3) return; var mv = MVD[p.ev], st = Date.parse((mv && mv.start) || p.st) || 0, sb = nl.sb[p.ev], over = sb ? sb.state === "post" : st && Date.now() > st + 2 * 3600000;
       if (!over || (dv.ask[p.ev] && Date.now() - dv.ask[p.ev] < 5 * 60000)) return; dv.ask[p.ev] = Date.now(); n++;
       dvPost({ action: "settle", ev: p.ev, lg: p.lg, wk: wk }, function (err, j) { if (err || !j || !j.done) return; dvAgain(wk); if (state.view === "news") keepScroll(renderNews); });
     });
@@ -707,7 +709,7 @@
       [""].concat(lgs).forEach(function (lg) { var b = el("button", "csp-c dv-lgc" + (lg === blg ? " on" : "")); b.type = "button"; b.appendChild(el("span", null, lg ? dvLgName(lg) : "All")); b.setAttribute("aria-pressed", lg === blg ? "true" : "false"); b.addEventListener("click", function () { dv.blg = lg; keepScroll(renderNews); }); lr.appendChild(b); });
       c.appendChild(lr);
     }
-    var days = {}; done.forEach(function (p) { if (blg && p.lg !== blg) return; var dk = dvDayOf(p.st || p.at); (days[dk] = days[dk] || []).push(p); });
+    var days = {}; done.forEach(function (p) { if (blg && p.lg !== blg) return; var dk = dvPkDay(p, res); (days[dk] = days[dk] || []).push(p); });
     Object.keys(days).sort().reverse().forEach(function (dk) {
       var list = days[dk], wn = 0, wok = 0, an = 0, ok = 0, no = 0, sum = 0, ms = el("span", "dv-mks"), body = el("div", "dv-pdb"), ev = "", tile = null, chips = null; ms.setAttribute("aria-hidden", "true");
       list.forEach(function (p) {
@@ -719,7 +721,7 @@
         cp.appendChild(el("b", null, dvPickWhat(p))); cp.appendChild(el("em", null, rt === true ? "+" + pts : rt === null ? (p.k !== "live" && p.st && Date.parse(p.at) >= Date.parse(p.st) ? "too late" : "push") : "0"));
         cp.setAttribute("aria-label", dvPickWhat(p) + ", " + (rt === true ? "right, " + pts + " points" : rt === false ? "wrong" : "no points")); chips.appendChild(cp);
       });
-      all.forEach(function (p) { if (dvDayOf(p.st || p.at) === dk) { an++; if (p.k === "win") wn++; } });
+      all.forEach(function (p) { if (dvPkDay(p, res) === dk) { an++; if (p.k === "win") wn++; } });
       var bn = blg ? "" : dvBonus(dk, { n: wn, ok: wok, all: an, right: ok }), pn = bn === "night"; if (bn) { sum += DV_PTS[bn]; var pnc = el("div", "dv-pg pn"); pnc.appendChild(el("b", null, pn ? "\u2605 Perfect night" : "Winners sweep")); pnc.appendChild(el("span", null, pn ? "All " + an + " picks right" : "All " + wn + " winners right")); pnc.appendChild(el("em", null, "+" + DV_PTS[bn])); body.appendChild(pnc); }
       var day = el("div", "dv-pd"), h = el("div", "dv-pdh"), nm = el("span", "nm");
       nm.appendChild(el("b", null, fmtDate(dk, { weekday: "short", month: "short", day: "numeric" }))); nm.appendChild(ms); h.appendChild(nm);
@@ -832,7 +834,7 @@
       return o;
     });
     // that day's picks alone, scored like a week: points, right and wrong, the day's bonus
-    var pk = {}; Object.keys((doc && doc.picks) || {}).forEach(function (k) { var x = doc.picks[k]; if (x && x.u === me && (x.k === "lock" ? x.day === day : dvDayOf(x.st || x.at) === day)) pk[k] = x; });
+    var pk = {}; Object.keys((doc && doc.picks) || {}).forEach(function (k) { var x = doc.picks[k]; if (x && x.u === me && (x.k === "lock" ? x.day === day : dvPkDay(x, (doc && doc.res) || {}) === day)) pk[k] = x; });
     var r = dvScore({ picks: pk, res: res })[0], lk = dvListed(dvLockEv()), wait = L === undefined || (slatePass() && doc === undefined);
     var c = dvCard("me hero"), h = el("div", "dv-h"), nm = el("span", "dv-hn"); h.appendChild(el("span", "dv-play", "PLAY")); nm.appendChild(el("b", null, yes ? "Yesterday's picks" : "Past picks")); nm.appendChild(el("em", null, fmtDate(day, { weekday: "long", month: "short", day: "numeric" }))); h.appendChild(nm); c.appendChild(h); c.appendChild(dvDayNav());
     c.appendChild(el("h2", "dv-hero", wait ? "Loading\u2026" : !gs.length ? "No games that day" : !r ? "You didn't make picks" : !(r.right + r.wrong) && r.open ? "Waiting on finals" : r.right + " right, " + r.wrong + " wrong"));

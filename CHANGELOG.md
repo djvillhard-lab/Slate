@@ -6,6 +6,16 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.75.0 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+Games that move to another day (DJ: "Rose bowl is being moved to tomorrow, how will Slate handle that?").
+- The Rose Bowl, Texas vs Wake Forest, is off today and on Saturday at 3:00 PM CT on everyone's slate, All games and the Board. ESPN still lists it under Friday, so Slate now looks there for its live score too.
+- BYU at Georgia is today's Game of the day (DJ's pick). A banner says the Rose Bowl moved and names the new one, for today only or until it's closed.
+- Make Picks: the Rose Bowl is one of Saturday's five, with the same spread and total. Picks already made on it still count and can be changed until it starts. Another game takes its spot today.
+- From now on this happens by itself in every sport, usually within about 20 minutes of ESPN changing the date. Adds and removals on a slate go along with the game.
+- A game called off with no new date says "Postponed". It used to look like a 0-0 final.
+
 ## 4.74.0 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 

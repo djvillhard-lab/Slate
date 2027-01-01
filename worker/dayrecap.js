@@ -10,6 +10,7 @@
 // from ESPN's final scores, never from Claude. Phone: src/app/209-day-recap.js. Notes: docs/pages/discover.md.
 import { LGS, board, ctParts } from "./newswire.js";
 import { cleanText, sentences } from "./cards.js";
+import { movesOf } from "./moves.js";
 import { wrongTeamLine, vagueStakes } from "./factcheck.js";
 
 // V: raise it to have the newest recap written again under new instructions (4.26.2)
@@ -47,7 +48,8 @@ export async function recapDue(env, getDoc, nowMs) {
   const saved = (await getDoc(env, "newsdeep/recap-auto")) || {}, st = saved.day === day && saved.v === V ? saved : { v: V, day, n: 0, next: 0, over: (saved.day === day && saved.over) || 0 };
   if (st.done || (st.n || 0) >= TRIES || now < (Number(st.next) || 0)) return null;
   const last = hour >= LAST && hour < TILL;   // the last hour: whatever is over gets its recap
-  const lists = await Promise.all(BOARDS.map(([lg, path, w]) => board(lg, path, w, day.replace(/-/g, "")).catch(() => Object.assign([], { failed: true }))));
+  const mv = await movesOf(env, getDoc);
+  const lists = await Promise.all(BOARDS.map(([lg, path, w]) => board(lg, path, w, day.replace(/-/g, ""), mv).catch(() => Object.assign([], { failed: true }))));
   if (!last && lists.some((l) => l.failed)) return { state: Object.assign({}, st, { next: now + 8 * MIN }) };   // a league couldn't be read: its games may still be on
   const all = [].concat(...lists).filter((g) => ctParts(Date.parse(g.start)).day === day), on = all.filter((g) => g.status !== "final"), fin = all.filter((g) => g.status === "final" && g.as !== "" && g.hs !== "");
   if (on.length && !last) {   // not over yet: look again when the last game could be

@@ -318,6 +318,11 @@ def scoreboard_events(lg, day):  # day: Central date; ESPN dates are Eastern, so
         for d in (d0, d0 + datetime.timedelta(days=1)):
             url = f"https://site.api.espn.com/apis/site/v2/sports/{path}/scoreboard?dates={d.strftime('%Y%m%d')}" + ("&" + extra if extra else "")
             for ev in get(url).get("events", []): out[ev["id"]] = ev
+    try:  # a game moved to this day that ESPN still keeps on its old day's list (slates/moved, 4.75.0)
+        import slates as SL
+        if set(SL.moved_to(lg, day)) - set(out):
+            for ev in SL.events(lg, day): out.setdefault(ev["id"], ev)
+    except Exception as e: print("moved games", day, e)
     return list(out.values())
 
 def norm(s): return re.sub(r"[^a-z0-9]", "", str(s or "").lower())
@@ -983,10 +988,17 @@ def slates_work(now):
     # start times between builds (Nov 30, 2026): ESPN sets or moves kickoffs during the day, and a day built at 4 AM kept the old
     # time until the next morning. Two of today's four built days per tick, so each is checked about every 20 minutes
     pair = (loc.hour * 6 + loc.minute // 10) % 2
-    for k in (pair, pair + 2):
+    # a game ESPN moved to another day goes there on the same check (4.75.0); today's games are looked at every time
+    gone = []
+    if loc.minute < 10:
+        try:
+            w = SL.waiting()
+            if w: print("postponed games placed", "; ".join(w)); gone += w
+        except Exception as e: print("postponed check failed", e)
+    for k in sorted({0, pair, pair + 2}):
         day = (loc.date() + datetime.timedelta(days=k)).isoformat()
         try:
-            mv = SL.starts(day)
+            mv = SL.starts(day, gone)
             if mv: print("start times moved", day, "; ".join(mv))
         except Exception as e: print("start time check failed", day, e)
         # college ranks the same way (Dec 1, 2026): a new AP poll (football Sunday afternoon, hoops Monday) reaches the saved games
@@ -995,10 +1007,13 @@ def slates_work(now):
             rk = SL.ranks([day])
             if rk: print("ranks updated", day, "; ".join(rk))
         except Exception as e: print("rank check failed", day, e)
+    if gone and loc.hour >= 4:   # the day it left may need a new Game of the day, and DJ's picker and Explore show where it is now
+        if SL.gotd_due((SL.sb_get([f"slates/{today}"]).get(f"slates/{today}") or {}).get("gotd")): pick_game(SL, today, None)
+        game_options(SL, today)
     # Explore's big games (slates/big), after today's pick, start times and ranks are in: once an hour, or right away when a day is missing
     # or its Game of the day changed (tomorrow's games are about 200 KB, so they aren't read every ten minutes just for this)
     tom = (loc.date() + datetime.timedelta(days=1)).isoformat(); gid = ((SL.sb_get([f"slates/{today}"]).get(f"slates/{today}") or {}).get("gotd") or {}).get("id")
-    if loc.minute < 10 or SL.big_stale({today: gid, tom: (picks.get(tom) or {}).get("id")}): big_games(SL, today, picks, loc.hour >= 4)
+    if gone or loc.minute < 10 or SL.big_stale({today: gid, tom: (picks.get(tom) or {}).get("id")}): big_games(SL, today, picks, loc.hour >= 4)
     # days loaded in full ahead of time (their own college documents) get fresh records at least every 6 hours (Nov 20, 2026:
     # SIUE's women showed 2-1 from a Nov 11 load while they were 4-2). Checked every tick; one day per tick, oldest first
     ahead = [(loc.date() + datetime.timedelta(days=k)).isoformat() for k in range(2, 8)]
@@ -1249,6 +1264,7 @@ def main():
             ev = evs.get(g["id"])
             if ev: e["ev"] = ev.get("id")
             if g.get("flip"): e["flip"] = True
+            if g.get("on"): e["on"] = g["on"]
             slim[g["id"]] = e
         aset = {"date": D, "people": people, "games": slim}
         # compared by a fingerprint saved with it (Dec 2, 2026), so the whole list (40+ KB) isn't read back every 10 minutes

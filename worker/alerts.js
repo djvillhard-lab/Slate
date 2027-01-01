@@ -861,11 +861,11 @@ function fieldSpot(text, aa, ha) {
   return m[1] === ha ? 100 - n : m[1] === aa ? n : null;
 }
 async function liveScores(games, want, now, early) {
-  const leagues = {}, sc = {};
-  for (const id of want) { const g = games[id]; if (!g || !g.ev || !PATHS[g.league]) continue; const t = new Date(g.start); if (t - now > (early && early.has(id) ? 14 * 3600000 : 75 * 60000) || now - t > 8 * 3600000) continue; leagues[g.league] = 1; }
+  const leagues = {}, sc = {}, also = {};   // also: lists ESPN still keeps a moved game on (slates/moved, 4.75.0)
+  for (const id of want) { const g = games[id]; if (!g || !g.ev || !PATHS[g.league]) continue; const t = new Date(g.start); if (t - now > (early && early.has(id) ? 14 * 3600000 : 75 * 60000) || now - t > 8 * 3600000) continue; leagues[g.league] = 1; if (/^\d{8}$/.test(g.on || "")) (also[g.league] = also[g.league] || new Set()).add(g.on); }
   const days = [etDay(new Date(now.getTime() - 6 * 3600000)), etDay(now)].filter((d, i, a) => a.indexOf(d) === i);
   const reqs = [];
-  for (const lg of Object.keys(leagues)) for (const p of PATHS[lg]) for (const d of days) {
+  for (const lg of Object.keys(leagues)) for (const p of PATHS[lg]) for (const d of new Set([...days, ...(also[lg] || [])])) {
     const [path, ...extra] = p.split("&");
     reqs.push(fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/scoreboard?dates=${d}` + (extra.length ? "&" + extra.join("&") : ""), { cf: { cacheTtl: 5 } }).then((r) => r.ok ? r.json() : null).catch(() => null));
   }

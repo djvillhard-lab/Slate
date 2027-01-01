@@ -75,6 +75,7 @@
       var bw = el("span", "s-row"); bw.appendChild(cardBell(g)); side.appendChild(bw); side = bw;
     }
     if (st.kind === "live") side.appendChild(el("span", "s-live", sc && sc.detail ? sc.detail : "Live"));
+    else if (st.kind === "over" && gOff(g)) side.appendChild(el("span", "s-final", gOff(g)));   // "Postponed", never a 0-0 final (4.75.0)
     else if (st.kind === "over") side.appendChild(el("span", "s-final", st.final ? (sc && sc.detail && /OT|SO|\//.test(sc.detail) ? sc.detail : "Final") : "Likely over"));
     else if (mode === "lineup") {
       if (st.kind === "upcoming" && st.late) side.appendChild(el("span", "s-cd", "Starting soon"));  // past its time, not tipped off yet (3.71.4)

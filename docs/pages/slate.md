@@ -270,9 +270,20 @@ tick.py slates_work: after the morning check, any slates/D-ncaa* document 2-7 da
   (button kit) overlapped the channel on the folded Duo. `.wal-item .g.panel.has-feed > .hl { padding-bottom: 16px }`
   in 050-ux-review.css. Slate and All games cards measured clear (two lines, or #games-body's 40px).
 
+## Games that move to another day (4.75.0, Jan 1, 2027)
+- The Rose Bowl was rained out on Friday and moved to Saturday. ESPN changed its time but kept it on **Friday's list** (`scoreboard?dates=20270101`), so the old check left it on today at 7:00 PM and Saturday's build would have missed it.
+- `slates.starts` finds the move, `move_game` does it: the record (`slates/moved`, fields explained in `scripts/slates.py`), the new day, then the old day. Any step can run again. Today is checked every tick, the other three days every second tick.
+- How a move is told from two teams simply meeting again: ESPN's event number (`ev`, on saved games since 4.75.0), or the event still sitting on the old date's list. A feed that fails moves nothing. A start pushed past midnight (before 4 AM, under 6 hours later) stays on its night.
+- No new date: the game stays and says "Postponed" (`gOff` in `040-live.js`). A new day without a time: off its old day until there is one. `waiting()` asks ESPN about both once an hour for 21 days.
+- Anything that asks ESPN for a day's games must also read the list the game is still on (`on`): `feed` in slates.py, `worker/moves.js` (News, Make Picks, recap, QB check), `liveScores` in alerts.js, and on the phone every scoreboard read, in `012-espn-once.js`.
+- Goes along: slate adds and removals (only for people who have that game in them), and a saved Claude preview unless its words name a day.
+- Game of the day: the day it left gets a new one, never a finished game (`GOTD_DJ` holds DJ's own choice for Jan 1). Banner: `mvCard` in `170-slate-page.js`, only when the moved game was the Game of the day.
+- Make Picks: `moveGames` in `worker/play.js`. The game keeps its line on the new day's list. Saved picks are never rewritten: the day they count for comes from the start saved with the final (`res.st`). A move into another week leaves the picks in their week and doesn't list the game twice.
+- Limits: the Apple Watch and server alerts pick up a move with the next ten-minute run. Explore's birthday and "this day" cards don't know about moves.
+
 ## Start times (3.201.1, Nov 30, 2026)
 - Day documents (`slates/D` and the college parts) are built at 4 AM CT for today and the next three days. ESPN often sets or moves kickoffs later (St. Louis CITY vs LAFC on Dec 2 was saved at 7:00 CT, ESPN moved it to 7:30).
-- Now `slates.starts(day)` (called from `tick.py` `slates_work`, two days per tick, so each day about every 20 minutes) matches each saved game to ESPN by its two teams on that date and fixes only `start`, for games not yet started. A failed or empty feed, or the same two teams twice that day, changes nothing. A day moved to another date is left to the next morning build.
+- Now `slates.starts(day)` (called from `tick.py` `slates_work`, two days per tick, so each day about every 20 minutes) matches each saved game to ESPN by its two teams on that date and fixes only `start`, for games not yet started. A failed or empty feed, or the same two teams twice that day, changes nothing. A game moved to another date goes there on the same check (4.75.0, below).
 - The app still fixes times itself within 3 hours of a start (livePoll) and from `scores/D` on game day.
 - Open: days 4+ ahead aren't built until they're 3 days out, so they have no times to be wrong yet.
 

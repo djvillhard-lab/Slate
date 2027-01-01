@@ -39,6 +39,13 @@ def events(path, extra, day):
             # 3.100.8: keep games that haven't started too, so run() can see them and hold off on "final". Before, they were
             # dropped here, so an afternoon run marked the day final and that night's games never made the list (Nov 17)
             if start == day and e["status"]["type"].get("state") in ("post", "in", "pre"): out[e["id"]] = e
+    try:  # a game moved to this day that ESPN still keeps on its old day's list (slates/moved, 4.75.0)
+        import slates as SL
+        for ev, m in SL.moves().items():
+            if ev in out or m.get("to") != day or not m.get("on") or path != SL.FEEDS[m["lg"]][0].split("&")[0]: continue
+            for e in get(f"https://site.api.espn.com/apis/site/v2/sports/{path}/scoreboard?dates={m['on']}{extra}").get("events", []):
+                if str(e["id"]) == ev: out[e["id"]] = e
+    except Exception as e: print("moved games", e)
     return list(out.values())
 
 def bball(g):

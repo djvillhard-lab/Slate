@@ -1,5 +1,6 @@
 import { bigGames, cfpGames, teamHex } from "./newswire.js";
 import { friendsOf } from "./friends.js";
+import { movesOf } from "./moves.js";
 // Discover's pick 'em (Web 3.202.0; reworked in 3.204.0, DJ Dec 2, 2026: "Three selections for each game (if it makes sense for
 // the sport) - and every user should have the same games and picks to choose from - only the best of the day. Rework the
 // scoring as needed, and keep record of user stats and leaderboard").
@@ -14,10 +15,12 @@ import { friendsOf } from "./friends.js";
 //       the list = the pick last looked at (4.6.0). No game has gd when the pick was already under way or is in a league Make Picks doesn't have.
 //       A Manchester United game is always on the list, as one of the five (4.53.4), with tag "Biggest club in the world" (mu = its event, or "none").
 //       College Football Playoff games come first, whatever their spread (po = the day's events, or "none"). Never more than DAY_MAX games.
+//       A game moved to another day (slates/moved, 4.75.0) leaves the list and is kept in out: { "<event>": game }. The new day's list takes it from
+//       there, with the same spread and total, so the picks made on it still stand. They close at the new start and count for the day it was played.
 //   users/play-<Monday>         the week's picks and finals
 //       picks: { "<user>|<event>|<kind>": { u, n, ev, lg, k: win|cov|ou (live = a 3.202.0 live call), s, at, st, aa, ha, f?, pts?, t?, w? } }
 //              { "<user>|lock|<day>": { u, n, k: "lock", ev, lg, day, at, st } }   that person's lock for the day: picks on that game pay double
-//       res:   { "<event>": { a, h, at } }   the final score, read from ESPN here, never taken from the phone
+//       res:   { "<event>": { a, h, at, st } }   st: when it really started;   the final score, read from ESPN here, never taken from the phone
 //   users/play-stats            every finished week's totals per person, so records outlast the week: w: { "<Monday>": { "<user>": {...} } }
 // The test account's picks and stats go to users/play-test-..., so checks never show up on the real leaderboard.
 // Points are worked out here (scoreWeek, for the stats) and on the phone (204-discover.js, dvScore, for what is on screen):
@@ -99,7 +102,7 @@ export function scoreWeek(doc) {
     if (!p || !p.ev || !p.u || p.k === "lock") return;
     const u = by[p.u] || (by[p.u] = { n: p.n || p.u, pts: 0, r: 0, w: 0, win: [0, 0], cov: [0, 0], ou: [0, 0], nights: 0, sweeps: 0, days: {} }), ok = pickRight(p, res), k = p.k === "live" ? "win" : p.k;
     if (ok === true) { u.pts += playWorth(p) * (locks[p.u + "|" + p.ev] ? 2 : 1); u.r++; if (u[k]) u[k][0]++; } else if (ok === false) { u.w++; if (u[k]) u[k][1]++; }
-    const dk = dayOf(Date.parse(p.st || p.at) || 0), d = u.days[dk] || (u.days[dk] = { n: 0, ok: 0, all: 0, right: 0 });
+    const dk = dayOf(Date.parse((res[p.ev] || {}).st || p.st || p.at) || 0), d = u.days[dk] || (u.days[dk] = { n: 0, ok: 0, all: 0, right: 0 });
     d.all++; if (ok === true) d.right++; if (p.k === "win") { d.n++; if (ok === true) d.ok++; }
   });
   Object.values(by).forEach((u) => { Object.entries(u.days).forEach(([day, d]) => { const b = dayBonus(day, d); if (b) { u[b + "s"]++; u.pts += PLAY_PTS[b]; } }); delete u.days; });
@@ -152,6 +155,21 @@ async function trim(env, doc, day, now, keeps, was) {
   return !!picked;
 }
 
+// Games that moved (moves.js). Off this day's list when they left it, onto it when they came and were on the old day's list. A game that went into
+// another week keeps its picks where they are and isn't listed twice. Returns the events to leave alone, and whether the list changed.
+async function moveGames(env, doc, day, moves, now, getDoc) {
+  const skip = [], out = doc.games.filter((g) => { const m = moves[g.ev]; return m && m.from === day && m.to !== day; }); let changed = false;
+  for (const g of out) { const k = Object.assign({}, g); delete k.gd; delete k.gn; delete k.gs; doc.out = Object.assign({}, doc.out, { [g.ev]: k }); changed = true; }
+  if (out.length) doc.games = doc.games.filter((g) => !out.includes(g));
+  for (const [ev, m] of Object.entries(moves)) {
+    if (!m || m.to !== day || !m.from || m.from === day || doc.games.some((g) => g.ev === ev)) continue;
+    const was = (await getDoc(env, "newsdeep/play-day-" + m.from)) || {}, old = (was.out || {})[ev] || (was.games || []).find((g) => g.ev === ev); if (!old) continue;
+    if (weekKey(Date.parse(m.from + "T18:00:00Z")) !== weekKey(Date.parse(day + "T18:00:00Z"))) { skip.push(ev); continue; }
+    if (Date.parse(m.start) > now) { doc.games.push(Object.assign({}, old, { start: m.start, gd: undefined, gn: undefined, gs: undefined })); changed = true; }
+  }
+  return { skip, changed };
+}
+
 const CUT = { day: "2027-01-01", ev: "401910236" };
 
 // the day's list: made the first time a phone asks after the morning write-up, then only ever added to
@@ -184,17 +202,19 @@ export async function daySlate(env, day, now, { getDoc, putDoc, patchDoc }) {
       if (muNew) await putDoc(env, path, doc);
     }
   }
-  const full = doc.games.length >= DAY_MAX && doc.games.every((g) => g.lined || Date.parse(g.start) <= now);
   if (doc.at && now - Date.parse(doc.at) < 4 * 60000) return doc;
+  const moves = await movesOf(env, getDoc), mvd = await moveGames(env, doc, day, moves, now, getDoc);
+  if (mvd.changed) await putDoc(env, path, doc);
+  const full = doc.games.length >= DAY_MAX && doc.games.every((g) => g.lined || Date.parse(g.start) <= now);
   // read on every ask, so a Game of the day changed after the list went out moves the featured spot: every listed game stays
   const gp = day >= GOTD_FROM ? await gotdOf(env, day) : null, pick = gp && (gp.id || "none") !== doc.gdid ? gp : null;
   // DJ, Jan 1, 2027: "this is cfp so all three should be included". BYU at Georgia was left off for its 17.5-point spread. Every College Football
   // Playoff game still to start goes on, whatever its spread. Then, the same day: "Still want just 5 picks always, never more", so they take the place of
   // other games (trim, below), and past five the biggest go on. Looked up once a day, in December and January only
-  const po = doc.po ? null : /-(12|01)-/.test(day) ? await cfpGames(day) : [];   // null here: settled already, or ESPN couldn't be read (the next ask tries again)
+  const po = doc.po ? null : /-(12|01)-/.test(day) ? await cfpGames(day, moves) : [];   // null here: settled already, or ESPN couldn't be read (the next ask tries again)
   if (full && !pick && !po && doc.games.length <= DAY_MAX) return doc;
   const was = new Set(doc.games.map((g) => g.ev));
-  const wire = (await getDoc(env, "newsdeep/" + day + "-w-wire")) || {}, have = {}; doc.games.forEach((g) => { have[g.ev] = 1; });
+  const wire = (await getDoc(env, "newsdeep/" + day + "-w-wire")) || {}, have = {}; doc.games.forEach((g) => { have[g.ev] = 1; }); mvd.skip.forEach((ev) => { have[ev] = 1; });
   // 3.208.0: Claude's own five for the day come first (wire.picks, chosen for a mix of sports and leagues); the theme's games and the previews only fill what is left
   // 3.268.6 (DJ, Dec 19: "How are the games for picks chosen? Seem different than explore pages big games of the day ... tighten up"):
   // from Dec 20 on, the theme's games (the big games Explore leads with) come first, then Claude's picks, then the previews, and a game
@@ -264,7 +284,7 @@ export async function daySlate(env, day, now, { getDoc, putDoc, patchDoc }) {
   // (3.220.0: the list never waits on Claude). Only when no close game is left, and from 9 AM so the day's spreads are up, do the games
   // held back go on, smallest spread first. If ESPN failed on any league they wait for the next ask, as a closer game may be there.
   if (short() && ((wire.picks || []).length || ctHour >= 9)) {
-    const big = await bigGames(day, now).catch(() => Object.assign([], { failed: true }));
+    const big = await bigGames(day, now, moves).catch(() => Object.assign([], { failed: true }));
     const pool = big.filter((c) => {
       if (have[c.ev] || dayOf(Date.parse(c.start)) !== day) return false;
       const hold = wait(c.lg, { pts: c.sp }); if (hold) last.push({ c, sp: hold }); return !hold;
@@ -404,7 +424,7 @@ export async function playRoute(req, env, { json, whoIs, getDoc, putDoc, patchDo
     const g = await espnGame(lg, ev); if (!g) return json({ error: "Couldn't check that game" }, 502);
     if (g.state !== "post" || !g.done || g.a === "" || g.h === "") return json({ ok: true, done: false });
     const path = pathOf(wk); await ready(path, { v: 1, wk, picks: {}, res: {} });
-    const r = await patchDoc(env, path, "res", { [ev]: { a: g.a, h: g.h, at: new Date(now).toISOString() } });
+    const r = await patchDoc(env, path, "res", { [ev]: { a: g.a, h: g.h, at: new Date(now).toISOString(), st: g.start } });
     if (!r.ok) return json({ error: "Couldn't save " + r.status }, 502);
     const week = await getDoc(env, path), sp = pre + "stats";
     if (week) { await ready(sp, { v: 1, w: {} }); await patchDoc(env, sp, "w", { [wk]: scoreWeek(week) }); }
