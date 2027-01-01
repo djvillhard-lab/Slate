@@ -145,6 +145,8 @@ day's `lineup.added` with the games; `computeSlate` skips `ev-` ids (they aren't
   The name chips in Slate rules still star a player; they don't open the page.
 - 4.37.0: one-liners (`dartsLine`, `dartsPast`, `dartsWon` in 167-darts.js). Facts are counted from the page's results by `addFacts` in worker/darts.js: p.f (this year's run before the match; only when every earlier
   match is on the page) and p.t (earlier World Championships, hand-kept in `BEFORE` from each player's Wikipedia page for the eight quarter-finalists). Next year: a new `BEFORE` and `YEAR`.
+- 4.53.7 (DJ: the live line must not "contradict the score shown"; "maybe showing the time of last update somewhere"): Bzzoiro keeps a finished set's legs (three to someone) for minutes, sometimes beside a set score that has already counted it,
+  so `legsOn` in worker/darts.js drops legs once a set is won (never adds a set from them). `m.at` = when a live score was read, from its own source; `dartsUp` shows it on the card, matchup, bracket and player page. Live scores are read about every 3 minutes.
 - 4.48.0 (DJ: "Include world rankings by players"): the small number by a darts name is the WORLD RANKING everywhere (`p.r`, `m.r`; Bzzoiro's list, read once a day, kept in `darts/ranks3`),
   never the seed; a seed is only written out (one-liners, the tape's Seed row). Rankings in Standings = Bzzoiro's live order with money and moves from the PDC's Nov 29 list on Wikipedia.
   Holding a darts card opens Full matchup (`lpArm` in 150-game-row.js, shared with game cards). Fixed: the "game that's gone goes back a page" check in 070-navigation.js sent Full matchup

@@ -18,7 +18,7 @@
     if (day < DARTS_DAYS[0] || day > DARTS_DAYS[1] || DARTS.busy || Date.now() - DARTS.at < (dartsOn() || !DARTS.ms.length ? 55000 : 900000)) return;
     DARTS.busy = true;
     fetch("/api/darts").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (d) {
-      var old = JSON.stringify(DARTS.ms); DARTS.busy = false; DARTS.at = Date.now(); if (d && d.ms && (d.live || !DARTS.good)) { DARTS.ms = d.ms; DARTS.good = d.live; DARTS.sat = d.scoresAt || ""; if (d.field) DARTS.field = d.field; }
+      var old = JSON.stringify(DARTS.ms); DARTS.busy = false; DARTS.at = Date.now(); if (d && d.ms && (d.live || !DARTS.good)) { DARTS.ms = d.ms; DARTS.good = d.live; if (d.field) DARTS.field = d.field; }
       if (JSON.stringify(DARTS.ms) !== old) { liveRender(); if (SDG.lg === "darts") sdgRedraw(); dartsPlDraw(true); dartsRedraw(); }
       clearTimeout(dartsT); if (dartsOn()) dartsT = setTimeout(function () { if (!document.hidden) dartsNeed(todayInHome()); }, 60000);
     });
@@ -66,10 +66,12 @@
     if (t && !t.w && (m.rd === "qf" || m.rd === "sf")) return "Into a first Worlds " + (m.rd === "qf" ? "semi-final" : "final") + (o ? " · " + o : "");
     return o || { qf: "Into the semi-finals", sf: "Into the final" }[m.rd] || "";
   }
+  // 4.53.7 (DJ: "because darts is updated less constantly, maybe showing the time of last update somewhere"): when this live score was read
+  function dartsUp(m) { return m.at && m.sc && !m.over && state.showScores ? "Score updated " + timeText(m.at) : ""; }
   function dartsLine(x, scored) {
     var m = x.m, n = function (i) { return dartsLast(m.p[i].n); }, both = m.p[0].c && m.p[1].c, rows;
     if (scored && x.kind === "live") {
-      var top = m.legs ? [[null, "Set " + (m.sc[0] + m.sc[1] + 1) + ", legs " + m.legs.join("-") + (DARTS.sat ? ", as of " + timeText(DARTS.sat) : "")]] : [], k = m.need - 1, to = m.rd === "f" ? "the title" : m.rd === "sf" ? "the final" : m.rd === "qf" ? "the semi-finals" : "the next round", say = "";
+      var top = m.legs ? [[null, "Set " + (m.sc[0] + m.sc[1] + 1) + ", legs " + m.legs.join("-")]] : [], k = m.need - 1, to = m.rd === "f" ? "the title" : m.rd === "sf" ? "the final" : m.rd === "qf" ? "the semi-finals" : "the next round", say = "";
       if (m.sc[0] === k && m.sc[1] === k) say = "This set decides it";
       else if (m.sc[0] === k || m.sc[1] === k) say = n(m.sc[0] === k ? 0 : 1) + " is one set from " + to;
       else [0, 1].forEach(function (i) { var f = m.p[i].f; if (!say && f && f.n > 2 && f.l < 3 && m.sc[1 - i] > f.l) say = n(i) + " has dropped " + dartsNum(m.sc[1 - i]) + " sets, after losing " + (f.l ? "only " + dartsNum(f.l) : "none") + " in the first " + dartsNum(f.n) + " matches"; });
@@ -228,6 +230,7 @@
     });
     mt.appendChild(ts); hd.appendChild(mt);
     hd.appendChild(el("p", "ev-none dt-when", fmtDate(evDay(m.t), { weekday: "long", month: "short", day: "numeric" }) + " on " + x.nets[0] + ". " + (x.kind === "over" ? "First to " + m.need + " sets" : dartsPlan(m)) + "."));
+    if (dartsUp(m)) hd.appendChild(el("p", "ev-none dt-when dt-up", dartsUp(m)));
     if (scored && x.kind === "live") dartsLine(x, true).forEach(function (t) { if (!t[0]) hd.appendChild(el("p", "ev-none dt-when", t[1])); });
     if (both) { var ch = dartsChips(m.p.map(function (p) { return p.n; })); ch.classList.add("dt-ch"); hd.appendChild(ch); }
     var on = evOnSlate(x), ac = el("div", "gv-acts");
@@ -339,14 +342,14 @@
     mine.forEach(function (m) {
       var k = m.p[0].n === n ? 0 : 1, o = m.p[1 - k], kd = dartsKind(m); has[o.n] = 1;
       if (kd === "upcoming") { if (!next) next = [m, o]; return; }
-      rows.unshift({ rd: DARTS_RD[m.rd][0], o: o.n, r: o.r, ok: !!o.c, sc: m.sc ? [m.sc[k], m.sc[1 - k]] : null, live: kd === "live", avg: m.avg ? m.avg[k] : 0 });
+      rows.unshift({ rd: DARTS_RD[m.rd][0], o: o.n, r: o.r, ok: !!o.c, sc: m.sc ? [m.sc[k], m.sc[1 - k]] : null, live: kd === "live", up: kd === "live" ? dartsUp(m) : "", avg: m.avg ? m.avg[k] : 0 });
     });
     dartsRun(n).forEach(function (y) { if (!has[y.o]) rows.push({ rd: y.rd, o: y.o, r: y.r, ok: true, sc: y.sc, avg: y.a }); });
     if (next) { var nx = el("p", "plr-next"), os = el("span", null, next[1].n); nx.appendChild(el("b", null, "Next")); nx.appendChild(document.createTextNode(plrWhen(next[0].t) + ", " + DARTS_RD[next[0].rd][0].toLowerCase() + " vs ")); if (next[1].c) dartsTap(os, next[1].n); nx.appendChild(os); sh.appendChild(nx); }
     if (rows.length) {
       sh.appendChild(el("h4", "plr-h", "This World Championship"));
       var T = plrTable(["Match", "Sets", "Average"], rows.map(function (r) { var s = state.showScores && r.sc; return ["", s ? (r.live ? "Live " : r.sc[0] > r.sc[1] ? "W " : "L ") + r.sc.join("-") : r.live ? "Live" : "", s && r.avg ? r.avg.toFixed(2) : ""]; })), trs = T.querySelectorAll("tbody tr");
-      T.classList.add("dpl-t"); rows.forEach(function (r, i) { var td = trs[i].firstChild, o = dartsOpp(r); td.textContent = ""; if (r.ok) dartsTap(o, r.o); td.appendChild(o); if (r.rd) td.appendChild(el("small", null, r.rd)); });
+      T.classList.add("dpl-t"); rows.forEach(function (r, i) { var td = trs[i].firstChild, o = dartsOpp(r); td.textContent = ""; if (r.ok) dartsTap(o, r.o); td.appendChild(o); if (r.rd) td.appendChild(el("small", null, r.rd)); if (r.up) td.appendChild(el("small", null, r.up)); });
       sh.appendChild(T);
     } else if (DPL.all.busy) sh.appendChild(el("p", "plr-msg", "Loading this year's matches…"));
     else if (DPL.all.ok) sh.appendChild(el("p", "plr-msg", "No matches at this year's World Championship."));
@@ -389,7 +392,7 @@
       });
       if (k === "live") c.appendChild(el("i", "lv"));
       var w = el("div"), d = evDay(m.t); w.appendChild(c); w.style.gridRow = "span " + n;
-      w.appendChild(el("div", "cfp-w", k === "live" ? "Live" : k === "over" ? "Final" : fmtDate(d, { weekday: "short" }) + " " + timeText(m.t))); g.appendChild(w);
+      w.appendChild(el("div", "cfp-w", k === "live" ? "Live" + (dartsUp(m) ? ", updated " + timeText(m.at) : "") : k === "over" ? "Final" : fmtDate(d, { weekday: "short" }) + " " + timeText(m.t))); g.appendChild(w);
     };
     DARTS_DRAW[0].forEach(function (id, i) { DARTS_DRAW.forEach(function (col, r) { var n = 1 << r; if (i % n === 0) box(by[col[i / n]], n); }); });
     sc.appendChild(g); body.appendChild(sc);

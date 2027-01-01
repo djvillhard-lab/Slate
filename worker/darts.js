@@ -73,6 +73,12 @@ export function fieldList(text) {
   return Object.values(by);
 }
 
+// this set's legs, only while the set is still going: at three legs it's won, and the source can keep showing it after the sets have moved on, or
+// before they do (4.53.7, DJ: "don't want the one liner to contradict the score shown"). The deciding set is won by two clear legs, or at six
+export function legsOn(l, sc, need) {
+  const hi = Math.max(...l), gap = Math.abs(l[0] - l[1]), last = sc[0] === need - 1 && sc[1] === need - 1;
+  return hi < 3 || (last && hi < 6 && gap < 2);
+}
 // by = live scores by pair of players (liveRead); base = the last good answer, for when the page can't be read
 export function dartsList(text, by2, base) {
   const rows = wikiRows(text), by = {}, ms = [];
@@ -94,7 +100,7 @@ export function dartsList(text, by2, base) {
     const lv = nm && by2 && by2[pairKey(nm[0], nm[1])], ls = lv && nm.map((x) => lv.s[fold(x)]);
     if (ls && Math.max(...ls) <= m.need && Math.min(...ls) < m.need && (!m.sc || ls[0] + ls[1] >= m.sc[0] + m.sc[1])) {
       if (m.sets && ls[0] + ls[1] > m.sc[0] + m.sc[1]) delete m.sets;
-      m.sc = ls; if (lv.l && Math.max(...ls) < m.need) m.legs = nm.map((x) => lv.l[fold(x)]);
+      m.sc = ls; m.lv = 1; const lg = lv.l && nm.map((x) => lv.l[fold(x)]); if (lg && Math.max(...ls) < m.need && legsOn(lg, ls, m.need)) m.legs = lg;
     }
     m.over = !!m.sc && Math.max(...m.sc) === m.need;
     m.p = [a, b].map((p, i) => (k[i] ? { n: PLAYERS[k[i]][0], c: PLAYERS[k[i]][1], s: PLAYERS[k[i]][2] || 0 } : { n: tbd(p), c: "", s: 0 }));
@@ -376,6 +382,8 @@ export async function dartsRoute(url, ctx, h, env) {
   if (!rank && h.get && now > Date.parse("2027-01-01T12:00:00Z")) try {
     const x = await liveRead(env, h, w.text, out.ms, on, now);
     if (x) { out.ms = addFacts(dartsList(w.text, x.by, out.ms), w.text, out.ms); if (x.any) out.live = true; if (x.at) out.scoresAt = x.at; }
+    // at = when a live match's score was last read, from whichever source it came from
+    out.ms.forEach((m) => { if (m.sc && !m.over) m.at = (m.lv && out.scoresAt) || out.at; delete m.lv; });
   } catch (e) { out.lwhy = "live read failed"; }
   if (!rank) { const rk = (await ranksGet(ctx, h, env)).by; out.ms.forEach((m) => m.p.forEach((p) => { if (p.c && rk[fold(p.n)]) p.r = rk[fold(p.n)]; })); }
   ctx.waitUntil(cache.put(key, stamp(h.json(out), !fresh || on ? 60 : rank ? 21600 : 600)));

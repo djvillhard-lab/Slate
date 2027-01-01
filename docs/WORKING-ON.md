@@ -6,4 +6,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
-| DJ | Darts: live lines match the score, last update time | 167-darts.js, 166-golf-leagues.js (tglCard), worker/darts.js, 098-events.css, docs/pages/events.md | 2027-01-01 15:33 |
