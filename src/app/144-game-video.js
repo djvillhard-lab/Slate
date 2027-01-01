@@ -37,14 +37,17 @@
     var NS = "http://www.w3.org/2000/svg", s = document.createElementNS(NS, "svg"), p = document.createElementNS(NS, "path");
     s.setAttribute("viewBox", "0 0 12 12"); s.setAttribute("aria-hidden", "true"); p.setAttribute("d", "M2.5 1.2v9.6L10.5 6z"); s.appendChild(p); return s;
   }
+  // a game's official condensed game (DJ, Dec 31, 2026): the card's button plays it until highlights are posted (v.cond); after
+  // that it comes along as v.c, and the Videos row shows both (kpVids, 207-story-clips.js). It says what it is wherever it shows
+  function vidKind(v) { return v.cond ? "Condensed game" : "Full-game highlights"; }
   // the capsule: "▶ Highlights" on the matchup page, "▶ Full-game highlights · NBA" in the quick look
   function vidBtn(g, long) {
     var v = vidFor(g); if (!v) return null;
     var url = "https://www.youtube.com/watch?v=" + v.v;
     var a = el("a", "gv-act gv-vid"); a.href = url; a.target = "_blank"; a.rel = "noopener";
-    a.appendChild(vidPlay()); a.appendChild(document.createTextNode(long ? "Full-game highlights" : "Highlights"));
+    a.appendChild(vidPlay()); a.appendChild(document.createTextNode(long || v.cond ? vidKind(v) : "Highlights"));
     if (long && v.ch) a.appendChild(el("small", null, "· " + vidCh(v.ch)));
-    a.setAttribute("aria-label", "Watch the full-game highlights on YouTube" + (v.ch ? ", from " + v.ch : ""));
+    a.setAttribute("aria-label", "Watch the " + vidKind(v).toLowerCase() + " on YouTube" + (v.ch ? ", from " + v.ch : ""));
     a.addEventListener("click", function (e) {
       e.stopPropagation();
       if (inApp()) { e.preventDefault(); nativePost({ t: "open", url: url }); }   // the YouTube app, or Safari
@@ -54,8 +57,8 @@
   // a finished card's right column: "Highlights" with the play arrow, playing in Slate's own video sheet like the Videos row (4.15.0)
   function vidSide(g) {
     var f = kpFull(g); if (!f) return null;
-    var b = el("button", "net net-hl", "Highlights"); b.type = "button";
-    b.setAttribute("aria-label", "Play the " + f.h.replace(/^Full/, "full") + ": " + pairText(g, function (sd) { return g[sd]; }, " at "));
+    var b = el("button", "net net-hl", f.yt.v.cond ? "Condensed" : "Highlights"); b.type = "button";
+    b.setAttribute("aria-label", "Play the " + f.h.replace(/^[FC]/, function (c) { return c.toLowerCase(); }) + ": " + pairText(g, function (sd) { return g[sd]; }, " at "));
     b.addEventListener("click", function (e) { e.stopPropagation(); e.preventDefault(); lpPlay(f.yt); });
     return b;
   }

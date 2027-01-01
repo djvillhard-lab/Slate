@@ -408,6 +408,7 @@ DJ: "Motor city won hole 3 should show as a one liner like the football one. All
 - Explore: the one-liner has 10px above it (137-box-button.css); it had none and touched the lower logo.
 
 ## Highlights on finished cards, one channel per game (4.15.0, Dec 29)
+- 4.38.0 (DJ, Dec 31): until highlights are posted the button plays the official condensed game and says "Condensed" (game.md, "Condensed games").
 - DJ: "finished games, should show the channel without the play button, and show highlights with the play button". `statusSide` (060-cards.js) adds the Highlights button (`vidSide`, 144-game-video.js) once `/api/videos` has the game's video, and only then draws the channel as a plain `span.net`. DJ, same day: "Keep the channel button until the highlights are live". Golf and F1 have no highlights, so their channel stays a button. It plays in `lpPlay`, like the Videos row. The matchup page keeps its own Highlights capsule, so its header passes `noVid`. When a video arrives, `vidRedraw` draws the pages on screen.
 - Small two-column cards don't show it (their one row is the best player); opening the card does.
 - DJ: "Don't show universo as a secondary channel. Remove all secondary channels. Should only show one". `oneTv` (060-cards.js) picks it: the first channel that isn't Spanish-language, else the first. Use it anywhere a channel is shown. `tv_for` (scripts/slates.py) also sorts Spanish-language channels last, because the worker and the iPhone app read the first one. On TV still groups by every channel.

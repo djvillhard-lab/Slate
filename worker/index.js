@@ -447,7 +447,11 @@ export default {
       const row = (await r.json())[0], games = {};
       const fold = (x) => String(x || "").toLowerCase().replace(/[’'`]/g, "").replace(/\s+/g, " ").trim(), ok = new Set(OFFICIAL_VIDEOS.names.map(fold));
       // a search result saved before Dec 13 could be any verified channel's re-upload: only official channels' videos go out
-      Object.entries((row && row.data && row.data.games) || {}).forEach(([id, v]) => { if (v && /^[\w-]{11}$/.test(v.v || "") && (v.src !== "search" || v.team || ok.has(fold(v.ch)))) games[id] = { v: v.v, ch: String(v.ch || "").slice(0, 60), len: v.len || "" }; });
+      const clean = (v) => v && /^[\w-]{11}$/.test(v.v || "") && (v.src !== "search" || v.team || ok.has(fold(v.ch))) ? { v: v.v, ch: String(v.ch || "").slice(0, 60), len: v.len || "" } : null;
+      const D = (row && row.data) || {};
+      Object.entries(D.games || {}).forEach(([id, v]) => { const x = clean(v); if (x) games[id] = x; });
+      // the condensed game: stands in until there are highlights, then goes along as "c" when it's another video (DJ, Dec 31)
+      Object.entries(D.cond || {}).forEach(([id, v]) => { const x = clean(v); if (!x) return; if (!games[id]) games[id] = { ...x, cond: true }; else if (games[id].v !== x.v) games[id].c = { ...x, cond: true }; });
       const out = new Response(JSON.stringify({ games }), { headers: { "content-type": "application/json", "cache-control": "max-age=120", "x-content-type-options": "nosniff" } });
       try { ctx.waitUntil(caches.default.put(key, out.clone())); } catch (e) {}
       return out;

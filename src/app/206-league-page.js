@@ -127,12 +127,12 @@
   function lpPlay(x) {
     lpPlayClose();
     var id = String(x.v.v || ""); if (!/^[\w-]{6,20}$/.test(id)) return;
-    var bg = el("div", "lp-pl"); bg.id = "lp-pl"; bg.setAttribute("role", "dialog"); bg.setAttribute("aria-label", "Full-game highlights");
+    var bg = el("div", "lp-pl"); bg.id = "lp-pl"; bg.setAttribute("role", "dialog"); bg.setAttribute("aria-label", vidKind(x.v));
     var box = el("div", "lp-plb"), fr = document.createElement("iframe");
     if (!lpYtOnly(x.v)) fr.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=" + encodeURIComponent(location.origin);
-    fr.title = "Full-game highlights"; fr.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen"); fr.setAttribute("allowfullscreen", ""); fr.referrerPolicy = "strict-origin-when-cross-origin";
+    fr.title = vidKind(x.v); fr.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen"); fr.setAttribute("allowfullscreen", ""); fr.referrerPolicy = "strict-origin-when-cross-origin";
     var fw = el("div", "lp-plf"); fw.appendChild(fr); box.appendChild(fw);
-    var meta = el("div", "lp-plm"), t = el("div"); t.appendChild(el("b", null, lpVidTitle(x))); t.appendChild(el("span", null, "Full-game highlights" + (lpChName(x) ? " · " + lpChName(x) : ""))); meta.appendChild(t); box.appendChild(meta);
+    var meta = el("div", "lp-plm"), t = el("div"); t.appendChild(el("b", null, lpVidTitle(x))); t.appendChild(el("span", null, vidKind(x.v) + (lpChName(x) ? " · " + lpChName(x) : ""))); meta.appendChild(t); box.appendChild(meta);
     var row = el("div", "lp-plr"), url = "https://www.youtube.com/watch?v=" + id;
     var yt = el("a", "dv-btn"); yt.href = url; yt.target = "_blank"; yt.rel = "noopener"; yt.appendChild(el("span", null, "Open on YouTube")); yt.addEventListener("click", function (e) { if (inApp()) { e.preventDefault(); nativePost({ t: "open", url: url }); } });
     var cl = el("button", "dv-btn main"); cl.type = "button"; cl.appendChild(el("span", null, "Close")); cl.addEventListener("click", lpPlayClose);
@@ -158,8 +158,8 @@
       var ph = el("span", "lp-vth"), im = document.createElement("img"); im.alt = ""; im.loading = "lazy"; im.decoding = "async"; im.src = lpYtThumb(x.v.v); im.addEventListener("error", function () { im.remove(); }); ph.appendChild(im); ph.appendChild(el("i", "lp-play")); if (x.v.len) ph.appendChild(el("em", null, x.v.len)); b.appendChild(ph);
       var m = el("span", "lp-vm"), sides = dvSoc(x.lg) ? [x.h, x.a] : [x.a, x.h];
       sides.forEach(function (t) { var r = el("span", "lp-vs" + (t.score != null && t.score !== "" && sides.every(function (o) { return o === t || Number(t.score) >= Number(o.score); }) ? " w" : "")); r.appendChild(el("b", null, (t.rank && t.rank <= 25 ? t.rank + " " : "") + (t.short || t.name))); r.appendChild(el("strong", null, t.score != null ? String(t.score) : "")); m.appendChild(r); });
-      var sub = el("span", "lp-vc"); if (lgs.length > 1) sub.appendChild(dvLg(x.lg)); var chn = lpChName(x); if (chn && lpYtOnly(x.v)) chn += " on YouTube"; if (chn) sub.appendChild(el("span", null, chn)); if (sub.childNodes.length) m.appendChild(sub);
-      b.appendChild(m); b.setAttribute("aria-label", "Play full-game highlights: " + lpVidTitle(x));
+      var sub = el("span", "lp-vc"); if (lgs.length > 1) sub.appendChild(dvLg(x.lg)); var chn = lpChName(x); if (chn && lpYtOnly(x.v)) chn += " on YouTube"; if (x.v.cond) chn = "Condensed game" + (chn ? " · " + chn : ""); if (chn) sub.appendChild(el("span", null, chn)); if (sub.childNodes.length) m.appendChild(sub);
+      b.appendChild(m); b.setAttribute("aria-label", "Play " + vidKind(x.v).toLowerCase() + ": " + lpVidTitle(x));
       b.addEventListener("click", function () { lpPlay(x); });
       pg.appendChild(b);
     });

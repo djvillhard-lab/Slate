@@ -11,8 +11,14 @@
 #     named in worker/official-videos.json (leagues, conferences, the networks that carry the games), or a verified team
 #     channel of one of the two teams ("PurdueSports"). Title names both teams and says highlights, 2 to 35 minutes long,
 #     uploaded after the game started. Nothing is linked until a real match is found.
+# Official CONDENSED GAMES too (DJ, Dec 31, 2026: "add condensed games to videos for all matchups if they exist and are
+# different from highlights video"), from the same channels, up to an hour long. Kept apart, in "cond": the card's button uses
+# one until highlights are posted, and the Videos row shows both. Feeds are read for them for a day after the start, and a
+# slate game gets one search of its own.
 # Saved to videos/<day>: {"games": {id: {"v": youtube id, "ch": channel, "len": "9:52", "src": "feed"|"search", "at"}},
-#                         "pend": {id: {...game, "n": searches so far, "t": last search}}}
+#                         "cond": {id: the same, for the condensed game},
+#                         "pend": {id: {...game, "n": searches so far, "t": last search, "cs": condensed game searched,
+#                                       "feed": true = on nobody's slate, so feeds only}}}
 import datetime, html, json, os, re, unicodedata, urllib.parse, urllib.request
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
@@ -55,7 +61,7 @@ ALIAS = {
     "real betis": ["betis"], "celta vigo": ["celta"], "lafc": ["los angeles fc", "los angeles football club"],
     "la galaxy": ["galaxy"], "inter miami cf": ["inter miami"], "st. louis city sc": ["st. louis city", "st louis city"],
     "nc state": ["north carolina state"], "ole miss": ["mississippi"], "uconn": ["connecticut"], "pittsburgh": ["pitt"],
-    "miami": ["miami (fl)"], "lsu": ["louisiana state"], "byu": ["brigham young"], "smu": ["southern methodist"], "tcu": ["texas christian"],
+    "miami": ["miami (fl)"], "california": ["cal"], "lsu": ["louisiana state"], "byu": ["brigham young"], "smu": ["southern methodist"], "tcu": ["texas christian"],
 }
 
 def fold(s):
@@ -118,9 +124,16 @@ def both_teams(title, g):
 
 def full(title): return bool(re.search(r"full (game|match) highlights|extended highlights", title, re.I))
 
-def title_ok(title, g, pairs):
+COND = re.compile(r"condensed (game|match)", re.I)
+
+def title_ok(title, g, pairs, cond=False):
+    """A highlights title for this game; with cond, a condensed-game title instead (never both)."""
     title = fold(title)
-    if not HL.search(title) or BAD.search(title) or not both_teams(title, g): return False
+    if cond:
+        if not COND.search(title): return False
+        title = COND.sub(" ", title)
+    elif not HL.search(title): return False
+    if BAD.search(title) or not both_teams(title, g): return False
     lg = g["league"]
     if lg == "ncaam" and WOMEN.search(title): return False
     if lg == "ncaaw":
@@ -183,78 +196,93 @@ def parse_t(s):
     try: return datetime.datetime.fromisoformat(str(s).replace("Z", "+00:00"))
     except Exception: return None
 
-def query(g):
+def query(g, what="highlights"):
     a, h = g.get("awayShort") or g.get("away"), g.get("homeShort") or g.get("home")
-    return f"{a} vs {h} " + ("women's basketball highlights" if g["league"] == "ncaaw" else "highlights")
+    return f"{a} vs {h} " + ("women's basketball " if g["league"] == "ncaaw" else "") + what
 
-def pick_search(g, res, now, pairs):
+def pick_search(g, res, now, pairs, cond=False):
     st = parse_t(g.get("start"))
     best = None
     for r in res or []:
         if not r.get("v") or not official(r, g): continue
         n = secs(r["len"])
-        if n < 120 or n > 35 * 60: continue
+        if n < 120 or n > (60 if cond else 35) * 60: continue
         hrs = ago_hours(r["ago"])
         if hrs is None or (st and now - datetime.timedelta(hours=hrs) < st + datetime.timedelta(minutes=50)): continue
-        if not title_ok(r["t"], g, pairs): continue
+        if not title_ok(r["t"], g, pairs, cond): continue
         score = (3 if r["cid"] in OFFICIAL_IDS else 0) + (2 if full(r["t"]) else 0)
         if not best or score > best[0] or score == best[0] and n > best[1]: best = (score, n, r)
     return best[2] if best else None
+
+def entry(x, now, iso, g, src):
+    return {"v": x["v"], "ch": x["ch"], "src": src, "at": iso(now)} | ({"len": x["len"]} if x.get("len") else {}) | ({"full": True} if full(x["t"]) else {}) \
+           | ({"team": True} if src == "search" and official(x, g) == "team" else {})
 
 def run(now, games, states, focus, docs_get, put, day, iso, max_search=8, log=print):
     """games: the day's game dicts; states: id -> 'pre'|'in'|'post'; focus: ids on someone's slate (searched if no feed has them)."""
     path = f"videos/{day}"
     doc = docs_get([path]).get(path) or {}
-    found = dict(doc.get("games") or {}); pend = dict(doc.get("pend") or {})
-    before = json.dumps([found, pend], sort_keys=True)
+    found = dict(doc.get("games") or {}); cond = dict(doc.get("cond") or {}); pend = dict(doc.get("pend") or {})
+    before = json.dumps([found, cond, pend], sort_keys=True)
     # saved before Dec 13 from any verified channel: drop the unofficial ones (a slate game still in its window is searched again)
     for i, v in list(found.items()):
         if v.get("src") == "search" and not v.get("team") and fold(v.get("ch")) not in OFFICIAL_NAMES: found.pop(i)
     byid = {g["id"]: g for g in games if g and g.get("id")}
     for i, p in pend.items(): byid.setdefault(i, dict(p, id=i))
-    done = [i for i, g in byid.items() if not (found.get(i) or {}).get("full") and (i not in found or i in pend) and (states.get(i) or g.get("state")) == "post" and g.get("league")]
-    gs = {i: prep(byid[i]) for i in done}
+    def age(g):  # hours since the start
+        st = parse_t(g.get("start")); return (now - st).total_seconds() / 3600 if st else 0
+    isfull = lambda i: bool((found.get(i) or {}).get("full"))
+    need_h = lambda i: not isfull(i) and (i not in found or i in pend)     # highlights, or a full cut in place of a short one
+    need_c = lambda i: i not in cond and age(byid[i]) < 24                 # a condensed game
+    gs = {i: prep(g) for i, g in byid.items() if g.get("league") and (states.get(i) or g.get("state")) == "post" and (need_h(i) or need_c(i))}
     pairs = {(g["league"], g["_pair"]): True for g in (prep(x) for x in byid.values() if x.get("league") in ("ncaam", "ncaaw"))}
     # 1. official feeds; a "full game highlights" upload beats a shorter "game highlights" one
     want = sorted({c for g in gs.values() for c in FEEDS.get(g["league"], [])}, key=lambda c: list(CH).index(c))
-    vids = {}
+    vids = {}; new = set()
     for c in want:
         try: vids[c] = feed(CH[c])
         except Exception as e: log("video feed", c, e)
     for i, g in gs.items():
-        st = parse_t(g.get("start")); best = None
+        st = parse_t(g.get("start")); best = None; short = None
         for c in FEEDS.get(g["league"], []):
             for v in vids.get(c, []):
                 pt = parse_t(v["p"])
                 if st and pt and not (st + datetime.timedelta(minutes=50) <= pt <= st + datetime.timedelta(hours=72)): continue
                 if title_ok(v["t"], g, pairs) and (not best or full(v["t"]) and not full(best["t"])): best = v
-        if best:
-            found[i] = {"v": best["v"], "ch": best["ch"], "src": "feed", "at": iso(now)} | ({"full": True} if full(best["t"]) else {})
-            if i not in focus or found[i].get("full"): pend.pop(i, None)
+                elif not short and title_ok(v["t"], g, pairs, True): short = v
+        if best and need_h(i) and (i not in found or full(best["t"])): found[i] = entry(best, now, iso, g, "feed"); new.add(i)
+        if short and i not in cond: cond[i] = entry(short, now, iso, g, "feed")
     # 2. search, for slate games no feed had, or had only a short conference cut (one more look for a full one).
-    # Spaced out: 20 min, 40, 80 ... up to 4 hours; given up 40 hours after the start.
+    # Spaced out: 20 min, 40, 80 ... up to 4 hours; given up 40 hours after the start. A slate game also waits here a day for its
+    # condensed game. One with a condensed game and no highlights waits too, even on nobody's slate ("feed": feeds only).
     for i in gs:
-        if i in focus and i not in pend and not (found.get(i) or {}).get("full"):
+        if i not in pend and (i in focus and (i not in found or i in new and not isfull(i) or need_c(i)) or i in cond and i not in found):
             g = byid[i]
             pend[i] = {k: g[k] for k in ("league", "start", "away", "home", "awayShort", "homeShort", "awayAbbr", "homeAbbr") if g.get(k)} | {"n": 0, "state": "post"}
+            if i not in focus: pend[i]["feed"] = True
+        elif i in pend and i in focus: pend[i].pop("feed", None)
     n_s = 0
     for i in sorted(pend, key=lambda i: pend[i].get("n", 0)):
-        p = pend[i]; st = parse_t(p.get("start")); has = found.get(i)
-        if st and now - st > datetime.timedelta(hours=40) or has and (has.get("full") or p.get("n", 0) >= 1): pend.pop(i, None); continue
-        last = parse_t(p.get("t"))
-        if last and now - last < datetime.timedelta(minutes=min(240, 20 * 2 ** p.get("n", 0))): continue
-        if n_s >= max_search: break
-        n_s += 1
+        p = pend[i]; slate = not p.get("feed")
+        more_h = i not in found or slate and not isfull(i) and p.get("n", 0) < 1
+        more_c = slate and i not in cond and age(p) < 24
+        if age(p) > 40 or not more_h and not more_c: pend.pop(i, None); continue
+        if not slate or n_s >= max_search: continue
         g = gs.get(i) or prep(p)
-        try: res = search(query(g))
+        if more_h:
+            last = parse_t(p.get("t"))
+            if last and now - last < datetime.timedelta(minutes=min(240, 20 * 2 ** p.get("n", 0))): continue
+            q = query(g); p["n"] = p.get("n", 0) + 1; p["t"] = iso(now)
+        elif not p.get("cs") and age(p) >= 6: q = query(g, "condensed game"); p["cs"] = True   # once, when it has had time to go up
+        else: continue
+        n_s += 1
+        try: res = search(q)
         except Exception as e: log("video search", i, e); res = None
-        p["n"] = p.get("n", 0) + 1; p["t"] = iso(now)
         hit = pick_search(g, res, now, pairs)
-        if hit and not (has and not full(hit["t"])):
-            found[i] = {"v": hit["v"], "ch": hit["ch"], "len": hit["len"], "src": "search", "at": iso(now)} | ({"full": True} if full(hit["t"]) else {}) \
-                       | ({"team": True} if official(hit, g) == "team" else {})
-        if i in found: pend.pop(i, None)
-        log("video search", i, "->", (hit or {}).get("t", "none" if res is not None else "no answer"))
-    if json.dumps([found, pend], sort_keys=True) != before:
-        put(path, {"date": day, "updatedAt": iso(now), "games": found, "pend": pend})
+        if hit and (i not in found or full(hit["t"]) and not isfull(i)): found[i] = entry(hit, now, iso, g, "search")
+        cut = pick_search(g, res, now, pairs, True)
+        if cut and i not in cond: cond[i] = entry(cut, now, iso, g, "search")
+        log("video search", i, "->", (hit or cut or {}).get("t", "none" if res is not None else "no answer"))
+    if json.dumps([found, cond, pend], sort_keys=True) != before:
+        put(path, {"date": day, "updatedAt": iso(now), "games": found, "cond": cond, "pend": pend})
     return found

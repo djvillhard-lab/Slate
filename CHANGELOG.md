@@ -6,6 +6,14 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.38.0 (Dec 31, 2026)
+TestFlight: 4.28.2, no new build (web only)
+
+What's new: condensed games (DJ: "Add condensed games to videos for all matchups if they exist and are different from highlights video").
+- A finished game's Videos row now has its condensed game too, in every sport, when an official channel posts one. If highlights are posted as well and are a different video, both are there.
+- Until highlights are posted, a finished card's button says "Condensed" and plays the condensed game. It changes to "Highlights" once those are up.
+- Videos that call California "Cal" are now found. That is why Cal at Notre Dame (women) showed nothing.
+
 ## 4.37.0 (Dec 31, 2026)
 TestFlight: 4.28.2, no new build (web only)
 
