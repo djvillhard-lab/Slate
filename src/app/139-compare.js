@@ -55,7 +55,7 @@
     var c = CMP.c[lg];
     if (c && (c.busy || Date.now() - c.at < (c.d ? 3600000 : 30000))) return c;
     c = CMP.c[lg] = { busy: true, at: Date.now(), d: c ? c.d : null };
-    fetch("/api/leaders?lg=" + encodeURIComponent(lg) + "&p=all").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (j) {
+    fetch("/api/leaders?lg=" + encodeURIComponent(lg) + "&p=all&v=2").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (j) {
       var d = j && j.data; c.busy = false; c.at = Date.now();
       if (d && Array.isArray(d.rows) && Array.isArray(d.sec)) {
         c.d = { season: String(d.season || ""), one: /^https:\/\/sports\.core\.api\.espn\.com\//.test(d.one) ? d.one : "", live: Array.isArray(d.live) ? d.live : [], sec: d.sec, rows: d.rows.map(function (x) {

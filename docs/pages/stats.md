@@ -45,7 +45,7 @@ DJ: "Button at top, select league, and search for player names. Also include lis
 ### Fuller numbers and live games (4.61.0, DJ, Jan 1 2027)
 DJ: "These stat comparisons are not good. Not enough stats, not valuable, and these qbs are live against each other right now too".
 - Columns, rank rules and the live box's stats all live in `scripts/cmpstats.py` and travel in the file (`sec.c`, `one`, `live`), so adding a stat needs no page change.
-  Bump `V` there after changing columns: every league refreshes on the next runs.
+  After changing columns, bump `V` there, `v=` in `cmpLoad` and the cache key in `worker/lgstats.js`, or phones keep the old file for an hour.
 - Two sources: the league file has what's ranked; a picked player's full numbers come from ESPN's core API (`cmpOne`, 20 to 30 KB each, kept 20 minutes).
   Where both have a number they match: 3,583 checked in 14 leagues Jan 1, one off (ESPN's double-doubles for one women's player).
 - College football: leaders lists only pick who; each player's own file (about 2,300, 18 seconds, every 12 hours) has the numbers.

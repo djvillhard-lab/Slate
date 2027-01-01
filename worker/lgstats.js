@@ -128,7 +128,7 @@ async function teams(lg, path, sb) {
 export async function statsRoute(req, url, ctx, { json, sb, PATH }) {
   const lg = url.searchParams.get("lg") || "", p = url.searchParams.get("p"), path = PATH[lg];
   if (!path || (p !== "players" && p !== "teams" && p !== "all")) return json({ error: "lg and p needed" }, 400);
-  const key = new Request("https://slate.cache/lgstats/v1/" + lg + "/" + p), kept = await caches.default.match(key); if (kept) return kept;
+  const key = new Request("https://slate.cache/lgstats/v2/" + lg + "/" + p), kept = await caches.default.match(key); if (kept) return kept;
   if (p === "all") {  // passed on as it is, unread: { data: {...} }
     const r = await everyone(lg, sb); if (!r) return json({ error: "not here yet" }, 404);
     const all = new Response(r.body, { headers: { "content-type": "application/json", "cache-control": "public, max-age=3600", "x-content-type-options": "nosniff" } });
