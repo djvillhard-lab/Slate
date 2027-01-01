@@ -135,6 +135,9 @@
     var over = x.kind === "over" && scored, fm = el("button", "full-mu"), ft = el("span", "fm-t"), fr = el("div", "tray-fm"); fm.type = "button"; ft.appendChild(el("b", null, "Full matchup")); fm.appendChild(ft); fm.appendChild(icon("more"));
     fm.setAttribute("aria-label", "Full matchup: " + x.name); fm.addEventListener("click", function (e) { e.stopPropagation(); dartsOpen(x); }); fr.appendChild(fm);
     if (over) { fr.classList.add("tray-top"); tray.appendChild(fr); }
+    // 4.42.5 (DJ: "When trying to open short match preview for darts, it's opening player pages"): the card's names open this, as on
+    // every other card. The players' pages open from the two names here, and from Full matchup, the bracket and the rankings
+    if (x.m.p[0].c && x.m.p[1].c) { var hd = el("div", "pd-row dt-hd"); x.m.p.forEach(function (p, i) { var c = el("div", i ? "r" : null), b = el("b", null, dartsLast(p.n)); b.appendChild(icon("more")); dartsTap(b, p.n); c.appendChild(b); if (i) hd.appendChild(el("div", "c", "vs")); hd.appendChild(c); }); tray.appendChild(hd); }
     if (scored) dartsLegs(tray, x);
     if (over) return;   // the averages are already in its one-liners
     if (x.m.p[0].c && x.m.p[1].c) tray.appendChild(dartsCmp(x, scored)); else if (x.kind === "upcoming") tray.appendChild(dartsMaybe(x));
@@ -186,7 +189,6 @@
       var r = el("div", "pd-row"), hi = best && best[0] !== best[1] ? (best[0] > best[1] ? 0 : 1) : -1;
       v.forEach(function (t, i) { var c = el("div", i ? "r" : null); c.appendChild(el("span", "v" + (hi === 1 - i ? " lo" : ""), t)); if (i) r.appendChild(el("div", "c", label)); r.appendChild(c); }); box.appendChild(r);
     };
-    if (!full) { var hd = el("div", "pd-row dt-hd"); m.p.forEach(function (p, i) { var c = el("div", i ? "r" : null), b = el("b", null, dartsLast(p.n)); dartsTap(b, p.n); c.appendChild(b); if (i) hd.appendChild(el("div", "c", "vs")); hd.appendChild(c); }); box.appendChild(hd); }
     if (x.kind === "over" && scored && m.avg) row("This match", m.avg.map(function (a) { return a.toFixed(2); }), m.avg);
     row("World rank", rk.map(function (r) { return r ? "No. " + r.r : DARTS_RK.d ? "Outside top 32" : wait(DARTS_RK); }));
     var top = function (r) { return r.reduce(function (s, y) { return Math.max(s, y.a); }, 0); };

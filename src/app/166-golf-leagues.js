@@ -85,8 +85,8 @@
     if (mode !== "games" || x.post || x.m) { var lg = el("span", "g-lg"); lg.appendChild(svgIcon(x.m ? RL_DARTS : RL_GOLF, false)); lg.appendChild(el("span", "lgn", EV_SPORTS[x.sport].name)); if (x.m) lg.appendChild(el("span", "lgt", "Darts")); if (x.m || x.post) lg.appendChild(el("span", "nt", x.m ? DARTS_RD[x.m.rd][0] : "Playoffs")); main.appendChild(lg); }
     x.sides.forEach(function (s, i) {
       var o = x.sides[1 - i], tm = el("span", "tm" + (x.kind === "over" && scored && Number(s.score) < Number(o.score) ? " lose" : ""));
-      var bg = tglBadge(s); tm.appendChild(bg);
-      var w = el("span", "nmw"); if (s.seed) w.appendChild(el("span", "rk", String(s.seed))); w.appendChild(el("span", "nm", s.short)); if (x.m) w.lastChild.dataset.short = dartsLast(s.name).replace(" or ", "/").replace("Winner of s", "S"); if (s.rec) w.appendChild(el("span", "rec", s.rec)); if (x.m && evIsFav("darts", s.id)) { var fs = icon("star"); fs.setAttribute("class", "ev-fs"); fs.setAttribute("aria-label", "Your player"); w.appendChild(fs); } if (x.m && s.logo) { dartsTap(w, s.name); dartsTap(bg, s.name); } tm.appendChild(w);
+      tm.appendChild(tglBadge(s));
+      var w = el("span", "nmw"); if (s.seed) w.appendChild(el("span", "rk", String(s.seed))); w.appendChild(el("span", "nm", s.short)); if (x.m) w.lastChild.dataset.short = dartsLast(s.name).replace(" or ", "/").replace("Winner of s", "S"); if (s.rec) w.appendChild(el("span", "rec", s.rec)); if (x.m && evIsFav("darts", s.id)) { var fs = icon("star"); fs.setAttribute("class", "ev-fs"); fs.setAttribute("aria-label", "Your player"); w.appendChild(fs); } tm.appendChild(w);
       tm.appendChild(scored ? el("span", "sc", s.score) : el("span")); main.appendChild(tm);
     });
     row.appendChild(main);
