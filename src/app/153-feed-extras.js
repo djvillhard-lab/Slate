@@ -894,4 +894,5 @@
     try { fxReacts(body, g); } catch (e) {}
     try { fxMood(body, g); } catch (e) {}
     try { fxClips(body, g, sum); } catch (e) {}
+    try { stpCards(body, g, sum); } catch (e) {}  // See the play on touchdowns (156-see-the-play.js)
   }

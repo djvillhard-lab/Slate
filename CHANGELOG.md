@@ -6,6 +6,14 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.45.0 (Dec 31, 2026)
+TestFlight: 4.41.1, no new build (web only)
+
+What's new: See the play. Long touchdowns in the football Live feed can show you the play on a field.
+- Tap **See the play** next to the scorer. A night field opens with the throw or the run, and the scorer's photo lands in the end zone. Under it: where the snap was, how far the throw went and the yards after the catch. Tap Hide the play to close it.
+- NFL and college: touchdown throws, and touchdown runs of 10 yards or more. The button sits on a line that was already there (at the largest text size it can add one line).
+- It only draws what ESPN's play call says. College gives the spot of the catch. The NFL gives only short or deep and the side, so those show the whole gain. If ESPN's text is too bare to draw, there's no button.
+
 ## 4.44.7 (Dec 31, 2026)
 TestFlight: 4.41.1, no new build (web only)
 

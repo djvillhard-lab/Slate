@@ -6,4 +6,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
-| DJ | Live feed: See the play on touchdowns | 156-see-the-play.js (new), styles/149-see-the-play.css (new), 153-feed-extras.js, shell.html, docs/pages/see-the-play.md (new) | 2027-01-01 03:35 |

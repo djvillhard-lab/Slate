@@ -1,0 +1,26 @@
+# See the play (touchdowns in the football Live feed)
+
+Shipped in Web 4.45.0 (Dec 31, 2026). Code: `src/app/156-see-the-play.js`, `src/styles/149-see-the-play.css`, called from `fxDecorate` in `153-feed-extras.js`.
+
+## What it does
+- A "See the play" button on the last player line of a touchdown card. It opens a tilted night field under the players: throw or run, scorer's photo in the end zone, a strip of two or three numbers.
+- Everything comes from ESPN's play text, already loaded by the feed. No extra request, no Claude.
+- Drawn: touchdown passes, and runs of 10 yards or more. Returns, short runs and bare texts ("Harry Lodge 17 Yd pass from...") get no button.
+- An open field stays open when the feed refreshes. The animation plays once per tap, and not at all with Reduce Motion.
+
+## Decisions (DJ, Dec 31, 2026)
+- He asked for formation and routes. No free source has them in time, so they are out. Never draw a formation or another player's route as if it were fact.
+- Details that arrive later must come within a day to be worth it; minutes after the score is the goal.
+- He picked the tilted field over a straight-down one. The sideways one was dropped.
+- The button sits on a line that was already there so a closed card doesn't grow. At the largest text size it can add one line (up to 27 px).
+
+## Data facts
+- College text gives the catch spot ("caught at MIZ40"), so air yards and yards after the catch are real. NFL text gives only short or deep, the side and the total, so the strip says "total yards".
+- The side is known, the exact spot across the field is not; the note under the field says so.
+- A penalty on the extra-point try can sit in a touchdown's text. Reversed plays use the final ruling (`fdRev`).
+
+## Check it
+`node scripts/seeplay_check.js <ESPN summary.json>...` prints draw or skip for each touchdown. On Dec 31: 64 games, 319 touchdowns, 187 drawn; the skips were runs under 10 yards and bare texts.
+
+## Open
+- NFL catch spot: nflverse has air yards, but whether it lands within a day isn't proven.
