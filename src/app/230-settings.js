@@ -75,7 +75,7 @@
     set("sp-slate", ["Slate rules", "scores " + (state.showScores ? "shown" : "hidden"), wr0 ? "Worth a look " + (wr0.on ? "on" : "off") : "", nl0 ? nl0 + " newsletter" + (nl0 > 1 ? "s" : "") : ""].filter(Boolean).join(" · "));
     var th = THEMES[lookKey()], sz = state.textSize === "auto" ? "Auto" : String(state.textSize || "m").toUpperCase();
     set("sp-look", (typeof DESIGN === "string" && DESIGN !== "classic" ? designName() + " · " : "") + (th ? th[0] : "Midnight") + " · " + fontName() + " · text " + sz + (typeof SM === "object" && SM && smOn() ? " · Simple mode" : ""));
-    set("sp-account", !signed ? "Not logged in on this phone" : "Logged in as " + (me === "dj" ? "DJ" : nm || me) + (isAdmin() ? " · people and invites" : ""));
+    set("sp-account", !signed ? "Not logged in on this phone" : "Logged in as " + (me === "dj" ? "DJ" : nm || me) + (isAdmin() ? " · people" : ""));
     set("sp-about", "Share the slate, what's new · Slate " + SLATE_VERSION);
   }
   Array.prototype.forEach.call(document.querySelectorAll("#view-settings [data-open]"), function (b) { b.addEventListener("click", function () { setPageOpen(b.getAttribute("data-open")); }); });

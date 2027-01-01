@@ -1,8 +1,16 @@
 # Sign-up, log-in and the welcome walkthrough
 
 Files: `src/boot/db-shim.js` (the log-in and sign-up page, "gate"), `src/app/232-welcome.js` (walkthrough, rules from
-answers, a favorite's event, Settings > Account, DJ's invite sheet), `src/styles/085-welcome.css`, `worker/signup.js`
+answers, a favorite's event, Settings > Account), `src/styles/085-welcome.css`, `worker/signup.js`
 (invites and sign-up; one hook line and one import in `worker/index.js`).
+
+## 4.44.4: no Invite someone in Settings (DJ, Dec 31, 2026)
+- DJ: "Remove invite someone link in settings". The row, its sheet, the list of invites and the "iPhone app link" box are
+  gone from the app. People and Remove stay; they use `/api/invite` (`list`, `remove`).
+- Links already sent still work until they run out (7 days). The server side is unchanged (`worker/signup.js`), so the
+  sheet can come back from git history. The saved TestFlight link (`config/app`) is still used; nothing in the app changes it.
+- New people join in the iPhone app (`app-signup.md`). Nobody can join from the website without an invite link.
+- Parts below that describe the invite sheet are history.
 
 ## What's done (3.59.0)
 - **Invite only** (DJ's choice, Nov 16, 2026: the site is public and every account can spend Claude summaries).

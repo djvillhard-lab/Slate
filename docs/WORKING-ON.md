@@ -6,6 +6,5 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
-| DJ | Settings: remove Invite someone | 230-settings.js, 232-welcome.js, 085-welcome.css, docs/pages/settings.md, docs/pages/welcome.md | 2027-01-01 03:32 |
 | DJ | Box scores (scrolling) | 110-box-score.js, 122-box-headers.css, 040-components.css (the .bxp-more line), redraw calls in 141-preview-deep, 141-preview-soccer, 142, 144-game-video, 146-game-graphics, docs/pages/game.md | 2027-01-01 03:40 |
 | DJ | Live feed: See the play on touchdowns | 156-see-the-play.js (new), styles/149-see-the-play.css (new), 153-feed-extras.js, shell.html, docs/pages/see-the-play.md (new) | 2027-01-01 03:35 |
