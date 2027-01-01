@@ -2,6 +2,11 @@
 Last updated: Nov 16, 2026, 3.52.4 (checked by the basketball feed thread)
 Code: `src/app/145-live-feed.js` (shared page, football) and `src/app/146-live-feed-hoops.js` (basketball: `hpFeed` draws everything under the switcher; `feedBox` draws the box score for both sports), styles under "Live feed" in `src/styles/040-components.css`. Football and basketball.
 
+## 4.67.1: cards on defensive and return scores (DJ, Jan 1, 2027)
+- `--fd-team` follows the banner's team when there is one (`sty.ban.sd`), so the title, tint and edge can't differ from it.
+- `fdBack` reads who ran it back and how far from the play text. Checked on 200 finals: 301 interceptions, all named on the right team. The college text has "#33 " before the name, which the old rule missed.
+- The swing tag carries `sd` and is drawn in that team's tint (football).
+
 ## 4.67.0: complete play sentences, a delay with corrections in (DJ, Jan 1, 2027)
 - `144-play-words.js` replaced `fdWords`/`fdWordsNfl`: it reads ESPN's text left to right, one rule per piece. A piece no rule knows means no sentence, and the card shows `fdTidy` (ESPN's own text, tidied). Never make a rule that skips text quietly.
 - Run `node scripts/plays_check.js <folder of ESPN summaries>` after any change there (`--show`, `--samples`). It compares names, yards, spots and results both ways without knowing the rules. 201 finals: 31,437 of 31,518 plays get a sentence, 0 mismatches; 81 odd ones show `fdTidy` (rules for the rarest wordings were left out for size).

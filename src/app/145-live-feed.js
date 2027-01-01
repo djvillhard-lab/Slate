@@ -380,6 +380,18 @@
   // C.McCaffrey for 66 yards, TOUCHDOWN. TWO-POINT CONVERSION ATTEMPT. ... ATTEMPT SUCCEEDS.PENALTY on DAL-J.Porter, ..."
   // becomes "Purdy pass short right to McCaffrey, 66 yds" and "2-pt good: Purdy to McCaffrey". Penalties are left to the Flag tag.
   // a play's title in plain words, its players (up to two) and which box-score line each one leads with
+  // who ran a loose ball, a pick or a kick back, and how far, from the play's own words (the last one, when the ball changed hands twice)
+  function fdBack(tx, ix, ty, offTid) {
+    if (!/interception|fumble|return|punt|kick|block/i.test(ty)) return null;
+    var N = "(?:#\\d+ ?)?([A-Z][A-Za-z]{0,2})\\.\\s?((?:St\\. ?)?[A-Z][A-Za-z'\\-]+)(?: (?:Jr|Sr|II|III|IV|V)\\b\\.?)?", m, hit = null, all = new RegExp(N + " return (?:for )?(loss of )?(\\d+) yards?", "g");
+    while ((m = all.exec(tx))) hit = m;
+    if (!hit && /INTERCEPTED|RECOVERED|punt|kicks/i.test(tx)) { all = new RegExp("\\.\\s+" + N + "(?: (?:to|ran|pushed)[^.]*?)? for (no gain|-)?(\\d+)? ?(?:yards?)?", "g"); while ((m = all.exec(tx))) if (m.index > tx.search(/INTERCEPTED|RECOVERED|punt|kicks/i)) hit = m; }
+    if (!hit) m = new RegExp("RECOVERED by [A-Z]{2,4}-" + N + "[^.]*\\. TOUCHDOWN").exec(tx), hit = m && [0, m[1], m[2], "-"];
+    if (!hit) hit = new RegExp("^" + N + " returns for (loss of )?(\\d+) yds").exec(tx);
+    if (!hit && (m = /^([A-Z])[\w'.\-]* (.+?) (\d+) Yd .*?(?:Return|Interception|Fumble)/i.exec(tx))) hit = [0, m[1], m[2], "", m[3]];
+    if (!hit) return null; var L = (ix.byLast[fdKey(hit[2])] || []).filter(function (P) { return String(P.first || P.name).toLowerCase().indexOf(hit[1].toLowerCase()) === 0; });
+    if (L.length > 1) L = L.filter(function (P) { return P.tid !== offTid; }); return { P: L.length === 1 ? L[0] : null, y: hit[3] ? 0 : Number(hit[4]) || 0 };
+  }
   function fdRead(pl, ix) {
     var ty = String((pl.type || {}).text || ""), tx = fdJoin(ix, fdClean(pl.text)), y = Number(pl.statYardage) || 0, offTid = String(((pl.start || {}).team || {}).id || "");
     var ya = function (v) { v = Math.abs(v); return v + (v === 1 ? " yd" : " yds"); };  // short, like the lines under it (3.36.8)
@@ -396,19 +408,20 @@
       if (a && b && a.tid !== b.tid) b = null; }  // a pass is never meant for the other team
     // an interception: the second name in the text is the receiver the pass was meant for. The man who caught it is the one after "INTERCEPTED by"
     // (before 3.170.1 the card said "Intercepted by" the intended receiver).
-    if (/interception/i.test(ty)) { var im = /INTERCEPTED by ([A-Z][a-z]{0,2})\.((?:St\. ?)?[A-Z][A-Za-z'\-]+)/i.exec(src), IP = im ? fdFind(ix, im[1], im[2], "") || fdFind(ix, im[1], im[2], offTid) : null; b = IP && (!a || IP.id !== a.id) ? IP : null; }
-    var lead = function (P, k) { if (P) out.ps.push({ P: P, k: k }); };
+    if (/interception/i.test(ty)) { var im = /INTERCEPTED by (?:#\d+ ?)?([A-Z][a-z]{0,2})\.((?:St\. ?)?[A-Z][A-Za-z'\-]+)/i.exec(src), IP = im ? fdFind(ix, im[1], im[2], "") || fdFind(ix, im[1], im[2], offTid) : null; b = IP && (!a || IP.id !== a.id) ? IP : null; }
+    var lead = function (P, k, x) { if (P) out.ps.push({ P: P, k: k, x: x || "" }); }, back = fdBack(src, ix, ty, offTid), far = back && back.y ? back.y + "-yd return" + (/touchdown/i.test(ty) ? " TD" : "") : "";
+    var pick = function () { var q = b || back && back.P; if (q && a && q.id === a.id) q = null; lead(q, "interceptions", far); lead(a, "passing"); out.def = true; };  // the man who made the play first (DJ, Jan 1, 2027)
     if (/^(End Period|End of Half|End of Game|Two-minute warning|Official Timeout|Timeout|End of Regulation)/i.test(ty)) { out.note = true; out.title = /two-minute/i.test(ty) ? "Two-minute warning" : /timeout/i.test(ty) ? (/official/i.test(ty) ? "TV timeout" : "Timeout" + ((m = /Timeout #\d+ by ([A-Z]{2,4})/i.exec(tx)) ? " " + m[1] : "")) : tx.replace(/^END /, "End of ").replace(/QUARTER/i, "quarter").replace(/HALF/i, "half").replace(/GAME/i, "game"); return out; }
     if (/Passing Touchdown/i.test(ty)) { out.kind = "score"; out.title = "TD: " + (a && b ? ln(a) + " to " + ln(b) + ", " : "pass, ") + ya(y); lead(a, "passing"); lead(b, "receiving"); }
     else if (/Rushing Touchdown/i.test(ty)) { out.kind = "score"; out.title = "TD: " + (a ? ln(a) + " run, " : "run, ") + ya(y); lead(a, "rushing"); }
-    else if (/Touchdown/i.test(ty)) { out.kind = "score"; out.title = /interception/i.test(ty) ? "Pick six!" : /fumble/i.test(ty) ? "Fumble return touchdown!" : /punt|kick/i.test(ty) ? "Return touchdown!" : "Touchdown!"; lead(b || a, /interception/i.test(ty) ? "interceptions" : "defensive"); out.teamP = b || a || null; if (!out.teamP && /interception|fumble/i.test(ty)) out.def = true; }
+    else if (/Touchdown/i.test(ty)) { out.kind = "score"; out.title = /interception/i.test(ty) ? "Pick six!" : /fumble/i.test(ty) ? "Fumble return touchdown!" : /punt|kick/i.test(ty) ? "Return touchdown!" : "Touchdown!"; if (/interception/i.test(ty)) pick(); else { if (back) { out.teamP = back.P; lead(back.P, "return", (back.y ? back.y + "-yd " : "") + (/fumble/i.test(ty) ? "fumble" : /block/i.test(ty) ? "blocked kick" : /punt/i.test(ty) ? "punt" : "kickoff") + (back.y ? " return TD" : " recovery TD")); } if (/fumble/i.test(ty)) out.def = true; } }
     else if (/Pass Reception/i.test(ty)) { out.title = (a && b ? ln(a) + " to " + ln(b) : "Pass complete") + (y > 0 ? " for " + ya(y) : y < 0 ? ", loss of " + ya(y) : ", no gain"); lead(a, "passing"); lead(b, "receiving"); }
     else if (/spiked the ball/i.test(tx)) { out.title = "Spike to stop the clock"; lead(a, "passing"); }
     else if (/\bkneels\b/i.test(tx)) { out.title = (a ? ln(a) + " kneels" : "Kneel-down"); }
     else if (/Pass Incompletion/i.test(ty)) { out.title = "Incomplete" + (b || tn ? ", intended for " + (b ? ln(b) : tn) : ""); lead(a, "passing"); lead(b, "receiving"); }
     else if (/^Rush/i.test(ty)) { out.title = a ? ln(a) + (y > 0 ? " runs for " + ya(y) : y < 0 ? " loses " + ya(y) : ", no gain") : (y > 0 ? "Run for " + ya(y) : y < 0 ? "Run, loss of " + ya(y) : "Run, no gain"); lead(a, "rushing"); }
     else if (/Sack/i.test(ty)) { out.title = (a ? ln(a) + " sacked" : "Sack") + (y < 0 ? " for a loss of " + ya(y) : "") + (/fumble/i.test(ty) ? ", fumble" : ""); if (/fumble/i.test(ty)) out.kind = "turn"; lead(a, "passing"); lead(b, "defensive"); out.def = true; }
-    else if (/Interception/i.test(ty)) { out.kind = "turn"; out.title = "Intercepted" + (b ? " by " + ln(b) : ""); lead(a, "passing"); lead(b, "interceptions"); out.def = true; }
+    else if (/Interception/i.test(ty)) { out.kind = "turn"; out.title = "Intercepted" + (b ? " by " + ln(b) : ""); pick(); }
     else if (/Fumble/i.test(ty)) { out.kind = /opp/i.test(ty) ? "turn" : ""; out.title = "Fumble" + (/opp/i.test(ty) ? ", recovered by the defense" : ", recovered by the offense"); lead(a, "rushing"); if (/opp/i.test(ty)) out.def = true; }
     else if (/Field Goal Good/i.test(ty)) { out.kind = "score"; out.title = "Field goal is good" + ((m = /(\d+) yard field goal/i.exec(tx)) ? " from " + m[1] + " yards" : ""); lead(a, "kicking"); }
     else if (/Field Goal|Blocked/i.test(ty) && /miss|block|no good/i.test(ty + tx)) { out.title = (/block/i.test(ty + tx) ? "Field goal blocked" : "Field goal missed") + ((m = /(\d+) yard field goal/i.exec(tx)) ? " from " + m[1] + " yards" : ""); lead(a, "kicking"); }
@@ -455,7 +468,7 @@
         } else if (rd.kind === "turn" && offSd && !noPlay) {
           var ds = other(offSd); st.ban = { sd: ds, word: "Turnover", sub: short(g, ds) + " ball" };
           var nt = bump("tk" + ds); if (nt >= 2) st.lines.push(fdPoss(short(g, ds)) + " " + ordN(nt) + " takeaway today");
-          var QB = /Interception/i.test(ty) ? (rd.ps[0] || {}).P : null; if (QB) { var ni = bump("int" + QB.id); if (ni >= 2) st.lines.push(fdPoss(ln(QB)) + " " + ordN(ni) + " interception today"); }
+          var QB = /Interception/i.test(ty) ? (rd.ps.filter(function (o) { return o.k === "passing"; })[0] || {}).P : null; if (QB) { var ni = bump("int" + QB.id); if (ni >= 2) st.lines.push(fdPoss(ln(QB)) + " " + ordN(ni) + " interception today"); }
         } else if (y >= 20 && /^Rush|Pass Reception/i.test(ty) && !noPlay && offSd) st.ban = { sd: offSd, word: "Big play", big: y + " yds", lv: "big" };
         else if (/Field Goal/i.test(ty) && /miss|block/i.test(ty) && !noPlay && offSd) {  // DJ (Jan 1, 2027): a missed field goal is a big play too. The distance is from ESPN's sentence: its own number is 0 on NFL blocks
           var fb = /block/i.test(ty), fy = /(\d+) yard field goal|field goal attempt from (\d+) yard/i.exec(tx); st.ban = { sd: fb ? other(offSd) : offSd, word: fb ? "Field goal blocked" : "Missed field goal", big: fy ? (fy[1] || fy[2]) + " yds" : "", lv: "big" };
@@ -537,12 +550,13 @@
     if (sty && sty.ban) { if (sty.ban.lv) { card.classList.add("fd-lv-" + sty.ban.lv); card.style.setProperty("--fd-lv", fdTint(g, sty.ban.sd)); } card.appendChild(fdBanner(g, sty.ban)); }
     // 3.70.1 (DJ: make it obvious which team made the play, like basketball): the card's left edge is that team's color. The offense by default;
     // the defense for a sack, interception, fumble it recovered or safety; the scorer's team on a return touchdown. Penalties and kickoffs get none.
-    if (!rd.noTeam) { var osd = sideOf[rd.offTid] || "", tsd = rd.teamP ? sideOf[rd.teamP.tid] || "" : rd.def && osd ? (osd === "away" ? "home" : "away") : osd; if (tsd) card.style.setProperty("--fd-team", fdTint(g, tsd)); }
+    // 4.67.1 (DJ: "Think the font color here is wrong", a Notre Dame blue card on Iowa's pick six): a card with a banner is the banner's team all the way through
+    if (!rd.noTeam || sty && sty.ban) { var osd = sideOf[rd.offTid] || "", tsd = sty && sty.ban ? sty.ban.sd : rd.teamP ? sideOf[rd.teamP.tid] || "" : rd.def && osd ? (osd === "away" ? "home" : "away") : osd; if (tsd) card.style.setProperty("--fd-team", fdTint(g, tsd)); }
     var ph = el("div", "fd-ph"), q = ((pl.period || {}).number) || 0, ss = pl.start || {};
     ph.appendChild(el("span", null, (q ? (q > 4 ? "OT" : "Q" + q) + " " : "") + ((pl.clock || {}).displayValue || "") + (ss.down ? " · " + (ss.downDistanceText || ss.shortDownDistanceText || "") : "")));
     var scs = el("span", "fd-psc"); scs.textContent = abbr(g, "away") + " " + (pl.awayScore != null ? pl.awayScore : "") + "  " + abbr(g, "home") + " " + (pl.homeScore != null ? pl.homeScore : ""); ph.appendChild(scs);
     card.appendChild(ph);
-    var tg = tags[String(pl.id || pl.sequenceNumber || "")]; if (tg && sty && sty.ban) tg = tg.filter(function (x) { return x.t !== "Big play"; }); if (tg && tg.length) { var tw = el("div", "fd-tags"); tg.forEach(function (x) { tw.appendChild(el("span", "fd-tag" + (x.c ? " " + x.c : ""), fdTagText(x.t))); }); card.appendChild(tw); }
+    var tg = tags[String(pl.id || pl.sequenceNumber || "")]; if (tg && sty && sty.ban) tg = tg.filter(function (x) { return x.t !== "Big play"; }); if (tg && tg.length) { var tw = el("div", "fd-tags"); tg.forEach(function (x) { var te = el("span", "fd-tag" + (x.c ? " " + x.c : ""), fdTagText(x.t)); if (x.sd) { var tc = fdTint(g, x.sd); te.style.color = tc; te.style.background = "color-mix(in srgb, " + tc + " 18%, transparent)"; } tw.appendChild(te); }); card.appendChild(tw); }
     card.appendChild(fdTitle(rd.title));
     if (sty && sty.tr) card.appendChild(fdTracer(g, sty.tr));
     // Slate's sentence is made on the phone the moment the play lands, so it shows at once: no ESPN line first, nothing to swap, no card that jumps (DJ, Jan 1, 2027: "Still want to focus on speed")
@@ -551,7 +565,7 @@
     if (sw && sw.replace(/\.$/, "") !== rd.title) { var px = el("div", "fd-px"); px.appendChild(el("p", null, sw)); card.appendChild(px); }
     // 3.177.0 (DJ: compact them slightly): what the play meant and the fun line share one line. The fun line still comes in 3 seconds later, at the end.
     if (sty && sty.lines.length) card.appendChild(el("p", "fd-story", sty.lines.join(" · ")));
-    var plw = el("div", "fd-pls"); rd.ps.forEach(function (o) { var psd = sideOf[o.P.tid] || "away", row = el("div", "fd-pl"); row.appendChild(fdJersey(g, psd, o.P)); var nmw = el("span", "fd-pn"); nmw.appendChild(el("b", null, fdShort(o.P))); var pos = fdPos(o.P, g.league); if (pos) nmw.appendChild(el("em", "fd-pos", pos)); var lnx = then && then(pid, o.P, o.k) || fdFzLine(pid, String(o.P.id || o.P.name || ""), fdLine(o.P, o.k)); if (lnx) nmw.appendChild(el("i", null, lnx)); row.appendChild(nmw); plw.appendChild(row); }); if (plw.firstChild) card.appendChild(plw);
+    var plw = el("div", "fd-pls"); rd.ps.forEach(function (o) { var psd = sideOf[o.P.tid] || "away", row = el("div", "fd-pl"); row.appendChild(fdJersey(g, psd, o.P)); var nmw = el("span", "fd-pn"); nmw.appendChild(el("b", null, fdShort(o.P))); var pos = fdPos(o.P, g.league); if (pos) nmw.appendChild(el("em", "fd-pos", pos)); var lnx = o.k === "return" ? "" : then && then(pid, o.P, o.k) || fdFzLine(pid, String(o.P.id || o.P.name || ""), fdLine(o.P, o.k)); if (o.x) { var lp = lnx ? lnx.split(" \u00b7 ") : []; lp[0] = (lp[0] ? lp[0] + ", " : "") + o.x; lnx = lp.join(" \u00b7 "); } if (lnx) nmw.appendChild(el("i", null, lnx)); row.appendChild(nmw); plw.appendChild(row); }); if (plw.firstChild) card.appendChild(plw);
     return card;
   }
   // the quick look's Scoring (3.72.0, DJ: "match the score boxes from the live feed"): every scoring play as the feed's box,
@@ -899,7 +913,7 @@
         if (firstDown || /Passing Touchdown|Rushing Touchdown/i.test(ty)) add(3, "Converted on " + ordN(sd), "good");
         else if (!/Touchdown/i.test(ty) && !(E.down === 1 && endT === offT)) add(3, "Stopped on " + ordN(sd), "bad");
       } else if (firstDown) add(7, "1st down");
-      var w = wpBy[pid]; if (w != null) { if (prevWp != null && Math.abs(w - prevWp) >= 0.10) { var up = w > prevWp ? "home" : "away"; add(4, "+" + Math.round(Math.abs(w - prevWp) * 100) + "% " + abbr(g, up), "swing"); } prevWp = w; }
+      var w = wpBy[pid]; if (w != null) { if (prevWp != null && Math.abs(w - prevWp) >= 0.10) { var up = w > prevWp ? "home" : "away"; add(4, "+" + Math.round(Math.abs(w - prevWp) * 100) + "% " + abbr(g, up), "swing"); t[t.length - 1].sd = up; } prevWp = w; }
       if (isPen && !/^penalty$/i.test(ty)) { var m = /PENALTY on [^,]+,\s*([^,]+?),\s*(\d+)\s*yards?/i.exec(tx), dec = /declined/i.test(tx), offs = /offsetting/i.test(tx);
         add(5, "Flag" + (m ? ": " + fdPenShort(m[1]) + (dec ? ", declined" : offs ? ", offsetting" : ", " + m[2] + " yds") : offs ? ": offsetting" : ""), "flag"); }
       var yte = Number(S.yardsToEndzone); if (sd && yte > 0 && yte <= 20) add(6, "Red zone", "rz");

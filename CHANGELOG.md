@@ -9,6 +9,14 @@ From 3.0.0 on, each release also says which iPhone app build in TestFlight goes 
 ## 4.67.1 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 
+Football Live feed: scores by the defense are in the right color (DJ, on Iowa's pick six: "Think the font color here is wrong").
+- When the defense or a return team scores, the whole card is the scoring team's color: title, tint, edge and banner. Also on turnovers and blocked kicks.
+- The win chance tag is in the color of the team it helped. It was always blue.
+- Interceptions and return touchdowns show who made the play first, with the return: "C. Buffington, 1 INT, 27-yd return TD". College interceptions never showed the defender before.
+
+## 4.67.1 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
 Explore: closing a fullscreen video keeps your place (DJ: "closing full screen took me to top of explore page").
 - On the unfolded Duo, turning the phone for a video made Slate switch between its one-page and two-page screens, which started the page over at the top. Slate now waits while a video is open, and goes back to the story you were on.
 - Closing the video with the phone still turned, then turning it back, keeps your place too.
