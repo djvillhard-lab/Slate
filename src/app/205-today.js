@@ -2,12 +2,19 @@
   // DJ, Dec 30, 2026: "the explore page should include stuff about today specifically"; "Maybe have them expandable"; "Mix
   // them throughout the stories". newsdeep/today-<day> (scripts/today.py, 4 AM Central) holds the cards, words and all: this
   // draws any card in it, its best item first (a favorite team's before others), the rest on a tap.
-  function dvDaily(wrap, i) {
+  // 4.45.2: a player ESPN has no photo of gets the team's logo. (A missing photo came back as nothing on the next draw, which stopped
+  // the page halfway: DJ's blank Explore.) And a card that can't be drawn is left out; the rest of the page still shows.
+  function tdFace(s, f, t) {
+    if (t && t.c1) s.style.setProperty("--c1", nlHex(t.c1));
+    s.appendChild(nwImg("https://a.espncdn.com/i/headshots/" + f + ".png", "", function () { s.className = "td-f lg"; return t ? teamBadge(t) : el("span"); }));
+  }
+  function dvDaily(wrap, i) { try { dvDaily1(wrap, i); } catch (e) { console.error(e); } }
+  function dvDaily1(wrap, i) {
     var p = "newsdeep/today-" + todayInHome(); nwSub(p); var c = ((nw.docs[p] || {}).cards || [])[i]; if (!c || !c.items || !c.items.length) return;
     var fav = c.items.filter(function (x) { return x.t && dvFav(x.t, x.lg); }), its = fav.concat(c.items.filter(function (x) { return fav.indexOf(x) < 0; })), a = its[0], key = "day-" + c.k, open = !!dv.open[key];
     var tm = function (x) { return x.t ? nwTeam(x.t, x.lg) : null; };
     var line = function (x) { return x.p + (x.at && x.v ? " Today: " + x.v + ", " + timeText(x.at).replace(" ", "\u00a0") + "." : ""); };
-    var pic = function (x) { if (x.y) return el("strong", "td-y", x.y); var t = tm(x), s = el("span", "td-f"); if (/^[a-z]+\/\d+$/.test(x.f || "")) { if (t && t.c1) s.style.setProperty("--c1", nlHex(t.c1)); s.appendChild(nwImg("https://a.espncdn.com/i/headshots/" + x.f.replace("/", "/players/full/") + ".png", "")); } else if (t) { s.className += " lg"; s.appendChild(teamBadge(t)); } else return null; return s; };
+    var pic = function (x) { if (x.y) return el("strong", "td-y", x.y); var t = tm(x), s = el("span", "td-f"); if (/^[a-z]+\/\d+$/.test(x.f || "")) { tdFace(s, x.f.replace("/", "/players/full/"), t); } else if (t) { s.className += " lg"; s.appendChild(teamBadge(t)); } else return null; return s; };
     var row = function (x, top) {
       var r = el("div", "td-r"), m = el("div", "td-m"), f = pic(x); if (f) r.appendChild(f);
       m.appendChild(el(top ? "h4" : "b", null, (top && x.lh) || x.h)); m.appendChild(el("p", null, line(x))); r.appendChild(m);

@@ -20,8 +20,8 @@
   }
   var DRC_HD = { nfl: "nfl", nba: "nba", wnba: "wnba", nhl: "nhl", mlb: "mlb", ncaaf: "college-football", ncaam: "mens-college-basketball", ncaaw: "womens-college-basketball" };
   function drcStar(x) {
-    var r = el("div", "td-r"), f = el("span", "td-f"), m = el("div", "td-m"), t = nwTeam(x.team, x.lg); if (t && t.c1) f.style.setProperty("--c1", nlHex(t.c1));
-    if (DRC_HD[x.lg] && /^\d+$/.test(x.id || "")) f.appendChild(nwImg("https://a.espncdn.com/i/headshots/" + DRC_HD[x.lg] + "/players/full/" + x.id + ".png", "")); else if (t) { f.className += " lg"; f.appendChild(teamBadge(t)); }
+    var r = el("div", "td-r"), f = el("span", "td-f"), m = el("div", "td-m"), t = nwTeam(x.team, x.lg);
+    if (DRC_HD[x.lg] && /^\d+$/.test(x.id || "")) tdFace(f, DRC_HD[x.lg] + "/players/full/" + x.id, t); else if (t) { f.className += " lg"; f.appendChild(teamBadge(t)); }
     r.appendChild(f); m.appendChild(el("b", null, x.name)); m.appendChild(el("p", null, x.line)); m.appendChild(el("p", "drc-w", [dvLgName(x.lg), dvShort(x.team), x.result + (x.opp ? " vs " + x.opp : "")].join(" · "))); r.appendChild(m); return r;
   }
   function dvRecap(wrap, top) {

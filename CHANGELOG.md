@@ -6,6 +6,11 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.45.2 (Dec 31, 2026)
+TestFlight: 4.41.1, no new build (web only)
+- Explore no longer goes blank after you open Born today (DJ: "expanded players birthdays and got this blank page"). ESPN has no photo of one of today's birthday players, and the missing photo stopped the page partway through its next update.
+- A player without a photo now shows the team's logo, there and in the day recap. If one of these cards about today ever fails again, only that card is left out.
+
 ## 4.45.1 (Dec 31, 2026)
 TestFlight: 4.41.1, no new build (web only)
 - Live feed, Slate's analysis (DJ: "an error from espn where they thought the extra point was good but it wasn't"): when ESPN corrects a score after a line was written, a line about the score comes down, or a new one takes its place. That goes for lines already on your screen.
