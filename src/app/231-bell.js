@@ -40,7 +40,7 @@
     return n <= 0 ? "Today" : n === 1 ? "Yesterday" : fmtDate(a, n < 7 ? { weekday: "short" } : { month: "short", day: "numeric" });
   }
   // the picks reminder, asked for when the slate draws (that is when its banner used to be made): the same rules as the banner
-  function bellPicks() { bpLoad(); gpLoad(); var c = dvNudge(true); BELL.pk = c ? c.querySelector("em").textContent : ""; }
+  function bellPicks() { bpLoad(); var c = dvNudge(true); BELL.pk = c ? c.querySelector("em").textContent : ""; }
   function bellItems() {
     var st = BELL.st || bellLoad(), now = Date.now(), old = now - BELL_DAYS * 86400000, out = [], dirty = false;
     function add(k, ic, t, s, o) {
@@ -61,13 +61,6 @@
     if (BELL.pk) add("picks:" + dvDay(), "pk", "Make today's picks", BELL.pk, { go: function () { dv.pv = "today"; dv.pd = ""; nl.story = null; tourExplore("play"); tourGo("news"); } });
     // yesterday's best plays, all day: the only way in, and the way back to the ranking, so ranked ones stay and count as read (DJ, Jan 1, 2027: "make picks a notification in alerts"). Loaded by 294-best-plays.js
     var bp = bpBell(); if (bp) { if (bp.done) st.seen[bp.key] = 1; add(bp.key, "bp", bp.t, bp.s, { go: bp.go }); }
-    // DJ only: a day without a Game of the day pick (gpBell, 239-gotd-pick.js). Reading it reads the days it names, so it lights again only for another day, or a pick that moved
-    var gd = gpBell(); if (gd) {
-      var gk = "gotd:" + gd.tokens.join("+"), tk = gd.tokens.map(function (x) { return "gotd." + x; });
-      tk.forEach(function (x) { if (!st.at[x]) { st.at[x] = now; dirty = true; } });
-      if (st.seen[gk]) tk.forEach(function (x) { if (!st.seen[x]) { st.seen[x] = 1; dirty = true; } }); else if (tk.every(function (x) { return st.seen[x]; })) st.seen[gk] = 1;
-      add(gk, "gd", gd.t, gd.s, { at: Math.max.apply(null, tk.map(function (x) { return st.at[x]; })), go: gd.go });
-    }
     var up = $("app-upd"), upv = up && up.dataset.up;
     if (upv) add("app:" + upv, "up", "iPhone app " + upv + " is ready", "Tap to update in TestFlight.", { go: function () { location.href = "itms-beta://"; } });
     if (tourFor() && !tourSeen() && !tour.open) add("tour:" + TOUR_REV, "tour", "A quick tour of Slate", "A quick walk through the app. Tap to start.", { nod: 1, go: function () { tourStart(false); } });
@@ -106,7 +99,7 @@
   }
   function bellSig(its) { return its.map(function (o) { return o.k + o.s + (BELL.st.seen[o.k] ? "" : "*"); }).join("|"); }
   function bellRead(ks) { ks.forEach(function (k) { BELL.st.seen[k] = 1; }); bellSave(); bellPaint(); if (FRD.data) frdDot(); }
-  var BELL_IC = { fr: "M5.8 8a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0-6.4 0M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M18 8v6M15 11h6", pk: "M4 12.5l5 5L20 6.5", bp: "M7 5l12 7-12 7z", gd: "M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z", up: "M12 4v11M7 10l5 5 5-5M5 20h14",
+  var BELL_IC = { fr: "M5.8 8a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0-6.4 0M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M18 8v6M15 11h6", pk: "M4 12.5l5 5L20 6.5", bp: "M7 5l12 7-12 7z", up: "M12 4v11M7 10l5 5 5-5M5 20h14",
     nw: "M12 3.5l2 6.5 6.5 2-6.5 2-2 6.5-2-6.5-6.5-2 6.5-2z", dj: "M4 10v4h3l8 4.5v-13L7 10zM18.5 9.5a4 4 0 0 1 0 5", tour: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M15.5 8.5l-2 5-5 2 2-5z" };
   function bellRow(o) {
     var r = el(o.go ? "button" : "div", "bl-it" + (BELL.st.seen[o.k] ? "" : " new")), ic = el("span", "bl-ic"), tx = el("span", "bl-tx");

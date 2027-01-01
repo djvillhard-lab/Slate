@@ -12,16 +12,13 @@ styles at the end of `styles/110-header-buttons.css`. Beside Search on every pag
 - Friend requests (Accept / No thanks) and new friends. Requests keep their banner too.
 - Make today's picks: same rules as the old banner (`dvNudge`), except that closing the banner doesn't hide it here (4.52.3). It appears once the day's list is out, about 6 AM Central; leaves once a pick is made or every game has started.
 - Yesterday's best plays: from when the set is out until the next one (`bpBell`, 294-best-plays.js). Everyone since Jan 1, 2027. Tapping opens the plays, or the ranking once you've ranked, which also marks it read.
-- Choose the Game of the day (4.77.0, DJ: "Make choose game of that day something for me in my alerts"): admin only (`gpBell`, 239-gotd-pick.js). One row while any day open in the
-  picker has no pick, naming the days; a tap opens the picker on the first. It took the place of the slate banner and has no end date. It lights again only for a newly open day, or when a chosen
-  game moves or is postponed (`gotdOpen` in `worker/gotd.js`, from `slates/moved`). Today counts until its Game of the day starts.
 - New iPhone version: stays until updated, even if its banner was closed (`#app-upd` `data-up`). Keeps its banner.
 - App tour: until taken.
 - Release notes (called "What's new in Slate" until 4.57.2): one row, always there (DJ: "Make what's new just one alert and selecting opens the release notes"). It opens the sheet's second
   page, Release notes: the `BELL_NEWS` lines by day, in plain words, with a link to the full history in Settings. It never alerts: no light, count or ring for anyone (4.60.1, DJ: "Release notes is alerting me. Don't do that for me or any users"). Its second line names the latest entry.
 - Notes from DJ: a row each.
 - Settings is a gear at the top of the list (DJ), Send feedback a link at the bottom.
-Score alerts are left out on purpose, so games don't bury messages.
+Score alerts are left out on purpose, so games don't bury messages. DJ's own Game of the day pick is still a banner (only he sees it).
 
 **Adding to What's new:** one line in `BELL_NEWS`, newest first, for a new feature everyone can use. Not fixes: on Dec 31 there
 were dozens of releases. An entry doesn't light the bell. A note from DJ: same list with `dj: 1`; he asks for it in chat.

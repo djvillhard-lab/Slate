@@ -3,7 +3,7 @@ Last updated: Nov 17, 2026, 3.77.0
 
 
 ## 4.50.0 (Jan 1, 2027): banners and the bell
-With the bell (`231-bell.js`, `docs/pages/bell.md`), only a new iPhone version, a friend request and a Game of the day that moved are banners. DJ's Game of the day pick (4.77.0), the tour, picks reminder and Send feedback are in the bell's list. Without the bell the old order stands.
+With the bell (`231-bell.js`, `docs/pages/bell.md`), only a new iPhone version, a friend request and DJ's Game of the day pick are banners. The tour, picks reminder and Send feedback are in the bell's list. Without the bell the old order stands.
 
 ## Done
 - 4.47.2 (DJ, Jan 1: "On finished slate, would still like to see the start time for each of the games"): `slDoneList` puts `.sl-st` ("11:00 AM · ") in front of

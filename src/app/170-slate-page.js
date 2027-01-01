@@ -255,13 +255,13 @@
     // from a square-grid button after Time | League; remembered on this phone (styles/109-slate-two.css)
     body.classList.toggle("sl2", slTwo());
     // One banner at a time (DJ, Dec 29). In order: a new iPhone version (#app-upd, in body.html), a friend request, a
-    // Game of the day that moved (mvCard), the app tour, today's picks, feedback (225-feedback.js). All that apply are drawn here and 050-ux-review.css shows only the first, so the next one is
+    // Game of the day that moved (mvCard), the app tour, DJ's Game of the day pick (239-gotd-pick.js, only he gets it), today's picks, feedback (225-feedback.js). All that apply are drawn here and 050-ux-review.css shows only the first, so the next one is
     // there as soon as the one above it goes.
     var td = state.date === todayInHome();
     // 4.50.0 (DJ, Jan 1): the tour, the picks reminder and Send feedback are in the bell's list instead (231-bell.js); they are
     // banners only where there is no bell
     var bl = bellOn(); if (bl) bellPicks();
-    [td && frdCard(), td && mvCard(), !bl && tourCard(), !bl && td && dvNudge(), !bl && td && sfbCard()].forEach(function (c) { if (c) body.appendChild(c); });
+    [td && frdCard(), td && mvCard(), !bl && tourCard(), td && gpCard(), !bl && td && dvNudge(), !bl && td && sfbCard()].forEach(function (c) { if (c) body.appendChild(c); });
     // until your settings (rules, teams) arrive, show the loading note rather than a slate built from the defaults
     var waitMine = (!state.settingsLoaded || (uid && !state.lineupLoaded)) && state.slateStatus !== "nodb";
     var lg = waitMine ? [] : lineupGames(), lgAll = lg, loading = (state.slateStatus !== "ready" && state.slateStatus !== "empty") || waitMine;

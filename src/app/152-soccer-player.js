@@ -10,7 +10,7 @@
     return o.slice(0, 8);
   }
   function scpHeld(C, sum, aid) {
-    var at = {}, n = { p: 0, f: 0, t: 0, i: 0, c: 0 }, end = C.ids.length; (sum.commentary || []).forEach(function (c) { if (c.play && c.play.id) at[String(c.play.id)] = 1; }); for (; end > 0 && !at[C.ids[end - 1]]; end--);
+    var n = { p: 0, f: 0, t: 0, i: 0, c: 0 }, end = scUpto(C, sum, true);
     C.ids.slice(0, end).forEach(function (id) { var p = C.by[id], ty = String((p.type || {}).text || "").toLowerCase(); if (String((((p.participants || [])[0] || {}).athlete || {}).id || "") !== aid) return; if (ty === "pass") { n.p++; if (p.fieldPositionX > 66.7) n.f++; } else if (ty === "tackle") n.t++; else if (ty === "interception") n.i++; else if (ty === "clear") n.c++; });
     return [[n.p, "Passes"], [n.f, "From the final third"], [n.t, "Tackles"], [n.i, "Interceptions"], [n.c, "Clearances"]].filter(function (x) { return x[0]; }).map(function (x) { return [String(x[0]), x[1]]; });
   }

@@ -34,7 +34,7 @@
   }
   function fdSig(sum) {  // what's on screen: the newest play, the clock, the score and the win probability
     var comp = ((sum.header || {}).competitions || [])[0] || {}, st = comp.status || {}, dr = sum.drives || {}, cur = dr.current || (dr.previous || [])[(dr.previous || []).length - 1] || {}, pl = (cur.plays || [])[(cur.plays || []).length - 1] || {};
-    return [(dr.previous || []).length, cur.id, (cur.plays || []).length, pl.id, pl.awayScore, pl.homeScore, st.displayClock, st.period, (st.type || {}).state, (comp.competitors || []).map(function (k) { return k.score; }).join("-"), (sum.winprobability || []).length, (sum.plays || []).length, hpPid((sum.plays || [])[(sum.plays || []).length - 1] || {}), (sum.commentary || []).length, (sum.keyEvents || []).length, String(((((sum.boxscore || {}).teams || [])[0] || {}).statistics || []).map(function (x) { return x.displayValue; })), fdMark(sum)].join("|");
+    return [(dr.previous || []).length, cur.id, (cur.plays || []).length, pl.id, pl.awayScore, pl.homeScore, st.displayClock, st.period, (st.type || {}).state, (comp.competitors || []).map(function (k) { return k.score; }).join("-"), (sum.winprobability || []).length, (sum.plays || []).length, hpPid((sum.plays || [])[(sum.plays || []).length - 1] || {}), (sum.commentary || []).length, (sum.scUp || {}).id, (sum.keyEvents || []).length, String(((((sum.boxscore || {}).teams || [])[0] || {}).statistics || []).map(function (x) { return x.displayValue; })), fdMark(sum)].join("|");
   }
   // ESPN goes back and corrects a play's words or a player's numbers with nothing else moving: one number for all of them, so the page redraws then too
   function fdMark(sum) {
@@ -117,7 +117,7 @@
       if (full && now - a.t > d + 300000 && ((((((sum.header || {}).competitions || [])[0] || {}).status || {}).type) || {}).state === "post") c = sum;  // over a while ago
       else if (full) {
         var c1 = ((c.header || {}).competitions || [])[0] || {}, c0 = ((sum.header || {}).competitions || [])[0] || {}, s1 = c1.status || {}, t1 = s1.type || {}; if (!t1.shortDetail) s1 = Object.assign({}, s1, { type: Object.assign({}, t1, { shortDetail: dhDetail(g.league, s1), detail: dhDetail(g.league, s1) }) });
-        c = Object.assign({}, sum, { header: Object.assign({}, sum.header, { competitions: [Object.assign({}, c0, { status: s1 })] }) });
+        c = Object.assign({}, sum, { scUp: null, header: Object.assign({}, sum.header, { competitions: [Object.assign({}, c0, { status: s1 })] }) });  // scUp: soccer's slim lines stop at the last card
       } else {  // the numbers that don't come from the plays stay as they were when you left, until the delay lets the new ones through
         var bs = sum.boxscore || {}, old = was || {}; c.held = true; c.boxWas = old.boxWas || (was ? was : { boxscore: {} }); c.leaders = old.leaders || []; c.videos = old.videos || []; c.boxscore = Object.assign({}, bs, { teams: (old.boxscore || {}).teams || [] });
       }
@@ -144,7 +144,7 @@
     var comp = ((sum.header || {}).competitions || [])[0] || {}, l = kept[n - 1] || {}, ids = {}; kept.forEach(function (c) { if (c.play) ids[String(c.play.id)] = 1; });
     var ck = (l.time || {}).displayValue || "", c2 = Object.assign({}, comp, { details: [], competitors: (comp.competitors || []).map(function (k) { return Object.assign({}, k, { score: String(at[k.homeAway === "home" ? "home" : "away"]), winner: false, shootoutScore: undefined }); }),
       status: Object.assign({}, comp.status || {}, { displayClock: ck, type: { state: "in", completed: false, name: "STATUS_IN_PROGRESS", shortDetail: ck, detail: ck } }) });
-    return Object.assign({}, sum, { commentary: kept, keyEvents: (sum.keyEvents || []).filter(function (k) { return ids[String(k.id)]; }), header: Object.assign({}, sum.header, { competitions: [c2] }) });
+    return Object.assign({}, sum, { scUp: null, commentary: kept, keyEvents: (sum.keyEvents || []).filter(function (k) { return ids[String(k.id)]; }), header: Object.assign({}, sum.header, { competitions: [c2] }) });
   }
   // DJ (Jan 1, 2027): "Delays could come in already optimized if delay is long enough for it". A football play that the delay lets through comes with the words and
   // yards ESPN has for it by now, not its first rough version. Which plays show, the score and the clock still follow the delay. Anything that happened

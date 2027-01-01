@@ -15,6 +15,18 @@ if (process.argv.includes("--goals")) {
   }
   console.log(c); process.exit();
 }
+if (process.argv.includes("--lines")) {
+  // how many entries a match has: full cards, and the slim lines between them. --show prints one match's lines
+  const t = fs.readFileSync(app + "152-soccer-quiet.js", "utf8"), g = fs.readFileSync(app + "041-espn-fast.js", "utf8"), i = g.indexOf("  function fastNorm");
+  const Q = new Function(src + "\n" + g.slice(i, g.indexOf("\n  }", i) + 4) + "\n" + t.slice(0, t.indexOf("  function scqStamp")) + "\nreturn { fastNorm, scqFind, scqPick };")(), rows = [], kinds = {};
+  for (const f of process.argv.slice(2).filter((x) => !x.startsWith("--"))) {
+    const j = JSON.parse(fs.readFileSync(f, "utf8")), nm = {}, l = (j.items || j).map(Q.fastNorm), C = { by: {}, ids: [] }; l.forEach((p) => { C.by[p.id] = p; C.ids.push(String(p.id)); const m = /^(.+?) \(/.exec(p.text || ""), a = ((p.participants || [])[0] || {}).athlete; if (a && m && !/^(goal|own|attempt|foul|corner|offside|substitution|var|delay|penalty)/i.test(m[1])) nm[a.id] = nm[a.id] || m[1]; });
+    const o = Q.scqPick(C, C.ids.length, nm), say = (x) => x.tx.map((y) => y.team ? "TEAM:" : y.b != null ? y.b : y).join(""); rows.push(o.length);
+    o.forEach((x) => { const k = x.tx.filter((y) => typeof y === "string").join("~").replace(/\d+/g, "N").slice(0, 26); kinds[k] = (kinds[k] || 0) + 1; }); const gaps = o.slice(1).map((x, n) => (x.at - o[n].at) / 1000).filter((x) => x < 600).sort((a, b) => a - b);
+    console.log(path.basename(f), "lines", o.length, "of", Q.scqFind(C, C.ids.length, nm).length, "typical gap", gaps[gaps.length >> 1] + "s"); if (process.argv.includes("--show")) o.forEach((x) => console.log("  ", x.min, say(x)));
+  }
+  console.log(Object.entries(kinds).sort((a, b) => b[1] - a[1]).slice(0, 40)); process.exit();
+}
 const files = process.argv.slice(2).filter((x) => x !== "--show"), show = process.argv.includes("--show"), n = { matches: 0, events: 0, cards: 0, shots: 0, own: 0, nospot: 0, saves: 0, savesOk: 0, lines: 0, wrong: 0, lonely: 0 }, bad = {}, seen = {};
 for (const f of files) {
   const s = JSON.parse(fs.readFileSync(f, "utf8")), raw = (s.commentary || []).filter((c) => c && (c.text || c.play)).map(api.scFill), evs = api.scOneFoul(raw), ix = api.scIndex(s); n.matches++; n.events += raw.length; n.cards += evs.length;

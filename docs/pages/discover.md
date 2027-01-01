@@ -156,7 +156,7 @@ DJ: "What is game of the day today for slate? It should be shown/tagged in the e
 
 ### DJ picks it himself (4.8.0, Dec 29, 2026)
 DJ: "I want to help manually pick the game of the day for the next amount of days that slates are generated. Hoping my edits or selections will help you going forward."
-- Admin only, on the page and the server. `239-gotd-pick.js` (sheet, an alert in the bell, a row in Settings > Account), `worker/gotd.js` (`/api/gotd`), `scripts/gotd.py`, called by `slates_work` in tick.py.
+- Admin only, on the page and the server. `239-gotd-pick.js` (sheet, slate banner, a row in Settings > Account), `worker/gotd.js` (`/api/gotd`), `scripts/gotd.py`, called by `slates_work` in tick.py.
 - `users/gotd-options`: written once after the morning build, today and three days ahead, every game in Slate's order. `top` = the 8 shown first, at most 3 a league. Reasons come from `why_of`, true of that game against the whole day.
 - 4.9.3 (DJ: "Show me the order in which slate has picked"): each row's number is its place in `games`, which is already in Slate's order. The short list skips numbers because of the 3-a-league cap, and says so.
 - 4.32.2 (DJ, Dec 31, chose "Yes, favor closer games" on a card): `closeness` adds +.05 (pick'em) to -.15 (rout) inside each group of `size_key`, 0 at a 7-point spread or with none out. `lines` reads the spreads from ESPN's scoreboard (football and basketball) whenever the order is made; they are never saved on a game. Basketball spreads only come out about a day ahead. His picks for Dec 30 to Jan 3 all match Slate's first choice. `GOTD_RULE` 7.
@@ -168,7 +168,7 @@ DJ: "I want to help manually pick the game of the day for the next amount of day
 - `users/gotd-picks`: DJ's choice per day with what Slate would have picked, the 8 he was shown, reason chips and a note. Private. `python3 scripts/gotd.py --report` prints it all (feedback reader key): read it before tuning `best_game` or `next_best`.
 - A later day's pick goes on in the morning build (`settle`), with that morning's records. No pick, or the game is gone from the day: Slate's own stands.
 - Today can change until the current pick or the new one starts. The worker patches only `gotd`, dropping every field of the old game; if the ten-minute run overwrites it, that run puts it back next time. `gotd` then has `by: "dj"` and `slate` (Slate's own pick). Make Picks keeps its listed games and adds the new one.
-- Our choices, not DJ's: the banner asked daily until Jan 13. SUPERSEDED in 4.77.0: an alert in the bell, no end date (`docs/pages/bell.md`). The sheet stays. Open: after about two weeks of picks, compare and tune.
+- Our choices, not DJ's: the banner asks daily while tomorrow has no pick, ahead of the Make Picks banner, and stops after Jan 13 (`GP_TILL`). The sheet stays. Open: after about two weeks of picks, compare and tune.
 
 ## Make Picks results by week (3.325.0, Dec 29)
 DJ: "It's difficult to view how I did on my picks over the week and by week and such. Rework that part of the app."

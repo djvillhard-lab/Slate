@@ -75,7 +75,7 @@
       comp.status = Object.assign({}, old, { clock: fast.st.clock, displayClock: fast.st.displayClock, period: fast.st.period, type: t });
       changed = old.displayClock !== fast.st.displayClock || old.period !== fast.st.period || (old.type || {}).state !== t.state || (old.type || {}).shortDetail !== t.shortDetail;
     }
-    if (sp === "soccer") { try { return scCoreMerge(sum, fast.core) || changed; } catch (e) { return changed; } }
+    if (sp === "soccer") { try { changed = scCoreMerge(sum, fast.core) || changed; if (fast.core && fast.core.ids.length) scqStamp(sum, fast.core); } catch (e) {} return changed; }
     var list = null, cur = null, drs = sum.drives || {};
     if (sp === "bball" || sp === "hockey") list = sum.plays;
     else if (sp === "football") { cur = drs.current || (drs.previous || [])[(drs.previous || []).length - 1]; list = cur && cur.plays; }

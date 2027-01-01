@@ -470,7 +470,7 @@
   function fdLastAt(sum) {
     var ps = (sum.plays || []).slice(), dr = sum.drives || {}; (dr.previous || []).concat(dr.current ? [dr.current] : []).forEach(function (d) { (d && d.plays || []).forEach(function (p) { ps.push(p); }); }); (sum.commentary || []).forEach(function (c) { if (c && c.play) ps.push(c.play); });  /* soccer (3.87.0) */
     var best = 0; ps.forEach(function (p) { var t = Date.parse(p.wallclock || ""); if (t > best) best = t; });
-    var lastP = ps[ps.length - 1]; return { t: best, key: ps.length + "|" + (lastP ? String(lastP.id || lastP.sequenceNumber || "") : "") };
+    var lastP = ps[ps.length - 1], u = sum.scUp && sum.scUp.at > best ? sum.scUp : null;  /* soccer: a slim line newer than the last card */ return { t: u ? u.at : best, key: ps.length + "|" + (u ? "l" + u.line : lastP ? String(lastP.id || lastP.sequenceNumber || "") : "") };
   }
   // 3.68.9 (DJ: "I expect it to reset to zero after a new play arrives"): ESPN's feed runs about 40 seconds behind its own clock, so the
   // timer counts from the moment a new play shows up on this page. Only the first look at a game, before any new play, uses ESPN's time.

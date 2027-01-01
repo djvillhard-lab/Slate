@@ -1,10 +1,8 @@
 // DJ picks the Game of the day (DJ, Dec 29, 2026). Admin only; the feedback reader key may list, so a later thread can learn from
 // the picks (scripts/gotd.py --report).
 //   POST /api/gotd {pass, action: "list"}                        → {days, picks, now: today's gotd}
-//   POST /api/gotd {pass, action: "picks"}                       → {picks: {day: {id, name}}, open}   today and later, for the row on the slate
+//   POST /api/gotd {pass, action: "picks"}                       → {picks: {day: {id, name}}}   today and later, for the row on the slate
 //   POST /api/gotd {pass, action: "pick", day, id, tags, note}   → {pick, live}   live: today's slate changed right away
-// open: [{day, was?}], the days that can be picked and have no pick of DJ's, for the alert in the bell (4.77.0). was: the game DJ had chosen, when it
-// moved to another day or was postponed (slates/moved, scripts/slates.py); that day then counts as not picked, here and in the picker.
 // The games come from users/gotd-options (scripts/gotd.py, after the morning build); picks are kept in users/gotd-picks. A pick for
 // a later day is put on that day's slate by the morning build. One for today replaces slates/<day>.gotd here, and only that field,
 // so it can't undo a save the ten-minute run is making; that run puts it back if its own save crossed this one.
@@ -26,44 +24,20 @@ async function curGotd(env, day) {
   return ((await r.json())[0] || {}).gotd || null;
 }
 
-// a few small values out of one document, never the whole thing: the options hold every game of four days
-async function docBits(env, path, select) {
-  const r = await fetch(`${SB}/rest/v1/docs?select=${encodeURIComponent(select)}&path=eq.${encodeURIComponent(path)}`, { headers: { apikey: env.SUPABASE_SECRET, Authorization: "Bearer " + env.SUPABASE_SECRET } });
-  if (!r.ok) throw new Error("Couldn't read the picks. Try again.");
-  return (await r.json())[0] || {};
-}
-// did this day lose this game? (a moved game can get "-2" on its new day; baseball's "-2" is a doubleheader's second game)
-export function gotdGone(moved, day, id) {
-  return Object.values((moved && moved.games) || {}).some((m) => m && m.from === day && m.to !== day && (m.id === id || (m.lg !== "mlb" && String(m.id).replace(/-\d+$/, "") === id)));
-}
-// DJ's picks that still stand, and the days still to choose
-export function gotdOpen(picks, moved, days) {
-  const live = {}, was = {};
-  for (const d of Object.keys(picks || {})) { if (!gotdGone(moved, d, picks[d].id)) live[d] = picks[d]; else was[d] = { id: picks[d].id, name: picks[d].name }; }
-  return { live, open: days.filter((d) => !live[d]).sort().map((d) => (was[d] ? { day: d, was: was[d] } : { day: d })) };
-}
-const addDays = (d, n) => new Date(Date.parse(d + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
-
 export async function gotdRoute(env, p, { whoIs, getDoc, patchDoc, json }, now = Date.now()) {
   p = p || {};
   const admin = !!p.pass && ((await whoIs(env, p.pass)) || {}).admin === true;
   if (!admin && !(p.action === "list" && p.key && (await shaHex(p.key)) === READER_HASH)) return json({ error: "Not allowed" }, 403);
   if (!env.SUPABASE_SECRET) return json({ error: "not set up" }, 503);
   if (p.action === "picks") {
-    const t = ctDay(now), four = [0, 1, 2, 3].map((n) => addDays(t, n));
-    const [pk, bits, mv] = await Promise.all([getDoc(env, "users/gotd-picks"), docBits(env, "users/gotd-options", four.map((d, i) => `d${i}:data->days->"${d}"->slate`).join(",")), getDoc(env, "slates/moved")]);
-    const o = gotdOpen((pk && pk.days) || {}, mv, four.filter((d, i) => bits["d" + i])), out = {};
-    for (const d of Object.keys(o.live)) if (d >= t) out[d] = { id: o.live[d].id, name: o.live[d].name };
-    return json({ ok: true, picks: out, open: o.open });
+    const all = ((await getDoc(env, "users/gotd-picks")) || {}).days || {}, out = {};
+    for (const d of Object.keys(all)) if (d >= ctDay(now)) out[d] = { id: all[d].id, name: all[d].name };
+    return json({ ok: true, picks: out });
   }
-  const today = ctDay(now), [opt, pk, cur, mv] = await Promise.all([getDoc(env, "users/gotd-options"), getDoc(env, "users/gotd-picks"), curGotd(env, today), getDoc(env, "slates/moved")]);
+  const today = ctDay(now), [opt, pk, cur] = await Promise.all([getDoc(env, "users/gotd-options"), getDoc(env, "users/gotd-picks"), curGotd(env, today)]);
   const days = {}, picks = (pk && pk.days) || {};
-  for (const d of Object.keys((opt && opt.days) || {}).sort()) if (d >= today) {
-    // the options are written once a morning: a game that has left the day since can't be chosen
-    const o = opt.days[d], games = o.games.filter((g) => !gotdGone(mv, d, g.id)), has = (id) => games.some((g) => g.id === id);
-    if (games.length) days[d] = games.length === o.games.length ? o : { ...o, games, top: o.top.filter(has), slate: has(o.slate) ? o.slate : games[0].id };
-  }
-  if (p.action === "list") { const o = gotdOpen(picks, mv, Object.keys(days)); return json({ ok: true, today, days, picks: admin ? o.live : picks, open: o.open, now: cur }); }
+  for (const d of Object.keys((opt && opt.days) || {}).sort()) if (d >= today) days[d] = opt.days[d];
+  if (p.action === "list") return json({ ok: true, today, days, picks, now: cur });
   if (p.action !== "pick") return json({ error: "bad request" }, 400);
 
   const day = String(p.day || ""), o = Object.hasOwn(days, day) ? days[day] : null, g = o && o.games.find((x) => x.id === String(p.id || ""));

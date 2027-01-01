@@ -4,7 +4,7 @@
   // With a delay on, only what came before the newest play shown is counted. Notes: docs/pages/live-feed.md.
   var SCT = { pick: {} }, SCT_TY = /^(pass|cross|take on|free kick|throw in|corner awarded|goal$|goal - .*|penalty - .*|shot .*)$/i;
   function sctCount(C, sum, held) {
-    var end = C.ids.length; if (held) { var at = {}; (sum.commentary || []).forEach(function (c) { if (c.play && c.play.id) at[String(c.play.id)] = 1; }); for (end = C.ids.length; end > 0 && !at[C.ids[end - 1]]; end--); }
+    var end = scUpto(C, sum, held);
     var o = { b: {}, goals: [], all: {}, late: {}, max: 0, last: -1, per: 0, n: 0, mins: 0 }, seq = [];
     for (var i = 0; i < end; i++) {
       var p = C.by[C.ids[i]], ty = String((p.type || {}).text || ""), per = Number((p.period || {}).number) || 0, v = Number((p.clock || {}).value), t = String((p.team || {}).id || ""); if (!t || !(per >= 1 && per <= 4) || isNaN(v)) continue;

@@ -9,9 +9,13 @@ From 3.0.0 on, each release also says which iPhone app build in TestFlight goes 
 ## 4.77.0 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 
-Only DJ's account (DJ: "Make choose game of that day something for me in my alerts"):
-- Choosing the Game of the day is now an alert in the bell, in place of the banner on the slate. It's one alert that names every day still to choose, and it leaves once they're all picked.
-- If a game DJ chose moves or is postponed, the alert comes back for that day, and that game can't be picked there anymore.
+Soccer Live feed: about twice as many entries (DJ: "Soccer live feed I expected more plays to come through now").
+- Slim lines now cover dribbles past a defender, tackles, interceptions, blocks, crosses and corners with who dealt with them, passes and runs into the box, long balls, switches, headers in the box, keepers coming out, and throw-ins near the box.
+- A passing run is one line that says where it went and who was in it: "Leeds: 15 passes in a row from midfield to the right wing, mostly Ampadu, Justin and Tanaka".
+- Each line has the team's color and the minute. Goals, shots, fouls, cards and subs keep their full cards, and Scoring is unchanged.
+- On 27 real matches that's about 225 entries a match, up from about 107, with something new about every 30 to 40 seconds of play.
+- Fixed: a new line could wait up to a minute to show, because the page only redrew for a new card or a new minute. "Last play" counts the slim lines too.
+- All of it follows your delay.
 
 ## 4.76.1 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
