@@ -113,9 +113,7 @@ html.wl-on .l5-pin, html.panes:not(.in-pane) .l5-pin { display: none !important;
 @media (min-width: 500px) and (orientation: portrait) { html[data-l5] .l5-sheet { zoom: 1.1; } }
 @media (prefers-reduced-motion: reduce) { .l5-sheet, .l5-scrim, .l5-b[aria-current="page"] { animation: none; } .l5-pin, .l5-b { transition: none; } }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .l5-bar, .l5-sheet, .l5-pin { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--card); border-color: var(--line); } }
-/* On TV: the right end of My TVs | Channels; Box Office: the right end of the day's line */
-html[data-l5day] #substrip.l5-has { display: flex !important; align-items: center; }
-html[data-l5day] #substrip.l5-has > .l5-day { margin-left: auto; }
+/* Box Office: the right end of the day's line */
 html[data-l5day] #mm-body > .mm-when.l5-has { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
 html[data-l5day] #games-body > .l5-row0 { gap: 8px; justify-content: flex-end !important; margin-top: 4px; }
 html[data-l5day] #games-body > .l5-row0 > .ag2-btn:not(#_) { margin: 0 !important; }

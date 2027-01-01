@@ -305,8 +305,8 @@
   function agPageKey() { return [state.date, state.league, state.agSt || "all", JSON.stringify(AG_LF), state.q || "", typeof state.gamesFilter === "string" ? state.gamesFilter : ""].join("|"); }
   var COLLAPSED = (function () { try { return JSON.parse(localStorage.getItem("slate-collapsed") || "{}") || {}; } catch (e) { return {}; } })();
   // 3.197.3 (DJ): every league on ALL is folded each time the app opens. A league you open stays open only until then
-  // (0 = "opened by hand", the only way a league section is open on ALL; On TV and Box Office use their own keys and only store 1)
-  Object.keys(COLLAPSED).forEach(function (k) { if (!COLLAPSED[k] && !/^(rk|tv):/.test(k)) delete COLLAPSED[k]; });
+  // (0 = "opened by hand", the only way a league section is open on ALL; Box Office uses its own keys and only stores 1)
+  Object.keys(COLLAPSED).forEach(function (k) { if (!COLLAPSED[k] && !/^rk:/.test(k)) delete COLLAPSED[k]; });
   // ---- 3.223.0 (DJ, Dec 11: "I want it obvious that these are games on today"): the page is named for its day ----
   // "Today", "Tomorrow", "Yesterday", the weekday within a week, else the date; the line under it says the date and how many
   // games are live (red), or how many there are when none is

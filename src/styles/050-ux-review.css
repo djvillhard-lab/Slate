@@ -62,7 +62,7 @@ nav.dock { flex-direction: row !important; align-items: flex-end !important; }
 nav.dock .dock-day, nav.dock .dock-sort { order: 0; }
 nav.dock .dock-back { order: 1; }
 nav.dock #menu-fab { order: 2; }
-/* 19: one date picker on All games and On TV: the bottom pill (in reach of the thumb) */
+/* 19: one date picker on All games: the bottom pill (in reach of the thumb) */
 #dates { display: none !important; }
 /* 20: layout thresholds */
 #teams-body .tcards, html:not(.duo) #teams-body .tcards { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)) !important; }

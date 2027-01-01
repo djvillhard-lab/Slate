@@ -69,7 +69,7 @@
     // today reads "Today's Slate" until 5 PM, then "Tonight's Slate" (the page re-renders every minute, so it flips on its own);
     // after midnight, while last night's slate is held because a game is still on, it stays "Tonight's Slate" (3.245.2)
     var slateTitle = state.date === today ? (new Date().getHours() < 17 && today === calInHome() ? "Today's Slate" : "Tonight's Slate") : named ? dl.charAt(0).toUpperCase() + dl.slice(1) + "'s Slate" : shortDate;
-    $("title-t").textContent = v === "news" ? "Explore" : v === "settings" ? setTitle() : v === "notify" ? "Alerts and email" : v === "tv" ? "On TV" : v === "games" ? agDayTitle() : v === "rules" ? "Slate rules" : v === "game" ? "Matchup" : v === "feed" ? "Live feed" : v === "moments" ? "Box Office" : v === "teams" ? "Teams" : v === "standings" ? "Standings" : v === "stats" ? "Stats" : v === "team" ? "Team" : v === "tabs" ? "Edit tabs" : slateTitle;
+    $("title-t").textContent = v === "news" ? "Explore" : v === "settings" ? setTitle() : v === "notify" ? "Alerts and email" : v === "games" ? agDayTitle() : v === "rules" ? "Slate rules" : v === "game" ? "Matchup" : v === "feed" ? "Live feed" : v === "moments" ? "Box Office" : v === "teams" ? "Teams" : v === "standings" ? "Standings" : v === "stats" ? "Stats" : v === "team" ? "Team" : v === "tabs" ? "Edit tabs" : slateTitle;
     $("l-title-t").textContent = slateTitle;
     var tl = $("title"); if (tl) tl.classList.add("has-brand");
     $("btn-rules").hidden = v !== "lineup"; $("btn-copy").hidden = v !== "lineup"; $("btn-find").hidden = !$("view-" + v);  // 3.119.0: Search on every page
@@ -80,13 +80,13 @@
     ["l-btn-settings", "l-btn-more", "l-btn-refresh"].forEach(function (id) { var x = $(id); if (x) x.hidden = true; });
     $("title-d").hidden = isDuo || v !== "lineup";
     // every page's header has the same second line (3.31.0): the slate's date picker, the day for a page that shows
-    // one day (All games, On TV, Box Office), blank elsewhere, so the mark, the name and the line under the header
+    // one day (All games, Box Office), blank elsewhere, so the mark, the name and the line under the header
     // sit in the same spots on every page and side by side on the open Duo
     var sub = $("title-sub");
     if (sub) {
       var subOn = $("title-d").hidden; sub.hidden = !subOn;
       var dd0 = v === "moments" && typeof mm !== "undefined" && mm.date ? mm.date : state.date;
-      var hasDay = subOn && (v === "games" || v === "tv" || v === "moments");
+      var hasDay = subOn && (v === "games" || v === "moments");
       sub.textContent = hasDay ? fmtDate(dd0, { weekday: "short" }) + ", " + fmtDate(dd0, { month: "short", day: "numeric" }) : "";
       if (hasDay && v === "games") agDaySub(sub);  // 3.223.0: "Fri, Dec 11 · ● 20 live · 41 games"
       // a page without a second line gets a one-line header: the mark sized to the name and level with it, no blank row (3.44.0)
@@ -151,18 +151,10 @@
         ss.appendChild(b);
       });
     }
-    if (v === "tv") {
-      [["setups", "My TVs"], ["channels", "Channels"]].forEach(function (o) {
-        var b = el("button", "cf-tab", o[1]); b.type = "button";
-        b.setAttribute("aria-pressed", state.tvFilter === o[0] ? "true" : "false");
-        b.addEventListener("click", function () { tvPick(o[0]); });
-        ss.appendChild(b);
-      });
-    }
     var ssNew = ss.innerHTML !== ssR.innerHTML;
     if (ssNew) { ssR.textContent = ""; while (ss.firstChild) ssR.appendChild(ss.firstChild); }
     ss = ssR;
-    ss.hidden = !(showConf || v === "tv" || (v === "games" && state.league === "all")) || !ss.childNodes.length;
+    ss.hidden = !(showConf || (v === "games" && state.league === "all")) || !ss.childNodes.length;
     // a redraw used to snap the row back to its start, hiding the filter you'd just picked: keep the row where it was,
     // then make sure the picked one is in view (3.52.9)
     if (!ss.hidden && ssNew) { ss.scrollLeft = ssX; var ssOn = ss.querySelector('[aria-pressed="true"]'); if (ssOn) try { ssOn.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e) {} }
@@ -186,15 +178,15 @@
     var ci = document.createElement("input"); ci.type = "date"; ci.value = state.date; ci.setAttribute("aria-label", "Pick a date"); ci.className = "cal-in";
     ci.addEventListener("change", function () { if (ci.value) setDate(ci.value); });
     cal.appendChild(ci); cal.classList.add("dpick"); ds.appendChild(cal);
-    ds.hidden = v !== "games" && v !== "tv";
+    ds.hidden = v !== "games";
 
     if (v === "news" && $("view-news").hidden) nw.back = true; $("view-news").hidden = v !== "news";
     var ns2 = $("nav-settings2"); if (ns2) { if (v === "settings" || v === "notify" || v === "rules") ns2.setAttribute("aria-current", "page"); else ns2.removeAttribute("aria-current"); }
-    ["lineup", "rules", "games", "moments", "teams", "standings", "stats", "tv", "news"].forEach(function (k) { var b = $("nav-" + k); if (!b) return; if (v === k || (k === "teams" && v === "team")) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+    ["lineup", "rules", "games", "moments", "teams", "standings", "stats", "news"].forEach(function (k) { var b = $("nav-" + k); if (!b) return; if (v === k || (k === "teams" && v === "team")) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     placeMenuPop(); $("menu-pop").hidden = !state.menuOpen; $("menu-scrim").hidden = !state.menuOpen; $("menu-fab").setAttribute("aria-expanded", state.menuOpen ? "true" : "false");
     $("view-rules").hidden = v !== "rules"; $("view-game").hidden = v !== "game"; $("view-feed").hidden = v !== "feed"; $("view-moments").hidden = v !== "moments"; $("view-teams").hidden = v !== "teams"; $("view-standings").hidden = v !== "standings"; $("view-stats").hidden = v !== "stats"; $("view-tabs").hidden = v !== "tabs"; $("view-team").hidden = v !== "team";
     var cnt = lineupGames().length, nc = $("nav-count"); nc.textContent = String(cnt); nc.hidden = !cnt;
-    $("view-lineup").hidden = !isDuo && v !== "lineup"; $("view-games").hidden = v !== "games"; $("view-tv").hidden = v !== "tv"; $("view-settings").hidden = v !== "settings"; $("view-notify").hidden = v !== "notify";
+    $("view-lineup").hidden = !isDuo && v !== "lineup"; $("view-games").hidden = v !== "games"; $("view-settings").hidden = v !== "settings"; $("view-notify").hidden = v !== "notify";
   }
   function renderFoot() {
     // the newest of the listings, scores and previews: when the page's data last changed hands
@@ -319,6 +311,6 @@
     // a hidden page is redrawn when it's opened (every way of opening a page calls render). Before, each live score
     // update rebuilt all fourteen pages, which froze taps for a moment on a phone with 20 live games.
     var on = function (v) { var sc = $("view-" + v); return !sc || !sc.hidden; };
-    if (on("lineup")) renderLineup(); if (on("rules")) renderRules(); if (on("game")) renderGame(); if (on("feed")) renderFeed(); if (on("moments")) renderMoments(); if (on("teams")) renderTeams(); if (on("standings")) renderStandings(); if (on("stats")) renderStats(); if (on("team")) renderTeam(); if (on("tabs")) renderTabs(); if (on("games")) renderGames(); if (on("tv")) renderTV(); if (on("news")) renderNews(); if (on("settings")) renderSettings(); if (on("notify") || on("settings")) renderNotify();  // its Settings row lives on Settings
+    if (on("lineup")) renderLineup(); if (on("rules")) renderRules(); if (on("game")) renderGame(); if (on("feed")) renderFeed(); if (on("moments")) renderMoments(); if (on("teams")) renderTeams(); if (on("standings")) renderStandings(); if (on("stats")) renderStats(); if (on("team")) renderTeam(); if (on("tabs")) renderTabs(); if (on("games")) renderGames(); if (on("news")) renderNews(); if (on("settings")) renderSettings(); if (on("notify") || on("settings")) renderNotify();  // its Settings row lives on Settings
     renderFoot(); renderBack(); if (on("lineup")) { alignSides($("lineup-body")); fitScores($("lineup-body")); } }); }
 

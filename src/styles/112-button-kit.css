@@ -9,23 +9,21 @@
    :not(#_) repeats beat the id-based !important rules in 050/070/100, as 100-glass.css does. */
 
 /* 1. capsules: one height */
-html .g-feed:not(#_):not(#_), html .myb-chip:not(#_):not(#_), html .gv-act:not(#_):not(#_), html .csp-c:not(#_):not(#_),
-html .tvs-pill:not(#_):not(#_), html .tvs-row .tvs-sw:not(#_):not(#_), html .tvs-row .chwatch:not(#_):not(#_), html .tvs-acts .rlink:not(#_):not(#_) {
+html .g-feed:not(#_):not(#_), html .myb-chip:not(#_):not(#_), html .gv-act:not(#_):not(#_), html .csp-c:not(#_):not(#_) {
   height: calc(32px / var(--z, 1)) !important; min-height: 0 !important; box-sizing: border-box !important;
   display: inline-flex !important; align-items: center !important; justify-content: center;
   padding-top: 0 !important; padding-bottom: 0 !important; border-radius: 999px !important; font-size: 13px !important; line-height: 1 !important;
 }
 /* the ones that were squared boxes, outlines or green words get the capsule's glass and ink */
-html .myb-chip:not(#_):not(#_), html .tvs-row .tvs-sw:not(#_):not(#_), html .tvs-row .chwatch:not(#_):not(#_), html .tvs-acts .rlink:not(#_):not(#_) {
+html .myb-chip:not(#_):not(#_) {
   background: var(--lg-fill) !important; border: 1px solid var(--lg-edge) !important; box-shadow: var(--lg-hi) !important; color: var(--ink) !important;
   padding-left: 12px !important; padding-right: 12px !important; font-weight: 800;
 }
 html .gv-act:not(#_):not(#_) { color: var(--ink) !important; }
 html .gv-act:not(#_):not(#_) svg { color: var(--accent); }
-/* 44-point tap area on the ones that had none of their own (Swap, the TV picker) */
-html .tvs-row .tvs-sw, html .tvs-pill, html .csp-c, html .myb-chip { position: relative; }
-html .tvs-row .tvs-sw::after, html .tvs-pill::after, html .csp-c::after, html .myb-chip::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: calc(44px / var(--z, 1)); transform: translateY(-50%); }
-html .tvs-top .tvs-acts { gap: 8px !important; margin-top: 0 !important; align-items: center !important; }
+/* 44-point tap area on the ones that had none of their own */
+html .csp-c, html .myb-chip { position: relative; }
+html .csp-c::after, html .myb-chip::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: calc(44px / var(--z, 1)); transform: translateY(-50%); }
 
 /* 2. one main action per screen. The matchup page: the Live feed block is it while there is one, and Claude's button goes quiet */
 html .gv-head .feed-go:not(#_):not(#_):not(#_) { border-radius: 16px !important; }
@@ -38,7 +36,7 @@ html .fd-chip.on:not(#_):not(#_) { border-color: var(--lg-edge) !important; back
 /* 3.184.2: the kit's display above must not bring back a button another rule hides. The corner Feed button is hidden
    while a card is open (050-ux-review.css; the open card has its own Live feed row), and [hidden] always wins. */
 html .g.panel.has-feed:has(> .tray) > .g-feed:not(#_):not(#_),
-html :is(.g-feed, .myb-chip, .gv-act, .csp-c, .tvs-pill, .tvs-sw, .chwatch, .rlink)[hidden]:not(#_):not(#_) { display: none !important; }
+html :is(.g-feed, .myb-chip, .gv-act, .csp-c, .rlink)[hidden]:not(#_):not(#_) { display: none !important; }
 
 /* 5. Claude's two buttons, the same everywhere (3.190.0; built by clGoBtn / clReBtn in src/app/080-claude.js).
    Generate = the .cl-go block above, where the write-up will go. Regenerate = this capsule, at the right end of the

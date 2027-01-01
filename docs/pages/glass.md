@@ -10,7 +10,7 @@ Code: `src/styles/100-glass.css` only (loaded last in `src/shell.html`). No JS.
   second-row filters (`.substrip`) as plain words with the accent, Time/League, Board and Live as glass pills.
 
 - Part 2, 3.126.0: painted capsules for buttons on cards and pages (`.g-feed`, `.gv-act`, `.myb-chip`, `.outline`,
-  `.chwatch`, `.csp-c`, `.fd-scf`, `.nx-all`, `.tray-acts button`, `.ta-nt`, On TV's `.tv-bar .rlink`); the main action
+  `.csp-c`, `.fd-scf`, `.nx-all`, `.tray-acts button`, `.ta-nt`); the main action
   at 16px with a lit edge (`.full-mu`, `.feed-go`, `.cl-go`, `.nx-go`); capsule fields and pickers (`input.field`,
   `input.search`, `select.sel`); segmented choices (`.seg`) as capsules; a glass switch track (`.switch`); the Live
   feed's switcher (`.fd-strip.fd-filt`) as a capsule with a lit lozenge.

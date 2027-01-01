@@ -37,10 +37,10 @@
     // the strip's buttons: the same things the menu does
     go: function (v) {
       if (state.menuOpen) state.menuOpen = false;
-      if (v === "lineup") setView("lineup");
+      if (v === "lineup" || v === "tv") setView("lineup");   // "tv": On TV is gone (4.41.0), but iPhone builds up to 4.28.2 still have its button in the Classic menu
       else if (v === "games") { state.gamesLive = false; menuGo("games"); }
       else if (v === "moments") { mm.date = null; mm.picked = false; menuGo("moments"); }
-      else if (v === "teams" || v === "standings" || v === "stats" || v === "tv" || v === "news") menuGo(v);
+      else if (v === "teams" || v === "standings" || v === "stats" || v === "news") menuGo(v);
       else if (v === "settings") { openSub("settings"); showCost(); }
       renderTop(); nativeSync();
     },
@@ -170,7 +170,6 @@
       if (isDuo && target.closest("#pane-l")) return "day";
       if (state.view === "games" && !target.closest(".tray, nav.dock, .menu-pop") && (belowStrip("#strip", t) || target.closest("#view-games"))) return "league";
       if (state.view === "moments" && !target.closest("nav.dock, .menu-pop") && (belowStrip(".mm-strip", t) || target.closest("#view-moments"))) return "mm";
-      if (state.view === "tv" && !target.closest(".tray, nav.dock, .menu-pop") && (belowStrip("#substrip", t) || target.closest("#view-tv"))) return "tv";
       if (state.view === "feed") return "feed";
       if (state.view === "news") return nw.deep ? null : "news";  // 3.82.0 (DJ): News swipes between its tabs, never Back  // left: next live game; right: the game before, or back from the first one
       if ((state.view === "standings" || state.view === "stats") && !state.backTo) return null;  // 3.234.0: from the hammer, like Teams, no swipe Back; opened from a team or matchup, a swipe goes back there (the league rows are left out above)
@@ -207,7 +206,6 @@
       if (mode === "day") return slideKids($("lineup-body"));
       if (mode === "league") return slideKids($("games-body"));
       if (mode === "mm") return slideKids($("mm-body"));
-      if (mode === "tv") return slideKids($("tv-body"));
       if (mode === "feed") return fdKids();
       if (mode === "news") return slideKids($("nw-body"));
       if (mode === "back" || mode === "page") { var v = $("view-" + state.view); return v ? [v] : []; }
@@ -220,7 +218,7 @@
       each(list, function (el2) { el2.style.transition = "transform .18s cubic-bezier(.2,.8,.2,1), opacity .18s"; el2.style.transform = ""; el2.style.opacity = ""; });
       setTimeout(function () { clearDrag(list); }, 200);
     }
-    function where() { return [state.view, state.date, state.league, state.tvFilter, mm.lg, mm.date, state.feedId, nw.lg].join("|"); }
+    function where() { return [state.view, state.date, state.league, mm.lg, mm.date, state.feedId, nw.lg].join("|"); }
     document.addEventListener("touchmove", function (e) {
       if (x0 === null || REDUCED) return;
       var t = e.touches[0], dx = t.clientX - x0, dy = t.clientY - y0;
@@ -255,7 +253,6 @@
         else if (mode === "page") n3Page(dx < 0 ? 1 : -1);
         else if (mode === "league") swipeFilter(dx < 0 ? 1 : -1);
         else if (mode === "mm") mmSwipe(dx < 0 ? 1 : -1);
-        else if (mode === "tv") tvSwipe(dx < 0 ? 1 : -1);
         else if (mode === "news") nwSwipe(dx < 0 ? 1 : -1);
         else if (mode === "feed") { if (!fdSwipe(dx < 0 ? 1 : -1) && dx > 0) goBack(); }
         else { slideDir = dir; setDate(shiftDate(state.date, dx < 0 ? 1 : -1)); }

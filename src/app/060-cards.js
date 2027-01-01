@@ -25,7 +25,7 @@
     return ln;
   }
 
-  // ---------- the game strip (one design for Slate, All games and On TV) ----------
+  // ---------- the game strip (one design for Slate and All games) ----------
   function starIcon(on) { var s = icon(on ? "star" : "star-o"); return s; }
   function teamLine(g, s) {
     var sc = state.showScores ? scoreOf(g) : null;

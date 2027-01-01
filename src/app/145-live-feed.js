@@ -494,7 +494,7 @@
     j.setAttribute("aria-hidden", "true"); return j;
   }
   // Watching the game from its feed (DJ). 3.70.1 had an "On ESPN" row with a Watch button under the score bar; 3.72.1 (DJ, with a screenshot): the
-  // channel sits under the quarter inside the score bar with a small play arrow, and tapping it opens the app (watchLink, as on the cards and On TV).
+  // channel sits under the quarter inside the score bar with a small play arrow, and tapping it opens the app (watchLink, as on the cards).
   // The first channel Slate can open; a channel it can't open shows as plain text. Live games only.
   function fdWatch(g, over) {
     if (over) return null; var tv = (g.tv || []).filter(Boolean); if (!tv.length) return null;

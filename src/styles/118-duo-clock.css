@@ -9,7 +9,7 @@
 /* Today's Slate: Time / League / grid / Live row (about 120-150 points down) */
 html[data-native].side-col.own-clk:not(.duo) #lineup-body .lo-row:not(#pane-l .lo-row) { padding-right: 0 !important; }
 
-/* text links (On TV's Rules and Edit, Teams' Edit order, Reset...) and Worth a look's close button: none sit by the clock */
+/* text links (Teams' Edit order, Reset...) and Worth a look's close button: none sit by the clock */
 html[data-native].side-col.own-clk:not(.duo) .rlink:not(#pane-l .rlink),
 html[data-native].side-col.own-clk:not(.duo) .wal-x:not(#pane-l .wal-x) { margin-right: 0; }
 

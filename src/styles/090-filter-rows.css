@@ -1,5 +1,5 @@
-/* Filter rows, 3.65.x (DJ asked): the second row of filters (conferences and "Top-10 team" on All games, the
-   channel filters on On TV, "Ranked teams" in Box Office) uses the same look as the league tabs above it, only
+/* Filter rows, 3.65.x (DJ asked): the second row of filters (conferences and "Top-10 team" on All games,
+   "Ranked teams" in Box Office) uses the same look as the league tabs above it, only
    smaller: the same wide bold type, muted until picked, ink when picked, and the same 3px accent bar with rounded
    top corners, as wide as the word and sitting on the row's hairline. Left-aligned, All first (3.52.10). */
 html .substrip { gap: 16px; padding-top: 0 !important; padding-bottom: 0 !important; align-items: stretch; }

@@ -10,7 +10,6 @@ Last updated: Nov 16, 2026, 3.64.1
   - the iPhone app's menu: `SlateAxeIcon` in `ios/Slate/RootView.swift` (symbol name `slate.axe`);
   - the Home Screen icon: `icon.svg`, rendered to `icon.png` (180) and `ios/.../AppIcon-1024.png` (headless Chromium).
 - iPhone app menu: the page you're on has a disc behind it; on Sunday Paper it's white on dark green (build 40).
-- On TV in the web menu is an outline like the other icons.
 
 ## Open
 - The Swift icon was written without a compiler or a phone to check it on. Look at build 40's menu on DJ's Duo.

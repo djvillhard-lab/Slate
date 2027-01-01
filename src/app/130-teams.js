@@ -201,7 +201,7 @@
     return c;
   }
   var BROWSE = [["NFL", "NFL"], ["NBA", "NBA"], ["MLB", "MLB"], ["NHL", "NHL"], ["Premier League", "EPL"], ["MLS", "MLS"], ["College", "College"], ["WNBA", "WNBA"], ["La Liga", "LIGA"], ["Serie A", "SA"], ["Bundesliga", "BUN"], ["Ligue 1", "L1"]];
-  // All games tabs: their order, and which leagues show at all (hidden ones also drop out of On TV)
+  // All games tabs: their order, and which leagues show at all
   function tabName(k) { return k === "fav" ? "My teams" : k === "all" ? "All games" : (LEAGUES[k] || EV_SPORTS[k]).name; }
   function renderTabs() {
     var body = $("tabs-body"); if (!body) return; body.textContent = "";
@@ -209,7 +209,7 @@
     var hid = state.hiddenLeagues || [], ord = state.gamesOrder || [];
     var keys = ["fav", "all"].concat(ORDER, EV_ORDER);  // golf, TGL and F1 too (3.307.0)
     keys = keys.map(function (k, i) { var j = ord.indexOf(k); return [j === -1 ? 1e3 + i : j, k]; }).sort(function (a, b) { return a[0] - b[0]; }).map(function (x) { return x[1]; });
-    body.appendChild(el("p", "hint tabs-hint", "Arrange the tabs across the top of All games. Switch a league off to hide it there and in On TV; games your teams play always show."));
+    body.appendChild(el("p", "hint tabs-hint", "Arrange the tabs across the top of All games. Switch a league off to hide it there; games your teams play always show."));
     var list = el("div", "tabs-list");
     keys.forEach(function (k, i) {
       var off = hid.indexOf(k) !== -1, r = el("div", "tabrow" + (off ? " off" : ""));

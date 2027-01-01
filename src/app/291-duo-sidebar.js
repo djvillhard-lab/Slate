@@ -13,7 +13,7 @@
   var SD = { on: false, last: "" };
   // [page, name, Apple's symbol]; "slate.axe" is Slate's own hammer, drawn by the app
   var SD_TABS = [["news", "Explore", "safari"], ["lineup", "Slate", "slate.axe"], ["games", "All games", "list.bullet.rectangle"]];
-  var SD_MORE = [["standings", "Standings", "list.number"], ["stats", "Stats", "chart.bar"], ["moments", "Box Office", "ticket"], ["tv", "On TV", "tv"], ["teams", "Teams", "tshirt"]];
+  var SD_MORE = [["standings", "Standings", "list.number"], ["stats", "Stats", "chart.bar"], ["moments", "Box Office", "ticket"], ["teams", "Teams", "tshirt"]];
   function sdCan() { var n = n3HostNative(); return !!(n && n.sidebar); }   // this iPhone app build can draw it
   function sdPref() { try { return localStorage.getItem("slate-labs-side") === "1"; } catch (e) { return false; } }
   function sdForced() { var n = n3HostNative(); return !!(n && n.sidebar === "test"); }   // the simulator check (a debug build only)

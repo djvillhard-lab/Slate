@@ -19,7 +19,7 @@
     }
     var main = el(pick ? "span" : "div", "g-main");
     var ng = noteShort(g.note);   // 3.89.2: the league line fits; a two-legged tie's aggregate is in the one-liner instead
-    if (opts.league || mode === "lineup" || mode === "tv") {
+    if (opts.league || mode === "lineup") {
       var ln = leagueLine(ng !== g.note ? Object.assign({}, g, { note: ng }) : g, true);
       // 3.176.1 (DJ: "looks great for duo, looks crowded on regular iphone"): with a tournament name, a regular iPhone shows the
       // league's short tag (CBB, WCBB) in place of "College Hoops", so the name fits on one line more often (CSS: html.iphone)

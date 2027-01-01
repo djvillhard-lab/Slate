@@ -5,7 +5,7 @@
     SLATE_PASS=... python3 scripts/shots.py game:Raiders feed:Raiders --sizes folded,iphone
     SLATE_PASS=... python3 scripts/shots.py lineup --scroll .sl-bets       (scroll an element into view first)
     SLATE_PASS=... python3 scripts/shots.py settings --click "#set-sfb"    (tap a button first, e.g. to open a sheet)
-    python3 scripts/shots.py lineup tv --text xl --tomorrow --full          (no passcode: read-only, saves are blocked)
+    python3 scripts/shots.py lineup games --text xl --tomorrow --full          (no passcode: read-only, saves are blocked)
     SLATE_PASS=... python3 scripts/shots.py games --league WCBB --filter "Both ranked"   (a league tab, then a filter in the row under it)
     python3 scripts/shots.py lineup --gate                                  (the log-in page; --gate invite = the sign-up page)
     SLATE_PASS=... python3 scripts/shots.py settings --readonly --name welcome-2 --eval "document.querySelector('#acct button').click(); document.querySelector('.wl-next').click()"
@@ -26,7 +26,7 @@ upcoming games), --full (the whole page, not just the first screen), --wait seco
 --ice 1451 (the hockey Live feed's power play line as if the NHL sent that: away goalie, away skaters, home skaters, home goalie),
 --safari (the website in Safari on an iPhone, not the app; invites get a pretend TestFlight link).
 
-Pages: any view SlateApp.go() opens (lineup, games, tv, teams, moments, best, news, settings, notify, rules),
+Pages: any view SlateApp.go() opens (lineup, games, teams, moments, best, news, settings, notify, rules),
 plus game:<team> (that game's matchup page), look:<team> (its quick look on All games) and feed:<team> (its Live feed), found on All games by team name.
 
 Sizes (--sizes, default all of them):

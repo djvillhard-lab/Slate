@@ -7,8 +7,8 @@
   // its header. The old layout is kept whole: Settings > Look and text size > Navigation > Classic menu.
   // The iPhone app draws its own menu button, so this layout only runs there on builds that can hand the bottom of the
   // screen to the page (SLATE_NATIVE.webNav); older builds stay on the Classic menu by themselves.
-  var N3_PAGES = ["news", "lineup", "games"], N3_MORE = [["moments", "Box Office"], ["tv", "On TV"], ["teams", "Teams"], ["standings", "Standings"], ["stats", "Stats"]];  // 3.234.0 (DJ): Standings joins them  // 3.129.3 (DJ): Settings moved to a button beside Search
-  var N3_UNDER = ["moments", "tv", "teams", "standings", "stats", "settings"];
+  var N3_PAGES = ["news", "lineup", "games"], N3_MORE = [["moments", "Box Office"], ["teams", "Teams"], ["standings", "Standings"], ["stats", "Stats"]];  // 3.234.0 (DJ): Standings joins them  // 3.129.3 (DJ): Settings moved to a button beside Search
+  var N3_UNDER = ["moments", "teams", "standings", "stats", "settings"];
   var N3 = { row: false, filt: false, el: null, sig: "", fsig: "", told: null };
   function n3Pref() { try { return localStorage.getItem("slate-nav") === "classic" ? "classic" : "three"; } catch (e) { return "three"; } }
   function n3HostNative() { if (!PANE) return NATIVE; try { return window.parent.slateHostNative(); } catch (e) { return NATIVE; } }
@@ -23,7 +23,7 @@
     if (v === "news") return !(typeof nw !== "undefined" && nw.deep) && !(typeof nlOpen === "function" && nlOpen());   // an opened News story or section is a page you opened: Back instead of the bar
     if (v === "settings") return !state.setPage;
     if (v === "standings" || v === "stats") return !state.backTo;  // 3.234.0: opened from a team page or a matchup, it shows Back to there instead
-    return v === "lineup" || v === "games" || v === "tv" || v === "teams" || v === "standings" || v === "moments";
+    return v === "lineup" || v === "games" || v === "teams" || v === "standings" || v === "moments";
   }
   // the filter button: All games on the iPhone Duo (folded, or a side of the unfolded screen)
   // 3.129.x (DJ, Nov 23): News too, in place of its row of tabs (Press Box and the leagues), not inside a breakdown
@@ -37,7 +37,7 @@
   // the day arrows (3.129.1, DJ: one tap, never two): the slate gets a glass pair of arrows bottom right, always showing
   // the Board button bottom left: today's slate, wherever the glass bar shows (else the slate's own row keeps a Board button)
   function n3BoardHere() { return n3BarOn() && state.view === "lineup" && typeof boardCtl === "function" && boardCtl() && state.date === todayInHome(); }
-  function n3DayOn() { return n3BarOn() && n3Dated(); }  // 3.129.2: All games too; 3.129.3: News, On TV and Box Office too
+  function n3DayOn() { return n3BarOn() && n3Dated(); }  // 3.129.2: All games too; 3.129.3: News and Box Office too
   // 3.160.0 (DJ: "swiping on this page changes day, not controlling the menu"): a page shown full screen on the unfolded Duo
   // is one page in view, so a swipe changes page there too. Later the same day (DJ: "in split screen, swiping in right
   // page changes day"): with two pages the RIGHT side, the one the bar works, swipes between pages as well; the left stays put
@@ -205,7 +205,7 @@
       N3.el.hidden = !on;
       $("n3-bar").hidden = !bar;
       Array.prototype.forEach.call($("n3-bar").children, function (b) {
-        // 3.180.0: Box Office, On TV, Teams and Settings live under the hammer, so it stays lit there (data-sub: no "more pages" chevron, a tap goes to the slate)
+        // 3.180.0: Box Office, Teams and Settings live under the hammer, so it stays lit there (data-sub: no "more pages" chevron, a tap goes to the slate)
         var p = b.getAttribute("data-p"), sub = p === "lineup" && N3_UNDER.indexOf(state.view) !== -1, cur = p === state.view || sub;
         if (cur) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
         if (sub) b.setAttribute("data-sub", ""); else b.removeAttribute("data-sub");
@@ -263,7 +263,7 @@
   }, { passive: true });
   if (window.visualViewport) { window.visualViewport.addEventListener("scroll", n3Pin); window.visualViewport.addEventListener("resize", n3Pin); }
   // ---- the day in every dated page's header (the bottom date picker is gone in this layout) ----
-  function n3Dated() { var v = state.view; return v === "lineup" || v === "games" || v === "tv" || v === "moments"; }   // 3.144.2 (DJ): News has no day picker, it always shows now
+  function n3Dated() { var v = state.view; return v === "lineup" || v === "games" || v === "moments"; }   // 3.144.2 (DJ): News has no day picker, it always shows now
   function n3DayOf() { return state.view === "moments" ? (mm.date || todayInHome()) : state.date; }
   function n3SetDay(iso) {
     var v = state.view, today = todayInHome(), cur = n3DayOf();
@@ -336,7 +336,7 @@
     var cur = n3Pref() === "three" && n3Can() ? "three" : "classic";
     Array.prototype.forEach.call(seg.children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-nav") === cur ? "true" : "false"); });
     $("nav-hint").textContent = !n3Can() ? "This iPhone app build has the Classic menu only. Three pages arrives with the next app build."
-      : cur === "three" ? "Explore, Slate and All games sit on a bar at the bottom, a swipe apart. Tap the hammer on the slate for Box Office, On TV, Teams, Standings and Stats."
+      : cur === "three" ? "Explore, Slate and All games sit on a bar at the bottom, a swipe apart. Tap the hammer on the slate for Box Office, Teams, Standings and Stats."
       : "One menu button at the bottom right opens every page.";
   }
   // the other side of the unfolded Duo (and other tabs) follow the switch

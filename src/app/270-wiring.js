@@ -53,7 +53,6 @@
       $("cost-row").hidden = false;
     }, function () {});
   }
-  $("nav-tv").addEventListener("click", function () { menuGo("tv"); });
   $("nav-news").addEventListener("click", function () { menuGo("news"); });
   $("nav-settings2").addEventListener("click", function () { menuGo("settings"); showCost(); });
   $("open-notify").addEventListener("click", function () { openSub("notify"); });

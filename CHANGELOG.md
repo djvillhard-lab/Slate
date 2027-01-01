@@ -6,6 +6,16 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.41.0 (Dec 31, 2026)
+TestFlight: 4.28.2, no new build (web only)
+
+What's new: On TV is gone (DJ: "Remove On TV from app and all code associated with it").
+- The row above the hammer is now Box Office, Teams, Standings and Stats, sized to fit the four.
+- The page is out of every menu, with My TVs, its Rules and the channel list. The app tour and Settings no longer mention it.
+- Game cards, matchups and the Live feed still show the channel, and a tap on it still opens the Watch choices.
+- Asking Slate what's on a channel still lists the games, and its button opens All games.
+- The iPhone app's own Classic menu still shows an On TV button until the next iPhone build. It opens your slate.
+
 ## 4.40.1 (Dec 31, 2026)
 TestFlight: 4.28.2, no new build (web only)
 

@@ -310,7 +310,7 @@
   function askP(c, t, cls) { c.appendChild(el("p", cls || null, t)); }
   function askPage(op) {   // the closest page: [button words, what it does]
     var go = function (v) { return function () { findClose(); if (state.view !== v) { if (v === "lineup") setView(v); else openSub(v); } }; }, sp = function (pg) { return function () { findClose(); openSub("settings"); setPageOpen(pg); }; };
-    return { scores: ["Open All games", go("games")], tv: ["Open On TV", go("tv")], news: ["Open Explore", go("news")], standings: ["Open Standings", go("standings")],
+    return { scores: ["Open All games", go("games")], news: ["Open Explore", go("news")], standings: ["Open Standings", go("standings")],
       stats: ["Open Stats", function () { if (stdOrder().indexOf(op.league) !== -1) LS.lg = op.league; findClose(); if (state.view === "stats") render(); else openSub("stats"); }], boxoffice: ["Open Box Office", go("moments")], teams: ["Open Teams", go("teams")],
       rules: ["Open Slate rules", function () { askOpenRule(""); }], alerts: ["Open Notifications", go("notify")], settings: ["Open Settings", go("settings")], look: ["Open Look and text", sp("look")], account: ["Open Account", sp("account")], mine: ["Open My slate settings", sp("slate")], slate: ["Open your slate", go("lineup")] }[op.page];
   }

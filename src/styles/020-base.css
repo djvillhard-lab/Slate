@@ -114,8 +114,6 @@ main.wrap { max-width: 640px; margin: 0 auto; padding: 4px 16px 128px; }
 #nt-body.off { opacity: .45; pointer-events: none; }
 
 /* by channel */
-.ch-head h2 { margin: 0; letter-spacing: -.01em; }
-.ch-head .chwatch { white-space: nowrap; }
 
 /* buttons */
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
@@ -174,9 +172,8 @@ nav.dock { position: fixed; }
 .watchopts { display: grid; gap: 8px; }
 .watchopt { display: grid; place-items: center; height: 54px; text-decoration: none; font-size: 16px; }
 button.bc { text-align: left; }
-button.bc .sc::after, button.chwatch::after { content: ""; }
+button.bc .sc::after { content: ""; }
 button.bc .sc::after { content: " ↗"; letter-spacing: 0; }
-button.chwatch { background: none; border: 0; padding: 0; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 textarea.copybox { width: 100%; min-height: 150px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); padding: 12px; font: 15px/1.45 var(--font); }
 .toast { position: fixed; display: none; align-items: center; }

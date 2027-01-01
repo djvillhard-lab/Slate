@@ -14,7 +14,7 @@
   // Buttons that are not on a page (the iPhone app's own, the Labs sidebar) work the page touched last: pnAct().
   var PN = { on: false, el: null, frames: {}, left: "a", drag: null, routes: {} };
   var PN_KEY = "slate-panes";
-  var PN_PAGES = [["lineup", "Tonight's Slate"], ["games", "All games"], ["moments", "Box Office"], ["tv", "On TV"], ["news", "News"], ["teams", "Teams"], ["settings", "Settings"]];
+  var PN_PAGES = [["lineup", "Tonight's Slate"], ["games", "All games"], ["moments", "Box Office"], ["news", "News"], ["teams", "Teams"], ["settings", "Settings"]];
   // the settings both sides share: when one side saves, the other side (and the host) take the same values,
   // so neither one later saves an old copy over the change
   var PN_SET_KEYS = ["teams", "look", "accent", "textSize", "textSizeWide", "font", "device", "navPos", "watchVia", "foldNudge", "rules", "tickerLeague", "showScores", "hiddenLeagues", "gamesOrder", "players", "teamOrder", "pvStyle", "slateSort", "slateLgOrder", "slateFold", "walRules", "newsletters", "notify"];
@@ -92,7 +92,7 @@
     // unless that page was left in two pages; the other side keeps its last page for when two pages come back
     var lr = pnRouteOf(), rr = PN.routes[PN.left];
     if (PN.routes[pnOther(PN.left)] && PN.routes[pnOther(PN.left)] !== lr && !pnDetail(PN.routes[pnOther(PN.left)])) rr = PN.routes[pnOther(PN.left)];
-    if (!rr || rr === lr || pnDetail(rr)) rr = lr === "games" ? "lineup" : "games";
+    if (!rr || rr === lr || pnDetail(rr) || !PN_PAGES.some(function (p) { return p[0] === rr; })) rr = lr === "games" ? "lineup" : "games";
     PN.routes[pnOther(PN.left)] = lr; PN.routes[PN.left] = rr;
     PN.full = pnWant(lr) !== "two";
     state.menuOpen = false;
@@ -319,7 +319,7 @@
   });
   // signing in or closing the welcome happens after the layout was chosen: switch to the two panes then
   if (!PANE) setInterval(function () { if (!PN.on && isDuo && panesOK()) applyLayout(true); }, 1500);
-  // a page as a short name: lineup, games, moments, tv, news, teams, settings, best, feed:<game>, game:<game>, team:[name, league]
+  // a page as a short name: lineup, games, moments, news, teams, settings, best, feed:<game>, game:<game>, team:[name, league]
   function pnRouteOf() {
     var v = state.view;
     if (v === "feed" && state.feedId) return "feed:" + state.feedId;

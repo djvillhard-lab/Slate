@@ -1,7 +1,7 @@
   // ---------- The Standings page (3.234.0) ----------
   // DJ (Dec 12, 2026): "Remove all the standings from all games ... standings needs a new place and new methods to get to
   // that page, which should make it very easy to view standings for all sports and leagues", then "And tournaments". He
-  // picked concept A: a page under the hammer (Box Office, On TV, Teams, Standings). On top, a row of league logos (your
+  // picked concept A: a page under the hammer (with Box Office and Teams). On top, a row of league logos (your
   // teams' leagues first, then leagues playing today, then the rest) and a row of the tournaments that are on; below it,
   // the pick's tables (sdgRender in 132-standings.js) or its bracket (MLS Cup in 133-brackets.js, the College Football
   // Playoff here). The pick is kept on this phone ("slate-std").

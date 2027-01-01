@@ -118,7 +118,7 @@
         go: function () { tourRow(false); tourGo("news"); tourExplore("home"); tourTop(); } },
       // 3.325.3 (DJ, Dec 29: "make sure it's obvious showing the second touch of the hammer icon to open more menu
       // options"): the tour puts you on your slate first, then asks for the hammer AGAIN with a "Tap again" tag on the finger
-      { title: "More pages", ask: "You're on your slate. Tap the hammer again: a second tap opens more pages.", text: "Box Office, On TV, Teams, Standings and Stats. Tap the hammer twice from your slate any time.",
+      { title: "More pages", ask: "You're on your slate. Tap the hammer again: a second tap opens more pages.", text: "Box Office, Teams, Standings and Stats. Tap the hammer twice from your slate any time.",
         again: true, tap: ['#n3-bar [data-p="lineup"]'], done: function () { return state.view === "lineup" && typeof N3 === "object" && N3.row; }, at: ["#n3-row"], plus: ['#n3-bar [data-p="lineup"]'], when: function () { return nav3; },
         go: function () { tourRow(false); tourGo("lineup"); tourTop(); } },
       { title: "Search", ask: "Tap the magnifier.", text: "Find any team or player. Follow a player and their games go on your slate.",

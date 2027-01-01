@@ -1,7 +1,7 @@
 # Page handoff notes
 
 One short file per page or area (`slate.md`, `live-feed.md`, `best-bets.md`, `all-games.md`, `game.md`, `teams.md`,
-`box-office.md`, `news.md`, `tv.md`, `notifications.md`, `settings.md`, `ios.md`), named after the areas in CLAUDE.md.
+`box-office.md`, `news.md`, `channels.md`, `notifications.md`, `settings.md`, `ios.md`), named after the areas in CLAUDE.md.
 
 Each thread that works on a page updates its note in the same push as the change. Keep it under about 30 lines:
 

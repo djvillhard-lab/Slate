@@ -721,7 +721,6 @@
     if (name && name !== "custom") addLogo(b, name);
     return b;
   }
-  function isStreaming(n) { n = String(n).toLowerCase(); return STREAMING.some(function (s) { return n === s || n.indexOf(s) === 0; }); }
   function customToGame(c) {
     var p = state.date.split("-").map(Number), hm = (c.time || "00:00").split(":").map(Number);
     return { id: c.id, league: "custom", leagueLabel: "Added by you", start: new Date(p[0], p[1] - 1, p[2], hm[0] || 0, hm[1] || 0).toISOString(), home: c.title, tv: c.tv ? [c.tv] : [], custom: true };

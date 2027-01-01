@@ -35,7 +35,7 @@ if (!pw) { console.error('Set SLATE_PASS to the test account passcode'); process
   const nav = await page.evaluate(() => { const n = performance.getEntriesByType('navigation')[0]; const p = performance.getEntriesByType('paint').map(x => x.name + '=' + Math.round(x.startTime)); return { ttfb: Math.round(n.responseStart), dcl: Math.round(n.domContentLoadedEventEnd), load: Math.round(n.loadEventEnd), paint: p, dom: document.querySelectorAll('*').length, v: window.SLATE_VERSION || '' }; });
   console.log('first load', JSON.stringify(nav), 'dcl wall', dcl);
   snap('slate (first load, 8s)');
-  for (const v of ['games', 'news', 'tv', 'teams', 'moments', 'settings']) {
+  for (const v of ['games', 'news', 'teams', 'moments', 'settings']) {
     await page.evaluate(k => SlateApp.go(k), v); await page.waitForTimeout(6000); snap(v + ' (6s)');
   }
   await page.evaluate(() => SlateApp.go('lineup')); await page.waitForTimeout(2000); reqs = []; sizes = {};

@@ -51,7 +51,7 @@ notes `docs/pages/glass.md`). All of it lives in `src/styles/100-glass.css`.
 
 ## Buttons: one kit (3.181.0)
 DJ asked for fewer button formats (Nov 27, 2026 simplicity review). All of it lives in `src/styles/112-button-kit.css`, loaded last; notes `docs/pages/buttons.md`. A new button uses one of these three, never a new look:
-- **Capsule**: 32 points tall, 13px text, glass fill and edge (`--lg-fill`, `--lg-edge`, `--lg-hi`), ink text, a 44-point tap area through an invisible `::after`. Toolbar pills (`.lo-btn`), card buttons (`.g-feed`, `.gv-act`, `.myb-chip`), chips (`.csp-c`), On TV's picker and row buttons.
+- **Capsule**: 32 points tall, 13px text, glass fill and edge (`--lg-fill`, `--lg-edge`, `--lg-hi`), ink text, a 44-point tap area through an invisible `::after`. Toolbar pills (`.lo-btn`), card buttons (`.g-feed`, `.gv-act`, `.myb-chip`), chips (`.csp-c`).
 - **The one main action**: the 16px block (`.full-mu`, `.feed-go`, `.cl-go`). One per screen; if a second shares the screen it takes the plain glass fill.
 - **Accent words**: only "show more" links and the second-row filters (`.substrip`).
 - Picked is lit glass (`--lg-lit`) in a row of tabs or chips, the accent for a chosen option, red only for live. No accent outlines on controls.
@@ -84,7 +84,7 @@ DJ asked for fewer button formats (Nov 27, 2026 simplicity review). All of it li
     page across (`288-panes.js`, `docs/pages/panes.md`). A page that fits the folded phone fits a pane;
   - **iphone**: a regular iPhone, the page's own floating menu bottom right.
 - Every page's header is the same (3.44.0, `src/styles/060-header.css`): the Slate mark level with the page name,
-  then the hairline. A second line only where there is one (the slate's date picker; the day on All games, On TV and
+  then the hairline. A second line only where there is one (the slate's date picker; the day on All games and
   Box Office); other pages get a one-line header with a smaller mark. No blank second row, no extra space on top.
 - Nothing important under the clock and Wi-Fi at the top of the folded Duo's side column.
 
@@ -92,7 +92,7 @@ DJ asked for fewer button formats (Nov 27, 2026 simplicity review). All of it li
 | Part | Where | Notes |
 |---|---|---|
 | Team chip | `badgeFor(abbr, name, color, alt)` | 42×24 box. Shows ESPN's team logo (`045-team-logos.js`) once it has loaded; until then, or if there is none, the team color with the abbreviation and alternate-color stripe. Never size a logo outside this box |
-| Game card | `gameRow(g, mode)` in `150-game-row.js` | the same card on the slate, All games, On TV |
+| Game card | `gameRow(g, mode)` in `150-game-row.js` | the same card on the slate and All games |
 | Section header | `.sl-h` (button: bold title, `.count`, `icon("more")` chevron) | folds; fold state saved in `state.slateFold` |
 | Section title (not folding) | `.sec h2` + `.count` | |
 | Dropdowns in a quick look | `.tdd` / `.tdd-h` (`dd()` in `trayBlock`) | remembers open or closed per section |

@@ -1,7 +1,7 @@
   "use strict";
   // Slate's version, shown in Settings. Every change DJ asks for bumps it: fixes and tweaks 2.0.1, new features 2.1.0.
   // It must match the newest entry in CHANGELOG.md (build.py checks), and the iPhone app's builds read it from index.html.
-  var SLATE_VERSION = "4.40.1";
+  var SLATE_VERSION = "4.41.0";
 
   var HOME_TZ = "America/Chicago";
   var DEFAULT_TEAMS = ["St. Louis Blues", "St. Louis Cardinals", "Manchester United", "St. Louis City SC"];
@@ -15,7 +15,6 @@
     ncaaw: { tag: "WCBB", name: "Women's Hoops", hrs: 2.25, college: true }, wnba: { tag: "WNBA", name: "WNBA", hrs: 2.25 }
   };
   var ORDER = ["nfl", "ncaaf", "nba", "mlb", "nhl", "ncaam", "mls", "epl", "ucl", "uel", "facup", "laliga", "seriea", "bundesliga", "ligue1", "intl", "ncaaw", "wnba"];
-  var STREAMING = ["espn+", "peacock", "hbo max", "max", "hulu", "disney+", "prime video", "amazon", "amzn", "apple tv", "netflix", "paramount+", "nba league pass", "mlb.tv", "nhl center ice", "youtube", "fubo", "dazn", "espn app", "fox one"];
   var TEAM_COLORS = { "st. louis blues": ["#002F87", "#FCB514"], "st. louis cardinals": ["#C41E3A", "#0C2340"], "manchester united": ["#C70101", "#FBE122"], "st. louis city sc": ["#B8123F", "#0B1F4B"] };
   var PALETTE = [["#5E1A26", "#D9A441"], ["#16295A", "#C8102E"], ["#1C4A30", "#D7D7D7"], ["#38276A", "#F2B632"], ["#0E3A58", "#8FCDEB"], ["#5A2D0C", "#F28C28"], ["#262626", "#C9A227"], ["#6E1B1B", "#EDEDED"], ["#113B37", "#57C1B0"], ["#33336E", "#E04E39"]];
   var ACCENTS = {
@@ -119,7 +118,7 @@
   function setPref(path, v) { var ks = path.split("."), o = state.notify; for (var i = 0; i < ks.length - 1; i++) o = o[ks[i]]; o[ks[ks.length - 1]] = v; }
   function fmtHour(h) { h = Number(h); return (h % 12 === 0 ? 12 : h % 12) + " " + (h < 12 ? "AM" : "PM"); }
   var state = {
-    date: todayInHome(), view: "lineup", openId: null, crawlPaused: false, tickerLeague: "", league: "", conf: "all", gamesOrder: [], pvStyle: "para", players: [], bestConf: "all", q: "", showSearch: false, textSize: "m", textSizeWide: "", font: "archivo", device: "", navPos: "auto", watchVia: "apps", foldNudge: 0, tvFilter: "all",
+    date: todayInHome(), view: "lineup", openId: null, crawlPaused: false, tickerLeague: "", league: "", conf: "all", gamesOrder: [], pvStyle: "para", players: [], bestConf: "all", q: "", showSearch: false, textSize: "m", textSizeWide: "", font: "archivo", device: "", navPos: "auto", watchVia: "apps", foldNudge: 0,
     notify: clone(NOTIFY_DEFAULTS), notifyLoaded: false,
     autoAdd: true, showScores: true, newsletters: [], hiddenLeagues: [], scores: {}, scoresAt: null, lineupAutoDone: false,
     slate: null, slateStatus: "loading", lineup: { ids: [], added: [], removed: [], custom: [] }, lineupLoaded: false,

@@ -2,7 +2,7 @@
   // all matchup cards in the app") ----
   // A 4px edge on the card's left side, split in two: the top team's color on the top half, the bottom team's on the bottom half
   // (pairColors: readable on the theme, the away side switches when the two clash). The split is always halfway down
-  // the card (3.91.1). Slate, All games, On TV, Worth a look, the matchup page
+  // the card (3.91.1). Slate, All games, Worth a look, the matchup page
   // header and Betting lines cards.
   // 3.91.4 (DJ: Wales on top showed Portugal's color): the top half is the team listed on top. Soccer cards list the home
   // side first (sideOrder), everything else away first; a card that draws its own order passes it in

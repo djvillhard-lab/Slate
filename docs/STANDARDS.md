@@ -106,7 +106,7 @@ browser, nothing cached). Re-measure with `node scripts/netcount.js`. The first 
 | All games: requests in 6 seconds | 21 | 25 |
 | Explore: requests in 6 seconds | 79 | 85 |
 | Box Office: requests in 6 seconds | 41 | 45 |
-| On TV, Teams, Settings: requests in 6 seconds | 1, 7, 6 | 10 each |
+| Teams, Settings: requests in 6 seconds | 7, 6 | 10 each |
 | Slate open with live games: requests a minute | 35 | 36 |
 | App in the background: requests a minute | 0 | 0 |
 | First thing drawn (fast connection) | 0.8 s | 1.0 s |

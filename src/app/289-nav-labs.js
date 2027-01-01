@@ -4,15 +4,15 @@
   // With it on:
   // - The glass bar holds five buttons with icons and small words: Slate (the hammer), three pages you pick, and More.
   //   Default: Slate, Explore, All games, Standings, More. The hammer row is gone; More opens a sheet with every other page
-  //   (Teams, Box Office, On TV, Settings, and the open Duo's layout switch), plus "Edit bar" to pick and order the middle
+  //   (Teams, Box Office, Settings, and the open Duo's layout switch), plus "Edit bar" to pick and order the middle
   //   three. Kept on this phone in localStorage (slate-labs-tabs), like the Navigation choice.
   // - The day picker leaves the bottom right. It sits at the right end of the first row under the page title (the slate's
   //   Friends / Suggestions / View row, with Board joining them on its left; All games' All / Live / Completed row; a row of
-  //   its own on On TV and Box Office). Scrolled away, the same picker comes down top right whenever the bar comes back
+  //   its own on Box Office). Scrolled away, the same picker comes down top right whenever the bar comes back
   //   (any scroll up), so changing day never means scrolling to the top.
   // - Page swipes follow the bar's order (Slate first). Teams never swipes: its tables scroll sideways.
   // Notes: docs/pages/navigation.md ("Slate Labs").
-  var L5_ALL = [["news", "Explore", "nav-news"], ["games", "All games", "nav-games"], ["standings", "Standings", "nav-standings"], ["stats", "Stats", "nav-stats"], ["teams", "Teams", "nav-teams"], ["moments", "Box Office", "nav-moments"], ["tv", "On TV", "nav-tv"]];
+  var L5_ALL = [["news", "Explore", "nav-news"], ["games", "All games", "nav-games"], ["standings", "Standings", "nav-standings"], ["stats", "Stats", "nav-stats"], ["teams", "Teams", "nav-teams"], ["moments", "Box Office", "nav-moments"]];
   var L5_DEF = ["news", "games", "standings"];
   var L5 = { more: false, edit: false, sig: "", bsig: "", bar: null, sheet: null, scrim: null, pin: null, io: null, seen: true };
   function l5Pref() { try { return localStorage.getItem("slate-labs-nav") === "1"; } catch (e) { return false; } }
@@ -22,7 +22,8 @@
     var t = null; try { t = JSON.parse(localStorage.getItem("slate-labs-tabs") || "null"); } catch (e) {}
     if (!Array.isArray(t)) return L5_DEF.slice();
     var out = []; t.forEach(function (k) { if (l5Name(k) && out.indexOf(k) === -1 && out.length < 3) out.push(k); });
-    return out.length === 3 ? out : L5_DEF.slice();
+    L5_DEF.concat(["teams", "moments"]).forEach(function (k) { if (out.length < 3 && out.indexOf(k) === -1) out.push(k); });   // a saved page that no longer exists (On TV): the next one takes its place
+    return out;
   }
   // every page in the order Edit bar shows it: the bar's three first, then the rest as they sit in More
   function l5List() { var t = l5Tabs(); return t.concat(L5_ALL.map(function (p) { return p[0]; }).filter(function (k) { return t.indexOf(k) === -1; })); }
@@ -205,8 +206,8 @@
     var v = state.view, on = l5Dated();
     document.documentElement.toggleAttribute("data-l5day", on);
     if (!on) { document.querySelectorAll(".l5-day:not(.l5-pin), .l5-row0").forEach(function (n) { n.remove(); }); l5Watch(null); return; }
-    // a picker left on another page (On TV's is in the header's tab row, which other pages use too) goes
-    var keep = v === "tv" ? ["substrip", "tv-body"] : [{ lineup: "lineup-body", games: "games-body", moments: "mm-body" }[v]];
+    // a picker left on another page goes
+    var keep = [{ lineup: "lineup-body", games: "games-body", moments: "mm-body" }[v]];
     document.querySelectorAll(".l5-day:not(.l5-pin)").forEach(function (n) { if (!keep.some(function (k) { var c = $(k); return c && c.contains(n); })) { if (n.parentNode && n.parentNode.classList) n.parentNode.classList.remove("l5-has"); n.remove(); } });
     if (v === "lineup") {
       var lb = $("lineup-body"), r = lb && lb.querySelector(":scope > .lo-row:not(.l5-row0)");
@@ -225,7 +226,6 @@
       if (tb) g0.insertBefore(tb, g0.firstChild);
       l5Put(gb, g0);
     }
-    else if (v === "tv") { var ss = $("substrip"); l5Put(ss && ss.getClientRects().length ? ss : $("tv-body"), ss && ss.getClientRects().length ? ss : null); }   // the right end of My TVs | Channels
     else if (v === "moments") { var mb = $("mm-body"); l5Put(mb, mb && mb.querySelector(":scope > .mm-when")); }   // the right end of the day's line ("Today, Saturday, Dec 19")
   }
   // scrolled away, the same picker comes down top right (whenever the bar is showing: any scroll up)
@@ -281,11 +281,11 @@
     l5PinDraw();
   }
   // each dated page puts the picker back after it draws itself
-  ["renderLineup", "renderGames", "renderTV", "renderMoments"].forEach(function (nm) {
-    var v = { renderLineup: "lineup", renderGames: "games", renderTV: "tv", renderMoments: "moments" }[nm];
-    var f0 = { renderLineup: renderLineup, renderGames: renderGames, renderTV: renderTV, renderMoments: renderMoments }[nm];
+  ["renderLineup", "renderGames", "renderMoments"].forEach(function (nm) {
+    var v = { renderLineup: "lineup", renderGames: "games", renderMoments: "moments" }[nm];
+    var f0 = { renderLineup: renderLineup, renderGames: renderGames, renderMoments: renderMoments }[nm];
     var f = function () { var r = f0.apply(this, arguments); if (state.view === v && (l5On() || document.documentElement.hasAttribute("data-l5day"))) l5Inline(); return r; };
-    if (nm === "renderLineup") renderLineup = f; else if (nm === "renderGames") renderGames = f; else if (nm === "renderTV") renderTV = f; else renderMoments = f;
+    if (nm === "renderLineup") renderLineup = f; else if (nm === "renderGames") renderGames = f; else renderMoments = f;
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && L5.more) { e.stopImmediatePropagation(); l5Close(); } }, true);
 

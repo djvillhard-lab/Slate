@@ -1,9 +1,3 @@
-/* On TV: network header */
-.ch-head { display: flex; align-items: center; gap: 8px; margin: 24px 0 8px; }
-.ch-head h2 { font-size: 22px; font-weight: 800; font-stretch: 112%; }
-.ch-head .kind { font-size: 13px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--dim); }
-.ch-head .chwatch { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; border-radius: 8px; font-size: 15px; font-weight: 800; text-decoration: none; }
-.ch-head .chwatch::before { content: ""; border-left: 7px solid var(--accent); border-top: 4.5px solid transparent; border-bottom: 4.5px solid transparent; }
 
 /* controls and surfaces: sharp, quiet */
 .notice { border: 0; }
@@ -47,7 +41,7 @@ nav.dock::before { display: none; }
 .fab { pointer-events: auto; position: relative; width: 58px; height: 58px; border-radius: 18px; display: grid; place-items: center; color: var(--ink); border: 1px solid var(--glass-line); box-shadow: 0 10px 30px var(--shadow); }
 .fab svg { width: 22px; height: 22px; grid-area: 1 / 1; }
 .fab .ic-close { display: none; }
-/* the iPhone app on iPhone Duo: Slate, Box Office, Teams, On TV and All games live in the system strip */
+/* the iPhone app on iPhone Duo: Slate, Box Office, Teams and All games live in the system strip */
 html[data-strip] #menu-fab { display: none !important; }
 /* ...and the strip's own menu button opens the pages as separate round buttons stacked just above it. The app tells
    the page where its button is (--ma-r, --ma-b); without that, they sit centred over iOS's column. */
@@ -165,7 +159,6 @@ html[data-native] #games-body .lo-row { padding-right: 0 !important; }  /* Live 
 html[data-native].side-col:not(.duo) #games-body .lo-row { padding-right: calc(var(--strip-w, 0px) / var(--z, 1)) !important; }  /* folded Duo (3.52.10): the clock and Wi-Fi now reach this row, so Live stops just left of the side column */
 .cf-tab { background: none; padding: 8px 0; border-radius: 0; }
 .cf-tab[aria-pressed="true"] { background: none; color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent-fill); }
-.ch-head .chwatch { background: none; padding: 0; height: auto; color: var(--head); }
 .secondary { gap: 16px; margin-top: 16px; }
 .secondary .outline { height: auto; padding: 8px 0; border: 0; border-radius: 0; color: var(--muted); font-size: 15px; font-weight: 700; }
 .secondary .outline:first-child { color: var(--accent); }
@@ -898,12 +891,6 @@ nav.dock.menu-open .dock-back { display: none; }
 .tab-mv svg { width: 16px; height: 16px; }
 .tab-up svg { transform: rotate(-90deg); } .tab-down svg { transform: rotate(90deg); }
 .tab-mv:disabled { opacity: .25; }
-.ch-tgb { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; padding: 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; }
-.ch-tgb h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ch-tgb svg { width: 14px; height: 14px; flex: none; color: var(--dim); transform: rotate(-90deg); transition: transform .2s ease; }
-.ch-tg.shut .ch-tgb svg { transform: rotate(90deg); }
-.ch-tg.shut { margin-bottom: 0; }
-.tv-all { display: block; margin: 8px 0 -12px auto; }
 .evpick { margin-top: 12px; display: grid; gap: 8px; }
 .ev-hint, .ev-none { margin: 0; color: var(--dim); font-size: 13px; }
 .ev { display: flex; align-items: center; gap: 8px; width: 100%; padding: 12px 12px; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--muted); font: inherit; text-align: left; }

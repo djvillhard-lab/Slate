@@ -8,13 +8,9 @@
     var sec = $("view-" + v); if (sec && !REDUCED) { sec.classList.remove("push-in"); void sec.offsetWidth; sec.classList.add("push-in"); setTimeout(function () { sec.classList.remove("push-in"); }, 320); }
   }
   // day picker for Player rankings and All games: a vertical pill above Back, by the right thumb (later day on top)
-  // On TV: All / National TV / Streaming, by tap or swipe
-  var TV_TABS = ["all", "national", "streaming", "setups"];  // My TVs: TV watch setups (3.135.0)
-  function tvPick(k, dir) { if (state.tvFilter === k) return; var i0 = TV_TABS.indexOf(state.tvFilter); state.tvFilter = k; render(); slideIn($("tv-body"), dir || (TV_TABS.indexOf(k) > i0 ? "l" : "r")); }
-  function tvSwipe(step) { var i = TV_TABS.indexOf(state.tvFilter), n = TV_TABS[i + step]; if (n) tvPick(n, step > 0 ? "l" : "r"); }
   function renderDockDay() {
     var dn = $("dock-day"); if (!dn) return;
-    var v = state.view, on = (v === "games" || v === "tv" || v === "moments" || (v === "lineup" && !isDuo)) && !state.menuOpen;  // 3.144.2 (DJ): not News any more, it always shows now  // News too (3.113.14, DJ): back to earlier days' pages, up to today  // the slate too (3.49.0): the same picker under the thumb on every dated page
+    var v = state.view, on = (v === "games" || v === "moments" || (v === "lineup" && !isDuo)) && !state.menuOpen;  // 3.144.2 (DJ): not News any more, it always shows now  // News too (3.113.14, DJ): back to earlier days' pages, up to today  // the slate too (3.49.0): the same picker under the thumb on every dated page
     var wasOn = !dn.hidden; dn.hidden = !on; if (!on) return;
     // grow in only when it appears (not every refresh, or when the page re-pins the dock while it bounces)
     if (!wasOn && !REDUCED) { dn.classList.remove("dd-in"); void dn.offsetWidth; dn.classList.add("dd-in"); clearTimeout(dn._t); dn._t = setTimeout(function () { dn.classList.remove("dd-in"); }, 300); }
@@ -37,8 +33,8 @@
   // Back always returns to tonight's slate (unfolded, the slate is on the left, so the right side returns to All games)
   function homeView() { return isDuo ? "games" : "lineup"; }  // unfolded, the right side opens on All games
   // pages reached from another page (Notifications or Slate rules from Settings, a team from Teams, a matchup from
-  // All games or On TV): Back returns there, where you were. The menu's own pages go back to the home page.
-  var MENU_PAGES = ["lineup", "games", "tv", "teams", "standings", "stats", "moments", "news", "settings"];
+  // All games): Back returns there, where you were. The menu's own pages go back to the home page.
+  var MENU_PAGES = ["lineup", "games", "teams", "standings", "stats", "moments", "news", "settings"];
   function goBack() {
     if (typeof plrBack === "function" && plrBack()) return true;  // 3.112.2: an open player page closes first
     if (typeof findBack === "function" && findBack()) return true;  // 3.119.0: then an open search
