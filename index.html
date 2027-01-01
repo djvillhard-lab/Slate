@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<!-- Built by build.py from src/. Don't edit this file: edit src/, then run python3 build.py (sha 6653ae8d5b85) -->
+<!-- Built by build.py from src/. Don't edit this file: edit src/, then run python3 build.py (sha a954830105da) -->
 <html lang="en" data-look="dark">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-kLasNc05K711sdyv4zFVPtMrOZuAvbgkE9xoS/0MtmQ=' 'sha256-rN1DBFf/TLMdR7RC0ZWlMbL63OldXn1PiGblSbVnFgs=' 'sha256-kr3KfMq5Mk+Ij5kUVK2jqXLEj5o5rrOwJDCzXgR8CPs=' 'sha256-AZuX6Ei+jjM4BBN3xchYWfG3IHqXwgplwax8yCYB1+4=' 'sha256-WsmwAQQdjUos0qpXeuGgILnGV5tRw6ECouPFsxg/z8g=' 'sha256-pKfPxEg12ygoUPnO7dY4Uj25pnxvSJaYpINpwzsSdqk=' 'sha256-EmT+DNd0aav8fY/eXkVJsvmZwclIjcrd2iSBULmin0s=' 'sha256-ZJ5JxGESzvy82ztzxh8bEH8jGEn7Ko9joZwUlZCx7rQ=' 'sha256-Zt8XvAjC+Y8eXQSzvNiZR2JlHNrf/UGKEhUnXkDol5g='">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-kLasNc05K711sdyv4zFVPtMrOZuAvbgkE9xoS/0MtmQ=' 'sha256-rN1DBFf/TLMdR7RC0ZWlMbL63OldXn1PiGblSbVnFgs=' 'sha256-kr3KfMq5Mk+Ij5kUVK2jqXLEj5o5rrOwJDCzXgR8CPs=' 'sha256-zzdlCIOBxrk+f6mGdhKBvry02PDN+e8668bKS5ZxxQY=' 'sha256-WsmwAQQdjUos0qpXeuGgILnGV5tRw6ECouPFsxg/z8g=' 'sha256-pKfPxEg12ygoUPnO7dY4Uj25pnxvSJaYpINpwzsSdqk=' 'sha256-EmT+DNd0aav8fY/eXkVJsvmZwclIjcrd2iSBULmin0s=' 'sha256-ZJ5JxGESzvy82ztzxh8bEH8jGEn7Ko9joZwUlZCx7rQ=' 'sha256-Zt8XvAjC+Y8eXQSzvNiZR2JlHNrf/UGKEhUnXkDol5g='">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#121821">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -106,11 +106,9 @@ if(!w||!w.wrong)return;forgetInApp();try{localStorage.removeItem("slate-pass");l
 var db={doc:doc,collection:function(c){return{doc:function(id){return doc(c+"/"+id);}};}};var user={id:function(){return Promise.resolve("dj");},isOwner:function(){return Promise.resolve(!!pass());}};window.claude={use:function(k){return ready.then(function(){return k==="db"?db:k==="user"?user:null;});}};})();
 </script>
 <script>window.SLATE_CHANGES = "# Slate release history\n\nVersion 1 is everything built before the first efficiency pass. Version 2 is everything from that pass up to Nov 11, 2026, ending with the build below.\nVersion 3 starts with the real iPhone app (the weekend of Nov 14\u201315, 2026): its first build is 3.0, and the web app moves to 3.0.0 the same day.\nVersion 4 starts on Dec 29, 2026, as DJ invites new people. Only the number changes with it.\nFrom 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).\nFrom 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as \"3.0 (build)\". Releases that only change the web app keep the build before them: the app loads the new page by itself.\n\n## 4.53.10 (Jan 1, 2027)\nTestFlight: 4.52.0, no new build (web only)\n- Opening Slate is smoother (DJ: \"it still feels like the app isn't ready immediately\").\n- Team logos and flags on today's slate are saved on your phone, so they're there when the cards are.\n- The cards no longer wobble a few pixels up and down each time the slate refreshes, which happened about ten times in the first two seconds.\n- \"Both on a roll\" one-liners were thrown away on every opening and looked up again, so those cards grew a second or two in. They stay now.\n- Darts, golf and F1 cards, the \"watching too\" line and the notification bells are drawn from the last visit first, then updated.\n- The app opens from the copy already on your phone. A new version downloads quietly and takes over when you leave Slate and come back, or the next time you open it. Settings has Update now if you want it right away.\n\n## 4.53.9 (Jan 1, 2027)\nTestFlight: 4.52.0, no new build (web only)\n- Likely soccer lineups (DJ: \"Santos is suspended, so this obviously isn't a predicted lineup\"): in the Premier League, anyone suspended, out or 25% or less to play is left out, and whoever has started in that position lately comes in, marked \"In\". The note says who replaces whom: for Brighton v Man Utd, Zirkzee comes in for Santos and Tielemans moves back into midfield. Someone due back by match day isn't left out.\n- With no clear replacement, or in competitions where Slate has no injury list, it's now called \"Last lineup\", not \"Likely lineup\".\n\n## 4.53.8 (Jan 1, 2027)\nTestFlight: 4.52.0, no new build (web only)\n- Soccer matchups (DJ: \"Need to show table position somewhere here\"): How they compare starts with each team's table position, \"3rd\" and \"15th\", in every league with a table.\n- A soccer match opened from a team's schedule shows each team's record and table position in the top card, like a match opened from the day's list (\"10-4-4 \u00b7 3rd\").\n\n";</script>
-<script>window.SLATE_BUILD = "20270101100856";
-// two-pane mode on the unfolded Duo (3.80.0): each side is this same page in a frame, marked ?pane=a or ?pane=b
+<script>window.SLATE_BUILD = "20270101100917";
 window.SLATE_PANE = (function () { try { var m = /[?&]pane=([ab])\b/.exec(location.search); return m && window.parent !== window ? m[1] : ""; } catch (e) { return ""; } })();
 (function () {
-  // a new version on GitHub: reload onto it without waiting for the phone's cached copy to expire
   var last = 0;
   function check() {
     if (Date.now() - last < 60000) return; last = Date.now();
@@ -119,9 +117,6 @@ window.SLATE_PANE = (function () { try { var m = /[?&]pane=([ab])\b/.exec(locati
       have(v.build).then(function (ok) { if (ok) ready = v.build; }, function () {});
     }, function () {});
   }
-  // 4.53.10 (DJ: "when slate opens, it still feels like the app isn't ready immediately"): Slate opens from the copy on the phone (_headers
-  // lets a phone show it while it asks for a newer one), and a new version is downloaded quietly first. It takes over
-  // when nobody is looking: on leaving the app, or after the slate sat untouched; else the next open has it.
   var ready = "", own = location.pathname + (window.SLATE_PANE ? "?pane=" + window.SLATE_PANE : "");
   function have(b) {
     if (navigator.serviceWorker && navigator.serviceWorker.controller && window.caches) return caches.match("slate-build").then(function (r) { return r ? r.text() : ""; }).then(function (t) { return t === b; });
@@ -131,13 +126,11 @@ window.SLATE_PANE = (function () { try { var m = /[?&]pane=([ab])\b/.exec(locati
     var h = document.documentElement;
     if (!ready || h.getAttribute("data-view") !== "lineup" || h.hasAttribute("data-offday") || document.querySelector("#lineup-body .tray, .open[role=\"dialog\"], #sl-menu")) return;
     if (h.classList.contains("panes")) return;   // the two-pane screen itself waits until it is folded (it would reset both sides)
-    // tried this version in the last 2 minutes (still publishing): don't loop. Tried before and still on the old one: ask for it by name
     var tr = {}; try { tr = JSON.parse(localStorage.getItem("slate-tried") || "{}") || {}; } catch (e) {}
     if (tr.b === ready && Date.now() - tr.at < 120000) return;
     try { localStorage.setItem("slate-tried", JSON.stringify({ b: ready, at: Date.now() })); } catch (e) {}
     location.replace(own + (tr.b === ready ? (window.SLATE_PANE ? "&" : "?") + "v=" + ready : "") + (window.SLATE_PANE ? location.hash || "" : ""));
   }
-  // Settings > Update now: drop the phone's saved copy and load straight from GitHub
   window.slateForceUpdate = function () {
     var go = function () { location.replace(location.pathname + "?v=" + Date.now()); };
     var p = [];
@@ -146,19 +139,14 @@ window.SLATE_PANE = (function () { try { var m = /[?&]pane=([ab])\b/.exec(locati
     p.push(fetch(own, { cache: "reload" }).then(function (r) { return r.text(); }).catch(function () {}));   // the copy Slate opens from
     Promise.all(p).then(go, go); setTimeout(go, 4000);
   };
-  // the app often stays open for a whole game: look again every 2 minutes, and move to a new version only while
-  // Tonight's Slate is showing and the screen hasn't been touched for 20 seconds, so nothing jumps under a finger (3.39.3)
   var touched = Date.now();
   ["touchstart", "scroll", "keydown"].forEach(function (t) { window.addEventListener(t, function () { touched = Date.now(); }, { passive: true, capture: true }); });
-  // 4.0.7: a new version never reloads the app under someone who has already started using it; the check below picks it up later
   setTimeout(check, 4000);   // after the slate has its data
   setInterval(function () {
     if (document.hidden || Date.now() - touched < 20000) return;
     if (ready) { swap(); return; }
     if (document.documentElement.getAttribute("data-view") === "lineup" && !document.documentElement.classList.contains("panes")) { last = 0; check(); }
   }, 120000);
-  // back from another app within 10 minutes, on any page but today's slate: stay where you were (4.41.2, DJ). The check above
-  // moves to the new version once today's slate is up again
   var left = 0;
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) { left = Date.now(); swap(); return; }

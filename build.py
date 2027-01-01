@@ -83,6 +83,8 @@ def text_scale(text):
 
 def assemble(build):
     shell = read(os.path.join(SRC, "shell.html"))
+    if not PLAIN:  # Jan 1, 2027: the comment lines in shell.html's own scripts were still sent
+        shell = re.sub(r"(?m)^[ \t]*//[^\n]*\n", "", shell)
 
     def sub(m):
         key = m.group(1)

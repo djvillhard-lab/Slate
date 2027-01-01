@@ -59,7 +59,6 @@ window.SLATE_PANE = (function () { try { var m = /[?&]pane=([ab])\b/.exec(locati
   // Tonight's Slate is showing and the screen hasn't been touched for 20 seconds, so nothing jumps under a finger (3.39.3)
   var touched = Date.now();
   ["touchstart", "scroll", "keydown"].forEach(function (t) { window.addEventListener(t, function () { touched = Date.now(); }, { passive: true, capture: true }); });
-  // 4.0.7: a new version never reloads the app under someone who has already started using it; the check below picks it up later
   setTimeout(check, 4000);   // after the slate has its data
   setInterval(function () {
     if (document.hidden || Date.now() - touched < 20000) return;
