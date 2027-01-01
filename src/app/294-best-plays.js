@@ -2,8 +2,15 @@
   // DJ, Dec 31, 2026: "Slate builds a series of the best plays from the previous day, users watch them all and rank their favorites. Get
   // this working for me and then I'll approve before we release it". Until he does, only the admin account sees it (bpOn here, FOR_ALL in
   // worker/best-plays.js). A card on top of Explore: watch the plays full screen like stories, like the good ones, then pick up to
-  // five in order from a list with each play's picture, and see how everyone's rankings add up. Uses Catch Up's look and pieces (293-catch-up.js). Notes: docs/pages/best-plays.md.
+  // five in order from a list with each play's picture, and see how everyone's rankings add up. Notes: docs/pages/best-plays.md.
   var BP = { d: null, at: 0, busy: false, on: false, i: 0, mode: "", pick: [], t: 0 }, BP_MAX = 5;
+  // small pieces kept from Catch Up stories, which this replaced (DJ had it removed Jan 1, 2027)
+  function cuSides(g) { return dvSoc(g.league) ? ["home", "away"] : ["away", "home"]; }
+  function cuBadge(g, sd) { return badgeFor(abbr(g, sd), g[sd], nlHex(g[sd + "Color"])); }
+  function cuImg(u, next, none) { var i = document.createElement("img"); i.alt = ""; i.addEventListener("error", function () { if (next && next !== i.src) { i.src = next; next = ""; } else { i.remove(); if (none) none(); } }); i.src = u; return i; }
+  function cuLg(g) { return el("span", "dv-lg", (LEAGUES[g.league] || {}).tag || dvLgName(g.league)); }
+  function cuName(n) { return String(n || "").replace(/\s+(presented|pres\.?) by .*$/i, "").replace(/^College Football Playoff /i, "CFP "); }   // the event without its sponsor line
+  ["slate-labs-catch", "slate-cu", "slate-cu-sound"].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
   function bpOn() { return isAdmin() && !!slatePass(); }
   function bpPost(body, done) {
     body.pass = slatePass();
@@ -16,8 +23,8 @@
     bpPost({ action: "get" }, function (j) { BP.busy = false; BP.at = Date.now(); if (!j || BP.on) return; var was = JSON.stringify(BP.d); BP.d = j; if (JSON.stringify(j) !== was && state.view === "news") keepScroll(renderNews); });
   }
   // what this phone remembers of a series: the plays seen, the ones liked, and a ranking not saved yet
-  function bpMem() { try { var x = JSON.parse(localStorage.getItem("slate-bp") || "null"); if (x && BP.d && x.day === BP.d.day) return { seen: x.seen || [], fav: x.fav || [], pick: x.pick || [] }; } catch (e) {} return { seen: [], fav: [], pick: [] }; }
-  function bpKeep(m) { try { localStorage.setItem("slate-bp", JSON.stringify({ day: BP.d.day, seen: m.seen, fav: m.fav, pick: m.pick })); } catch (e) {} }
+  function bpMem() { try { var x = JSON.parse(localStorage.getItem("slate-bp") || "null"); if (x && BP.d && x.day === BP.d.day && (x.fresh || "") === (BP.d.fresh || "")) return { seen: x.seen || [], fav: x.fav || [], pick: x.pick || [] }; } catch (e) {} return { seen: [], fav: [], pick: [] }; }
+  function bpKeep(m) { try { localStorage.setItem("slate-bp", JSON.stringify({ day: BP.d.day, fresh: BP.d.fresh || "", seen: m.seen, fav: m.fav, pick: m.pick })); } catch (e) {} }
   function bpPlays() { return (BP.d && BP.d.plays) || []; }
   function bpPlay(id) { return bpPlays().filter(function (p) { return p.id === id; })[0]; }
   function bpYest() { return BP.d.day === shiftDate(todayInHome(), -1); }

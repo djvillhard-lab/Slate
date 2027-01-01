@@ -1,5 +1,5 @@
   // ---- Settings > Look and text size > Slate Labs (the admin account only) ----
-  // The card for things only DJ sees until he says yes. The rows come from their own files: 292-scenes.js, 293-catch-up.js.
+  // The card for things only DJ sees until he says yes. The rows come from their own file: 292-scenes.js.
   var labsSettings0 = renderSettings;
   renderSettings = function () { labsSettings0(); labsCard(); };
   function labsCard() {

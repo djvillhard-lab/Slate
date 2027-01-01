@@ -6,6 +6,10 @@ import { friendsOf } from "./friends.js";
 // only, and nothing about other people's rankings goes out until you have saved your own.
 // FOR_ALL stays false until DJ says yes: until then only the admin account (and the test account, for checks) gets an answer.
 export const FOR_ALL = false, RANK_MAX = 5;
+// a person's start over on one day's plays: { day: { user: when } }. Their ranking saved before then no longer counts, and their phone forgets
+// what it had watched and liked (bpMem). DJ asked for his on Jan 1, 2027
+const FRESH = { "2026-12-31": { dj: "2027-01-01T07:00:00.000Z" } };
+const since = (day, ranks) => Object.fromEntries(Object.entries(ranks || {}).filter(([u, x]) => !(x.at < (FRESH[day] || {})[u])));
 const DB = "https://xpkzcdaawaqiqgwkkwst.supabase.co/rest/v1/docs?select=path,data&";
 const day0 = (ms) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ms));
 const back = (day, n) => { const d = new Date(day + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };
@@ -38,7 +42,7 @@ export async function bestPlaysRoute(req, env, { json, whoIs, rpc, patchDoc }, n
   // the newest series, yesterday's or (before it is built, or after a day with too few plays) the one before
   const has = (x) => (((d["plays/" + x] || {}).plays) || []).length > 0, day = days.slice(0, 2).find(has);
   if (!day) return json({ ok: true, day: "" });
-  const doc = d["plays/" + day], ids = idsOf(doc), path = pre + day, ranks = Object.assign({}, (d[path] || {}).ranks);
+  const doc = d["plays/" + day], ids = idsOf(doc), path = pre + day, ranks = since(day, (d[path] || {}).ranks), fresh = (FRESH[day] || {})[me.id];
 
   if (p.action === "rank") {
     if (p.day !== day) return json({ error: "A new set of plays is out. Open it again to rank them." }, 409);
@@ -51,13 +55,13 @@ export async function bestPlaysRoute(req, env, { json, whoIs, rpc, patchDoc }, n
   } else if (p.action !== "get") return json({ error: "bad request" }, 400);
 
   const onList = (u) => ((ranks[u] || {}).r || []).filter((id) => ids[id]);   // a list remade with new rules can lose a ranked play
-  const out = { ok: true, day, plays: p.action === "get" ? doc.plays : undefined, mine: onList(me.id) };
+  const out = { ok: true, day, plays: p.action === "get" ? doc.plays : undefined, mine: onList(me.id), fresh: p.action === "get" ? fresh : undefined };
   if (out.mine.length) {
     const names = friendsOf(d["users/registry"], d["users/owner"], d["users/friends"], me.id);
     out.all = tally(ranks, ids); out.friends = Object.keys(ranks).filter((id) => id !== me.id && names[id] && onList(id).length).map((id) => ({ n: names[id], r: onList(id) }));
   }
   // the day before's top play, once anyone ranked it
-  const was = days[days.indexOf(day) + 1], t = has(was) ? tally((d[pre + was] || {}).ranks, idsOf(d["plays/" + was])) : { n: 0, by: {} }, w = t.n ? d["plays/" + was].plays.find((x) => x.id === winner(t)) : null;
+  const was = days[days.indexOf(day) + 1], t = has(was) ? tally(since(was, (d[pre + was] || {}).ranks), idsOf(d["plays/" + was])) : { n: 0, by: {} }, w = t.n ? d["plays/" + was].plays.find((x) => x.id === winner(t)) : null;
   if (w) out.last = { day: was, h: w.h, n: t.n };
   return json(out);
 }

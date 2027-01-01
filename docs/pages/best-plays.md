@@ -5,7 +5,7 @@ DJ, Dec 31, 2026: "Slate builds a series of the best plays from the previous day
 ## State
 4.49.0, reworked in 4.52.1 (Jan 1, 2027): live for DJ's account only, waiting for his yes.
 
-**To open it to everyone:** `FOR_ALL = true` in `worker/best-plays.js`, drop `isAdmin() &&` from `bpOn()` in `src/app/294-best-plays.js`, add a stop to the app tour (`234-tour.js`), and decide whether Catch Up stories stays.
+**To open it to everyone:** `FOR_ALL = true` in `worker/best-plays.js`, drop `isAdmin() &&` from `bpOn()` in `src/app/294-best-plays.js`, add a stop to the app tour (`234-tour.js`) and a line in `BELL_NEWS` (`231-bell.js`).
 
 ## How it works
 - **Picking** (`scripts/bestplays.py`, run by `tick.py`): once all of yesterday's games (Central) are over and the last one began 3 hours ago (or from 5 AM), it reads every game's ESPN clips and keeps up to 10. Free, fixed rules, no Claude. Saved once to `plays/<day>` and never changed, so everyone ranks the same list. Under 5 good plays: retried until noon, then no series that day.
@@ -13,10 +13,12 @@ DJ, Dec 31, 2026: "Slate builds a series of the best plays from the previous day
 - **Try a day:** `python3 scripts/bestplays.py 2026-12-31` prints the list with scores and saves nothing.
 - **The line under a play** ("Put the Mammoth ahead 2-1", the clock): only when the headline can mean exactly one play in ESPN's play-by-play. Never guessed.
 - **Server** (`worker/best-plays.js`, POST `/api/best-plays`): `get` and `rank`. Rankings are in `users/plays-<day>` (the test account's in `users/plays-test-<day>`). First place 5 points, then 4, 3, 2, 1. Names go out for friends only, and nothing about today's rankings until you've saved yours.
-- **On the phone** (`294-best-plays.js`, `152-best-plays.css`): the card on top of Explore Home, then full screen: watch each play in the order it happened and like any number, then pick up to five in order, then the results (DJ, Jan 1: "watch each one, be able to like them, then at the end select my top ones. Showing the thumbnail or highlight and brief description to jog memory"). In the list, liked plays come first, and each has its picture (tap to watch it again and come back), the moment and the score. Seen plays, likes and an unsaved ranking are kept on the phone (`slate-bp`). The look and small pieces come from Catch Up (`293-catch-up.js`, `151-catch-up.css`), so keep those files even if Catch Up goes.
+- **On the phone** (`294-best-plays.js`, `152-best-plays.css`): the card on top of Explore Home, then full screen: watch each play in the order it happened and like any number, then pick up to five in order, then the results (DJ, Jan 1: "watch each one, be able to like them, then at the end select my top ones. Showing the thumbnail or highlight and brief description to jog memory"). In the list, liked plays come first, and each has its picture (tap to watch it again and come back), the moment and the score. Seen plays, likes and an unsaved ranking are kept on the phone (`slate-bp`). The `cu-` names are left from Catch Up stories, which DJ had removed on Jan 1 (4.52.2).
 
 - **The video** is the phone's normal player with its own controls (DJ, Jan 1: "control the embedded video like usual but it should auto play"). It starts by itself with sound; the player's sound button is remembered (`slate-bp-sound`). Before 4.52.1 clips started muted. Swipes work beside the video only.
 - **The rules:** DJ edits them by asking in chat. He chose that over a settings page.
+
+- **Starting over:** `FRESH` in the worker clears one person's ranking, likes and watched plays for one day (DJ's for Dec 31, at his request).
 
 ## Known limits
 - Soccer never makes the list: ESPN has no soccer play clips, only talk and recaps.

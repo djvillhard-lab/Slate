@@ -58,7 +58,7 @@ Review: https://claude.ai/artifact/LajCd8TxtmjXzmUDZzjTPh. DJ picked "Build all 
 
 ## Removed: the two Slate Labs bars (Web 4.47.3, DJ Dec 31, 2026)
 DJ: "Remove new navigation and duo sidebar and delete code." Both were switches only his account had: **New navigation** (five-button bar with More and Edit bar, 3.285.0) and **Duo sidebar** (Slate's buttons in iOS's own Duo sidebar, 3.294.0, an earlier try was 3.268.0). Don't bring either back without DJ asking. The code is in git history before 4.47.3: `289-nav-labs.js`, `291-duo-sidebar.js`, `135-nav-labs.css`, `136-duo-sidebar.css`.
-- The Slate Labs card itself stays (`289-slate-labs.js`, `#labs-set`) for Catch Up stories and the daily visuals. That file also clears the old saved switches (`slate-labs-nav`, `-tabs`, `-more`, `-side`).
+- The Slate Labs card itself stays (`289-slate-labs.js`, `#labs-set`) for the daily visuals. That file also clears the old saved switches (`slate-labs-nav`, `-tabs`, `-more`, `-side`).
 - KEEP for now: one line in `280-ios-bridge.js` sends `{t:"side", on:false}` to any app build that says it can draw the sidebar. Those builds reopen with the last sidebar they showed until the page says no. It can go once everyone is past iPhone 4.52.0, the build that dropped `ios/Slate/SideShell.swift`.
 - iPhone half (SideShell.swift, the sidebar parts of WebModel/RootView/SlateWebView, `ios/tools/sidecheck`): removed in iPhone 4.52.0.
 

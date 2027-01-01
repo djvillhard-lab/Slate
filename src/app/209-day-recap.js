@@ -26,7 +26,6 @@
   }
   function dvRecap(wrap, top) {
     if (top) try { bpCard(wrap); } catch (e) { console.error(e); }   // yesterday's best plays lead the page (294-best-plays.js, DJ's account only until he says yes)
-    if (top) try { cuCard(wrap); } catch (e) { console.error(e); }   // Catch Up stories lead the page (293-catch-up.js, Slate Labs)
     var R = drcGet(); if (!R || R.top !== top) return false;
     var d = R.doc, key = "recap-" + R.day, open = !!dv.open[key], hid = !state.showScores && !open, c = dvCard("grp drc"), p = dvPart(c), gs = (d.games || []).filter(function (x) { return x && x.ev && x.text; }), st = (d.stars || []).filter(function (x) { return x && x.name && x.line; });
     p.appendChild(dvHead("all", null, fmtDate(R.day, { weekday: "long", month: "long", day: "numeric" }), "Day recap", "gold"));
