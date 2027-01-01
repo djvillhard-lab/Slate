@@ -6,6 +6,14 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.42.0 (Dec 31, 2026)
+TestFlight: 4.41.1, no new build (web only)
+
+What's new: World Darts quick looks are about the match, with a full matchup page (DJ: "This isn't a good short matchup preview. This info can be added to the full matchup preview but not short").
+- The quick look compares the two players: world rank, average and sets at this tournament, last match and recent meetings. Once it's over, it shows the legs in each set.
+- Full matchup is new for darts: the tale of the tape, recent meetings, each player's road here and the bracket.
+- A match that isn't decided yet shows both possible players' flags, when it gets decided and what it would mean for them (DJ: "Find something better to show for darts matches like this where the matchup is undecided").
+
 ## 4.41.3 (Dec 31, 2026)
 TestFlight: 4.41.1, no new build (web only)
 - Live feed, football (DJ: "Slate analysis is no longer its own card in the live feed? Remains at the top?"): the analysis written at halftime stays with the Halftime card. It used to ride above every play of the first drive after the break, so it sat at the top of the feed until that drive was over, and never went back to halftime.

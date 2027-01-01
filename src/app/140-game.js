@@ -1,6 +1,7 @@
   function renderGame() {
     var body = $("game-body"); if (!body) return; body.textContent = "";
     if (state.view !== "game") return;
+    if (dartsGame(body)) return;   // a darts match (167-darts.js)
     var g = games().filter(function (x) { return x.id === state.gameId; })[0] || rgGame(state.gameId);   // or one opened from a schedule (137-past-game.js)
     if (!g) { if (!isDuo) { state.view = "lineup"; setTimeout(render, 0); return; } body.appendChild(el("div", "notice", "Pick a game on your slate to read its full preview here.")); return; }
     var pv = (state.previews || {})[g.id] || null, lg = (state.previewLeagues || {})[g.league] || {}, L = info(g);

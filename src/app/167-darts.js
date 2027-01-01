@@ -29,7 +29,7 @@
       var sides = m.p.map(function (p, i) {
         var o = m.p[1 - i], c = DARTS_INK[p.c] || "#5B6470"; if (i && p.c === o.c) c = "#1D3C8F";
         return { id: p.n, name: p.n, short: p.n, abbr: p.c ? dartsLast(p.n).replace(/^van /, "").slice(0, 3).toUpperCase() : "?", color: c, alt: "#FFFFFF",
-          logo: p.c ? "https://a.espncdn.com/i/teamlogos/countries/500/" + p.c + ".png" : "", score: m.sc ? String(m.sc[i]) : "", win: m.over && m.sc[i] > m.sc[1 - i], rec: "", seed: p.s };
+          flags: p.c ? null : dartsCould(m, i).map(function (q) { return q.c; }).filter(function (c, j, a) { return a.indexOf(c) === j; }), logo: p.c ? "https://a.espncdn.com/i/teamlogos/countries/500/" + p.c + ".png" : "", score: m.sc ? String(m.sc[i]) : "", win: m.over && m.sc[i] > m.sc[1 - i], rec: "", seed: p.s };
       });
       return { id: "ev-darts-" + m.id, sport: "darts", match: true, tour: "PDC", name: m.p[0].n + " vs " + m.p[1].n, kind: dartsKind(m), detail: "", start: m.t, startsToday: true, nets: ["ESPN+"], link: "",
         rows: [], sides: sides, post: /^(qf|sf|f)$/.test(m.rd), m: m, find: "world darts championship " + DARTS_RD[m.rd][0] };
@@ -86,35 +86,168 @@
         if (rows.length) return rows;
       }
     }
-    rows = both ? dartsRows(x, 2) : [];
+    rows = both ? dartsRows(x, 2) : x.kind === "upcoming" ? dartsOpenLine(x) : [];
     return rows.length ? rows : [[null, dartsPlan(m)]];
+  }
+  // ---- a match whose players aren't known yet (4.42.0, DJ, Dec 31: "Find something better to show for darts matches like this where the matchup
+  // is undecided"): who it could be, when it's decided and what it would mean for them. It fills in by itself as the results come in
+  var DARTS_FEED = { s1: ["q1", "q2"], s2: ["q4", "q3"], f1: ["s2", "s1"] };
+  function dartsBy(id) { return DARTS.ms.filter(function (z) { return z.id === id; })[0]; }
+  function dartsFeed(m, i) { return dartsBy((DARTS_FEED[m.id] || [])[i]); }
+  function dartsCould(m, i) { var p = m.p[i], f = dartsFeed(m, i); return p.c ? [p] : f ? dartsCould(f, 0).concat(dartsCould(f, 1)) : []; }
+  function dartsAnd(a, w) { return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " " + w + " " + a[a.length - 1]; }
+  function dartsOpenLine(x) {
+    var m = x.m, fd = [0, 1].map(function (i) { return m.p[i].c ? null : dartsFeed(m, i); }), un = fd.filter(Boolean), last = function (p) { return dartsLast(p.n); };
+    if (!un.length || un.some(function (f) { return dartsKind(f) === "over"; })) return [];
+    var d = evDay(un[0].t), same = un.every(function (f) { return evDay(f.t) === d; });
+    var rows = [[null, "Decided " + (same ? (d === todayInHome() ? "today" : fmtDate(d, { weekday: "long" })) + ": " : "by ") + dartsAnd(un.slice().sort(function (a, b) { return a.t < b.t ? -1 : 1; }).map(function (f) {
+      return (f.p[0].c && f.p[1].c ? f.p.map(last).join(" vs ") : "semi-final " + f.id.slice(1)) + (dartsKind(f) === "live" ? " (on now)" : " at " + timeText(f.t)); }), "and").replace(" and ", ", ")]];
+    x.sides.forEach(function (s, i) {
+      if (m.p[i].c) { var k = dartsPast(m, i).slice(0, 2).join(" · "); if (k) rows.push([s, k]); return; }
+      var c = dartsCould(m, i), w = c.filter(function (p) { return p.t && p.t.w; }), nw = c.filter(function (p) { return p.t && !p.t.w; }), o = [], sf = m.rd === "sf";
+      if (!sf) o.push(dartsAnd(c.map(last), "or"));
+      if (w.length === 1) o.push(last(w[0]) + " won it in " + dartsAnd(w[0].t.w, "and")); else if (w.length) o.push(dartsAnd(w.map(last), "and") + " have won it");
+      if (sf && nw.length) o.push(nw.length === c.length ? "A first Worlds semi-final for either one" : "It would be " + last(nw[0]) + "'s first Worlds semi-final");
+      rows.push([s, o.join(" · "), sf ? "" : "Semi-final " + (dartsFeed(m, i) || { id: " " }).id.slice(1)]);
+    });
+    return rows;
+  }
+  // its quick look: everyone who could play, side by side on the same numbers
+  function dartsMaybe(x) {
+    dartsAll(); dartsRkNeed();
+    var ps = [0, 1].reduce(function (a, i) { return a.concat(dartsCould(x.m, i).map(function (p) { return [p, i]; })); }, []), load = function (c) { return c.busy || !c.at ? "…" : "–"; };
+    var T = plrTable(["Could play", "Rank", "Average", "Sets"], ps.map(function (q) {
+      var r = dartsRun(q[0].n, x.m.rd), k = dartsNo(q[0].n), a = dartsMean(r);
+      return ["", k ? String(k.r) : DARTS_RK.d ? "33+" : load(DARTS_RK), a ? a.toFixed(2) : load(DPL.all), dartsSets(r) || load(DPL.all)];
+    }));
+    T.classList.add("dpl-t", "dt-may"); Array.prototype.forEach.call(T.querySelectorAll("tbody tr"), function (tr, i) { var s = el("span", null, dartsLast(ps[i][0].n)); tr.firstChild.textContent = ""; dartsTap(s, ps[i][0].n); tr.firstChild.appendChild(s); if (i && ps[i][1] !== ps[i - 1][1]) tr.classList.add("dt-2"); });
+    return T;
   }
   // the match's length and, for a later match, what it follows: in the quick look, and on a card whose players aren't known yet
   function dartsPlan(m) {
     var b = m.after && DARTS.ms.filter(function (z) { return z.id === m.after; })[0];
     return "First to " + m.need + " sets" + (b && !b.over ? ". Starts after " + (b.p[0].c && b.p[1].c ? b.p.map(function (p) { return dartsLast(p.n); }).join(" vs ") : "the first match") : "");
   }
-  // the quick look: each set's legs, then the bracket (from the quarter-finals) or the round's other matches
+  // the quick look (4.42.0, DJ, Dec 31: "This isn't a good short matchup preview. This info can be added to the full matchup preview but not
+  // short"): only this match. The two players compared, the same rows in the same order every time; over = the legs and averages first.
+  // The bracket, every result and the rest are on Full matchup (dartsGame)
   function dartsBody(tray, x, scored) {
-    var m = x.m;
-    if (x.kind !== "over") tray.appendChild(el("p", "ev-none", dartsPlan(m) + "."));
-    if (scored && m.sets) {
-      tray.appendChild(el("div", "ev-of", "Legs won in each set"));
-      var t = el("div", "tgl-h"); t.style.setProperty("--n", String(m.sets.length)); t.setAttribute("role", "table");
-      var line = function (first, get, hd) { var l = el("div", "tgl-r" + (hd ? " hd" : "")); l.setAttribute("role", "row"); l.appendChild(el("b", null, first)); m.sets.forEach(function (s, i) { var v = get(s, i); l.appendChild(el("span", v[1] ? "on" : null, String(v[0]))); }); t.appendChild(l); };
-      line("Set", function (s, i) { return [i + 1]; }, true);
-      x.sides.forEach(function (sd, k) { line(sd.abbr, function (s) { return [s[k], s[k] > s[1 - k]]; }); });
-      tray.appendChild(t);
-    }
-    if (m.p.some(function (p) { return p.c; })) tray.appendChild(dartsStars(m.p));
-    (x.post ? ["qf", "sf", "f"] : [m.rd]).forEach(function (rd) {
-      tray.appendChild(el("div", "ev-of", DARTS_RD[rd][1]));
-      DARTS.ms.filter(function (z) { return z.rd === rd; }).forEach(function (z) {
-        var l = el("div", "tgl-p"), on = state.showScores && z.sc;
-        var nm = function (p) { var s = el("span", null, dartsLast(p.n)); return p.c ? dartsTap(s, p.n) : s; }; l.appendChild(nm(z.p[0])); l.appendChild(el("b", null, on ? z.sc[0] + "-" + z.sc[1] : "vs")); l.appendChild(nm(z.p[1])); tray.appendChild(l);
-      });
+    var over = x.kind === "over" && scored, fm = el("button", "full-mu"), ft = el("span", "fm-t"), fr = el("div", "tray-fm"); fm.type = "button"; ft.appendChild(el("b", null, "Full matchup")); fm.appendChild(ft); fm.appendChild(icon("more"));
+    fm.setAttribute("aria-label", "Full matchup: " + x.name); fm.addEventListener("click", function (e) { e.stopPropagation(); dartsOpen(x); }); fr.appendChild(fm);
+    if (over) { fr.classList.add("tray-top"); tray.appendChild(fr); }
+    if (scored) dartsLegs(tray, x);
+    if (over) return;   // the averages are already in its one-liners
+    if (x.m.p[0].c && x.m.p[1].c) tray.appendChild(dartsCmp(x, scored)); else if (x.kind === "upcoming") tray.appendChild(dartsMaybe(x));
+    if (x.kind !== "over") tray.appendChild(el("p", "ev-none", dartsPlan(x.m) + "." + (x.m.p[0].c && x.m.p[1].c || x.kind === "upcoming" ? " Averages and sets are from this tournament." : "")));
+    tray.appendChild(fr);
+  }
+  function dartsLegs(box, x) {
+    var m = x.m; if (!m.sets) return;
+    box.appendChild(el("div", "ev-of", "Legs won in each set"));
+    var t = el("div", "tgl-h"); t.style.setProperty("--n", String(m.sets.length)); t.setAttribute("role", "table");
+    var line = function (first, get, hd) { var l = el("div", "tgl-r" + (hd ? " hd" : "")); l.setAttribute("role", "row"); l.appendChild(el("b", null, first)); m.sets.forEach(function (s, i) { var v = get(s, i); l.appendChild(el("span", v[1] ? "on" : null, String(v[0]))); }); t.appendChild(l); };
+    line("Set", function (s, i) { return [i + 1]; }, true);
+    x.sides.forEach(function (sd, k) { line(sd.abbr, function (s) { return [s[k], s[k] > s[1 - k]]; }); });
+    box.appendChild(t);
+  }
+  // reads for the comparison: every result this year, the rankings, past meetings (from the quarter-finals on). Once each, only when a match is opened
+  var DMEET = {};
+  function dartsGet(c, q, set) {
+    if (c.busy || Date.now() - c.at < (c.ok ? 600000 : 30000)) return; c.busy = true;
+    fetch("/api/darts?v=" + q).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (d) { c.busy = false; c.at = Date.now(); if (d && !d.why) { c.ok = true; set(d); } dartsPlDraw(true); dartsRedraw(); });
+  }
+  function dartsAll() { dartsGet(DPL.all, "all", function (d) { DPL.all.ms = d.ms || []; }); }
+  function dartsRedraw() {
+    if (state.view === "game" && /^ev-darts-/.test(state.gameId || "")) keepScroll(renderGame);
+    if (/^ev-darts-/.test(state.openId || "")) liveRender();
+  }
+  function dartsMeet(m) {
+    if (!/^(qf|sf|f)$/.test(m.rd) || !m.p[0].c || !m.p[1].c) return null;
+    var c = DMEET[m.id] = DMEET[m.id] || { at: 0, d: null }; dartsGet(c, "meet&id=" + m.id, function (d) { c.d = d; });
+    return c.d && c.d.p && c.d.p[0] === m.p[0].n && c.d.p[1] === m.p[1].n ? c.d : null;
+  }
+  // a player's matches this year before this one, newest first: { rd, o: opponent, sc: [theirs, the other's], a: average }
+  var DARTS_NO = { r3: 97, r4: 113, qf: 121, sf: 125, f: 127 };
+  function dartsRd(no) { return no <= 64 ? "First round" : no <= 96 ? "Second round" : no <= 112 ? "Third round" : no <= 120 ? "Fourth round" : no <= 124 ? "Quarter-final" : "Semi-final"; }
+  function dartsRun(n, rd) {
+    return DPL.all.ms.filter(function (m) { return m.no && m.no < (DARTS_NO[rd] || 999) && m.p.indexOf(n) !== -1; }).sort(function (a, b) { return b.no - a.no; }).map(function (m) {
+      var k = m.p.indexOf(n); return { rd: dartsRd(m.no), o: m.p[1 - k], sc: [m.sc[k], m.sc[1 - k]], a: m.avg ? m.avg[k] : 0 };
     });
-    tray.appendChild(el("p", "ev-none", "Live scores come from Bzzoiro and update every few minutes. Averages and past results come from Wikipedia."));
+  }
+  function dartsMean(r) { r = r.filter(function (y) { return y.a; }); return r.length ? r.reduce(function (s, y) { return s + y.a; }, 0) / r.length : 0; }
+  function dartsSets(r) { return r.length ? [0, 1].map(function (i) { return r.reduce(function (s, y) { return s + y.sc[i]; }, 0); }).join("-") : ""; }
+  function dartsNo(n) { return ((DARTS_RK.d || {}).rows || []).filter(function (r) { return r.n === n; })[0]; }
+  // the two players side by side, drawn as the matchup page's tale of the tape (141-preview-deep.js); full = its longer list
+  function dartsCmp(x, scored, full) {
+    dartsAll(); dartsRkNeed();
+    var m = x.m, box = el("div", "dt-cmp"), run = m.p.map(function (p) { return dartsRun(p.n, m.rd); }), rk = m.p.map(function (p) { return dartsNo(p.n); }), mt = dartsMeet(m);
+    var wait = function (c, v) { return v || (c.busy || !c.at ? "…" : "–"); }, all = DPL.all;
+    var row = function (label, v, best) {   // best = the higher number is brighter
+      var r = el("div", "pd-row"), hi = best && best[0] !== best[1] ? (best[0] > best[1] ? 0 : 1) : -1;
+      v.forEach(function (t, i) { var c = el("div", i ? "r" : null); c.appendChild(el("span", "v" + (hi === 1 - i ? " lo" : ""), t)); if (i) r.appendChild(el("div", "c", label)); r.appendChild(c); }); box.appendChild(r);
+    };
+    if (!full) { var hd = el("div", "pd-row dt-hd"); m.p.forEach(function (p, i) { var c = el("div", i ? "r" : null), b = el("b", null, dartsLast(p.n)); dartsTap(b, p.n); c.appendChild(b); if (i) hd.appendChild(el("div", "c", "vs")); hd.appendChild(c); }); box.appendChild(hd); }
+    if (x.kind === "over" && scored && m.avg) row("This match", m.avg.map(function (a) { return a.toFixed(2); }), m.avg);
+    row("World rank", rk.map(function (r) { return r ? "No. " + r.r : DARTS_RK.d ? "Outside top 32" : wait(DARTS_RK); }));
+    var top = function (r) { return r.reduce(function (s, y) { return Math.max(s, y.a); }, 0); };
+    var num = function (label, f) { var v = run.map(f); row(label, v.map(function (a) { return wait(all, a ? a.toFixed(2) : ""); }), v[0] && v[1] ? v : null); };
+    if (full && (rk[0] || rk[1])) row("Prize money", rk.map(function (r) { return r ? r.e : DARTS_RK.d ? "–" : wait(DARTS_RK); }));
+    num("Average", dartsMean); if (full) num("Best average", top);
+    row("Sets", run.map(function (r) { return wait(all, dartsSets(r)); }));
+    if (!full) row("Last match", run.map(function (r) { return wait(all, r[0] ? r[0].sc.join("-") + " vs " + dartsLast(r[0].o) : ""); }));
+    else m.p.forEach(function (p) { var c = DPL.by[p.n] = DPL.by[p.n] || { at: 0, d: null }; dartsGet(c, "player&n=" + encodeURIComponent(p.n), function (d) { c.d = d; }); });
+    if (full) {
+      var pl = m.p.map(function (p) { return DPL.by[p.n]; }), fact = function (label, get) { var v = pl.map(function (c) { return c.d ? get(c.d) || "" : ""; }); if (v[0] || v[1]) row(label, v.map(function (t, i) { return wait(pl[i], t); })); };
+      fact("Best Worlds", function (d) { var b = (d.best || []).filter(function (e) { return /^World Championship/.test(e[0]); })[0]; return b && b[1]; });
+      fact("Age", function (d) { return (/\(age (\d+)/.exec(d.born || "") || [])[1]; }); fact("Throws", function (d) { return (d.hand || "").replace("-handed", ""); });
+    }
+    if (mt && mt.n) row("Recent meetings", mt.w.map(function (w) { return w + (w === 1 ? " win" : " wins"); }), mt.w);
+    return box;
+  }
+
+  // ---- the full matchup page (4.42.0): the matchup page every game uses (renderGame, 140-game.js), with a darts match in it ----
+  function dartsOpen(x) { state.gameId = x.id; openSub("game"); }
+  function dartsGame(body) {
+    var id = state.gameId || ""; if (!/^ev-darts-/.test(id)) return false;
+    dartsNeed(DARTS_DAYS[1]);
+    var x = null; DARTS.ms.forEach(function (m) { if ("ev-darts-" + m.id === id) x = evDarts(evDay(m.t)).filter(function (y) { return y.id === id; })[0]; });
+    if (!x) { body.appendChild(el("p", "notice", DARTS.at && !DARTS.busy ? "This match didn't load. Check the connection and open it again." : "Loading the match…")); return true; }
+    var m = x.m, scored = state.showScores && x.kind !== "upcoming" && !!m.sc, both = m.p[0].c && m.p[1].c, hd = el("div", "gv-head gv-poster ev-tgl"), lg = el("span", "g-lg"), mt = el("div", "gv-match"), ts = el("div", "gv-teams");
+    lg.appendChild(svgIcon(RL_DARTS, false)); lg.appendChild(el("span", "lgn", EV_SPORTS.darts.name)); lg.appendChild(el("span", "nt", DARTS_RD[m.rd][0])); hd.appendChild(lg);
+    x.sides.forEach(function (s, i) {
+      var t = el("span", "tm" + (x.kind === "over" && scored && !s.win ? " lose" : "")), b = tglBadge(s), w = el("span", "nmw");
+      if (s.seed) w.appendChild(el("span", "rk", String(s.seed))); w.appendChild(el("span", "nm", s.name));
+      if (evIsFav("darts", s.id)) { var f = starIcon(true); f.setAttribute("class", "fv"); w.appendChild(f); }
+      if (s.logo) { dartsTap(b, s.name); dartsTap(w, s.name); }
+      t.appendChild(b); t.appendChild(w); if (scored) t.appendChild(el("span", "sc", s.score)); ts.appendChild(t);
+      if (!i) { var g = el("div", "gv-stat"), sd = el("span", "g-side"); sd.appendChild(el("span", x.kind === "live" ? "s-live" : x.kind === "over" ? "s-final" : "s-cd", x.kind === "live" ? "Live" : x.kind === "over" ? "Final" : timeText(x.start))); g.appendChild(sd); ts.appendChild(g); gvStatCss(); }
+    });
+    mt.appendChild(ts); hd.appendChild(mt);
+    hd.appendChild(el("p", "ev-none dt-when", fmtDate(evDay(m.t), { weekday: "long", month: "short", day: "numeric" }) + " on " + x.nets[0] + ". " + (x.kind === "over" ? "First to " + m.need + " sets" : dartsPlan(m)) + "."));
+    if (scored && x.kind === "live") dartsLine(x, true).forEach(function (t) { if (!t[0]) hd.appendChild(el("p", "ev-none dt-when", t[1])); });
+    if (both) { var ch = dartsChips(m.p.map(function (p) { return p.n; })); ch.classList.add("dt-ch"); hd.appendChild(ch); }
+    var on = evOnSlate(x), ac = el("div", "gv-acts");
+    if (!isPastDay()) { var ab = el("button", "gv-act" + (on ? " on" : "")); ab.type = "button"; ab.appendChild(icon(on ? "check" : "plus")); ab.appendChild(document.createTextNode(on ? "On your slate" : "Add to slate")); ab.addEventListener("click", function () { evToggle(x); keepScroll(renderGame); }); ac.appendChild(ab); hd.appendChild(ac); }
+    teamStripe(hd, { away: x.sides[0].name, home: x.sides[1].name, awayColor: x.sides[0].color, homeColor: x.sides[1].color, awayAlt: "#FFFFFF", homeAlt: "#FFFFFF" }, ["away", "home"]); body.appendChild(hd);
+    var sec = function (t, sub) { var s = el("div", "gv-sec open gv-sec-flat"), h = el("div", "gv-sech"), c = el("div", "gv-card dt-sec"); h.appendChild(el("h2", null, t)); if (sub) h.appendChild(el("span", null, sub)); s.appendChild(h); s.appendChild(c); body.appendChild(s); return c; };
+    if (scored && m.sets) dartsLegs(sec("How it went"), x);
+    if (both) {
+      sec("Tale of the tape", "World Championship numbers are from before this match").appendChild(dartsCmp(x, scored, true));
+      var mg = dartsMeet(m);
+      if (mg) { var mc = sec("Recent meetings"); if (!mg.n) mc.appendChild(el("p", "ev-none", "None in Bzzoiro's records.")); mg.last.forEach(function (r) {
+        var l = el("div", "dt-mt"), t = el("span", null, r.t.replace(/^European Tour \d+ - /, "").replace(/ \d{4}$/, "")); t.appendChild(el("small", null, fmtDate(r.d, { month: "short", day: "numeric", year: "numeric" }) + (r.r ? " · " + r.r : ""))); l.appendChild(t);
+        l.appendChild(el("b", null, dartsLast(m.p[r.sc[0] > r.sc[1] ? 0 : 1].n) + " " + Math.max(r.sc[0], r.sc[1]) + "-" + Math.min(r.sc[0], r.sc[1]))); mc.appendChild(l);
+      }); }
+      m.p.forEach(function (p) {
+        var r = dartsRun(p.n, m.rd), c; if (!r.length) return; c = sec(dartsLast(p.n) + "'s road here"); c.className = "dt-road";
+        var T = plrTable(["Match", "Sets", "Average"], r.map(function (y) { return ["", y.sc.join("-"), y.a ? y.a.toFixed(2) : ""]; })), tr = T.querySelectorAll("tbody tr");
+        T.classList.add("dpl-t"); r.forEach(function (y, i) { var td = tr[i].firstChild, o = el("span", null, "vs " + y.o); td.textContent = ""; dartsTap(o, y.o); td.appendChild(o); td.appendChild(el("small", null, y.rd)); }); c.appendChild(T);
+      });
+    }
+    else if (x.kind === "upcoming") { var wk = sec("Who it could be"); dartsLine(x, false).forEach(function (t) { wk.appendChild(el("p", "dt-f", (t[0] ? (t[2] || dartsLast(t[0].name)) + ": " : "") + t[1])); }); wk.appendChild(dartsMaybe(x)); }
+    dartsBracket(sec("Bracket"));
+    body.appendChild(el("p", "sdg-src", "Live scores and meetings from Bzzoiro. Average is points per three darts."));
+    return true;
   }
   // your players (DJ, Dec 31: "would like to be able to favorite players and see their matches on my slate"): a starred player's
   // matches come onto the slate with the darts rules off too. In a match's quick look, its two players; in Slate rules, everyone
@@ -135,10 +268,9 @@
     });
     return chips;
   }
-  function dartsStars(ps, redraw) {
-    var w = el("div", ps ? "ev-dstar" : "lopt rl-opt ev-golfers"), tx = el("div", ps ? null : "rtext");
+  function dartsStars(redraw) {
+    var w = el("div", "lopt rl-opt ev-golfers"), tx = el("div", "rtext");
     w.appendChild(tx);
-    if (ps) { tx.appendChild(el("div", "ev-of", "Star a player to see their matches on your slate")); tx.appendChild(dartsChips(ps.filter(function (p) { return p.c; }).map(function (p) { return p.n; }))); return w; }
     dartsNeed(todayInHome());
     var inn = dartsIn(), names = inn.slice(), mine = evGolfers().filter(function (g) { return g.sp === "darts"; }).map(function (g) { return g.id; });
     var add = function (list, n) { if (inn.indexOf(n) === -1 && list.indexOf(n) === -1) list.push(n); };
@@ -183,17 +315,13 @@
   }
   function dartsPlayer(n) {
     PLR.cur = null; DPL.cur = n;
-    var get = function (c, q, set) {
-      if (c.busy || Date.now() - c.at < (c.ok ? 600000 : 30000)) return; c.busy = true;
-      fetch("/api/darts?v=" + q).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (d) { c.busy = false; c.at = Date.now(); if (d && !d.why) { c.ok = true; set(d); } dartsPlDraw(true); });
-    };
     var c = DPL.by[n] = DPL.by[n] || { at: 0, d: null };
-    get(c, "player&n=" + encodeURIComponent(n), function (d) { c.d = d; }); get(DPL.all, "all", function (d) { DPL.all.ms = d.ms || []; });
+    dartsGet(c, "player&n=" + encodeURIComponent(n), function (d) { c.d = d; }); dartsAll();
     dartsNeed(todayInHome()); dartsRkNeed(); dartsPlDraw(); plrSheet().classList.add("open");
   }
   function dartsPlDraw(late) {
     var n = DPL.cur, bd = plrSheet(); if (!n || PLR.cur || late && !bd.classList.contains("open")) return;
-    var c = DPL.by[n], d = c.d || {}, rk = ((DARTS_RK.d || {}).rows || []).filter(function (r) { return r.n === n; })[0], mine = DARTS.ms.filter(function (m) { return m.p.some(function (p) { return p.n === n; }); }), cc = rk ? rk.c : "";
+    var c = DPL.by[n], d = c.d || {}, rk = dartsNo(n), mine = DARTS.ms.filter(function (m) { return m.p.some(function (p) { return p.n === n; }); }), cc = rk ? rk.c : "";
     mine.forEach(function (m) { m.p.forEach(function (p) { if (p.n === n) cc = p.c; }); });
     var sh = el("div", "sheet plr-sheet"), bar = el("div", "plr-bar"), xb = el("button", "plr-x"); xb.type = "button"; xb.setAttribute("aria-label", "Close"); xb.appendChild(svgIcon("M6 6l12 12M18 6L6 18", false)); xb.addEventListener("click", plrClose); bar.appendChild(xb);
     var on = evIsFav("darts", n), fb = el("button", "plr-fol"); fb.type = "button"; fb.setAttribute("aria-pressed", on ? "true" : "false"); fb.appendChild(icon(on ? "star" : "star-o")); fb.appendChild(document.createTextNode(on ? "Your player" : "Star"));
@@ -209,10 +337,7 @@
       if (kd === "upcoming") { if (!next) next = [m, o]; return; }
       rows.unshift({ rd: DARTS_RD[m.rd][0], o: o.n, ok: !!o.c, sc: m.sc ? [m.sc[k], m.sc[1 - k]] : null, live: kd === "live", avg: m.avg ? m.avg[k] : 0 });
     });
-    DPL.all.ms.slice().sort(function (a, b) { return b.no - a.no; }).forEach(function (m) {
-      var k = m.p.indexOf(n); if (k === -1 || has[m.p[1 - k]]) return;
-      rows.push({ rd: !m.no ? "" : m.no <= 64 ? "First round" : m.no <= 96 ? "Second round" : m.no <= 112 ? "Third round" : m.no <= 120 ? "Fourth round" : "", o: m.p[1 - k], ok: true, sc: [m.sc[k], m.sc[1 - k]], avg: m.avg ? m.avg[k] : 0 });
-    });
+    dartsRun(n).forEach(function (y) { if (!has[y.o]) rows.push({ rd: y.rd, o: y.o, ok: true, sc: y.sc, avg: y.a }); });
     if (next) { var nx = el("p", "plr-next"), os = el("span", null, next[1].n); nx.appendChild(el("b", null, "Next")); nx.appendChild(document.createTextNode(plrWhen(next[0].t) + ", " + DARTS_RD[next[0].rd][0].toLowerCase() + " vs ")); if (next[1].c) dartsTap(os, next[1].n); nx.appendChild(os); sh.appendChild(nx); }
     if (rows.length) {
       sh.appendChild(el("h4", "plr-h", "This World Championship"));
@@ -234,10 +359,6 @@
   // ---- Standings > Darts (4.30.0, DJ, Dec 31: "Pull in world darts (PDC) to standings page"): the bracket and the world rankings ----
   // the bracket from the last 16, top to bottom as the PDC draws it (match ids in worker/darts.js)
   var DARTS_DRAW = [["b6", "b5", "c5", "c2", "c3", "c4", "c1", "c6"], ["q4", "q3", "q2", "q1"], ["s2", "s1"], ["f1"]], DARTS_V = "bracket", DARTS_RK = { at: 0, busy: false, d: null }, dartsX = 0;
-  function dartsLink() {
-    var b = el("button", "qa-cap", "Bracket"); b.type = "button"; b.setAttribute("aria-label", "World Championship bracket and rankings");
-    b.addEventListener("click", function (e) { e.stopPropagation(); DARTS_V = "bracket"; openStandings("darts"); }); return b;
-  }
   function dartsStd(body) {
     body.appendChild(el("h2", "std-h", "PDC darts"));
     var sg = el("div", "seg segw2");
@@ -275,7 +396,7 @@
     var c = DARTS_RK;
     if (!c.busy && Date.now() - c.at > (c.d ? 1800000 : 60000)) {
       c.busy = true;
-      fetch("/api/darts?v=rank").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (d) { c.busy = false; c.at = Date.now(); if (d && (d.rows || []).length) c.d = d; if (SDG.lg === "darts") sdgRedraw(); if (DARTS_MORE) liveRender(); dartsPlDraw(true); });
+      fetch("/api/darts?v=rank").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (d) { c.busy = false; c.at = Date.now(); if (d && (d.rows || []).length) c.d = d; if (SDG.lg === "darts") sdgRedraw(); if (DARTS_MORE) liveRender(); dartsPlDraw(true); dartsRedraw(); });
     }
   }
   function dartsRanks(body) {

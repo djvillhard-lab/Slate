@@ -269,7 +269,7 @@ async function wiki(page, prop, more) {
     return { text, why: text ? "" : "status " + r.status };
   } catch (e) { return { text: "", why: "no answer" }; }
 }
-// ---- past meetings of a match's two players (4.38.0), for its quick look and matchup page ----
+// ---- past meetings of a match's two players (4.42.0), for its quick look and matchup page ----
 // Bzzoiro's archive, in the order Slate lists the players. Read once for each match from the quarter-finals on, before it ends
 // (so the match itself is never counted), then kept in Supabase; it uses the same 100 reads a day and leaves the live scores the last 20
 const MEET_DOC = "darts/h2h";
@@ -302,7 +302,7 @@ async function meetRead(env, h, id) {
 // rankings a week) and stands in until the next read works
 export async function dartsRoute(url, ctx, h, env) {
   const v = url.searchParams.get("v");
-  if (v === "meet") { // two players' past meetings (4.38.0)
+  if (v === "meet") { // two players' past meetings (4.42.0)
     const id = String(url.searchParams.get("id") || ""); if (!/^(q[1-4]|s[12]|f1)$/.test(id)) return h.json({ error: "Which match?" }, 400);
     const c = caches.default, key = new Request("https://slate.cache/darts/meet1/" + id), hit = await c.match(key); if (hit) return hit;
     let x = null; try { x = await meetRead(env, h, id); } catch (e) { /* no answer */ }

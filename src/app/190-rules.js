@@ -138,7 +138,7 @@
         panel.appendChild(row);
       });
       if (k === "golf" || k === "wgolf") panel.appendChild(evGolfersRow(k, renderRules));
-      if (k === "darts") panel.appendChild(dartsStars(null, renderRules));
+      if (k === "darts") panel.appendChild(dartsStars(renderRules));
     } else {
       var lk = id.slice(3);
       panel.appendChild(el("h3", "rl-ask", "Pick games that are"));

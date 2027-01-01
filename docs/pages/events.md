@@ -145,3 +145,7 @@ day's `lineup.added` with the games; `computeSlate` skips `ev-` ids (they aren't
   The name chips in Slate rules still star a player; they don't open the page.
 - 4.37.0: one-liners (`dartsLine`, `dartsPast`, `dartsWon` in 167-darts.js). Facts are counted from the page's results by `addFacts` in worker/darts.js: p.f (this year's run before the match; only when every earlier
   match is on the page) and p.t (earlier World Championships, hand-kept in `BEFORE` from each player's Wikipedia page for the eight quarter-finalists). Next year: a new `BEFORE` and `YEAR`.
+- 4.42.0 (DJ: the old quick look "isn't a good short matchup preview"): `dartsBody` = this match only: `dartsCmp` (same rows, same order, for both players), then Full matchup; over = legs by set only,
+  the averages are in the one-liners. Nothing about other matches goes back in it. Full matchup = `dartsGame`, drawn inside renderGame when state.gameId starts "ev-darts-" (so Back and the panes work).
+  Averages and sets come from `?v=all`, before this match only (`dartsRun`). Recent meetings: `?v=meet&id=q1`, Bzzoiro's archive, read once per match before it ends, kept in Supabase `darts/h2h`; the archive
+  looks to start around 2025, so it says "recent" and never claims a first meeting. Undecided matches (`dartsOpenLine`, `dartsMaybe`, `DARTS_FEED`): both possible flags, when it's decided, who it could be.

@@ -67,6 +67,7 @@
     return top(out.replace(/^(.+?) won (.*) · \1 won /, "$1 won $2 and "));
   }
   function tglBadge(s) {
+    if (s.flags && s.flags.length) { var fl = el("span", "badge dt-fl" + (s.flags.length > 1 ? " two" : "")); s.flags.slice(0, 2).forEach(function (c) { var i = el("img"); i.alt = ""; i.src = "https://a.espncdn.com/combiner/i?img=/i/teamlogos/countries/500/" + c + ".png&w=96&h=96"; fl.appendChild(i); }); return fl; }   // a darts side not decided yet
     var b = badgeFor(s.abbr, "custom", s.color, s.alt);
     if (/^https:\/\/a\.espncdn\.com\//.test(s.logo)) {
       var im = document.createElement("img"); im.className = "badge-logo"; im.alt = ""; im.decoding = "async";
@@ -85,7 +86,7 @@
     x.sides.forEach(function (s, i) {
       var o = x.sides[1 - i], tm = el("span", "tm" + (x.kind === "over" && scored && Number(s.score) < Number(o.score) ? " lose" : ""));
       var bg = tglBadge(s); tm.appendChild(bg);
-      var w = el("span", "nmw"); if (s.seed) w.appendChild(el("span", "rk", String(s.seed))); w.appendChild(el("span", "nm", s.short)); if (x.m) w.lastChild.dataset.short = dartsLast(s.name); if (s.rec) w.appendChild(el("span", "rec", s.rec)); if (x.m && evIsFav("darts", s.id)) { var fs = icon("star"); fs.setAttribute("class", "ev-fs"); fs.setAttribute("aria-label", "Your player"); w.appendChild(fs); } if (x.m && s.logo) { dartsTap(w, s.name); dartsTap(bg, s.name); } tm.appendChild(w);
+      var w = el("span", "nmw"); if (s.seed) w.appendChild(el("span", "rk", String(s.seed))); w.appendChild(el("span", "nm", s.short)); if (x.m) w.lastChild.dataset.short = dartsLast(s.name).replace(" or ", "/").replace("Winner of s", "S"); if (s.rec) w.appendChild(el("span", "rec", s.rec)); if (x.m && evIsFav("darts", s.id)) { var fs = icon("star"); fs.setAttribute("class", "ev-fs"); fs.setAttribute("aria-label", "Your player"); w.appendChild(fs); } if (x.m && s.logo) { dartsTap(w, s.name); dartsTap(bg, s.name); } tm.appendChild(w);
       tm.appendChild(scored ? el("span", "sc", s.score) : el("span")); main.appendChild(tm);
     });
     row.appendChild(main);
@@ -98,7 +99,7 @@
     if (mode === "games") row.appendChild(evAddBtn(x));
     var ln = tglLine(x, scored), pr = { away: x.sides[0].name, home: x.sides[1].name, awayColor: x.sides[0].color, homeColor: x.sides[1].color, awayAlt: x.sides[0].alt, homeAlt: x.sides[1].alt };
     if (ln.length) { var hl = el("p", "hl hl-rows"); ln.forEach(function (t) {
-      var r = el("span", "hl-row" + (t[0] ? "" : " hl-mu")); if (t[0]) { r.appendChild(el("b", "hl-tm", (x.m ? dartsLast(t[0].name) : t[0].abbr) + ": ")); r.dataset.side = t[0] === x.sides[0] ? "away" : "home"; }
+      var r = el("span", "hl-row" + (t[0] ? "" : " hl-mu")); if (t[0]) { r.appendChild(el("b", "hl-tm", (x.m ? t[2] || dartsLast(t[0].name) : t[0].abbr) + ": ")); r.dataset.side = t[0] === x.sides[0] ? "away" : "home"; }
       r.appendChild(document.createTextNode(t[1])); hl.appendChild(r); }); hlTeamInkRows(pr, hl); hlDots(hl); row.appendChild(hl); }
     teamStripe(row, pr, ["away", "home"]);
     if (open) row.appendChild(tglTray(x, mode, scored));
@@ -130,7 +131,12 @@
         l.appendChild(el("span", null, p[0].name)); l.appendChild(el("b", null, on ? p[0].score + "-" + p[1].score : "vs")); l.appendChild(el("span", null, p[1].name)); tray.appendChild(l);
       });
     } else tray.appendChild(el("p", "ev-none", "ESPN hasn't listed the lineups yet."));
-    var acts = el("div", "tray-acts qa-row"); if (GLF[x.sport]) acts.appendChild(glfLink(x.sport)); else if (x.m) acts.appendChild(dartsLink()); acts.appendChild(el("span", "qa-sp"));
+    var acts = el("div", "tray-acts qa-row"); if (GLF[x.sport]) acts.appendChild(glfLink(x.sport)); acts.appendChild(el("span", "qa-sp"));
+    if (x.m) x.sides.forEach(function (s) {   // 4.42.0: the two players' stars, as a game has its teams'
+      if (!s.logo) return; var f = evIsFav("darts", s.id), b = el("button", "qa-cap qa-fav" + (f ? " on" : "")); b.type = "button"; b.appendChild(starIcon(f)); b.appendChild(document.createTextNode(dartsLast(s.name)));
+      b.setAttribute("aria-pressed", f ? "true" : "false"); b.setAttribute("aria-label", (f ? "Remove " : "Add ") + s.name + (f ? " from" : " to") + " your players");
+      b.addEventListener("click", function (e) { e.stopPropagation(); dartsStar(s.id); render(); }); acts.appendChild(b);
+    });
     if (mode === "lineup") {
       var rm = el("button", "rm qa-x"); rm.type = "button"; rm.appendChild(icon("x")); rm.setAttribute("aria-label", "Remove " + x.name + " from the slate"); rm.title = "Remove from slate";
       rm.addEventListener("click", function (e) { e.stopPropagation(); state.openId = null; evRemove(x); }); acts.appendChild(rm);

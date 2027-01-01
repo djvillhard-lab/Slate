@@ -309,7 +309,7 @@ def main():
             route.fulfill(status=502, body=b"{}", content_type="application/json")
 
     def darts_local(route):  # /api/darts (worker/darts.js, 4.29.0) from this copy of the worker, without Wikipedia
-        if re.search(r"v=(all|player)", route.request.url):  # a player's page (4.36.0): the live site's own answer, so its facts are real
+        if re.search(r"v=(all|player|meet|rank)", route.request.url):  # a player's page (4.36.0): the live site's own answer, so its facts are real
             q = route.request.url.split("?", 1)[1]; route.fulfill(body=urllib.request.urlopen(urllib.request.Request("https://slate.djvillhard.workers.dev/api/darts?" + q, headers={"user-agent": "slate-shots"}), timeout=20).read(), content_type="application/json"); return
         import subprocess
         route.fulfill(body=subprocess.run(["node", os.path.join(ROOT, "scripts", "darts_local.mjs"), "rank" if "v=rank" in route.request.url else dartsdemo], input=urllib.request.urlopen(urllib.request.Request("https://slate.djvillhard.workers.dev/api/darts?v=all", headers={"user-agent": "slate-shots"}), timeout=20).read().decode(), capture_output=True, text=True, timeout=20).stdout, content_type="application/json")
