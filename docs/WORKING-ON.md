@@ -6,3 +6,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
+| DJ | The bell: Game of the day row always there | 231-bell.js, 239-gotd-pick.js, styles/110-header-buttons.css, worker/gotd.js, docs/pages/bell.md | 2027-01-01 21:55 |
