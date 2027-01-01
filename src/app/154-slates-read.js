@@ -40,7 +40,8 @@
       var k = it.k; if (k < low) return;
       while (k >= low && !cards[ord[k]]) k--;   // a sub, or a play that shares another play's box: the play before it
       var to = cards[ord[k]]; if (!to) return;
-      if (endOf[it.p]) while (to.previousElementSibling && !/(^| )(fd-bar|fd-dlrow)( |$)/.test(to.previousElementSibling.className)) { var was = to; to = to.previousElementSibling; if (/(^| )fd-drive( |$)/.test(was.className)) { to = was; break; } }
+      // 4.41.3: the halftime card already stands above its drive's heading, so its line stays on it. It used to climb over the whole next drive and sit at the top
+      if (endOf[it.p] && !to.classList.contains("fd-qend")) while (to.previousElementSibling && !/(^| )(fd-bar|fd-dlrow)( |$)/.test(to.previousElementSibling.className)) { var was = to; to = to.previousElementSibling; if (/(^| )fd-drive( |$)/.test(was.className)) { to = was; break; } }
       // two on the same play: the newer one sits above
       while (to.previousElementSibling && to.previousElementSibling.classList.contains("rd")) to = to.previousElementSibling;
       list.insertBefore(rdCard(it.x), to);

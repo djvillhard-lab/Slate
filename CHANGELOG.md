@@ -6,6 +6,10 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.41.3 (Dec 31, 2026)
+TestFlight: 4.41.1, no new build (web only)
+- Live feed, football (DJ: "Slate analysis is no longer its own card in the live feed? Remains at the top?"): the analysis written at halftime stays with the Halftime card. It used to ride above every play of the first drive after the break, so it sat at the top of the feed until that drive was over, and never went back to halftime.
+
 ## 4.41.2 (Dec 31, 2026)
 TestFlight: 4.41.1, no new build (web only)
 
