@@ -9,7 +9,7 @@
     var ix = {};
     (sum.rosters || []).forEach(function (r) { var tid = String((r.team || {}).id || "");
       (r.roster || []).forEach(function (p) { var a = p.athlete || {}, st = {}; (p.stats || []).forEach(function (s) { st[s.name] = Number(s.value != null ? s.value : s.displayValue) || 0; });
-        var P = { id: "", name: a.displayName || a.fullName || "", jer: p.jersey || "", tid: tid, pos: (p.position || {}).abbreviation || "", st: st };
+        var P = { id: "", name: a.displayName || a.fullName || "", club: (r.team || {}).displayName || "", jer: p.jersey || "", tid: tid, pos: (p.position || {}).abbreviation || "", st: st };
         if (P.name) ix[scNorm(P.name)] = P; }); });
     return ix;
   }
@@ -59,6 +59,7 @@
   // type, team or players attached; those arrive later. Until they do, the sentence itself says what happened ("Goal! Wales 2, Portugal 2.
   // Pedro Neto (Portugal) right footed shot..."), so the event is read from it and gets its proper box straight away.
   function scFill(c) {
+    if (c && c.play && /^Foul by | wins a free kick/.test(c.text || "") && !/^foul$/i.test((c.play.type || {}).text || "")) return Object.assign({}, c, { play: Object.assign({}, c.play, { type: { text: "Foul" } }) });  // ESPN files a few under the pass or tackle they came from, and the card read "Pass"
     if (!c || c.play || !c.text) return c;
     var tx = String(c.text).replace(/\s+/g, " ").trim(), ty = "";
     if (/^Own Goal/i.test(tx)) ty = "Own Goal";
@@ -103,16 +104,21 @@
         else if (/shot (off target|blocked|hit woodwork)|penalty - missed/i.test(ty)) add(0, ["totalShots"]);
         else if (/^yellow card/i.test(ty)) add(0, ["yellowCards"]);
       }
+      var kp = scNorm(scWho(scKeeper(rd.tx), ix)); if (kp) { if (per !== 5 && /^(shot on target|penalty - saved)/i.test(ty)) { var kv = now[kp] = Object.assign({}, now[kp]); kv.saves = (kv.saves || 0) + 1; } k = k.concat([kp]); }
       k.forEach(function (x) { o[x] = now[x] || {}; });
     });
     return function (i, P) {
       var x = scNorm(P.name), o = (at[i] || {})[x], st = {}; if (!o || !ix[x]) return "";
       var fit = function (y) { var hi = (now[x] || {})[y] || 0, lo = live ? (early[x] || {})[y] || 0 : hi, b = (ix[x].st || {})[y] || 0; return b >= lo && b <= hi; };
       if (!fit("totalGoals") || !fit("totalShots")) return "";
-      ["totalGoals", "goalAssists", "totalShots", "shotsOnTarget", "yellowCards"].forEach(function (y) { if (fit(y)) st[y] = o[y] || 0; });
+      ["totalGoals", "goalAssists", "totalShots", "shotsOnTarget", "saves", "yellowCards"].forEach(function (y) { if (fit(y)) st[y] = o[y] || 0; });
       return scLine({ st: st });
     };
   }
+  // an event's id on the page: ESPN's own once it has one, so the card stays the same whether it came from the full feed or the commentary.
+  // A bare sentence has none yet; it keeps its place in the list as its id for as long as the page is open
+  var SC_BARE = {};
+  function scPid(c, i) { var k = "c" + (c.sequence != null ? c.sequence : i), id = (c.play || {}).id, s = state.feedId + k; if (!id) { SC_BARE[s] = 1; return k; } return SC_BARE[s] ? k : "p" + id; }
   function scStatsOpen() { try { return localStorage.getItem("slate-feed-stats") === "1"; } catch (e) { return false; } }
   // 3.167.0: what each event meant, counted from the events in order. Goals get a banner (Opens the scoring, Equalizer, Takes the lead, Hat trick) with
   // the scorer and the score, a red card gets one too; one line adds a second goal of the match, a three-goal lead, or a team's yellow card count.
@@ -175,10 +181,11 @@
       wr.appendChild(el("span", null, ap + "% " + abbr(g, "away"))); wr.setAttribute("aria-label", "Possession: " + abbr(g, "home") + " " + hp + " percent, " + abbr(g, "away") + " " + ap + " percent"); top.appendChild(wr); }
     if (top.firstChild) body.appendChild(top);
     // the events, oldest first, with the score as it stood after each one (from ESPN's own "Goal! A 1, B 0." line; counted when it isn't there)
-    var evs = (sum.commentary || []).filter(function (c) { return c && (c.text || c.play); }).map(scFill), fromKey = false;
+    var evs = scOneFoul((sum.commentary || []).filter(function (c) { return c && (c.text || c.play); }).map(scFill)), fromKey = false;
+    if (!pre) scCoreOnce(g, sum);
     if (!evs.some(function (c) { return c.play; }) && (sum.keyEvents || []).length) { fromKey = true; evs = (sum.keyEvents || []).map(function (k, i) { return { sequence: i, time: k.clock || {}, text: k.text || "", play: k }; }); }
     var run = { away: 0, home: 0 }, rows = [], goalsC = [];
-    evs.forEach(function (c, i) { var rd = scRead(c), p = c.play || {}, sd = sdOf(p.team), pid = fromKey ? String(p.id || "k" + i) : "c" + (c.sequence != null ? c.sequence : i);  /* by sequence: the id stays when ESPN fills the event's details in later */
+    evs.forEach(function (c, i) { var rd = scMore(c, scRead(c), sum, ix), p = c.play || {}, sd = sdOf(c.byTeam || p.team), pid = fromKey ? String(p.id || "k" + i) : scPid(c, i);
       if (rd.goal) { var m = /Goal!\s+(.+?) (\d+), (.+?) (\d+)\./.exec(rd.tx), s1 = m ? nameOf[scNorm(m[1])] : "", s2 = m ? nameOf[scNorm(m[3])] : "";
         var was = { away: run.away, home: run.home };
         if (s1 && s2 && s1 !== s2) { run[s1] = +m[2]; run[s2] = +m[4]; } else if (sd) { var to = /own goal/i.test(rd.ty) && !m ? (sd === "away" ? "home" : "away") : sd; run[to]++; }
@@ -194,14 +201,14 @@
       var oldW = top.querySelector(".sc-who"), newW = whoEl(cols2); if (oldW) top.replaceChild(newW, oldW); else top.insertBefore(newW, top.firstChild);
       if (!top.parentNode) body.insertBefore(top, bug.nextSibling); }
     var keyOnly = !!FD.scOnly && !fromKey, goalsOnly = keyOnly && FD.scGoals === g.id, list = el("div", "fd-list"), cap = keyOnly ? 1e9 : 14 * (1 + (+FD.more || 0)), shown = 0, total = 0, fresh = FD.seen || null, seenNow = {};
-    var plRow = function (nm, sd, role) { var P = ix[scNorm(nm)] || { name: nm, jer: "", st: {} }, psd = sideOf[P.tid] || sd || "away", row = el("div", "fd-pl"); row.appendChild(fdJerseyOnly(g, psd, P));
+    var plRow = function (nm, sd, role) { var P = ix[scNorm(nm)] || { name: nm, jer: "", st: {} }, psd = sideOf[P.tid] || sd || "away", row = el("div", "fd-pl"); row.appendChild(scFaceEl(g, psd, P));
       var w = el("span", "fd-pn"); w.appendChild(el("b", null, fdShort({ name: nm }))); if (role) w.appendChild(el("em", "fd-pos", role)); var ln = role === "on" || role === "off" ? "" : then && then(R.i, P) || fdFzLine(R.pid, scNorm(nm), scLine(P)); if (ln) w.appendChild(el("i", null, ln)); row.appendChild(w); return row; };
     var story = {}; try { story = scStory(rows, g); } catch (e) { story = {}; }
     var then = null; try { then = scThen(evs, ix, live); } catch (e) { then = null; }
     fdFzStart(g);
     for (var i = rows.length - 1; i >= 0; i--) {
       var R = rows[i], rd = R.rd; seenNow[R.pid] = 1;
-      (rd.names || []).forEach(function (nm) { fdFzMark(scNorm(nm), R.pid); });
+      (rd.names || []).concat(rd.by ? [rd.by.nm] : []).forEach(function (nm) { fdFzMark(scNorm(nm), R.pid); });
       if (keyOnly && !(goalsOnly ? rd.goal : rd.key)) continue;
       var isNew = !!(fresh && !fresh[R.pid]);
       if (rd.note) { if (shown < cap) list.appendChild(fdNoteCard(rd.title, isNew, R.pid, R.min, abbr(g, "home") + " " + R.h + "  " + abbr(g, "away") + " " + R.a)); continue; }
@@ -212,8 +219,10 @@
       ph.appendChild(el("span", "fd-psc", abbr(g, "home") + " " + R.h + "  " + abbr(g, "away") + " " + R.a)); card.appendChild(ph);
       card.appendChild(el("p", "fd-pt", (rd.emoji ? rd.emoji + " " : "") + rd.title));
       var tx = rd.tx.replace(/^Goal!\s+.+? \d+, .+? \d+\.\s*/, "").replace(/^Attempt (saved|missed|blocked)\.\s*/i, "").replace(/^Substitution, [^.]+\.\s*/i, "");
+      if (rd.say) tx = rd.say.trim();
       if (tx && tx !== rd.title && !fromKey && !(rd.sub && rd.names.length > 1))  /* a key-events-only match has no sentence, just "X Goal at 72'" */ card.appendChild(el("p", "fd-px", tx));
       rd.names.slice(0, 2).forEach(function (nm, j) { if (j && !rd.roles[j]) return; card.appendChild(plRow(nm, rd.roles[j] === "own goal" ? "" : R.sd, rd.roles[j] || "")); });
+      if (rd.by) card.appendChild(plRow(rd.by.nm, R.sd === "home" ? "away" : "home", rd.by.role));
       fdFlair(card, g, story[R.pid]);
       list.appendChild(card);
     }
@@ -225,7 +234,7 @@
       if (hasStats) { var on = scStatsOpen(), sb = el("button", "fd-scf fd-ldb" + (on ? " on" : ""), "Stats"); sb.type = "button"; sb.setAttribute("aria-expanded", on ? "true" : "false");
         sb.addEventListener("click", function () { try { localStorage.setItem("slate-feed-stats", on ? "0" : "1"); } catch (e) {} fdKeepY(renderFeed); });
         fb.insertBefore(sb, after.nextSibling); after = sb;
-        if (on) { var card2 = el("div", "fd-field sc-stats"), rowsS = [["totalShots", "Shots"], ["shotsOnTarget", "On target"], ["wonCorners", "Corners"], ["foulsCommitted", "Fouls"], ["offsides", "Offsides"], ["saves", "Saves"], ["yellowCards", "Yellow cards"], ["redCards", "Red cards"]];
+        if (on) { var card2 = el("div", "fd-field sc-stats"), rowsS = [["totalShots", "Shots"], ["shotsOnTarget", "On target"], ["wonCorners", "Corners"], ["foulsCommitted", "Fouls"], ["offsides", "Offsides"], ["saves", "Saves"], ["effectiveTackles", "Tackles won"], ["interceptions", "Interceptions"], ["effectiveClearance", "Clearances"], ["accurateCrosses", "Crosses completed"], ["yellowCards", "Yellow cards"], ["redCards", "Red cards"]];
           var hd2 = el("div", "sc-sr sc-srh"); hd2.appendChild(el("b", null, abbr(g, SL))); hd2.appendChild(el("span", null, "Match stats")); hd2.appendChild(el("b", null, abbr(g, SR))); card2.appendChild(hd2);
           rowsS.forEach(function (r) { var a = stOf[SL][r[0]], h = stOf[SR][r[0]]; if (a == null || h == null) return; var x = el("div", "sc-sr"); x.appendChild(el("b", null, String(a))); x.appendChild(el("span", null, r[1])); x.appendChild(el("b", null, String(h))); card2.appendChild(x); });
           if (stOf.away.totalPasses != null && stOf.home.totalPasses != null && stOf.away.accuratePasses != null && stOf.home.accuratePasses != null) { var x2 = el("div", "sc-sr"); x2.appendChild(el("b", null, stOf[SL].accuratePasses + "/" + stOf[SL].totalPasses)); x2.appendChild(el("span", null, "Passes completed")); x2.appendChild(el("b", null, stOf[SR].accuratePasses + "/" + stOf[SR].totalPasses)); card2.appendChild(x2); }
@@ -235,7 +244,7 @@
     body.appendChild(list);
     fdMoreRow(list, !keyOnly && total > shown, keyOnly);
     body.appendChild(el("p", "pv-at fd-at", over ? "Full time" : "Updates every few seconds while this page is open"));
-    fdFzEnd();
+    fdFzEnd(); setTimeout(scFaces, 0);
     FD.seen = Object.assign(FD.seen || {}, seenNow);
     fdSettle(body, g, anchor, aTop, sc);
   }

@@ -19,7 +19,7 @@
     var dr = (sum && sum.drives) || {};
     (dr.previous || []).concat(dr.current ? [dr.current] : []).forEach(function (d) { (d.plays || []).forEach(function (pl) { put(pl.id || pl.sequenceNumber, pl); }); });
     ((sum && sum.plays) || []).forEach(function (pl) { put(pl.id || pl.sequenceNumber, pl); });
-    ((sum && sum.commentary) || []).forEach(function (c, i) { put("c" + (c.sequence != null ? c.sequence : i), c); });
+    ((sum && sum.commentary) || []).forEach(function (c, i) { put(scPid(c, i), c); });
     ((sum && sum.keyEvents) || []).forEach(function (k, i) { if (!o[String(k.id || "k" + i)]) put(k.id || "k" + i, k); });
     return o;
   }

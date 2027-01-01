@@ -6,4 +6,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
-| DJ | Live feed: soccer detail | `147-live-feed-soccer.js`, a new soccer detail file | 2027-01-01 20:17 |
+| DJ | Live feed: soccer, See the goal and four more | `147-live-feed-soccer.js`, `151-soccer-detail.js`, `155-soccer-feed.css`, new soccer files | 2027-01-01 20:29 |

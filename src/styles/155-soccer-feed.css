@@ -1,0 +1,4 @@
+/* Live feed, soccer: the players' pictures (151-soccer-detail.js) */
+.sc-face > .soc-ph { background: var(--fc, #2a3442); box-shadow: inset 0 0 0 1.5px rgba(127,127,127,.5); visibility: visible; }
+.sc-face.has > .soc-ph { opacity: 1; visibility: visible; }
+.fd-face.has.sc-face > .fd-jer { visibility: hidden; }

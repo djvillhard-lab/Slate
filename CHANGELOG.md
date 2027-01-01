@@ -6,6 +6,18 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.70.0 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+Soccer Live feed: much more detail on every play (DJ: "Not pulling many match details for the live feed", then "Yes use that for soccer live feed").
+- Every shot says how far out it was and how it was hit: "Left-footed from 20 yards, into the bottom left corner."
+- The goalkeeper is on every save with a running save count, and the defender is on a blocked shot.
+- One card per foul, naming both players. ESPN sends each foul twice and Slate showed both, about 20 extra cards a match.
+- Offside names who was caught, and a goal VAR takes away says so.
+- Player photos where there is one, the same ones as the lineup.
+- Stats adds tackles won, interceptions, clearances and crosses completed.
+- Plays can show sooner: they now come from ESPN's full feed when it has them first. On Leeds v Everton that was anywhere from no gain to 2½ minutes.
+
 ## 4.69.1 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 

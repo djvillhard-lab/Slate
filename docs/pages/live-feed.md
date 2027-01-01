@@ -750,3 +750,16 @@ DJ: "Add the Gilbert clip to its play in the feed, so not just clips for scoring
 ## 4.69.1: the turnover banner names the kind (DJ, Jan 1, 2027: "Turnover should say interception")
 - `fdStory` (145): Interception, Fumble, Muffed punt or kickoff, Blocked punt or kick, from ESPN's play type, then its text. "Turnover" is only the fallback; none of about 475 takeaways in 200 finals need it. Other sports' banners already name the event.
 - ESPN's first text can end in "()" before the tackler is known. `fdSay` and `fdTidy` (144) drop it. Finished games never have it, so `plays_check.js` can't catch that kind of thing.
+
+## 4.70.0: soccer detail from ESPN's full feed (DJ, Jan 1, 2027: "Yes use that for soccer live feed")
+- `151-soccer-detail.js`. ESPN's core feed has about 1,300 events a match (passes, tackles, saves, spots) where the commentary has about 110. Premier League, Championship, La Liga, Serie A, Bundesliga, Ligue 1, Champions League, Europa League, League Cup and MLS have it; League One doesn't. No xG in either.
+- `SCC[event id]` holds it: the whole match once (about 76 KB sent), then the newest 100 to 200 events each look (8 KB a page). `scCorePull` is called from `fastPull` (041); `scCoreMerge` puts events newer than the commentary's last one into `sum.commentary`, in the commentary's own wording, so the delay and the score read them as usual. Their `sequence` is "f" + id, which `fdCatchUp` never finds again, so a missed one waits the whole delay.
+- ESPN first sends an event with no sentence (kind, players, spot), then fills it in. "Goal Kick" starts with "Goal": match kinds with `SC_TY`, never `/^goal/`.
+- Cards are keyed by `scPid`: "p" + ESPN's event id, so a card keeps its clips and reactions when the commentary replaces it. Clips (153) and Explain the call use it too.
+- Distance (`scSpot`): ESPN's spots follow the painted lines, so yards are worked out between lines (a penalty is 12). Of 2,980 shots, 4 disagree with ESPN's own "inside/outside the box".
+- `scSay` rewrites ESPN's shot sentence; all 2,980 parse. One it can't read shows as ESPN wrote it.
+- Fouls: `scOneFoul` joins ESPN's two sentences (11,825 events became 9,550 cards). A few are filed under the pass or tackle they came from.
+- Saves: count matches the box score for 179 of 196 keepers; otherwise it's left off. Blocks: ESPN files a "Save" by a defender right after the shot.
+- Check: `node scripts/soccer_check.js <summary.json>...`. Lag seen live on 4 plays of Leeds v Everton: full feed 0, 26, 26 and 154 seconds ahead of the commentary; both can trail the match by a minute or two.
+- Other sources looked at: Bzzoiro's free plan lists xG shot maps (not tested), TheSportsDB live is paid, API-Football is 100 requests a day free, Sportmonks EUR 29 a month plus 29 for xG. DJ chose ESPN.
+- Next, in DJ's order ("All five, in my order"): See the goal, Who's on top, quiet lines between plays, shot map, fuller player lines. Passes never get cards.

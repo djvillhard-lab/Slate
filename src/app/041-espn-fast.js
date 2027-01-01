@@ -43,6 +43,7 @@
   // from = -1: the newest play only (cards)
   function fastPull(lg, ev, from, noPlays) {
     var base = fastBase(lg, ev); if (!base) return Promise.resolve(null);
+    if (noPlays && from !== -1 && BX_SPORT[lg] === "soccer") return Promise.all([fastGet(base + "/status"), scCorePull(base, ev)]).then(function (r) { return { st: r[0] ? fastNorm(r[0]) : null, core: r[1] }; });  // the Live feed (151-soccer-detail.js)
     return Promise.all([fastGet(base + "/status"), noPlays ? null : from === -1 ? fastLast(base, ev) : fastPlays(base, ev, from)]).then(function (r) {
       // one missed answer must not take plays back off the page
       if (from !== -1 && !noPlays) { if (r[1]) FAST_KEEP[ev] = { at: Date.now(), plays: r[1] }; else if (FAST_KEEP[ev] && Date.now() - FAST_KEEP[ev].at < 30000) r[1] = FAST_KEEP[ev].plays; }
@@ -74,6 +75,7 @@
       comp.status = Object.assign({}, old, { clock: fast.st.clock, displayClock: fast.st.displayClock, period: fast.st.period, type: t });
       changed = old.displayClock !== fast.st.displayClock || old.period !== fast.st.period || (old.type || {}).state !== t.state || (old.type || {}).shortDetail !== t.shortDetail;
     }
+    if (sp === "soccer") { try { return scCoreMerge(sum, fast.core) || changed; } catch (e) { return changed; } }
     var list = null, cur = null, drs = sum.drives || {};
     if (sp === "bball" || sp === "hockey") list = sum.plays;
     else if (sp === "football") { cur = drs.current || (drs.previous || [])[(drs.previous || []).length - 1]; list = cur && cur.plays; }
