@@ -244,6 +244,7 @@
     if (fb) fdLdHook(list, g, sum);  // 3.162.0: the Box score button (it took the Leaders button's place)
     body.appendChild(list);
     try { scgCards(list, g, sum, ix); } catch (e) {}  // See the goal (152-soccer-goal.js)
+    if (!keyOnly) try { scqLines(list, g, sum, live); } catch (e) {}  // quiet lines between plays (152-soccer-quiet.js)
     fdMoreRow(list, !keyOnly && total > shown, keyOnly);
     body.appendChild(el("p", "pv-at fd-at", over ? "Full time" : "Updates every few seconds while this page is open"));
     fdFzEnd(); setTimeout(scFaces, 0);

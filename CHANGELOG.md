@@ -6,6 +6,13 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.73.0 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+Soccer Live feed: quiet lines between plays (DJ's pick, the third of five soccer ideas).
+- One small line where something was going on between two cards: "Leeds: 14 passes in a row", "Third tackle by Garner", "Fifth clearance by Tarkowski".
+- Never more than one between two plays, about 14 a match. They follow your delay, and the Scoring view leaves them out.
+
 ## 4.72.0 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 

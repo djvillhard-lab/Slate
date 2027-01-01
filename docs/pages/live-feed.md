@@ -751,6 +751,10 @@ DJ: "Add the Gilbert clip to its play in the feed, so not just clips for scoring
 - `fdStory` (145): Interception, Fumble, Muffed punt or kickoff, Blocked punt or kick, from ESPN's play type, then its text. "Turnover" is only the fallback; none of about 475 takeaways in 200 finals need it. Other sports' banners already name the event.
 - ESPN's first text can end in "()" before the tackler is known. `fdSay` and `fdTidy` (144) drop it. Finished games never have it, so `plays_check.js` can't catch that kind of thing.
 
+## 4.73.0: quiet lines between plays (idea 3 of 5)
+- `152-soccer-quiet.js`: `scqFind` lists what's worth a line, `scqLines` puts the strongest one above the older of two cards. Limits are in `SCQ`: 12 passes in a row, then a player's 3rd, 5th... tackle or interception, 5th, 8th... clearance. 12 to 19 lines a match on 12 matches.
+- ESPN's "Tackle" event is every tackle made (it matches the box score's total, not tackles won), so the line says "tackle", never "tackle won". A pass counts in a run only when the same team has the ball next. Dribbles get no line: ESPN's "Take On" doesn't say whether it came off.
+
 ## 4.72.0: Who's on top (idea 2 of 5)
 - `152-soccer-top.js`, `sctEl`, added to the scorers card in 147. Counts SCC events past 66.7 of 100 by kind (`SCT_TY`), by match clock in fives; added time goes into the half's last bar ("41–45+'"). Extra time adds bars.
 - "Last 10 min" goes by ESPN's wallclock inside the same half; before ten minutes, at the break and after it says the match so far.
