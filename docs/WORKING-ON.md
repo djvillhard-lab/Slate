@@ -7,3 +7,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
 | DJ | Live feed: complete play sentences, and the delay uses ESPN's corrections | `145-live-feed.js`, `144-play-words.js` (new), `scripts/plays_check.js` (new) | Jan 1, 18:59 |
+| DJ | Darts: photos flicker | 167-darts.js, 098-events.css, docs/pages/events.md | 2027-01-01 19:01 |
