@@ -300,10 +300,10 @@ async function meetRead(env, h, id) {
 // ---- everyone's world ranking (4.47.0, DJ: "Include world rankings by players, including in match previews showing who players beat to get there") ----
 // Wikipedia's table stops at 32, so this is the whole PDC list from the same free account as the live scores: one read a day at most,
 // kept in Supabase for every phone. The last good list stands in until a read works
-const RANKS_DOC = "darts/ranks";
+const RANKS_DOC = "darts/ranks2";
 export function ranksOf(x) {
   const seen = {}, rows = (Array.isArray((x || {}).results) ? x.results : []).filter((r) => r && Number.isInteger(r.position) && r.position > 0 && r.position < 1000 && r.player && typeof r.player.name === "string")
-    .sort((a, b) => a.position - b.position).filter((r) => { const k = fold(r.player.name); return seen[k] ? false : (seen[k] = 1); }).map((r) => ({ r: r.position, n: r.player.name.slice(0, 50) }));
+    .sort((a, b) => a.position - b.position).filter((r) => { const k = fold(r.player.name); return seen[k] ? false : (seen[k] = 1); }).map((r) => ({ r: r.position, n: r.player.name.slice(0, 50), e: Number.isFinite(r.prize_money) && r.prize_money > 0 ? "£" + Math.round(r.prize_money).toLocaleString("en-GB") : "" }));
   return rows.length > 32 ? rows : null;
 }
 async function ranksRead(env, h) {
@@ -317,17 +317,24 @@ async function ranksRead(env, h) {
   } catch (e) { return doc; }
 }
 
+// { rows, by: world ranking by folded name }; kept 6 hours at the edge so the scores' minute-by-minute answers don't read Supabase for it
+async function ranksGet(ctx, h, env) {
+  const c = caches.default, key = new Request("https://slate.cache/darts/ranks2"); let d = null;
+  try { const hit = await c.match(key); d = hit ? await hit.json() : null; } catch (e) { /* read it */ }
+  if (!d) { try { d = await ranksRead(env, h); } catch (e) { d = {}; } ctx.waitUntil(c.put(key, stamp(h.json({ rows: d.rows || [], at: d.at || 0 }), d.rows ? 21600 : 600))); }
+  const by = {}; (d.rows || []).forEach((x) => { by[fold(x.n)] = x.r; }); return { rows: d.rows || [], at: d.at || 0, by };
+}
+// the rankings page: today's list with Wikipedia's spelling and flags; Move = against Wikipedia's official list (the Nov 29 one the seeds came from)
+export function rankMerge(off, now) {
+  if (!now.rows.length) return off;
+  const was = {}, flag = {}; off.rows.forEach((x) => { was[fold(x.n)] = x; }); Object.values(PLAYERS).forEach((p) => { flag[fold(p[0])] = p; });
+  return { asOf: off.asOf, live: new Date(now.at).toISOString(), rows: now.rows.slice(0, 128).map((x) => { const k = fold(x.n), o = was[k], p = flag[k] || []; return { r: x.r, n: o ? o.n : p[0] || x.n, e: x.e, m: o ? o.r - x.r : 0, c: o ? o.c : p[1] || "" }; }) };
+}
 // Results: one read of Wikipedia a minute at most while a session is on, else every 10 minutes; the rankings (?v=rank) every 6 hours.
 // Shared by every phone. Wikipedia turns shared servers away now and then (429), so the last good answer is kept (results a day,
 // rankings a week) and stands in until the next read works
 export async function dartsRoute(url, ctx, h, env) {
   const v = url.searchParams.get("v");
-  if (v === "ranks") { // everyone's world ranking (4.47.0)
-    const c = caches.default, key = new Request("https://slate.cache/darts/ranks1"), hit = await c.match(key); if (hit) return hit;
-    let d = {}; try { d = await ranksRead(env, h); } catch (e) { /* no answer */ }
-    const out = d.rows ? { rows: d.rows, at: new Date(d.at).toISOString() } : { why: d.why || "none" };
-    ctx.waitUntil(c.put(key, stamp(h.json(out), out.why ? 600 : 21600))); return stamp(h.json(out), 300);
-  }
   if (v === "meet") { // two players' past meetings (4.42.0)
     const id = String(url.searchParams.get("id") || ""); if (!/^(q[1-4]|s[12]|f1)$/.test(id)) return h.json({ error: "Which match?" }, 400);
     const c = caches.default, key = new Request("https://slate.cache/darts/meet1/" + id), hit = await c.match(key); if (hit) return hit;
@@ -337,15 +344,15 @@ export async function dartsRoute(url, ctx, h, env) {
   }
   if (v === "all" || v === "player") { // this year's results (10 minutes), or one player's facts (a day); the last good answer stands in for a week
     const n = String(url.searchParams.get("n") || "").trim(); if (v === "player" && (n.length > 40 || !/^\p{L}[\p{L}'.-]*( [\p{L}'.-]+){1,4}$/u.test(n))) return h.json({ error: "Which player?" }, 400);
-    const c = caches.default, k = "https://slate.cache/darts/" + v + "3/" + (v === "player" ? encodeURIComponent(fold(n)) : ""), key = new Request(k), good = new Request(k + "/good"), hit = await c.match(key); if (hit) return hit;
+    const c = caches.default, k = "https://slate.cache/darts/" + v + "4/" + (v === "player" ? encodeURIComponent(fold(n)) : ""), key = new Request(k), good = new Request(k + "/good"), hit = await c.match(key); if (hit) return hit;
     let out = null, why = "";
-    if (v === "all") { const w = await wiki(PAGE, "wikitext"), ms = allMatches(w.text); why = w.why; if (ms.length) out = { ms }; }
+    if (v === "all") { const w = await wiki(PAGE, "wikitext"), ms = allMatches(w.text); why = w.why; if (ms.length) { const rk = (await ranksGet(ctx, h, env)).by; ms.forEach((m) => { m.r = m.p.map((n) => rk[fold(n)] || 0); }); out = { ms }; } }
     else { const x = await playerFacts(n); why = x.why; if (x.b) out = Object.assign({ n }, x.b, x.none ? { none: true } : { page: x.page }); }
     const ok = !!out; if (ok) { out.at = new Date().toISOString(); ctx.waitUntil(c.put(good, stamp(h.json(out), 604800))); }
     else { const last = await c.match(good); out = last ? await last.json() : { ms: [], why: why || "nothing found" }; }
     ctx.waitUntil(c.put(key, stamp(h.json(out), !ok ? 60 : v === "all" ? 600 : 86400))); return stamp(h.json(out), 60);
   }
-  const rank = v === "rank", id = rank ? "rank1" : "v8";
+  const rank = v === "rank", id = rank ? "rank2" : "v9";
   const cache = caches.default, key = new Request("https://slate.cache/darts/" + id), good = new Request("https://slate.cache/darts/good-" + id);
   const kept = await cache.match(key); if (kept) return kept;
   const w = await wiki(rank ? "PDC Order of Merit" : PAGE, rank ? "text" : "wikitext"), now = Date.now();
@@ -355,6 +362,7 @@ export async function dartsRoute(url, ctx, h, env) {
     else { const ms = addFacts(dartsList(w.text), w.text); out = { ms, live: true, read: ms.filter((m) => m.seen).length, field: fieldList(w.text) }; }
     if (out) out.at = new Date().toISOString();
   }
+  if (rank && out && out.rows) out = Object.assign({ at: out.at }, rankMerge(out, await ranksGet(ctx, h, env)));
   const fresh = !!out;
   if (fresh) ctx.waitUntil(cache.put(good, stamp(h.json(out), rank ? 604800 : 86400)));
   if (!out) {
@@ -367,6 +375,7 @@ export async function dartsRoute(url, ctx, h, env) {
     const x = await liveRead(env, h, w.text, out.ms, on, now);
     if (x) { out.ms = addFacts(dartsList(w.text, x.by, out.ms), w.text, out.ms); if (x.any) out.live = true; if (x.at) out.scoresAt = x.at; }
   } catch (e) { out.lwhy = "live read failed"; }
+  if (!rank) { const rk = (await ranksGet(ctx, h, env)).by; out.ms.forEach((m) => m.p.forEach((p) => { if (p.c && rk[fold(p.n)]) p.r = rk[fold(p.n)]; })); }
   ctx.waitUntil(cache.put(key, stamp(h.json(out), !fresh || on ? 60 : rank ? 21600 : 600)));
   return stamp(h.json(out), 30);
 }
