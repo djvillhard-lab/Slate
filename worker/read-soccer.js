@@ -185,6 +185,7 @@ export function soccerNow(G) {
 export const soccerLate = (news) => (news.some(isGoal) ? "a goal since" : news.some((x) => x.kind === "red") ? "a red card since" : news.some((x) => x.kind === "end") ? "the half ended" : news.some((x) => x.kind === "var") ? "a video review since" : "");
 // shared sentences say "the Comets"; clubs go without "the"
 export const noThe = (s, teams) => teams.reduce((t, x) => t.replace(new RegExp("\\b[Tt]he (?=" + esc(x.name) + "(?!\\w))", "g"), ""), s);
+export const noTheName = (s, teams) => teams.reduce((t, x) => t.replace(new RegExp("\\b([Tt])he (?=" + esc(x.name) + "['’]s? [^\\sa-z0-9])", "g"), ""), s);   // "the Arsenal's Rice"
 // the soccer half of the instructions (readPrompt in read.js)
 export const SOCCER_WORDS = {
   game: "soccer",
@@ -192,6 +193,7 @@ export const SOCCER_WORDS = {
   tips: `- American readers: match, tied, final third, corner, halftime. Goals, never points. Write out shots, goals and saves: "5 shots", never a bare "5".
 - Team names exactly as given above, without "the" in front ("Arsenal have", not "the Arsenal have").
 - "Plays in the final third" counts every pass, cross, dribble and shot at the attacking end. One spell of pressure is many of them, so say "32 plays near Hull's goal", never "had the ball near Hull's goal 32 times", and never call them touches, shots, chances or attacks. When the gap is big, plain words beat both numbers: "nearly everything in the last 10 minutes has been at Hull's end".
+- "Pressure" needs a real gap in the numbers. Never say a goal was coming, deserved, or that pressure paid off. Give the time a number covers ("in the last 10 minutes"), never "in one spell" or "in the next".
 - After an own goal, don't credit the other side's player with anything, and no jokes about it. Say a player "scored" or "set up" a goal, never "had a hand in".
 - More of the ball or more shots does not mean a team deserves to lead. Say what the numbers show, and set it against the score when the two disagree.
 - Best here: who has taken over and since when, which side a team keeps attacking down, a player in the middle of everything or one who has hardly had the ball, what a change or a red card did, a team winning the ball high up, and chances that don't match the score.

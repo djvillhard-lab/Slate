@@ -6,7 +6,7 @@
 // Football is in this file; basketball's and hockey's plays, moments and numbers are in read-hoops.js and read-hockey.js, the callouts for all three in read-fun.js.
 import { hoopsGame, hoopsCut, hoopsMoment, hoopsFacts, hoopsNums, hoopsStars, HOOPS_WORDS } from "./read-hoops.js";
 import { hockeyGame, hockeyCut, hockeyMoment, hockeyFacts, hockeyNums, hockeyStars, HOCKEY_WORDS } from "./read-hockey.js";
-import { soccerGame, soccerCut, soccerMoment, coreOf, soccerFacts, soccerNums, soccerStars, noThe, SOCCER_WORDS } from "./read-soccer.js";
+import { soccerGame, soccerCut, soccerMoment, coreOf, soccerFacts, soccerNums, soccerStars, noThe, noTheName, SOCCER_WORDS } from "./read-soccer.js";
 import { pastFill, pastSay, evenScores } from "./read-past.js";
 import { nowFacts, teamsIn, wrongTeam, tellApart, outOfDate, aboutScore, scoreMoved, tryPending } from "./read-now.js";
 import { funFacts, aroundOf, kindOf, KINDS, ONCE } from "./read-fun.js";
@@ -173,8 +173,8 @@ export function freshFacts(F, G, reads) {
   const foot = F.sport === "football", part = (n) => (foot ? (n > 4 ? 3 : n > 2 ? 2 : 1) : n), now = part(G.plays[G.plays.length - 1].per), lines = reads.filter((x) => x.text), used = new Set();
   lines.forEach((x, i) => { const p = G.plays.find((y) => y.id === x.pid); if ((p && part(p.per) === now) || i >= lines.length - (foot ? 8 : 4)) (x.on || []).forEach((t) => used.add(t)); (x.on || []).forEach((t) => { if (ONCE.test(t.replace(/^p /, ""))) used.add(t); }); });
   F.facts = F.facts.filter((t, i) => i < F.base || /^Just now/.test(t) || !used.has(topicOf(t))); 
-  // soccer: who has more of the ball up front is the easy line, so never twice running unless a goal or a red card makes it news
-  const end = lines[lines.length - 1]; if (F.sport === "soccer" && end && /final third|attacking end|near [^.]{2,30} goal|at [^.]{2,30} end\b/i.test(end.text) && !/scored|sent off/.test(F.why || "")) F.facts = F.facts.filter((t) => !/final third/.test(t));
+  // soccer: who has more of the ball up front is the easy line, so never twice running unless a red card makes it news
+  const end = lines[lines.length - 1]; if (F.sport === "soccer" && end && /final third|attacking end|near [^.]{2,30} goal|at [^.]{2,30} end\b/i.test(end.text) && !/sent off/.test(F.why || "")) F.facts = F.facts.filter((t) => !/final third/.test(t));
   // mostly about the game being played (DJ, Dec 30, 2026): background only when none of the last three lines was, and never two marks within reach in a row
   const had = lines.slice(-3).map((x) => x.k); if (had.some((k) => /^(fun|vs|form)$/.test(k)) || !lines.length) F.facts = F.facts.filter((t) => !/^(About|Shared|Earlier|Coming in|Season rank)/.test(t)); if (had[had.length - 1] === "near") F.facts = F.facts.filter((t) => !/^Within reach/.test(t));
   F.past = lines.slice(-10).map((x) => x.text); return F;
@@ -376,6 +376,7 @@ export async function readWrite(ask, F, moment, reads) {
   };
   for (let k = 0; k < 2; k++) {
     const w = await go(RD_SCHEMA, readPrompt(F, moment, reads) + (bad ? "\n\nAn earlier line was turned away: " + bad + ". Write one without that problem, or stay quiet." : "")); if (w.err) return { err: w.err, spent, tries };
+    if (w.o && F.sport === "soccer") w.o.text = noTheName(clean(w.o.text), F.teams);
     bad = w.o ? readCheck(w.o, F) : "it was not finished";
     if (!bad && !clean(w.o.text)) return { quiet: true, why: "nothing to say", spent, tries };
     if (!bad && !w.o.worth) { tries.push({ text: clean(w.o.text), bad: "not worth it (writer)" }); return { quiet: true, why: "not worth it", spent, tries }; }
