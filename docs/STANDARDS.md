@@ -99,8 +99,8 @@ browser, nothing cached). Re-measure with `node scripts/netcount.js`. The first 
 
 | What | Measured | Budget |
 |---|---|---|
-| index.html as sent (gzip) | 710 KB at 3.284.0 | 811 KB (DJ raised it from 787, Jan 1, 2027, with the app at 786.6; from 757, Dec 30, 2026, with the app under 1 KB from the limit; from 728, the evening of Dec 29, 2026, after that day's features filled it; from 720, Dec 20, 2026, for the Slate Labs navigation experiment; from 710 earlier that day for Live feed clip matching) |
-| index.html as stored | 2,156 KB (2,304 KB at 3.269.0) | 2,603 KB (DJ raised it from 2,527, Jan 1, 2027; from 2,430 with the row above, Dec 29, 2026; from 2,400, Dec 20, 2026, for Slate Labs; from 2,300 Dec 19 for team stats on team pages) |
+| index.html as sent (gzip) | 710 KB at 3.284.0 | 835 KB (DJ raised it from 811, later on Jan 1, 2027, with the app at about 810 and a cleanup to follow; from 787, Jan 1, 2027, with the app at 786.6; from 757, Dec 30, 2026, with the app under 1 KB from the limit; from 728, the evening of Dec 29, 2026, after that day's features filled it; from 720, Dec 20, 2026, for the Slate Labs navigation experiment; from 710 earlier that day for Live feed clip matching) |
+| index.html as stored | 2,156 KB (2,304 KB at 3.269.0) | 2,680 KB (DJ raised it from 2,603 with the row above, later on Jan 1, 2027; from 2,527, Jan 1, 2027; from 2,430 with the row above, Dec 29, 2026; from 2,400, Dec 20, 2026, for Slate Labs; from 2,300 Dec 19 for team stats on team pages) |
 | Files needed to start the app | 3 | 3 |
 | Today's Slate, first load: requests in 8 seconds | 94 (about 78 since 3.243.7) | 85 |
 | ... of those, to Slate's server | 12 | 12 |
