@@ -213,6 +213,8 @@
     }
     function each(list, fn) { (list || []).forEach(fn); }
     function clearDrag(list) { each(list, function (el2) { el2.style.transition = ""; el2.style.transform = ""; el2.style.opacity = ""; el2.style.willChange = ""; }); }
+    // the Live feed's score banner (and the field pinned under it) slides but never fades: plays pass behind it, and showed through it during a swipe (DJ, Dec 31)
+    function solid(el2) { return mode === "feed" && /(^| )(fd-bug|fd-top|fd-field)( |$)/.test(el2.className); }
     function snapBack(list) {
       if (!list) return;
       each(list, function (el2) { el2.style.transition = "transform .18s cubic-bezier(.2,.8,.2,1), opacity .18s"; el2.style.transform = ""; el2.style.opacity = ""; });
@@ -232,7 +234,7 @@
       if (mode === "back" && dx < 0) dx = 0;  // pages you open only swipe back (to the right)
       if (mode === "page" && !n3Next(dx < 0 ? 1 : -1)) dx = 0;  // no page further that way
       var m = mode === "feed" ? dx : dx * 0.7, op = String(1 - Math.min(Math.abs(dx) / (mode === "feed" ? 900 : 700), mode === "feed" ? 0.2 : 0.3));  // the live feed follows the finger one to one
-      each(drag, function (el2) { el2.style.transform = "translate3d(" + m + "px,0,0)"; el2.style.opacity = op; });
+      each(drag, function (el2) { el2.style.transform = "translate3d(" + m + "px,0,0)"; if (!solid(el2)) el2.style.opacity = op; });
     }, { passive: true });
     // once a live feed swipe is going sideways, the page doesn't also scroll up and down under the finger
     document.addEventListener("touchmove", function (e) { if (locked && mode === "feed" && e.cancelable) e.preventDefault(); }, { passive: false });
@@ -260,7 +262,7 @@
       if (!d || !d.length || REDUCED) { act(); return; }
       if (mode === "feed") {  // carry on from where the finger let go, off the side, then the next game comes in from the other side
         var vw = window.innerWidth, going = !(dx > 0 && (state.feedId && fdAtFirst()));
-        each(d, function (el2) { el2.style.transition = "transform .16s cubic-bezier(.3,.6,.4,1), opacity .16s"; el2.style.transform = "translate3d(" + (dx < 0 ? -vw : vw) + "px,0,0)"; el2.style.opacity = going ? "0.2" : "0"; });
+        each(d, function (el2) { el2.style.transition = "transform .16s cubic-bezier(.3,.6,.4,1), opacity .16s"; el2.style.transform = "translate3d(" + (dx < 0 ? -vw : vw) + "px,0,0)"; if (!solid(el2)) el2.style.opacity = going ? "0.2" : "0"; });
         swLater(function () { var before2 = where(); act(); if (where() === before2) { clearDrag(d); each(d, function (el2) { el2.classList.remove("sl-l", "sl-r"); void el2.offsetWidth; el2.classList.add(dir === "l" ? "sl-r" : "sl-l"); }); return; } clearDrag(d);
           if (state.view !== "feed") { var nv2 = $("view-" + state.view); if (nv2) { nv2.classList.remove("sl-l", "sl-r"); void nv2.offsetWidth; nv2.classList.add("sl-r"); setTimeout(function () { nv2.classList.remove("sl-r"); }, 300); } } }, 160);
         return;

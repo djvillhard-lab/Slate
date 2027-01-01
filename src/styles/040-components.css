@@ -314,10 +314,14 @@ html.iphone main.wrap { padding-left: 16px; padding-right: 16px; }
 /* Live feed: the next game comes in from the side the finger pushed toward (3.35.1) */
 @keyframes fdInL { from { opacity: .2; transform: translate3d(48%,0,0); } to { opacity: 1; transform: none; } }
 @keyframes fdInR { from { opacity: .2; transform: translate3d(-48%,0,0); } to { opacity: 1; transform: none; } }
+/* the Live feed's score banner and field slide without the fade (see solid() in 280-ios-bridge.js): plays pass behind them */
+@keyframes fdInLs { from { transform: translate3d(48%,0,0); } to { transform: none; } } @keyframes fdInRs { from { transform: translate3d(-48%,0,0); } to { transform: none; } }
+@keyframes slideLs { from { transform: translate3d(36%,0,0); } to { transform: none; } } @keyframes slideRs { from { transform: translate3d(-36%,0,0); } to { transform: none; } }
 .fd-in-l { animation: fdInL .24s cubic-bezier(.2,.8,.2,1); } .fd-in-r { animation: fdInR .24s cubic-bezier(.2,.8,.2,1); }
 @media (prefers-reduced-motion: reduce) { .fd-in-l, .fd-in-r { animation: none; } }
 #feed-body > :not(.fd-strip) { touch-action: pan-y; }
 .sl-l { animation: slideL .22s cubic-bezier(.2,.8,.2,1); } .sl-r { animation: slideR .22s cubic-bezier(.2,.8,.2,1); }
+:is(.fd-bug, .fd-top, .fd-field).fd-in-l { animation-name: fdInLs; } :is(.fd-bug, .fd-top, .fd-field).fd-in-r { animation-name: fdInRs; } :is(.fd-bug, .fd-top, .fd-field).sl-l { animation-name: slideLs; } :is(.fd-bug, .fd-top, .fd-field).sl-r { animation-name: slideRs; }
 @media (prefers-reduced-motion: reduce) { .sl-l, .sl-r { animation: none; } }
 
 #main-wrap { overflow-x: clip; } #pane-l { overflow-x: hidden; }
@@ -1224,6 +1228,7 @@ html[data-native].side-col:not(.duo) #feed-body .fd-strip { padding-right: calc(
 .fd-list > .fd-ld { margin: 0 0 2px; }
 
 .fd-field { margin-top: 8px; padding: 6px 10px 7px; border-radius: 14px; background: var(--card); border: 1px solid var(--hair); }
+#feed-body > .fd-bug + .fd-wait { margin-top: 14px; }  /* the plays are still loading under the score banner */
 .fd-dd { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
 .fd-dd b { font-size: 15px; font-weight: 800; color: var(--ink); }
 .fd-dd span { font-size: 13px; font-weight: 700; color: var(--muted); }

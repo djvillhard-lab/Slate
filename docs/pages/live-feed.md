@@ -573,3 +573,8 @@ DJ: "Can you attempt to add clips to live feed plays for big plays, game winners
 - Card (154): Slate's hammer. DJ: no team logos or colors, only a light drive color inside a football drive; a line about the other team gets none. A line on a drive's last play stays there when it's about that team, else waits for the next drive and sits under it.
 - Halftime lines stay right above the Halftime card (4.41.3).
 - Full replays: about 60 cents a football game, 27 basketball, 32 hockey (were 51 to 54, 25, 25). College football 13 shown in 23 tries over 110 plays, NBA 10 of 15 and NHL 11 of 20.
+
+## 4.43.1: the score banner while swiping between games (DJ, Dec 31: "glitches when swiping between live feeds in collapsed mode")
+- Causes: (1) the swipe faded everything, banner included, so the plays behind it showed through (older than 4.42.4); (2) with the page at the top, the first ESPN update redrew the page mid-slide and the banner jumped; (3) in the folded Duo's Focus view the bar's right padding changed when pinned (`fd-pin`), so the score stepped sideways; (4) a game still loading had no banner; (5) 4.42.4's cover moved with the bar, a dark block in Glass.
+- Fixes: `solid()` in `280-ios-bridge.js` and the `*Ls`/`*Rs` keyframes in `040-components.css` (slide, no fade, for `.fd-bug`, `.fd-top`, `.fd-field`); `fdSlideIn` sets `FD.scrollAt` so updates wait 0.7s; `fdWaitBug` draws the banner from the scoreboard while plays load (no score when delayed or hidden); the cover is `#view-feed::before`, fixed to the screen.
+- Check: `shots.py feed:<team> --sizes tall --safe-top 82 --steps scripts/steps/feed-swipe.js`, seven shots through one swipe. Needs two live games in the row (My slate or the league), or the page just springs back.

@@ -613,7 +613,7 @@
   }
   function fdAtFirst() { var g = feedGame(); if (!g) return true; var l = fdList(g); return !l.length || l[0].id === g.id; }
   function fdKids() { var b = $("feed-body"); return b ? Array.prototype.filter.call(b.children, function (c) { return !c.classList.contains("fd-strip"); }) : []; }
-  function fdSlideIn(dir) { if (REDUCED) return; fdKids().forEach(function (c) { c.classList.remove("fd-in-l", "fd-in-r"); void c.offsetWidth; c.classList.add(dir === "l" ? "fd-in-l" : "fd-in-r"); }); }
+  function fdSlideIn(dir) { if (REDUCED) return; FD.scrollAt = Date.now();  /* the first update waits for the slide to finish (like after a scroll); it used to redraw the page halfway in, and the banner jumped */ fdKids().forEach(function (c) { c.classList.remove("fd-in-l", "fd-in-r"); void c.offsetWidth; c.classList.add(dir === "l" ? "fd-in-l" : "fd-in-r"); }); }
   // the score on this page moves only when the scoring play itself is in the play-by-play (3.35.3): ESPN's header (and the
   // scoreboard) can update first. If the play still hasn't come through after 90 seconds, the header's score shows anyway.
   // 4.25.3 (DJ): the score on every play, made right before anything is drawn from it (the same rules as evenScores in worker/read-past.js).
@@ -686,6 +686,20 @@
       if (to == null) return; to = Math.max(0, to);
       if (x0 == null) w.scrollLeft = to; else w.scrollTo({ left: to, behavior: REDUCED ? "auto" : "smooth" }); });
     return w;
+  }
+  // the score banner while a game's plays are still loading (a quick second swipe): teams, score and clock from the scoreboard, in the same
+  // spot, so the banner never drops out between two games. Same rules as the chips above: no score ahead of the delay or when scores are hidden.
+  function fdWaitBug(g) {
+    var bug = el("div", "fd-bug"), v = scoreRaw(g.id) || {}, show = !fdDelay(g.id) && boxShown(g) && v.a != null && !isNaN(v.a), o = sideOrder(g);
+    o.forEach(function (sd, i) {
+      var tm = el("div", "fd-tm fd-tm-" + (i ? "home" : "away")); tm.appendChild(badgeFor(abbr(g, sd), g[sd], g[sd + "Color"], g[sd + "Alt"]));
+      var sc = el("b", "fd-sc", show ? String(sd === "away" ? v.a : v.h) : "\u2013");
+      if (i) { bug.appendChild(sc); bug.appendChild(tm); return; }
+      bug.appendChild(tm); bug.appendChild(sc);
+      var mid = el("div", "fd-mid"), ck = el("span", "fd-ck"), m = /^(\d{1,2}:\d{2}(?:\.\d)?)\s*-\s*(.+)$/.exec(String(v.detail || ""));
+      if (show && fdIsHT(v.detail, g.league)) mid.appendChild(fdHT("b")); else { if (show && m) ck.appendChild(el("i", null, m[2])); ck.appendChild(el("b", null, show ? (m ? m[1] : String(v.detail || "")) : "")); mid.appendChild(ck); }
+      bug.appendChild(mid); });
+    return bug;
   }
   // play tags (3.35.0), all from ESPN's play data: the most important first, three at most so a row stays readable
   // Slate's own wording for a football play (DJ, Nov 28: ESPN's sentence first so the play is never held up, then "edited and made slate
@@ -1029,7 +1043,7 @@ function renderFeed(fromPoll) {
     var strip = fdStrip(g); if (strip) body.appendChild(strip);
     var sum = FD.id === g.id ? FD.sum : null;
     if (sum && FX.stepOn(g)) sum = fxCut(g, sum, FX.step.n);  // Dec 2026: step-through (153-feed-extras.js) draws the game only up to the play you're on
-    if (!sum) { fxStepOff(); body.appendChild(el("p", "pv-none bx-wait fd-wait", "Loading the play-by-play…")); ldSign(body, "feed"); return; }
+    if (!sum) { fxStepOff(); body.appendChild(fdWaitBug(g)); body.appendChild(el("p", "pv-none bx-wait fd-wait", "Loading the play-by-play…")); ldSign(body, "feed"); return; }
     if (BX_SPORT[g.league] === "soccer") return scFeed(body, g, sum, anchor, aTop, sc);  // 3.87.0: soccer, in 147-live-feed-soccer.js
     if (BX_SPORT[g.league] === "baseball") return bbFeed(body, g, sum, anchor, aTop, sc);  // baseball, in 149-live-feed-baseball.js
     if (BX_SPORT[g.league] === "hockey") return hkFeed(body, g, sum, anchor, aTop, sc);  // 3.88.0: hockey, in 148-live-feed-hockey.js

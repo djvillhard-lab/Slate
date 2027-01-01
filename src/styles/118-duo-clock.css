@@ -21,7 +21,7 @@ html[data-native].bigtext.side-col.own-clk:not(.duo) #lineup-body .lo-row:not(#p
    so it keeps its old cut there. The league row at the top stays short of the clock too. */
 html[data-native].side-col.own-clk:not(.duo):not(.fd-pin) #feed-body .fd-bug { padding-right: 10px; }
 html[data-native].side-col.own-clk:not(.duo) #feed-body > .fd-field { padding-right: 12px; }
-html[data-native].side-col.own-clk:not(.duo):not(.fd-pin).fd-cmp[data-view="feed"] #feed-body > .fd-bug { padding: 0 12px !important; }
+html[data-native].side-col.own-clk:not(.duo).fd-cmp[data-view="feed"] #feed-body > .fd-bug { padding: 0 12px !important; }  /* in Focus view the bar sits in the same spot pinned or not, so the cut never comes and goes: the score used to step sideways as a scroll began and as a swiped game landed (Dec 31) */
 html[data-native].side-col.own-clk:not(.duo).fd-cmp[data-view="feed"] #feed-body > .fd-field:not(.hp-top) { margin-right: 0; }
 /* Dec 2026 (DJ: "The time of the goal in the top right is just barely covered by the camera punch out"): in Focus view the row under the
    score (goal scorers, the field) is level with the camera (about 400-437 points across), so its contents stop short of it. */

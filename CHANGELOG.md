@@ -6,6 +6,15 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.43.1 (Dec 31, 2026)
+TestFlight: 4.41.1, no new build (web only)
+
+What's new: the score banner holds together when you swipe between live games (DJ: "glitches when swiping between live feeds in collapsed mode").
+- The banner used to turn see-through during a swipe, so plays showed behind the score. It stays solid now and slides with the page.
+- The next game slides all the way in before its first update. An update could land mid-slide and make the banner jump.
+- If the next game's plays are still loading, its teams, score and clock show right away instead of an empty spot.
+- Folded Duo, Focus view: the score no longer shifts sideways when you start to scroll or land on a new game.
+
 ## 4.43.0 (Dec 31, 2026)
 TestFlight: 4.41.1, no new build (web only)
 

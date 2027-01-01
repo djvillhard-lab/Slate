@@ -21,14 +21,14 @@ html.fd-cmp[data-view="feed"] #feed-body > .fd-field > .fd-wp { display: none; }
 html.fd-cmp[data-view="feed"] #feed-body > .fd-field.hp-top { display: none !important; }
 
 /* 4.42.4 (DJ, unfolded and upright: "Scrolling ... is awkward with the score banner"): the bar pins below the phone's clock
-   and Wi-Fi (about 88 points down on the upright open Duo), and the plays showed again in the gap above it. This strip
-   covers that gap in the page's color and moves with the bar. It is 60 points taller than the gap so the folded Duo's
-   pull-down (145-live-feed.js, up to 56) stays covered too. The bar can't clip what hangs off it: the strip above, and
-   the "new plays" and "Since you left" pills below, which were cut off on screens wider than 500.
+   and Wi-Fi (about 88 points down on the upright open Duo), and the plays showed again in the gap above it. The first strip
+   covers that gap in the page's color. The second rides on the bar, for the folded Duo's pull-down (145-live-feed.js, up
+   to 56). The bar can't clip what hangs off it: that strip, and the "new plays" and "Since you left" pills below, which were cut off on screens wider than 500.
    The field's own -34px shadow fills the round corners where the two meet (up to 16 points in Glass);
    the 2px side shadows on both hide the outline ring of a scoring card passing under. */
 html.fd-cmp[data-view="feed"] #feed-body > .fd-bug { overflow: visible; z-index: 4; }
-html.fd-cmp[data-view="feed"] #feed-body > .fd-bug::before { content: ""; position: absolute; left: -34px; right: -16px; bottom: calc(100% + 1px); height: calc(var(--fd-top) + 60px); background: var(--bg); pointer-events: none; }
+html.fd-cmp[data-view="feed"] #view-feed::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: calc(env(safe-area-inset-top, 0px) + 6px); z-index: 2; background: var(--bg); pointer-events: none; }  /* Dec 31: fixed to the screen, not to the bar, so it holds still while a swipe moves the bar (in Glass a dark block slid over the glow) */
+html[data-native].side-col:not(.duo).fd-cmp[data-view="feed"] #feed-body > .fd-bug::before { content: ""; position: absolute; left: 0; right: 0; bottom: calc(100% + 1px); height: 60px; background: var(--bg); pointer-events: none; }
 
 /* (3.171.0 put the other live games beside the score as a row; DJ, a few minutes later: "Never mind on the other live
    game selection from collapsed view. I like the current version." Removed in 3.171.2. Swiping the page sideways still

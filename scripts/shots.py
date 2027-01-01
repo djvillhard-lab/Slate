@@ -14,6 +14,7 @@ Options: --text xs|s|m|l|xl|auto (the Text size setting, for this run only), --l
 upcoming games), --full (the whole page, not just the first screen), --wait seconds,
 --espn-swap "a=>b,c=>d" (change ESPN request URLs, e.g. "dates=202611=>dates=202511" to show last season's games),
 --init "js" (run before the page loads, e.g. "localStorage.setItem('slate-welcome','1')" opens the welcome a new person gets), --eval "js" (run in the page just before each screenshot, e.g. to tap something; what it returns is printed), --name label (added to the file names),
+--steps file.js (pieces of JS split by lines of ---, one screenshot after each: a swipe or an animation moment by moment; scripts/steps/feed-swipe.js is a game swipe on the Live feed),
 --safe-top 82 (the status bar height the page is told: 82 on the upright open Duo, 59 on an iPhone; without it 0),
 --simple [l|xl|xxl] (Simple mode on for this run, at that text size; tap its buttons with --eval),
 --old-app (an iPhone app build from before Three pages: shows the Classic menu; without it the app hands the bottom of the screen to the page), --app 3.226.0 (the iPhone app version the page is told; 3.226.0+ draws its own small clock on the folded Duo),
@@ -116,6 +117,7 @@ def main():
     appver = "3.0"
     rsz = None
     safetop = 0
+    steps = []
     pageclk = False
     two = False
     safari = False  # --safari: the website in Safari on an iPhone (no app shell), with a pretend TestFlight link for invites
@@ -163,6 +165,7 @@ def main():
         if a == "--resize": rsz = [int(x) for x in args[i + 1].lower().split("x")]; i += 2; continue  # --resize 951x669: after load, change the window (folding or opening the Duo)
         if a == "--init": inits.append(args[i + 1]); i += 2; continue
         if a == "--safe-top": safetop = int(args[i + 1]); i += 2; continue  # the phone's status bar height in points, as env(safe-area-inset-top): 82 on the upright open Duo, 59 on an iPhone
+        if a == "--steps": steps = [x.strip() for x in open(args[i + 1], encoding="utf-8").read().split("\n---\n") if x.strip()]; i += 2; continue  # --steps file.js: pieces of JS split by a line "---", one screenshot after each (-s0, -s1, ...), to look at a swipe or an animation moment by moment
         if a == "--name": name = args[i + 1]; i += 2; continue
         if a == "--video": video = True; i += 1; continue  # record the run as a video (the Slate video, 3.259.0); prints where it is and when --eval started
         if a == "--cw-all": cwall = True; i += 1; continue
@@ -556,6 +559,8 @@ def main():
                         r = page.evaluate(ev)
                     page.wait_for_timeout(1200)
                     if r is not None: print(r)  # whatever the script returns (e.g. computed styles)
+                for n, js in enumerate(steps):
+                    r = page.evaluate(js); f = os.path.join(OUT, f"{re.sub(r'[^A-Za-z0-9]+', '-', pg).strip('-')}{'-' + name if name else ''}-{size}-s{n}.png"); page.screenshot(path=f); print(f"  step {n}: {r if r is not None else ''}")
                 wide = max([page.evaluate("document.scrollingElement.scrollWidth - innerWidth")] + [fr.evaluate("document.scrollingElement.scrollWidth - innerWidth") for fr in page.frames[1:] if "pane=" in fr.url])
                 path = os.path.join(OUT, f"{re.sub(r'[^A-Za-z0-9]+', '-', pg).strip('-')}{'-' + name if name else ''}-{size}{'-' + text if text else ''}{'-' + look if look else ''}{'-' + font if font else ''}{('-yesterday' if tomorrow == 'prev' else '-tomorrow') if tomorrow else ''}.png")
                 page.screenshot(path=path, full_page=full)
