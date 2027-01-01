@@ -1,15 +1,15 @@
-/* 3.138.1: a game card's tournament line shows the whole name instead of ending in "…".
-   The line flows like a sentence (icon, league, then the event), so a long name wraps
-   back to the card's left edge rather than into a narrow column. */
-.g .g-lg, .sl-fin .g.panel .g-lg.g-lg { display: block !important; white-space: normal; line-height: 1.3; }
+/* Jan 1, 2027 (DJ: "too long … maybe collapsed with …"): one line, always. noteShort (150-game-row.js) writes the short name,
+   what still doesn't fit ends in "…", and the quick look has the whole name. Before (3.138.1) a long name wrapped. */
+.g .g-lg, .sl-fin .g.panel .g-lg.g-lg { display: block !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
 .g .g-lg svg { display: inline-block; vertical-align: -2px; margin-right: 4px; }
 .g .g-lg .lgn { margin-right: 4px; }
-.g .g-lg .nt { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: break-word; }
+.g .g-lg .nt { overflow: visible; }
 
-/* 3.176.1 (DJ: crowded on a regular iPhone): there the league's short tag stands in for its name when the card has a tournament name */
+/* 3.176.1 (DJ: crowded on a regular iPhone): there the league's short tag stands in for its name when the card has a tournament
+   name; on every phone when that name is long (.lg-s) */
 .g .g-lg .lgt { display: none; }
-html.iphone .g .g-lg:has(.nt) .lgn { display: none; }
-html.iphone .g .g-lg .lgt { display: inline; margin-right: 4px; }
+html.iphone .g .g-lg:has(.nt) .lgn, .g .g-lg.lg-s .lgn { display: none; }
+html.iphone .g .g-lg .lgt, .g .g-lg.lg-s .lgt { display: inline; margin-right: 4px; }
 
 /* 3.195.5: a live football card whose only row is the down and distance has no divider under it */
 .hl.hl-rows .hl-row.hl-mu:last-child { border-bottom: 0; padding-bottom: 0; margin-bottom: 0; }

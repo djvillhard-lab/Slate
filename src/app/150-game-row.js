@@ -46,7 +46,11 @@
       var ln = leagueLine(ng !== g.note ? Object.assign({}, g, { note: ng }) : g, true);
       // 3.176.1 (DJ: "looks great for duo, looks crowded on regular iphone"): with a tournament name, a regular iPhone shows the
       // league's short tag (CBB, WCBB) in place of "College Hoops", so the name fits on one line more often (CSS: html.iphone)
-      var lgn0 = ln.querySelector(".lgn"), tg0 = !g.custom && info(g).tag; if (lgn0 && ng && tg0) { var lgt = el("span", "lgt", tg0); lgn0.parentNode.insertBefore(lgt, lgn0.nextSibling); }
+      var lgn0 = ln.querySelector(".lgn"), tg0 = !g.custom && info(g).tag; 
+      // Jan 1, 2027 (DJ: "The title of this cfp game on the matchup card is too long"): a name that says the league itself ("CFP
+      // Quarterfinal", "NBA Cup") goes without the league in front; a long one gets the short tag on every phone (.lg-s)
+      if (lgn0 && ng && (ng + " ").match("^(CFP|" + tg0 + ") ")) lgn0.remove();
+      else if (lgn0 && ng && tg0) { if (ng.length > 24) ln.classList.add("lg-s"); var lgt = el("span", "lgt", tg0); lgn0.parentNode.insertBefore(lgt, lgn0.nextSibling); }
       main.appendChild(ln);
     } else if (g.note) { var ln2 = el("span", "g-lg"); ln2.appendChild(el("span", "nt", ng)); main.appendChild(ln2); }
     if (g.custom) {
@@ -340,10 +344,17 @@
       .replace(/^The /, "").replace(/^U\.S\. Virgin Islands /, "").replace(/^Shriners Children's /, "")
       // 3.138.1: tournament names fit and read short. Only sponsor words that aren't the event's name go:
       // "Southwest Maui Invitational" is the Maui Invitational, "pres. by Belk" is a sponsor tag.
-      .replace(/^Southwest (Maui Invitational)/i, "$1").replace(/\s+(pres\.|presented) by\s+[^-·]+/i, "")
+      .replace(/^Southwest (Maui Invitational)/i, "$1").replace(/\s+(pres\.|presented) by .*?(?= - | · |;|$)/i, "")
       .replace(/\b(First|Third|Fifth|Seventh|Ninth|Eleventh) Place( Game)?\b/i, function (m, w) {
         return { first: "1st", third: "3rd", fifth: "5th", seventh: "7th", ninth: "9th", eleventh: "11th" }[w.toLowerCase()] + " place"; })
-      .replace(/\bChampionship Game\b/i, "Championship")
+      .replace(/\b(Championship|First Round) Game\b/i, "$1")
+      // Jan 1, 2027: "College Football Playoff Quarterfinal at the Goodyear Cotton Bowl Classic" -> "CFP Quarterfinal · Cotton Bowl".
+      // Every playoff bowl is one word. Any other bowl loses its sponsor only when the name is long (San Diego County Credit Union…)
+      .replace(/^College Football Playoff/, "CFP").replace(/ at the .*?(\S+ Bowl)\b.*/, " - $1")
+      .replace(/^(?!CFP)(?=.{25}).*? ((?:(?:Salute to|Music|Armed|Boca|First|Puerto|Las|New|San|Fort) )?\S+ Bowl)$/, "$1")
+      .replace(/^(Phillips 66|T\. Rowe Price|Edward Jones) /, "")
+      .replace(/^NCAA \S+ Basketball Championship( - National)?/, function (m, n) { return n ? "NCAA National" : "NCAA Tournament"; })
+      .replace(/^(NCAA T\w+) - (?:Regional \d in )?(.+?)(?: Region)? - (.+)/, "$1 - $3 - $2").replace(/(\dth) Place vs (\d+th) Place/, "$1 vs $2")
       .replace(/\s+-\s+/g, "\u00a0· ")   // the dot stays with the word before it when the line wraps
       .replace(/[ \t\n]+/g, " ").trim();
   }

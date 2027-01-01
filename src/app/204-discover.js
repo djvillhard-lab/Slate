@@ -350,8 +350,8 @@
     var sg = o.ev ? dvList().filter(function (x) { return x.ev === o.ev; })[0] : null; if (sg && sg.tag) { var tg = el("span", "dv-crown", sg.tag);  r.insertBefore(tg, r.firstChild); }
     if (dvIsGotd({ game: g })) {
       // Dec 30, 2026 (DJ: "Repeat info on this game of the day card"): what the tag says isn't said again on the league line or in the corner
-      var gt = dvGotdTag(), say = (gt.querySelector("em") || {}).textContent || "", nt = r.querySelector(".g-lg .nt"), rest = say && nt ? gotdRest(nt.textContent, say) : null, ct = r.querySelector(".ctag"); r.insertBefore(gt, r.firstChild);
-      if (rest) nt.textContent = rest; else if (rest === "") { nt.remove(); var lt = r.querySelector(".g-lg .lgt"); if (lt) lt.remove(); }
+      var gt = dvGotdTag(), say = (gt.querySelector("em") || {}).textContent || "", nt = r.querySelector(".g-lg .nt"), rest = say && nt ? gotdRest(g.note, say) : null, ct = r.querySelector(".ctag"); r.insertBefore(gt, r.firstChild);
+      if (rest) nt.textContent = noteShort(rest); else if (rest === "") { nt.textContent = info(g).name; r.querySelectorAll(".lgn, .lgt").forEach(function (x) { x.remove(); }); }
       if (say === "Ranked matchup" && ct && ct.textContent === "Ranked") { ct.remove(); r.classList.remove("tagged"); }
     }
     return r;

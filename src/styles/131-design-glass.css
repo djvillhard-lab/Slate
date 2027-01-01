@@ -94,9 +94,8 @@ html[data-design="glass"] #app .bx-tabs2:not(#_):not(#_):not(#_):not(#_), html[d
 html[data-design="glass"] #app .fd-play:not(#_):not(#_):not(#_):not(#_), html[data-design="glass"] #app .fd-chip:not(#_):not(#_):not(#_):not(#_), html[data-design="glass"] #app .feed-go:not(#_):not(#_):not(#_):not(#_), html[data-design="glass"] #app .fd-field:not(#_):not(#_):not(#_):not(#_), html[data-design="glass"] #app .fd-bug:not(#_):not(#_):not(#_):not(#_) { border-radius: 16px !important; }
 html[data-design="glass"] .sheet:not(#_):not(#_):not(#_):not(#_) { border-radius: 28px 28px 0 0 !important; border-top: 1px solid var(--gl-edge) !important; }
 html[data-design="glass"] #app .bx-tabs2 button:not(#_):not(#_):not(#_):not(#_), html[data-design="glass"] #app .dv-tabs button:not(#_):not(#_):not(#_):not(#_) { border-radius: 11px !important; }
-/* 3.247.4 (DJ: same text size in every design): at 13px the league line may take two lines instead of being cut to "CBB ·" */
-html[data-design="glass"] :is(#lineup-body, #games-body) .g-lg:not(#_):not(#_):not(#_):not(#_) { height: auto !important; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-html[data-design="glass"] :is(#lineup-body, #games-body) .g.panel.tagged .g-lg:not(#_):not(#_):not(#_):not(#_) { padding-right: 28px; }
+html[data-design="glass"] #games-body .g.panel.tagged .g-lg:not(#_):not(#_):not(#_):not(#_) { padding-right: 28px; }
+html[data-design="glass"] #lineup-body .g.panel.tagged .g-lg:not(#_):not(#_):not(#_):not(#_) { padding-right: 0; }
 /* 3.247.6 (DJ: "2 columns view isn't set up for the other designs"): the slate's 2 columns view. The time headings are
    hidden and every start time's cards run on in one grid, exactly as in Classic (109-slate-two.css); the small cards
    use the same rules as All games' small cards above. */

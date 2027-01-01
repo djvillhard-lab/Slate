@@ -448,3 +448,10 @@ DJ: "Motor city won hole 3 should show as a one liner like the football one. All
 ## Fireworks button (4.31.0 and 4.31.1, Dec 31)
 - DJ: "Move fireworks button to be more accessible on slate page". `#fw-fab` (fwFab in 022-fireworks.js, 139-fireworks.css) floats bottom right above the day arrows instead of sitting in the top button row.
 - New Year's Eve and New Year's Day only, so nothing to remove on January 2.
+
+## Event names are one line (4.67.2, DJ Jan 1, 2027)
+- DJ: "The title of this cfp game on the matchup card is too long. Find a better way for this, maybe collapsed with … and selecting will expand it or something". Replaces 3.138.1's wrapping (and Glass's two lines).
+- `noteShort` (150-game-row.js) writes the short name: "CFP Quarterfinal · Cotton Bowl", "NCAA Tournament · Sweet 16 · East" (the round before the region, so a cut keeps the round), "NBA Play-In · East · 7th vs 8th". A non-playoff bowl loses its sponsor only past 24 characters ("Pop-Tarts Bowl", "Duke's Mayo Bowl" are real names). Checked against 352 real ESPN names, Dec 2025 to Jan 2027.
+- A name that says the league ("CFP", "NBA Cup") drops the league in front of it; past 24 characters the league is its short tag on every phone (`.lg-s`). The NCAA Tournament keeps CBB / WCBB: that's what tells men's from women's.
+- What still doesn't fit ends in "…". No tap target on the "…": the card's own tap opens the quick look, which starts with the whole name (`trayBlock`, past 24 characters). The matchup page shows the short name too (its line cut the long one).
+- `g.note` itself is never changed: playoff checks, Game of the day (`gotdRest` gets the raw note) and search read it.

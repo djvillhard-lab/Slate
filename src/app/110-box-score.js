@@ -701,6 +701,8 @@
       var qw = tb.querySelector(":scope > .ql-watch");   // football's players to watch sit right under the line (3.193.0)
       [vl, os, qw, hr, sum, ctl].filter(Boolean).reverse().forEach(function (n) { tb.insertBefore(n, tb.firstChild); });
     }
+    // the card shortens a long event name (noteShort); the whole one is here
+    if (tb && (g.note || "").length > 24) tb.insertBefore(el("p", "gv-loc tray-loc", g.note), tb.firstChild);
     return tb;
   }
   // 4.0.7 (DJ, Dec 29: "opening a quick preview of a game has a small glitch with the data not already showing"): new data for the

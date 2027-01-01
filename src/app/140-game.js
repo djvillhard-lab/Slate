@@ -9,7 +9,7 @@
     pdFillTop(g);   // soccer opened from a schedule: its record and table place
     // the matchup
     var hd = el("div", "gv-head");
-    var ln = leagueLine(g, true); hd.appendChild(ln);
+    var ln = leagueLine(g.note ? Object.assign({}, g, { note: noteShort(g.note) }) : g, true); hd.appendChild(ln);
     var row = el("div", "gv-match"), teams = el("div", "gv-teams");
     sideOrder(g).forEach(function (s2) { teams.appendChild(teamLine(g, s2)); });
     if (!g.custom && BX_SPORT[g.league]) sideOrder(g).forEach(function (s2, i2) {
