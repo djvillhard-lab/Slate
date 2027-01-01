@@ -5,7 +5,7 @@ import WidgetKit
 // (TonightProvider, TonightLook): a line over the clock (the game that's on, or the next one), a rectangle with
 // the next two games, and a round one with the next game. iOS draws Lock Screen widgets in one color over the
 // wallpaper, so they show team abbreviations, not logos. Same rules as the home-screen widget: a score more than 20
-// minutes old just says Live, and finals stay 30 minutes.
+// minutes old just says Live, and finals come after the games that are on or still to come.
 struct SlateLockWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "SlateLock", provider: TonightProvider()) { entry in

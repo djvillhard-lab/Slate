@@ -6,6 +6,15 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.52.0 (Jan 1, 2027)
+TestFlight: 4.52.0, new build (DJ: "Its own build now" and "Yes, build it now")
+
+What's new: Home Screen widgets stay full (DJ: "My slate widgets should always remain full, even if showing finished games").
+- Every spot is filled, first with live games, then the ones coming up, then finished ones, newest first.
+- The widgets read scores from ESPN themselves, so a game that ends while Slate is closed still shows its final.
+- Large widget: with five or seven games, the first one gets a full row. Small widget: one or two games fill it.
+- The iPhone app's half of the Duo sidebar is deleted too. The website's half went in 4.47.3. Nothing looks different.
+
 ## 4.51.1 (Jan 1, 2027)
 TestFlight: 4.41.1, no new build (web only)
 - Explore, Darts: fixed the blank videos with no real title or length under What to watch (DJ's screenshot). The page had updated, but the phone still held the last version's recap. Each release now asks for its own copy.
