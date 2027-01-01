@@ -23,7 +23,11 @@ Score alerts are left out on purpose, so games don't bury messages. DJ's own Gam
 **Adding to What's new:** one line in `BELL_NEWS`, newest first, for a new feature everyone can use. Not fixes: on Dec 31 there
 were dozens of releases, and a bell that is always lit gets ignored. A note from DJ: same list with `dj: 1`; he asks for it in chat.
 
-**How it works:** tapping a message reads it, Mark all read reads the rest, and the dot goes when nothing is unread (DJ: "Ensure users can
+**When something is unread** (4.57.1, DJ: "make it more obvious with a ring animation, lighting up"): the bell fills with the accent, glows and
+shows the number (9+ at most). It rings once (`bellRing`) when Slate opens, when a new message comes in, and on coming back after 15 minutes; never on a
+loop, and with Reduce Motion it only lights up. Both pages of the open Duo ring.
+
+**How it works:** tapping a message reads it, Mark all read reads the rest, and the bell goes dark when nothing is unread (DJ: "Ensure users can
 read their alerts and remove the red dot icon"). Opening the list alone reads nothing. The Friends button's dot goes with its ask. What was read is kept on the phone (`slate-bell`), so a second phone shows
 its own dot. Messages leave after 30 days. Only the best plays are fetched for it (at most every 10 minutes). People who just joined don't get What's new from before they came.
 No bell (Classic menu, old app builds, Simple mode, not logged in): the gear and the old banners, as before.

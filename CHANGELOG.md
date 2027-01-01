@@ -6,6 +6,13 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.57.1 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+- Notifications (DJ: "When a user has an alert, make it more obvious with a ring animation, lighting up"): while anything is unread, the bell lights up in the design's color with the number of unread ones. It goes back to normal once everything is read.
+- The bell rings once when you open Slate with something unread, and again when a new notification comes in. With Reduce Motion on, it lights up without moving.
+- What's new and the app tour now name Compare players.
+
 ## 4.57.0 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 

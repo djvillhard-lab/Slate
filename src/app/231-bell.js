@@ -2,7 +2,7 @@
   // banners and users losing messages or announcements") ----------
   // The bell sits beside Search on every page, where the gear was (n3Gear in 283-three-pages.js shows it). It opens one list, newest
   // first: friend requests, new friends, the picks reminder, yesterday's best plays, a new iPhone version, the app tour and what's new in Slate.
-  // A dot on the bell means something in the list is unread. Tapping a message reads it, and Mark all read reads the rest (DJ,
+  // A lit bell with a number means something in the list is unread. Tapping a message reads it, and Mark all read reads the rest (DJ,
   // Jan 1: "Ensure users can read their alerts and remove the red dot icon"). Nothing leaves because it was read: a message
   // stays until it no longer applies (picked, answered, updated) or is 30 days old. What was read is kept on this phone.
   // Friend requests and new iPhone versions also keep their banner on the slate (renderLineup, 170-slate-page.js). People without
@@ -13,6 +13,7 @@
   // The release notes behind the list's one What's new row, and notes from DJ (a row each). Newest first, one line each, only what someone using Slate would want to know: new features, not
   // fixes, and nothing only DJ can see. A note from DJ gets dj: 1. ids are never reused.
   var BELL_NEWS = [
+    { id: "compare", d: "2027-01-01", t: "Compare players", s: "Two players' seasons side by side, in every league. It's at the top of Stats." },
     { id: "widgets", d: "2027-01-01", t: "Home Screen widgets stay full", s: "Finished games fill the spots that used to go empty. Needs iPhone app 4.52.0." },
     { id: "bell", d: "2027-01-01", t: "Notifications in one list", s: "Friend requests, picks reminders and new features. Settings moved: tap the hammer on your slate, or the gear on top of the list." },
     { id: "darts", d: "2027-01-01", t: "World Darts has its own page", s: "On Explore, tap Darts in the league row." },
@@ -21,7 +22,7 @@
     { id: "condensed", d: "2026-12-31", t: "Condensed games", s: "Finished games offer the condensed game when there is one." },
     { id: "today", d: "2026-12-30", t: "Explore is about today", s: "Cards on who was born and who made history on this day." }
   ];
-  var BELL_KEY = "slate-bell", BELL_DAYS = 30, BELL = { st: null, pk: "", open: false, notes: false, sig: "" };
+  var BELL_KEY = "slate-bell", BELL_DAYS = 30, BELL = { st: null, pk: "", open: false, notes: false, sig: "", rung: {}, rt: 0, ra: 0 };
   function bellOn() { return n3On() && !!slatePass() && !smOn(); }
   function bellLoad() {
     var s = null; try { s = JSON.parse(localStorage.getItem(BELL_KEY) || "null"); } catch (e) {}
@@ -71,12 +72,24 @@
     if (dirty) bellSave();
     return out.map(function (o, i) { return [o, i]; }).sort(function (a, b) { return b[0].at - a[0].at || a[1] - b[1]; }).map(function (x) { return x[0]; });
   }
-  // the dot, on both headers' bells; and the open list, only when what it holds changed
+  // the lit bell and its count, on both headers' bells; and the open list, only when what it holds changed
   function bellPaint() {
     var bs = [$("btn-bell"), $("l-btn-bell")]; if (!bellOn()) return;
-    var its = bellItems(), n = its.filter(function (o) { return !BELL.st.seen[o.k]; }).length;
+    var its = bellItems(), un = its.filter(function (o) { return !BELL.st.seen[o.k]; }), n = un.length;
     if (BELL.open && !BELL.notes && bellSig(its) !== BELL.sig) bellFill();
-    bs.forEach(function (b) { if (!b) return; b.classList.toggle("bl-new", n > 0); b.setAttribute("aria-label", "Notifications" + (n ? ", " + n + " new" : "")); });
+    bs.forEach(function (b) { if (!b) return; b.classList.toggle("bl-new", n > 0); b.dataset.n = n > 9 ? "9+" : n || ""; b.setAttribute("aria-label", "Notifications" + (n ? ", " + n + " unread" : "")); });
+    // it rings once for messages it hasn't rung for: when Slate opens with something unread, and when a new one comes in (DJ,
+    // Jan 1: "make it more obvious with a ring animation, lighting up"). Never on a loop. The wait lets the ones that load together ring together
+    if (!BELL.rt && un.some(function (o) { return !BELL.rung[o.k]; })) BELL.rt = setTimeout(bellRing, 900);
+  }
+  function bellRing() {
+    BELL.rt = 0; if (BELL.open || document.hidden || !bellOn()) return;   // the next paint tries again
+    var bs = [$("btn-bell"), $("l-btn-bell")].filter(function (b) { return b && b.getClientRects().length; }); if (!bs.length) return;
+    var un = bellItems().filter(function (o) { return !BELL.st.seen[o.k] && !BELL.rung[o.k]; }); if (!un.length) return;
+    un.forEach(function (o) { BELL.rung[o.k] = 1; });
+    if (Date.now() - BELL.ra < 6000) return;   // still loading after it just rang: the count goes up, one ring is enough
+    BELL.ra = Date.now();
+    bs.forEach(function (b) { b.classList.add("bl-ring"); setTimeout(function () { b.classList.remove("bl-ring"); }, 1700); });
   }
   function bellSig(its) { return its.map(function (o) { return o.k + o.s + (BELL.st.seen[o.k] ? "" : "*"); }).join("|"); }
   function bellRead(ks) { ks.forEach(function (k) { BELL.st.seen[k] = 1; }); bellSave(); bellPaint(); if (FRD.data) frdDot(); }
@@ -166,6 +179,12 @@
       var st = BELL.st || bellLoad(), n = FRD.data.asks.some(function (a) { return !st.seen["ask:" + a.id]; });
       document.querySelectorAll("#lineup-body .frd-btn").forEach(function (b) { b.classList.toggle("dot", n); });
     };
+    // coming back to Slate after a while counts as opening it: what is still unread rings once more
+    var away = 0; document.addEventListener("visibilitychange", function () {
+      if (document.hidden) { away = Date.now(); return; }
+      if (away && Date.now() - away > 15 * 60000) BELL.rung = {};
+      if (BELL.st) bellPaint();
+    });
     // the open Duo's other page: reading a message on one reads it on both
     window.addEventListener("storage", function (e) { if (e.key === BELL_KEY) { bellLoad(); bellPaint(); if (FRD.data) frdDot(); } });
   })();

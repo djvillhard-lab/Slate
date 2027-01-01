@@ -17,7 +17,15 @@ html:root header.top .pillgroup > :is(#btn-find, #btn-settings, #l-btn-settings,
 /* The notifications bell and its list (4.50.0, DJ, Jan 1, 2027; 231-bell.js). The button is the gear's twin; the list is the
    Friends and Suggestions sheet with one row a message. The accent marks what is new, never red. */
 html:root header.top .pillgroup > :is(#btn-bell, #l-btn-bell):not([hidden]) { color: var(--head) !important; position: relative; overflow: visible; }
-:is(#btn-bell, #l-btn-bell).bl-new::before { content: ""; position: absolute; top: 1px; right: 1px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--bg); }
+/* something is unread: the bell fills with the accent, glows, and carries the count (DJ, Jan 1, 2027: "make it more obvious"); it rings once (bellRing) */
+html:root header.top .pillgroup > :is(#btn-bell, #l-btn-bell).bl-new:not([hidden]) { background: var(--accent-fill) !important; border-color: var(--accent-fill) !important; color: var(--on-accent) !important; box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 60%, transparent) !important; }
+:is(#btn-bell, #l-btn-bell).bl-new::after { content: attr(data-n); position: absolute; z-index: 1; top: -5px; right: -5px; box-sizing: border-box; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--head); color: var(--bg); box-shadow: 0 0 0 2px var(--bg); font-weight: 800; font-size: 12px; line-height: 20px; text-align: center; letter-spacing: 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .bl-ring > svg { transform-origin: 50% 12%; animation: bl-swing 1.5s ease-in-out both; }
+  .bl-ring::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; border: 2px solid var(--accent); pointer-events: none; animation: bl-wave .8s ease-out 2 both; }
+}
+@keyframes bl-swing { 0%, 100% { transform: rotate(0); } 10% { transform: rotate(20deg); } 25% { transform: rotate(-18deg); } 40% { transform: rotate(14deg); } 55% { transform: rotate(-10deg); } 70% { transform: rotate(6deg); } 85% { transform: rotate(-3deg); } }
+@keyframes bl-wave { from { transform: scale(1); opacity: .9; } to { transform: scale(1.6); opacity: 0; } }
 #sheet-bell { overscroll-behavior: contain; }
 html body #sheet-bell .sheet.ssg-sheet { display: flex; flex-direction: column; gap: 6px; overflow: hidden; max-height: min(90%, 90dvh); padding-left: 16px !important; padding-right: 16px !important; }
 html:has(#sheet-bell.open), html:has(#sheet-bell.open) body { overflow: hidden !important; }
