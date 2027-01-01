@@ -1,0 +1,5 @@
+/* The Live feed's stoppage lines (159-feed-stops.js, Jan 1, 2027): one quiet line between plays, a hairline either side. */
+.fd-list > .fs-line { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 2px 6px; margin: 0; padding: 1px 4px; min-width: 0; font-size: 12px; line-height: 1.35; color: var(--muted); text-align: center; }
+.fs-line::before, .fs-line::after { content: ""; flex: 1 1 12px; min-width: 12px; height: 1px; background: var(--hair); }
+.fs-line > b { font-weight: 600; min-width: 0; max-width: 76%; overflow-wrap: anywhere; }
+.fs-line > .fs-w { color: var(--dim); font-variant-numeric: tabular-nums; }

@@ -13,6 +13,7 @@
   // The release notes behind the list's one Release notes row, and notes from DJ (a row each). Newest first, one line each, only what someone using Slate would want to know: new features, not
   // fixes, and nothing only DJ can see. A note from DJ gets dj: 1. ids are never reused.
   var BELL_NEWS = [
+    { id: "stops", d: "2027-01-01", t: "Stoppages in the Live feed", s: "Small lines between plays for TV timeouts, replay reviews, injuries and hockey whistles." },
     { id: "plays", d: "2027-01-01", t: "Best plays of the day", s: "Every morning, up to ten of the best plays from the day before. Watch them, like them and rank your top five. They open from the bell." },
     { id: "compare", d: "2027-01-01", t: "Compare players", s: "Two players' seasons side by side, in every league. It's at the top of Stats." },
     { id: "widgets", d: "2027-01-01", t: "Home Screen widgets stay full", s: "Finished games fill the spots that used to go empty. Needs iPhone app 4.52.0." },

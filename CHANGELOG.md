@@ -6,6 +6,17 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.62.0 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+- Live feed (DJ: "add a small line for commercials and other stoppages of play"): stoppages get one small line between plays.
+- NFL and college basketball: a TV timeout is now that small line, not a red box. A team's own timeout keeps its red box.
+- Football: a line for each replay review or challenge, with the call and whether it was upheld or overturned. College injuries get a line too. The NFL's were already on the play.
+- Hockey: TV timeouts, team timeouts, challenges, video reviews and every whistle, like icing, offside or a puck out of play. None of these showed before.
+- Soccer: injury delays and other stops are small lines now, not boxes.
+- ESPN doesn't mark commercials in college football or the NBA, so those don't get a commercial line. Slate doesn't guess from a gap between plays.
+- The lines wait for the delay you set. A review's result waits for the next play, so it never shows early.
+
 ## 4.61.8 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 

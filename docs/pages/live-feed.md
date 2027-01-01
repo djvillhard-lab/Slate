@@ -644,3 +644,11 @@ DJ: "Can you attempt to add clips to live feed plays for big plays, game winners
 - `fdCredit` (144, called from `fdTrue`): counts passes, runs and catches per play (`fdThen`'s `at`/`now`) and changes the name in `p.text` only when one player's box score is over by exactly one play, a teammate is under by the same one, and only one play fits. `p.textWas` keeps ESPN's words. 200 finals: 3 changes, all real mismatches (two catches, one run by the other #10). Skipped on a cut summary (delay catch-up).
 - `fdMark` in `fdSig`: play text and player stats count as a change, so corrections redraw every sport's feed.
 - No "Fake punt" label: ESPN doesn't say so, and DJ hasn't asked. Slate's analysis (worker) still reads ESPN's own text.
+
+## 4.62.0: small lines for stoppages (DJ, Jan 1, 2027: "a small line for commercials and other stoppages of play")
+- `159-feed-stops.js` + `styles/153-feed-stops.css`. `fsDraw` runs in `fxDecorate` (153) after the plays are drawn: it swaps a stoppage card for a `.fs-line`, or adds one above its play. Not shown with a filter on or in player mode.
+- What ESPN marks (checked Dec 2026): NFL "Official Timeout" (118 of 128 ran 110 s or more, so it reads TV timeout; right after an injury note it reads Official timeout), men's and women's college basketball "OfficialTVTimeOut", NHL stoppage "TV Timeout". **College football and the NBA mark only team timeouts, no commercials.** Not guessed from gaps.
+- Reviews and college injuries come from the play's own text (`fsReview`: all reviews in 32 games read). ESPN edits that text later, so behind a delay the newest play's line waits for the next play.
+- Hockey: whistles at the same clock share one line, the most important first. About 48 stoppages a game.
+- Team timeouts stay red boxes (DJ's 3.81.3 choice), and the two-minute warning and period ends stay boxes. Baseball has none of its own: inning breaks were already there.
+- Checked on NHL, NFL and a live college football game, three designs, xs and xl; basketball and soccer on ESPN's data in a test page, not on a full screen.
