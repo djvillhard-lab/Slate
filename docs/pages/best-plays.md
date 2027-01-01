@@ -3,9 +3,9 @@
 DJ, Dec 31, 2026: "Slate builds a series of the best plays from the previous day, users watch them all and rank their favorites. Get this working for me and then I'll approve before we release it tomorrow for users". This came after Catch Up stories ("isn't that great").
 
 ## State
-4.49.0, reworked in 4.52.1 (Jan 1, 2027): live for DJ's account only, waiting for his yes.
+Open to everyone logged in since Web 4.59.0 (DJ, Jan 1, 2027: "Make top 10 clips available to all users"). Built in 4.49.0, reworked in 4.52.1, picked by Claude since 4.54.0.
 
-**To open it to everyone:** `FOR_ALL = true` in `worker/best-plays.js`, drop `isAdmin() &&` from `bpOn()` in `src/app/294-best-plays.js`, add a stop to the app tour (`234-tour.js`) and a line in `BELL_NEWS` (`231-bell.js`).
+**Who can't reach it:** the bell is the only way in, so anyone without the bell: Simple mode, the Classic menu, iPhone builds from before the glass bar.
 
 ## How it works
 - **Claude picks the ten** (4.54.0, `worker/plays-pick.js`; DJ, Jan 1: "I'm not confident that slate is able to pick the 10 best", then "Use it, with game stories" on a card): `bestplays.py` saves every clip worth a look with the play-by-play and ESPN's game stories (`plays/in-<day>`, `plays/auto`), and within 10 minutes Claude picks from them. Once a day, two tries, inside the daily budget, no web searches or pictures (DJ passed on those, about $10 a month). About $3 to $5 a month. When a story tells what ESPN's title hides ("one-handed grab"), the play gets a line that says so (`say`), kept only when its words are in ESPN's story. What makes a play great is in `pickPrompt`. Test behind it: https://claude.ai/artifact/LiJB6eZWM98BrQ2GUrp2ez.
@@ -21,7 +21,7 @@ DJ, Dec 31, 2026: "Slate builds a series of the best plays from the previous day
 
 - **The video** is the phone's normal player with its own controls (DJ, Jan 1: "control the embedded video like usual but it should auto play"). It starts by itself with sound; the player's sound button is remembered (`slate-bp-sound`). Before 4.52.1 clips started muted. Swipes work beside the video only.
 - **Buttons:** Like bottom left, Previous and Next bottom right, Close top right (DJ, Jan 1), kept clear of the folded camera and iOS's clock by `--cut`.
-- **Where it opens:** only the bell (DJ, Jan 1: "Remove best plays from explore"). The row stays all day: it opens the plays, then the picking, and the ranking once you've ranked. It was a card on top of Explore before. The card's "No. 1 from the day before" line went with it; the worker still sends it (`last`).
+- **Where it opens:** only the bell (DJ, Jan 1: "Remove best plays from explore"). The row stays all day: it opens the plays, then the picking, and the ranking once you've ranked. It was a card on top of Explore before. The card's "No. 1 from the day before" line went with it.
 - **The rules:** DJ edits them by asking in chat. He chose that over a settings page.
 
 - **Starting over:** `FRESH` in the worker clears one person's ranking, likes and watched plays for one day (DJ's for Dec 31, at his request).

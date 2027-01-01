@@ -4,8 +4,8 @@ import { friendsOf } from "./friends.js";
 //   users/plays-<day>   { v, day, ranks: { "<user>": { n: first name, r: [play ids, the favorite first], at } } }   (test account: users/plays-test-<day>)
 // A first place is worth 5 points, then 4, 3, 2, 1. Everyone's rankings are added up with no names on them; names are shown for friends
 // only, and nothing about other people's rankings goes out until you have saved your own.
-// FOR_ALL stays false until DJ says yes: until then only the admin account (and the test account, for checks) gets an answer.
-export const FOR_ALL = false, RANK_MAX = 5;
+// Open to everyone who is logged in since DJ's yes on Jan 1, 2027 ("Make top 10 clips available to all users").
+export const RANK_MAX = 5;
 // a person's start over on one day's plays: { day: { user: when } }. Their ranking saved before then no longer counts, and their phone forgets
 // what it had watched and liked (bpMem). DJ asked for his on Jan 1, 2027
 const FRESH = { "2026-12-31": { dj: "2027-01-01T16:45:00.000Z" } };
@@ -28,19 +28,16 @@ export function tally(ranks, ids) {
   });
   return { n, by };
 }
-// the top play: most points, then most first places
-export const winner = (t) => Object.keys(t.by).sort((a, b) => t.by[b][0] - t.by[a][0] || t.by[b][1] - t.by[a][1])[0] || "";
 const idsOf = (doc) => { const o = {}; ((doc && doc.plays) || []).forEach((p) => { o[p.id] = 1; }); return o; };
 
 export async function bestPlaysRoute(req, env, { json, whoIs, rpc, patchDoc }, now = Date.now()) {
   let p; try { p = await req.json(); } catch { return json({ error: "bad request" }, 400); }
   const me = await whoIs(env, p && p.pass); if (!me) return json({ error: "Wrong passcode" }, 403);
-  if (!FOR_ALL && !me.admin && me.id !== "tester") return json({ error: "Not open yet" }, 403);
   if (!env.SUPABASE_SECRET) return json({ error: "not set up" }, 503);
-  const pre = "users/plays-" + (me.id === "tester" ? "test-" : ""), days = [1, 2, 3].map((n) => back(day0(now), n));
+  const pre = "users/plays-" + (me.id === "tester" ? "test-" : ""), days = [1, 2].map((n) => back(day0(now), n));
   let d; try { d = await read(env, [...days.map((x) => "plays/" + x), ...days.map((x) => pre + x), "users/registry", "users/owner", "users/friends"]); } catch { return json({ error: "Couldn't read the plays. Try again." }, 502); }
   // the newest series, yesterday's or (before it is built, or after a day with too few plays) the one before
-  const has = (x) => (((d["plays/" + x] || {}).plays) || []).length > 0, day = days.slice(0, 2).find(has);
+  const has = (x) => (((d["plays/" + x] || {}).plays) || []).length > 0, day = days.find(has);
   if (!day) return json({ ok: true, day: "" });
   const doc = d["plays/" + day], ids = idsOf(doc), path = pre + day, ranks = since(day, (d[path] || {}).ranks), fresh = (FRESH[day] || {})[me.id];
 
@@ -60,8 +57,5 @@ export async function bestPlaysRoute(req, env, { json, whoIs, rpc, patchDoc }, n
     const names = friendsOf(d["users/registry"], d["users/owner"], d["users/friends"], me.id);
     out.all = tally(ranks, ids); out.friends = Object.keys(ranks).filter((id) => id !== me.id && names[id] && onList(id).length).map((id) => ({ n: names[id], r: onList(id) }));
   }
-  // the day before's top play, once anyone ranked it
-  const was = days[days.indexOf(day) + 1], t = has(was) ? tally(since(was, (d[pre + was] || {}).ranks), idsOf(d["plays/" + was])) : { n: 0, by: {} }, w = t.n ? d["plays/" + was].plays.find((x) => x.id === winner(t)) : null;
-  if (w) out.last = { day: was, h: w.h, n: t.n };
   return json(out);
 }

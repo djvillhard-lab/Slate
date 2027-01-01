@@ -18,7 +18,7 @@ import concurrent.futures as cf, datetime, html, json, re, sys, unicodedata
 TOP, LEAST = 10, 5          # plays in a series; fewer than LEAST good ones = no series that day
 PER_LEAGUE = 4              # no limit for one game or one player (DJ, Jan 1, 2027: "Remove two from one game and one play from one player")
 WAIT = 45 * 60             # how long Claude gets before the rules' list goes out instead
-TRY = ["2026-12-30", "2026-12-29"]   # past days to have picked once, to check the picking
+TRY = []   # past days to have picked once, to check the picking
 REMAKE = {"2026-12-31": 3}  # lists made again on purpose, {day: its version}. DJ asked for this one while only he could see it (3: the new picker's ten)
 BIG = {"nfl": 4, "nba": 3, "ncaaf": 3, "nhl": 3, "mlb": 3, "epl": 4, "ucl": 4, "intl": 3, "wnba": 2, "mls": 2, "uel": 2, "facup": 2,
        "laliga": 2, "seriea": 2, "bundesliga": 2, "ligue1": 1, "ncaam": 1, "ncaaw": 1}

@@ -1,7 +1,7 @@
   // ===== Best plays of the day (4.49.0) =====
   // DJ, Dec 31, 2026: "Slate builds a series of the best plays from the previous day, users watch them all and rank their favorites. Get
-  // this working for me and then I'll approve before we release it". Until he does, only the admin account sees it (bpOn here, FOR_ALL in
-  // worker/best-plays.js). Opened from the bell: watch the plays full screen like stories, like the good ones, then pick up to
+  // this working for me and then I'll approve before we release it". He did on Jan 1, 2027 ("Make top 10 clips
+  // available to all users"): everyone logged in has it. Opened from the bell: watch the plays full screen like stories, like the good ones, then pick up to
   // five in order from a list with each play's picture, and see how everyone's rankings add up. Notes: docs/pages/best-plays.md.
   var BP = { d: null, at: 0, busy: false, on: false, i: 0, mode: "", pick: [], t: 0 }, BP_MAX = 5;
   // small pieces kept from Catch Up stories, which this replaced (DJ had it removed Jan 1, 2027)
@@ -11,15 +11,15 @@
   function cuLg(g) { return el("span", "dv-lg", (LEAGUES[g.league] || {}).tag || dvLgName(g.league)); }
   function cuName(n) { return String(n || "").replace(/\s+(presented|pres\.?) by .*$/i, "").replace(/^College Football Playoff /i, "CFP "); }   // the event without its sponsor line
   ["slate-labs-catch", "slate-cu", "slate-cu-sound"].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
-  function bpOn() { return !!BP && isAdmin() && !!slatePass(); }   // BP: the bell can ask while the app is still starting
+  function bpOn() { return !!BP && !!slatePass(); }   // BP: the bell can ask while the app is still starting
   function bpPost(body, done) {
     body.pass = slatePass();
     fetch("/api/best-plays", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
       .then(function (r) { return r.json(); }).then(function (j) { done(j && j.ok ? j : null, j && j.error); }, function () { done(null, "Couldn't reach Slate's server. Try again."); });
   }
-  // asked when the bell is drawn on the slate or its list is opened (bellPicks), at most every 10 minutes; a failed ask waits a minute
+  // asked when the bell is drawn on the slate or its list is opened (bellPicks), at most every 10 minutes (every 30 once yesterday's set is here, which doesn't change); a failed ask waits a minute
   function bpLoad() {
-    if (!bpOn() || BP.busy || Date.now() - BP.at < (BP.d ? 600000 : 60000)) return; BP.busy = true;
+    if (!bpOn() || BP.busy || Date.now() - BP.at < (BP.d ? (BP.d.day && bpYest() ? 1800000 : 600000) : 60000)) return; BP.busy = true;
     bpPost({ action: "get" }, function (j) { BP.busy = false; BP.at = Date.now(); if (!j || BP.on) return; BP.d = j; bellPaint(); });
   }
   // what this phone remembers of a series: the plays seen, the ones liked, and a ranking not saved yet
