@@ -337,21 +337,31 @@ export function rankMerge(off, now) {
   const was = {}, flag = {}; off.rows.forEach((x) => { was[fold(x.n)] = x; }); Object.values(PLAYERS).forEach((p) => { flag[fold(p[0])] = p; });
   return { asOf: off.asOf, live: new Date(now.at).toISOString(), rows: now.rows.slice(0, 128).map((x) => { const k = fold(x.n), o = was[k], p = flag[k] || []; return { r: x.r, n: o ? o.n : p[0] || x.n, e: o ? o.e : "", m: o ? o.r - x.r : 0, c: o ? o.c : p[1] || "" }; }) };
 }
-// ---- betting lines (DJ, Jan 1: "Add betting lines for darts"): first, whether the free account answers with them at all ----
-const ODDS_DOC = "darts/odds";
+// ---- betting lines (4.56.0, DJ, Jan 1: "Add betting lines for darts"): the match winner prices of ONE sportsbook, by name, from the same free
+// account as the live scores. Read when someone opens a match that hasn't started, every half hour at most; the last one before it starts stays
+const ODDS_DOC = "darts/odds1", BOOKS = ["Betway", "Unibet", "888Sport", "Bwin"];
+// { bk: the book, p: both decimal prices in our order, up: when that price was read }; null without a real price for both players
+export function oddsOf(x, p) {
+  const a = fold((x || {}).player1_name || ""), b = fold((x || {}).player2_name || ""), k = fold(p[0]) === a && fold(p[1]) === b ? [1, 2] : fold(p[0]) === b && fold(p[1]) === a ? [2, 1] : null; if (!k) return null;
+  for (const bk of BOOKS) {
+    const o = (Array.isArray(x.bookmakers) ? x.bookmakers : []).find((y) => y && y.bookmaker === bk), v = o && k.map((i) => Number(o["odds_player" + i]));
+    if (v && v.every((n) => n > 1 && n < 1000) && !isNaN(Date.parse(o.updated_at))) return { bk, p: v, up: new Date(o.updated_at).toISOString() };
+  }
+  return null;
+}
 async function oddsRead(env, h, id) {
   const now = Date.now(), doc = (await h.get(ODDS_DOC)) || {}, by = doc.by || {}, had = by[id]; if (had && now < had.next) return had;
   const lv = (await h.get(LIVE_DOC)) || {}, w = await wiki(PAGE, "wikitext"), m = dartsList(w.text, lv.by).find((x) => x.id === id);
   if (!m || m.sc || now > Date.parse(m.t) || !m.p[0].c || !m.p[1].c || !env.DARTS_KEY || (lv.day === new Date(now).toISOString().slice(0, 10) && lv.left <= 20)) return had || null;
-  const k = pairKey(m.p[0].n, m.p[1].n), ids = Object.assign({}, lv.ids, doc.ids), out = { next: now + 1800000 };
-  await h.put(ODDS_DOC, { ids, by: Object.assign({}, by, { [id]: Object.assign({}, had, out) }) });   // claimed
+  const n = m.p.map((x) => x.n), k = pairKey(n[0], n[1]), ids = Object.assign({}, lv.ids, doc.ids), out = Object.assign({}, had, { next: now + 1800000 }), save = () => h.put(ODDS_DOC, { ids, by: Object.assign({}, by, { [id]: out }) });
+  await save();   // claimed first, so two phones don't both read
   const ask = async (path) => {
     const r = await fetch(BZ + path, { headers: { authorization: "Token " + env.DARTS_KEY.trim(), "user-agent": "SlateSportsApp/4 (sports scores)" }, signal: AbortSignal.timeout(8000) });
     out.st = r.status; return r.ok ? r.json() : null;
   };
   if (!ids[k]) (((await ask("matches/?date_from=2027-01-01&date_to=2027-01-03&limit=20")) || {}).results || []).forEach((x) => { if (x.player1 && x.player2) ids[pairKey(x.player1.name, x.player2.name)] = x.id; });
-  const x = ids[k] && await ask("matches/" + ids[k] + "/odds/"); if (x) { out.at = now; out.raw = JSON.stringify(x).slice(0, 6000); }
-  await h.put(ODDS_DOC, { ids, by: Object.assign({}, by, { [id]: out }) }); return out;
+  const got = ids[k] && oddsOf(await ask("matches/" + ids[k] + "/odds/"), n); if (got) Object.assign(out, got, { n });
+  await save(); return out;
 }
 // Results: one read of Wikipedia a minute at most while a session is on, else every 10 minutes; the rankings (?v=rank) every 6 hours.
 // Shared by every phone. Wikipedia turns shared servers away now and then (429), so the last good answer is kept (results a day,
@@ -368,9 +378,10 @@ export async function dartsRoute(url, ctx, h, env) {
   }
   if (v === "odds") {
     const id = String(url.searchParams.get("id") || ""); if (!/^(q[1-4]|s[12]|f1)$/.test(id)) return h.json({ error: "Which match?" }, 400);
-    const c = caches.default, key = new Request("https://slate.cache/darts/odds0/" + id), hit = await c.match(key); if (hit) return hit;
+    const c = caches.default, key = new Request("https://slate.cache/darts/odds1/" + id), hit = await c.match(key); if (hit) return hit;
     let x = null; try { x = await oddsRead(env, h, id); } catch (e) { /* no answer */ }
-    ctx.waitUntil(c.put(key, stamp(h.json(x || {}), 300))); return stamp(h.json(x || {}), 60);
+    const out = x && x.p ? { n: x.n, bk: x.bk, p: x.p, up: x.up } : { why: (x && x.st && x.st !== 200 && "status " + x.st) || "none" };
+    ctx.waitUntil(c.put(key, stamp(h.json(out), 300))); return stamp(h.json(out), 60);
   }
   if (v === "all" || v === "player") { // this year's results (10 minutes), or one player's facts (a day); the last good answer stands in for a week
     const n = String(url.searchParams.get("n") || "").trim(); if (v === "player" && (n.length > 40 || !/^\p{L}[\p{L}'.-]*( [\p{L}'.-]+){1,4}$/u.test(n))) return h.json({ error: "Which player?" }, 400);

@@ -145,7 +145,7 @@
     if (scored) dartsLegs(tray, x);
     if (over) return;   // the averages are already in its one-liners
     if (x.m.p[0].c && x.m.p[1].c) tray.appendChild(dartsCmp(x, scored)); else if (x.kind === "upcoming") tray.appendChild(dartsMaybe(x));
-    if (x.kind !== "over") tray.appendChild(el("p", "ev-none", dartsPlan(x.m) + "." + (x.m.p[0].c && x.m.p[1].c || x.kind === "upcoming" ? " Averages and sets are from this tournament." : "")));
+    if (x.kind !== "over") tray.appendChild(el("p", "ev-none", dartsPlan(x.m) + "." + (x.m.p[0].c && x.m.p[1].c || x.kind === "upcoming" ? " Averages and sets are from this tournament." : "") + dartsOddsAt(x.m)));
     tray.appendChild(fr);
   }
   function dartsLegs(box, x) {
@@ -158,7 +158,7 @@
     box.appendChild(t);
   }
   // reads for the comparison: every result this year, the rankings, past meetings (from the quarter-finals on). Once each, only when a match is opened
-  var DMEET = {};
+  var DMEET = {}, DODDS = {};
   function dartsGet(c, q, set) {
     if (c.busy || Date.now() - c.at < (c.ok ? 600000 : 30000)) return; c.busy = true;
     fetch("/api/darts?v=" + q).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (d) { c.busy = false; c.at = Date.now(); if (d && !d.why) { c.ok = true; set(d); } dartsPlDraw(true); dartsRedraw(); });
@@ -174,6 +174,14 @@
     var c = DMEET[m.id] = DMEET[m.id] || { at: 0, d: null }; dartsGet(c, "meet&id=" + m.id, function (d) { c.d = d; });
     return c.d && c.d.p && c.d.p[0] === m.p[0].n && c.d.p[1] === m.p[1].n ? c.d : null;
   }
+  // 4.56.0 (DJ: "Add betting lines for darts"): one sportsbook's match winner prices (worker/darts.js oddsOf), written the American way
+  function dartsOdds(m) {
+    if (!/^(qf|sf|f)$/.test(m.rd) || !m.p[0].c || !m.p[1].c) return null;
+    var c = DODDS[m.id] = DODDS[m.id] || { at: 0, d: null }; if (!c.d || dartsKind(m) === "upcoming") dartsGet(c, "odds&id=" + m.id, function (d) { c.d = d; });
+    return c.d && c.d.p && c.d.n[0] === m.p[0].n && c.d.n[1] === m.p[1].n ? c.d : null;
+  }
+  function dartsOddsAt(m) { var o = dartsOdds(m); return o ? " Odds to win the match are from " + o.bk + ", updated " + fmtDate(evDay(o.up), { month: "short", day: "numeric" }) + ", " + timeText(o.up) + "." : ""; }
+  function dartsUs(d) { var v = d >= 2 ? (d - 1) * 100 : -100 / (d - 1), k; return fmtOdds(Math.round(v / (k = Math.abs(v) >= 1000 ? 50 : Math.abs(v) >= 200 ? 5 : 1)) * k); }
   // a player's matches this year before this one, newest first: { rd, o: opponent, sc: [theirs, the other's], a: average }
   var DARTS_NO = { r3: 97, r4: 113, qf: 121, sf: 125, f: 127 };
   function dartsRd(no) { return no <= 64 ? "First round" : no <= 96 ? "Second round" : no <= 112 ? "Third round" : no <= 120 ? "Fourth round" : no <= 124 ? "Quarter-final" : "Semi-final"; }
@@ -203,13 +211,15 @@
     num("Average", dartsMean); if (full) num("Best average", top);
     row("Sets", run.map(function (r) { return wait(all, dartsSets(r)); }));
     if (!full) row("Last match", run.map(function (r) { return wait(all, r[0] ? r[0].sc.join("-") + " vs " + dartsLast(r[0].o) + (r[0].r ? " (" + r[0].r + ")" : "") : ""); }));
-    else m.p.forEach(function (p) { var c = DPL.by[p.n] = DPL.by[p.n] || { at: 0, d: null }; dartsGet(c, "player&n=" + encodeURIComponent(p.n), function (d) { c.d = d; }); });
+    if (full) m.p.forEach(function (p) { var c = DPL.by[p.n] = DPL.by[p.n] || { at: 0, d: null }; dartsGet(c, "player&n=" + encodeURIComponent(p.n), function (d) { c.d = d; }); });
     if (full) {
       var pl = m.p.map(function (p) { return DPL.by[p.n]; }), fact = function (label, get) { var v = pl.map(function (c) { return c.d ? get(c.d) || "" : ""; }); if (v[0] || v[1]) row(label, v.map(function (t, i) { return wait(pl[i], t); })); };
       fact("Best Worlds", function (d) { var b = (d.best || []).filter(function (e) { return /^World Championship/.test(e[0]); })[0]; return b && b[1]; });
       fact("Age", function (d) { return (/\(age (\d+)/.exec(d.born || "") || [])[1]; }); fact("Throws", function (d) { return (d.hand || "").replace("-handed", ""); });
     }
     if (mt && mt.n) row("Recent meetings", mt.w.map(function (w) { return w + (w === 1 ? " win" : " wins"); }), mt.w);
+    // last, so the rows people know stay where they are
+    var od = dartsOdds(m); if (od) row(x.kind === "upcoming" ? od.bk + " odds" : od.bk + " pregame", od.p.map(dartsUs));
     return box;
   }
 
@@ -255,7 +265,7 @@
     }
     else if (x.kind === "upcoming") { var wk = sec("Who it could be"); dartsLine(x, false).forEach(function (t) { wk.appendChild(el("p", "dt-f", (t[0] ? (t[2] || dartsLast(t[0].name)) + ": " : "") + t[1])); }); wk.appendChild(dartsMaybe(x)); }
     dartsBracket(sec("Bracket"));
-    body.appendChild(el("p", "sdg-src", "A number with a name is the world ranking. Live scores, meetings and rankings from Bzzoiro. Average is points per three darts."));
+    body.appendChild(el("p", "sdg-src", "A number with a name is the world ranking. Live scores, meetings and rankings from Bzzoiro. Average is points per three darts." + dartsOddsAt(m)));
     return true;
   }
   // your players (DJ, Dec 31: "would like to be able to favorite players and see their matches on my slate"): a starred player's
