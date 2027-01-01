@@ -2,6 +2,12 @@
 Last updated: Nov 16, 2026, 3.52.4 (checked by the basketball feed thread)
 Code: `src/app/145-live-feed.js` (shared page, football) and `src/app/146-live-feed-hoops.js` (basketball: `hpFeed` draws everything under the switcher; `feedBox` draws the box score for both sports), styles under "Live feed" in `src/styles/040-components.css`. Football and basketball.
 
+## 4.65.7: same-size field, missed field goals (DJ, Jan 1, 2027)
+- `.fd-tr` has `clear: both` (tags float right and used to squeeze it, its `overflow: hidden` box shrank) and the big field's scale: end zones 8%, 0.84% a yard. Keep the two in step.
+- `fdTags`: Red zone and Two-minute drill drop out when any other tag is there. Measured on 200 finals: most double tags were one of those two.
+- Missed and blocked field goals get `st.ban` (`lv: "big"`) in `fdStory`, so Scores + big plays (157) picks them up. A block is named for the defense. ESPN's `statYardage` is 0 on NFL blocks: the distance comes from the text.
+- `fdWords` reads passes with no direction or no "caught at", spikes, kneel-downs, and "J.Overton, Jr.".
+
 ## 4.65.6: plays stuck behind the game (DJ, Jan 1, 2027)
 - Cause 1: `fastMerge` (041) only added fast-feed plays to the drive in progress, so a kickoff waited for the site feed (core 11 to 37 s behind the play, site 20 to 51 s, measured on Iowa at Notre Dame). It now starts the new drive itself when the summary knows the play's team; else it waits as before. `FAST_KEEP` covers one missed answer.
 - Cause 2: `fdCatchUp` placed missed plays at their time + 45 s. `fdLag` now uses this game's own arrivals (`slate-feed-lag`, slow end of the last 12, 12 to 45 s, 45 with fewer than 4).

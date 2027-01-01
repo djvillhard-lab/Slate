@@ -6,6 +6,15 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.65.7 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+Football Live feed: every play's field is the same size, and missed field goals are big plays (DJ: "The field and yardage gain graphic on these being different sizes make them confusing to follow" and "Field goal missed should be a big play of some sort").
+- The small field on each play is always the same width. Two stacked tags used to squeeze it. It also uses the same scale as the big field at the top, so a yard line sits in the same spot all the way down.
+- To keep cards short, "Two-minute drill" and "Red zone" only show when the play has no other tag.
+- A missed or blocked field goal gets a big play banner with the distance, and counts in Scores + big plays. NFL and college.
+- College plays ESPN writes a second way now get a full sentence instead of raw text: 99.8% of ordinary plays across 101 finished games, up from 98.7%.
+
 ## 4.65.6 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 
