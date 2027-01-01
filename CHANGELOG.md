@@ -6,6 +6,12 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.44.6 (Dec 31, 2026)
+- **Live feed: the score header stays still when you swipe between games.** Only the plays slide; the score, clock and teams change in place. In Focus view the field does the same. If you had scrolled down, the next game opens on its newest plays with the header where it was.
+- **Live updates no longer make the page jump to the top and back** while you're scrolled down, which made the header flicker.
+- On the folded Duo, a slightly slanted swipe no longer nudges the header down and back.
+- TestFlight: 4.41.1, no new build (web only)
+
 ## 4.44.5 (Dec 31, 2026)
 TestFlight: 4.41.1, no new build (web only)
 - Box scores scroll smoothly during live games (DJ: "Scrolling on box score is not always smooth"). New numbers no longer stop the page or a table while it's still moving; they wait until it stops. Live feed, matchup page and quick look, every sport.

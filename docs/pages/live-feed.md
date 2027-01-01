@@ -2,6 +2,14 @@
 Last updated: Nov 16, 2026, 3.52.4 (checked by the basketball feed thread)
 Code: `src/app/145-live-feed.js` (shared page, football) and `src/app/146-live-feed-hoops.js` (basketball: `hpFeed` draws everything under the switcher; `feedBox` draws the box score for both sports), styles under "Live feed" in `src/styles/040-components.css`. Football and basketball.
 
+## 4.44.6: the score header never moves (DJ, Dec 31, third report)
+DJ: "Swiping on live feeds is still not smooth and glitching the score header". Found by logging the bar on every frame while scrolled, with slanted swipes:
+- Every live update emptied `#feed-body`, so the browser scrolled to 0 and back (both views). `renderFeed` now holds the height with `min-height`, and `fdSettle` restores the place in the same step.
+- Folded Duo: the pull-down peek took a sideways swipe's small downward drift as a pull and moved the bar. It now needs 12 px, mostly downward.
+- Pinned parts (`fdPinned`: computed position sticky) are left out of `fdKids`, so they never slide; `.fd-swap` fades in only their contents. Don't put a transform on a pinned bar again.
+- `fdHoldBar` keeps the bar at the same height on screen across a game change (it used to go to the top of the page).
+Checked in Chromium only, never on a real iPhone.
+
 ## 4.44.2: the swipe gets round every live slate game (DJ, Dec 31)
 DJ: "Swiping between live feeds in focus mode sometimes gets stuck and doesn't let me swipe between all games on my slate". Four causes, all older than 4.43.1:
 - The list had ends, so the first and last game sprang back. `fdNext` wraps round; `fdAlone` = nothing to swipe to. Still never goes Back (3.81.3).

@@ -15,7 +15,7 @@
   // a finished football game opens on its scoring plays, a finished soccer match on its key events (3.87.0)
   function fdQuietStart(g) { var sp = BX_SPORT[g.league]; return (sp === "football" || sp === "soccer" || sp === "hockey" || sp === "baseball") && status(g).kind === "over"; }
   function feedGame() { var id = state.feedId; return id ? games().filter(function (x) { return x.id === id; })[0] || rgGame(id) : null; }   // or a past game opened from Make Picks, a schedule or Recent results (137-past-game.js)
-  function openFeed(g) {
+  function openFeed(g, swiped) {
     if (!g) return; state.boxOpen = state.boxOpen || {}; state.boxOpen[g.id] = true;
     if (state.view !== "feed") { FD.from = g.id;
       // 3.70.0 (DJ): which live games the switcher and the swipe go through depends on where you opened the feed. All games on a league's tab: that league.
@@ -23,7 +23,7 @@
       FD.scope = state.view === "games" && LEAGUES[state.league] ? state.league : inLineup(g.id) ? "slate" : g.league; }  /* DJ, Nov 17: the "All" tab is gone, so All games' own ALL tab opens the feed on My slate or the game's league */  // 3.66.9: the game the page was opened from stays in the switcher  // opening the feed is asking to see the score
     if (state.feedId !== g.id) { var c0 = bx.live[g.id]; state.feedId = g.id; clearTimeout(FD.dt); FD.bufs = FD.bufs || {}; Object.keys(FD.bufs).forEach(function (k) { if (k !== g.id) delete FD.bufs[k]; });
       FD.sum = fdDelay(g.id) ? ((FD.last || {})[g.id] || null) : ((c0 && c0.sum) || null); /* a delayed game comes back where you left it, not at ESPN's latest */ FD.id = FD.sum ? g.id : null; FD.seen = null; FD.more = 0; FD.scOnly = fdQuietStart(g); /* a finished football game opens on its scoring plays */ FD.sig = null; FD.err = 0; clearTimeout(FD.t); FD.t = null; }
-    if (state.view === "feed") { renderFeed(); if (isDuo) $("pane-r").scrollTop = 0; else window.scrollTo(0, 0); } else { FD.more = 0; FD.scOnly = fdQuietStart(g); openSub("feed"); }  // coming back to the page starts folded up
+    if (state.view === "feed") { renderFeed(); if (swiped) { /* fdHoldBar places the page */ } else { $("feed-body").style.minHeight = ""; if (isDuo) $("pane-r").scrollTop = 0; else window.scrollTo(0, 0); } } else { FD.more = 0; FD.scOnly = fdQuietStart(g); openSub("feed"); }  // coming back to the page starts folded up
     feedPoll(true);
   }
   // how often the feed asks ESPN (3.36.0): every 4 seconds while a play could happen, slower at breaks, backing off after errors.
@@ -143,17 +143,19 @@
     // pinned slides the bar down below them (at most 56 points); it springs back when you let go. At the top of the page,
     // the page itself pulls down (iOS's bounce)
     var pk = null;
-    function fdPeekEnd() { if (!pk) return; var b = pk.bug; pk = null; b.style.transition = "transform .25s cubic-bezier(.2,.8,.2,1)"; b.style.transform = ""; setTimeout(function () { b.style.transition = ""; }, 260); }
+    function fdPeekEnd() { if (!pk) return; var b = pk.bug, on = pk.on; pk = null; if (!on) return; b.style.transition = "transform .25s cubic-bezier(.2,.8,.2,1)"; b.style.transform = ""; setTimeout(function () { b.style.transition = ""; }, 260); }
     document.addEventListener("touchstart", function (e) {
       var h = document.documentElement;
       if (state.view !== "feed" || e.touches.length !== 1 || !h.hasAttribute("data-native") || !h.classList.contains("side-col") || h.classList.contains("duo")) return;
       var bug = document.querySelector("#feed-body .fd-bug"); if (!bug) return;
       var top = parseFloat($("view-feed").style.getPropertyValue("--fd-top")) || 0, y = (isDuo ? $("pane-r").scrollTop : window.scrollY) || 0;
-      if (y > 0 && bug.getBoundingClientRect().top <= top + 1.5) pk = { bug: bug, y0: e.touches[0].clientY };
-      else if (y <= 0) pk = { bug: $("feed-body"), y0: e.touches[0].clientY };  // at the top: the whole page slides down (iOS's own bounce doesn't always)
+      if (y > 0 && bug.getBoundingClientRect().top <= top + 1.5) pk = { bug: bug, x0: e.touches[0].clientX, y0: e.touches[0].clientY };
+      else if (y <= 0) pk = { bug: $("feed-body"), x0: e.touches[0].clientX, y0: e.touches[0].clientY };  // at the top: the whole page slides down (iOS's own bounce doesn't always)
     }, { passive: true });
     document.addEventListener("touchmove", function (e) {
-      if (!pk || FD.drag) return; var d = e.touches[0].clientY - pk.y0;
+      if (!pk || FD.drag) return; var d = e.touches[0].clientY - pk.y0, ax = Math.abs(e.touches[0].clientX - pk.x0);
+      // a finger swiping sideways always drifts a little down too, and that used to nudge the score bar down and back on every swipe (DJ, Dec 31)
+      if (!pk.on) { if (ax > 8 && ax > d) { pk = null; return; } if (d < 12 || d < ax * 1.3) return; pk.on = true; pk.y0 += 12; d -= 12; }
       pk.bug.style.transition = "none"; pk.bug.style.transform = d > 0 ? "translate3d(0," + Math.min(56, d * 0.6) + "px,0)" : "";
     }, { passive: true });
     ["touchend", "touchcancel"].forEach(function (n) { document.addEventListener(n, fdPeekEnd, { passive: true }); });
@@ -621,11 +623,27 @@
     var g = feedGame(); if (!g) return false;
     var list = fdList(g), i = -1; list.forEach(function (x, j) { if (x.id === g.id) i = j; });
     var n = i < 0 || list.length < 2 ? null : fdNext(list, i, step); if (!n) return true;  /* 3.81.3 (DJ): no swipe-back from the live feed. Saying "handled" here keeps the swipe code from going Back when there is only one game; the page just springs back. Back is the Back button. */
-    openFeed(n); fdSlideIn(step > 0 ? "l" : "r"); return true;
+    fdHoldBar(function () { openFeed(n, true); }); fdSlideIn(step > 0 ? "l" : "r"); return true;
   }
   function fdAlone() { var g = feedGame(); return !g || fdList(g).length < 2; }  // no other game to swipe to
-  function fdKids() { var b = $("feed-body"); return b ? Array.prototype.filter.call(b.children, function (c) { return !c.classList.contains("fd-strip"); }) : []; }
-  function fdSlideIn(dir) { if (REDUCED) return; FD.scrollAt = Date.now();  /* the first update waits for the slide to finish (like after a scroll); it used to redraw the page halfway in, and the banner jumped */ fdKids().forEach(function (c) { c.classList.remove("fd-in-l", "fd-in-r"); void c.offsetWidth; c.classList.add(dir === "l" ? "fd-in-l" : "fd-in-r"); }); }
+  // What slides with the finger: the plays. Whatever is pinned (the score bar, and Focus view's field) stays still and only changes its contents (DJ, Dec 31,
+  // third report: "still not smooth and glitching the score header"). Moving a pinned bar sideways while the page also jumped to its top is what flashed.
+  function fdPinned(c) { return /sticky/.test(getComputedStyle(c).position); }
+  function fdKids() { var b = $("feed-body"); return b ? Array.prototype.filter.call(b.children, function (c) { return !c.classList.contains("fd-strip") && !fdPinned(c); }) : []; }
+  function fdBarEl() { return document.querySelector("#feed-body > .fd-top, #feed-body > .fd-bug"); }
+  // Change game with the score bar at the same spot on the screen. Pinned, it stays pinned with the new game's newest plays right under it; the page
+  // used to go to its very top, which dropped the bar down below the game chips.
+  function fdHoldBar(fn) {
+    var b = $("feed-body"), sc = isDuo ? $("pane-r") : null, old = fdBarEl(), at = old ? old.getBoundingClientRect().top : 0;
+    var y = function () { return sc ? sc.scrollTop : window.scrollY || 0; }, vh = sc ? sc.clientHeight : window.innerHeight;
+    b.style.minHeight = (y() + vh) + "px";  // the page is never shorter than where you are, or the phone scrolls it by itself
+    fn(); var bar = fdBarEl(), to = 0;
+    if (old && bar) { bar.style.position = "static"; to = Math.max(0, Math.round(bar.getBoundingClientRect().top + y() - at)); bar.style.position = ""; }
+    if (Math.abs(y() - to) > 1) { if (sc) sc.scrollTop = to; else window.scrollTo(0, to); }
+    b.style.minHeight = (to + vh) + "px";
+  }
+  function fdSlideIn(dir) { if (REDUCED) return; FD.scrollAt = Date.now();  /* the first update waits for the slide to finish (like after a scroll); it used to redraw the page halfway in, and the banner jumped */ fdKids().forEach(function (c) { c.classList.remove("fd-in-l", "fd-in-r"); void c.offsetWidth; c.classList.add(dir === "l" ? "fd-in-l" : "fd-in-r"); });
+    Array.prototype.forEach.call($("feed-body").children, function (c) { if (fdPinned(c)) c.classList.add("fd-swap"); }); }
   // the score on this page moves only when the scoring play itself is in the play-by-play (3.35.3): ESPN's header (and the
   // scoreboard) can update first. If the play still hasn't come through after 90 seconds, the header's score shows anyway.
   // 4.25.3 (DJ): the score on every play, made right before anything is drawn from it (the same rules as evenScores in worker/read-past.js).
@@ -965,9 +983,9 @@
     try { xcDecorate(body, g); } catch (e) {}  // 3.240.0: Explain this call (151-explain-call.js), before the page puts the reader's place back
     try { rdDraw(body, g); } catch (e) {}  // 3.314.0: Slate's analysis (154-slates-read.js)
     fdSplit(body);
-    var y = sc ? sc.scrollTop : (window.scrollY || 0), nw = body.querySelectorAll(".fd-list .fd-new").length;
+    var nw = body.querySelectorAll(".fd-list .fd-new").length;
     if (FD.unseenId !== g.id) { FD.unseenId = g.id; FD.unseen = 0; }
-    if (anchor === ".fd-list") FD.unseen = 0; else if (anchor) FD.unseen = (FD.unseen || 0) + nw; else if (y <= 60) FD.unseen = 0;  /* an anchor means the page was scrolled; y itself reads 0 right after a redraw */
+    if (anchor === ".fd-list") FD.unseen = 0; else if (anchor) FD.unseen = (FD.unseen || 0) + nw; else FD.unseen = 0;  /* an anchor means the page was scrolled */
     var bug = body.querySelector(".fd-bug"), list = body.querySelector(".fd-list");
     if (FD.unseen > 0 && bug && list) {
       var p = el("button", "fd-newpill", "\u2191 " + FD.unseen + (FD.unseen === 1 ? " new play" : " new plays")); p.type = "button";
@@ -977,7 +995,9 @@
       setTimeout(function () { if (p.isConnected) (sc || window).addEventListener("scroll", chk, { passive: true }); }, 400);  /* after the redraw has put the page back, or its own scroll would clear the pill */
       bug.appendChild(p);
     }
-    if (anchor) requestAnimationFrame(function () { var n2 = body.querySelector(anchor); if (!n2) return; var dlt = n2.getBoundingClientRect().top - aTop; if (Math.abs(dlt) > 1) { if (sc) sc.scrollTop += dlt; else window.scrollBy(0, dlt); } });
+    // put the reader's place back right away, in the same step as the redraw (it used to wait a frame), then once more in case something settled late
+    var back = function () { var n2 = body.querySelector(anchor); if (!n2) return; var dlt = n2.getBoundingClientRect().top - aTop; if (Math.abs(dlt) > 1) { if (sc) sc.scrollTop += dlt; else window.scrollBy(0, dlt); } };
+    if (anchor) { back(); requestAnimationFrame(back); }
   }
   // The lines between plays (a half starting or ending, added time, a stoppage, a two-minute warning) used to be loose gray text.
   // DJ (Nov 17): each gets its own box with an emoji and a short title, the sentence underneath, like every other play.
@@ -1037,7 +1057,7 @@ function renderFeed(fromPoll) {
     // an update never rebuilds the page under a moving finger or mid-scroll (it would stop the scroll and jolt the score bar): it waits for stillness
     if (FD.touch && Date.now() - (FD.touchAt || 0) > 10000) FD.touch = false;
     if (fromPoll && (FD.drag || FD.touch || Date.now() - (FD.scrollAt || 0) < 700)) { clearTimeout(FD.rt); FD.rt = setTimeout(function () { renderFeed(true); }, 300); return; }
-    if (state.view !== "feed") { try { fxLeave(); } catch (e) {} FD.more = 0; FD.scOnly = false; if (body.firstChild) body.textContent = "";  // leaving the page: earlier plays fold back up (3.43.1)
+    if (state.view !== "feed") { try { fxLeave(); } catch (e) {} FD.more = 0; FD.scOnly = false; if (body.firstChild) body.textContent = ""; body.style.minHeight = "";  // leaving the page: earlier plays fold back up (3.43.1)
       clearTimeout(FD.t); FD.t = null; return; }
     var g = feedGame();
     if (!g) { fxStepOff(); body.textContent = ""; body.appendChild(el("div", "notice", "That game isn't on today's list anymore.")); return; }
@@ -1049,6 +1069,9 @@ function renderFeed(fromPoll) {
       for (var i = 0; i < cs.length; i++) { var rc = cs[i].getBoundingClientRect(); if (rc.bottom > lim) {
         // 3.81.3 (DJ): parked on the newest play, the list's top holds its place, so a new play lands right there in view. Deeper in the plays, the play you're reading holds still and a pill says what's new.
         if (cs[i] === first) { anchor = ".fd-list"; aTop = l0.getBoundingClientRect().top; } else { anchor = '[data-id="' + cs[i].getAttribute("data-id") + '"]'; aTop = rc.top; } break; } } }
+    // Emptying the page made it short for a moment, so the browser scrolled to the very top and back on every update: the pinned score bar dropped and came
+    // back (DJ, Dec 31: "glitching the score header"). Keeping the height means the page never moves.
+    if (y0 > 0) body.style.minHeight = (y0 + (sc ? sc.clientHeight : window.innerHeight)) + "px";
     body.textContent = "";
     fdIsland();
     body.appendChild(fdFilters(g));
