@@ -11,10 +11,15 @@
   // gp.open comes from the server: [{day, was?}], was = the game that was chosen, when it moved or was postponed (worker/gotd.js).
   // Today counts only until its Game of the day starts. tokens: what has been read, so one more open day lights the bell and one fewer doesn't
   function gpBell() {
-    if (!gp || !gp.open || !isAdmin() || !slatePass()) return null;
+    if (!gp || !isAdmin() || !slatePass()) return null;
     var t = todayInHome(), ps = gpSaved();
     if (state.date === t && state.slate) { var id = (state.slate.gotd || {}).id, g = id && games().filter(function (x) { return x.id === id; })[0]; gp.lock = g ? { day: t, at: Date.parse(g.start) } : null; }
-    var o = gp.open.filter(function (x) { return !ps[x.day] && (x.day > t || (x.day === t && gp.lock && gp.lock.day === t && gp.lock.at > Date.now())); }); if (!o.length) return null;
+    var o = (gp.open || []).filter(function (x) { return !ps[x.day] && (x.day > t || (x.day === t && gp.lock && gp.lock.day === t && gp.lock.at > Date.now())); }); 
+    // every open day has a pick: the row stays, read, with what was chosen and the way to change it (DJ, Jan 1: "Game of the day selection not in my alerts")
+    if (!o.length) {
+      var ks = Object.keys(ps).filter(function (k) { return k > t; }).sort();
+      return { done: true, t: ks.length ? "Your Game of the day picks" : "Choose the Game of the day", s: ks.length ? ks.map(function (k) { var n = gpDayName(k); return (/^To/.test(n) ? n : fmtDate(k, { weekday: "long" })) + ": " + ps[k].name; }).join("\n") + "\nTap to change one." : "Tap to see the next few days.", go: function () { gpOpen(ks[0]); } };
+    }
     var w = o.filter(function (x) { return x.was; })[0], d = (w || o[0]).day, nm = gpDayName(d);
     return { tokens: o.map(function (x) { return x.day + (x.was ? ":" + x.was.id : ""); }), t: o.length === 1 ? "Choose " + (/^To/.test(nm) ? nm.toLowerCase() : fmtDate(d, { weekday: "long" })) + "'s Game of the day" : "Choose the Game of the day",
       s: w ? "Your pick for " + (/^To/.test(nm) ? nm.toLowerCase() : nm) + ", " + w.was.name + ", moved or was postponed." + (o.length > 1 ? " " + o.length + " days to choose." : "") : o.length === 1 ? "Keep Slate's choice or make your own." : "For " + o.map(function (x) { var n = gpDayName(x.day); return /^To/.test(n) ? n.toLowerCase() : fmtDate(x.day, { weekday: "long" }); }).join(", ").replace(/, ([^,]*)$/, " and $1") + ".",

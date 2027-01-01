@@ -37,7 +37,7 @@ html:has(#sheet-bell.open), html:has(#sheet-bell.open) body { overflow: hidden !
 .bl-tx b, .bl-tx em { display: block; overflow-wrap: anywhere; }
 .bl-tx b { font-size: 16px; font-weight: 700; line-height: 1.25; color: var(--muted); }
 .bl-it.new .bl-tx b { font-weight: 800; color: var(--head); }
-.bl-tx em { margin-top: 2px; font-style: normal; font-size: 14px; line-height: 1.35; color: var(--muted); }
+.bl-tx em { white-space: pre-line; margin-top: 2px; font-style: normal; font-size: 14px; line-height: 1.35; color: var(--muted); }
 .bl-wh { display: flex; align-items: center; gap: 6px; padding-top: 2px; font-size: 13px; color: var(--dim); white-space: nowrap; }
 .bl-it.new .bl-wh::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
 .bl-bt { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }

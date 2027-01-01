@@ -6,6 +6,12 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.78.1 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+Only DJ's account:
+- The Game of the day alert stays in the bell's list all the time (DJ: "Game of the day selection not in my alerts"). Once every open day has a pick, it lists them and a tap changes one. It doesn't light the bell then. Before, it left the list, which looked like it was missing.
+
 ## 4.78.0 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 

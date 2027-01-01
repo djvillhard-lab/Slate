@@ -47,7 +47,7 @@ const addDays = (d, n) => new Date(Date.parse(d + "T12:00:00Z") + n * 864e5).toI
 export async function gotdRoute(env, p, { whoIs, getDoc, patchDoc, json }, now = Date.now()) {
   p = p || {};
   const admin = !!p.pass && ((await whoIs(env, p.pass)) || {}).admin === true;
-  if (!admin && !(p.action === "list" && p.key && (await shaHex(p.key)) === READER_HASH)) return json({ error: "Not allowed" }, 403);
+  if (!admin && !((p.action === "list" || p.action === "picks") && p.key && (await shaHex(p.key)) === READER_HASH)) return json({ error: "Not allowed" }, 403);
   if (!env.SUPABASE_SECRET) return json({ error: "not set up" }, 503);
   if (p.action === "picks") {
     const t = ctDay(now), four = [0, 1, 2, 3].map((n) => addDays(t, n));

@@ -63,7 +63,8 @@
     // yesterday's best plays, all day: the only way in, and the way back to the ranking, so ranked ones stay and count as read (DJ, Jan 1, 2027: "make picks a notification in alerts"). Loaded by 294-best-plays.js
     var bp = bpBell(); if (bp) { if (bp.done) st.seen[bp.key] = 1; add(bp.key, "bp", bp.t, bp.s, { go: bp.go }); }
     // DJ only: a day without a Game of the day pick (gpBell, 239-gotd-pick.js). Reading it reads the days it names, so it lights again only for another day, or a pick that moved
-    var gd = gpBell(); if (gd) {
+    var gd = gpBell(); if (gd && gd.done) { st.seen.gotd = 1; add("gotd", "gd", gd.t, gd.s, { at: new Date().setHours(0, 0, 0, 0), nod: 1, go: gd.go }); }
+    else if (gd) {
       var gk = "gotd:" + gd.tokens.join("+"), tk = gd.tokens.map(function (x) { return "gotd." + x; });
       tk.forEach(function (x) { if (!st.at[x]) { st.at[x] = now; dirty = true; } });
       if (st.seen[gk]) tk.forEach(function (x) { if (!st.seen[x]) { st.seen[x] = 1; dirty = true; } }); else if (tk.every(function (x) { return st.seen[x]; })) st.seen[gk] = 1;
