@@ -6,6 +6,14 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.54.0 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+Only DJ's account until best plays of the day is released:
+- Best plays of the day: Claude now picks the ten each morning (DJ: "I'm not confident that slate is able to pick the 10 best plays/clips from the day"). It reads every clip's title, the play-by-play and ESPN's game stories, so it can find plays the titles hide, such as a one-handed catch listed as a plain touchdown.
+- When the game story says what the title leaves out, the play shows a line that tells you.
+- If Claude can't answer, the old rules' list goes out instead, so there is always a set.
+
 ## 4.53.11 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 

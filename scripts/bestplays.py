@@ -1,5 +1,7 @@
 """The best plays of the day (DJ, Dec 31, 2026: "Slate builds a series of the best plays from the previous day, users watch them
-all and rank their favorites"). Free ESPN data and fixed rules, no Claude.
+all and rank their favorites"). Since 4.54.0 Claude picks them (DJ, Jan 1, 2027: "I'm not confident that slate is able to pick the 10 best", then "Use
+it, with game stories"): this file gathers the clips, the play-by-play and ESPN's game stories, worker/plays-pick.js asks. The fixed rules
+below still pick ten too, and theirs go out when Claude can't answer.
 
 tick.py runs run() on every tick. Once all of yesterday's games (Central) are over, or from 5 AM whatever is left, it picks up to
 TOP plays and saves plays/<day> ONCE: the list never changes after that, so everyone ranks the same plays (REMAKE is the one way to make a list again).
@@ -11,10 +13,12 @@ worker/best-plays.js serves it. Notes: docs/pages/best-plays.md.
 
     python3 scripts/bestplays.py 2026-12-31 [-v]     print that day's list, saving nothing
 """
-import concurrent.futures as cf, datetime, json, re, sys, unicodedata
+import concurrent.futures as cf, datetime, html, json, re, sys, unicodedata
 
 TOP, LEAST = 10, 5          # plays in a series; fewer than LEAST good ones = no series that day
 PER_LEAGUE = 4              # no limit for one game or one player (DJ, Jan 1, 2027: "Remove two from one game and one play from one player")
+WAIT = 45 * 60             # how long Claude gets before the rules' list goes out instead
+TRY = ["2026-12-30", "2026-12-29"]   # past days to have picked once, to check the picking
 REMAKE = {"2026-12-31": 2}  # lists made again on purpose, {day: its version}. DJ asked for this one while only he could see it
 BIG = {"nfl": 4, "nba": 3, "ncaaf": 3, "nhl": 3, "mlb": 3, "epl": 4, "ucl": 4, "intl": 3, "wnba": 2, "mls": 2, "uel": 2, "facup": 2,
        "laliga": 2, "seriea": 2, "bundesliga": 2, "ligue1": 1, "ncaam": 1, "ncaaw": 1}
@@ -165,7 +169,17 @@ def build(day, T):
             if "away" in cs and "home" in cs: games.append((lg, e, c, side(cs["away"]), side(cs["home"]), st))
     return games, open_
 
+# ESPN's automatic titles for college basketball say nothing about the play ("gets the and-1 to fall"): left out unless it was late in a close game
+STOCK = re.compile(r"and-1|hoop and the harm|plus the foul|3-point|\btrey\b|\btriple\b|\b3\b|downtown|long distance|behind the arc|rocks the rim|throws down|skies for|gets up for|elevates for|slams it home|takes flight|nice shot|what a shot|"
+                   r"fights off defender|(?:drills|hits|knocks down|drops in|drains|sinks|buries|nails) .*(?:shot|basket|bucket|from)|sends the shot away|rises to block|(?:denies|with) .*(?:block|stuff|swat)", re.I)
+SPECIAL = re.compile(r"\bwin|dramatic|final|buzzer|\bties?\b|half-?court|massive|monstrous|ferocious|insane|one[- ]hand|behind[- ]the|poster|ridiculous|spectacular|wild|crazy|\blate\b|comeback|to OT", re.I)
+
+def story(s):
+    """ESPN's own story of the game, as plain text"""
+    t = html.unescape(re.sub(r"<[^>]+>", " ", str((s.get("article") or {}).get("story") or ""))); return re.sub(r"\s+", " ", t).strip()[:3600]
+
 def choose(day, games, T):
+    """(the rules' ten, clips looked at, what Claude gets to pick from: {"cands": every clip worth a look, "games": each one's game and story})"""
     site = lambda lg, q: T.get(f"https://site.api.espn.com/apis/site/v2/sports/{T.base(lg)}/{q}")
     with cf.ThreadPoolExecutor(10) as ex: vids = list(ex.map(lambda g: site(g[0], f"videos?event={g[1]['id']}&limit=40").get("videos") or [], games))
     cands, seen, n = [], set(), 0
@@ -178,35 +192,71 @@ def choose(day, games, T):
             close = a["p"] is not None and h["p"] is not None and abs(a["p"] - h["p"]) <= (8 if SPORT.get(lg) in ("fb", "bb") else 1)
             x.update(lg=lg, ev=str(e["id"]), start=e.get("date"), note=str(((c.get("notes") or [{}])[0] or {}).get("headline") or "")[:80], a=a, h_=h, fin=str(st.get("shortDetail") or "Final")[:20],
                      k=kind(x["h"]), who=" ".join(norm(who[0]).split(" ")[:2]) if who else "", n=BIG.get(lg, 1) + words(x["h"]) + (1 if a["r"] or h["r"] else 0) + (1 if close else 0))
+            ds = str(v.get("description") or "").strip()[:200]; x["ds"] = ds if norm(ds) != norm(x["h"]) else ""   # ESPN's second line sometimes says what the title leaves out
             yd = re.search(r"(\d+)[- ]yard", x["h"])
             if yd and int(yd[1]) >= 40: x["n"] += 2
             cands.append(x)
     cands.sort(key=lambda x: -x["n"]); per = {}
-    near = [x for x in cands if per.setdefault(x["lg"], []).append(1) or len(per[x["lg"]]) <= 12]; evs = {(x["lg"], x["ev"]) for x in near}
-    with cf.ThreadPoolExecutor(8) as ex: sums = dict(zip(evs, ex.map(lambda k: plays_of(k[0], site(k[0], f"summary?event={k[1]}")), evs)))
-    for x in near:
-        p = match(x["lg"], x["h"], sums[(x["lg"], x["ev"])])
-        if p: more, pts = tell(x, p); x.update(more, pid=f"{p['n']}|{p['ck']}|{p['who']}"); x["n"] += pts
-    return pick([x for x in near if x["n"] >= 4]), n   # under 4 is an ordinary play: a shorter series beats a filler
+    near = [x for x in cands if per.setdefault(x["lg"], []).append(1) or len(per[x["lg"]]) <= 12]; evs = {(x["lg"], x["ev"]) for x in cands}
+    with cf.ThreadPoolExecutor(10) as ex: sums = dict(zip(evs, ex.map(lambda k: (lambda s: (plays_of(k[0], s), story(s)))(site(k[0], f"summary?event={k[1]}")), evs)))
+    ids = {x["id"] for x in near}
+    for x in cands:
+        p = match(x["lg"], x["h"], sums[(x["lg"], x["ev"])][0])
+        if p:
+            more, pts = tell(x, p); x.update(more, pid=f"{p['n']}|{p['ck']}|{p['who']}")
+            if x["id"] in ids: x["n"] += pts
+    def worth(x):
+        if x["lg"] not in ("ncaam", "ncaaw"): return True
+        t = [t for t in (x["h"], x["ds"]) if t]
+        late = re.search(r"Overtime|(?:4th quarter|2nd half), (?:[0-2]:\d\d|[\d.]+ seconds) left", x.get("when", "")) and x.get("sa") is not None and abs(x["sa"] - x["sh"]) <= 8
+        return bool(late or any(SPECIAL.search(y) or not STOCK.search(y) for y in t))
+    good = [x for x in cands if worth(x)]
+    return pick([x for x in near if x["n"] >= 4]), n, {"cands": good, "games": {k[1]: sums[k][1] for k in {(x["lg"], x["ev"]) for x in good}}}   # under 4 is an ordinary play: a shorter series beats a filler
 
+OWN = ("n", "k", "who", "pid", "ds")   # for choosing only, never saved with the series
 def doc_of(day, plays, n, at):
-    return {"v": REMAKE.get(day, 1), "day": day, "at": at, "n": n, "plays": [{k: v for k, v in x.items() if k not in ("n", "k", "who", "pid")} for x in plays]}
+    return {"v": REMAKE.get(day, 1), "day": day, "at": at, "n": n, "plays": [{k: v for k, v in x.items() if k not in OWN} for x in plays]}
+
+def hand_over(key, day, plays, n, more, at, sb_put):
+    """what worker/plays-pick.js needs to ask Claude: the clips and the stories, and the rules' own list in case Claude can't answer"""
+    cands = sorted(more["cands"], key=lambda x: (x["lg"], x["start"] or "", x["ev"], x["at"]))
+    sb_put(f"plays/in-{key}", {"v": 1, "day": day, "at": at, "n": n, "games": more["games"], "cands": [{k: v for k, v in x.items() if k not in ("n", "k", "who")} for x in cands],
+                               "backup": doc_of(day, plays if len(plays) >= LEAST else [], n, at)})
+    sb_put("plays/auto", {"key": key, "at": at, "tries": 0, "next": 0, "done": ""}); print("best plays: handed over", key, len(cands), "of", n)
 
 def run(now, sb_fields, sb_put, T):
     ct = now.astimezone(T.CT); day = (ct.date() - datetime.timedelta(days=1)).isoformat()
-    was = sb_fields([f"plays/{day}"], ["v"]).get(f"plays/{day}")
-    if ct.hour >= 15 or was and was.get("v") == REMAKE.get(day, 1): return
+    if ct.hour >= 15: return
+    got = sb_fields([f"plays/{day}", "plays/auto"], ["v", "key", "at", "done"]); was, auto = got.get(f"plays/{day}"), got.get("plays/auto") or {}
+    if was and was.get("v") == REMAKE.get(day, 1): return trial(now, auto, sb_fields, sb_put, T)
+    if auto.get("key") == day:   # Claude has it. The rules' list goes out if it failed or takes too long, so there is always a series
+        if auto.get("done") == "failed" or (now - T.parse(auto.get("at"))).total_seconds() > WAIT:
+            b = (sb_fields([f"plays/in-{day}"], ["backup"]).get(f"plays/in-{day}") or {}).get("backup")
+            if b: sb_put(f"plays/{day}", b); print("best plays:", day, "the rules' list,", len(b["plays"]))
+        return
     games, open_ = build(day, T)
     if open_ and ct.hour < 5: return
     # clips go up about 10 minutes after the play: give the last game's half an hour (3 hours from its start)
     ends = [T.parse(e.get("date")) for _, e, *_ in games]
     if ct.hour < 5 and ends and (now - max(ends)).total_seconds() < 3 * 3600: return
-    plays, n = choose(day, games, T)
+    plays, n, more = choose(day, games, T)
     if len(plays) < LEAST and ct.hour < 12: return   # a thin day gets more tries until noon
-    sb_put(f"plays/{day}", doc_of(day, plays if len(plays) >= LEAST else [], n, T.iso(now))); print("best plays:", day, len(plays), "of", n)
+    hand_over(day, day, plays, n, more, T.iso(now), sb_put)
+
+def trial(now, auto, sb_fields, sb_put, T):
+    """past days picked once to compare, saved apart as plays/try-<day>, which nobody is shown; the answer is printed here"""
+    if str(auto.get("key") or "").startswith("try-"):
+        k = auto["key"]; d = sb_fields([f"plays/{k}"], ["plays", "usage"]).get(f"plays/{k}") or {}
+        for x in d.get("plays") or []: print(" ", k, x["lg"], x["h"], "|", x.get("say", ""), "|", x.get("why", ""))
+        print(" ", k, auto.get("done") or "waiting", d.get("usage"))
+        if not auto.get("done") and (now - T.parse(auto.get("at"))).total_seconds() < WAIT: return
+    if not TRY: return
+    have = sb_fields([f"plays/in-try-{d}" for d in TRY], ["v"]); day = next((d for d in TRY if f"plays/in-try-{d}" not in have), None)
+    if day: games, _ = build(day, T); plays, n, more = choose(day, games, T); hand_over("try-" + day, day, plays, n, more, T.iso(now), sb_put)
 
 if __name__ == "__main__":
     import tick as T
-    day = sys.argv[1]; games, open_ = build(day, T); plays, n = choose(day, games, T); print(day, len(games), "games over,", open_, "still on,", n, "clips")
+    day = sys.argv[1]; games, open_ = build(day, T); plays, n, more = choose(day, games, T); print(day, len(games), "games over,", open_, "still on,", n, "clips")
     for x in plays: print(f"{x['n']:>3} {x['lg']:<6}{x['k']:<6}{x['d']:>3}s {x['h']} | {x.get('why', '')} | {x.get('when', '')} {x.get('sa', '')}-{x.get('sh', '')} | {x['a']['ab']} {x['a']['p']} {x['h_']['ab']} {x['h_']['p']} {x['fin']}")
     json.dump(doc_of(day, plays, n, T.iso(T.now_utc())), open(f"/tmp/plays-{day}.json", "w"))
+    hand_over(day, day, plays, n, more, T.iso(T.now_utc()), lambda p, d: json.dump(d, open("/tmp/" + p.replace("/", "-") + ".json", "w")))

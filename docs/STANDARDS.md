@@ -39,6 +39,8 @@ notes in docs/pages/security.md and docs/pages/data-use.md). Budgets sit a littl
   most, no web searches, inside the daily budget (`worker/dayrecap.js`).
   A third one (DJ, Dec 31, 2026, "Build both parts" on a card): the college starting quarterback check, on game days, 12 games a day and two
   looks a game at most (one more try if a look fails), 4 searches a look, inside the daily budget (`worker/qbcheck.js`).
+  A fourth one (DJ, Jan 1, 2027, "Use it, with game stories" on a card): Claude picks the ten best plays of the day, once a day, two tries at
+  most, no web searches, inside the daily budget (`worker/plays-pick.js`). The fixed rules' list goes out when it can't.
   One write-up is shared by everyone who asks within its window (`SHARE_MIN`). No uncounted Claude calls.
 - Job triggers (`/api/alerts/run`, `/api/morning-email/run`) accept only the worker's own secret header.
 - A new address that needs no login must be read only, check every input against a pattern, cache its answer at
@@ -141,7 +143,7 @@ Over the size budget: don't raise the number. Tell DJ what the change adds and w
   doing real work. No second timer for something an existing one can carry. No duplicate runs of the same job.
 - The number job (`scripts/tick.py`) runs every 10 minutes, started by the worker. Its `concurrency` group stays.
 - Nothing that costs money without DJ's yes: no paid plan, no paid API, no Claude call on a timer except the news
-  wire he approved (at most 8 a day, inside the daily budget), the day recap (one a day) and the college starting QB check (section 2). Slate's analysis (section 2) isn't on a timer: an open Live feed asks.
+  wire he approved (at most 8 a day, inside the daily budget), the day recap (one a day), the college starting QB check and the best plays of the day (one a day; section 2). Slate's analysis (section 2) isn't on a timer: an open Live feed asks.
 
 ## 10. Plan limits (all free plans), as of Dec 12, 2026
 

@@ -94,7 +94,7 @@
     P.forEach(function (x, i) { var s = el("i"); s.appendChild(el("i")); if (i < BP.i) s.firstChild.style.transform = "scaleX(1)"; BP.bars.appendChild(s); });
     BP.hd.appendChild(cuLg(g)); BP.hd.appendChild(el("span", null, cuName(p.note) || (dvSoc(p.lg) ? p.h_.s + " vs " + p.a.s : p.a.s + " at " + p.h_.s)));
     S.classList.add("clip"); var f = el("div", "cu-v"), no = el("p", "cu-no", "This clip won't play here."); no.hidden = true; f.appendChild(BP.v); f.appendChild(no); S.appendChild(f);
-    tx.appendChild(el("p", "cu-k", "Play " + (BP.i + 1) + " of " + P.length + (at ? " \u00b7 " + p.when : ""))); tx.appendChild(el("h2", null, p.h)); if (p.why) tx.appendChild(el("p", "bp-why", p.why.replace(/(\d)-(\d)/g, "$1\u2011$2")));
+    tx.appendChild(el("p", "cu-k", "Play " + (BP.i + 1) + " of " + P.length + (at ? " \u00b7 " + p.when : ""))); tx.appendChild(el("h2", null, p.h)); if (p.say || p.why) tx.appendChild(el("p", "bp-why", (p.say || p.why).replace(/(\d)-(\d)/g, "$1\u2011$2")));
     var fin = el("p", "bp-fin"); cuSides(g).forEach(function (sd, i) { var t = sd === "away" ? p.a : p.h_; if (i) fin.appendChild(el("i", null, "\u00b7")); fin.appendChild(cuBadge(g, sd)); fin.appendChild(el("b", null, t.s + " " + t.p)); }); fin.appendChild(el("span", null, p.fin)); tx.appendChild(fin); S.appendChild(tx);
     var pv = bpBtn("Previous", function () { bpStep(-1); }); pv.disabled = !BP.i;
     var h = bpBtn("", function () { var q = bpMem(), k = q.fav.indexOf(p.id); if (k !== -1) q.fav.splice(k, 1); else q.fav.push(p.id); bpKeep(q); heart(); }, "bp-heart"), heart = function () { var on = bpMem().fav.indexOf(p.id) !== -1; h.textContent = on ? "\u2665 Liked" : "\u2661 Like"; h.setAttribute("aria-pressed", on ? "true" : "false"); }; heart(); BP.ft.appendChild(h); BP.ft.appendChild(el("span", "bp-gap")); if (!BP.from) BP.ft.appendChild(pv);
@@ -106,7 +106,7 @@
     var r = el("div", "bp-row"), w = el("button", "bp-w"), t = el(tap ? "button" : "div", "bp-t"), g = bpG(p), th = bpTh(p), sd = cuSides(g).map(function (k) { var x = k === "away" ? p.a : p.h_; return x.s + " " + x.p; }); w.type = "button"; w.setAttribute("aria-label", "Watch again: " + p.h);
     if (!th.firstChild) { th.classList.add("no"); cuSides(g).forEach(function (k) { th.appendChild(cuBadge(g, k)); }); } th.appendChild(el("i", "bp-pl")); w.appendChild(th);
     w.addEventListener("click", function () { BP.y = BP.st.scrollTop; BP.from = BP.mode; BP.i = bpPlays().indexOf(p); BP.mode = "play"; bpDraw(); });
-    t.appendChild(el("b", null, p.h)); var tell = [p.why, p.when].filter(Boolean).join(" \u00b7 "); if (tell) t.appendChild(el("small", "bp-tell", tell.replace(/(\d)-(\d)/g, "$1\u2011$2"))); t.appendChild(el("small", null, (LEAGUES[p.lg] || {}).tag + " \u00b7 " + sd.join(", "))); if (label) t.appendChild(el("small", "bp-pts", label));
+    t.appendChild(el("b", null, p.h)); var tell = [p.say || p.why, p.when].filter(Boolean).join(" \u00b7 "); if (tell) t.appendChild(el("small", "bp-tell", tell.replace(/(\d)-(\d)/g, "$1\u2011$2"))); t.appendChild(el("small", null, (LEAGUES[p.lg] || {}).tag + " \u00b7 " + sd.join(", "))); if (label) t.appendChild(el("small", "bp-pts", label));
     if (tap) { t.type = "button"; t.addEventListener("click", tap); } r.appendChild(w); r.appendChild(t); return r;
   }
   function bpRank() {

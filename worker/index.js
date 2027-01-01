@@ -41,6 +41,7 @@ import { checkPage } from "./cards.js";  // Discover's games: picks and the week
 import { wireDue, wireSoon, WIRE_AUTO, SOC, soccerWord } from "./newswire.js";  // the News wire, written without a tap when there is news (3.138.0)
 import { qbSoon, qbDue, qbGame, depthCollege } from "./qbcheck.js";  // college starting QBs and who is out, from the news (4.33.0)
 import { recapSoon, recapDue, recapPrompt, checkRecap } from "./dayrecap.js";  // the day recap on Explore (4.26.0)
+import { playsSoon, pickPlays } from "./plays-pick.js";  // Claude picks them, once a day (4.54.0)
 import { bestPlaysRoute } from "./best-plays.js";  // yesterday's best plays and everyone's rankings (4.49.0)
 
 const SB = "https://xpkzcdaawaqiqgwkkwst.supabase.co";
@@ -346,6 +347,7 @@ export default {
     if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() % 10 === 6) ctx.waitUntil(runNewsWire(env).catch((e) => console.log("news wire error", String(e))));
     if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() % 10 === 9) ctx.waitUntil(runDayRecap(env).catch((e) => console.log("day recap error", String(e))));
     if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() % 10 === 1) ctx.waitUntil(runQBCheck(env).catch((e) => console.log("qb check error", String(e))));
+    if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() % 10 === 7) ctx.waitUntil(playsSoon(env, getDoc).then((y) => y && env.SUMMARY.create({ params: { kind: "bestplays", at: new Date().toISOString() } })).catch((e) => console.log("best plays error", String(e))));
     if (env.GH_TOKEN && new Date(event.scheduledTime || Date.now()).getUTCMinutes() % 10 === 3) ctx.waitUntil(startTick(env).catch((e) => console.log("tick error", String(e))));
   },
   async fetch(req, env, ctx) {
@@ -1224,6 +1226,8 @@ export class SummaryWorkflow extends WorkflowEntrypoint {
       return;
     }
     if (p.kind === "dayrecap") return writeDayRecap(this.env, step, p);
+    if (p.kind === "bestplays") return pickPlays(this.env, step, { getDoc, putDoc, claudeStream, logUsage, model: MODEL,
+      over: async () => (Number(((((await getDoc(this.env, "stats/usage")) || {}).days || {})[ctDay()] || {}).usd) || 0) >= (Number(this.env.CLAUDE_DAY_USD) || 15) });
     if (p.kind === "qbcheck") {   // college games whose starting quarterbacks are due a look; one new run for each
       const due = await step.do("qb: which games?", { retries: { limit: 0, delay: "20 seconds" }, timeout: "2 minutes" }, async () => qbStart(this.env));
       for (const g of due || []) await step.do("qb: start " + g.ev, async () => { await this.env.SUMMARY.create({ params: { kind: "qbgame", g } }); return true; });
