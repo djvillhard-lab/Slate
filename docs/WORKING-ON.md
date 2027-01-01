@@ -6,3 +6,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
+| DJ | Explore: blank page after opening birthdays | src/app/200-news.js, 205-today.js, 209-day-recap.js | 2027-01-01 05:23 |
