@@ -354,7 +354,7 @@
         var scSd = dA > 0 && dH <= 0 ? "away" : dH > 0 && dA <= 0 ? "home" : "", pts = dA + dH;
         if (scSd && pts > 0) {
           var word = /Field Goal/i.test(ty) ? "Field goal" : /Safety/i.test(ty) ? "Safety" : pts >= 6 ? "Touchdown" : "Points";
-          st.ban = { sd: scSd, word: word, big: "+" + pts };
+          st.ban = { sd: scSd, word: word, big: "+" + pts, lv: word === "Touchdown" ? "td" : "sc" };
           var l0 = pa > ph ? "away" : ph > pa ? "home" : "", l1 = aS > hS ? "away" : hS > aS ? "home" : "", mg = Math.abs(aS - hS);
           if (!pa && !ph) st.lines.push("First points of the game");
           else if (l0 && l0 === l1) st.lines.push(l1 === scSd ? "Lead grows to " + mg : "Cuts it to " + mg);  // a lead change or a tie is already a tag
@@ -369,7 +369,7 @@
           var ds = other(offSd); st.ban = { sd: ds, word: "Turnover", sub: short(g, ds) + " ball" };
           var nt = bump("tk" + ds); if (nt >= 2) st.lines.push(fdPoss(short(g, ds)) + " " + ordN(nt) + " takeaway today");
           var QB = /Interception/i.test(ty) ? (rd.ps[0] || {}).P : null; if (QB) { var ni = bump("int" + QB.id); if (ni >= 2) st.lines.push(fdPoss(ln(QB)) + " " + ordN(ni) + " interception today"); }
-        } else if (y >= 20 && /^Rush|Pass Reception/i.test(ty) && !noPlay && offSd) st.ban = { sd: offSd, word: "Big play", big: y + " yds" };
+        } else if (y >= 20 && /^Rush|Pass Reception/i.test(ty) && !noPlay && offSd) st.ban = { sd: offSd, word: "Big play", big: y + " yds", lv: "big" };
         if (/Sack/i.test(ty) && !noPlay) { var SK = (rd.ps[1] || {}).P; if (SK) { var ns = bump("sk" + SK.id); if (ns >= 2) st.lines.push(fdPoss(ln(SK)) + " " + ordN(ns) + " sack today"); } }
         if (/^Rush|Pass Reception|Passing Touchdown|Rushing Touchdown/i.test(ty) && !noPlay && y > 0) { if (y >= 20 && y > best) st.lines.push("Longest play of the game so far"); if (y > best) best = y; }
         var yte = Number(S.yardsToEndzone);
@@ -383,9 +383,11 @@
     return out;
   }
   // the moment banner across the top of a big play's box: the team's chip, what happened, and the number (points, or yards on a big play)
+  // 4.42.1 (DJ: "need more of a visual distinction between big play and touchdown/field goal"): football's banners come in steps (b.lv, looks in
+  // 134-feed-extras.css): "td" the loudest, "sc" any other score, "big" a thin tinted strip with no logo. Other sports send no step and look as before.
   function fdBanner(g, b) {
     var c = badgeColor(g, b.sd) || "#2a3442", w = el("div", "fd-ban"); w.style.setProperty("--ban", c); w.style.setProperty("--ban-ink", fdNumInk(c));
-    w.appendChild(badgeFor(abbr(g, b.sd), g[b.sd], g[b.sd + "Color"], g[b.sd + "Alt"]));
+    if (b.lv !== "big") w.appendChild(badgeFor(abbr(g, b.sd), g[b.sd], g[b.sd + "Color"], g[b.sd + "Alt"]));
     var t = el("span", "fd-ban-t"); t.appendChild(el("b", null, b.word)); t.appendChild(el("span", null, b.sub || short(g, b.sd))); w.appendChild(t);
     if (b.big) w.appendChild(el("strong", "fd-ban-n", b.big));
     return w;
@@ -426,7 +428,7 @@
   // one football play's box (3.72.0: its own function so the quick look's Scoring can show the same boxes)
   function fdPlayCard(g, pl, rd, pid, sideOf, tags, isNew, sty, then) {
     var card = el("div", "fd-play" + (rd.kind ? " fd-k-" + rd.kind : "") + (isNew ? " fd-new" : "") + (sty && sty.ban ? " fd-moment" : "")); card.setAttribute("data-id", pid);
-    if (sty && sty.ban) card.appendChild(fdBanner(g, sty.ban));
+    if (sty && sty.ban) { if (sty.ban.lv) { card.classList.add("fd-lv-" + sty.ban.lv); card.style.setProperty("--fd-lv", fdTint(g, sty.ban.sd)); } card.appendChild(fdBanner(g, sty.ban)); }
     // 3.70.1 (DJ: make it obvious which team made the play, like basketball): the card's left edge is that team's color. The offense by default;
     // the defense for a sack, interception, fumble it recovered or safety; the scorer's team on a return touchdown. Penalties and kickoffs get none.
     if (!rd.noTeam) { var osd = sideOf[rd.offTid] || "", tsd = rd.teamP ? sideOf[rd.teamP.tid] || "" : rd.def && osd ? (osd === "away" ? "home" : "away") : osd; if (tsd) card.style.setProperty("--fd-team", fdTint(g, tsd)); }

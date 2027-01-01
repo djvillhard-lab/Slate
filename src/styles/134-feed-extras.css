@@ -101,3 +101,19 @@
 .fx-tvt b { display: block; font-size: min(44px, 10.5cqw); font-weight: 900; font-stretch: 125%; text-shadow: 0 3px 0 rgba(0,0,0,.25); }
 .fx-tvt small { display: block; margin-top: 6px; font-size: 15px; font-style: normal; font-weight: 800; letter-spacing: .02em; opacity: .9; }
 .fx-tvg { position: absolute; top: 0; bottom: 0; width: 60px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.5), transparent); transform: skewX(-20deg) translateX(-200px); mix-blend-mode: overlay; }
+
+/* 4.42.1 football: a score and a big play no longer look alike (DJ, Dec 31). The difference is fill, size and outline, never the hue, so it holds for
+   any team color. Touchdown: the solid banner, big capitals, the whole box outlined and tinted in the team's color. Field goal, safety and other points:
+   the solid banner in capitals. Big play: a thin tinted strip, no logo. No box got taller. --fd-lv is the team's color made readable on the card (fdTint). */
+.fd-play.fd-lv-td { border-color: var(--fd-lv); box-shadow: 0 0 0 1px var(--fd-lv); background: color-mix(in srgb, var(--fd-lv) 13%, var(--card)); }
+.fd-play.fd-lv-sc { border-color: color-mix(in srgb, var(--fd-lv) 55%, transparent); background: color-mix(in srgb, var(--fd-lv) 6%, var(--card)); }
+.fd-lv-td .fd-ban-t b, .fd-lv-sc .fd-ban-t b { text-transform: uppercase; }
+.fd-lv-td .fd-ban { padding-top: 4px; padding-bottom: 4px; }
+.fd-lv-td .fd-ban-t { line-height: 1; }
+.fd-lv-td .fd-ban-t b { font-size: 22px; letter-spacing: .02em; }
+.fd-lv-td .fd-ban-n { font-size: 30px; }
+.fd-lv-big .fd-ban { padding: 3px 10px; gap: 8px; color: var(--ink); background: color-mix(in srgb, var(--fd-lv) 16%, var(--card)); }
+.fd-lv-big .fd-ban-t { flex-direction: row; align-items: baseline; gap: 6px; line-height: 1.3; }
+.fd-lv-big .fd-ban-t b { font-size: 13px; font-weight: 800; }
+.fd-lv-big .fd-ban-t span { color: var(--muted); opacity: 1; }
+.fd-lv-big .fd-ban-n { font-size: 15px; font-weight: 800; }

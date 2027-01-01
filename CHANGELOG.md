@@ -6,6 +6,15 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.42.1 (Dec 31, 2026)
+TestFlight: 4.41.1, no new build (web only)
+
+What's new: football scores stand out from big plays in the Live feed (DJ: "need more of a visual distinction between big play and touchdown/field goal").
+- Touchdowns are the loudest: TOUCHDOWN in large capitals on the team's color, with the whole box outlined and tinted to match.
+- Field goals and safeties keep the solid team-color banner, now in capitals, a step below a touchdown.
+- Big plays are a thin, lightly tinted strip with the yards, and no logo. Their boxes are shorter.
+- It works for any team's color, in the NFL and college. Turnovers and other sports look the same as before.
+
 ## 4.42.0 (Dec 31, 2026)
 TestFlight: 4.41.1, no new build (web only)
 
