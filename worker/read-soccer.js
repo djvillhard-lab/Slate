@@ -1,13 +1,13 @@
 // Slate's analysis for soccer (DJ, Jan 1, 2027: "Add slate analysis to soccer"): the soccer half of worker/read.js.
 // The commentary in ESPN's summary gives the match, the score and the moments worth a line. When there is a moment, ESPN's full feed (every pass, tackle and
-// dribble with its spot on the pitch, soccerMore) is read for who is on top, where the attacks come from, who is running it and what a change did.
+// dribble with its spot on the pitch, coreOf) is counted for who is on top, where the attacks come from, who is running it and what a change did.
 // Only what had happened by the play the line sits on is ever counted, so a line can't say more than the feed above it has shown.
 import { evenScores } from "./read-past.js";
 
 const clean = (s) => String(s || "").replace(/\s+/g, " ").trim();
 const count = (n, one, many) => n + " " + (n === 1 ? one : many || one + "s");
 const mins = (s) => count(Math.max(1, Math.round(s / 60)), "minute");
-const esc = (w) => w.replace(/[^\w\s]/g, "\\$&"), refId = (o, k) => (new RegExp("/" + k + "/(\\d+)").exec(String((o || {}).$ref || "")) || [])[1] || String((o || {}).id || "");
+const esc = (w) => w.replace(/[^\w\s]/g, "\\$&");
 const HALF = ["", "1st half", "2nd half", "first period of extra time", "second period of extra time"], FROM = [0, 0, 2700, 5400, 6300];
 // "45'+3'" -> 2880, so a half's added time counts on
 const clockOf = (c) => { const m = /^(\d+)'(?:\+(\d+)'?)?/.exec(clean((c || {}).displayValue)); return m ? (+m[1] + (+m[2] || 0)) * 60 : Number((c || {}).value) || 0; };
@@ -43,16 +43,18 @@ export function soccerCut(sum, n) {
   const h = JSON.parse(JSON.stringify(sum.header)), part = Object.assign({}, sum, { cut: true, header: h, commentary: out }), G = soccerGame(part), L = G.plays[G.plays.length - 1] || {};
   h.competitions[0].status = { period: L.per, type: { state: "in", shortDetail: L.kind === "end" ? "HT" : "" } }; for (const c of h.competitions[0].competitors) c.score = String(c.homeAway === "home" ? L.home || 0 : L.away || 0); return part;
 }
-// ESPN's full feed, up to the newest play the commentary has. No answer, or a league without it: the lines are built on the commentary alone
-export function coreOf(items, G) {
-  const L = G.plays[G.plays.length - 1]; if (!L || !items || items.length < 60) return null; let end = items.findIndex((p) => String(p.id) === L.id); if (end < 0 && !L.wall) return null;
-  const E = []; for (const [i, p] of items.entries()) { const wall = Date.parse(p.wallclock) || 0; if (end >= 0 ? i > end : wall > L.wall) break; if (wall > L.wall && L.wall) continue; const q = (p.participants || [])[0] || {}, per = Number((p.period || {}).number) || 0, ty = clean((p.type || {}).text).toLowerCase(); if (!per || per > 4) continue;
-    const num = (k) => (typeof p[k] === "number" ? p[k] : null); E.push({ id: String(p.id), ty, tid: refId(p.team, "teams"), aid: refId(q.athlete, "athletes"), x: num("fieldPositionX"), y: num("fieldPositionY"), x2: num("fieldPosition2X"), y2: num("fieldPosition2Y"), wall, per, T: clockOf(p.clock) }); }
-  return E.length >= 60 && E.some((e) => e.ty === "pass") ? E : null;
-}
-export async function soccerMore(G, path, ev) {
-  const B = `https://sports.core.api.espn.com/v2/sports/soccer/leagues/${path.split("/")[1]}/events/${ev}/competitions/${ev}/plays?limit=1000&page=`, get = (n) => fetch(B + n, { cf: { cacheTtl: 5 } }).then((r) => (r.ok ? r.json() : ((G.coreNo = "status " + r.status), null))).catch((e) => ((G.coreNo = String(e).slice(0, 120)), null));
-  const a = await get(1); if (!a || !a.items) return; const b = Number(a.pageCount) > 1 ? await get(2) : { items: [] }; if (b && b.items) G.core = coreOf(a.items.concat(b.items), G);
+// ESPN's full feed, sent by the phone that asked (154-slates-read.js): ESPN refuses it to Slate's server (403), and the phone has already read it for the feed's own
+// lines. Rows of plain numbers only, [id, kind (CORE_TY), 0 home 1 away, player, x, y, x2, y2, seconds, half], so nothing a phone sends can reach Claude as words.
+// Checked against the commentary before it counts: same match, known players, as many shots. Cut at the newest play the commentary has.
+export const CORE_TY = ["pass", "ball touch", "out", "clear", "throw in", "cross", "take on", "tackle", "aerial", "free kick", "foul", "interception", "save", "goal kick", "blocked pass", "dispossessed", "corner awarded", "shot", "goal", "offside", "claim", "punch", "smother", "keeper sweeper", "other"];
+export function coreOf(rows, G) {
+  const L = G.plays[G.plays.length - 1]; if (!L || !L.wall || !Array.isArray(rows) || rows.length < 60 || rows.length > 3000) return null;
+  const E = [], ids = [G.sides.home, G.sides.away], n = (v) => (typeof v === "number" && v >= 0 && v <= 100 ? v : null), end = rows.findIndex((r) => Array.isArray(r) && String(r[0]) === L.id); let was = 0;
+  for (let k = 0; k < rows.length; k++) { const r = rows[k]; if (!Array.isArray(r) || (end >= 0 && k > end)) { if (end >= 0 && k > end) break; continue; }
+    const wall = Number(r[8]) * 1000, per = Number(r[9]), aid = String(Number(r[3]) || ""), tid = ids[r[2]] || ""; if (!CORE_TY[r[1]] || !(wall > 0) || !(per >= 1 && per <= 4) || wall > L.wall + 999) continue; was = wall;
+    E.push({ id: String(Number(r[0]) || ""), ty: CORE_TY[r[1]], tid, aid: G.names[aid] && G.names[aid].tid === tid ? aid : "", x: n(r[4]), y: n(r[5]), x2: n(r[6]), y2: n(r[7]), wall, per }); }
+  const sh = (l) => l.filter((x) => x).length, a = sh(E.map((e) => /^(shot|goal)$/.test(e.ty))), b = sh(G.plays.map((x) => x.per < 5 && /^(shot|goal|own)$/.test(x.kind)));
+  return E.length >= 60 && E.some((e) => e.ty === "pass") && Math.abs(a - b) <= 3 && L.wall - was < 300000 ? E : null;
 }
 
 const isShot = (x) => x.kind === "shot" || x.kind === "goal", isGoal = (x) => x.kind === "goal" || x.kind === "own";
@@ -60,9 +62,9 @@ const isShot = (x) => x.kind === "shot" || x.kind === "goal", isGoal = (x) => x.
 function tally(G, from) {
   const o = {}, at = (id) => (o[id] = o[id] || { id, sh: 0, on: 0, g: 0, a: 0, set: 0, drib: 0, tk: 0, int: 0, clr: 0, air: 0, box: 0, ball: 0, lost: 0, won: 0, high: 0 }), ok = (x) => !from || (x.wall && x.wall >= from);
   for (const x of G.plays) { if (!ok(x) || x.per > 4) continue; if (isShot(x) && x.aid) { const p = at(x.aid); p.sh++; if (x.on) p.on++; if (x.kind === "goal") p.g++; } if (x.ast) at(x.ast).a++; if (x.ast || x.set) at(x.ast || x.set).set++; if (x.kind === "foul" && x.who[1]) at(x.who[1]).won++; }
-  const E = G.core || []; E.forEach((e, i) => {
+  const E = (G.core || []).filter((e) => e.ty !== "corner awarded"); E.forEach((e, i) => {
     if (!ok(e) || !e.aid || e.x == null) return; const p = at(e.aid), q = E[i + 1], r = E[i - 1], own = q && q.tid === e.tid, near = (z) => z && z.tid && z.tid !== e.tid && Math.abs(z.wall - e.wall) <= 2000;
-    if (/^(pass|ball touch|take on|cross|shot .*|goal.*|free kick|throw in|clear|interception|tackle|dispossessed|goal kick|claim|keeper sweeper)$/.test(e.ty)) p.ball++;
+    if (/^(pass|ball touch|take on|cross|shot|goal|free kick|throw in|clear|interception|tackle|dispossessed|goal kick|claim|keeper sweeper)$/.test(e.ty)) p.ball++;
     if (e.ty === "take on") { const beat = (!near(r) && !near(q) && own) || (own && !(r && r.ty === "tackle" && near(r)) && q.ty !== "tackle"); if (beat) p.drib++; else p.lost++; }
     else if (e.ty === "dispossessed") p.lost++; else if (e.ty === "tackle" || e.ty === "interception") { p[e.ty === "tackle" ? "tk" : "int"]++; if (e.x > 50) p.high++; } else if (e.ty === "clear") p.clr++; else if (e.ty === "aerial") p.air++;
     else if (/^(pass|cross|free kick)$/.test(e.ty) && e.x2 >= 83 && e.y2 > 21 && e.y2 < 79 && !(e.x >= 83 && e.y > 21 && e.y < 79) && own && !/^(foul|offside|out|dispossessed)$/.test(q.ty)) p.box++;
@@ -100,7 +102,7 @@ export function soccerMoment(G, reads, now) {
 }
 
 // ---- what Claude is given ----
-const ATT = /^(pass|cross|take on|free kick|throw in|corner awarded|goal$|goal - .*|penalty - .*|shot .*)$/;
+const ATT = /^(pass|cross|take on|free kick|throw in|corner awarded|goal|shot)$/;
 const say = (p) => [p.g && count(p.g, "goal"), p.a && count(p.a, "assist"), p.sh && count(p.sh, "shot") + (p.on > p.g ? ` (${p.on} on target)` : ""), p.set > p.a && count(p.set, "pass", "passes") + " that led straight to a shot", p.drib > 1 && `went past a defender ${p.drib} times`, p.box > 1 && `${p.box} passes into the box that found a teammate`, p.tk + p.int > 2 && `${p.tk + p.int} tackles and interceptions`, p.air > 2 && `${p.air} headers won`, p.clr > 4 && `${p.clr} clearances`, p.won > 2 && `fouled ${p.won} times`].filter(Boolean);
 const swing = (was, now, us, them) => { const a = was * (us.home ? 1 : -1), b = now * (us.home ? 1 : -1); return b <= a ? "" : b === 0 ? "tied the match" : a < 0 && b < 0 ? `cut ${them.name}'s lead from ${-a} to ${-b}` : a <= 0 ? `put ${us.name} ahead by ${b}` : `stretched ${us.name}'s lead from ${a} to ${b}`; };
 const minute = (x) => { const c = [0, 2700, 5400, 6300, 7200][x.per]; return x.T > c ? `${c / 60}+${Math.round((x.T - c) / 60)}'` : Math.round(x.T / 60) + "'"; };
@@ -138,7 +140,7 @@ export function soccerFacts(G, reads, last, past, stop) {
     T.forEach((t) => { const z = third(E, t.id), n = z.length, l = z.filter((e) => e.y >= 66.7).length, r = z.filter((e) => e.y <= 33.3).length, m = n - l - r; if (n < 25) return; const [k, v] = [["down the left", l], ["down the right", r], ["through the middle", m]].sort((a, b) => b[1] - a[1])[0]; if (v / n >= .48) add(`${t.name} attacks by side: ${Math.round(100 * v / n)}% of their ${n} plays in the final third have come ${k}.`); });
     // balls won in the other team's half, and shots that came straight from one
     const hi = T.map((t) => E.filter((e) => e.tid === t.id && e.x > 50 && /^(tackle|interception)$/.test(e.ty))); if (hi[0].length + hi[1].length >= 6) add(`Tackles and interceptions in the other team's half: ${T.map((t, i) => t.name + " " + hi[i].length).join(", ")}.`);
-    T.forEach((t, i) => { const n = new Set(hi[i].map((e) => { const k = E.indexOf(e); for (let j = k + 1; j < E.length && E[j].per === e.per && E[j].wall - e.wall <= 15000; j++) { if (/^(shot |goal$|goal - )/.test(E[j].ty) && E[j].tid === t.id) return E[j].id; if (E[j].tid && E[j].tid !== t.id && /^(pass|clear|goal kick|throw in)$/.test(E[j].ty)) return ""; } return ""; }).filter(Boolean)).size; if (n >= 2) add(`${t.name} shots within 15 seconds of winning the ball in the other team's half: ${n}.`); });
+    T.forEach((t, i) => { const n = new Set(hi[i].map((e) => { const k = E.indexOf(e); for (let j = k + 1; j < E.length && E[j].per === e.per && E[j].wall - e.wall <= 15000; j++) { if (/^(shot|goal)$/.test(E[j].ty) && E[j].tid === t.id) return E[j].id; if (E[j].tid && E[j].tid !== t.id && /^(pass|clear|goal kick|throw in)$/.test(E[j].ty)) return ""; } return ""; }).filter(Boolean)).size; if (n >= 2) add(`${t.name} shots within 15 seconds of winning the ball in the other team's half: ${n}.`); });
     // what a change did: the same stretch of time before and after it
     const turn = (x, label) => { const d = Math.min(900000, L.wall - x.wall), s0 = Math.min(...E.filter((e) => e.per === x.per && e.wall).map((e) => e.wall)); if (!x.wall || x.per !== L.per || d < 420000 || x.wall - s0 < d) return; const a = W(x.wall - d, x.wall), b = W(x.wall, L.wall - (L.wall - x.wall - d)); if (Math.abs((a[0] - a[1]) - (b[0] - b[1])) < 12) return; add(`${label}: plays in the final third in the ${mins(d / 1000)} after it were ${T.map((t, i) => t.name + " " + b[i]).join(", ")}; in the ${mins(d / 1000)} before it, ${T.map((t, i) => t.name + " " + a[i]).join(", ")}.`); };
     reds.slice(-1).forEach((x) => turn(x, `Since the red card to ${nm(x.aid) || "a player"} (${tm(x)}) at ${minute(x)}`));

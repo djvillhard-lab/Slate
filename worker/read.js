@@ -6,7 +6,7 @@
 // Football is in this file; basketball's and hockey's plays, moments and numbers are in read-hoops.js and read-hockey.js, the callouts for all three in read-fun.js.
 import { hoopsGame, hoopsCut, hoopsMoment, hoopsFacts, hoopsNums, hoopsStars, HOOPS_WORDS } from "./read-hoops.js";
 import { hockeyGame, hockeyCut, hockeyMoment, hockeyFacts, hockeyNums, hockeyStars, HOCKEY_WORDS } from "./read-hockey.js";
-import { soccerGame, soccerCut, soccerMoment, soccerMore, soccerFacts, soccerNums, soccerStars, noThe, SOCCER_WORDS } from "./read-soccer.js";
+import { soccerGame, soccerCut, soccerMoment, coreOf, soccerFacts, soccerNums, soccerStars, noThe, SOCCER_WORDS } from "./read-soccer.js";
 import { pastFill, pastSay, evenScores } from "./read-past.js";
 import { nowFacts, teamsIn, wrongTeam, tellApart, outOfDate, aboutScore, scoreMoved, tryPending } from "./read-now.js";
 import { funFacts, aroundOf, kindOf, KINDS, ONCE } from "./read-fun.js";
@@ -392,7 +392,7 @@ export async function readWrite(ask, F, moment, reads) {
 const FOOT = { game: (sum) => readGame(sum), cut: readCut, moment: readMoment, facts: readFacts, nums: footNums, stars: footStars, max: 4 };
 const HOOPS = { game: (sum, path) => Object.assign(hoopsGame(sum, path), { nba: /\/nba$/.test(path), women: /wnba|womens/.test(path) }), cut: hoopsCut, moment: hoopsMoment, facts: hoopsFacts, nums: hoopsNums, stars: hoopsStars, max: 3 };
 const HOCKEY = { game: (sum) => hockeyGame(sum), cut: hockeyCut, moment: hockeyMoment, facts: hockeyFacts, nums: hockeyNums, stars: hockeyStars, max: 4 };
-const SOCCER = { game: (sum) => soccerGame(sum), cut: soccerCut, moment: soccerMoment, more: soccerMore, facts: soccerFacts, nums: soccerNums, stars: soccerStars, max: 4 };
+const SOCCER = { game: (sum) => soccerGame(sum), cut: soccerCut, moment: soccerMoment, core: coreOf, facts: soccerFacts, nums: soccerNums, stars: soccerStars, max: 4 };
 export const kitOf = (path) => (/^football\//.test(path) ? FOOT : /^hockey\//.test(path) ? HOCKEY : /^soccer\//.test(path) ? SOCCER : HOOPS);
 // what the page gets: every line so far, oldest first. Lines from before Dec 30, 2026 have no kind, and any prediction they made is left out
 // FIXED: lines that turned out wrong, by play, with what they should have said (Miami at Utah, Dec 30, 2026: it said "the last 14 points"; it was 7)
@@ -427,10 +427,11 @@ export async function readRoute(env, me, p, x) {   // x: { json, ctx, getDoc, pu
   const done = (more) => x.json(Object.assign({ ok: true, reads: shown(reads, G) }, more));
   if (!moment) return done();
   const lock = doc.lock || {}; if (lock.pid === moment.pid && Date.now() - Date.parse(lock.at) < LOCK_MS) return done({ busy: true });
+  if (K.core && !tune && !x.keep && p.core === undefined) return done({ core: 1 });   // soccer: a moment is due, so the phone sends ESPN's full feed with its next ask
   let past = doc.past || {};
   // the season's numbers for whoever matters right now, read once a game (worker/read-past.js), then what Claude is given
   const facts = async () => {
-    if (K.more) await K.more(G, path, ev);
+    if (K.core) G.core = K.core(p.core, G);
     const add = await pastFill(path, ev, Object.keys(G.teams), K.stars(G), past, tune ? 8 : K.max, { when: G.around.when, type: G.around.type, teams: Object.keys(G.teams) }).catch(() => null);
     if (add) { past = { teams: Object.assign({}, past.teams, add.teams), players: Object.assign({}, past.players, add.players) }; if (!tune) await x.mergeDoc(env, docPath, { past: add }); }
     const F = K.facts(G, reads, last, past, moment.stop ? moment.why : ""); if (F) { F.why = moment.why; F.facts.push(...funFacts(G, F, past, (id) => K.nums(G, id))); nowFacts(F, G, reads); freshFacts(F, G, reads); if (F.sport === "soccer") F.facts = F.facts.map((t) => noThe(t, F.teams)); F.G = G; } return F;
@@ -439,7 +440,7 @@ export async function readRoute(env, me, p, x) {   // x: { json, ctx, getDoc, pu
   if ((Number(day.usd) || 0) >= (Number(env.CLAUDE_DAY_USD) || 15) || ((day.by || {}).read || 0) >= RD_DAY) return done({ paused: true });
   if (tune) {
     const F = await facts(); if (!F) return done();
-    if (p.dry) return x.json({ ok: true, moment, facts: F.facts, core: G.core ? G.core.length : G.coreNo || 0 });
+    if (p.dry) return x.json({ ok: true, moment, facts: F.facts, core: (G.core || []).length });
     const w = await readWrite(x.ask, F, moment, reads); if (w.spent.output_tokens) x.ctx.waitUntil(x.logUsage(env, "read", w.spent).catch(() => {}));
     return x.json(Object.assign({ ok: true, moment, facts: F.facts }, w));
   }
