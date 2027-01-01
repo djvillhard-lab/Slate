@@ -632,6 +632,11 @@
   // button on the bar. Open, it lists every drive, newest first, one line each: the team, when and where it started, ESPN's "7 plays, 53 yards, 3:45"
   // and the result (Touchdown, Field Goal, Punt, Fumble...). The drive still going leads the list. Opening it closes the box score, and the other way round.
   function fdDrvOpen() { try { return localStorage.getItem("slate-feed-drives") === "1"; } catch (e) { return false; } }
+  // how a drive ended, as a pill: green only when the team with the ball scored. ESPN marks a pick six, a returned kick or a safety as a score too, but those points are the other team's
+  function fdRes(d) {
+    var x = String(d.displayResult || ""), own = /^(Touchdown|Field Goal)$/i.test(x), t = /^Interception Touchdown/i.test(x) ? "Pick six" : /^Fumble (Return )?Touchdown/i.test(x) ? "Fumble return TD" : /^Punt Touchdown/i.test(x) ? "Punt return TD" : x.replace(/ Touchdown$/i, own ? "$&" : " TD").replace(/^End Of /i, "End of ");
+    return el("em", "fd-res" + (own ? " sc" : d.isScore || /fumble|interception|downs|safety/i.test(x) ? " to" : ""), t);
+  }
   function fdDrvHook(list, g, drives, sideOf, curId) {
     if (!drives || !drives.length) return;
     var fb = list.querySelector(".fd-bar"); if (!fb) { fb = el("div", "fd-bar"); fb.appendChild(el("p", "fd-ago", "")); list.insertBefore(fb, list.firstChild); }
@@ -641,15 +646,19 @@
     if (!on) return;
     var w = el("div", "fd-field fd-drv"); w.setAttribute("data-id", "drives"); w.style.cssText = "padding:10px 12px;margin-bottom:8px";
     var h = el("h3", "fd-boxh", "Drives"); h.style.margin = "0 0 4px"; w.appendChild(h);
+    // 4.68.4 (DJ, Jan 1, 2027: "Add line breaks for time of game like quarter"): a slim labeled line where the quarter changes; a drive sits under the quarter it started in
+    var lq = 0, brk = function (x) { var b = el("div", "fd-dq" + (x === "Halftime" ? " half" : "")); b.appendChild(el("span", null, x)); w.appendChild(b); };
     for (var i = drives.length - 1; i >= 0; i--) {
-      var d = drives[i], sd = sideOf[String((d.team || {}).id || "")] || "", res = d.displayResult || "", cur = !res && curId && d.id === curId, st = d.start || {}, q = Number((st.period || {}).number) || 0;
+      var d = drives[i], sd = sideOf[String((d.team || {}).id || "")] || "", res = d.displayResult || "", cur = !res && curId && d.id === curId, st = d.start || {}, p0 = (d.plays || [])[0] || {}, q = Number((st.period || p0.period || {}).number) || 0;
       if (!res && !cur) continue;
-      var r = el("div", "fd-drive"); r.style.cssText = "margin:0;padding:7px 0;" + (w.children.length > 1 ? "border-top:1px solid var(--line, rgba(127,127,127,.18))" : "");
+      if (q && q !== lq) { if (lq > 2 && q < 3) brk("Halftime"); brk(q > 5 ? ordN(q - 4) + " overtime" : q > 4 ? "Overtime" : ordN(q) + " quarter"); lq = q; }
+      var r = el("div", "fd-drive"); r.style.cssText = "margin:0;padding:7px 0;" + (w.children.length > 1 && !w.lastChild.classList.contains("fd-dq") ? "border-top:1px solid var(--line, rgba(127,127,127,.18))" : "");
       if (sd) r.appendChild(badgeFor(abbr(g, sd), g[sd], g[sd + "Color"], g[sd + "Alt"]));
-      var t = el("span", "fd-dt"), when = (q ? (q > 4 ? "OT" : "Q" + q) + " " : "") + ((st.clock || {}).displayValue || "");
-      t.appendChild(el("b", null, (sd ? abbr(g, sd) : "Drive") + (when.trim() ? " · " + when.trim() : "") + (st.text ? " · from " + st.text : "")));
+      // ESPN gives the drive in progress no start clock (its first play has it), and a made-up "ND 0" when it doesn't know the spot
+      var t = el("span", "fd-dt"), when = (st.clock || p0.clock || {}).displayValue || ""; if (q > 4 && when === "0:00") when = "";  /* college overtime has no clock */
+      t.appendChild(el("b", null, (sd ? abbr(g, sd) : "Drive") + (when ? " · " + when : "") + (st.text && !/(^| )0$/.test(st.text) ? " · from " + st.text : "")));
       if (d.description) t.appendChild(el("span", null, d.description)); r.appendChild(t);
-      r.appendChild(el("em", "fd-res" + (cur ? "" : d.isScore ? " sc" : /fumble|interception|downs|safety/i.test(res) ? " to" : ""), cur ? "Going now" : res));
+      r.appendChild(cur ? el("em", "fd-res", "Going now") : fdRes(d));
       w.appendChild(r);
     }
     if (w.children.length < 2) w.appendChild(el("p", "pv-none", "No drives yet."));
@@ -1163,7 +1172,7 @@ function renderFeed(fromPoll) {
       var pls = (d2.plays || []).slice().reverse(); if (scOnly) { pls = pls.filter(isScore); if (!pls.length) continue; }
       var dh = el("div", "fd-drive"); if (dsd) dh.appendChild(badgeFor(abbr(g, dsd), g[dsd], g[dsd + "Color"], g[dsd + "Alt"]));
       var dt = el("span", "fd-dt"); dt.appendChild(el("b", null, isCur ? "Current drive" : (dsd ? abbr(g, dsd) + " drive" : "Drive"))); if (d2.description) dt.appendChild(el("span", null, d2.description)); dh.appendChild(dt);
-      var res = d2.displayResult || ""; if (res && !isCur) dh.appendChild(el("em", "fd-res" + (d2.isScore ? " sc" : /fumble|interception|downs/i.test(res) ? " to" : ""), res));
+      var res = d2.displayResult || ""; if (res && !isCur) dh.appendChild(fdRes(d2));
       // 3.314.1 (DJ: "Move end of quarter summary outside of the current drive"): the end of a quarter stands on its own. The drive's heading goes in just
       // before its first play, and a drive the break cut in two gets a second, shorter heading for the plays from before it.
       var headed = 0, open = false, head = function () { if (open) return; open = true; if (!headed++) { list.appendChild(dh); return; }

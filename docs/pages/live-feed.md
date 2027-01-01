@@ -734,3 +734,8 @@ DJ: "Add the Gilbert clip to its play in the feed, so not just clips for scoring
 - Checked on 1,142 games (241 NFL, 901 college, about 19,300 fourth downs): 32 tags, 20 punter throws and 12 new. Each of the 11 new college ones was a player who almost never runs, throws or catches: for the runners and throwers, usually their only such play in the sample. ESPN itself never says it was a fake.
 - Why each guard: quarterbacks in shotgun threw to players ESPN's roster lists as DB late in games (two false tags without it); a short-yardage back can be listed as S (shotgun, 4th & 1); closer than 43 is fake field goals (2 of about 390 fourth downs at the 43 and 44 were field goal tries).
 - Missed on purpose: 4th & 1 to 3 runs by a defender in college (3 likely fakes), a quarterback's throw, a regular back or receiver, any punter run (broken plays).
+
+## 4.68.4: quarter breaks in the Drives list (DJ, Jan 1, 2027: "Add line breaks for time of game like quarter")
+- `fdDrvHook` (145): `.fd-dq` lines (134-feed-extras.css) by the quarter a drive started in, "Halftime" between the 3rd and 2nd. A quarter no drive started in gets no line. College overtime has no clock, so none is shown.
+- `fdRes`: the result pill for the list and the feed's drive headings. Green only for ESPN's plain "Touchdown" and "Field Goal": in 200 finals, every other result ESPN marks `isScore` (58: pick sixes, returned kicks and fumbles, safeties) was the other team's points.
+- ESPN's drive in progress has no start clock (its first play's is used), and about 1 drive in 70 starts at a made-up "XX 0" (left out; the first play's own spot was missing or doubtful too often to use instead).

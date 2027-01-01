@@ -6,6 +6,15 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.68.4 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+Football Live feed: quarter breaks in the Drives list (DJ: "Add line breaks for time of game like quarter").
+- A slim line marks each quarter, halftime and overtime. Each drive sits under the quarter it started in, so its row shows only the clock.
+- A pick six, a returned fumble or punt, or a safety is now red beside the team that gave it up. It was green, as if that team had scored. "Interception Touchdown" now reads "Pick six".
+- The drive going on now shows when it started.
+- "from ND 0" is gone: when ESPN doesn't know where a drive started, the spot is left out.
+
 ## 4.68.3 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 
