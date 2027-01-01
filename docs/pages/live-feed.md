@@ -2,6 +2,12 @@
 Last updated: Nov 16, 2026, 3.52.4 (checked by the basketball feed thread)
 Code: `src/app/145-live-feed.js` (shared page, football) and `src/app/146-live-feed-hoops.js` (basketball: `hpFeed` draws everything under the switcher; `feedBox` draws the box score for both sports), styles under "Live feed" in `src/styles/040-components.css`. Football and basketball.
 
+## 4.66.1: one button order in every sport (DJ, Jan 1, 2027)
+- DJ: "Make scoring button more accessible. Swap with box score. Make consistent across sports." Order: Box score (Lineup), Drives or Stats, Scoring (Big plays in basketball), Delay. `ffOrder` in `157-feed-filter.js` sorts the finished row, so a sport's own file just adds its buttons.
+- `fdScoringBtn` (146) is every sport's filter button. Soccer's and hockey's Key events is now Scoring: "Goals", or "Goals + key events" / "Goals + penalties" (`FD.scGoals`). Finished games there still open on all key events.
+- Basketball keeps Big plays: nearly every play is a score. Baseball has no switch.
+- With a delay on, Delay drops to a second line on a regular iPhone (as before), now on the right.
+
 ## 4.65.7: same-size field, missed field goals (DJ, Jan 1, 2027)
 - `.fd-tr` has `clear: both` (tags float right and used to squeeze it, its `overflow: hidden` box shrank) and the big field's scale: end zones 8%, 0.84% a yard. Keep the two in step.
 - `fdTags`: Red zone and Two-minute drill drop out when any other tag is there. Measured on 200 finals: most double tags were one of those two.

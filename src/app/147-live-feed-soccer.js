@@ -193,7 +193,7 @@
       goalsC.forEach(function (x) { var k = x.sd + "|" + (x.red ? "r" : "g") + "|" + x.nm, e = by2[k]; if (!e) { e = by2[k] = { nm: x.nm, red: !!x.red, mins: [] }; cols2[x.sd].push(e); } e.mins.push(x.min); });
       var oldW = top.querySelector(".sc-who"), newW = whoEl(cols2); if (oldW) top.replaceChild(newW, oldW); else top.insertBefore(newW, top.firstChild);
       if (!top.parentNode) body.insertBefore(top, bug.nextSibling); }
-    var keyOnly = !!FD.scOnly && !fromKey, list = el("div", "fd-list"), cap = keyOnly ? 1e9 : 14 * (1 + (+FD.more || 0)), shown = 0, total = 0, fresh = FD.seen || null, seenNow = {};
+    var keyOnly = !!FD.scOnly && !fromKey, goalsOnly = keyOnly && FD.scGoals === g.id, list = el("div", "fd-list"), cap = keyOnly ? 1e9 : 14 * (1 + (+FD.more || 0)), shown = 0, total = 0, fresh = FD.seen || null, seenNow = {};
     var plRow = function (nm, sd, role) { var P = ix[scNorm(nm)] || { name: nm, jer: "", st: {} }, psd = sideOf[P.tid] || sd || "away", row = el("div", "fd-pl"); row.appendChild(fdJerseyOnly(g, psd, P));
       var w = el("span", "fd-pn"); w.appendChild(el("b", null, fdShort({ name: nm }))); if (role) w.appendChild(el("em", "fd-pos", role)); var ln = role === "on" || role === "off" ? "" : then && then(R.i, P) || fdFzLine(R.pid, scNorm(nm), scLine(P)); if (ln) w.appendChild(el("i", null, ln)); row.appendChild(w); return row; };
     var story = {}; try { story = scStory(rows, g); } catch (e) { story = {}; }
@@ -202,7 +202,7 @@
     for (var i = rows.length - 1; i >= 0; i--) {
       var R = rows[i], rd = R.rd; seenNow[R.pid] = 1;
       (rd.names || []).forEach(function (nm) { fdFzMark(scNorm(nm), R.pid); });
-      if (keyOnly && !rd.key) continue;
+      if (keyOnly && !(goalsOnly ? rd.goal : rd.key)) continue;
       var isNew = !!(fresh && !fresh[R.pid]);
       if (rd.note) { if (shown < cap) list.appendChild(fdNoteCard(rd.title, isNew, R.pid, R.min, abbr(g, "home") + " " + R.h + "  " + abbr(g, "away") + " " + R.a)); continue; }
       total++; if (shown >= cap) continue; shown++;
@@ -230,8 +230,7 @@
           rowsS.forEach(function (r) { var a = stOf[SL][r[0]], h = stOf[SR][r[0]]; if (a == null || h == null) return; var x = el("div", "sc-sr"); x.appendChild(el("b", null, String(a))); x.appendChild(el("span", null, r[1])); x.appendChild(el("b", null, String(h))); card2.appendChild(x); });
           if (stOf.away.totalPasses != null && stOf.home.totalPasses != null && stOf.away.accuratePasses != null && stOf.home.accuratePasses != null) { var x2 = el("div", "sc-sr"); x2.appendChild(el("b", null, stOf[SL].accuratePasses + "/" + stOf[SL].totalPasses)); x2.appendChild(el("span", null, "Passes completed")); x2.appendChild(el("b", null, stOf[SR].accuratePasses + "/" + stOf[SR].totalPasses)); card2.appendChild(x2); }
           var aft = list.querySelector(".fd-dlrow") || fb; list.insertBefore(card2, aft.nextSibling); } }
-      if (!fromKey && rows.length) { var kb = el("button", "fd-scf" + (keyOnly ? " on" : ""), "Key events"); kb.type = "button"; kb.setAttribute("aria-pressed", keyOnly ? "true" : "false");
-        kb.addEventListener("click", function () { FD.scOnly = !FD.scOnly; fdKeepY(renderFeed); }); fb.insertBefore(kb, after.nextSibling); } }
+      if (!fromKey && rows.length) fb.appendChild(fdScoringBtn()); }
     if (fb) fdLdHook(list, g, sum);  // 3.162.0: the Box score button (it took the Leaders button's place)
     body.appendChild(list);
     fdMoreRow(list, !keyOnly && total > shown, keyOnly);

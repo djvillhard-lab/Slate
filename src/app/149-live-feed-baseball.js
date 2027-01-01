@@ -260,8 +260,7 @@
           add(AB.hits, "Hits", HB.hits); add(AB.homeRuns, "Home runs", HB.homeRuns); add(AB.doubles, "Doubles", HB.doubles); add(AB.walks, "Walks", HB.walks); add(AB.strikeouts, "Strikeouts (batting)", HB.strikeouts);
           add(AB.runnersLeftOnBase, "Left on base", HB.runnersLeftOnBase); add(AB.stolenBases, "Stolen bases", HB.stolenBases); add(AP.pitches, "Pitches thrown", HP.pitches); add(AF.errors, "Errors", HF.errors);
           var aft = list.querySelector(".fd-dlrow") || fb; list.insertBefore(c3, aft.nextSibling); } }
-      if (plays.length) { var kb = el("button", "fd-scf" + (keyOnly ? " on" : ""), "Scoring"); kb.type = "button"; kb.setAttribute("aria-pressed", keyOnly ? "true" : "false");
-        kb.addEventListener("click", function () { FD.scOnly = !FD.scOnly; fdKeepY(renderFeed); }); fb.insertBefore(kb, after.nextSibling); } }
+      if (plays.length) fb.appendChild(fdScoringBtn()); }
     if (fb) fdLdHook(list, g, sum);  // 3.162.0: the Box score button (it took the Leaders button's place)
     if (keyOnly && !total && plays.length) list.appendChild(el("p", "pv-none", "No runs yet."));
     body.appendChild(list);

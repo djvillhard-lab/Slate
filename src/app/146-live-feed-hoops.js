@@ -407,8 +407,7 @@
     if (bigOnly && plays.length && !nBig) list.appendChild(el("p", "pv-none", over ? "No big plays in this one." : "No big plays yet."));
     fdAgo(list, sum, st.state === "in", g);
     if (plays.length) { var fb = list.querySelector(".fd-bar"); if (!fb) { fb = el("div", "fd-bar"); fb.appendChild(el("p", "fd-ago", "")); list.insertBefore(fb, list.firstChild); }
-      var kb = el("button", "fd-scf" + (bigOnly ? " on" : ""), "Big plays"); kb.type = "button"; kb.setAttribute("aria-pressed", bigOnly ? "true" : "false");
-      kb.addEventListener("click", function () { FD.scOnly = !FD.scOnly; fdKeepY(renderFeed); }); fb.insertBefore(kb, fb.querySelector(".fd-dlw"));
+      fb.appendChild(fdScoringBtn("Big plays"));  // ffOrder (157-feed-filter.js) puts the row in order
       fdLdHook(list, g, sum); }
     body.appendChild(list);
     fdMoreRow(list, !bigOnly && plays.length > total, bigOnly);
@@ -489,9 +488,9 @@
     list.appendChild(row);
   }
   // football's Scoring button (3.69.2): on = only touchdowns, field goals and safeties. Not on basketball, where every other play scores
-  function fdScoringBtn() {
-    var b = el("button", "fd-scf" + (FD.scOnly ? " on" : ""), "Scoring"); b.type = "button"; b.setAttribute("aria-pressed", FD.scOnly ? "true" : "false");
-    b.addEventListener("click", function () { FD.scOnly = !FD.scOnly; var sc = isDuo ? $("pane-r") : null, y = sc ? sc.scrollTop : (window.scrollY || 0); renderFeed(); if (sc) sc.scrollTop = y; else window.scrollTo(0, y); });
+  function fdScoringBtn(name) {  // every sport's filter button. FD.scGoals: soccer and hockey start on goals only (157-feed-filter.js)
+    var b = el("button", "fd-scf" + (FD.scOnly ? " on" : ""), name || "Scoring"); b.type = "button"; b.setAttribute("aria-pressed", FD.scOnly ? "true" : "false");
+    b.addEventListener("click", function () { FD.scOnly = !FD.scOnly; FD.scGoals = FD.scOnly ? FD.id : ""; fdKeepY(renderFeed); });
     return b;
   }
   function fdAgo(list, sum, live, g) {

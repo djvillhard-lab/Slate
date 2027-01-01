@@ -200,14 +200,14 @@
       wr.appendChild(el("span", null, sh + " " + abbr(g, "home"))); wr.setAttribute("aria-label", "Shots on goal: " + abbr(g, "away") + " " + sa + ", " + abbr(g, "home") + " " + sh); top.appendChild(wr); }
     if (top.firstChild) body.appendChild(top);
     // the plays, newest first
-    var keyOnly = !!FD.scOnly, list = el("div", "fd-list"), cap = keyOnly ? 1e9 : 14 * (1 + (+FD.more || 0)), shown = 0, total = 0, fresh = FD.seen || null, seenNow = {};
+    var keyOnly = !!FD.scOnly, goalsOnly = keyOnly && FD.scGoals === g.id, list = el("div", "fd-list"), cap = keyOnly ? 1e9 : 14 * (1 + (+FD.more || 0)), shown = 0, total = 0, fresh = FD.seen || null, seenNow = {};
     var ends = hkEnds(plays, sideOf), story = {}; try { story = hkStory(plays, g, sideOf, playoffs); } catch (e) { story = {}; }
     var then = hkThen((sum.allPlays || sum.plays || []).filter(function (p) { return p && (p.id || p.sequenceNumber); }), ix, live, playoffs);
     fdFzStart(g);
     for (var i = plays.length - 1; i >= 0; i--) {
       var pl = plays[i], rd = hkRead(pl), pid = hpPid(pl); seenNow[pid] = 1;
       (rd.rows || []).forEach(function (r) { fdFzMark(String(r.id || r.name || ""), pid); });
-      if (rd.skip || (keyOnly && !rd.key)) continue;
+      if (rd.skip || (keyOnly && !(goalsOnly ? rd.goal : rd.key))) continue;
       var isNew = !!(fresh && !fresh[pid]);
       if (rd.note) { if (shown < cap) list.appendChild(fdNoteCard(rd.title, isNew, pid, "", "")); continue; }
       total++; if (shown >= cap) continue; shown++;
@@ -239,8 +239,7 @@
           if (A.powerPlayGoals != null && A.powerPlayOpportunities != null && H.powerPlayGoals != null && H.powerPlayOpportunities != null) add(A.powerPlayGoals + "/" + A.powerPlayOpportunities, "Power play", H.powerPlayGoals + "/" + H.powerPlayOpportunities);
           add(A.faceoffsWon, "Faceoffs won", H.faceoffsWon); add(A.hits, "Hits", H.hits); add(A.blockedShots, "Blocked shots", H.blockedShots); add(A.giveaways, "Giveaways", H.giveaways); add(A.takeaways, "Takeaways", H.takeaways); add(A.penaltyMinutes, "Penalty minutes", H.penaltyMinutes);
           var aft = list.querySelector(".fd-dlrow") || fb; list.insertBefore(c2, aft.nextSibling); } }
-      if (plays.length) { var kb = el("button", "fd-scf" + (keyOnly ? " on" : ""), "Key events"); kb.type = "button"; kb.setAttribute("aria-label", "Goals and penalties only");  /* DJ, Nov 28: "Goals & penalties" pushed Delay onto a second line; soccer's label is used */ kb.setAttribute("aria-pressed", keyOnly ? "true" : "false");
-        kb.addEventListener("click", function () { FD.scOnly = !FD.scOnly; fdKeepY(renderFeed); }); fb.insertBefore(kb, after.nextSibling); } }
+      if (plays.length) fb.appendChild(fdScoringBtn()); }
     if (fb) fdLdHook(list, g, sum);  // 3.162.0: the Box score button (it took the Leaders button's place)
     body.appendChild(list);
     fdMoreRow(list, !keyOnly && total > shown, keyOnly);

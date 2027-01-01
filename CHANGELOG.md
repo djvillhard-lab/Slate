@@ -6,6 +6,14 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.66.1 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+Live feed (DJ: "Make scoring button more accessible. Swap with box score. Make consistent across sports").
+- Every sport's buttons are in one order: Box score, Drives or Stats, Scoring, Delay. Scoring is now nearer your thumb.
+- Soccer and hockey: Key events is now Scoring. It opens on "Goals", and a switch adds the key events in soccer or the penalties in hockey.
+- Basketball keeps Big plays, in the same spot, since almost every play there is a score.
+
 ## 4.66.0 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 
