@@ -439,9 +439,19 @@
       var eu = (ESPN_URLS[g.league] || [])[0]; if (eu && kick > 0) { var ep = eu.split("&");
         o.u = ("https://site.api.espn.com/apis/site/v2/sports/" + ep[0] + "/scoreboard?dates=" + etDate(kick) + (ep.length > 1 ? "&" + ep.slice(1).join("&") : "")).slice(0, 240); }
       return o;
-      // finals more than 30 minutes old leave the list, so the twelve sent are the ones the widget can still show
-    }).filter(function (o) { return o.s !== "post" || (o.e && now - o.e < 1800); })
-      .sort(function (p, q) { return (p.t || 0) - (q.t || 0); }).slice(0, 12);
+    });
+    // DJ (Dec 31): the widgets stay full, with finished games after the live and coming ones. Twelve go over: what's
+    // still on, coming or just final first, then the older finals, newest first.
+    function past(o) { return o.s === "post" && !(o.e && now - o.e < 1800); }
+    var open = list.filter(function (o) { return !past(o); }).sort(function (p, q) { return (p.t || 0) - (q.t || 0); }).slice(0, 12);
+    var old = list.filter(past).sort(function (p, q) { return (q.t || 0) - (p.t || 0); }).slice(0, 12 - open.length);
+    // the app before the next iPhone build drops a final 30 minutes after e, and puts finals before games still to
+    // come. So once nothing is still to come, e is a day after the start and r puts these after the live games.
+    if (!open.some(function (o) { return o.s === "pre"; })) {
+      old.forEach(function (o, i) { o.r = 100 + i; });
+      open.concat(old).forEach(function (o) { if (o.s === "post" && o.t) o.e = o.t + 86400; });
+    }
+    list = open.concat(old);
     var k = JSON.stringify(list); if (k === laSlateSent) return;
     laSlateSent = k; nativePost({ t: "slate", date: state.date, at: Math.floor(Date.now() / 1000), games: list });
   }

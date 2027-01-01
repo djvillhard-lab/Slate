@@ -107,6 +107,13 @@ Code: `worker/alerts.js` (minute cron: alerts, live notifications, scoreboard), 
   fails (GitHub emails DJ) if no "Slate | TestFlight" check appeared. Fix: App Store Connect > Xcode Cloud > Start Build.
 - Ship iPhone work to main as a plain fast-forward or a commit that itself changes ios/, not a merge of main into the branch.
 
+## Widgets stay full (4.47.1, Dec 31, 2026)
+- DJ: "My slate widgets should always remain full, even if showing finished games". Replaces the 30-minute rule for the
+  widgets (live notifications keep it).
+- Web half (laSlateWidget): older finals fill up the twelve games sent. Apps up to 4.41.1 drop a final 30 minutes after
+  `e` and put finals before coming games, so only once nothing is still to come do finals get `e` = start + a day and
+  `r` = 100 and up (after the live games).
+
 ## Home Screen widget with few games, and scores over 99 (4.28.2, Dec 31, 2026; DJ said yes to the build)
 - DJ's screenshot (unfolded Duo, 365 x 386 pt large widget): one final in the top left corner, both scores cut to "1…".
   A pill two to a row is about 77 pt wide, too narrow for a 26 pt logo and three digits. Now a score over 99 (either

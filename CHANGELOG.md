@@ -6,6 +6,11 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.47.1 (Dec 31, 2026)
+TestFlight: 4.41.1, no new build (web only)
+- Home Screen widgets (DJ: "My slate widgets should always remain full, even if showing finished games"): once every game on your slate has started, finished games stay on the widgets after the live ones, newest first. They used to leave 30 minutes after the final.
+- While games are still to come, finished ones still leave after 30 minutes. Filling those spots too needs a new iPhone build.
+
 ## 4.47.0 (Dec 31, 2026)
 TestFlight: 4.41.1, no new build (web only)
 
