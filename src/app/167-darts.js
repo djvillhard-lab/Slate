@@ -180,7 +180,7 @@
   }
   function dartsMean(r) { r = r.filter(function (y) { return y.a; }); return r.length ? r.reduce(function (s, y) { return s + y.a; }, 0) / r.length : 0; }
   function dartsSets(r) { return r.length ? [0, 1].map(function (i) { return r.reduce(function (s, y) { return s + y.sc[i]; }, 0); }).join("-") : ""; }
-  function dartsOpp(o) { var s = el("span", null, "vs "); if (o.r) s.appendChild(el("i", "rk", String(o.r))); s.appendChild(document.createTextNode(o.o)); return s; }   // "vs 50 Cam Crabtree": a beaten player with their world ranking
+  function dartsOpp(o) { return el("span", null, "vs " + o.o + (o.r ? " (" + o.r + ")" : "")); }   // "vs Cam Crabtree (50)": a beaten player with their world ranking
   function dartsNo(n) { return ((DARTS_RK.d || {}).rows || []).filter(function (r) { return r.n === n; })[0]; }
   // the two players side by side, drawn as the matchup page's tale of the tape (141-preview-deep.js); full = its longer list
   function dartsCmp(x, scored, full) {
@@ -189,7 +189,7 @@
     var wait = function (c, v) { return v || (c.busy || !c.at ? "…" : "–"); }, all = DPL.all;
     var row = function (label, v, best) {   // best = the higher number is brighter
       var r = el("div", "pd-row"), hi = best && best[0] !== best[1] ? (best[0] > best[1] ? 0 : 1) : -1;
-      v.forEach(function (t, i) { var c = el("div", i ? "r" : null); var vv = el("span", "v" + (hi === 1 - i ? " lo" : ""), t.o ? t.sc + " vs " : t); if (t.o) { if (t.r) vv.appendChild(el("i", "rk", String(t.r))); vv.appendChild(document.createTextNode(t.o)); } c.appendChild(vv); if (i) r.appendChild(el("div", "c", label)); r.appendChild(c); }); box.appendChild(r);
+      v.forEach(function (t, i) { var c = el("div", i ? "r" : null); c.appendChild(el("span", "v" + (hi === 1 - i ? " lo" : ""), t)); if (i) r.appendChild(el("div", "c", label)); r.appendChild(c); }); box.appendChild(r);
     };
     if (x.kind === "over" && scored && m.avg) row("This match", m.avg.map(function (a) { return a.toFixed(2); }), m.avg);
     row("World rank", rk.map(function (r, i) { return r ? "No. " + r.r : DARTS_RK.d ? m.p[i].r ? "No. " + m.p[i].r : "Outside top 128" : wait(DARTS_RK); }));
@@ -198,7 +198,7 @@
     var num = function (label, f) { var v = run.map(f); row(label, v.map(function (a) { return wait(all, a ? a.toFixed(2) : ""); }), v[0] && v[1] ? v : null); };
     num("Average", dartsMean); if (full) num("Best average", top);
     row("Sets", run.map(function (r) { return wait(all, dartsSets(r)); }));
-    if (!full) row("Last match", run.map(function (r) { return wait(all, r[0] ? { sc: r[0].sc.join("-"), r: r[0].r, o: dartsLast(r[0].o) } : ""); }));
+    if (!full) row("Last match", run.map(function (r) { return wait(all, r[0] ? r[0].sc.join("-") + " vs " + dartsLast(r[0].o) + (r[0].r ? " (" + r[0].r + ")" : "") : ""); }));
     else m.p.forEach(function (p) { var c = DPL.by[p.n] = DPL.by[p.n] || { at: 0, d: null }; dartsGet(c, "player&n=" + encodeURIComponent(p.n), function (d) { c.d = d; }); });
     if (full) {
       var pl = m.p.map(function (p) { return DPL.by[p.n]; }), fact = function (label, get) { var v = pl.map(function (c) { return c.d ? get(c.d) || "" : ""; }); if (v[0] || v[1]) row(label, v.map(function (t, i) { return wait(pl[i], t); })); };
@@ -250,7 +250,7 @@
     }
     else if (x.kind === "upcoming") { var wk = sec("Who it could be"); dartsLine(x, false).forEach(function (t) { wk.appendChild(el("p", "dt-f", (t[0] ? (t[2] || dartsLast(t[0].name)) + ": " : "") + t[1])); }); wk.appendChild(dartsMaybe(x)); }
     dartsBracket(sec("Bracket"));
-    body.appendChild(el("p", "sdg-src", "Live scores and meetings from Bzzoiro. Average is points per three darts."));
+    body.appendChild(el("p", "sdg-src", "A number with a name is the world ranking. Live scores, meetings and rankings from Bzzoiro. Average is points per three darts."));
     return true;
   }
   // your players (DJ, Dec 31: "would like to be able to favorite players and see their matches on my slate"): a starred player's

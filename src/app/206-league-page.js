@@ -163,7 +163,7 @@
     }));
     return true;
   }
-  // the sideways pages themselves, for any list of tiles (World Darts too, 210-darts-page.js); wk = what its place is kept under
+  // the sideways pages themselves, for any list of tiles; wk = what its place is kept under
   function lpWheel(wrap, wk, tiles) {
     var wh = el("div", "lp-wheel"), pg = null, rows = tiles; wh.setAttribute("role", "list");
     tiles.forEach(function (b, i) { if (i % 4 === 0) { pg = el("div", "lp-wpg"); wh.appendChild(pg); } b.setAttribute("role", "listitem"); pg.appendChild(b); });

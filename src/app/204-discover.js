@@ -927,7 +927,7 @@
   // ----- 3.250.0: league and sport pages (DJ, Dec 15). dv.lg is "" (Home), a league key ("nba") or a sport ("sp:basketball"). -----
   function dvSpOf(k) { return DV_SPORTS.filter(function (sp) { return "sp:" + sp[0].toLowerCase() === k; })[0] || null; }
   function dvLgsOf(k) { if (!k) return null; if (k === "darts") return [k]; var sp = dvSpOf(k); if (sp) { var l = sp[1].filter(function (x) { return !!LEAGUES[x]; }); return l.length ? l : null; } return LEAGUES[k] ? [k] : null; }
-  function dvLgName(k) { if (k === "darts") return "World Darts"; var sp = dvSpOf(k); return sp ? sp[0] : LEAGUES[k] ? LEAGUES[k].name : ""; }
+  function dvLgName(k) { if (k === "darts") return "Darts"; var sp = dvSpOf(k); return sp ? sp[0] : LEAGUES[k] ? LEAGUES[k].name : ""; }
   function dvLgTag(k) { if (k === "darts") return "Darts"; var sp = dvSpOf(k); return sp ? sp[0] : LEAGUES[k] ? LEAGUES[k].tag || LEAGUES[k].name : ""; }
   function dvToday() { return state.date === todayInHome() ? games() : []; }
   function dvGo(k) { dv.tab = "home"; dv.lg = k || ""; dv.lgMore = false; renderNews(true); window.scrollTo(0, 0); }
@@ -953,15 +953,20 @@
     var mb = chip("More", dv.lgMore, function () { dv.lgMore = !dv.lgMore; keepScroll(renderNews); if (dv.lgMore) window.scrollTo(0, 0); }); mb.classList.add("dv-lgm"); mb.appendChild(el("i", "dv-chev")); mb.setAttribute("aria-expanded", dv.lgMore ? "true" : "false");
     return bar;
   }
-  // More: every league by sport, and each sport's own page
+  // More: every league by sport, and each sport's own page.
+  // 4.51.0 (DJ: "It's confusing this menu and having to select world darts instead of a pill"): only pills open a page. A sport's name is
+  // a plain heading; a sport with several leagues has an "All soccer" pill first
   function dvLgSheet() {
-    var o = dvBarOrder(), c = dvCard("dv-lgsh");
+    var o = dvBarOrder(), c = dvCard("dv-lgsh"), sport = function (name, pills) {
+      var row = el("div", "dv-lgrow"); c.appendChild(el("h4", "dv-lgsp", name));
+      pills.forEach(function (p) { var b = el("button", "csp-c dv-lgc" + (dv.lg === p[0] ? " on" : "")); b.type = "button"; b.setAttribute("data-lg", p[0]); b.appendChild(el("span", null, p[1])); if (o.live[p[0]]) b.appendChild(el("i", "dv-lgdot")); b.addEventListener("click", function () { dvGo(p[0]); }); row.appendChild(b); });
+      c.appendChild(row);
+    };
     DV_SPORTS.forEach(function (sp) {
-      var lgs = sp[1].filter(function (l) { return !!LEAGUES[l]; }); if (!lgs.length) return;
-      var hk = "sp:" + sp[0].toLowerCase(), h = el("button", "dv-lgsp" + (dv.lg === hk ? " on" : "")); h.type = "button"; h.appendChild(el("b", null, sp[0])); h.appendChild(el("span", null, lgs.length > 1 ? "All " + sp[0].toLowerCase() : "")); h.appendChild(icon("more")); h.addEventListener("click", function () { dvGo(hk); }); c.appendChild(h);
-      var row = el("div", "dv-lgrow"); lgs.forEach(function (lg) { var b = el("button", "csp-c dv-lgc" + (dv.lg === lg ? " on" : "")); b.type = "button"; b.setAttribute("data-lg", lg); b.appendChild(el("span", null, LEAGUES[lg].name)); if (o.live[lg]) b.appendChild(el("i", "dv-lgdot")); b.addEventListener("click", function () { dvGo(lg); }); row.appendChild(b); }); c.appendChild(row);
+      var k = sp[0].toLowerCase(), lgs = sp[1].filter(function (l) { return !!LEAGUES[l]; }); if (!lgs.length) return;
+      sport(sp[0], (lgs.length > 1 ? [["sp:" + k, "All " + k]] : []).concat(lgs.map(function (lg) { return [lg, LEAGUES[lg].name]; })));
     });
-    var dh = el("button", "dv-lgsp" + (dv.lg === "darts" ? " on" : "")); dh.type = "button"; dh.appendChild(el("b", null, "World Darts")); dh.appendChild(el("span", null, "")); dh.appendChild(icon("more")); dh.addEventListener("click", function () { dvGo("darts"); }); c.appendChild(dh);
+    sport("Darts", [["darts", "World Championship"]]);
     return c;
   }
   // under Home, a way into each league with something today

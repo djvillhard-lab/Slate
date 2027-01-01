@@ -497,11 +497,9 @@ html .dv-whos .dv-lgc.on:not(#_):not(#_):not(#_) { background: var(--accent-fill
 .dv-lgbar .dv-lgdot { position: absolute; top: 4px; right: 5px; margin: 0; width: 5px; height: 5px; }
 /* More: every league, grouped by sport, each sport's name opens its own page */
 .dv-card.dv-lgsh { gap: 6px; margin-top: 10px; }
-.dv-lgsp { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; }
-.dv-lgsp > b { font-size: 15px; font-weight: 800; }
-.dv-lgsp > span { flex: 1; font-size: 13px; font-weight: 700; color: var(--accent); }
-.dv-lgsp svg { width: 14px; height: 14px; color: var(--muted); }
-.dv-lgsp.on > b { color: var(--accent); }
+.dv-lgsp { margin: 8px 0 2px; color: var(--muted); font-size: 13px; font-weight: 800; }
+.dv .dv-lgsh .dv-lgc { height: 40px; font-size: 14px; }
+.dv-lgsh .dv-lgrow { padding-bottom: 12px; } .dv-lgsh .dv-lgrow:last-child { border-bottom: 0; padding-bottom: 4px; }
 .dv-lgrow { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--hair, var(--line)); }
 .dv-lgrow.end { border-bottom: 0; margin-bottom: 8px; }
 .dv-lgrow .dv-lgc { padding: 0 12px; }

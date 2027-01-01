@@ -6,6 +6,14 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.51.0 (Jan 1, 2027)
+TestFlight: 4.41.1, no new build (web only)
+
+What's new: the darts page on Explore is now built around the World Championship, and its recap runs day by day.
+- Today's matches come first. Then the recap goes in order from December 11, with the PDC's match highlights for every day, a single clip only for a real moment like the nine-darter, and all results one tap away. December 17's afternoon is the one session without a video.
+- World rankings go in parentheses after the name, like Stephen Bunting (15), anywhere they sit in a sentence or a list (DJ). Small numbers beside names on cards stay.
+- Explore, More: everything you can tap is now a pill (DJ: "It's confusing this menu"). Darts has a World Championship pill, and a sport with several leagues starts with a pill such as All soccer.
+
 ## 4.50.0 (Jan 1, 2027)
 TestFlight: 4.41.1, no new build (web only)
 

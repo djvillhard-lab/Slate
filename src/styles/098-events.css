@@ -183,13 +183,14 @@ html.iphone.bigtext .ev-tgl .nmw > .ev-fs { display: none; }   /* the biggest te
 .dt-mt { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; font-size: 14px; } .dt-mt + .dt-mt { border-top: 1px solid var(--hair); } .dt-mt small { display: block; color: var(--dim); font-size: 12px; font-weight: 700; } .dt-mt b { flex: none; }
 .badge.dt-fl { position: relative; background: none; box-shadow: none; overflow: visible; } .dt-fl img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; } .dt-fl.two img { inset: 0 auto auto 0; width: 70%; height: 70%; } .dt-fl.two img + img { inset: auto 0 0 auto; }
 .dt-may td span { font-weight: 800; } .dt-may .dt-2 td { border-top: 2px solid var(--dim); }
-/* 4.47.0: the world ranking by a darts player's name, wherever it sits in running text */
-.pd-row .v .rk, .dpl-t .rk, .dt-rd .rk { margin-right: 4px; font-style: normal; font-size: .82em; font-weight: 800; font-stretch: 80%; color: var(--muted); }
 /* Explore's World Darts page (210-darts-page.js) */
 .dt-lo { color: var(--accent); } .dt-lo svg { width: 32px; height: 32px; }
-.dt-nb { white-space: nowrap; } .dv-lgrow.dt-jump { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 8px 0 0; padding: 0; } .dt-jump .dv-lgc { justify-content: center; padding: 0 4px; } .dt-to { scroll-margin-top: calc(var(--dv-top, 0px) + 112px); }
-.dt-ch1 p, .dt-chp p, .dt-prep p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink); }
-.dt-chp h4, .dt-prep h4 { margin: 0 0 4px; font-size: 17px; font-weight: 800; line-height: 1.25; color: var(--ink); }
+.dt-nb { white-space: nowrap; } .dt-wc { gap: 4px; } .dt-wc h3 { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.15; font-stretch: 112%; color: var(--ink); } .dt-wc p { margin: 0; font-size: 15px; font-weight: 800; color: var(--ink); } .dt-wc > span { font-size: 13px; font-weight: 700; color: var(--muted); }
+.dt-dh { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; } .dt-dh b { font-size: 17px; font-weight: 800; color: var(--ink); } .dt-dh span { font-size: 13px; font-weight: 700; color: var(--muted); }
+.dt-res { align-self: flex-start; min-height: 44px; margin-bottom: -8px; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; } .dt-day .dt-rl { padding: 6px 0; border-top: 1px solid var(--hair); font-size: 14px; }
+.dv-lgrow.dt-jump { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 8px 0 0; padding: 0; } .dt-jump .dv-lgc { justify-content: center; padding: 0 4px; } .dt-to { scroll-margin-top: calc(var(--dv-top, 0px) + 112px); }
+.dt-day p, .dt-prep p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink); }
+.dt-prep h4 { margin: 0 0 4px; font-size: 17px; font-weight: 800; line-height: 1.25; color: var(--ink); }
 .dt-clips { display: grid; gap: 8px; margin-top: 10px; } .dt-clips.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .dt-clips:not(.two) .dt-clip { display: grid; grid-template-columns: minmax(0, min(46%, 240px)) minmax(0, 1fr); align-items: center; gap: 10px; }
 .dt-clip { cursor: pointer; } .dt-clip .lp-vm b { font-size: 14px; font-weight: 800; line-height: 1.25; } .dt-clip .lp-vm span { font-size: 12px; font-weight: 700; color: var(--muted); }
