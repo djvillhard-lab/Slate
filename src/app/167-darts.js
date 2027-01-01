@@ -28,15 +28,40 @@
   function dartsLast(n) { return / or |^Winner/.test(n) ? n : n.split(" ").slice(1).join(" ").replace(/^Lok /, ""); }
   // ---- the players' photos (4.63.0, DJ: "Add headshots for darts players"): TheSportsDB's, through worker/photos.js, the way soccer's work
   // (090-box-data.js). Found by exact name among darts players only; the flag stays in the corner, and fills the spot when there's no photo
-  var DP_CLUB = "PDC darts", DP_FIT = {}, dpT = null;
-  function dartsPic(b, n, color, big) { b.classList.add("dt-hs"); b.dataset.dface = n; if (color) b.style.setProperty("--dfc", color); if (big) b.dataset.big = "1"; dartsPicPut(b); if (!(n in (socPhotos[DP_CLUB] || {})) && !dpT) dpT = setTimeout(function () { dpT = null; dartsPics(); }, 60); }
+  // 4.65.8 (DJ: "The darts player headshots are glitching"): each face is cut out once and then painted, not loaded, every time a card is drawn again,
+  // so it's there in the same frame (an <img> made again on each redraw comes up empty for a moment on iPhone). Small copies are kept on the phone
+  var DP_CLUB = "PDC darts", DP_CV = {}, DP_GET = {}, DP_KEY = "slate-darts-pics", DP_KEPT = {}, dpT = null;
+  function dpCanvas(px) { var c = document.createElement("canvas"); c.width = c.height = px; return c; }
+  function dpPaint(to, from) { var x = to.getContext("2d"); x.clearRect(0, 0, to.width, to.height); x.imageSmoothingQuality = "high"; x.drawImage(from, 0, 0, to.width, to.height); return to; }
+  function dpAll(n, f) { Array.prototype.forEach.call(document.querySelectorAll("[data-dface]"), function (b) { if (b.dataset.dface === n) f(b); }); }
+  // the face as a square: framed by socFace; a cut-out it can't read starts at the top of the head; a plain photo is cut from near its top
+  function dpCut(im) {
+    var w = im.naturalWidth, h = im.naturalHeight, f = socFace(im), q = f && { x: f.x * w, y: f.y * h, w: f.s * w, h: f.s * h }, out = dpCanvas(252);
+    if (!q) {
+      var N = 96, t = dpCanvas(N), d, y = 0, a = 0, k = 0, m = Math.min(w, h); t.getContext("2d").drawImage(im, 0, 0, N, N); d = t.getContext("2d").getImageData(0, 0, N, N).data;
+      if (d[3] < 110) { for (var z = 0; z < N * N && (!k || z < (y + 8) * N); z++) if (d[z * 4 + 3] > 110) { if (!k) y = z / N | 0; a += z % N; k++; } }
+      if (k) { m *= 0.46; q = { x: Math.max(0, Math.min(w - m, a / k / N * w - m / 2)), y: y / N * h, w: m, h: m }; } else q = { x: (w - m) / 2, y: (h - m) * 0.08, w: m, h: m };
+    }
+    var g = out.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(im, q.x, q.y, q.w, q.h, 0, 0, 252, 252); return out;
+  }
+  try { DP_KEPT = JSON.parse(localStorage.getItem(DP_KEY) || "{}") || {}; } catch (e) { DP_KEPT = {}; }
+  Object.keys(DP_KEPT).forEach(function (n) { if (!/^data:image\/png/.test(DP_KEPT[n])) return; var im = new Image(); im.onload = function () { if (!DP_CV[n]) { DP_CV[n] = dpPaint(dpCanvas(96), im); dpAll(n, dartsPicPut); } }; im.src = DP_KEPT[n]; });
+  function dpKeep(n) {
+    try { var o = {}; o[n] = dpPaint(dpCanvas(96), DP_CV[n]).toDataURL("image/png"); Object.keys(DP_KEPT).forEach(function (k) { if (k !== n && Object.keys(o).length < 10) o[k] = DP_KEPT[k]; }); DP_KEPT = o; localStorage.setItem(DP_KEY, JSON.stringify(o)); } catch (e) {}
+  }
+  function dpLoad(n, src) {
+    if (DP_GET[n]) return; DP_GET[n] = 1;
+    var im = new Image(), tries = 0;
+    im.onload = function () { try { DP_CV[n] = dpCut(im); } catch (e) { return; } DP_GET[n] = 2; dpAll(n, dartsPicPut); dpKeep(n); };
+    im.onerror = function () { if (++tries === 1) setTimeout(function () { im.src = src; }, 8000); else { DP_GET[n] = 3; dpAll(n, dartsPicPut); } };
+    im.src = src.replace(/%2Fsmall$/, "%2Fmedium");
+  }
+  function dartsPic(b, n, color) { b.classList.add("dt-hs"); b.dataset.dface = n; if (color) b.style.setProperty("--dfc", color); dartsPicPut(b); if (!(n in (socPhotos[DP_CLUB] || {})) && !dpT) dpT = setTimeout(function () { dpT = null; dartsPics(); }, 60); }
   function dartsPicPut(b) {
-    var src = (socPhotos[DP_CLUB] || {})[b.dataset.dface]; if (!src || b.querySelector(".soc-ph")) return;
-    var box = el("span", "soc-ph"), im = el("img"), fit = function (f) { if (f) { im.className = "face"; im.style.width = im.style.height = (100 / f.s) + "%"; im.style.left = (-100 * f.x / f.s) + "%"; im.style.top = (-100 * f.y / f.s) + "%"; } b.classList.add("pic"); };
-    im.alt = ""; if (src in DP_FIT) fit(DP_FIT[src]);   // seen already: in place at once, so a redraw doesn't flash the flag
-    else im.onload = function () { fit(DP_FIT[src] = socFace(im)); };
-    im.onerror = function () { box.remove(); b.classList.remove("pic"); };
-    im.src = b.dataset.big ? src.replace(/%2Fsmall$/, "%2Fmedium") : src; box.appendChild(im); b.appendChild(box);
+    var n = b.dataset.dface, src = (socPhotos[DP_CLUB] || {})[n], cv = DP_CV[n], box = b.querySelector(".soc-ph"); if (!src) return;
+    dpLoad(n, src); var on = !!cv || DP_GET[n] !== 3; b.classList.toggle("pic", on); if (!on) { if (box) box.remove(); return; }   // the flag goes to its corner once, not when the photo lands
+    if (!box) { box = el("span", "soc-ph"); box.appendChild(dpCanvas(252)); b.appendChild(box); }
+    if (cv) dpPaint(box.firstChild, cv);
   }
   function dartsPics() {
     var all = document.querySelectorAll("[data-dface]"), want = []; Array.prototype.forEach.call(all, function (b) { dartsPicPut(b); if (want.indexOf(b.dataset.dface) === -1) want.push(b.dataset.dface); });
@@ -362,7 +387,7 @@
     var on = evIsFav("darts", n), fb = el("button", "plr-fol"); fb.type = "button"; fb.setAttribute("aria-pressed", on ? "true" : "false"); fb.appendChild(icon(on ? "star" : "star-o")); fb.appendChild(document.createTextNode(on ? "Your player" : "Star"));
     fb.addEventListener("click", function () { dartsStar(n); render(); dartsPlDraw(); }); bar.appendChild(fb); sh.appendChild(bar);
     var head = el("div", "plr-head"), face = el("div", "plr-face dpl-face"), hm = el("div"), h = el("h3", null, n); h.id = "plr-title";
-    if (cc) { var im = el("img"); im.alt = ""; im.src = "https://a.espncdn.com/i/teamlogos/countries/500/" + cc + ".png"; face.appendChild(im); } else face.appendChild(svgIcon(RL_DARTS, false)); dartsPic(face, n, "", true);
+    if (cc) { var im = el("img"); im.alt = ""; im.src = "https://a.espncdn.com/i/teamlogos/countries/500/" + cc + ".png"; face.appendChild(im); } else face.appendChild(svgIcon(RL_DARTS, false)); dartsPic(face, n);
     hm.appendChild(h); if (d.nick) hm.appendChild(el("p", "plr-sub", "\u201c" + d.nick + "\u201d"));
     if (rk) hm.appendChild(el("p", "plr-bio", "No. " + rk.r + " in the world")); head.appendChild(face); head.appendChild(hm); sh.appendChild(head);
     // this year's World Championship: Slate's own list (with live scores) from the third round, the page's for the rounds before

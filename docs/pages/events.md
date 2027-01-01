@@ -152,6 +152,8 @@ day's `lineup.added` with the games; `computeSlate` skips `ev-` ids (they aren't
   answers (Jan 1): never buy it; if it starts answering 402 the row just goes away, and live scores fall back to Wikipedia. Tested alternative: none; OddsPapi's free plan (250 reads a month, DraftKings listed) would need DJ to sign up.
 - 4.63.0 (DJ: "Add headshots for darts players"): `dartsPic` (167-darts.js) puts a TheSportsDB photo over the flag on cards (`tglBadge`), the matchup poster and the player page; the flag moves to the corner, or stays when there's no photo.
   Same path as soccer: `/api/photos?team=PDC darts` (worker/photos.js, exact name, one darts player only), `socPhotoGet`, framed by `socFace`. About 10 lookups every 3 minutes, so the rankings list and the bracket don't ask.
+- 4.65.8 (DJ: "The darts player headshots are glitching"): faces are cut once (`dpCut`) and painted onto a canvas on every redraw (`dartsPicPut`), never a new `<img>`; 96px copies stay in localStorage `slate-darts-pics` (10 at most).
+  Not seen in the cloud browser, only reasoned from how iPhones load images; ask DJ for a recording if it comes back.
 - 4.48.0 (DJ: "Include world rankings by players"): the small number by a darts name is the WORLD RANKING everywhere (`p.r`, `m.r`; Bzzoiro's list, read once a day, kept in `darts/ranks3`),
   never the seed; a seed is only written out (one-liners, the tape's Seed row). Rankings in Standings = Bzzoiro's live order with money and moves from the PDC's Nov 29 list on Wikipedia.
   Holding a darts card opens Full matchup (`lpArm` in 150-game-row.js, shared with game cards). Fixed: the "game that's gone goes back a page" check in 070-navigation.js sent Full matchup
