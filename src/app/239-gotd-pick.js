@@ -15,16 +15,18 @@
     var t = todayInHome(), ps = gpSaved();
     if (state.date === t && state.slate) { var id = (state.slate.gotd || {}).id, g = id && games().filter(function (x) { return x.id === id; })[0]; gp.lock = g ? { day: t, at: Date.parse(g.start) } : null; }
     var o = (gp.open || []).filter(function (x) { return !ps[x.day] && (x.day > t || (x.day === t && gp.lock && gp.lock.day === t && gp.lock.at > Date.now())); }); 
-    // every open day has a pick: the row stays, read, with what was chosen and the way to change it (DJ, Jan 1: "Game of the day selection not in my alerts")
+    // every open day has a pick: the row stays, read, with tomorrow's pick (DJ, Jan 1: "Game of the day selection not in my alerts")
     if (!o.length) {
-      var ks = Object.keys(ps).filter(function (k) { return k > t || (k === t && gp.lock && gp.lock.day === t && gp.lock.at > Date.now()); }).sort();
-      return { done: true, t: GP_NAME, s: ks.length ? ks.map(function (k) { var n = gpDayName(k); return (/^To/.test(n) ? n : fmtDate(k, { weekday: "long" })) + ": " + ps[k].name; }).join("\n") + "\nTap to change one." : "Tap to see the next few days.", go: function () { gpOpen(ks[0]); } };
+      var tm = shiftDate(t, 1);   // tomorrow's alone (DJ, Jan 1: "Just show tomorrow previews"); the picker has the rest
+      return { done: true, t: GP_NAME, s: ps[tm] ? "Tomorrow: " + gpPair(ps[tm]) : "Tap to see the next few days.", go: function () { gpOpen(tm); } };
     }
     var w = o.filter(function (x) { return x.was; })[0], d = (w || o[0]).day, nm = gpDayName(d);
     return { tokens: o.map(function (x) { return x.day + (x.was ? ":" + x.was.id : ""); }), t: GP_NAME,
-      s: w ? "Your pick for " + (/^To/.test(nm) ? nm.toLowerCase() : nm) + ", " + w.was.name + ", moved or was postponed." + (o.length > 1 ? " " + o.length + " days to choose." : "") : o.length === 1 ? "Choose " + (/^To/.test(nm) ? nm.toLowerCase() : fmtDate(d, { weekday: "long" })) + "'s game, or keep Slate's." : "To choose: " + o.map(function (x) { var n = gpDayName(x.day); return /^To/.test(n) ? n.toLowerCase() : fmtDate(x.day, { weekday: "long" }); }).join(", ").replace(/, ([^,]*)$/, " and $1") + ".",
+      s: w ? "Your pick for " + (/^To/.test(nm) ? nm.toLowerCase() : nm) + ", " + gpPair(w.was) + ", moved or was postponed." + (o.length > 1 ? " " + o.length + " days to choose." : "") : o.length === 1 ? "Choose " + (/^To/.test(nm) ? nm.toLowerCase() : fmtDate(d, { weekday: "long" })) + "'s game, or keep Slate's." : "To choose: " + o.map(function (x) { var n = gpDayName(x.day); return /^To/.test(n) ? n.toLowerCase() : fmtDate(x.day, { weekday: "long" }); }).join(", ").replace(/, ([^,]*)$/, " and $1") + ".",
       go: function () { gpOpen(d); } };
   }
+  // a saved pick in short names: "Texas at Wake Forest", and soccer home first, "Arsenal vs. Chelsea"
+  function gpPair(p) { var x = String(p.name || "").split(" at "); if (x.length !== 2) return p.name || ""; return SOCCER[String(p.id).split("-")[0]] ? dvShort(x[1]) + " vs. " + dvShort(x[0]) : dvShort(x[0]) + " at " + dvShort(x[1]); }
   // asked whenever the bell is drawn (bellPaint), at most every 30 minutes; a failed ask waits a minute
   function gpLoad() {
     if (!gp || !isAdmin() || !slatePass() || gp.asking || Date.now() - (gp.at || 0) < (gp.open ? 1800000 : 60000)) return; gp.asking = true;

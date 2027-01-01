@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<!-- Built by build.py from src/. Don't edit this file: edit src/, then run python3 build.py (sha 8e08869744ea) -->
+<!-- Built by build.py from src/. Don't edit this file: edit src/, then run python3 build.py (sha a3e77a407de6) -->
 <html lang="en" data-look="dark">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-kLasNc05K711sdyv4zFVPtMrOZuAvbgkE9xoS/0MtmQ=' 'sha256-rN1DBFf/TLMdR7RC0ZWlMbL63OldXn1PiGblSbVnFgs=' 'sha256-DET4AbQ6Bnp8dl/D22+bj+6hoGHmF/iPU5gZBM278PY=' 'sha256-M226PNl1SoQIGlGOvdtZRt2vtI8qsVjHsxfvbrJOaWs=' 'sha256-WsmwAQQdjUos0qpXeuGgILnGV5tRw6ECouPFsxg/z8g=' 'sha256-pKfPxEg12ygoUPnO7dY4Uj25pnxvSJaYpINpwzsSdqk=' 'sha256-EmT+DNd0aav8fY/eXkVJsvmZwclIjcrd2iSBULmin0s=' 'sha256-ZJ5JxGESzvy82ztzxh8bEH8jGEn7Ko9joZwUlZCx7rQ=' 'sha256-EA9w5RZ508Gm42gmSrEsyz9J73O5A2KN9RndnaWmXJQ='">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-kLasNc05K711sdyv4zFVPtMrOZuAvbgkE9xoS/0MtmQ=' 'sha256-rN1DBFf/TLMdR7RC0ZWlMbL63OldXn1PiGblSbVnFgs=' 'sha256-Oas8ftVyPw4zZXT1KXr7UIYIWmKuFVINpPP7Vrwj7FY=' 'sha256-LAoOp9W0qEy20dTfD6tab8ttQAspKYNOMUrnMdRJHKk=' 'sha256-WsmwAQQdjUos0qpXeuGgILnGV5tRw6ECouPFsxg/z8g=' 'sha256-pKfPxEg12ygoUPnO7dY4Uj25pnxvSJaYpINpwzsSdqk=' 'sha256-EmT+DNd0aav8fY/eXkVJsvmZwclIjcrd2iSBULmin0s=' 'sha256-ZJ5JxGESzvy82ztzxh8bEH8jGEn7Ko9joZwUlZCx7rQ=' 'sha256-PdBYhRPeMNyUwkb7wxF/9TYiyzvKNb76Tvsae/HSkkQ='">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#121821">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -105,8 +105,8 @@ var known=(function(){try{return localStorage.getItem("slate-user");}catch(e){re
 if(!w||!w.wrong)return;forgetInApp();try{localStorage.removeItem("slate-pass");localStorage.removeItem("slate-user");}catch(e){}try{sessionStorage.setItem("slate-gate-msg","That passcode didn't work. Check it and try again.");}catch(e){}location.reload();});if(!known)ready=Promise.race([check,new Promise(function(res){setTimeout(res,6000);})]);}else{try{localStorage.removeItem("slate-user");}catch(e){}}
 var db={doc:doc,collection:function(c){return{doc:function(id){return doc(c+"/"+id);}};}};var user={id:function(){return Promise.resolve("dj");},isOwner:function(){return Promise.resolve(!!pass());}};window.claude={use:function(k){return ready.then(function(){return k==="db"?db:k==="user"?user:null;});}};})();
 </script>
-<script>window.SLATE_CHANGES = "## 4.78.3 (Jan 1, 2027)\nTestFlight: 4.52.0, no new build (web only)\n\nOnly DJ's account:\n- The Game of the day alert is called Game of the Day Picks, in the bell, the picker and Settings (DJ: \"Just call it Game of the Day Picks\"). The line under it says what's picked or still to choose.\n\n";</script>
-<script>window.SLATE_BUILD = "20270101165428";
+<script>window.SLATE_CHANGES = "## 4.78.4 (Jan 1, 2027)\nTestFlight: 4.52.0, no new build (web only)\n\nOnly DJ's account:\n- Game of the Day Picks shows only tomorrow's game, on one line with short team names, like \"Tomorrow: Texas at Wake Forest\" (DJ: \"Just show tomorrow previews\"). The picker still has every day.\n\n";</script>
+<script>window.SLATE_BUILD = "20270101165806";
 window.SLATE_PANE = (function () { try { var m = /[?&]pane=([ab])\b/.exec(location.search); return m && window.parent !== window ? m[1] : ""; } catch (e) { return ""; } })();
 (function () {
   var last = 0;
@@ -701,7 +701,7 @@ html.cu-on,html.cu-on body{overflow:hidden}.cu{position:fixed;inset:0;z-index:89
 <script>
 (function () {
 "use strict"
-var SLATE_VERSION = "4.78.3"
+var SLATE_VERSION = "4.78.4"
 var e="America/Chicago"
 var r=["St. Louis Blues","St. Louis Cardinals","Manchester United","St. Louis City SC"]
 var i={nfl:{tag:"NFL",name:"NFL",hrs:3.5},nba:{tag:"NBA",name:"NBA",hrs:2.5},nhl:{tag:"NHL",name:"NHL",hrs:2.75},mlb:{tag:"MLB",name:"MLB",hrs:3},mls:{tag:"MLS",name:"MLS",hrs:2},epl:{tag:"EPL",name:"Premier League",hrs:2},ucl:{tag:"UCL",name:"Champions League",hrs:2},uel:{tag:"UEL",name:"Europa League",hrs:2},facup:{tag:"FA",name:"FA Cup",hrs:2},laliga:{tag:"LIGA",name:"La Liga",hrs:2},seriea:{tag:"SA",name:"Serie A",hrs:2},bundesliga:{tag:"BUN",name:"Bundesliga",hrs:2},ligue1:{tag:"L1",name:"Ligue 1",hrs:2},intl:{tag:"INTL",name:"International",hrs:2},ncaaf:{tag:"CFB",name:"College Football",hrs:3.5,college:true},ncaam:{tag:"CBB",name:"College Hoops",hrs:2.25,college:true},ncaaw:{tag:"WCBB",name:"Women's Hoops",hrs:2.25,college:true},wnba:{tag:"WNBA",name:"WNBA",hrs:2.25}}
@@ -24889,11 +24889,12 @@ function gpBell(){if(!Xc||!isAdmin()||!slatePass())return null
 var e=todayInHome(),r=gpSaved()
 if(O.date===e&&O.slate){var i=(O.slate.gotd||{}).id,o=i&&games().filter(function(e){return e.id===i})[0]
 Xc.lock=o?{day:e,at:Date.parse(o.start)}:null}var l=(Xc.open||[]).filter(function(i){return!r[i.day]&&(i.day>e||i.day===e&&Xc.lock&&Xc.lock.day===e&&Xc.lock.at>Date.now())})
-if(!l.length){var s=Object.keys(r).filter(function(r){return r>e||r===e&&Xc.lock&&Xc.lock.day===e&&Xc.lock.at>Date.now()}).sort()
-return{done:true,t:_c,s:s.length?s.map(function(e){var i=gpDayName(e)
-return(/^To/.test(i)?i:fmtDate(e,{weekday:"long"}))+": "+r[e].name}).join("\n")+"\nTap to change one.":"Tap to see the next few days.",go:function(){gpOpen(s[0])}}}var u=l.filter(function(e){return e.was})[0],p=(u||l[0]).day,h=gpDayName(p)
-return{tokens:l.map(function(e){return e.day+(e.was?":"+e.was.id:"")}),t:_c,s:u?"Your pick for "+(/^To/.test(h)?h.toLowerCase():h)+", "+u.was.name+", moved or was postponed."+(l.length>1?" "+l.length+" days to choose.":""):l.length===1?"Choose "+(/^To/.test(h)?h.toLowerCase():fmtDate(p,{weekday:"long"}))+"'s game, or keep Slate's.":"To choose: "+l.map(function(e){var r=gpDayName(e.day)
-return/^To/.test(r)?r.toLowerCase():fmtDate(e.day,{weekday:"long"})}).join(", ").replace(/, ([^,]*)$/," and $1")+".",go:function(){gpOpen(p)}}}function gpLoad(){if(!Xc||!isAdmin()||!slatePass()||Xc.asking||Date.now()-(Xc.at||0)<(Xc.open?18e5:6e4))return
+if(!l.length){var s=shiftDate(e,1)
+return{done:true,t:_c,s:r[s]?"Tomorrow: "+gpPair(r[s]):"Tap to see the next few days.",go:function(){gpOpen(s)}}}var u=l.filter(function(e){return e.was})[0],p=(u||l[0]).day,h=gpDayName(p)
+return{tokens:l.map(function(e){return e.day+(e.was?":"+e.was.id:"")}),t:_c,s:u?"Your pick for "+(/^To/.test(h)?h.toLowerCase():h)+", "+gpPair(u.was)+", moved or was postponed."+(l.length>1?" "+l.length+" days to choose.":""):l.length===1?"Choose "+(/^To/.test(h)?h.toLowerCase():fmtDate(p,{weekday:"long"}))+"'s game, or keep Slate's.":"To choose: "+l.map(function(e){var r=gpDayName(e.day)
+return/^To/.test(r)?r.toLowerCase():fmtDate(e.day,{weekday:"long"})}).join(", ").replace(/, ([^,]*)$/," and $1")+".",go:function(){gpOpen(p)}}}function gpPair(e){var r=String(e.name||"").split(" at ")
+if(r.length!==2)return e.name||""
+return Qt[String(e.id).split("-")[0]]?dvShort(r[1])+" vs. "+dvShort(r[0]):dvShort(r[0])+" at "+dvShort(r[1])}function gpLoad(){if(!Xc||!isAdmin()||!slatePass()||Xc.asking||Date.now()-(Xc.at||0)<(Xc.open?18e5:6e4))return
 Xc.asking=true
 gpAsk({action:"picks"},function(e,r){Xc.asking=false
 Xc.at=Date.now()
