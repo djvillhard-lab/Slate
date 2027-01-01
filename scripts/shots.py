@@ -560,6 +560,8 @@ def main():
                     page.wait_for_timeout(1200)
                     if r is not None: print(r)  # whatever the script returns (e.g. computed styles)
                 for n, js in enumerate(steps):
+                    sz = re.match(r"size (\d+)x(\d+)(?: (\d+))?\s*", js)  # "size 951x669 1500": fold, unfold or turn the phone without reloading, then wait that many ms (the rest of the piece is JS)
+                    if sz: page.set_viewport_size({"width": int(sz[1]), "height": int(sz[2])}); page.wait_for_timeout(int(sz[3] or 1500)); js = js[sz.end():] or "void 0"
                     r = page.evaluate(js); f = os.path.join(OUT, f"{re.sub(r'[^A-Za-z0-9]+', '-', pg).strip('-')}{'-' + name if name else ''}-{size}-s{n}.png"); page.screenshot(path=f); print(f"  step {n}: {r if r is not None else ''}")
                 wide = max([page.evaluate("document.scrollingElement.scrollWidth - innerWidth")] + [fr.evaluate("document.scrollingElement.scrollWidth - innerWidth") for fr in page.frames[1:] if "pane=" in fr.url])
                 path = os.path.join(OUT, f"{re.sub(r'[^A-Za-z0-9]+', '-', pg).strip('-')}{'-' + name if name else ''}-{size}{'-' + text if text else ''}{'-' + look if look else ''}{'-' + font if font else ''}{('-yesterday' if tomorrow == 'prev' else '-tomorrow') if tomorrow else ''}.png")

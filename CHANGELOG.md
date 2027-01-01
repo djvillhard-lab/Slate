@@ -6,6 +6,16 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.44.7 (Dec 31, 2026)
+TestFlight: 4.41.1, no new build (web only)
+
+What's new: unfolding the Duo sets the page up properly (DJ: "unfolding oftentimes keeps old buttons and navigation and splitting to two pages doesn't work well").
+- Two pages split at the fold right away. Slate was still using the middle of the folded screen, so one page could come up as a thin strip with its buttons on top of each other.
+- Text and names fit their page again after you unfold. They could stay tiny or cut off.
+- Folding and unfolding with two pages keeps each page on its own side, a game or Live feed too. The sides used to swap every time.
+- The day you're on, Standings and Stats come along when you fold or unfold.
+- Live feed, unfolded: the Focus button is beside the layout button. It was hidden under it.
+
 ## 4.44.6 (Dec 31, 2026)
 - **Live feed: the score header stays still when you swipe between games.** Only the plays slide; the score, clock and teams change in place. In Focus view the field does the same. If you had scrolled down, the next game opens on its newest plays with the header where it was.
 - **Live updates no longer make the page jump to the top and back** while you're scrolled down, which made the header flicker.

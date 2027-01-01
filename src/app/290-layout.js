@@ -13,7 +13,17 @@
     var iw = window.innerWidth, ih = window.innerHeight, base = 0;
     if (!(iw > ih)) return 0;
     // the iPhone app knows exactly where the screen's middle (the fold) falls on the page: use that
-    if (typeof nativeFoldX === "number" && nativeFoldX > 0) return Math.round(nativeFoldX - iw / 2 + (Number(state.foldNudge) || 0));
+    // 4.44.7 (DJ, Dec 31: "splitting to two pages doesn't work well" after unfolding): the app also sends this while the phone
+    // is folded (233, the middle of the cover screen), and its new number comes at least 0.4s after the unfold, sometimes
+    // still measured on the old screen. Used on the open screen it made one page a thin strip. The fold is always close to the
+    // middle, so a number far from it belongs to the other screen: until the right one comes, use the last good one for this
+    // width, or the middle (the app's page covers the whole screen; beside iOS's sidebar the fold is half a column right).
+    if (NATIVE && NATIVE.platform !== "preview") {
+      var fk = "slate-fold-" + iw, off = nativeFoldX - iw / 2, ok = typeof nativeFoldX === "number" && nativeFoldX > 0 && Math.abs(off) <= iw * 0.08;
+      try { if (ok) localStorage.setItem(fk, String(off)); else { var kept = localStorage.getItem(fk); off = kept === null ? NaN : Number(kept); } } catch (e) { if (!ok) off = NaN; }
+      if (!isFinite(off)) off = document.documentElement.hasAttribute("data-side") ? 42 : 0;
+      return Math.round(off + (Number(state.foldNudge) || 0));
+    }
     var sw = Math.max(screen.width || 0, screen.height || 0);
     if (sw && Math.abs(sw - iw) <= 2) base = 0;
     else if (sw > iw && sw < iw * 1.3) base = sw / 2 - iw / 2;
@@ -21,6 +31,10 @@
     return Math.round(base + (Number(state.foldNudge) || 0));
   }
   function applyLayout(force) {
+    // 4.44.7: while Slate is off screen iOS resizes the page for its own pictures of the app; that must not fold or unfold
+    // it (each round reloads both pages and loses their place). It is measured again when Slate is back on screen.
+    if (applyLayout.ran && document.hidden) return;
+    applyLayout.ran = true;
     var root = document.documentElement, split = !PANE && deviceMode() === "duo" && mqSplit.matches, big = !PANE && mqBig.matches;
     // 3.80.0: unfolded, the screen holds two panes that each run their own page (292-panes.js); this copy of the page
     // waits behind them, laid out like the folded phone, and comes back when the phone is folded
@@ -94,7 +108,7 @@
   }
   setInterval(checkShort, 3000);
   window.addEventListener("orientationchange", refit);
-  document.addEventListener("visibilitychange", function () { if (!document.hidden) refit("same"); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) { applyLayout(); refit("same"); } });
   window.addEventListener("pageshow", function () { refit("same"); });
   window.addEventListener("focus", function () { refit("same"); });
   if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener("change", refit);

@@ -47,7 +47,9 @@
       if (r.width < 20 || r.bottom > window.innerHeight + 1) return;
       // the left page of two (288-panes.js): Back is in the bottom LEFT corner there, so the button goes on its other side, past the layout button
       var railL = root.classList.contains("pn-rail") && root.classList.contains("pn-left");
-      var rr = Math.round((railL ? window.innerWidth - r.right - 8 - 64 - m.width : window.innerWidth - r.left + 8) * k) + "px", bb = Math.round((window.innerHeight - r.bottom) * k) + "px";
+      // anywhere else on the open Duo the layout button stands beside Back, so this one goes past it (4.44.7: it sat under it)
+      var lay = document.getElementById("n3-lay2"), lr = lay && !lay.hidden && lay.offsetWidth ? lay.getBoundingClientRect() : null, edge = lr && lr.width && lr.left < r.left ? lr.left : r.left;
+      var rr = Math.round((railL ? window.innerWidth - r.right - 8 - 64 - m.width : window.innerWidth - edge + 8) * k) + "px", bb = Math.round((window.innerHeight - r.bottom) * k) + "px";
       if (btn.style.getPropertyValue("--fdc-r") !== rr) btn.style.setProperty("--fdc-r", rr);
       if (btn.style.getPropertyValue("--fdc-b") !== bb) btn.style.setProperty("--fdc-b", bb);
     }

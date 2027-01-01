@@ -14,7 +14,7 @@
   // Buttons that are not on a page (the iPhone app's own, the Labs sidebar) work the page touched last: pnAct().
   var PN = { on: false, el: null, frames: {}, left: "a", drag: null, routes: {} };
   var PN_KEY = "slate-panes";
-  var PN_PAGES = [["lineup", "Tonight's Slate"], ["games", "All games"], ["moments", "Box Office"], ["news", "News"], ["teams", "Teams"], ["settings", "Settings"]];
+  var PN_PAGES = [["lineup", "Tonight's Slate"], ["games", "All games"], ["moments", "Box Office"], ["news", "News"], ["teams", "Teams"], ["standings", "Standings"], ["stats", "Stats"], ["settings", "Settings"]];
   // the settings both sides share: when one side saves, the other side (and the host) take the same values,
   // so neither one later saves an old copy over the change
   var PN_SET_KEYS = ["teams", "look", "accent", "textSize", "textSizeWide", "font", "device", "navPos", "watchVia", "foldNudge", "rules", "tickerLeague", "showScores", "hiddenLeagues", "gamesOrder", "players", "teamOrder", "pvStyle", "slateSort", "slateLgOrder", "slateFold", "walRules", "newsletters", "notify"];
@@ -26,7 +26,7 @@
   }
   function pnOther(id) { return id === "a" ? "b" : "a"; }
   function pnWin(id) { var f = PN.frames[id]; try { return f && f.contentWindow && f.contentWindow.SlateApp ? f.contentWindow : null; } catch (e) { return null; } }
-  function pnSave() { try { sessionStorage.setItem(PN_KEY, JSON.stringify({ left: PN.left, routes: PN.routes, lock: !!PN.lock })); } catch (e) {} }
+  function pnSave() { try { sessionStorage.setItem(PN_KEY, JSON.stringify({ left: PN.left, routes: PN.routes, lock: !!PN.lock, from: PN.from || "", days: PN.days || null, today: todayInHome(), two: !PN.full && !PN.beside })); } catch (e) {} }
   // ---- 3.141.0 (DJ, Nov 25: "B plus the bar button"): full-screen pages on the unfolded Duo ----
   // A page opens across the whole screen (PN.full): the right side's frame is stretched over both halves and the other
   // frame waits hidden under it. Tapping a game, Live feed, team or story there opens it beside the page (PN.beside):
@@ -90,17 +90,24 @@
     // never the same page as the left (then All games, or the slate when the left is All games)
     // 3.141.0 (DJ): the front screen's page now opens on the right side, where the bar is, across the whole screen
     // unless that page was left in two pages; the other side keeps its last page for when two pages come back
-    var lr = pnRouteOf(), rr = PN.routes[PN.left];
-    if (PN.routes[pnOther(PN.left)] && PN.routes[pnOther(PN.left)] !== lr && !pnDetail(PN.routes[pnOther(PN.left)])) rr = PN.routes[pnOther(PN.left)];
-    if (!rr || rr === lr || pnDetail(rr) || !PN_PAGES.some(function (p) { return p[0] === rr; })) rr = lr === "games" ? "lineup" : "games";
-    PN.routes[pnOther(PN.left)] = lr; PN.routes[PN.left] = rr;
-    PN.full = pnWant(lr) !== "two";
-    state.menuOpen = false;
+    // 4.44.7: folded again before the last fold had put its page up? Then that page is still the one to open (PN.pend)
+    var pd = PN.pend, lr = pd ? pd.r : pnRouteOf(), day = pd && pd.day || state.date, two = typeof sv.two === "boolean" ? sv.two : pnPrefs().all === "two"; PN.pend = null;
+    // 4.44.7 (DJ, Dec 31): two pages come back as they were, also when picked on a game or Live feed (which the app-wide
+    // choice doesn't remember). The page the front screen showed goes back to the side it was
+    // folded from, and the other side keeps its page, a game or Live feed too. Before, the front page always went to the
+    // right, so every fold and unfold swapped the two sides
+    var back = two && sv.from === PN.left, fr = back ? PN.left : pnOther(PN.left), bk = pnOther(fr), rr = PN.routes[bk], was = PN.routes[fr];
+    if (!back && was && was !== lr && !pnDetail(was)) rr = was;
+    if (!rr || rr === lr || (pnDetail(rr) ? !back : !PN_PAGES.some(function (p) { return p[0] === rr; }))) rr = lr === "games" ? "lineup" : "games";
+    PN.routes[fr] = lr; PN.routes[bk] = rr;
+    var days = {}; days[fr] = day; days[bk] = back && sv.days && sv.today === todayInHome() && sv.days[bk] || day;
+    PN.full = !two;
+    state.menuOpen = false; N3.row = false; N3.filt = false;   // nothing left open behind the two pages to come back on the next fold
     document.documentElement.classList.add("panes");
     var box = el("div", "pn"); box.id = "panes";
     ["a", "b"].forEach(function (id) {
       var f = document.createElement("iframe"); f.className = "pn-frame"; f.id = "pn-" + id;
-      f.src = location.pathname + "?pane=" + id + "#go=" + encodeURIComponent(PN.routes[id] || "lineup");
+      f.src = location.pathname + "?pane=" + id + "#go=" + encodeURIComponent(PN.routes[id] || "lineup") + (days[id] !== todayInHome() ? "&day=" + days[id] : "");
       f.addEventListener("load", function () { pnMark(); setTimeout(pnMark, 500); setTimeout(pnAlign, 600); });
       PN.frames[id] = f; box.appendChild(f);
     });
@@ -122,13 +129,19 @@
   function exitPanes() {
     if (!PN.on) return;
     // DJ (Nov 17): folding shows the left side's page on the front screen
-    var keep = PN.full ? pnRight() : PN.left, lw = pnWin(keep), lr = PN.routes[keep] || "lineup";
-    try { if (lw && lw.SlateApp.paneRoute) lr = lw.SlateApp.paneRoute(); } catch (e) {}
+    var keep = PN.full ? pnRight() : PN.left, lr;
+    PN.days = {};
+    ["a", "b"].forEach(function (id) { var w = pnWin(id); try { if (w && w.SlateApp.paneRoute && PN.routes[id]) { PN.days[id] = JSON.parse(w.SlateApp.paneState()).date; PN.routes[id] = w.SlateApp.paneRoute(); } } catch (e) {} });
+    lr = PN.routes[keep] || "lineup"; var day = PN.days[keep]; PN.from = keep; PN.pend = { r: lr, day: day };
     PN.on = false; PN.drag = null; pnSave();
     if (PN.el) PN.el.remove(); PN.el = null; PN.frames = {};
     document.documentElement.classList.remove("panes");
     state.view = "lineup"; state.menuOpen = false; state.backTo = null; window.scrollTo(0, 0);
-    if (lr && lr !== "lineup") setTimeout(function () { pnGoTo(lr, openMatchup, openFeed, openTeam); window.scrollTo(0, 0); }, 0);
+    setTimeout(function () {
+      if (PN.on) return;   // opened again already: enterPanes took the page from PN.pend
+      PN.pend = null; if (day && day !== state.date) setDate(day);
+      if (lr !== "lineup") { pnGoTo(lr, openMatchup, openFeed, openTeam); window.scrollTo(0, 0); }
+    }, 0);
   }
   function pnPlace() {
     if (!PN.on) return;
@@ -325,15 +338,17 @@
     if (v === "game" && state.gameId) return "game:" + state.gameId;
     if (v === "team" && state.team && state.team.name) return "team:" + JSON.stringify([state.team.name, state.team.lg || ""]);
     if (PN_PAGES.some(function (p) { return p[0] === v; })) return v;
+    if (v === "notify" || v === "rules") return "settings";   // the pages inside Settings
     return "lineup";
   }
   // open a page by its short name (a game waits a few seconds for the day's games to load)
   function pnGoTo(r, openM, openF, openT) {
     var t = /^team:(.+)$/.exec(r || "");
     if (t) { try { var tt = JSON.parse(t[1]); openT(tt[0], tt[1] || ""); } catch (e) {} return; }
-    var m = /^(feed|game):(.+)$/.exec(r || ""), tries = 0;
+    var m = /^(feed|game):(.+)$/.exec(r || ""), tries = 0, v0 = state.view;
     if (m) {
       (function look() {
+        if (tries && (state.view !== v0 || PN.on)) return;   // moved on to another page while it was loading: stay there
         var g = games().filter(function (x) { return String(x.id) === m[2]; })[0];
         if (g) { if (m[1] === "feed" && feedOk(g)) openF(g); else openM(g); window.scrollTo(0, 0); return; }
         if (++tries < 30) setTimeout(look, 500);
@@ -351,6 +366,7 @@
     document.documentElement.classList.add("in-pane");
     var pnRoute = pnRouteOf;
     window.SlateApp.paneRoute = function () {
+      if (!pnReady()) return pnWantR;
       var r = pnRoute();
       try { var h = "#go=" + encodeURIComponent(r); if (location.hash !== h) history.replaceState(null, "", location.pathname + location.search + h); } catch (e) {}
       return r;
@@ -426,6 +442,18 @@
       window.SlateApp.newsStory = function () { try { window.parent.slatePaneWake(PANE, "story"); } catch (e) {} return ns0.apply(window.SlateApp, arguments); };
     }, 0);
     var pnStart = /[#&]go=([^&]+)/.exec(location.hash);
-    if (pnStart) setTimeout(function () { pnGo(decodeURIComponent(pnStart[1])); }, 0);
+    var pnDay = /[#&]day=(\d{4}-\d{2}-\d{2})/.exec(location.hash);   // the day the front screen was on
+    // ready: this side shows the page it was sent to. A game waits for the day's games; folding before that must not read the
+    // slate it still shows as the page to go back to
+    var pnWantR = pnStart ? decodeURIComponent(pnStart[1]) : "", pnT0 = Date.now(), pnUp = !pnWantR;
+    function pnReady() { return pnUp = pnUp || pnRoute() === pnWantR || state.view !== "lineup" || Date.now() - pnT0 > 15000; }
+    if (pnStart) setTimeout(function () { if (pnDay) setDate(pnDay[1]); pnGo(pnWantR); if (!/^(feed|game):/.test(pnWantR)) pnUp = true; }, 0);
+    // 4.44.7: this page's own width changed (the screen was still opening when it loaded, or the fold's place arrived
+    // late): fit the words and names to the new width. Before, a page that loaded narrow kept its tiny text
+    var pnW = window.innerWidth, pnWT = 0;
+    window.addEventListener("resize", function () {
+      clearTimeout(pnWT);
+      pnWT = setTimeout(function () { if (Math.abs(window.innerWidth - pnW) < 2) return; pnW = window.innerWidth; window.SlateApp.paneMark(); fitTitle($("title-t")); }, 150);
+    });
 
   }
