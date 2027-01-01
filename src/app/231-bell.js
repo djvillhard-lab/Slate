@@ -10,7 +10,7 @@
   // Every message comes from data its own feature loads; the best plays are asked for here too: this is where they open from.
   // Notes: docs/pages/bell.md.
 
-  // The release notes behind the list's one What's new row, and notes from DJ (a row each). Newest first, one line each, only what someone using Slate would want to know: new features, not
+  // The release notes behind the list's one Release notes row, and notes from DJ (a row each). Newest first, one line each, only what someone using Slate would want to know: new features, not
   // fixes, and nothing only DJ can see. A note from DJ gets dj: 1. ids are never reused.
   var BELL_NEWS = [
     { id: "compare", d: "2027-01-01", t: "Compare players", s: "Two players' seasons side by side, in every league. It's at the top of Stats." },
@@ -26,7 +26,7 @@
   function bellOn() { return n3On() && !!slatePass() && !smOn(); }
   function bellLoad() {
     var s = null; try { s = JSON.parse(localStorage.getItem(BELL_KEY) || "null"); } catch (e) {}
-    BELL.st = { at: (s && s.at) || {}, seen: (s && s.seen) || {}, fr: (s && s.fr) || {} };
+    BELL.st = { at: (s && s.at) || {}, seen: (s && s.seen) || {}, fr: (s && s.fr) || {}, nb: (s && s.nb) || 0 };
     return BELL.st;
   }
   function bellSave() { try { localStorage.setItem(BELL_KEY, JSON.stringify(BELL.st)); } catch (e) {} }
@@ -61,13 +61,15 @@
     if (upv) add("app:" + upv, "up", "iPhone app " + upv + " is ready", "Tap to update in TestFlight.", { go: function () { location.href = "itms-beta://"; } });
     if (tourFor() && !tourSeen() && !tour.open) add("tour:" + TOUR_REV, "tour", "A quick tour of Slate", "A quick walk through the app. Tap to start.", { nod: 1, go: function () { tourStart(false); } });
     var join = 0; try { join = +localStorage.getItem("slate-joined") || 0; } catch (e) {}
-    // DJ (Jan 1): "Make what's new just one alert and selecting opens the release notes." One row, new again when an entry is added
+    // DJ (Jan 1): "Make what's new just one alert and selecting opens the release notes." One row, unread again when an entry is added. It is always
+    // in the list, and someone new never gets it as an alert for what came before them (DJ: "Make release notes an option in alerts but don't alert new users of it")
     var news = null;
     BELL_NEWS.forEach(function (n) {
       var at = +new Date(n.d + "T00:00:00");
-      if (!(at > old && at > join - 86400000 && at <= now)) return;
-      if (n.dj) add("n:" + n.id, "dj", "From DJ: " + n.t, n.s, { at: at });
-      else if (!news) { news = n; add("n:" + n.id, "nw", "What's new in Slate", n.t + ", and more. Tap for the release notes.", { at: at, stay: 1, go: bellNotes }); }
+      if (n.dj) { if (at > old && at > join - 86400000 && at <= now) add("n:" + n.id, "dj", "From DJ: " + n.t, n.s, { at: at }); return; }
+      if (news || at > now) return; news = n;
+      var nk = "n:" + n.id; if (!st.nb) { st.nb = 1; dirty = true; if (at <= join) st.seen[nk] = 1; }   // joined before this rule came in
+      add(nk, "nw", "Release notes", (st.seen[nk] ? "What's new in Slate, newest first." : "New: " + n.t + ". Tap to read more."), { at: at, stay: 1, go: bellNotes });
     });
     if (dirty) bellSave();
     return out.map(function (o, i) { return [o, i]; }).sort(function (a, b) { return b[0].at - a[0].at || a[1] - b[1]; }).map(function (x) { return x[0]; });
@@ -83,7 +85,7 @@
     if (!BELL.rt && un.some(function (o) { return !BELL.rung[o.k]; })) BELL.rt = setTimeout(bellRing, 900);
   }
   function bellRing() {
-    BELL.rt = 0; if (BELL.open || document.hidden || !bellOn()) return;   // the next paint tries again
+    BELL.rt = 0; if (BELL.open || document.hidden || !bellOn() || wl.open) return;   // the next paint tries again
     var bs = [$("btn-bell"), $("l-btn-bell")].filter(function (b) { return b && b.getClientRects().length; }); if (!bs.length) return;
     var un = bellItems().filter(function (o) { return !BELL.st.seen[o.k] && !BELL.rung[o.k]; }); if (!un.length) return;
     un.forEach(function (o) { BELL.rung[o.k] = 1; });
@@ -92,6 +94,11 @@
     bs.forEach(function (b) { b.classList.add("bl-ring"); setTimeout(function () { b.classList.remove("bl-ring"); }, 1700); });
   }
   function bellSig(its) { return its.map(function (o) { return o.k + o.s + (BELL.st.seen[o.k] ? "" : "*"); }).join("|"); }
+  // setup is done (wlClose, 232-welcome.js): a new person starts with the release notes read. The next entry is their first alert
+  function bellCaughtUp() {
+    var st = BELL.st || bellLoad(), now = Date.now(), n = BELL_NEWS.filter(function (x) { return !x.dj && +new Date(x.d + "T00:00:00") <= now; })[0];
+    st.nb = 1; if (n) st.seen["n:" + n.id] = 1; bellSave(); bellPaint();
+  }
   function bellRead(ks) { ks.forEach(function (k) { BELL.st.seen[k] = 1; }); bellSave(); bellPaint(); if (FRD.data) frdDot(); }
   var BELL_IC = { fr: "M5.8 8a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0-6.4 0M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M18 8v6M15 11h6", pk: "M4 12.5l5 5L20 6.5", bp: "M7 5l12 7-12 7z", up: "M12 4v11M7 10l5 5 5-5M5 20h14",
     nw: "M12 3.5l2 6.5 6.5 2-6.5 2-2 6.5-2-6.5-6.5-2 6.5-2z", dj: "M4 10v4h3l8 4.5v-13L7 10zM18.5 9.5a4 4 0 0 1 0 5", tour: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M15.5 8.5l-2 5-5 2 2-5z" };
@@ -141,7 +148,7 @@
     BELL.sig = bellSig(its); bd.querySelector(".bl-all").hidden = !its.some(function (o) { return !BELL.st.seen[o.k]; });
     list.textContent = "";
     its.forEach(function (o) { list.appendChild(bellRow(o)); });
-    if (!its.length) list.appendChild(el("p", "ssg-empty", "Nothing new. Friend requests, picks reminders and what's new in Slate show up here."));
+    if (!its.length) list.appendChild(el("p", "ssg-empty", "Nothing new. Friend requests, picks reminders and release notes show up here."));
     list.scrollTop = top;
   }
   function bellOpen() {

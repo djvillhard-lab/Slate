@@ -14,7 +14,7 @@ styles at the end of `styles/110-header-buttons.css`. Beside Search on every pag
 - Yesterday's best plays: from when the set is out until the next one (`bpBell`, 294-best-plays.js). Only DJ until best plays is released. Tapping opens the plays, or the ranking once you've ranked, which also marks it read.
 - New iPhone version: stays until updated, even if its banner was closed (`#app-upd` `data-up`). Keeps its banner.
 - App tour: until taken.
-- What's new in Slate: one row (DJ: "Make what's new just one alert and selecting opens the release notes"). It opens the sheet's second
+- Release notes (called "What's new in Slate" until 4.57.2): one row, always there (DJ: "Make what's new just one alert and selecting opens the release notes"). It opens the sheet's second
   page, Release notes: the `BELL_NEWS` lines by day, in plain words, with a link to the full history in Settings. A new line makes the row unread again.
 - Notes from DJ: a row each.
 - Settings is a gear at the top of the list (DJ), Send feedback a link at the bottom.
@@ -29,7 +29,7 @@ loop, and with Reduce Motion it only lights up. Both pages of the open Duo ring.
 
 **How it works:** tapping a message reads it, Mark all read reads the rest, and the bell goes dark when nothing is unread (DJ: "Ensure users can
 read their alerts and remove the red dot icon"). Opening the list alone reads nothing. The Friends button's dot goes with its ask. What was read is kept on the phone (`slate-bell`), so a second phone shows
-its own dot. Messages leave after 30 days. Only the best plays are fetched for it (at most every 10 minutes). People who just joined don't get What's new from before they came.
+its own dot. Messages leave after 30 days. Only the best plays are fetched for it (at most every 10 minutes). Someone new gets the release notes row already read, so no light, count or ring (4.57.2, DJ: "don't alert new users of it"; `bellCaughtUp`, called when setup closes). The first entry after they join is their first alert.
 No bell (Classic menu, old app builds, Simple mode, not logged in): the gear and the old banners, as before.
 
 **Check it:** `shots.py lineup --readonly --frd-demo --app 4.41.1 --page-clock --eval "document.querySelector('#btn-bell').click()"`.
