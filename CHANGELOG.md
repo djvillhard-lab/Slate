@@ -6,6 +6,15 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.57.0 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+- Compare players, new at the top of Stats (DJ: "a player comparison feature in the app when looking at stats"). Tap it, pick a league, search a name or pick from the list, then pick a second player. Their seasons show side by side, with the better number bold and marked. Minutes, carries and the like have no better side.
+- The list under the search changes as you go. At first it's players you follow, players in the day's games, your teams and the season leaders. Once someone is picked, it's their opponent that day, players with similar numbers at the same position, and teammates.
+- All 15 leagues on the Stats page. College basketball leaves out players with little playing time, and college football has fewer stats because ESPN gives fewer.
+- Player numbers refresh every few hours, once a day out of season.
+- Stats: MLB and MLS players had stopped loading now that it's January. They show last season's final numbers again.
+
 ## 4.56.1 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 

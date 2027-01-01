@@ -108,6 +108,7 @@
   // home page, on the day you were looking at. Only on the home page itself, on another day, does it mean Today.
   function goBack() {
     if (typeof plrBack === "function" && plrBack()) return true;  // 3.112.2: an open player page closes first
+    if (typeof cmpBack === "function" && cmpBack()) return true;  // 4.57.0: then Compare players
     if (typeof findBack === "function" && findBack()) return true;  // 3.119.0: then an open search
     if (state.view === "news" && typeof nwCloseDeep === "function" && nwCloseDeep()) return true;  // a News breakdown: back to the News page
     if (typeof rulesBack === "function" && rulesBack()) return true;  // 3.136.0: Slate rules: the Add sheet, then a rule's page, back to the rules list

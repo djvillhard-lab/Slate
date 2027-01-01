@@ -28,5 +28,20 @@ Standings / Stats switch on the Standings page.
 - Rows use `.rk-fw` at 40px with the face filling it (before, a 36px face sat in the corner of a 44px box). Ask Slate's rows share it.
 - Soccer faces: `lsFace` tags the row, `plFaces(root, who)` (122-box-office-epl.js, shared with Box Office) fills them from `/api/photos`.
 
+## Compare players (4.57.0, DJ, Jan 1 2027)
+DJ: "Button at top, select league, and search for player names. Also include list of players beneath with a smart dynamic suggestions".
+- `src/app/139-compare.js`: `cmpButton()` tops the Stats page and opens `#sheet-cmp` (Back closes it: `cmpBack` in `goBack`, after the player page).
+- Suggestions (`cmpLists`): nobody picked = followed, the day's games, your teams, season leaders. One picked = followed in the same role, that day's opponent,
+  closest numbers (`cmpFar`: every scored stat against the league's highest, the headline stat counts 3 times, another position counts against), same team, leaders.
+- Data: `scripts/cmpstats.py`, run by tick.py, saves `compare/<league>` every 3 to 12 hours (daily out of season, 40 seconds of work a run at most). `/api/leaders?lg=&p=all`
+  passes it on unread and keeps it an hour. ESPN's all-players files are 3 to 15 MB, too big for the phone or Cloudflare. 10 to 150 KB reaches the phone.
+- Checked Jan 1 against the Stats page's own leaders: about 1,000 numbers in 13 leagues matched; one WNBA average was rounded differently by ESPN (2.8 and 2.9).
+- ESPN traps: college football's all-players file has blank stats, so its numbers come from the core API's top-1,000 lists; the NHL's file has no team names;
+  soccer has no such file, so each club's squad page is read (MLS between seasons: last season's squads).
+- No winner is marked for minutes, attempts, innings and the like (flag "." in `cmpstats.py`).
+- Between seasons (`lgstats.js`): MLB's leaders answer 500 with no year in January, so last year is asked for; MLS's list is empty, so it's made from `compare/mls`.
+- Check: `python3 scripts/cmpstats.py --sizes`, `scripts/shots.py stats`.
+
 ## Open
+- Compare isn't on the player page yet, and compares two players, this season only.
 - Champions League team stats are goals only. No golf.

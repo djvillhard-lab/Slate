@@ -1,6 +1,7 @@
 // The Stats page (DJ, Dec 27: "Need a spot in slate for league wide stats"): one league's player leaders or team rankings.
 //   GET /api/leaders?lg=nba&p=players   { season, groups: [{ t: "Offense", cats: [{ k, label, note, rows: [{ r, id, n, s, pos, t, tn, c, v }] }] }] }
 //   GET /api/leaders?lg=nba&p=teams     { season, teams: { id: { n, a, s } }, groups: [{ t, cats: [{ k, label, low, rows: [[rank, teamId, value]] }] }] }
+//   GET /api/leaders?lg=nba&p=all       { data: every player's season numbers } for Compare players (scripts/cmpstats.py says how it's laid out)
 // Players: ESPN's leaders file (1 to 3 MB a league, top 10 a stat). Teams: ESPN's all-teams file (worker/tranks.js), ranked here
 // because ESPN's own ranks are wrong. Kept an hour in this location's cache. Public sports data, no key.
 // Left out because ESPN's list is wrong: NFL passer rating (it ranks a 2-game quarterback first; worked out below with the
@@ -76,11 +77,21 @@ async function nhlGoalies() {
   const set = (a) => new Set((a || []).map((x) => plain(((x.firstName || {}).default || "")[0] + (x.lastName || {}).default)));
   return d && (d.savePctg || []).length ? { savePct: set(d.savePctg), avgGoalsAgainst: set(d.goalsAgainstAverage) } : null;
 }
+// Compare players' file: every player's season numbers, trimmed by GitHub (scripts/cmpstats.py, doc compare/<league>)
+const everyone = (lg, sb) => (sb && sb.key ? fetch(`${sb.url}/rest/v1/docs?select=data&path=eq.compare/${lg}`, { headers: { apikey: sb.key, Authorization: "Bearer " + sb.key, accept: "application/vnd.pgrst.object+json" } }) : Promise.resolve(null)).then((r) => (r && r.ok ? r : null)).catch(() => null);
+// a soccer league between seasons (MLS, January): ESPN's scorers list is empty, so last season's comes from that file
+async function lastSeason(lg, sb) {
+  const r = await everyone(lg, sb), d = r && (await r.json()).data; if (!d || !d.rows) return null;
+  const stats = ["G", "A", "totalShots", "shotsOnTarget"].map((k, i) => ({ abbreviation: k, leaders: d.rows.filter((x) => x[6][0]).map((x) => { const t = d.teams[x[3]] || []; return { value: Number(x[6][0][i].replace(/,/g, "")) || 0, athlete: { id: x[0], displayName: x[1], position: { abbreviation: x[2] } }, team: { abbreviation: t[0], displayName: t[1], color: t[2] } }; }).sort((a, b) => b.value - a.value).slice(0, 10) }));
+  return { stats, text: d.season + (d.over || /final/.test(d.season) ? "" : ", final") };
+}
 async function players(lg, path, sb) {
   const soc = isSoc(path), src = soc ? `https://site.api.espn.com/apis/site/v2/sports/${path}/statistics` : `https://site.api.espn.com/apis/site/v3/sports/${path}/leaders`;
   const none = (x) => !x || !(soc ? (x.stats || []).length : (((x.leaders || {}).categories) || []).length);
   let d = await get(src + (soc ? "" : "?seasontype=2"));
   if (none(d)) { const y = ((d || {}).requestedSeason || {}).year; if (!soc && y) d = await get(src + "?seasontype=2&season=" + (y - 1)); }  // a new season with no games yet: last season's
+  if (none(d) && !soc && !d) d = await get(src + "?seasontype=2&season=" + (new Date().getUTCFullYear() - 1));  // between seasons ESPN can answer with an error and no year (MLB, January)
+  if (none(d) && soc) d = await lastSeason(lg, sb) || d;
   if (none(d)) return null;
   const by = {}; (soc ? d.stats : d.leaders.categories).forEach((c) => { by[soc ? c.abbreviation : c.name] = c.leaders || []; });
   const notes = {};
@@ -99,7 +110,7 @@ async function players(lg, path, sb) {
     const pl = places(rows.map((x) => x.raw)); rows.forEach((x, i) => { x.r = pl[i]; delete x.raw; });
     return { k, label, note: notes[k], rows };
   }).filter((c) => c.rows.length && c.rows.some((x) => !/^[0.%]+$/.test(x.v))) })).filter((g) => g.cats.length);
-  return { season: seasonText(soc ? d.season : d.requestedSeason, lg), groups };
+  return { season: d.text || seasonText(soc ? d.season : d.requestedSeason, lg), groups };
 }
 async function teams(lg, path, sb) {
   const info = {}, table = isSoc(path) ? await soccerLeague(path, lg, sb, info) : await usLeague(path, info);
@@ -116,8 +127,13 @@ async function teams(lg, path, sb) {
 }
 export async function statsRoute(req, url, ctx, { json, sb, PATH }) {
   const lg = url.searchParams.get("lg") || "", p = url.searchParams.get("p"), path = PATH[lg];
-  if (!path || (p !== "players" && p !== "teams")) return json({ error: "lg and p needed" }, 400);
+  if (!path || (p !== "players" && p !== "teams" && p !== "all")) return json({ error: "lg and p needed" }, 400);
   const key = new Request("https://slate.cache/lgstats/v1/" + lg + "/" + p), kept = await caches.default.match(key); if (kept) return kept;
+  if (p === "all") {  // passed on as it is, unread: { data: {...} }
+    const r = await everyone(lg, sb); if (!r) return json({ error: "not here yet" }, 404);
+    const all = new Response(r.body, { headers: { "content-type": "application/json", "cache-control": "public, max-age=3600", "x-content-type-options": "nosniff" } });
+    ctx.waitUntil(caches.default.put(key, all.clone())); return all;
+  }
   const d = p === "teams" ? await teams(lg, path, sb) : await players(lg, path, sb);
   if (!d || !d.groups.length) return json({ error: "ESPN has no numbers for this league right now" }, 502);
   const res = new Response(JSON.stringify(Object.assign({ lg }, d)), { headers: { "content-type": "application/json", "cache-control": "public, max-age=3600", "x-content-type-options": "nosniff" } });

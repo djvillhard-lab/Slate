@@ -62,6 +62,7 @@
   // a player's picture; soccer's come from the same place as the lineups' (ESPN has almost none), filled in by plFaces
   function lsFace(x, lg) {
     var f = playerFace({ id: x.id, name: x.n, team: x.t, teamName: x.tn, color: x.c ? "#" + x.c : "" }, lg);
+    if (x.c) f.querySelector(".rk-face i").style.color = socInk(x.c);   // white initials on a white club color can't be read
     if (BX_HEAD[lg] === "soccer") plFace(f, x.n, x.tn);
     return f;
   }
@@ -103,7 +104,7 @@
       b.addEventListener("click", function () { LS.lg = k; lsSave(); lsRedraw(); });
       strip.appendChild(b);
     });
-    body.appendChild(strip);
+    body.appendChild(cmpButton()); body.appendChild(strip);
     var lg = LS.lg, c = lsLoad(lg, LS.side), d = c.data;
     body.appendChild(el("h2", "std-h", lg === "ucl" ? "Champions League" : LEAGUES[lg].name));
     if (d) body.appendChild(el("p", "std-sub", d.season));
