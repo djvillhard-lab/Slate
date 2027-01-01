@@ -81,6 +81,12 @@ export function teamsIn(text, G) {
   for (const [l, s] of Object.entries(by)) if (s.size === 1 && l.length > 2 && has(l) && !T.some((t) => (t.name + " " + t.city).split(" ").includes(l))) hit.add([...s][0]);
   const l = [...hit].filter((id) => G.teams[id]); return { side: l.length === 1 ? sideOf(G.teams[l[0]]) : l.length ? "both" : "", named };
 }
+// "Panthers goalie Luukkonen" when he plays for the Sabres: a player put right behind, or "for", the other team
+export function wrongTeam(text, G) {
+  const T = Object.values(G.teams), esc = (w) => w.replace(/[^\w\s]/g, "\\$&"), by = {}; for (const p of Object.values(G.names)) { const l = lastName(p.name); (by[l] = by[l] || new Set()).add(p.tid); }
+  for (const [l, s] of Object.entries(by)) if (s.size === 1 && l.length > 2) for (const t of T) if (!s.has(t.id)) for (const w of [t.name, t.city]) if (w && w !== l && new RegExp("\\b" + esc(w) + "(['’]s?)? (?:(?:goalie|quarterback|receiver|back|running back|tight end|star|scorer|rookie|freshman|sophomore|junior|senior) )?" + esc(l) + "(?!\\w)").test(text)) return l + " doesn't play for the " + t.name;
+  return "";
+}
 // two teams with the same nickname (Auburn and Clemson are both the Tigers) go by their schools
 export function tellApart(G) { const [a, b] = Object.values(G.teams); if (a && b && a.name === b.name) for (const t of [a, b]) if (t.city) t.name = t.city; return G; }
 // did something bigger happen while the line was being written? G: the game when it was asked for, H: the game now

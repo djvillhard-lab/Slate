@@ -7,7 +7,7 @@
 import { hoopsGame, hoopsCut, hoopsMoment, hoopsFacts, hoopsNums, hoopsStars, HOOPS_WORDS } from "./read-hoops.js";
 import { hockeyGame, hockeyCut, hockeyMoment, hockeyFacts, hockeyNums, hockeyStars, HOCKEY_WORDS } from "./read-hockey.js";
 import { pastFill, pastSay, evenScores } from "./read-past.js";
-import { nowFacts, teamsIn, tellApart, outOfDate } from "./read-now.js";
+import { nowFacts, teamsIn, wrongTeam, tellApart, outOfDate } from "./read-now.js";
 import { funFacts, aroundOf, kindOf, KINDS, ONCE } from "./read-fun.js";
 
 export const RD_V = 6;                       // the instructions' version, kept with each read
@@ -293,7 +293,7 @@ ${F.sport !== "football" ? "" : "- 3rd down numbers are the easy way out: use th
 - Vary how the lines are built: no "Watch" or "Keep an eye on" when one of the last three lines had it. Say what a player or team did, never what they are trying to do or looking for, and no verdicts on a player ("not the man to trust").
 ${W.tips}${F.women ? "\n- The players are women: she and her, never he or his." : ""}
 - Read it back as a person would say it: "both Comets goals", not "two of the Comets' 2 goals". Who starts and who comes off the bench is known only where a fact says so.
-- It has to be plain which team it is about. Whenever a player is named, name that player's team in the line too: "Harlan has 3 of the Comets' 4 runs", "Comets receiver Harlan", "Harlan has 12 points for the Comets". Never a player alone, never "Comets Harlan", and never a team stat without the team. There is no logo beside the line, so the words have to do it.
+- It has to be plain which team it is about. Whenever a player is named, name that player's team in the line too: "Harlan has 3 of the Comets' 4 runs", "the Comets' Harlan", "Harlan has done it all for the Comets here". Never a player alone, never "Comets Harlan", and never a team stat without the team. A position (guard, center, winger) only when a fact gives it. There is no logo beside the line, so the words have to do it.
 - Players by last name, teams by nickname. Everyday words, not coach talk. No exclamation marks, no dashes between clauses, no emoji, no "I", "we" or "you", nothing about data or how things are counted.
 The right feel (made-up teams, names and numbers; never borrow their phrases):
 ${W.feel}
@@ -308,7 +308,8 @@ const WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, ei
 export function readCheck(ans, F) {
   const t = clean(ans && ans.text); if (!t) return "";
   if (t.length < 25) return "it was too short"; if (t.length > 170) return "it was too long (" + t.length + " characters, 140 at most)";
-  if (F.G) { const m = teamsIn(t, F.G); if (!m.named) return "it doesn't say which team it is about: name the team, and the team of any player in it"; }
+  if (F.G) { const m = teamsIn(t, F.G); if (!m.named) return "it doesn't say which team it is about: name the team, and the team of any player in it"; const off = wrongTeam(t, F.G); if (off) return off; }
+  if (F.sport !== "football" && /\b(guard|forward|center|winger|wing|defenseman|big man)\b/i.test(t)) return "it gave a player's position, which isn't in the facts";
   if (!/[.?]$/.test(t)) return "the sentence was not finished";
   if ((t.replace(/\b\d(st|nd|rd|th)\b/g, "").match(/\d+(\.\d+)?/g) || []).length > (F.sport === "football" ? 5 : 6)) return "it was a list of numbers";
   if (/[{}<>*#_`!—–]|\p{Extended_Pictographic}/u.test(t)) return "it had an exclamation mark, a dash or stray symbols";
