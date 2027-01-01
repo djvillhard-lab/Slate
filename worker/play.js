@@ -1,4 +1,4 @@
-import { bigGames, teamHex } from "./newswire.js";
+import { bigGames, cfpGames, teamHex } from "./newswire.js";
 import { friendsOf } from "./friends.js";
 // Discover's pick 'em (Web 3.202.0; reworked in 3.204.0, DJ Dec 2, 2026: "Three selections for each game (if it makes sense for
 // the sport) - and every user should have the same games and picks to choose from - only the best of the day. Rework the
@@ -13,6 +13,7 @@ import { friendsOf } from "./friends.js";
 //       The Game of the day (gotd on slates/<day>) is always one of the five, whatever its spread: gd on the game = why it was picked, gdid on
 //       the list = the pick last looked at (4.6.0). No game has gd when the pick was already under way or is in a league Make Picks doesn't have.
 //       A Manchester United game is always on the list, over and above DAY_MAX, with tag "Biggest club in the world" (mu = its event, or "none").
+//       Every College Football Playoff game is on it too, even past DAY_MAX (po = their events, or "none").
 //   users/play-<Monday>         the week's picks and finals
 //       picks: { "<user>|<event>|<kind>": { u, n, ev, lg, k: win|cov|ou (live = a 3.202.0 live call), s, at, st, aa, ha, f?, pts?, t?, w? } }
 //              { "<user>|lock|<day>": { u, n, k: "lock", ev, lg, day, at, st } }   that person's lock for the day: picks on that game pay double
@@ -154,7 +155,10 @@ export async function daySlate(env, day, now, { getDoc, putDoc }) {
   if (doc.at && now - Date.parse(doc.at) < 4 * 60000) return doc;
   // read on every ask, so a Game of the day changed after the list went out moves the featured spot: every listed game stays
   const gp = day >= GOTD_FROM ? await gotdOf(env, day) : null, pick = gp && (gp.id || "none") !== doc.gdid ? gp : null;
-  if (full && !pick) return doc;
+  // DJ, Jan 1, 2027: "this is cfp so all three should be included". BYU at Georgia was left off for its 17.5-point spread. Every College Football
+  // Playoff game still to start goes on, whatever its spread and even past DAY_MAX. Looked up once a day, in December and January only
+  const po = doc.po ? null : /-(12|01)-/.test(day) ? await cfpGames(day) : [];   // null here: settled already, or ESPN couldn't be read (the next ask tries again)
+  if (full && !pick && !po) return doc;
   const wire = (await getDoc(env, "newsdeep/" + day + "-w-wire")) || {}, have = {}; doc.games.forEach((g) => { have[g.ev] = 1; });
   // 3.208.0: Claude's own five for the day come first (wire.picks, chosen for a mix of sports and leagues); the theme's games and the previews only fill what is left
   // 3.268.6 (DJ, Dec 19: "How are the games for picks chosen? Seem different than explore pages big games of the day ... tighten up"):
@@ -163,7 +167,7 @@ export async function daySlate(env, day, now, { getDoc, putDoc }) {
   const feat = ((wire.page || {}).feature || {}).games || [], tight = day >= PICK_TIGHT, themed = {}; feat.forEach((g) => { if (g && g.ev) themed[String(g.ev)] = 1; });
   const cands = [].concat(tight ? feat : [], wire.picks || [], tight ? [] : feat, wire.previews || []).filter((g) => g && /^\d{5,12}$/.test(String(g.ev || "")) && PATHS[g.lg]);
   const ctHour = Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", hour: "2-digit", hourCycle: "h23" }).format(new Date(now)));
-  let looks = 0;   // one outside request each: at most LOOKS a run, so the whole ask stays under the worker's limit
+  let looks = po && /-(12|01)-/.test(day) ? 1 : 0;   // one outside request each: at most LOOKS a run, so the whole ask stays under the worker's limit
   for (const g of doc.games) {   // a game that went on the list before its line was posted gets the line once, while it is still to be played
     if (g.lined || Date.parse(g.start) <= now) continue;
     looks++; const e = await espnGame(g.lg, g.ev); if (!e || e.state !== "pre") continue;
@@ -194,6 +198,15 @@ export async function daySlate(env, day, now, { getDoc, putDoc }) {
     const c = pick.g || {}, find = () => doc.games.find((g) => g.ev === String(c.ev || "")), can = pick.id && c.ev && PATHS[c.lg]; let read = true;
     if (can && !find()) { looks++; const e = await espnGame(c.lg, c.ev); if (e) { have[c.ev] = 1; await add(c, "gotd", e); } else read = false; }   // ESPN couldn't be read: the next ask tries again
     if (read) { doc.games.forEach((g) => { delete g.gd; delete g.gn; delete g.gs; }); const g = can && find(); if (g) { g.gd = pick.why || "pick"; if (c.note) g.gn = String(c.note).slice(0, 120); if (c.stage) g.gs = String(c.stage).slice(0, 60); } doc.gdid = pick.id || "none"; }   // gn, gs: what the game is (its name and round), for the reason shown
+  }
+  if (po) {
+    let read = true;
+    for (const c of po) {
+      if (have[c.ev]) continue;
+      looks++; const e = await espnGame(c.lg, c.ev); if (!e) { read = false; continue; }
+      have[c.ev] = 1; await add(c, "playoff", e);
+    }
+    if (read) doc.po = po.map((c) => c.ev).join(" ") || "none";
   }
   // DJ, Dec 29, 2026 (picked "Both Make Picks and Suggestions" on a card): the day's big games, the same list Explore shows (slates/big,
   // scripts/slates.py), come before the write-up's. Only once today's list is settled. A lopsided one, or a football or basketball game

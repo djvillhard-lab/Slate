@@ -192,7 +192,7 @@
     var p = "newsdeep/play-day-" + dvDay(); nwSub(p); var d = nw.docs[p], gs = (d && d.games) || [], now = Date.now();
     // ask the server to make or fill the list: when there is none yet, it is short, or a game still to come has no line
     var gp = state.date === todayInHome() && state.slate && state.slate.gotd;  // the pick can change during the day: then ask again
-    var want = !dv.at && d !== undefined && slatePass() && (!d || !d.gdid || (gp && gp.id && gp.id !== d.gdid) || gs.length < 5 || gs.some(function (g) { return !g.lined && Date.parse(g.start) > now; }));
+    var want = !dv.at && d !== undefined && slatePass() && (!d || !d.gdid || !d.po || (gp && gp.id && gp.id !== d.gdid) || gs.length < 5 || gs.some(function (g) { return !g.lined && Date.parse(g.start) > now; }));
     if (want && now - (dv.ask.list || 0) > 10 * 60000) { dv.ask.list = now; dvPost({ action: "slate" }, function () {}); }
     return gs;
   }
@@ -713,7 +713,7 @@
     var c = dvCard(), h = el("div", "dv-h"); h.appendChild(el("span", "dv-lg", "ALL")); var nm = el("span", "dv-hn"); nm.appendChild(el("b", null, "How it works")); h.appendChild(nm); h.appendChild(dvKind("Rules", "gold")); c.appendChild(h);
     c.appendChild(el("p", "dv-tx", "Points by the line, the scale the Bochner Pool uses: a right pick on an underdog pays more than one on a favorite, using ESPN's line when the game goes on the list. Most points wins the board. A wrong or skipped pick scores 0."));
     [["+2", "Who wins: a big favorite"], ["+3", "Who wins: a small favorite or a toss-up"], ["+4", "Who wins: a small underdog"], ["+5", "Who wins: a big underdog, or a draw in soccer"], ["+3", "Against the spread. A push scores nothing"], ["+3", "Over or under the total"], ["x2", "Your lock: one game a day where every pick's points count double"], ["+" + DV_PTS.night, "A perfect night: " + DV_NIGHT + " or more winners picked in one day, all right"]].forEach(function (x) { var d = el("div", "dv-rs"); d.appendChild(el("span", "dv-pts", x[0])); var n = el("span", "nm"); n.appendChild(el("b", null, x[1])); d.appendChild(n); c.appendChild(d); });
-    c.appendChild(el("p", "dv-tx mu", "Each team's button shows what it pays. A big favorite or underdog is one the line has at more than about -165 or +140, close to a 3-point spread in the NFL. Everyone gets the same games each day, up to five of the day's best. A pick or the lock can be changed until the game starts. Other people's picks on a game show once it is final. The weekly board starts over every Monday, and every week counts toward the all-time board. Games before Dec 6 were scored on the old scale and count on this one."));
+    c.appendChild(el("p", "dv-tx mu", "Each team's button shows what it pays. A big favorite or underdog is one the line has at more than about -165 or +140, close to a 3-point spread in the NFL. Everyone gets the same games each day, up to five of the day's best, plus every College Football Playoff game. A pick or the lock can be changed until the game starts. Other people's picks on a game show once it is final. The weekly board starts over every Monday, and every week counts toward the all-time board. Games before Dec 6 were scored on the old scale and count on this one."));
     return c;
   }
 

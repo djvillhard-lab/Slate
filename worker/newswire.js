@@ -156,6 +156,12 @@ export async function wireDue(env, getDoc, nowMs) {
   return { day: ct.day, facts, fresh: fresh.length + freshF.length, state: { day: ct.day, n: (st.n || 0) + 1, lastAt: now, seen: keep, once: WIRE_AUTO.ONCE || saved.once || "" } };
 }
 
+// the day's College Football Playoff games, for Make Picks (one request). null when ESPN can't be read
+export async function cfpGames(day) {
+  const l = await board("ncaaf", "football/college-football", 3, day.replace(/-/g, "")).catch(() => null);
+  return !l || l.failed ? null : l.filter((g) => /college football playoff/i.test(g.note || ""));
+}
+
 // 3.220.0 (DJ, Dec 9: "Where are the picks for today?"): the day's best games straight from ESPN, for Make Picks when no
 // write-up has named its picks (worker/play.js daySlate). Not started, biggest first by the same weight as the write-up's
 // facts (league, ranked teams, national TV, a named event), a tie going to the bigger league. All of them (3.331.1: it stopped at ten, two a

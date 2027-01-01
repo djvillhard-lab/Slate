@@ -6,6 +6,12 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.53.2 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+- Make Picks (DJ: "this is cfp so all three should be included"): every College Football Playoff game is on the day's list, whatever the spread, even when that makes more than five games. BYU at Georgia had been left off today because Georgia is favored by 17.5.
+- Games already on today's list, their lines and any picks you've made stay as they are.
+
 ## 4.53.1 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 
