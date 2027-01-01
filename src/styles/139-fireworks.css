@@ -19,6 +19,9 @@ html:not([data-view="lineup"]) #fw, html.panes #fw, html.wl-on #fw { display: no
 #fw-fab svg { display: block; width: 28px; height: 28px; }
 #fw-fab:active { scale: .92; }
 html:not([data-view="lineup"]) #fw-fab, html.panes:not(.in-pane) #fw-fab, html.wl-on #fw-fab, body:has(#n3-scrim:not([hidden])) #fw-fab { display: none; }
+/* the unfolded Duo held upright: the whole bar is drawn 1.25 times bigger there (101-three-pages.css), so the button is too, or it
+   lands on the day arrows (DJ, Jan 1, 2027: "Fireworks button in wrong spot here") */
+@media (min-width: 500px) and (orientation: portrait) { html[data-nav3] #fw-fab { zoom: 1.25; } }
 body:has(#n3.n3-away) #fw-fab { translate: 0 150px; opacity: 0; pointer-events: none; }
 /* another day: the Today chip has that spot */
 body:has(#n3:not([hidden]) #n3-dt:not([hidden])) #fw-fab { bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 116px); }

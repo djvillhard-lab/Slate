@@ -376,6 +376,8 @@ DJ: "Would like one liners to stick to one line as much as possible" (folded Duo
 
 - 4.32.0 (DJ, same day: "also say happy new year 2027 on screen", "include some sports balls or something in the fireworks every once in a while. And slate logo"): `.fw-say`, sized by the screen so it fits at any text size. `FW_PICS` are small drawings read into dots once (`fwPics`); presses 2 and 5 of every six end in a ball, press 6 in the logo (random start), placed clear of the words.
 
+- 4.60.2 (DJ, Jan 1: "Fireworks button in wrong spot here"): on the upright unfolded Duo the bottom bar has `zoom: 1.25`, so anything placed above it needs the same zoom. Any later floating button: measure its gap to `#n3-dr` and `#n3-dt` at every size in shots.py, `tall` included, on today and another day.
+
 ## Falling snow (3.300.0, DJ Dec 25, 2026)
 - DJ: "I want to do the same thing for slate, with a button by the friends button to turn off the falling snow feature. Snow should only fall in dark mode, so turning it off returns to the users previous design choices. But turning on makes it dark mode with snow fall. Only on slate page."
 - Christmas (3.302.1, DJ, Dec 25: "It should show all day for Christmas"): on December 25 by the phone's own date `snowRead` counts as snowing whatever the weather. A saved off still wins.
