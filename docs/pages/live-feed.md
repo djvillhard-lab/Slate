@@ -680,3 +680,8 @@ DJ: "Can you attempt to add clips to live feed plays for big plays, game winners
 ## 4.65.3: college's two-minute timeout
 - ESPN files college's two-minute timeout as "Timeout <team>, clock 02:00". `fsDraw` (159) shows any college timeout at exactly 2:00 of Q2 or Q4 as the small line (32 of them in 24 games).
 - ESPN credits teams with more timeouts than the three they get: 21 times in 24 games a team had more than three in a half, up to eight. So some of its college "team" timeouts are probably TV breaks, and nothing in the data says which. That's why the red box names no team in college.
+
+## 4.65.4: a play's yards, and two-word last names (DJ, Jan 1, 2027: "This play says no gain even though it was for 5 yards")
+- `fdYards` (144, from `fdTrue`): on a run, catch or sack, the yards in ESPN's text replace `statYardage` when they differ. 200 finals: 78 plays differ (77 college, nearly all sacks with 0 or a split half); the ball's start and end spots side with the text every time. Flags (unless declined), fumbles, laterals and reversed plays keep ESPN's number. If the play's end spot is off by the same mistake, the next down and spot follow (4th & 8 at ND 28 became 4th & 6 at ND 30, what ESPN settled on).
+- `fdMark` also counts yards, spot and down, so a correction redraws the page.
+- `fdJoin` (145): the box score's multi-word last names are joined in the text before names are read ("R.Vander Zee" to "R.VanderZee"). Exact names only. 201 games: 31 cards fixed, no others changed.

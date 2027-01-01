@@ -6,6 +6,13 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.65.4 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+Live feed, football: two wrong cards in Iowa at Notre Dame.
+- "This play says no gain even though it was for 5 yards" (DJ): ESPN sent Carr to Larsen with a 0 in its yards box while its own text said 5. The title, field, sentence, stats and the down in the score bar now all go by the text. It also fixes college sacks, where ESPN's number is often 0 or half the real loss.
+- Players with a last name of two words or more are named on their plays. Vander Zee's 29-yard catch read "Pass complete for 29 yds".
+
 ## 4.65.3 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 

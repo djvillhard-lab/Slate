@@ -39,7 +39,7 @@
   // ESPN goes back and corrects a play's words or a player's numbers with nothing else moving: one number for all of them, so the page redraws then too
   function fdMark(sum) {
     var h = 7, add = function (s) { s = String(s || ""); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; }, dr = sum.drives || {};
-    (dr.previous || []).concat(dr.current ? [dr.current] : [], [{ plays: sum.plays || [] }]).forEach(function (d) { (d.plays || []).forEach(function (p) { add(p.text); }); });
+    (dr.previous || []).concat(dr.current ? [dr.current] : [], [{ plays: sum.plays || [] }]).forEach(function (d) { (d.plays || []).forEach(function (p) { var E = p.end || {}; add(p.text); add(p.statYardage); add(E.possessionText); add(E.shortDownDistanceText); }); });
     ((sum.boxscore || {}).players || []).forEach(function (t) { (t.statistics || []).forEach(function (gr) { (gr.athletes || []).forEach(function (r) { add((r.athlete || {}).id); add((r.stats || []).join(",")); }); }); });
     return h;
   }
@@ -250,6 +250,14 @@
           var v = {}; lab.forEach(function (l, i) { v[l] = (r.stats || [])[i]; }); P.st[gr.name] = v; }); }); });
     return ix;
   }
+  // last names of two words or more ("R.Vander Zee", DJ, Jan 1, 2027: his catch read "Pass complete"): the play readers take one word after the initial, so the names the box
+  // score itself has are joined in the text first ("R.VanderZee"; fdKey leaves out spaces anyway). Only exact names, so nobody is guessed
+  function fdJoin(ix, t) {
+    if (!ix.multi) { ix.multi = []; Object.keys(ix.byLast).forEach(function (k) { ix.byLast[k].forEach(function (P) {
+      var w = String(P.name).replace(/\s+(Jr|Sr|II|III|IV|V)\.?$/, "").split(" ").slice(1); while (w.length > 1 && fdKey(w.join(" ")) !== k) w.shift();
+      if (w.length > 1) { var j = w.join(""); ix.multi.push([new RegExp("(\\. ?)" + w.map(function (x) { return x.replace(/[^A-Za-z'\-]/g, "\\$&"); }).join(" ?") + "(?![A-Za-z'\\-])", "gi"), "$1" + j.charAt(0).toUpperCase() + j.slice(1).replace(/\./g, "")]); } }); }); }
+    return ix.multi.reduce(function (x, m) { return x.replace(m[0], m[1]); }, String(t || ""));
+  }
   // "F. Mendoza", "J. Smith-Njigba": the first initial and the rest of the name
   function fdShort(P) { var w = String(P.name || "").split(" "); return w.length > 1 ? w[0].charAt(0) + ". " + w.slice(1).join(" ") : P.name || ""; }
   // the player's position from ESPN: the box score when it has it, else the team's roster (asked once per team, kept with Box Office's)
@@ -370,7 +378,7 @@
   }
   // a play's title in plain words, its players (up to two) and which box-score line each one leads with
   function fdRead(pl, ix) {
-    var ty = String((pl.type || {}).text || ""), tx = fdClean(pl.text), y = Number(pl.statYardage) || 0, offTid = String(((pl.start || {}).team || {}).id || "");
+    var ty = String((pl.type || {}).text || ""), tx = fdJoin(ix, fdClean(pl.text)), y = Number(pl.statYardage) || 0, offTid = String(((pl.start || {}).team || {}).id || "");
     var ya = function (v) { v = Math.abs(v); return v + (v === 1 ? " yd" : " yds"); };  // short, like the lines under it (3.36.8)
     var inParens = /sack/i.test(ty), names = [], seen = {};
     var src = inParens ? tx : tx.replace(/\([^)]*\)|\[[^\]]*\]/g, " ");
@@ -381,7 +389,7 @@
     var a = names[0], b = names[1], tn = "", m, out = { title: ty || "Play", ps: [], kind: "", offTid: offTid };
     // a pass: the passer and the target come from "X pass ... to Y" itself, not from the order the names turn up in
     if (/pass/i.test(ty) && !/interception/i.test(ty)) { var NM2 = "([A-Z][a-z]{0,2})\\.((?:St\\. ?)?[A-Z][A-Za-z'\\-]+)", pm = new RegExp(NM2 + " pass (?:incomplete )?[^.]*? (?:to|intended for) (?:#\\d+ )?" + NM2).exec(src);
-      if (pm) { tn = pm[4]; var pa2 = fdFind(ix, pm[1], pm[2], offTid), pb2 = fdFind(ix, pm[3], pm[4], offTid); if (pa2 && pb2 && pa2.id !== pb2.id) { a = pa2; b = pb2; } }
+      if (pm) { tn = pm[4]; if (/^(Van|Vander|Von|De|Del|Der|La|Le|El)$/.test(tn)) tn += (/^ [A-Z][a-z]+/.exec(src.slice(pm.index + pm[0].length)) || [""])[0]; var pa2 = fdFind(ix, pm[1], pm[2], offTid), pb2 = fdFind(ix, pm[3], pm[4], offTid); if (pa2 && pb2 && pa2.id !== pb2.id) { a = pa2; b = pb2; } }
       if (a && b && a.tid !== b.tid) b = null; }  // a pass is never meant for the other team
     // an interception: the second name in the text is the receiver the pass was meant for. The man who caught it is the one after "INTERCEPTED by"
     // (before 3.170.1 the card said "Intercepted by" the intended receiver).
@@ -740,6 +748,7 @@
     if (!sum) return sum; var dr = sum.drives || {}, ds = (dr.previous || []).concat(dr.current ? [dr.current] : []), foot = ds.length > 0, seen = {}, P = [], head = ((sum.header || {}).competitions || [])[0] || {};
     (foot ? [].concat.apply([], ds.map(function (d) { return d.plays || []; })) : sum.plays || []).forEach(function (p) { var id = p && (p.id || p.sequenceNumber); if (!id || p.awayScore == null || p.homeScore == null) return; if (seen[id]) { seen[id].push(p); return; } seen[id] = [p]; P.push(p); });
     if (!P.length || sum.trueN === P.length) return sum; sum.trueN = P.length;
+    if (foot) { try { fdYards(ds); } catch (e) {} }  // one answer for a play's yards (144)
     if (foot && !sum.held && !sum.allPlays) { try { fdCredit(sum, ds, (((head.status || {}).type) || {}).state !== "post"); } catch (e) {} }  // the right name when ESPN's box score has corrected its play text (144)
     var per = function (p) { return Number((p.period || {}).number) || 0; }, reg = Number(((sum.header || {}).season || {}).type) !== 3, hockey = !foot && P.some(function (p) { return /^(period start|face ?off)/i.test((p.type || {}).text || ""); });
     if (hockey && reg) { var so = P.filter(function (p) { return per(p) > 4; }), gm = P.filter(function (p) { return per(p) <= 4; }), end = gm[gm.length - 1], c = { away: 0, home: 0 };
@@ -1017,7 +1026,7 @@
       if ((/^Rush|Rushing Touchdown/i.test(ty) && y >= 20) || (/Pass Reception|Passing Touchdown/i.test(ty) && y >= 25)) add(2, "Big play", "hot");
       // 4.62.1 (DJ: "Yes, on punter throws only"): a punter throwing on 4th down. The NFL's text says "(Punt formation)"; college's doesn't, so there the ball must be too far
       // out for a field goal (the punter often holds on those). Runs and sacks get no tag
-      var fk = sd === 4 && !noPlay && /([A-Z][a-z]{0,2})\.\s?([A-Z][A-Za-z'\-]+)(?: (?:Jr|Sr|II|III|IV|V)\b\.?)? pass\b/.exec(tx.split(/\(Original Play:/i)[0]);
+      var fk = sd === 4 && !noPlay && /([A-Z][a-z]{0,2})\.\s?([A-Z][A-Za-z'\-]+)(?: (?:Jr|Sr|II|III|IV|V)\b\.?)? pass\b/.exec(fdJoin(ix = ix || fdIndex(sum), tx.split(/\(Original Play:/i)[0]));
       if (fk && (g.league === "nfl" ? /\(Punt formation\)/i.test(tx) : Number(S.yardsToEndzone) >= 45)) { ix = ix || fdIndex(sum); var fp = fdFind(ix, fk[1], fk[2], offT); if (fp && fdPos(fp, g.league) === "P") add(0, "Fake punt", "hot"); }
       var firstDown = sd && E.down === 1 && endT && endT === offT && !/Touchdown|Field Goal|Punt|Kickoff/i.test(ty);
       if (sd >= 3 && /Rush|Pass|Sack|Scramble|Touchdown/i.test(ty) && !noPlay) {

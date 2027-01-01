@@ -19,7 +19,7 @@
       var pid = String(pl.id || pl.sequenceNumber || ""), ty = String((pl.type || {}).text || ""), off = String(((pl.start || {}).team || {}).id || ""), def = tids.filter(function (t) { return t !== off; })[0] || "";
       if (!pid || at[pid]) return;
       var add = function (P, c, o) { if (!P) return; if (o.td) o.sure = pl.scoringPlay && /Touchdown/i.test(ty) ? o.td : 0; var v = Object.assign({}, (now[P.id] || {})[c]); Object.keys(o).forEach(function (k) { v[k] = (v[k] || 0) + o[k]; }); now[P.id] = Object.assign({}, now[P.id]); now[P.id][c] = v; };
-      var tx = fdPre(String(pl.text || "").replace(/\s*\*\* Injury Update:.*?returned to the game\./g, " ").replace(/\(Original Play:.*$/i, "")).replace(/^\s*\(\d{1,2}:\d\d\)\s*/, "").replace(/\s+/g, " ").replace(/^ ?(\([^)]*\) ?)+/, "");
+      var tx = fdPre(fdJoin(ix, pl.text).replace(/\s*\*\* Injury Update:.*?returned to the game\./g, " ").replace(/\(Original Play:.*$/i, "")).replace(/^\s*\(\d{1,2}:\d\d\)\s*/, "").replace(/\s+/g, " ").replace(/^ ?(\([^)]*\) ?)+/, "");
       if (!/no play|nullified|^Kneel down|pass incomplete, Spike/i.test(tx) && !/^(Timeout|Official|End|Two-min)/i.test(ty)) {
         var main = tx.split(/\bPENALTY\b|TWO-POINT|\bkick attempt\b|(?:#\d+ \S+ )?(?:pass|rush) attempt\b/)[0], yd = function (s) { var y = /\bfor (?:(loss of )?(-?\d+) yards?( loss)?|no gain)/.exec(s); return y ? (+y[2] || 0) * (y[1] || y[3] ? -1 : 1) : null; };
         var S0 = pl.start || {}, em = college ? null : /PENALTY on ([A-Z]{2,4}).*?, enforced at ([A-Z]{2,4}) (\d+)|PENALTY on ([A-Z]{2,4}).*?, enforced at (50)/.exec(tx), yd0 = yd;
@@ -127,4 +127,21 @@
       }); });
     } catch (e) {}
     return sum;
+  }
+  // 4.65.4 (DJ: "This play says no gain even though it was for 5 yards"): ESPN sends a run, catch or sack with its yards number still at 0, or wrong for good (a split
+  // sack carries half the loss), while its text has the real gain. On 200 finals the ball's own spots sided with the text every time the two differed, so the text's
+  // yards go into the play and the title, field, tags and sentence all read one number. Flags, fumbles, laterals and reversed plays keep ESPN's. When the play's
+  // end spot is part of the same mistake, the next down and spot follow (4th & 8 at ND 28 was really 4th & 6 at ND 30).
+  function fdYards(ds) {
+    ds.forEach(function (d) { (d.plays || []).forEach(function (p) {
+      if (!/^(Rush|Pass Reception|Sack)$/i.test(String((p.type || {}).text || ""))) return;
+      var tx = String(p.text || "").replace(/\.?\s*PENALTY (?:(?!PENALTY).)*?\bdeclined\b.*$/i, ""); if (/penalty|no play|revers|overturn|original play|fumble|lateral|kneel/i.test(tx)) return;
+      var m = /\bfor (?:(loss of )?(-?\d+) yards?( loss)?|no gain)/.exec(tx), was = Number(p.statYardage) || 0; if (!m) return;
+      var y = (Number(m[2]) || 0) * (m[1] || m[3] ? -1 : 1), S = p.start || {}, E = p.end || {}; if (y === was) return;
+      p.statYardage = y;
+      var a = Number(S.yardsToEndzone), b = Number(E.yardsToEndzone), e = a - y, dist = Number(S.distance) - y, pt = /^([A-Z&]{1,6}) (\d{1,2})$/.exec(String(E.possessionText || ""));
+      if (!(a > 0) || !(b > 0) || b === e || e < 1 || e > 99 || e === 50 || (b > 50) !== (e > 50) || !pt || !(Number(S.down) > 0) || Number(E.down) !== Number(S.down) + 1 || dist < 1 || String((E.team || {}).id || "") !== String((S.team || {}).id || "")) return;
+      var spot = pt[1] + " " + (e > 50 ? 100 - e : e), dn = ordN(Number(E.down)) + " & " + dist;
+      p.end = Object.assign({}, E, { yardsToEndzone: e, distance: dist, possessionText: spot, shortDownDistanceText: dn, downDistanceText: dn + " at " + spot }); delete p.end.yardLine;
+    }); });
   }
