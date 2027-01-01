@@ -412,7 +412,7 @@
   }
   // another day: open it, wait for its games and the person's slate, then ask again
   function askDay(day) {
-    var q = ASK.q, tries = 0; ASK.res = null; if (day !== state.date) setDate(day); toast("Opening that day…");
+    var q = ASK.q, tries = 0; ASK.res = null; if (!bkHold) bkHold = { p: bkPlace() }; bkHold.day = day; if (day !== state.date) setDate(day); toast("Opening that day…");
     (function wait() { if (normT(FIND.q) !== normT(q) || state.date !== day) return; if (state.slateStatus !== "loading" && state.lineupLoaded && (games().length || tries > 20)) { if (!games().length) { ASK.err = "Slate hasn't loaded that day's games yet. Close this to see the day."; findDraw(); return; } setTimeout(askGo, 400); return; } if (tries++ < 40) setTimeout(wait, 250); else { ASK.err = "That day didn't load. Try again."; findDraw(); } })();
   }
   // what goes above Search's results: the button, the wait, or the answer. Returns true when it stands in for the results

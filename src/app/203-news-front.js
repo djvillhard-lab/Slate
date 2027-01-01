@@ -131,8 +131,8 @@
     var w = nlOther(); if (!w) return false; if (e) { e.preventDefault(); e.stopPropagation(); }
     w.SlateApp.newsStory(JSON.stringify({ kind: x.kind, tag: x.tag, lg: x.lg, team: x.team, title: x.title, text: x.text, value: x.value, url: x.url, src: x.src, img: x.img, at: x.at, ms: x.ms, c: x.c, free: x.free, why: x.why, next: x.next })); return true;
   }
-  function nlStoryShow(x) { if (!nl.story) nl.back = state.view === "news" ? "news" : pnRouteOf(); nl.story = x; if (state.view !== "news") setView("news"); else renderNews(true); window.scrollTo(0, 0); }
-  function nlStoryClose() { var r = nl.back || "news"; nl.story = null; nl.back = null; if (r !== "news" && window.SlateApp && window.SlateApp.paneGo) window.SlateApp.paneGo(r); else renderNews(true); }
+  function nlStoryShow(x) { if (!nl.story) { nl.back = state.view === "news" ? "news" : pnRouteOf(); nl.y = paneY(); } nl.story = x; if (state.view !== "news") openSub("news"); else renderNews(true); window.scrollTo(0, 0); }
+  function nlStoryClose() { var r = nl.back || "news"; nl.story = null; nl.back = null; if (r === "news") { renderNews(true); bkLand(nl.y || 0); return; } if (state.backTo) { try { if (PANE) window.parent.slatePaneWake(PANE, r); } catch (e) {} bkPop(); } else if (window.SlateApp && window.SlateApp.paneGo) window.SlateApp.paneGo(r); else renderNews(true); }
   setTimeout(function () { if (window.SlateApp) window.SlateApp.newsStory = function (json) { try { nlStoryShow(JSON.parse(json)); } catch (e) {} }; }, 0);
   // the story on its own half. Returns true when it drew.
   // 3.149.2 (DJ: "Only need one back button. Match the layout and design and placement of other places it is used in the

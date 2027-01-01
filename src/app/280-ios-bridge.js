@@ -44,19 +44,19 @@
       else if (v === "settings") { openSub("settings"); showCost(); }
       renderTop(); nativeSync();
     },
-    today: function () { goBack(); nativeSync(); },
+    today: function () { if (state.view !== homeView() && state.view !== "lineup") setView(homeView()); state.backTo = null; if (state.date !== todayInHome()) goBack(); nativeSync(); },
     // the strip's Back button (newer app builds draw it themselves, above the menu button)
     back: function () { state.menuOpen = false; goBack(); renderTop(); nativeSync(); },
     // a tapped live notification (Lock Screen or Dynamic Island): open that game's matchup. On a cold launch the
     // day's games may still be loading, so it keeps looking for a few seconds (on today's slate).
     openGame: function (id) {
       id = String(id || ""); if (!id) return;
-      var tries = 0;
+      var tries = 0, at = bkPlace(), v0 = state.view;   // Back returns to the day and page you were on
       (function look() {
         var g = games().filter(function (x) { return String(x.id) === id; })[0];
         if (g) {
           state.menuOpen = false;
-          if (state.view === "game") { state.gameId = g.id; render(); } else openMatchup(g);
+          if (state.view === v0) bkFrom(at, openMatchup, null, [g]); else openMatchup(g);
           renderTop(); nativeSync(); return;
         }
         if (state.date !== todayInHome()) setDate(todayInHome());

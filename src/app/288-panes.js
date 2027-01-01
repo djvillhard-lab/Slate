@@ -71,10 +71,10 @@
     if (PN.beside && PN.story && id === pnRight() && !det) pnFull(PN.left);
   };
   // the full-screen page tapped a game, Live feed or team: it opens in the other frame, beside the page
-  window.slatePaneBeside = function (id, route) {
+  window.slatePaneBeside = function (id, route, day) {
     if (!PN.on || !PN.full || id !== pnRight()) return false;
     var w = pnWin(pnOther(id)); if (!w || !w.SlateApp.paneGo) return false;
-    w.SlateApp.paneGo(route); return true;
+    w.SlateApp.paneGo(route, day); return true;
   };
   // Back on the right side left the game that was opened beside the page: the page takes the whole screen again
   window.slatePaneClose = function (id) { if (PN.on && PN.beside && id === pnRight()) pnFull(PN.left); };
@@ -265,8 +265,8 @@
     if (id === pnAct() && typeof nativeSync === "function") nativeSync();
   };
   // the left side opened a game, Live feed or team from its list: it opens on the right side instead
-  window.slatePaneOpen = function (route) {
-    var w = PN.on ? pnWin(pnRight()) : null; if (w && w.SlateApp.paneGo) w.SlateApp.paneGo(route);
+  window.slatePaneOpen = function (route, day) {
+    var w = PN.on ? pnWin(pnRight()) : null; if (w && w.SlateApp.paneGo) w.SlateApp.paneGo(route, day);
   };
   // DJ (Nov 17): the two sides' headers line up exactly, whatever page each shows. Each side reports where its page
   // name sits and how tall its header is on its own; both then take the same top space and the same header height,
@@ -393,7 +393,7 @@
     // up that would replace whatever the other page shows, so it only happens for a full-screen page (opens beside) and
     // for the page with something already open beside it; otherwise the tap opens on this page, as on the folded phone.
     if (typeof nlOther === "function") { var pnOther0 = nlOther; nlOther = function () { var c = document.documentElement.classList; return c.contains("pn-full") || c.contains("pn-fwd") ? pnOther0() : null; }; }
-    var pnBeside = function (r) { try { return !!window.parent.slatePaneBeside(PANE, r); } catch (e) { return false; } };
+    var pnBeside = function (r) { try { return !!window.parent.slatePaneBeside(PANE, r, state.date); } catch (e) { return false; } };
     // Back out of the game that was opened beside a page: the page gets the whole screen again
     var pnBack0 = goBack;
     goBack = function () {
@@ -402,13 +402,24 @@
       return r;
     };
     window.addEventListener("pointerdown", function () { try { window.parent.slatePaneTouch(PANE); } catch (e) {} }, { capture: true, passive: true });
-    var pnToRight = function (r) { try { window.parent.slatePaneOpen(r); return true; } catch (e) { return false; } };
+    var pnToRight = function (r) { try { window.parent.slatePaneOpen(r, state.date); return true; } catch (e) { return false; } };
     var pnOpenM0 = openMatchup, pnOpenF0 = openFeed, pnOpenT0 = openTeam;
     openMatchup = function (g) { if (g && pnLeft() && pnToRight("game:" + g.id)) return; if (g && pnSolo() && pnBeside("game:" + g.id)) return; return pnOpenM0.apply(null, arguments); };
     openFeed = function (g) { if (g && g.rg) return pnOpenF0.apply(null, arguments); /* a past game is only known on this side, as in rgOpen */ if (g && pnLeft() && pnToRight("feed:" + g.id)) return; if (g && pnSolo() && pnBeside("feed:" + g.id)) return; return pnOpenF0.apply(null, arguments); };
     openTeam = function (name, lg) { var tr = "team:" + JSON.stringify([name, lg || ""]); if (pnLeft() && pnToRight(tr)) return; if (pnSolo() && pnBeside(tr)) return; return pnOpenT0.apply(null, arguments); };
     // open the page this side had (#go=feed:<game>, game:<game>, or a menu page)
-    var pnGo = function (r) { try { window.parent.slatePaneWake(PANE, r); } catch (e) {} pnGoTo(r, pnOpenM0, pnOpenF0, pnOpenT0); };
+    // day: the other side's day, so a game from another day's slate is found here too. A game sent over replaces the one
+    // already open here, so Back still goes to what this side had under it (and not through every game tapped in the list).
+    var pnGo = function (r, day) {
+      try { window.parent.slatePaneWake(PANE, r); } catch (e) {}
+      var at = bkPlace();
+      if (/^(game|feed|team):/.test(r || "")) {
+        if (pnDet()) { while (at && /^(game|feed|team)$/.test(at.view)) at = at.parent; at = at || { view: homeView(), y: 0, date: state.date, off: state.date !== todayInHome() }; }
+        if (day && day !== state.date && !/^team:/.test(r)) setDate(day);
+      }
+      var go = function (fn) { return function () { return bkFrom(at, fn, null, arguments); }; };
+      pnGoTo(r, go(pnOpenM0), go(pnOpenF0), go(pnOpenT0));
+    };
     window.SlateApp.paneGo = pnGo;
     // a News story sent over from the other side (203-news-front.js) shows this side first when it was hidden
     setTimeout(function () {

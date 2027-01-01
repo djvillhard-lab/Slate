@@ -48,10 +48,17 @@ window.SLATE_PANE = (function () { try { var m = /[?&]pane=([ab])\b/.exec(locati
   // 4.0.7: a new version never reloads the app under someone who has already started using it; the check below picks it up later
   var opened = touched; setTimeout(function () { if (touched === opened) check(); }, 1500);
   setInterval(function () {
-    if (document.hidden || Date.now() - touched < 20000 || document.documentElement.getAttribute("data-view") !== "lineup" || document.documentElement.classList.contains("panes")) return;
+    if (document.hidden || Date.now() - touched < 20000 || document.documentElement.getAttribute("data-view") !== "lineup" || document.documentElement.hasAttribute("data-offday") || document.documentElement.classList.contains("panes")) return;
     last = 0; check();
   }, 120000);
-  document.addEventListener("visibilitychange", function () { if (!document.hidden) check(); });
+  // back from another app within 10 minutes, on any page but today's slate: stay where you were (4.41.2, DJ). The check above
+  // moves to the new version once today's slate is up again
+  var left = 0;
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) { left = Date.now(); return; }
+    var h = document.documentElement; if (left && Date.now() - left < 600000 && (h.getAttribute("data-view") !== "lineup" || h.hasAttribute("data-offday"))) return;
+    check();
+  });
   window.addEventListener("pageshow", function (e) { if (e.persisted) { last = 0; check(); } });
 })();</script>
 <script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(function () {});</script>

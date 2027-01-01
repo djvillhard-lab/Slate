@@ -5,7 +5,7 @@
   // `rgFromTile`). Its ESPN event id is known, so the box score, team stats and post-game block load straight from ESPN
   // (the bxFindEvent wrapper below), and its final score comes from the event (the scoreRaw wrapper). These games are
   // read-only: no Add to slate, no sharing, no bets, no Claude button (Claude's write-ups are kept per day's games).
-  var RG = { games: {}, stack: [] };
+  var RG = { games: {} };
   function rgGame(id) { return (id && RG.games[id]) || null; }
   var rgScore0 = scoreRaw;
   scoreRaw = function (id) { var g = RG.games[id]; return g && g.rgSc ? g.rgSc : rgScore0(id); };
@@ -14,16 +14,6 @@
   var rgCl0 = gameClaudeCtl; gameClaudeCtl = function (g) { return g && g.rg ? null : rgCl0.apply(null, arguments); };
   var rgMc0 = mybChip; mybChip = function (g) { return g && g.rg ? null : rgMc0.apply(null, arguments); };
   var rgMb0 = mybCard; mybCard = function (g) { return g && g.rg ? null : rgMb0.apply(null, arguments); };
-  // Back from a game opened from another game's Recent results goes to that game first
-  var rgBack0 = goBack;
-  goBack = function () {
-    if (state.view === "game" && RG.stack.length) {
-      if (typeof plrBack === "function" && plrBack()) return true;   // an open player page closes first, as in goBack
-      if (typeof findBack === "function" && findBack()) return true;
-      var p = RG.stack.pop(); state.gameId = p.id; render(); setTimeout(function () { if (isDuo) $("pane-r").scrollTop = p.y; else window.scrollTo(0, p.y); }, 0); return true;
-    }
-    return rgBack0.apply(null, arguments);
-  };
   var rgNorm = function (x) { return String(x || "").toLowerCase().replace(/[^a-z0-9]/g, ""); };
   // the same game in the day's games, when it's there (it has the preview, recap and live scores)
   function rgReal(lg, t, sides) {
@@ -78,12 +68,8 @@
   // open it: today's real game the usual way; a made one in this pane (the other pane of an unfolded Duo doesn't have it)
   function rgOpen(g) {
     if (!g) return;
-    if (state.view === "game" && state.gameId && state.gameId !== g.id) RG.stack.push({ id: state.gameId, y: isDuo ? $("pane-r").scrollTop : window.scrollY });
-    else if (state.view !== "game") RG.stack = [];
-    if (!g.rg && state.view !== "game") { openMatchup(g); return; }
-    if (g.rg) RG.games[g.id] = g;
-    if (state.view === "game") { state.gameId = g.id; render(); }
-    else (typeof pnOpenM0 === "function" ? pnOpenM0 : openMatchup)(g);
+    if (g.rg) RG.games[g.id] = g;   // opened from another game, Back goes to that game first (openSub)
+    (g.rg && typeof pnOpenM0 === "function" ? pnOpenM0 : openMatchup)(g);
     if (isDuo) $("pane-r").scrollTop = 0; else window.scrollTo(0, 0);
   }
   // a row or tile that opens a game: a button for screen readers and the keyboard too

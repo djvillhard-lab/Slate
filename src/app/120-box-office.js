@@ -707,12 +707,13 @@
     var day = mm.date, lg = mm.lg, y = paneY(), n = 0, two = function (a, h) { return [a, h].join().toUpperCase().split(",").sort().join(); };
     var find = function () { return state.date !== day ? null : games().filter(function (x) { return x.league === lg && two(abbr(x, "away"), abbr(x, "home")) === two(r.team, r.opp); })[0]; };
     // openSub, not openMatchup: unfolded, openMatchup hands the game to the page beside, which can be on another day and never find it
-    var go = function (g) { state.gameId = g.id; if (!inLineup(g.id)) logAct("open", g); openSub("game"); if (state.view === "game" && state.backTo && state.backTo.view === "moments") state.backTo.y = y; };
-    mm.picked = true; var g0 = find(); if (g0) { go(g0); return; }
+    mm.picked = true; var at = bkPlace(); at.y = y;   // the slate's own day too: opening a player's game from another night doesn't move the slate there
+    var go = function (g) { state.gameId = g.id; if (!inLineup(g.id)) logAct("open", g); bkFrom(at, openSub, null, ["game"]); };
+    var g0 = find(); if (g0) { go(g0); return; }
     if (state.date !== day) { slideDir = ""; setDate(day); toast("Opening the matchup…"); }
     (function wait() { setTimeout(function () {
       if (state.view !== "moments" || mm.pick !== k || mm.date !== day) return;  // moved on while it loaded
-      var g = find(); if (g) go(g); else if (++n < 27) wait(); else toast("Couldn't open this game. Try again.");
+      var g = find(); if (g) go(g); else if (++n < 27) wait(); else { toast("Couldn't open this game. Try again."); if (state.date !== at.date) setDate(at.date); }
     }, 300); })();
   }
   // build requests ride in prefs/load "box" (the 10-minute job picks them up)

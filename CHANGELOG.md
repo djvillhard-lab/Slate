@@ -6,6 +6,16 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.41.2 (Dec 31, 2026)
+TestFlight: 4.41.1, no new build (web only)
+
+What's new: Back always goes to the last page you were on (DJ: "Ensure back button works the same at all times going back to the last page").
+- Open a game from Saturday's slate and Back returns to Saturday's slate, at the same spot with the same card open. It used to go to the top of today's slate.
+- It works the same through several pages (slate, game, team, standings), with the button or a swipe, and from Settings, Box Office, Explore, Search and a tapped alert.
+- Opening a player's game in Box Office no longer moves your slate to that game's day.
+- On the open Duo, a game from another day's slate now opens beside it. Before, it never opened.
+- Coming back to Slate within 10 minutes keeps the page and day you were on, even when a new version is out.
+
 ## 4.41.1 (Dec 31, 2026)
 TestFlight: 4.41.1, new build (DJ: "Start a build now")
 

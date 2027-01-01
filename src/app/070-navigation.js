@@ -1,12 +1,85 @@
   // ---------- going back, one-handed: a Back button beside the menu in the bottom-right corner, or a sideways swipe ----------
   function paneY() { return isDuo ? $("pane-r").scrollTop : (window.scrollY || 0); }
+  // ---- one Back for the whole app (4.41.2, DJ: "Ensure back button works the same at all times going back to the last page") ----
+  // state.backTo is the place you left, and its .parent the place before that: the page, its day, the game, team or league
+  // it showed, an open quick look, and how far down you were. Opening a page saves it (openSub); Back puts it back (bkPop).
+  var bkAt = null, bkHold = null, bkTok = 0, bkWait = 0;
+  function bkPlace() {
+    var v = state.view;
+    if (bkHold && bkHold.day === state.date && bkHold.p.view === v) return bkHold.p;   // Search opened another day to answer: Back goes to the day before it
+    var p = { view: isDuo && v === "lineup" ? homeView() : v, y: paneY(), date: state.date, off: state.date !== todayInHome(), open: state.openId, parent: state.backTo };
+    if (v === "game") p.id = state.gameId;
+    else if (v === "feed") p.id = state.feedId;
+    else if (v === "team") p.team = state.team;
+    else if (v === "games") p.league = state.league;
+    else if (v === "moments") p.mm = { date: mm.date, lg: mm.lg, picked: mm.picked, auto: mm.auto };
+    else if (v === "standings") p.lg = [SDG.lg, SDG.tour];
+    else if (v === "stats") p.lg = [LS.lg];
+    else if (v === "news") p.lg = [dv.tab, dv.lg];
+    else if (v === "settings") p.set = [state.setPage || "", setPageY];
+    return p;
+  }
+  function bkKey(p) { return p.view + "|" + (p.view === "team" ? (p.team ? p.team.name + "|" + (p.team.lg || "") : "") : p.id || ""); }
+  // run an opener that sets the new game or team before it calls openSub: the place is noted first
+  function bkFrom(at, fn, me, args) { var was = bkAt; bkAt = bkAt || at || bkPlace(); try { return fn.apply(me, args); } finally { bkAt = was; } }
+  var bkM0 = openMatchup; openMatchup = function () { return bkFrom(null, bkM0, this, arguments); };
+  var bkT0 = openTeam; openTeam = function () { return bkFrom(null, bkT0, this, arguments); };
   // open a page that Back returns from (the menu's own pages don't keep a Back)
   function openSub(v) {
-    var from = state.view, y = paneY(); if (from === v) return;
-    var parentBk = state.backTo;
-    setView(v); state.backTo = { view: isDuo && from === "lineup" ? homeView() : from, y: y, parent: parentBk }; renderBack();
+    var at = bkAt || bkPlace();
+    if (state.view === v) {   // the same kind of page: another game from a game, another team from a team
+      if (bkKey(at) === bkKey(bkPlace())) return;
+      state.menuOpen = false; render(); if (isDuo) $("pane-r").scrollTop = 0; else window.scrollTo(0, 0); topAgain(v);
+    } else setView(v);
+    state.backTo = at; renderBack();
     var sec = $("view-" + v); if (sec && !REDUCED) { sec.classList.remove("push-in"); void sec.offsetWidth; sec.classList.add("push-in"); setTimeout(function () { sec.classList.remove("push-in"); }, 320); }
   }
+  // back to the last place. Returns false when there is none.
+  function bkPop() {
+    var p = state.backTo, now = bkKey(bkPlace());
+    while (p && (!$("view-" + p.view) || bkKey(p) === now)) p = p.parent;
+    if (!p) return false;
+    state.backTo = p.parent || null; state.view = p.view; state.menuOpen = false;
+    if (p.view === "game") state.gameId = p.id;
+    else if (p.view === "team" && p.team) { state.team = p.team; tmLoad(p.team); }
+    else if (p.view === "games") state.league = p.league;
+    else if (p.mm) { mm.date = p.mm.date; mm.lg = p.mm.lg; mm.picked = p.mm.picked; mm.auto = p.mm.auto; }
+    else if (p.view === "standings") { SDG.lg = p.lg[0]; SDG.tour = p.lg[1]; }
+    else if (p.view === "stats") LS.lg = p.lg[0];
+    else if (p.view === "news") { dv.tab = p.lg[0]; dv.lg = p.lg[1]; nw.y = p.y || 0; }   // Explore: the whole page is laid out, so it can land there
+    else if (p.set) { state.setPage = p.set[0]; setPageY = p.set[1]; }
+    // the day you were on. "Today" stays today if the day turned over meanwhile
+    var day = p.off ? p.date : todayInHome();
+    if (day && day !== state.date) { state.date = day; slideDir = ""; if (db) subscribe(); }
+    state.openId = p.open || null;
+    if (p.view === "feed" && p.id !== state.feedId) bkFeed(p.id, 0);
+    render(); repinDock(); renderBack(); bkLand(p.y || 0);
+    return true;
+  }
+  // another game's Live feed: its day's games may still be loading
+  function bkFeed(id, n) {
+    var g = games().filter(function (x) { return x.id === id; })[0] || rgGame(id);
+    if (g) openFeed(g); else if (n < 20) setTimeout(function () { if (state.view === "feed") bkFeed(id, n + 1); }, 300);
+  }
+  // land where you were. A page still loading is too short at first, so it tries again until it gets there or you touch the screen
+  function bkLand(y) {
+    var tok = ++bkTok, vt = ++viewTok, v = state.view, t0 = Date.now();
+    [0, 60, 160, 320, 600, 1000, 1600, 2400, 3600, 5000].forEach(function (ms) { setTimeout(function () {
+      if (tok !== bkTok || vt !== viewTok || state.view !== v || lastTouch > t0) return;
+      var cur = paneY(); if (ms > 600 ? cur >= y - 1 : Math.abs(cur - y) <= 1) return;
+      if (isDuo) $("pane-r").scrollTop = y; else window.scrollTo(0, y);
+    }, ms); });
+  }
+  // a matchup whose day is still loading waits for it (it used to drop to the slate); a game that's gone goes back a page
+  var bkG0 = renderGame;
+  renderGame = function () {
+    if (state.view === "game" && !isDuo && !rgGame(state.gameId) && !games().some(function (x) { return x.id === state.gameId; })) {
+      if (state.slateStatus === "loading") { if (Date.now() > bkWait) setTimeout(function () { if (state.view === "game") render(); }, 8100); bkWait = Date.now() + 8000; }
+      if (Date.now() < bkWait) { var b = $("game-body"); if (b) { b.textContent = ""; b.appendChild(el("div", "notice", "Loading this game…")); } return; }
+      if (state.backTo) { setTimeout(function () { if (state.view === "game") bkPop(); }, 0); return; }
+    }
+    return bkG0.apply(null, arguments);
+  };
   // day picker for Player rankings and All games: a vertical pill above Back, by the right thumb (later day on top)
   function renderDockDay() {
     var dn = $("dock-day"); if (!dn) return;
@@ -30,29 +103,19 @@
     prev.addEventListener("click", function () { go(shiftDate(day, -1)); });
     dn.appendChild(nxt); dn.appendChild(lab); dn.appendChild(prev);
   }
-  // Back always returns to tonight's slate (unfolded, the slate is on the left, so the right side returns to All games)
   function homeView() { return isDuo ? "games" : "lineup"; }  // unfolded, the right side opens on All games
-  // pages reached from another page (Notifications or Slate rules from Settings, a team from Teams, a matchup from
-  // All games): Back returns there, where you were. The menu's own pages go back to the home page.
-  var MENU_PAGES = ["lineup", "games", "teams", "standings", "stats", "moments", "news", "settings"];
+  // Back closes what's open on top first, then goes to the last place (bkPop). With none (a page from the menu) it goes to the
+  // home page, on the day you were looking at. Only on the home page itself, on another day, does it mean Today.
   function goBack() {
     if (typeof plrBack === "function" && plrBack()) return true;  // 3.112.2: an open player page closes first
     if (typeof findBack === "function" && findBack()) return true;  // 3.119.0: then an open search
     if (state.view === "news" && typeof nwCloseDeep === "function" && nwCloseDeep()) return true;  // a News breakdown: back to the News page
     if (typeof rulesBack === "function" && rulesBack()) return true;  // 3.136.0: Slate rules: the Add sheet, then a rule's page, back to the rules list
     if (typeof setPageBack === "function" && setPageBack()) return true;  // a Settings sub-page: back to the Settings main page
-    var bk = state.backTo, cur = state.view, h0 = homeView();
-    if (bk && bk.view && bk.view !== cur && bk.view !== h0 && MENU_PAGES.indexOf(cur) === -1 && $("view-" + bk.view)) {
-      var y0 = bk.y || 0; state.backTo = bk.parent || null;
-      if (bk.view === "news") nw.y = y0;   // Explore: the whole page is laid out, so it can land there
-      state.view = bk.view; state.menuOpen = false; render(); repinDock();
-      setTimeout(function () { if (isDuo) $("pane-r").scrollTop = y0; else window.scrollTo(0, y0); }, 0);
-      renderBack(); return true;
-    }
-    var home = homeView(); if (state.view === home && state.date === todayInHome() && (home !== "moments" || !mm.date || mm.date === todayInHome())) return false;
-    state.backTo = null; if (home === "moments") { mm.date = null; mm.picked = false; }
+    if (bkPop()) return true;
+    var home = homeView(), today = todayInHome(); if (state.view === home && state.date === today) return false;
     if (state.view !== home) setView(home);
-    if (state.date !== todayInHome()) { slideDir = "r"; setDate(todayInHome()); }
+    else { slideDir = state.date < today ? "l" : "r"; setDate(today); }
     if (isDuo) { $("pane-r").scrollTop = 0; $("pane-l").scrollTop = 0; } else window.scrollTo(0, 0);
     renderBack(); repinDock(); setTimeout(repinDock, 350);
     return true;
@@ -66,7 +129,8 @@
     bt.hidden = !show; renderDockDay(); renderDockSort();
     // on another day's slate the arrow points toward today: right from a past day, left from a future one
     bt.classList.toggle("fwd", !!(offDay && (state.view === "lineup" || state.view === homeView()) && state.date < todayInHome())); var dk = document.querySelector("nav.dock"); if (dk) dk.classList.toggle("menu-open", !!state.menuOpen);
-    if (show) { $("dock-back-t").textContent = state.view === "settings" && state.setPage ? "Settings" : state.view === homeView() || (isDuo && state.view === "lineup") ? "Today" : isDuo ? "All games" : "Tonight's Slate"; bt.setAttribute("aria-label", state.view === homeView() ? "Back to today" : isDuo ? "Back to All games" : "Back to tonight's slate"); }
+    if (show) { var td = !state.backTo && (state.view === homeView() || (isDuo && state.view === "lineup")); $("dock-back-t").textContent = td ? "Today" : "Back"; bt.setAttribute("aria-label", td ? "Back to today" : "Back"); }
+    document.documentElement.toggleAttribute("data-offday", state.date !== todayInHome());   // shell.html: coming back to the app doesn't reload it onto today
   }
   // Time | League for the slate, where the day picker sits on other pages
   function renderDockSort() {

@@ -81,3 +81,14 @@ DJ asked for mock-ups of Slate following Apple's Duo guidelines instead of runni
 - On pages with a day, folded: iOS has no room for Search as its own button, so it puts it first in the ... menu. It is its own button on pages without a day, and should be when open.
 - NOT checked: the phone open. Apple's test tools refuse to open the simulated Duo ("Setting hinge angle is unsupported on this device"); ios.yml tries the Simulator app's Device menu. The page side was checked at 867x669 with shots.py.
 - Before this: a different side bar shipped in 3.268.0 (Dec 17, pages only, page still under the column) and DJ had it removed the same day ("Not good"), docs/pages/app-review.md. That one had no switch.
+
+## One Back for the whole app (DJ, Dec 31, 2026)
+DJ: looking at the slate a couple of days ahead, opening a game, then Back landed on today's slate. "Ensure back button works the same at all times going back to the last page."
+- Cause: with the slate under it, `goBack` always went "home", which meant today at the top. Pages in the hammer row (Standings, Stats, Settings) ignored where they were opened from, and a game or team opened from another one lost the first.
+- Now (`070-navigation.js`): `openSub` saves the place you left in `state.backTo` (`bkPlace`: page, day, game or team, league, open quick look, scroll), with `.parent` for the place before it. `bkPop` puts it back and `bkLand` keeps trying for 5 seconds to reach the spot while a page loads, until the screen is touched. The button, the swipe, Escape and the iPhone app's own Back all end in `goBack`.
+- Anything that changes the day or the game before it opens a page must note the place first: `bkFrom(bkPlace(), opener, null, args)` (a tapped alert, Box Office's Full matchup, Search's Ask Slate through `bkHold`, a pane's `pnGo`).
+- A place that was "today" comes back as today, also if the day turned over meanwhile.
+- The bar's own pages are fresh starts: a tap on the bar clears the trail. Back on the home page itself, on another day, still means Today.
+- A matchup whose day is still loading says so (`renderGame` wrapper); it used to drop to the slate.
+- Two pages on the open Duo: a game tapped in the list replaces the one beside it, so Back closes it in one tap. The list's day goes along (`slatePaneBeside(id, route, day)`); before, a game from another day never opened there.
+- Coming back to the app within 10 minutes no longer reloads onto a new version unless today's slate is showing (`shell.html`, `data-offday`); the 2-minute check moves it later.

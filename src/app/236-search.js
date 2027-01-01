@@ -89,7 +89,7 @@
     bd.classList.add("open"); findDraw();
     setTimeout(function () { inp.focus(); }, 60);
   }
-  function findClose() { var bd = document.getElementById("sheet-find"); if (bd) bd.classList.remove("open"); var i = $("find-in"); if (i) i.blur(); }
+  function findClose() { setTimeout(function () { bkHold = null; }, 0); var bd = document.getElementById("sheet-find"); if (bd) bd.classList.remove("open"); var i = $("find-in"); if (i) i.blur(); }
   // Back closes the search before anything else (after an open player page, which sits on top of it)
   function findBack() { var bd = document.getElementById("sheet-find"); if (!bd || !bd.classList.contains("open")) return false; findClose(); return true; }
 
