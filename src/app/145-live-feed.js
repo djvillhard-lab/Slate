@@ -465,7 +465,7 @@
           if (/Rushing Touchdown/i.test(ty) && P0) { n = bump("utd" + P0.id); if (n >= 2) st.lines.push(fdPoss(ln(P0)) + " " + ordN(n) + " rushing TD today"); }
           if (/Field Goal Good/i.test(ty) && P0) { n = bump("fg" + P0.id); if (n >= 2) st.lines.push(fdPoss(ln(P0)) + " " + ordN(n) + " field goal today"); }
         } else if (rd.kind === "turn" && offSd && !noPlay) {
-          var ds = other(offSd); st.ban = { sd: ds, word: "Turnover", sub: short(g, ds) + " ball" };
+          var ds = other(offSd); st.ban = { sd: ds, word: /interception/i.test(ty) ? "Interception" : /\bmuff/i.test(tx) ? "Muffed " + (/kickoff|kicks /i.test(ty + tx) ? "kickoff" : "punt") : /block/i.test(ty) ? "Blocked " + (/punt/i.test(ty) ? "punt" : "kick") : /fumble/i.test(ty + tx) ? "Fumble" : "Turnover", sub: short(g, ds) + " ball" };
           var nt = bump("tk" + ds); if (nt >= 2) st.lines.push(fdPoss(short(g, ds)) + " " + ordN(nt) + " takeaway today");
           var QB = /Interception/i.test(ty) ? (rd.ps.filter(function (o) { return o.k === "passing"; })[0] || {}).P : null; if (QB) { var ni = bump("int" + QB.id); if (ni >= 2) st.lines.push(fdPoss(ln(QB)) + " " + ordN(ni) + " interception today"); }
         } else if (y >= 20 && /^Rush|Pass Reception/i.test(ty) && !noPlay && offSd) st.ban = { sd: offSd, word: "Big play", big: y + " yds", lv: "big" };

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<!-- Built by build.py from src/. Don't edit this file: edit src/, then run python3 build.py (sha 529112b1a4b6) -->
+<!-- Built by build.py from src/. Don't edit this file: edit src/, then run python3 build.py (sha 12b082ab2270) -->
 <html lang="en" data-look="dark">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-kLasNc05K711sdyv4zFVPtMrOZuAvbgkE9xoS/0MtmQ=' 'sha256-rN1DBFf/TLMdR7RC0ZWlMbL63OldXn1PiGblSbVnFgs=' 'sha256-xz/KSpp6XWGE7yNx0CXyLwkpvWVgl3YtsngjUGJCC9A=' 'sha256-XIJpY/IMxyu2s17E0KdLtjH20s8lzfqFXBf5eHPEpfw=' 'sha256-WsmwAQQdjUos0qpXeuGgILnGV5tRw6ECouPFsxg/z8g=' 'sha256-pKfPxEg12ygoUPnO7dY4Uj25pnxvSJaYpINpwzsSdqk=' 'sha256-EmT+DNd0aav8fY/eXkVJsvmZwclIjcrd2iSBULmin0s=' 'sha256-ZJ5JxGESzvy82ztzxh8bEH8jGEn7Ko9joZwUlZCx7rQ=' 'sha256-LXE2GfwRDdR0MEmqiUQsDm+C4HhPzZPD/Rd0vWOwTmM='">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-kLasNc05K711sdyv4zFVPtMrOZuAvbgkE9xoS/0MtmQ=' 'sha256-rN1DBFf/TLMdR7RC0ZWlMbL63OldXn1PiGblSbVnFgs=' 'sha256-Jc9S1R9ef+J9q+H5VhUdIkp4857XJ/fzgkdddrrSyWE=' 'sha256-Dlj+eL27zyzvxCpmTrQD2rXSO5tDoG4JzDyrZyLDyKw=' 'sha256-WsmwAQQdjUos0qpXeuGgILnGV5tRw6ECouPFsxg/z8g=' 'sha256-pKfPxEg12ygoUPnO7dY4Uj25pnxvSJaYpINpwzsSdqk=' 'sha256-EmT+DNd0aav8fY/eXkVJsvmZwclIjcrd2iSBULmin0s=' 'sha256-ZJ5JxGESzvy82ztzxh8bEH8jGEn7Ko9joZwUlZCx7rQ=' 'sha256-VUIR6WWonwJXyE+r4uPMpANufsFEOXJpOasu+63+MsA='">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#121821">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -105,8 +105,8 @@ var known=(function(){try{return localStorage.getItem("slate-user");}catch(e){re
 if(!w||!w.wrong)return;forgetInApp();try{localStorage.removeItem("slate-pass");localStorage.removeItem("slate-user");}catch(e){}try{sessionStorage.setItem("slate-gate-msg","That passcode didn't work. Check it and try again.");}catch(e){}location.reload();});if(!known)ready=Promise.race([check,new Promise(function(res){setTimeout(res,6000);})]);}else{try{localStorage.removeItem("slate-user");}catch(e){}}
 var db={doc:doc,collection:function(c){return{doc:function(id){return doc(c+"/"+id);}};}};var user={id:function(){return Promise.resolve("dj");},isOwner:function(){return Promise.resolve(!!pass());}};window.claude={use:function(k){return ready.then(function(){return k==="db"?db:k==="user"?user:null;});}};})();
 </script>
-<script>window.SLATE_CHANGES = "## 4.69.0 (Jan 1, 2027)\nTestFlight: 4.52.0, no new build (web only)\n\nWhat's new: quarter recaps fold up (DJ: \"Make the quarter recap collapse after new plays are shown next\").\n- The end of a quarter, half or period stays open while it's the newest thing in the feed. Once the next one has a real play, it folds to one row: \"End of 3rd\", and the score. Tap to open it. Football, basketball and hockey.\n- Opened later, it shows the totals from when that quarter ended. If Slate wasn't open then, it says \"Game totals now\".\n- Nothing moves while you read further down, and a recap you opened stays open.\n- Football: a drive that runs into the next quarter is one drive, with the folded quarter row inside it (DJ: \"combine the drive so there's no split for the quarter ending\").\n\n";</script>
-<script>window.SLATE_BUILD = "20270101141925";
+<script>window.SLATE_CHANGES = "## 4.69.1 (Jan 1, 2027)\nTestFlight: 4.52.0, no new build (web only)\n\nFootball Live feed: the turnover banner says what happened (DJ: \"Turnover should say interception\").\n- It now reads \"Interception\", \"Fumble\", \"Muffed punt\" or \"Blocked punt\". \"Notre Dame ball\" stays under it.\n- A play ESPN posts before it knows the tackler gets its plain sentence right away. It showed ESPN's own text with an empty \"()\" at the end, as on Viliamu-Asa's interception.\n\n";</script>
+<script>window.SLATE_BUILD = "20270101142040";
 window.SLATE_PANE = (function () { try { var m = /[?&]pane=([ab])\b/.exec(location.search); return m && window.parent !== window ? m[1] : ""; } catch (e) { return ""; } })();
 (function () {
   var last = 0;
@@ -700,7 +700,7 @@ html.cu-on,html.cu-on body{overflow:hidden}.cu{position:fixed;inset:0;z-index:89
 <script>
 (function () {
 "use strict"
-var SLATE_VERSION = "4.69.0"
+var SLATE_VERSION = "4.69.1"
 var e="America/Chicago"
 var r=["St. Louis Blues","St. Louis Cardinals","Manchester United","St. Louis City SC"]
 var i={nfl:{tag:"NFL",name:"NFL",hrs:3.5},nba:{tag:"NBA",name:"NBA",hrs:2.5},nhl:{tag:"NHL",name:"NHL",hrs:2.75},mlb:{tag:"MLB",name:"MLB",hrs:3},mls:{tag:"MLS",name:"MLS",hrs:2},epl:{tag:"EPL",name:"Premier League",hrs:2},ucl:{tag:"UCL",name:"Champions League",hrs:2},uel:{tag:"UEL",name:"Europa League",hrs:2},facup:{tag:"FA",name:"FA Cup",hrs:2},laliga:{tag:"LIGA",name:"La Liga",hrs:2},seriea:{tag:"SA",name:"Serie A",hrs:2},bundesliga:{tag:"BUN",name:"Bundesliga",hrs:2},ligue1:{tag:"L1",name:"Ligue 1",hrs:2},intl:{tag:"INTL",name:"International",hrs:2},ncaaf:{tag:"CFB",name:"College Football",hrs:3.5,college:true},ncaam:{tag:"CBB",name:"College Hoops",hrs:2.25,college:true},ncaaw:{tag:"WCBB",name:"Women's Hoops",hrs:2.25,college:true},wnba:{tag:"WNBA",name:"WNBA",hrs:2.25}}
@@ -9790,10 +9790,11 @@ var k=w[1]+" "+(m>50?100-m:m),C=ordN(Number(u.down))+" & "+b
 e.end=Object.assign({},u,{yardsToEndzone:m,distance:b,possessionText:k,shortDownDistanceText:C,downDistanceText:C+" at "+k})
 delete e.end.yardLine})})}function fdWords(e,r){return fdSay(String(e.text||""),e,r||{},false)}function fdWordsPick(e,r){var i=0
 String(e).split("").forEach(function(e){i=i*31+e.charCodeAt(0)>>>0})
-return r[i%r.length]}function fdIsCfb(e){return/#\d+ ?[A-Z]|PENALTY (?!on )|Kneel down by|caught at|NO PLAY/.test(e)}function fdTidy(e){var r=fdAb(e).replace(/\s+/g," ").replace(/\(\d{1,2}:\d\d\)\s*/g,"").replace(/,? ?End Of Play\b/g,"").replace(/, clock \d{1,2}:\d\d/g,"").replace(/\bob at\b/g,"out of bounds at")
+return r[i%r.length]}function fdIsCfb(e){return/#\d+ ?[A-Z]|PENALTY (?!on )|Kneel down by|caught at|NO PLAY/.test(e)}function fdTidy(e){var r=fdAb(e).replace(/\s*\(\s*\)/g,"").replace(/\s+/g," ").replace(/\(\d{1,2}:\d\d\)\s*/g,"").replace(/,? ?End Of Play\b/g,"").replace(/, clock \d{1,2}:\d\d/g,"").replace(/\bob at\b/g,"out of bounds at")
 if(fdIsCfb(r))r=r.replace(/#\d+ (?=[A-Z])/g,"").replace(/\b([A-Za-z&]{2,8}?) ?0?(\d{1,2})\b(?! yards?\b)/g,function(e,r,i){return/^(from|to|for|at)$/i.test(r)?e:r+" "+i})
 r=r.replace(/([^)])?[., ]*(?=PENALTY )/g,function(e,r){return r&&r!==" "?r+". ":". "}).replace(/^[. ]+/,"").replace(/\)\. \. /g,"). ").replace(/\b(?:[A-Z][a-z]{0,2}\.)+(?=[A-Z])/g,"").replace(/\b(TOUCHDOWN|PENALTY|NO PLAY|FUMBLES|RECOVERED|MUFFS|INTERCEPTED|REVERSED|BLOCKED|GOOD|SAFETY|DOWN|CALL|UPHELD|OVERTURNED|1ST)\b/g,function(e){return e.toLowerCase()})
-return r.replace(/\s+([.,])/g,"$1").replace(/\.(?=[A-Z(][a-z])/g,". ").trim().replace(/(^|[^JSt][^r]?[.!?] )([a-z])/g,function(e,r,i){return r+i.toUpperCase()})}function fdSay(e,r,i,o){var l,s,u=fdIsCfb(e),p=String(r.id||r.sequenceNumber||""),pick=function(e){return fdWordsPick(p,e)},h="",m="",b="",w="",k=false
+return r.replace(/\s+([.,])/g,"$1").replace(/\.(?=[A-Z(][a-z])/g,". ").trim().replace(/(^|[^JSt][^r]?[.!?] )([a-z])/g,function(e,r,i){return r+i.toUpperCase()})}function fdSay(e,r,i,o){e=String(e||"").replace(/\s*\(\s*\)/g,"")
+var l,s,u=fdIsCfb(e),p=String(r.id||r.sequenceNumber||""),pick=function(e){return fdWordsPick(p,e)},h="",m="",b="",w="",k=false
 var C=(u?e:fdAb(e).replace(/\bWAS(?=[ -])/g,"WSH")).replace(/\s+/g," ").trim()
 if(!u&&(s=C.lastIndexOf("and the play was REVERSED"))>=0){var x=C.slice(0,s),E=C.slice(s).replace(/^and the play was REVERSED\.?\s*/,""),L=/\s*(The Replay Official reviewed|[A-Z][A-Za-z]+(?: [A-Z][A-Za-z]+){0,2} challenged) the ([^.]*?) ruling, $/.exec(x)
 if(!L||!E)return""
@@ -10375,7 +10376,7 @@ if(V>=2)B.lines.push(fdPoss(ln(U))+" "+ordN(V)+" TD pass today")}if(/Passing Tou
 if(V>=2)B.lines.push(fdPoss(ln(K))+" "+ordN(V)+" TD catch today")}if(/Rushing Touchdown/i.test(w)&&U){V=bump("utd"+U.id)
 if(V>=2)B.lines.push(fdPoss(ln(U))+" "+ordN(V)+" rushing TD today")}if(/Field Goal Good/i.test(w)&&U){V=bump("fg"+U.id)
 if(V>=2)B.lines.push(fdPoss(ln(U))+" "+ordN(V)+" field goal today")}}else if(A.kind==="turn"&&O&&!F){var J=other(O)
-B.ban={sd:J,word:"Turnover",sub:short(r,J)+" ball"}
+B.ban={sd:J,word:/interception/i.test(w)?"Interception":/\bmuff/i.test(k)?"Muffed "+(/kickoff|kicks /i.test(w+k)?"kickoff":"punt"):/block/i.test(w)?"Blocked "+(/punt/i.test(w)?"punt":"kick"):/fumble/i.test(w+k)?"Fumble":"Turnover",sub:short(r,J)+" ball"}
 var _=bump("tk"+J)
 if(_>=2)B.lines.push(fdPoss(short(r,J))+" "+ordN(_)+" takeaway today")
 var Z=/Interception/i.test(w)?(A.ps.filter(function(e){return e.k==="passing"})[0]||{}).P:null

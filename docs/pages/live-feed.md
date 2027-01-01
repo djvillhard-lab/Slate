@@ -746,3 +746,7 @@ DJ: "Add the Gilbert clip to its play in the feed, so not just clips for scoring
 - Scrolled into an open recap, it is the anchor (`renderFeed`, `FD.anc`) and doesn't fold until you scroll on. Nearly past it, the play under it holds still.
 - Football: one heading per drive. The recap stands above the heading only when nothing in that drive is newer.
 - Tested by replaying the end of a quarter on Iowa at Notre Dame, Florida at Nashville, Iowa at Michigan State (women) and a men's game at halftime.
+
+## 4.69.1: the turnover banner names the kind (DJ, Jan 1, 2027: "Turnover should say interception")
+- `fdStory` (145): Interception, Fumble, Muffed punt or kickoff, Blocked punt or kick, from ESPN's play type, then its text. "Turnover" is only the fallback; none of about 475 takeaways in 200 finals need it. Other sports' banners already name the event.
+- ESPN's first text can end in "()" before the tackler is known. `fdSay` and `fdTidy` (144) drop it. Finished games never have it, so `plays_check.js` can't catch that kind of thing.

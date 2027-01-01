@@ -10,12 +10,13 @@
   function fdIsCfb(t) { return /#\d+ ?[A-Z]|PENALTY (?!on )|Kneel down by|caught at|NO PLAY/.test(t); }
   // ESPN's text as it is, made easier to read: no clock, jersey numbers or shouting
   function fdTidy(raw) {
-    var t = fdAb(raw).replace(/\s+/g, " ").replace(/\(\d{1,2}:\d\d\)\s*/g, "").replace(/,? ?End Of Play\b/g, "").replace(/, clock \d{1,2}:\d\d/g, "").replace(/\bob at\b/g, "out of bounds at");
+    var t = fdAb(raw).replace(/\s*\(\s*\)/g, "").replace(/\s+/g, " ").replace(/\(\d{1,2}:\d\d\)\s*/g, "").replace(/,? ?End Of Play\b/g, "").replace(/, clock \d{1,2}:\d\d/g, "").replace(/\bob at\b/g, "out of bounds at");
     if (fdIsCfb(t)) t = t.replace(/#\d+ (?=[A-Z])/g, "").replace(/\b([A-Za-z&]{2,8}?) ?0?(\d{1,2})\b(?! yards?\b)/g, function (m, a, n) { return /^(from|to|for|at)$/i.test(a) ? m : a + " " + n; });
     t = t.replace(/([^)])?[., ]*(?=PENALTY )/g, function (_, a) { return a && a !== " " ? a + ". " : ". "; }).replace(/^[. ]+/, "").replace(/\)\. \. /g, "). ").replace(/\b(?:[A-Z][a-z]{0,2}\.)+(?=[A-Z])/g, "").replace(/\b(TOUCHDOWN|PENALTY|NO PLAY|FUMBLES|RECOVERED|MUFFS|INTERCEPTED|REVERSED|BLOCKED|GOOD|SAFETY|DOWN|CALL|UPHELD|OVERTURNED|1ST)\b/g, function (w) { return w.toLowerCase(); });
     return t.replace(/\s+([.,])/g, "$1").replace(/\.(?=[A-Z(][a-z])/g, ". ").trim().replace(/(^|[^JSt][^r]?[.!?] )([a-z])/g, function (_, a, b) { return a + b.toUpperCase(); });
   }
   function fdSay(raw, pl, map, sub) {
+    raw = String(raw || "").replace(/\s*\(\s*\)/g, "");  // ESPN's first text can have no tackler yet: "to the IOWA36 ()" (DJ, Jan 1, 2027)
     var cfb = fdIsCfb(raw), pid = String(pl.id || pl.sequenceNumber || ""), pick = function (list) { return fdWordsPick(pid, list); }, m, k, after = "", out = "", last = "", kicker = "", patDone = false;
     var t = (cfb ? raw : fdAb(raw).replace(/\bWAS(?=[ -])/g, "WSH")).replace(/\s+/g, " ").trim();
     // a replay that changed the call. The NFL writes the first ruling, the review, then the play as it stands; college writes the play first and the original last

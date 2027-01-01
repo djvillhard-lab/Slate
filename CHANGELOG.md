@@ -6,6 +6,13 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.69.1 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+Football Live feed: the turnover banner says what happened (DJ: "Turnover should say interception").
+- It now reads "Interception", "Fumble", "Muffed punt" or "Blocked punt". "Notre Dame ball" stays under it.
+- A play ESPN posts before it knows the tackler gets its plain sentence right away. It showed ESPN's own text with an empty "()" at the end, as on Viliamu-Asa's interception.
+
 ## 4.69.0 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 
