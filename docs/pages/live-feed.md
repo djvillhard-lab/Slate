@@ -2,6 +2,14 @@
 Last updated: Nov 16, 2026, 3.52.4 (checked by the basketball feed thread)
 Code: `src/app/145-live-feed.js` (shared page, football) and `src/app/146-live-feed-hoops.js` (basketball: `hpFeed` draws everything under the switcher; `feedBox` draws the box score for both sports), styles under "Live feed" in `src/styles/040-components.css`. Football and basketball.
 
+## 4.44.2: the swipe gets round every live slate game (DJ, Dec 31)
+DJ: "Swiping between live feeds in focus mode sometimes gets stuck and doesn't let me swipe between all games on my slate". Four causes, all older than 4.43.1:
+- The list had ends, so the first and last game sprang back. `fdNext` wraps round; `fdAlone` = nothing to swipe to. Still never goes Back (3.81.3).
+- Focus view hides the league tabs, so a league left on kept the swipe there. `fdScopes`: in Focus, two or more live slate games = the slate only; fewer = slate plus that league. It must not depend on the game on screen, or swiping right flips between two games. My games still wins.
+- A swipe over 1.2 s, or slanted, was thrown away after the page had followed the finger. In the feed a sideways-locked drag of 60 px always counts (280).
+- A touch whose element is redrawn sends its later events only to that element. `follow()` in 280 listens there too.
+Not reachable by swipe: games not live, and sports with no Live feed (golf, darts, F1, custom games). Touches starting on the box score still don't swipe.
+
 ## Done
 - Game switcher of live games of the same sport (shows even with one game), swipe sideways to change games (3.34.0, 3.35.1).
 - Score bar pinned under the top bar while scrolling; score moves with the play that scored, not before (3.34.0, 3.35.3).

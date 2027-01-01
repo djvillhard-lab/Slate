@@ -161,7 +161,7 @@
   })();
   function fdPrefetch(g) {
     var list = fdList(g), i = -1; list.forEach(function (x, j) { if (x.id === g.id) i = j; });
-    [list[i - 1], list[i + 1]].forEach(function (n) {
+    (list.length > 1 && i >= 0 ? [fdNext(list, i, -1), fdNext(list, i, 1)] : []).forEach(function (n) {
       if (!n) return; var c = bx.live[n.id] || (bx.live[n.id] = {}); if (c.pf || (c.sum && Date.now() - (c.sumAt || 0) < 60000)) return; c.pf = 1;
       (c.ev ? Promise.resolve(c.ev) : bxFindEvent(n)).then(function (ev) { if (!ev) return null; c.ev = ev; return rkFetch(bxSummaryUrl(n.league, ev)); })
         .then(function (sm) { c.pf = 0; if (sm) { c.sum = sm; c.sumAt = Date.now(); } }, function () { c.pf = 0; });
@@ -579,12 +579,21 @@
   }
   // the live games in the switcher's order: your slate's first, then by start time
   function fdIn(x, sc) { return feedLive(x) && (sc === "all" || (sc === "slate" ? inLineup(x.id) : x.league === sc)); }
+  // Focus view hides the league tabs, so a league left on there (from All games, or a tab tapped before) quietly kept the swipe to that league. In Focus
+  // view the swipe goes through every live game on your slate (DJ, Dec 31). With fewer than two of those, the league's live games join in. This never
+  // depends on the game on screen, so the order is the same both ways. "My games" still wins: those are games you picked yourself.
+  function fdScopes() {
+    var sc = FD.scope || "slate"; if (sc === "slate" || !document.documentElement.classList.contains("fd-cmp")) return [sc];
+    return games().filter(function (x) { return fdIn(x, "slate"); }).length > 1 ? ["slate"] : ["slate", sc];
+  }
+  // the next game that way; past the last one comes the first again, so a swipe never hits a wall (DJ, Dec 31: "gets stuck")
+  function fdNext(list, i, step) { return list[(i + step + list.length) % list.length]; }
   function fdList(g) {
     if (fd3On()) return fd3List(g);  // "My games" (154-feed-three.js): only the games you picked
     // The switcher and the swipe go between the live games (football and basketball) in the chosen filter, plus the game on screen and the one
     // you opened the page from. History: your teams' games (3.66.9), then the slate's (3.68.4, DJ), then filters for any league (3.70.0, DJ).
-    var from = FD.from || "", sc = FD.scope || "slate";  /* 3.81.3: after a filter is picked nothing is pinned first. Before, the game on screen jumped to the front after every swipe, so a swipe right never had a game to go back to */
-    var ids = {}, list = games().filter(function (x) { if (ids[x.id] || !(fdIn(x, sc) || x.id === g.id || x.id === from)) return false; ids[x.id] = 1; return true; });
+    var from = FD.from || "", scs = fdScopes();  /* 3.81.3: after a filter is picked nothing is pinned first. Before, the game on screen jumped to the front after every swipe, so a swipe right never had a game to go back to */
+    var ids = {}, list = games().filter(function (x) { if (ids[x.id] || !(scs.some(function (sc) { return fdIn(x, sc); }) || x.id === g.id || x.id === from)) return false; ids[x.id] = 1; return true; });
     if (g.rg && !ids[g.id]) list.push(g);   // a past game isn't in the day's games
     list.sort(function (a, b) { return ((b.id === from) - (a.id === from)) || byStart(a, b); });
     return list;
@@ -611,10 +620,10 @@
   function fdSwipe(step) {
     var g = feedGame(); if (!g) return false;
     var list = fdList(g), i = -1; list.forEach(function (x, j) { if (x.id === g.id) i = j; });
-    var n = i < 0 ? null : list[i + step]; if (!n) return true;  /* 3.81.3 (DJ): no swipe-back from the live feed. Saying "handled" here keeps the swipe code from going Back on the first game; the page just springs back. Back is the Back button. */
+    var n = i < 0 || list.length < 2 ? null : fdNext(list, i, step); if (!n) return true;  /* 3.81.3 (DJ): no swipe-back from the live feed. Saying "handled" here keeps the swipe code from going Back when there is only one game; the page just springs back. Back is the Back button. */
     openFeed(n); fdSlideIn(step > 0 ? "l" : "r"); return true;
   }
-  function fdAtFirst() { var g = feedGame(); if (!g) return true; var l = fdList(g); return !l.length || l[0].id === g.id; }
+  function fdAlone() { var g = feedGame(); return !g || fdList(g).length < 2; }  // no other game to swipe to
   function fdKids() { var b = $("feed-body"); return b ? Array.prototype.filter.call(b.children, function (c) { return !c.classList.contains("fd-strip"); }) : []; }
   function fdSlideIn(dir) { if (REDUCED) return; FD.scrollAt = Date.now();  /* the first update waits for the slide to finish (like after a scroll); it used to redraw the page halfway in, and the banner jumped */ fdKids().forEach(function (c) { c.classList.remove("fd-in-l", "fd-in-r"); void c.offsetWidth; c.classList.add(dir === "l" ? "fd-in-l" : "fd-in-r"); }); }
   // the score on this page moves only when the scoring play itself is in the play-by-play (3.35.3): ESPN's header (and the

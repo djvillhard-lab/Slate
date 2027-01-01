@@ -186,6 +186,9 @@
     function swFlush() { if (!swAct) return; clearTimeout(swT); var f = swAct; swAct = null; f(); }
     document.addEventListener("touchstart", function (e) {
       swFlush();
+      // a swipe whose end never arrived (see follow() below) leaves nothing behind for the next one
+      if (drag) clearDrag(drag); drag = null; locked = false; FD.drag = false;
+      follow(e.target);
       x0 = null; if (e.touches.length !== 1) return;
       var t = e.touches[0];
       if (t.clientX < 24 || t.clientX > window.innerWidth - 24) return;
@@ -221,7 +224,15 @@
       setTimeout(function () { clearDrag(list); }, 200);
     }
     function where() { return [state.view, state.date, state.league, mm.lg, mm.date, state.feedId, nw.lg].join("|"); }
-    document.addEventListener("touchmove", function (e) {
+    // When the thing under the finger is redrawn (the last swipe landing as this one starts, or a live update), the rest of the touch goes only to
+    // that removed element and never reaches the page, so the swipe was lost (DJ, Dec 31: "sometimes gets stuck"). Listen on it too, for this touch.
+    function follow(t) {
+      if (!t || !t.addEventListener) return;
+      var gone = function () { return !document.documentElement.contains(t); }, mv = function (e) { if (gone()) { onMove(e); hold(e); } }, en = function (e) { off(); if (gone()) onEnd(e); }, cn = function () { off(); if (gone()) onCancel(); };
+      var off = function () { t.removeEventListener("touchmove", mv); t.removeEventListener("touchend", en); t.removeEventListener("touchcancel", cn); };
+      t.addEventListener("touchmove", mv, { passive: false }); t.addEventListener("touchend", en, { passive: true }); t.addEventListener("touchcancel", cn, { passive: true });
+    }
+    function onMove(e) {
       if (x0 === null || REDUCED) return;
       var t = e.touches[0], dx = t.clientX - x0, dy = t.clientY - y0;
       if (!locked) {
@@ -235,16 +246,18 @@
       if (mode === "page" && !n3Next(dx < 0 ? 1 : -1)) dx = 0;  // no page further that way
       var m = mode === "feed" ? dx : dx * 0.7, op = String(1 - Math.min(Math.abs(dx) / (mode === "feed" ? 900 : 700), mode === "feed" ? 0.2 : 0.3));  // the live feed follows the finger one to one
       each(drag, function (el2) { el2.style.transform = "translate3d(" + m + "px,0,0)"; if (!solid(el2)) el2.style.opacity = op; });
-    }, { passive: true });
+    }
+    document.addEventListener("touchmove", onMove, { passive: true });
     // once a live feed swipe is going sideways, the page doesn't also scroll up and down under the finger
-    document.addEventListener("touchmove", function (e) { if (locked && mode === "feed" && e.cancelable) e.preventDefault(); }, { passive: false });
-    document.addEventListener("touchend", function (e) {
+    function hold(e) { if (locked && mode === "feed" && e.cancelable) e.preventDefault(); }
+    document.addEventListener("touchmove", hold, { passive: false });
+    function onEnd(e) {
       FD.drag = false;
       if (x0 === null) { if (drag) snapBack(drag); drag = null; locked = false; return; }
       var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0, ms = Date.now() - t0; x0 = null;
-      var d = drag; drag = null; locked = false;
+      var d = drag, side = locked && mode === "feed" && Math.abs(dx) >= 60; drag = null; locked = false;  // side: the feed already followed the finger sideways, so a slow or slanted swipe still counts
       var fast = Math.abs(dx) >= 35 && Math.abs(dx) / Math.max(ms, 1) > 0.45;
-      if ((Math.abs(dx) < 60 && !fast) || Math.abs(dy) > Math.abs(dx) * 0.7 || ms > 1200 || (scroller && Math.abs(scroller.scrollLeft - sx0) > 2)) { snapBack(d); return; }
+      if ((Math.abs(dx) < 60 && !fast) || (!side && (Math.abs(dy) > Math.abs(dx) * 0.7 || ms > 1200)) || (scroller && Math.abs(scroller.scrollLeft - sx0) > 2)) { snapBack(d); return; }
       if (mode === "back" && dx < 0) { snapBack(d); return; }
       if (mode === "page" && !n3Next(dx < 0 ? 1 : -1)) { snapBack(d); return; }
       var dir = dx < 0 ? "l" : "r", before = where();
@@ -261,7 +274,7 @@
       }
       if (!d || !d.length || REDUCED) { act(); return; }
       if (mode === "feed") {  // carry on from where the finger let go, off the side, then the next game comes in from the other side
-        var vw = window.innerWidth, going = !(dx > 0 && (state.feedId && fdAtFirst()));
+        var vw = window.innerWidth, going = !fdAlone();
         each(d, function (el2) { el2.style.transition = "transform .16s cubic-bezier(.3,.6,.4,1), opacity .16s"; el2.style.transform = "translate3d(" + (dx < 0 ? -vw : vw) + "px,0,0)"; if (!solid(el2)) el2.style.opacity = going ? "0.2" : "0"; });
         swLater(function () { var before2 = where(); act(); if (where() === before2) { clearDrag(d); each(d, function (el2) { el2.classList.remove("sl-l", "sl-r"); void el2.offsetWidth; el2.classList.add(dir === "l" ? "sl-r" : "sl-l"); }); return; } clearDrag(d);
           if (state.view !== "feed") { var nv2 = $("view-" + state.view); if (nv2) { nv2.classList.remove("sl-l", "sl-r"); void nv2.offsetWidth; nv2.classList.add("sl-r"); setTimeout(function () { nv2.classList.remove("sl-r"); }, 300); } } }, 160);
@@ -275,8 +288,10 @@
         if (mode === "back" || (mode === "feed" && state.view !== "feed")) { var nv = $("view-" + state.view); if (nv) { nv.classList.remove("sl-l", "sl-r"); void nv.offsetWidth; nv.classList.add("sl-r"); setTimeout(function () { nv.classList.remove("sl-r"); }, 300); } }
         if (mode === "page") { var np = $("view-" + state.view), nc = dir === "l" ? "sl-l" : "sl-r"; if (np) { np.classList.remove("sl-l", "sl-r"); void np.offsetWidth; np.classList.add(nc); setTimeout(function () { np.classList.remove(nc); }, 300); } }
       }, 110);
-    }, { passive: true });
-    document.addEventListener("touchcancel", function () { FD.drag = false; x0 = null; if (drag) snapBack(drag); drag = null; locked = false; }, { passive: true });
+    }
+    document.addEventListener("touchend", onEnd, { passive: true });
+    function onCancel() { FD.drag = false; x0 = null; if (drag) snapBack(drag); drag = null; locked = false; }
+    document.addEventListener("touchcancel", onCancel, { passive: true });
   })();
   $("day-next").addEventListener("click", function () { slideDir = "l"; setDate(shiftDate(state.date, 1)); });
   $("btn-copy").addEventListener("click", copyLineup);
