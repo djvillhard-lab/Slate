@@ -8,3 +8,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 |---|---|---|---|
 | DJ | Opening Slate (first seconds) | src/app/045-team-logos.js, 300-startup.js, 167-darts.js, 166-golf-leagues.js, sw.js, src/boot/ | 2027-01-01 16:05 |
 | DJ | shared: 010-core, 240-chrome, 290-layout | version number and first-seconds redraws only | 2027-01-01 16:05 |
+| DJ | Matchup page: soccer table position | 140-game.js, 141-preview-soccer.js, docs/pages/game.md | 2027-01-01 15:59 |
