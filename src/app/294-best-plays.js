@@ -1,7 +1,7 @@
   // ===== Best plays of the day (4.49.0) =====
   // DJ, Dec 31, 2026: "Slate builds a series of the best plays from the previous day, users watch them all and rank their favorites. Get
   // this working for me and then I'll approve before we release it". Until he does, only the admin account sees it (bpOn here, FOR_ALL in
-  // worker/best-plays.js). A card on top of Explore: watch the plays full screen like stories, like the good ones, then pick up to
+  // worker/best-plays.js). Opened from the bell: watch the plays full screen like stories, like the good ones, then pick up to
   // five in order from a list with each play's picture, and see how everyone's rankings add up. Notes: docs/pages/best-plays.md.
   var BP = { d: null, at: 0, busy: false, on: false, i: 0, mode: "", pick: [], t: 0 }, BP_MAX = 5;
   // small pieces kept from Catch Up stories, which this replaced (DJ had it removed Jan 1, 2027)
@@ -17,10 +17,10 @@
     fetch("/api/best-plays", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
       .then(function (r) { return r.json(); }).then(function (j) { done(j && j.ok ? j : null, j && j.error); }, function () { done(null, "Couldn't reach Slate's server. Try again."); });
   }
-  // asked when Explore is opened, at most every 10 minutes; a failed ask waits a minute
+  // asked when the bell is drawn on the slate or its list is opened (bellPicks), at most every 10 minutes; a failed ask waits a minute
   function bpLoad() {
     if (!bpOn() || BP.busy || Date.now() - BP.at < (BP.d ? 600000 : 60000)) return; BP.busy = true;
-    bpPost({ action: "get" }, function (j) { BP.busy = false; BP.at = Date.now(); if (!j || BP.on) return; setTimeout(bellPaint, 0); var was = JSON.stringify(BP.d); BP.d = j; if (JSON.stringify(j) !== was && state.view === "news") keepScroll(renderNews); });
+    bpPost({ action: "get" }, function (j) { BP.busy = false; BP.at = Date.now(); if (!j || BP.on) return; BP.d = j; bellPaint(); });
   }
   // what this phone remembers of a series: the plays seen, the ones liked, and a ranking not saved yet
   function bpMem() { try { var x = JSON.parse(localStorage.getItem("slate-bp") || "null"); if (x && BP.d && x.day === BP.d.day && (x.fresh || "") === (BP.d.fresh || "")) return { seen: x.seen || [], fav: x.fav || [], pick: x.pick || [] }; } catch (e) {} return { seen: [], fav: [], pick: [] }; }
@@ -35,30 +35,22 @@
   // the top play so far: most points, then most first places
   function bpOrder() { var by = (BP.d.all || {}).by || {}; return bpPlays().filter(function (p) { return by[p.id]; }).sort(function (x, y) { return by[y.id][0] - by[x.id][0] || by[y.id][1] - by[x.id][1]; }); }
 
-  // the bell's message (231-bell.js): up from the moment a new set is out until you've ranked it
+  // the bell's message (231-bell.js): up from the moment a new set is out for the day; once you've ranked it, it opens the ranking.
+  // It is the only way in: DJ had the card taken off Explore (Jan 1, 2027)
   function bpBell() {
-    if (!bpOn() || !bpPlays().length || BP.d.mine.length) return null;
-    var P = bpPlays(), m = bpMem(), left = P.filter(function (p) { return m.seen.indexOf(p.id) === -1; }).length;
-    return { day: BP.d.day, t: (bpYest() ? "Yesterday's best plays" : "Best plays, " + bpDay(BP.d.day)) + " are ready", s: left === P.length ? P.length + " plays to watch, then pick your top five." : left ? left + " of " + P.length + " left to watch." : "You've seen them all. Pick your top five." };
-  }
-  function bpCard(wrap) {
-    if (!bpOn() || smOn()) return; bpLoad(); var P = bpPlays(); if (!P.length) return;
-    var m = bpMem(), left = P.filter(function (p) { return m.seen.indexOf(p.id) === -1; }).length, done = BP.d.mine.length > 0, secs = P.reduce(function (n, p) { return n + (p.d || 20); }, 0);
-    var c = dvCard("cu-card bp-card"); c.appendChild(el("h3", null, bpYest() ? "Yesterday's best plays" : "Best plays, " + bpDay(BP.d.day)));
-    var top = done && bpOrder()[0];
-    c.appendChild(el("p", null, top ? (BP.d.all.n > 1 ? "No. 1 so far, from " + BP.d.all.n + " rankings: " : "Your No. 1: ") + top.h : left === P.length ? P.length + " plays, about " + Math.max(1, Math.round(secs / 60)) + " minutes. Like the good ones, then pick your top five." : left ? left + " of " + P.length + " plays left to watch." : "You've seen all " + P.length + ". Now pick your top plays."));
-    var r = el("div", "bp-four"); (top ? bpOrder().concat(P.filter(function (p) { return bpOrder().indexOf(p) === -1; })) : P).slice(0, 4).forEach(function (p) { r.appendChild(bpTh(p)); }); c.appendChild(r);
-    c.appendChild(dvBtn(done ? "See the ranking" : left === P.length ? "Watch" : left ? "Keep watching" : "Pick your top plays", "", true, function () { bpOpen(done ? "res" : left ? "play" : "rank"); }));
-    if (!done && BP.d.last) c.appendChild(el("p", "bp-last", "No. 1 from " + bpDay(BP.d.last.day) + ": " + BP.d.last.h));
-    wrap.appendChild(c);
+    if (!bpOn() || !bpPlays().length) return null;
+    var P = bpPlays(), m = bpMem(), left = P.filter(function (p) { return m.seen.indexOf(p.id) === -1; }).length, done = BP.d.mine.length > 0, top = done && (bpOrder()[0] || bpPlay(BP.d.mine[0]));
+    return { day: BP.d.day, done: done, t: (bpYest() ? "Yesterday's best plays" : "Best plays, " + bpDay(BP.d.day)) + (done ? "" : " are ready"),
+      s: top ? (BP.d.all.n > 1 ? "No. 1 so far: " : "Your No. 1: ") + top.h : left === P.length ? P.length + " plays to watch, then pick your top five." : left ? left + " of " + P.length + " left to watch." : "You've seen them all. Pick your top five.",
+      go: function () { bpOpen(done ? "res" : left ? "play" : "rank"); } };
   }
 
   // ----- full screen: the plays, the ranking, the results -----
   function bpOpen(mode) {
-    if (BP.on || !BP.d) return; BP.on = true; BP.mode = mode; var m = bpMem(), P = bpPlays();
+    if (BP.on || !BP.d) return; BP.on = true; BP.mode = mode; BP.view = state.view; var m = bpMem(), P = bpPlays();
     BP.i = Math.max(0, P.findIndex(function (p) { return m.seen.indexOf(p.id) === -1; })); BP.pick = BP.from = ""; BP.y = 0; BP.pick = (BP.d.mine.length ? BP.d.mine : m.pick).filter(bpPlay).slice(0, BP_MAX);
     var b = BP.box = el("div", "cu bp"); b.id = "bp"; b.tabIndex = -1; b.setAttribute("role", "dialog"); b.setAttribute("aria-modal", "true"); b.setAttribute("aria-label", "Best plays");
-    BP.st = el("div", "cu-st"); BP.bars = el("div", "cu-bars"); BP.hd = el("div", "cu-hd"); BP.ft = el("div", "cu-ft"); [BP.st, BP.bars, BP.hd, BP.ft].forEach(function (x) { b.appendChild(x); });
+    BP.st = el("div", "cu-st"); BP.bars = el("div", "cu-bars"); BP.hd = el("div", "cu-hd"); BP.ft = el("div", "cu-ft"); [BP.st, BP.bars, BP.hd, BP.ft].forEach(function (x) { b.appendChild(x); }); b.appendChild(bpBtn("Close", bpClose, "bp-x"));   // top right; Like in the left corner, then Previous and Next on the right (DJ, Jan 1, 2027)
     // one video for every clip: iOS lets it start by itself once a tap has started it
     var v = BP.v = document.createElement("video"); v.playsInline = true; v.setAttribute("playsinline", ""); v.controls = true; v.preload = "auto"; v.muted = bpQuiet();
     v.addEventListener("volumechange", function () { if (BP.held && v.muted) return; BP.held = false; try { localStorage.setItem("slate-bp-sound", v.muted ? "0" : "1"); } catch (e) {} bpAudio(); });
@@ -68,13 +60,13 @@
     document.body.appendChild(b); document.documentElement.classList.add("cu-on"); bpTouch(b); b.focus({ preventScroll: true });
     BP.key = function (e) { if (e.key === "Escape") bpClose(); else if (e.target === v) return; else if (BP.mode === "play" && e.key === "ArrowRight") bpStep(1); else if (BP.mode === "play" && e.key === "ArrowLeft") bpStep(-1); }; document.addEventListener("keydown", BP.key);
     BP.vis = function () { if (BP.mode !== "play") return; if (document.hidden) { BP.was = !v.paused; v.pause(); } else if (BP.was) bpGo(); }; document.addEventListener("visibilitychange", BP.vis);
-    BP.watch = setInterval(function () { if (state.view !== "news") bpClose(); }, 500);   // the iPhone app's own buttons can change the page under it
+    BP.watch = setInterval(function () { if (state.view !== BP.view) bpClose(); }, 500);   // the iPhone app's own buttons can change the page under it
     bpDraw();
   }
   function bpClose() {
     if (!BP.on) return; BP.on = BP.held = false; clearInterval(BP.watch); bpAudio(); BP.v.pause(); BP.v.removeAttribute("src"); BP.v.load();
     document.removeEventListener("keydown", BP.key); document.removeEventListener("visibilitychange", BP.vis); document.documentElement.classList.remove("cu-on"); BP.box.remove();
-    bellPaint(); if (state.view === "news") keepScroll(renderNews);
+    bellPaint();
   }
   // Sound (DJ, Jan 1, 2027: "I also have no sound on the clips"): on from the first clip, since the tap on Watch starts it. The player's own sound
   // button turns it off or on, and that stays for every clip after. If iOS refuses to start a clip with sound, it starts muted (held) instead.
@@ -93,7 +85,7 @@
   }
   function bpBtn(t, fn, cls) { var x = el("button", "cu-b" + (cls ? " " + cls : ""), t); x.type = "button"; x.addEventListener("click", fn); return x; }
   function bpDraw() {
-    if (BP.mode !== "play") BP.from = ""; BP.v.pause(); [BP.st, BP.bars, BP.hd, BP.ft].forEach(function (x) { x.textContent = ""; }); BP.st.className = "cu-st"; var x = bpBtn("Close", bpClose); x.id = "bp-x"; BP.ft.appendChild(x);
+    if (BP.mode !== "play") BP.from = ""; BP.v.pause(); [BP.st, BP.bars, BP.hd, BP.ft].forEach(function (x) { x.textContent = ""; }); BP.st.className = "cu-st";
     if (BP.mode === "play") bpClip(); else { if (BP.mode === "rank") bpRank(); else bpRes(); BP.st.scrollTop = BP.y; BP.y = 0; }
   }
   function bpClip() {
@@ -104,9 +96,8 @@
     S.classList.add("clip"); var f = el("div", "cu-v"), no = el("p", "cu-no", "This clip won't play here."); no.hidden = true; f.appendChild(BP.v); f.appendChild(no); S.appendChild(f);
     tx.appendChild(el("p", "cu-k", "Play " + (BP.i + 1) + " of " + P.length + (at ? " \u00b7 " + p.when : ""))); tx.appendChild(el("h2", null, p.h)); if (p.why) tx.appendChild(el("p", "bp-why", p.why.replace(/(\d)-(\d)/g, "$1\u2011$2")));
     var fin = el("p", "bp-fin"); cuSides(g).forEach(function (sd, i) { var t = sd === "away" ? p.a : p.h_; if (i) fin.appendChild(el("i", null, "\u00b7")); fin.appendChild(cuBadge(g, sd)); fin.appendChild(el("b", null, t.s + " " + t.p)); }); fin.appendChild(el("span", null, p.fin)); tx.appendChild(fin); S.appendChild(tx);
-    var pv = bpBtn("Previous", function () { bpStep(-1); }); pv.disabled = !BP.i; if (!BP.from) BP.ft.insertBefore(pv, $("bp-x"));   // Previous in the corner, then Close (DJ, Jan 1, 2027)
-    BP.ft.appendChild(el("span", "bp-gap"));
-    var h = bpBtn("", function () { var q = bpMem(), k = q.fav.indexOf(p.id); if (k !== -1) q.fav.splice(k, 1); else q.fav.push(p.id); bpKeep(q); heart(); }, "bp-heart"), heart = function () { var on = bpMem().fav.indexOf(p.id) !== -1; h.textContent = on ? "\u2665 Liked" : "\u2661 Like"; h.setAttribute("aria-pressed", on ? "true" : "false"); }; heart(); BP.ft.appendChild(h);
+    var pv = bpBtn("Previous", function () { bpStep(-1); }); pv.disabled = !BP.i;
+    var h = bpBtn("", function () { var q = bpMem(), k = q.fav.indexOf(p.id); if (k !== -1) q.fav.splice(k, 1); else q.fav.push(p.id); bpKeep(q); heart(); }, "bp-heart"), heart = function () { var on = bpMem().fav.indexOf(p.id) !== -1; h.textContent = on ? "\u2665 Liked" : "\u2661 Like"; h.setAttribute("aria-pressed", on ? "true" : "false"); }; heart(); BP.ft.appendChild(h); BP.ft.appendChild(el("span", "bp-gap")); if (!BP.from) BP.ft.appendChild(pv);
     BP.ft.appendChild(bpBtn(BP.from ? "Back to list" : BP.i === P.length - 1 ? (BP.d.mine.length ? "Ranking" : "Pick top 5") : "Next", function () { bpStep(1); }, "bp-next"));
     BP.v.poster = p.th || ""; BP.v.src = p.mp4; if (!document.hidden) bpGo();
   }
@@ -119,7 +110,7 @@
     if (tap) { t.type = "button"; t.addEventListener("click", tap); } r.appendChild(w); r.appendChild(t); return r;
   }
   function bpRank() {
-    BP.st.classList.add("list"); var w = el("div", "cu-tx"); w.appendChild(el("h2", null, "Pick your top plays")); w.appendChild(el("p", null, "Tap your No. 1 first, then up to four more. Tap a picture to watch it again.")); BP.st.appendChild(w);
+    BP.st.classList.add("list"); var w = el("div", "cu-tx"); BP.hd.appendChild(el("h2", null, "Pick your top plays")); w.appendChild(el("p", null, "Tap your No. 1 first, then up to four more. Tap a picture to watch it again.")); BP.st.appendChild(w);
     var rows = [], save = bpBtn("", function () {
       if (!BP.pick.length || BP.saving) return; BP.saving = true; save.disabled = true; save.textContent = "Saving\u2026";
       bpPost({ action: "rank", day: BP.d.day, r: BP.pick }, function (j, err) { BP.saving = false; if (!j) { toast(err || "Couldn't save your ranking. Try again."); if (BP.on && BP.mode === "rank") mark(); return; } BP.d.mine = j.mine; BP.d.all = j.all; BP.d.friends = j.friends; if (BP.on) { BP.mode = "res"; bpDraw(); } });
@@ -133,7 +124,7 @@
     BP.ft.appendChild(el("span", "bp-gap")); BP.ft.appendChild(save); mark();
   }
   function bpRes() {
-    BP.st.classList.add("list"); var A = BP.d.all || { n: 0, by: {} }, O = bpOrder(), w = el("div", "cu-tx"), solo = A.n < 2; w.appendChild(el("h2", null, solo ? "Your ranking" : "Everyone's ranking"));
+    BP.st.classList.add("list"); var A = BP.d.all || { n: 0, by: {} }, O = bpOrder(), w = el("div", "cu-tx"), solo = A.n < 2; BP.hd.appendChild(el("h2", null, solo ? "Your ranking" : "Everyone's ranking"));
     w.appendChild(el("p", null, solo ? "You're the first to rank this set. It adds up with everyone else's as they come in." : A.n + " people so far. A first place is worth 5 points, a fifth place 1."));
     O.forEach(function (p, i) {
       var k = BP.d.mine.indexOf(p.id), b = A.by[p.id], fr = (BP.d.friends || []).filter(function (f) { return f.r.indexOf(p.id) !== -1; }).map(function (f) { return f.n + " No. " + (f.r.indexOf(p.id) + 1); });

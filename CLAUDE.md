@@ -14,7 +14,7 @@ Live at https://slate.djvillhard.workers.dev (Cloudflare Workers, deploys every 
 | Teams and team pages | `130-teams.js` |
 | Box Office and Moments | `120-box-office.js` |
 | News | `200-news.js` |
-| Best plays of the day (Explore) | `294-best-plays.js` (`worker/best-plays.js`, `scripts/bestplays.py`, `docs/pages/best-plays.md`) |
+| Best plays of the day (opens from the bell) | `294-best-plays.js` (`worker/best-plays.js`, `scripts/bestplays.py`, `docs/pages/best-plays.md`) |
 | Channel links on cards and the Watch sheet | `watchLink` / `openWatch` in `010-core.js`, `013-channels.js`, `216-espn-game.js` (`docs/pages/channels.md`) |
 | Notifications | `220-notifications.js` |
 | The bell and its list (messages, what's new) | `231-bell.js` (`docs/pages/bell.md`) |

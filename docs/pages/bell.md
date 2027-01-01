@@ -11,7 +11,7 @@ styles at the end of `styles/110-header-buttons.css`. Beside Search on every pag
 **In the list, newest first**
 - Friend requests (Accept / No thanks) and new friends. Requests keep their banner too.
 - Make today's picks: same rules as the old banner (`dvNudge`), except that closing the banner doesn't hide it here (4.52.3). It appears once the day's list is out, about 6 AM Central; leaves once a pick is made or every game has started.
-- Yesterday's best plays: from when the set is out until you've ranked it (`bpBell`, 294-best-plays.js). Only DJ until best plays is released. Tapping opens Explore, where the card is on top.
+- Yesterday's best plays: from when the set is out until the next one (`bpBell`, 294-best-plays.js). Only DJ until best plays is released. Tapping opens the plays, or the ranking once you've ranked, which also marks it read.
 - New iPhone version: stays until updated, even if its banner was closed (`#app-upd` `data-up`). Keeps its banner.
 - App tour: until taken.
 - What's new in Slate: one row (DJ: "Make what's new just one alert and selecting opens the release notes"). It opens the sheet's second

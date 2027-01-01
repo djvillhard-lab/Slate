@@ -7,7 +7,7 @@
   // stays until it no longer applies (picked, answered, updated) or is 30 days old. What was read is kept on this phone.
   // Friend requests and new iPhone versions also keep their banner on the slate (renderLineup, 170-slate-page.js). People without
   // the bell (Classic menu, app builds from before the glass bar) keep the old banners and the gear.
-  // Every message comes from data its own feature loads; the best plays are asked for here too, so they show before Explore is opened.
+  // Every message comes from data its own feature loads; the best plays are asked for here too: this is where they open from.
   // Notes: docs/pages/bell.md.
 
   // The release notes behind the list's one What's new row, and notes from DJ (a row each). Newest first, one line each, only what someone using Slate would want to know: new features, not
@@ -54,8 +54,8 @@
       });
     }
     if (BELL.pk) add("picks:" + dvDay(), "pk", "Make today's picks", BELL.pk, { go: function () { dv.pv = "today"; dv.pd = ""; nl.story = null; tourExplore("play"); tourGo("news"); } });
-    // yesterday's best plays, until they're ranked (DJ, Jan 1, 2027: "make picks a notification in alerts"). Loaded by 294-best-plays.js
-    var bp = bpBell(); if (bp) add("plays:" + bp.day, "bp", bp.t, bp.s, { go: function () { nl.story = null; tourExplore("home"); tourGo("news"); window.scrollTo(0, 0); } });
+    // yesterday's best plays, all day: the only way in, and the way back to the ranking, so ranked ones stay and count as read (DJ, Jan 1, 2027: "make picks a notification in alerts"). Loaded by 294-best-plays.js
+    var bp = bpBell(); if (bp) { if (bp.done) st.seen["plays:" + bp.day] = 1; add("plays:" + bp.day, "bp", bp.t, bp.s, { go: bp.go }); }
     var up = $("app-upd"), upv = up && up.dataset.up;
     if (upv) add("app:" + upv, "up", "iPhone app " + upv + " is ready", "Tap to update in TestFlight.", { go: function () { location.href = "itms-beta://"; } });
     if (tourFor() && !tourSeen() && !tour.open) add("tour:" + TOUR_REV, "tour", "A quick tour of Slate", "A quick walk through the app. Tap to start.", { nod: 1, go: function () { tourStart(false); } });

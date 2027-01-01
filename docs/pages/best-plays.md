@@ -1,4 +1,4 @@
-# Best plays of the day (Explore)
+# Best plays of the day (opens from the bell)
 
 DJ, Dec 31, 2026: "Slate builds a series of the best plays from the previous day, users watch them all and rank their favorites. Get this working for me and then I'll approve before we release it tomorrow for users". This came after Catch Up stories ("isn't that great").
 
@@ -13,10 +13,11 @@ DJ, Dec 31, 2026: "Slate builds a series of the best plays from the previous day
 - **Try a day:** `python3 scripts/bestplays.py 2026-12-31` prints the list with scores and saves nothing.
 - **The line under a play** ("Put the Mammoth ahead 2-1", the clock): only when the headline can mean exactly one play in ESPN's play-by-play. Never guessed.
 - **Server** (`worker/best-plays.js`, POST `/api/best-plays`): `get` and `rank`. Rankings are in `users/plays-<day>` (the test account's in `users/plays-test-<day>`). First place 5 points, then 4, 3, 2, 1. Names go out for friends only, and nothing about today's rankings until you've saved yours.
-- **On the phone** (`294-best-plays.js`, `152-best-plays.css`): the card on top of Explore Home, then full screen: watch each play in the order it happened and like any number, then pick up to five in order, then the results (DJ, Jan 1: "watch each one, be able to like them, then at the end select my top ones. Showing the thumbnail or highlight and brief description to jog memory"). In the list, liked plays come first, and each has its picture (tap to watch it again and come back), the moment and the score. Seen plays, likes and an unsaved ranking are kept on the phone (`slate-bp`). The `cu-` names are left from Catch Up stories, which DJ had removed on Jan 1 (4.52.2).
+- **On the phone** (`294-best-plays.js`, `152-best-plays.css`): opened from its row in the bell's list (`bpBell`), full screen: watch each play in the order it happened and like any number, then pick up to five in order, then the results (DJ, Jan 1: "watch each one, be able to like them, then at the end select my top ones. Showing the thumbnail or highlight and brief description to jog memory"). In the list, liked plays come first, and each has its picture (tap to watch it again and come back), the moment and the score. Seen plays, likes and an unsaved ranking are kept on the phone (`slate-bp`). The `cu-` names are left from Catch Up stories, which DJ had removed on Jan 1 (4.52.2).
 
 - **The video** is the phone's normal player with its own controls (DJ, Jan 1: "control the embedded video like usual but it should auto play"). It starts by itself with sound; the player's sound button is remembered (`slate-bp-sound`). Before 4.52.1 clips started muted. Swipes work beside the video only.
-- **Bottom buttons:** Previous in the corner, then Close, Like, Next (DJ, Jan 1). A reminder sits in the bell until you've ranked the set.
+- **Buttons:** Like bottom left, Previous and Next bottom right, Close top right (DJ, Jan 1), kept clear of the folded camera and iOS's clock by `--cut`.
+- **Where it opens:** only the bell (DJ, Jan 1: "Remove best plays from explore"). The row stays all day: it opens the plays, then the picking, and the ranking once you've ranked. It was a card on top of Explore before. The card's "No. 1 from the day before" line went with it; the worker still sends it (`last`).
 - **The rules:** DJ edits them by asking in chat. He chose that over a settings page.
 
 - **Starting over:** `FRESH` in the worker clears one person's ranking, likes and watched plays for one day (DJ's for Dec 31, at his request).

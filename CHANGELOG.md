@@ -6,6 +6,14 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.53.1 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+Only DJ's account until best plays of the day is released:
+- Best plays of the day left Explore (DJ: "Remove best plays from explore"). Tap it in your notifications and the plays open right away.
+- It stays in the list all day. Once you've ranked, it counts as read and opens the ranking.
+- While watching, Previous and Like traded places, and Close moved to the top right, clear of the camera on the folded Duo.
+
 ## 4.53.0 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 
