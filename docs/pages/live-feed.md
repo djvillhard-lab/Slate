@@ -627,6 +627,12 @@ DJ: "Can you attempt to add clips to live feed plays for big plays, game winners
 - `fdTrue` (145): in ESPN's quick touchdown text ("..., for a TD (X KICK) (X PAT MISSED)") only the result that fits the points stays, and "N. Bennett" becomes "N.Bennett" so the card reads the names.
 - Lines from before this release have no `s`. Hand fixes go in `FIXED` (read.js).
 
+## 4.65.0: big plays inside the Scoring button (DJ, Jan 1, 2027)
+- DJ wanted scores and big plays together but wanted to keep Scoring. He picked "Switch inside Scoring" on a card. Football only: `FD.scBig` (false = Scores), drawn by `ffNote` in `157-feed-filter.js`, styles in `154-feed-filter.css`.
+- A big play = any play `fdStory` gives a banner (`st.ban`): a 20+ yard gain or a turnover. Change the banner rule and the filter follows.
+- `scBig` goes back to Scores when the filter turns off or the game changes. Baseball has no switch because every play it gives a banner is a score.
+- The line must stay one row on a regular iPhone at the largest text size (Glass is the tightest).
+
 ## 4.61.8: a game on a delay shows as it stood the delay ago, on every page (DJ, Jan 1, 2027; replaces 4.61.3, which hid it)
 - All in `043-delay.js`. `scHeld(id)`: is the real score still ahead of what may show. `scoreRaw` then answers `dhScore`: the scoreboard as first seen at least the delay ago, or the held summary when that's further along; `SC_HOLD` (live, no score) until something is old enough.
 - `rkFetch` passes every ESPN answer through `dhIn`: a summary becomes `dhSum` (the same catch-up by play time as the feed, `fdCatchUp`, then `dhClean`), a scoreboard's events become `dhEv`. So `bx.live[id].sum/data/hl` are already held. **A page that fetches ESPN any other way must pass its events through `dhEv(lg, e)`.**

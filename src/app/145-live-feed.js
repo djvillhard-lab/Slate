@@ -22,8 +22,8 @@
       // All games on All, Live or My teams: every live game. Anywhere else: your slate when the game is on it, else the game's league.
       FD.scope = state.view === "games" && LEAGUES[state.league] ? state.league : inLineup(g.id) ? "slate" : g.league; }  /* DJ, Nov 17: the "All" tab is gone, so All games' own ALL tab opens the feed on My slate or the game's league */  // 3.66.9: the game the page was opened from stays in the switcher  // opening the feed is asking to see the score
     if (state.feedId !== g.id) { var c0 = bx.live[g.id]; state.feedId = g.id; clearTimeout(FD.dt); FD.bufs = FD.bufs || {}; Object.keys(FD.bufs).forEach(function (k) { if (k !== g.id) delete FD.bufs[k]; });
-      FD.sum = fdDelay(g.id) ? ((FD.last || {})[g.id] || null) : ((c0 && c0.sum) || null); /* a delayed game comes back where you left it, not at ESPN's latest */ FD.id = FD.sum ? g.id : null; FD.seen = null; FD.more = 0; FD.scOnly = fdQuietStart(g); /* a finished football game opens on its scoring plays */ FD.sig = null; FD.err = 0; clearTimeout(FD.t); FD.t = null; }
-    if (state.view === "feed") { renderFeed(); if (swiped) { /* fdHoldBar places the page */ } else { $("feed-body").style.minHeight = ""; if (isDuo) $("pane-r").scrollTop = 0; else window.scrollTo(0, 0); } } else { FD.more = 0; FD.scOnly = fdQuietStart(g); openSub("feed"); }  // coming back to the page starts folded up
+      FD.sum = fdDelay(g.id) ? ((FD.last || {})[g.id] || null) : ((c0 && c0.sum) || null); /* a delayed game comes back where you left it, not at ESPN's latest */ FD.id = FD.sum ? g.id : null; FD.seen = null; FD.more = 0; FD.scOnly = fdQuietStart(g); FD.scBig = false; /* a finished football game opens on its scoring plays */ FD.sig = null; FD.err = 0; clearTimeout(FD.t); FD.t = null; }
+    if (state.view === "feed") { renderFeed(); if (swiped) { /* fdHoldBar places the page */ } else { $("feed-body").style.minHeight = ""; if (isDuo) $("pane-r").scrollTop = 0; else window.scrollTo(0, 0); } } else { FD.more = 0; FD.scOnly = fdQuietStart(g); FD.scBig = false; openSub("feed"); }  // coming back to the page starts folded up
     feedPoll(true);
   }
   // how often the feed asks ESPN (3.36.0): every 4 seconds while a play could happen, slower at breaks, backing off after errors.
@@ -1242,7 +1242,7 @@ function renderFeed(fromPoll) {
     }
     // the plays, newest first, under their drives
     // 3.69.1 (DJ): the Scoring button shows only the scoring plays (all of them, under their drives)
-    var scOnly = !!FD.scOnly, isScore = function (p) { return fdRead(p, ix).kind === "score"; };
+    var scOnly = !!FD.scOnly, isScore = function (p) { return fdRead(p, ix).kind === "score" || FD.scBig && !!(story[String(p.id || p.sequenceNumber || "")] || {}).ban; };  // scBig: "Scores + big plays" (157-feed-filter.js)
     var list = el("div", "fd-list"), shown = 0, cap = scOnly ? 1e9 : 8 * (1 + (+FD.more || 0)), fresh = FD.seen ? FD.seen : null, seenNow = {};
     var then = null; try { then = fdThen(sum.allPlays || allPlays, ix, !over, g.league === "cfb"); } catch (e) { then = null; }
     fdFzStart(g);
@@ -1274,7 +1274,7 @@ function renderFeed(fromPoll) {
       }
     }
     if (!allPlays.length) list.appendChild(el("p", "pv-none", st.state === "pre" ? "Plays show up here once the game kicks off." : "No plays yet."));
-    else if (scOnly && !shown) list.appendChild(el("p", "pv-none", "No scoring plays yet."));
+    else if (scOnly && !shown) list.appendChild(el("p", "pv-none", FD.scBig ? "No scores or big plays yet." : "No scoring plays yet."));
     fdAgo(list, sum, st.state === "in", g); body.appendChild(list);
     // 3.73.1 (DJ: the top of the page left no room for plays on the folded Duo): the leaders card is folded away behind a Leaders button on the
     // "Last play" line, and opens right under that line. Open or closed is remembered on this phone.

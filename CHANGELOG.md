@@ -6,6 +6,14 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.65.0 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+Live feed (DJ: "Maybe need a big plays button on live feed that shows scores and big plays? ... But I want to keep scoring button").
+- Football: tap Scoring as before. A switch above the plays now picks "Scores" or "Scores + big plays". Big plays are gains of 20 yards or more and turnovers, the plays that already get a banner.
+- It starts on Scores each time. "Show all plays" is on the same line.
+- Other sports are unchanged: basketball already has a Big plays button, and soccer and hockey have Key events.
+
 ## 4.64.0 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 
