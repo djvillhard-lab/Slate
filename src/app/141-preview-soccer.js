@@ -36,7 +36,7 @@
     b.type = "button"; b.setAttribute("aria-expanded", open ? "true" : "false");
     b.appendChild(el("span", "gv-h", title)); b.appendChild(el("em", null, open ? "Hide" : sum || "")); b.appendChild(icon("more"));
     b.addEventListener("click", function () { if (force) state.boxJumped = null; m[key] = open ? 0 : 1; try { localStorage.setItem("slate-pvfold", JSON.stringify(m)); } catch (e) {} keepScroll(render); });
-    c.appendChild(b); if (open) { var x = el("div", "ps-b"); x.appendChild(node); c.appendChild(x); }
+    c.appendChild(b); if (open) { var x = el("div", "ps-b"); x.appendChild(typeof node === "function" ? node() : node); c.appendChild(x); }   // a function: built, and its data asked for, only when open
     return c;
   }
   // a finished match: the post-game block (pgBlock). Its headline, score and stat bars are the story, then top performers
@@ -75,7 +75,7 @@
     EO.at = Date.now();
     db.doc("live/epl-out").get().then(function (sn) {
       EO.d = sn.exists ? sn.data() : null;
-      if (EO.d && state.view === "game" && state.gameId && /^epl/.test(state.gameId)) { try { gameFresh(); } catch (e) {} }
+      if (EO.d && state.view === "game" && state.gameId && /^(rg-)?epl-/.test(state.gameId)) { try { gameFresh(); } catch (e) {} }
     }, function () {});
   }
   // a player's names, plain: "Matthijs de Ligt" and "M. De Ligt" are the same man

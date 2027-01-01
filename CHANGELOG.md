@@ -6,8 +6,13 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.53.9 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+- Likely soccer lineups (DJ: "Santos is suspended, so this obviously isn't a predicted lineup"): in the Premier League, anyone suspended, out or 25% or less to play is left out, and whoever has started in that position lately comes in, marked "In". The note says who replaces whom: for Brighton v Man Utd, Zirkzee comes in for Santos and Tielemans moves back into midfield. Someone due back by match day isn't left out.
+- With no clear replacement, or in competitions where Slate has no injury list, it's now called "Last lineup", not "Likely lineup".
+
 ## 4.53.8 (Jan 1, 2027)
-TestFlight: 4.3.1 (77), no new build (web only)
+TestFlight: 4.52.0, no new build (web only)
 - Soccer matchups (DJ: "Need to show table position somewhere here"): How they compare starts with each team's table position, "3rd" and "15th", in every league with a table.
 - A soccer match opened from a team's schedule shows each team's record and table position in the top card, like a match opened from the day's list ("10-4-4 · 3rd").
 

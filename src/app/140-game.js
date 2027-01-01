@@ -192,7 +192,7 @@
       });
       // soccer before kickoff (3.185.0): both lineups, the real ones once announced, before that each team's likely lineup (a guess)
       if (sport === "soccer" && b && b.state === "pre" && (b.teams || []).length === 2) {
-        var luB = socLineupsBlock(g, b); var luX = b.teams.some(function (t) { return t.xi && t.xi.length; }); if (luB) foldEnd.appendChild(luX ? pvFold("xi11", "Lineups", "Starting lineups", luB, false, true) : pvFold("lu", "Lineups", "Likely lineups, a guess", luB));
+        var luB = function () { return socLineupsBlock(g, b) || el("p", "pv-none", "No lineup yet."); }, luX = b.teams.some(function (t) { return t.xi && t.xi.length; }); foldEnd.appendChild(luX ? pvFold("xi11", "Lineups", "Starting lineups", luB, false, true) : pvFold("lu", "Lineups", eoList(g, "home") ? "Likely lineups, a guess" : "Last lineups", luB));
       }
       // season player stats before the start, except soccer (DJ, 3.52.7): soccer's arrive with the box score once the game is on
       if (wxF) foldEnd.appendChild(wxF);

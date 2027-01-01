@@ -440,8 +440,8 @@
     var tg = el("p", "g-lu"); tg.appendChild(el("b", null, "📋 Lineups")); tg.appendChild(document.createTextNode(" are out")); return tg;
   }
   // ---- the likely lineup before the real one is out (3.185.0, DJ: "for upcoming games, add a potential starting lineup guess
-  // for each team"). Not a prediction model: it is the team's starting XI from its last match in any competition, from ESPN,
-  // with players ESPN lists as out for this game, or sent off last time, marked. Clearly labeled as a guess. ----
+  // for each team"). The team's starting XI from its last match in any competition, from ESPN, without anyone on the Premier
+  // League's out list (093-soc-predict.js fills his spot). Other leagues have no such list, so there it's called "Last lineup". ----
   var socGuessed = {};
   function socGuessLoad(g, t) {
     var c = socGuessed[t.id]; if (c && (c.busy || Date.now() - c.at < 6 * 3600000)) return c;
@@ -450,7 +450,7 @@
     var seas = seasonFetch(g.league, t.id).then(function (r) {
       var m = {}; ((r && r.results) || []).forEach(function (grp) { (grp.leaders || []).forEach(function (a) {
         var v = {}; ((a.statistics || [])[0] || { stats: [] }).stats.forEach(function (x) { v[x.name] = Number(x.value) || 0; });
-        m[String((a.athlete || {}).id || "")] = v;
+        v.pos = (((a.athlete || {}).position) || {}).abbreviation || ""; m[String((a.athlete || {}).id || "")] = v;
       }); });
       return m;
     }, function () { return {}; });
@@ -464,13 +464,13 @@
         var opp = (((e.competitions || [])[0] || {}).competitors || []).filter(function (k) { return String((k.team || {}).id) !== String(t.id); })[0];
         var ln = function (a) { a = a || {}; return a.lastName || String(a.shortName || a.displayName || "").replace(/^[A-Z]\.\s*/, ""); };
         var rc = function (p) { return (p.stats || []).some(function (x) { return x.name === "redCards" && Number(x.value) > 0; }); };
-        return { form: (ro && ro.formation) || "", date: e.date, opp: ((opp || {}).team || {}).shortDisplayName || ((opp || {}).team || {}).displayName || "",
-          comp: ((e.league || {}).abbreviation || (e.league || {}).name || ""),
+        return { evs: evs.slice(1, 6).map(function (x) { return x.id; }), form: (ro && ro.formation) || "", date: e.date, opp: ((opp || {}).team || {}).shortDisplayName || ((opp || {}).team || {}).displayName || "",
+          bench: (spSide(sum, t.id) || {}).bench || [], comp: ((e.league || {}).abbreviation || (e.league || {}).name || ""),
           xi: roster.filter(function (p) { return p.starter; }).map(function (p) { return { full: String((p.athlete || {}).displayName || ""), n: ln(p.athlete), id: String((p.athlete || {}).id || ""), num: String(p.jersey || ""), p: (p.position || {}).abbreviation || "", fp: Number(p.formationPlace) || 0, red: rc(p) }; }) };
       });
     }).then(function (d) { return seas.then(function (st) { if (d) d.season = st || {}; return d; }); }).then(function (d) {
-      c.busy = false; c.d = d || null; c.at = Date.now();
-      var go = function () {
+      c.busy = false; c.d = d || null; c.at = Date.now(); c.more = null;
+      var go = c.redraw = function () {
         if (typeof agBusy === "function" && agBusy()) { setTimeout(go, 400); return; }  // never redraw under a finger
         Array.prototype.forEach.call(document.querySelectorAll('.soc-lu.guess[data-team="' + String(t.id) + '"]'), function (w) { if (w._g) w.replaceWith(socGuess(w._g, w._t)); });
       };
@@ -483,19 +483,31 @@
     var c = socGuessLoad(g, t), d = c && c.d;
     var wrap = el("div", "soc-lu guess"), hd = el("div", "soc-lu-h");
     wrap._g = g; wrap._t = t; wrap.setAttribute("data-team", String(t.id));
-    hd.appendChild(el("b", null, "Likely lineup")); hd.appendChild(el("span", "soc-guess-tag", "Guess"));
+    var eo = eoList(g, t.side), no = function (p) { return (eo || []).filter(function (x) { return eoSame(x, p.full); })[0]; }, cant = function (p) { var x = no(p); return !!x && spOut(g, x); };
+    var gone = d && eo ? d.xi.filter(cant) : [], more = gone.length ? spMore(c, t.id) : null, wait = !!more && more.busy;
+    var pick = d && eo && !wait ? spPick(d, more ? more.l : [], cant, function (p) { return !!no(p); }, d.season) : null, likely = !!pick || wait || !d;
+    hd.appendChild(el("b", null, likely ? "Likely lineup" : "Last lineup")); if (likely) hd.appendChild(el("span", "soc-guess-tag", "Guess"));
     if (d && d.form) hd.appendChild(el("span", "soc-form", d.form));
     wrap.appendChild(hd);
     if (!d) { wrap.appendChild(el("p", "soc-guess-note", c && c.busy ? "Looking up their last lineup…" : "The lineup comes out about an hour before kickoff.")); return wrap; }
     var when = ""; try { when = new Date(d.date).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" }); } catch (e) {}
-    wrap.appendChild(el("p", "soc-guess-note", "Not announced yet. This is the team that started their last match" + (d.opp ? " (vs " + d.opp + (when ? ", " + when : "") + ")" : "") + ". The real lineup comes out about an hour before kickoff."));
+    var from = "the team that started their last match" + (d.opp ? " (vs " + d.opp + (when ? ", " + when : "") + ")" : ""), real = " The real lineup comes out about an hour before kickoff.";
+    var whyNot = function (p) { var x = no(p); return p.n + " (" + (x.s === "susp" ? "suspended" : x.s === "out" ? "out" : x.pct + "% to play") + ")"; };
+    if (wait) { wrap.appendChild(el("p", "soc-guess-note", spAnd(gone.map(whyNot)) + " can't play. Looking up who has started there lately…")); return wrap; }
+    var note = pick ? "Not announced yet. Based on " + from + "." : "Not announced yet. This is " + from + ", not a prediction.";
+    if (pick && gone.length) {
+      note += " " + spAnd(pick.ins.map(function (p) { return p.n; })) + (pick.ins.length > 1 ? " come in for " : " comes in for ") + spAnd(gone.map(whyNot)) + "." +
+        pick.moved.map(function (m) { return " " + m.p.n + " moves to " + (SOC_AB_WORD[m.to] || m.to).toLowerCase().replace("midfielder", "midfield") + "."; }).join("") + (pick.bench ? " Picked from who started there in their last six matches, or the bench player in that position with the most appearances." : " Picked from who started there in their last six matches.");
+    } else if (gone.length) note += " " + spAnd(gone.map(whyNot)) + " can't play, and there's no clear replacement.";
+    else if (!eo) note += g.league === "epl" ? " The list of who's out hasn't loaded." : " Slate has no injury or suspension list for this competition.";
+    wrap.appendChild(el("p", "soc-guess-note", note + real));
     var inj = {}; (t.inj || []).forEach(function (i) { inj[String(i.f || i.n || "").toLowerCase()] = i; });
-    var eo = eoList(g, t.side) || [];   // 3.309.0: ESPN has no soccer injuries, the Premier League's own list does
-    var gt = { xi: d.xi, form: d.form, name: t.name, id: t.id, side: t.side };  // 3.217.3: the side picks the team color (without it, every guess took the away team's)
+    var gt = { xi: pick ? pick.xi : d.xi, form: d.form, name: t.name, id: t.id, side: t.side };  // 3.217.3: the side picks the team color (without it, every guess took the away team's)
     var markOf = function (p) {
-      if (p.red) return { note: "Red card last match" };
-      var i = inj[String(p.full || "").toLowerCase()], e = eo.filter(function (x) { return eoSame(x, p.full); })[0];
-      if (e) return { note: eoTag(e) + (e.why && e.s !== "susp" ? ": " + e.why.toLowerCase() : "") };
+      if (pick && pick.ins.some(function (x) { return x.id === p.id; })) return { note: gone.length === 1 ? "In: replaces " + gone[0].n : "In" };
+      if (p.red && !eo) return { note: "Red card last match" };
+      var i = inj[String(p.full || "").toLowerCase()], e = no(p);
+      if (e && (e.s === "doubt" || spOut(g, e))) return { note: eoTag(e) + (e.why && e.s !== "susp" ? ": " + e.why.toLowerCase() : "") };
       return i ? { note: /out/.test(i.s) ? "Out" + (i.why ? ": " + i.why : "") : "Doubtful" + (i.why ? ": " + i.why : "") } : {};
     };
     // the row's second line: short position, then his season so far (keepers: saves and goals against instead of goals and assists)

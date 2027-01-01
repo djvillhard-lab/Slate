@@ -32,3 +32,11 @@ DJ: "For soccer games, I want to see lineups shown on a pitch with their positio
 - Pitch is at most 70% of the screen's height, so it fits the unfolded Duo in one screen. Styles at the end of `096-soc-lineups.css`; the text caps itself by pitch width. Class is `soc-on`, not `pick`: a global `.pick` moves things.
 - Checked in all four designs at the smallest and largest text, folded, unfolded, tall and iPhone.
 - The page was at its size budget: about 150 style rules in `040-components.css` whose class names appear nowhere in the app were removed to make room.
+
+## Likely lineups without players who are out (4.53.9, Jan 1, 2027)
+DJ, on Brighton v Man Utd: "Santos is suspended, so this obviously isn't a predicted lineup". It was the last XI with a tag on him.
+- `socGuess` (090) takes out of the last XI anyone on the Premier League's out list for this match (`spOut`: suspended, out, or 25% or less; a "back" date on or before match day means he's available). `spPick` (`093-soc-predict.js`) fills each spot: 1. a player outside the XI who started in that exact position in the last six matches, most recent counting most; 2. someone in the XI who has started there, and his spot filled the same way; 3. the same with near positions; 4. the last match's bench, by squad position and season appearances. Players in doubt never come in.
+- No fit, no list (every league but the Premier League, cups too) or no list loaded: titled "Last lineup", and the note says why.
+- The five older matches are fetched only when someone has to be replaced, and nothing is fetched while the Lineups dropdown is closed.
+- Checked on all 20 clubs' real data with each starter taken out in turn: nobody out is ever in the XI, always 11 different players. Mostly goalkeepers end up as "Last lineup" (the backup hasn't started, and ESPN lists no appearances for him).
+- Open: it doesn't predict rotation or a regular starter coming back. Other leagues have no injury source.
