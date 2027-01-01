@@ -63,10 +63,10 @@ const NOW = {
     return { names, tids, facts, big: !!hot };
   },
 };
-// A wider look is fine at a break between periods, or in another stoppage when none of the last three lines was one. Never right after a score or a takeaway
+// A wider look is fine at a break between periods, or in another stoppage or a long lull when none of the last three lines was one. Never right after a score or a takeaway
 export function nowFacts(F, G, reads) {
   const N = NOW[F.sport](G), had = reads.filter((x) => x.text).slice(-3).some((x) => x.w), brk = /^(halftime|the end of)/.test(F.stop || "");
-  F.wide = brk || (!!F.stop && !N.big && !had); const at = F.base, T = Object.values(G.teams), full = Object.values(G.names).map((p) => p.name);
+  F.wide = brk || ((!!F.stop || F.why === "a long stretch") && !N.big && !had); const at = F.base, T = Object.values(G.teams), full = Object.values(G.names).map((p) => p.name);
   if (!F.wide) F.facts = F.facts.filter((t, i) => {
     if (i < at) return true; const who = full.filter((n) => t.includes(n)); if (who.length) return who.some((n) => N.names.has(n));
     const first = T.filter((x) => t.includes(x.name)).sort((a, b) => t.indexOf(a.name) - t.indexOf(b.name))[0]; return !first || N.tids.has(first.id);

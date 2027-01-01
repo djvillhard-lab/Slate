@@ -273,12 +273,12 @@ export function readPrompt(F, moment, reads) {
 What is known, counted from this game's plays and looked up from this season:
 ${F.facts.map((x, i) => i + 1 + ". " + x).join("\n")}
 
-Why now: ${F.stop ? STOP_WHY(F.stop, F.wide) : W.why(F, moment)}. ${F.wide ? "The line doesn't have to be about that moment, but it should help make sense of this game." : "The line has to be about what just happened: the latest plays, the drive, run or goal they were part of, the players in them, or what they changed. A fan who has just seen those plays has to get at once why this line is here. The facts that start with Just now are the best place to begin, and a player's or team's numbers today can show why it matters. If the facts have nothing good on it, stay quiet."}
+Why now: ${F.stop ? STOP_WHY(F.stop, F.wide) : W.why(F, moment)}. ${F.wide ? "The line doesn't have to be about that moment, but it should help make sense of this game." : "The line has to be about what just happened: the latest plays, the drive, run or goal they were part of, the players in them, or what they changed. A fan who has just seen those plays has to get at once why this line is here. The facts that start with Just now are the best place to begin, and a player's or team's numbers today can show why it matters."}
 ${past.length ? "\nThe latest lines already shown, oldest first. Never the same stat or idea again, and the same player only when he has just done something new:\n" + past.join("\n") + "\n" : ""}
 from: the numbers of the one or two facts your line is built on, and no more.
 kind: what the line is.
 ${Object.entries(KINDS).map(([k, v]) => `- ${k}: ${v}`).join("\n")}
-about: the team the line is about, ${F.teams.map((t) => `${t.home ? "home" : "away"} for the ${t.name}`).join(", ")}, or both only when it really compares the two. Its logo goes on the line.
+about: the team the line is about, ${F.teams.map((t) => `${t.home ? "home" : "away"} for the ${t.name}`).join(", ")}, or both only when it really compares the two. 
 ${kinds.length ? `The latest lines were: ${kinds.join(", ")}. Go for a different kind from the last one when a good one is there. watch, stat and flow are the main ones; fun, near, vs and form are the extras.` : "watch, stat and flow are the main ones; fun, near, vs and form are the extras."}${nudge}
 text: ONE idea, in one or two short sentences, 140 characters at most.
 - Never predict. Nothing about who will win, score or finish with what, and no hints at how likely something is. "watch" points at a player, a matchup, a foul count or a habit and says why it's worth an eye, and leaves the outcome open.
@@ -286,20 +286,20 @@ text: ONE idea, in one or two short sentences, 140 characters at most.
 - The season is there to explain today (a team far off its usual, a player well past his). An extra has to be better than anything this game offers right now, and is best when it ties to something happening.
 - Pick what would make a fan turn to the person next to them. A line is not a list: compare two things at most ("36% this season, 0 for 6 today" is one comparison and is already plenty). Four numbers in the whole line at most, counting both halves of "3 for 11".
 - A fun fact stands on its own: one or two details about the player, tied to today when the facts allow it (a home state, a birthday, a big game going). Heights, drafts and hometowns are only worth it when they are surprising, or when that player is in the middle of this game.
-${F.sport !== "football" ? "" : "- 3rd down numbers are the easy way out: use them only when they are startling and no line has yet.\n"}- Use only the facts you listed in from (and where things stand), with their numbers and names exactly as given and about the same thing. No other stats, nothing you know from elsewhere, no injuries, no guesses at why something is so.
+${F.sport !== "football" ? "" : "- 3rd down numbers are the easy way out: use them only when they are startling and no line has yet.\n"}- Use only the facts you listed in from (and where things stand, and the ones that start with Just now), with their numbers and names exactly as given and about the same thing. No other stats, nothing you know from elsewhere, no injuries, no guesses at why something is so.
 - Season numbers and today's numbers must be clear apart: say "this season", "coming in" or "today". Never "tonight": it may be an afternoon game.
 - Never just repeat the score, the clock or the last play: they can see those.
 - Lead with the point. "X averages 48 a game. He has 71 today" is one way to build a line and gets old fast: never build it that way when one of the last three lines did.
 - Vary how the lines are built: no "Watch" or "Keep an eye on" when one of the last three lines had it. Say what a player or team did, never what they are trying to do or looking for, and no verdicts on a player ("not the man to trust").
 ${W.tips}${F.women ? "\n- The players are women: she and her, never he or his." : ""}
 - Read it back as a person would say it: "both Comets goals", not "two of the Comets' 2 goals". Who starts and who comes off the bench is known only where a fact says so.
-- It has to be plain which team it is about. Whenever a player is named, name that player's team in the line too: "Harlan has 3 of the Comets' 4 runs", "Comets receiver Harlan". Never a player alone.
+- It has to be plain which team it is about. Whenever a player is named, name that player's team in the line too: "Harlan has 3 of the Comets' 4 runs", "Comets receiver Harlan", "Harlan has 12 points for the Comets". Never a player alone, never "Comets Harlan", and never a team stat without the team. There is no logo beside the line, so the words have to do it.
 - Players by last name, teams by nickname. Everyday words, not coach talk. No exclamation marks, no dashes between clauses, no emoji, no "I", "we" or "you", nothing about data or how things are counted.
 The right feel (made-up teams, names and numbers; never borrow their phrases):
 ${W.feel}
 - "Harlan is a long way from home: he grew up in Oslo, Norway, and is only a freshman."
 - "Harlan and Reed both went to college at Tulsa. Today they are on opposite sides."
-worth: true when a fan who is watching closely would understand this game better for it, say "huh, I didn't know that", or watch the next plays with something new to look at. A line that says again where things stand, what the last play did or that a moment is important is not worth it.
+worth: true when a fan who is watching closely would understand this game better for it, say "huh, I didn't know that", or watch the next plays with something new to look at. A line that says again where things stand, what the last play did and nothing more, or that a moment is important is not worth it. Showing how a score or a swing came about, who was behind it, or what it changed in the game is.
 When nothing here is, answer with an empty from, an empty text and worth false. Staying quiet is better than filler.${F.stop ? " But play is stopped now and a fan is waiting, so try harder: unless every fact here is dull or already used, there is a line in one of them." : ""}`;
 }
 
@@ -321,7 +321,7 @@ export function readCheck(ans, F) {
   const from = [...new Set(ans.from || [])].map((n) => F.facts[n - 1]).filter(Boolean); if (!from.length || from.length > 3) return "from has to name the one or two facts the line is built on";
   const swing = /^(sack|backed up|flag)$/.test(F.why || "") && /field goal/i.test(t);   // what a loss did to a kick is news; anything else about the last play isn't
   if (!swing && !ans.from.some((n) => n > F.base && F.facts[n - 1] && topicOf(F.facts[n - 1]) !== "clock")) return "it only says what a fan can already see on the screen";
-  const src = F.facts.slice(0, F.base).join(" ") + " " + from.join(" "), known = new Set((src.match(/\d+(\.\d+)?/g) || []).map(Number));
+  const src = F.facts.filter((x, i) => i < F.base || /^Just now/.test(x)).join(" ") + " " + from.join(" "), known = new Set((src.match(/\d+(\.\d+)?/g) || []).map(Number));
   for (const m of t.match(/\d+(\.\d+)?/g) || []) if (!known.has(+m)) return "the number " + m + " isn't in the facts it named";
   for (const w of t.toLowerCase().match(/[a-z]+/g) || []) if (WORDS[w] > 2 && !known.has(WORDS[w])) return "the number " + w + " isn't in the facts it named";
   const has = new Set((F.facts.join(" ") + " " + F.teams.map((x) => x.name + " " + x.city).join(" ") + " Red Zone").match(/[A-Z][\w'’\-]+/g) || []);
@@ -346,7 +346,7 @@ ok: false only when something in it is really wrong:
 - a sentence makes no sense to a fan of the sport.
 Otherwise ok is true. Leaving things out, rounding down to the point, or a wording you would have put differently is always fine.
 problem: when ok is false, what is wrong in one short sentence; otherwise an empty string.
-recent: is it about what just happened? true when it is about the latest plays above: the players in them, the drive, run or goal they belong to, or what they changed for a team. false when it is about a player or a team's numbers that the latest plays had nothing to do with.
+recent: is it about what just happened? true when it is about the latest plays above (the facts that start with Just now are all about them): the players in them, the drive, run or goal they belong to, or what they changed for a team. false when it is about a player or a team's numbers that the latest plays had nothing to do with.
 worth: does it add to the game for someone who is watching? true when it helps make sense of this game (what is working, what changed, who is behind it), gives something specific to keep an eye on, or points out a pattern they likely hadn't put together, and for a really good fun fact, a mark a player is close to or a telling earlier meeting.${F.stop ? " Play is stopped right now and the fan has time, so a line that sums up something true and specific about how this game has gone is worth it too." : ""} false when it mostly says again what is on the screen (score, down, spot, last play), only says that a moment matters, is a dull detail about a player nobody is watching, strings unrelated numbers together, or repeats an idea from the lines already shown. Already shown:
 ${(F.past || []).map((x) => "- " + x).join("\n") || "- none yet"}`;
 }
