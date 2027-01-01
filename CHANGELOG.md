@@ -6,6 +6,16 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.65.6 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+Live feed: plays stuck behind the game (DJ: "Still issues coming back to the live feed and no plays loading").
+- Football: a kickoff, or the first play after a punt or turnover, shows as soon as ESPN's faster feed has it. It used to wait for ESPN's slower one, so the clock moved on while the plays stood still.
+- Coming back on a delay: the plays you missed are timed by how fast this game's plays really arrive, not always 45 seconds. They show sooner, never before your delay.
+- Opening a game on a delay: the clock in the score bar waits for the delay too. It could run a play ahead.
+- "Last play" never says less than your delay (DJ: "It should start at 40 seconds in the timer no?").
+- New versions of Slate reach a phone that stays on the Live feed. Leave the app and come back, and it opens on the same game at the same spot. Before, only Today's Slate picked them up. The unfolded two-page view still waits until you fold the phone.
+
 ## 4.65.5 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 - Live feed, football (DJ: "not just clips for scoring plays"): sacks, fourth-down stops, fake punts, muffed punts, onside kicks and one-handed catches now get their Clip button when ESPN posts one. Interceptions get theirs even when ESPN takes an hour or more.

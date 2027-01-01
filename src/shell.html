@@ -36,13 +36,15 @@ window.SLATE_PANE = (function () { try { var m = /[?&]pane=([ab])\b/.exec(locati
     if (navigator.serviceWorker && navigator.serviceWorker.controller && window.caches) return caches.match("slate-build").then(function (r) { return r ? r.text() : ""; }).then(function (t) { return t === b; });
     return fetch(own, { cache: "no-cache" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) { return t.indexOf('SLATE_BUILD = "' + b + '"') !== -1; });
   }
-  function swap() {
-    var h = document.documentElement;
-    if (!ready || h.getAttribute("data-view") !== "lineup" || h.hasAttribute("data-offday") || document.querySelector("#lineup-body .tray, .open[role=\"dialog\"], #sl-menu")) return;
+  function swap(leaving) {
+    var h = document.documentElement, vw = h.getAttribute("data-view");
+    // 4.65.6: leaving the app from a live game's feed too; Slate opens again on that game (src/app/158-feed-return.js)
+    if (!ready || h.hasAttribute("data-offday") || !(vw === "lineup" || vw === "feed" && leaving) || document.querySelector("#lineup-body .tray, .open[role=\"dialog\"], #sl-menu")) return;
     if (h.classList.contains("panes")) return;   // the two-pane screen itself waits until it is folded (it would reset both sides)
     // tried this version in the last 2 minutes (still publishing): don't loop. Tried before and still on the old one: ask for it by name
     var tr = {}; try { tr = JSON.parse(localStorage.getItem("slate-tried") || "{}") || {}; } catch (e) {}
     if (tr.b === ready && Date.now() - tr.at < 120000) return;
+    if (vw === "feed" && !(window.slateKeep && window.slateKeep())) return;
     try { localStorage.setItem("slate-tried", JSON.stringify({ b: ready, at: Date.now() })); } catch (e) {}
     location.replace(own + (tr.b === ready ? (window.SLATE_PANE ? "&" : "?") + "v=" + ready : "") + (window.SLATE_PANE ? location.hash || "" : ""));
   }
@@ -63,14 +65,14 @@ window.SLATE_PANE = (function () { try { var m = /[?&]pane=([ab])\b/.exec(locati
   setInterval(function () {
     if (document.hidden || Date.now() - touched < 20000) return;
     if (ready) { swap(); return; }
-    if (document.documentElement.getAttribute("data-view") === "lineup" && !document.documentElement.classList.contains("panes")) { last = 0; check(); }
+    if (/^(lineup|feed)$/.test(document.documentElement.getAttribute("data-view") || "") && !document.documentElement.classList.contains("panes")) { last = 0; check(); }
   }, 120000);
   // back from another app within 10 minutes, on any page but today's slate: stay where you were (4.41.2, DJ). The check above
   // moves to the new version once today's slate is up again
   var left = 0;
   document.addEventListener("visibilitychange", function () {
-    if (document.hidden) { left = Date.now(); swap(); return; }
-    var h = document.documentElement; if (left && Date.now() - left < 600000 && (h.getAttribute("data-view") !== "lineup" || h.hasAttribute("data-offday"))) return;
+    if (document.hidden) { left = Date.now(); swap(true); return; }
+    var h = document.documentElement; if (left && Date.now() - left < 600000 && (!/^(lineup|feed)$/.test(h.getAttribute("data-view") || "") || h.hasAttribute("data-offday"))) return;
     check();
   });
   window.addEventListener("pageshow", function (e) { if (e.persisted) { last = 0; check(); } });

@@ -67,10 +67,11 @@
   function fdTake(g, sum) {
     FD.bufs = FD.bufs || {}; var B = FD.bufs[g.id] || (FD.bufs[g.id] = []), sg = fdSig(sum), now = Date.now(), L = fdLastAt(sum);
     FD.look = FD.look || {}; var heard = FD.look[g.id] || 0, away = heard && now - heard > 12000 ? heard : 0; FD.look[g.id] = now;  // away: when this page last heard from ESPN, if that's a while ago
+    try { fdLagNote(g, L, !heard || away, now); } catch (e) {}
     if (away || (!heard && fdDelay(g.id))) { try { fdCatchUp(g, sum, B, away, now); } catch (e) {} }
     if (!B.length || B[B.length - 1].sig !== sg) B.push({ t: Date.now(), sum: sum, sig: sg });
     // when each newest play first reached this page, so the "Last play" timer can count the delay too (DJ, Nov 17)
-    try { FD.keyAt = FD.keyAt || {}; var KA = FD.keyAt[g.id] || (FD.keyAt[g.id] = {}), kk = L.key; if (!KA[kk]) { KA[kk] = away && L.t ? Math.min(now, Math.max(away, L.t + FD_LAG)) : now; /* it came in while you were away */ var ks = Object.keys(KA); if (ks.length > 120) ks.sort(function (x, y) { return KA[x] - KA[y]; }).slice(0, ks.length - 120).forEach(function (k) { delete KA[k]; }); } } catch (e) {}
+    try { FD.keyAt = FD.keyAt || {}; var KA = FD.keyAt[g.id] || (FD.keyAt[g.id] = {}), kk = L.key; if (!KA[kk]) { KA[kk] = away && L.t ? Math.min(now, Math.max(away, L.t + fdLag(g.id))) : now; /* it came in while you were away */ var ks = Object.keys(KA); if (ks.length > 120) ks.sort(function (x, y) { return KA[x] - KA[y]; }).slice(0, ks.length - 120).forEach(function (k) { delete KA[k]; }); } } catch (e) {}
     if (B.length > 60) B.splice(0, B.length - 60);
     return fdRelease(g);
   }
@@ -80,8 +81,23 @@
   // The same goes for the first look after the app was closed or the page reloaded (DJ: "showed me touchdown before I saw it on tv"): it used to show
   // ESPN's newest at once. Whatever can't be placed in time is held for the whole delay.
   var FD_LAG = 45000;  // how long after a play's own time ESPN's feed usually has it (measured 25 to 45 seconds); the slow end, so nothing is early
+  // 4.65.6 (DJ: "Still issues coming back to the live feed and no plays loading"): with ESPN's fast feed most plays are here 10 to 20 seconds after they
+  // happen, so plays you missed went up half a minute later than they would have if you had stayed. Each game now keeps how long its last plays really
+  // took to get here, and a missed play is placed by the slow end of those. Fewer than 4 timed plays: the old 45 seconds.
+  var FD_LG = null;
+  function fdLagAll() { if (!FD_LG) { try { FD_LG = JSON.parse(localStorage.getItem("slate-feed-lag") || "{}") || {}; } catch (e) { FD_LG = {}; } } return FD_LG; }
+  function fdLagNote(g, L, skip, now) {
+    FD.lagKey = FD.lagKey || {}; FD.lagT = FD.lagT || {}; var was = FD.lagKey[g.id], k0 = L.key.split("|")[1]; FD.lagKey[g.id] = k0; if (skip || !was || was === k0 || !L.t || L.t <= (FD.lagT[g.id] || 0)) { FD.lagT[g.id] = Math.max(FD.lagT[g.id] || 0, L.t || 0); return; } FD.lagT[g.id] = L.t;
+    var s = now - L.t; if (s < 0 || s > 150000) return;  // longer than that is ESPN adding an old play
+    var A = fdLagAll(), o = A[g.id] && A[g.id].v ? A[g.id] : (A[g.id] = { v: [] }); o.at = now; o.v.push(Math.round(s)); if (o.v.length > 12) o.v.shift();
+    Object.keys(A).forEach(function (k) { if (now - (A[k].at || 0) > 86400000) delete A[k]; }); try { localStorage.setItem("slate-feed-lag", JSON.stringify(A)); } catch (e) {}
+  }
+  function fdLag(id) {
+    var v = ((fdLagAll()[id] || {}).v || []).slice().sort(function (a, b) { return a - b; }); if (v.length < 4) return FD_LAG;
+    return Math.max(12000, Math.min(FD_LAG, v[Math.ceil(v.length * 0.8) - 1] + 2000));
+  }
   function fdCatchUp(g, sum, B, away, now) {
-    var d = fdDelay(g.id) * 1000, was = B.length ? B[B.length - 1].sum : (FD.last || {})[g.id] || null; if (!d) return; if (!was) away = 0;
+    var lag = fdLag(g.id), d = fdDelay(g.id) * 1000, was = B.length ? B[B.length - 1].sum : (FD.last || {})[g.id] || null; if (!d) return; if (!was) away = 0;
     var soc = BX_SPORT[g.league] === "soccer", dr = sum.drives || {}, one = sum;
     if (dr.current) one = Object.assign({}, sum, { drives: Object.assign({}, dr, { previous: (dr.previous || []).filter(function (x) { return x && x.id !== dr.current.id; }) }) });  // ESPN lists the drive in progress twice
     var list = function (s) { return soc ? s.commentary || [] : fxPlays(s); }, idOf = function (p) { return String(soc ? p.sequence : p.id || p.sequenceNumber || ""); };
@@ -89,18 +105,24 @@
     ps.forEach(function (p, i) { if (last && idOf(p) === last) from = i + 1; }); if (!from && last) return;  // can't tell where you left off: wait out the delay as before
     var t = away + 1, due = was ? null : { n: 0, t: now - d }, add = [];  // n 0: nothing is old enough yet, so the game shows before its first play
     for (var i = from; i < ps.length; i++) {
-      t = Math.min(now, Math.max(t, (Date.parse((soc ? (ps[i].play || {}) : ps[i]).wallclock || "") || 0) + FD_LAG));
+      t = Math.min(now, Math.max(t, (Date.parse((soc ? (ps[i].play || {}) : ps[i]).wallclock || "") || 0) + lag));
       if (!(Date.parse((soc ? (ps[i].play || {}) : ps[i]).wallclock || "") > 0) && i === ps.length - 1) t = now;  // a newest play with no time of its own waits the whole delay
       if (t <= now - d) due = { n: i + 1, t: t }; else add.push({ n: i + 1, t: t });
     }
     if (due) add.unshift(due);
     add.forEach(function (a) {
-      var c = a.n === ps.length && fdEven(sum, ps[a.n - 1], ps, soc) ? sum : soc ? fdSocCut(sum, ps, a.n) : fxCut(g, one, a.n); if (!c) return;
-      if (c !== sum) {  // the numbers that don't come from the plays stay as they were when you left, until the delay lets the new ones through
+      // 4.65.6: with every play old enough, ESPN's newest answer used to go in as it was, stamped with its last play's time. Its clock can be a play ahead of the
+      // list, so 0:50 showed 6 seconds after it happened on a 40 second delay (DJ, Jan 1). The clock now comes from the last play too; ESPN's own waits the delay.
+      var c = soc ? fdSocCut(sum, ps, a.n) : fxCut(g, one, a.n), full = a.n === ps.length && fdEven(sum, ps[a.n - 1], ps, soc); if (!c) return;
+      if (full && now - a.t > d + 300000 && ((((((sum.header || {}).competitions || [])[0] || {}).status || {}).type) || {}).state === "post") c = sum;  // over a while ago
+      else if (full) {
+        var c1 = ((c.header || {}).competitions || [])[0] || {}, c0 = ((sum.header || {}).competitions || [])[0] || {}, s1 = c1.status || {}, t1 = s1.type || {}; if (!t1.shortDetail) s1 = Object.assign({}, s1, { type: Object.assign({}, t1, { shortDetail: dhDetail(g.league, s1), detail: dhDetail(g.league, s1) }) });
+        c = Object.assign({}, sum, { header: Object.assign({}, sum.header, { competitions: [Object.assign({}, c0, { status: s1 })] }) });
+      } else {  // the numbers that don't come from the plays stay as they were when you left, until the delay lets the new ones through
         var bs = sum.boxscore || {}, old = was || {}; c.held = true; c.boxWas = old.boxWas || (was ? was : { boxscore: {} }); c.leaders = old.leaders || []; c.videos = old.videos || []; c.boxscore = Object.assign({}, bs, { teams: (old.boxscore || {}).teams || [] });
-        FD.keyAt = FD.keyAt || {}; (FD.keyAt[g.id] = FD.keyAt[g.id] || {})[fdLastAt(c).key] = a.t;
       }
-      B.push({ t: a.t, sum: c, sig: c === sum ? fdSig(sum) : "cut" + a.n + "|" + fdSig(c) });
+      FD.keyAt = FD.keyAt || {}; (FD.keyAt[g.id] = FD.keyAt[g.id] || {})[fdLastAt(c).key] = a.t;
+      B.push({ t: a.t, sum: c, sig: "cut" + a.n + "|" + fdSig(c) });
     });
   }
   // does ESPN's score match its newest play? If not, the score is ahead of the plays and would give the next one away

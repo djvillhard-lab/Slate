@@ -5,7 +5,7 @@
   // so phones read it directly; nothing of Slate's sits in between. Used only for games that are live and on screen:
   // the Live feed's game (145-live-feed.js) and live slate or favorite games' cards (040-live.js), at most 6 of those.
   var FAST_N = {};  // event id -> how many plays ESPN's fast feed had last time, so the next look asks for the last page only
-  var FAST_PAGE = 25;
+  var FAST_PAGE = 25, FAST_KEEP = {};
   function fastBase(lg, ev) { var p = bxBase(lg).split("/"); return p.length < 2 || !ev ? "" : "https://sports.core.api.espn.com/v2/sports/" + p[0] + "/leagues/" + p[1] + "/events/" + ev + "/competitions/" + ev; }
   function fastGet(url) {
     var ac = typeof AbortController === "function" ? new AbortController() : null, t = ac ? setTimeout(function () { ac.abort(); }, 6000) : null;
@@ -44,6 +44,8 @@
   function fastPull(lg, ev, from, noPlays) {
     var base = fastBase(lg, ev); if (!base) return Promise.resolve(null);
     return Promise.all([fastGet(base + "/status"), noPlays ? null : from === -1 ? fastLast(base, ev) : fastPlays(base, ev, from)]).then(function (r) {
+      // one missed answer must not take plays back off the page
+      if (from !== -1 && !noPlays) { if (r[1]) FAST_KEEP[ev] = { at: Date.now(), plays: r[1] }; else if (FAST_KEEP[ev] && Date.now() - FAST_KEEP[ev].at < 30000) r[1] = FAST_KEEP[ev].plays; }
       return r[0] || r[1] ? { st: r[0] ? fastNorm(r[0]) : null, plays: r[1] || null } : null;
     });
   }
@@ -60,8 +62,9 @@
   }
   function fastSeq(p) { return Number((p || {}).sequenceNumber) || 0; }
   // Puts the fast feed's newer clock, score and plays into a game summary from the site feed (changes `sum` itself).
-  // Plays go in only where they follow on from the summary's own last play without a gap. Football plays go into the
-  // drive in progress only (a new drive waits for the site feed, which brings its header). Soccer and baseball: clock only.
+  // Plays go in only where they follow on from the summary's own last play without a gap. Soccer and baseball: clock only.
+  // 4.65.6: a football play that starts a new drive (a kickoff, the first play after a punt or turnover) goes up at once too, in a drive of its own. It
+  // used to wait for the site feed, so the clock moved on while the list stood still. The drive's yards and result come when the site feed has them.
   function fastMerge(sp, sum, fast) {
     if (!sum || !fast) return false;
     var comp = ((sum.header || {}).competitions || [])[0]; if (!comp) return false;
@@ -71,19 +74,30 @@
       comp.status = Object.assign({}, old, { clock: fast.st.clock, displayClock: fast.st.displayClock, period: fast.st.period, type: t });
       changed = old.displayClock !== fast.st.displayClock || old.period !== fast.st.period || (old.type || {}).state !== t.state || (old.type || {}).shortDetail !== t.shortDetail;
     }
-    var list = null, cur = null;
+    var list = null, cur = null, drs = sum.drives || {};
     if (sp === "bball" || sp === "hockey") list = sum.plays;
-    else if (sp === "football") { cur = (sum.drives || {}).current; list = cur && cur.plays; }
+    else if (sp === "football") { cur = drs.current || (drs.previous || [])[(drs.previous || []).length - 1]; list = cur && cur.plays; }
     if (!list || !list.length || !fast.plays || !fast.plays.length) return changed;
     var last = fastSeq(list[list.length - 1]), lastId = String(list[list.length - 1].id || "");
+    var drvOf = function (p) { var d = /\/drives\/(\d+)/.exec(String(((p.drive || {}).$ref) || "")) || []; return String((p.drive || {}).id || d[1] || ""); }, next = {};
     if (!fast.plays.some(function (p) { return String(p.id) === lastId || fastSeq(p) <= last; })) return changed;  // a gap: wait for the site feed
     var add = fast.plays.filter(function (p) {
       if (fastSeq(p) <= last) return false;
-      if (cur) { var d = /\/drives\/(\d+)/.exec(String(((p.drive || {}).$ref) || "")) || [], did = (p.drive || {}).id || d[1]; if (String(did || "") !== String(cur.id)) return false; }
+      var did = cur ? drvOf(p) : ""; if (cur && did !== String(cur.id)) { if (did && !(drs.previous || []).some(function (x) { return String(x.id) === did; })) next[p.id] = did; else return false; }
       return true;
-    }).map(function (p) { var c = Object.assign({}, p); delete c.drive; delete c.probability; c.fast = 1; return c; });  // fast = newer than the summary's box score (hpBump)
+    });
+    // a new drive needs a team ESPN's summary already knows; the first one without it, and everything after, waits for the site feed
+    var team = {}, stop = false; (drs.previous || []).concat(drs.current ? [drs.current] : []).forEach(function (d) { if (d && d.team && d.team.id != null) team[String(d.team.id)] = d.team; });
+    add = add.filter(function (p) { if (next[p.id] && !team[String((p.team || {}).id || "")]) stop = true; return !stop; }).map(function (p) { var c = Object.assign({}, p); delete c.drive; delete c.probability; c.fast = 1; return c; });  // fast = newer than the summary's box score (hpBump)
     if (!add.length) return changed;
-    add.forEach(function (p) { list.push(p); });
+    add.forEach(function (p) {
+      var did = next[p.id]; if (!did) { list.push(p); return; }
+      if (String((drs.current || {}).id) !== did) {
+        var was = drs.current; if (was && !(drs.previous || []).some(function (x) { return x.id === was.id; })) drs.previous = (drs.previous || []).concat([was]);
+        drs.current = { id: did, team: team[String(p.team.id)], plays: [], description: "" };
+      }
+      drs.current.plays.push(p);
+    });
     var nw = add[add.length - 1], A = Number(nw.awayScore), H = Number(nw.homeScore);
     if (!isNaN(A) && !isNaN(H) && !(sp === "hockey" && Number((nw.period || {}).number) > 4 && Number(((sum.header || {}).season || {}).type) !== 3)) {  // a shootout's plays count the shootout, not the game
       var ks = comp.competitors || [], tot = 0; ks.forEach(function (k) { tot += Number(k.score) || 0; });

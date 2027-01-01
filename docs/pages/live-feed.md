@@ -2,6 +2,14 @@
 Last updated: Nov 16, 2026, 3.52.4 (checked by the basketball feed thread)
 Code: `src/app/145-live-feed.js` (shared page, football) and `src/app/146-live-feed-hoops.js` (basketball: `hpFeed` draws everything under the switcher; `feedBox` draws the box score for both sports), styles under "Live feed" in `src/styles/040-components.css`. Football and basketball.
 
+## 4.65.6: plays stuck behind the game (DJ, Jan 1, 2027)
+- Cause 1: `fastMerge` (041) only added fast-feed plays to the drive in progress, so a kickoff waited for the site feed (core 11 to 37 s behind the play, site 20 to 51 s, measured on Iowa at Notre Dame). It now starts the new drive itself when the summary knows the play's team; else it waits as before. `FAST_KEEP` covers one missed answer.
+- Cause 2: `fdCatchUp` placed missed plays at their time + 45 s. `fdLag` now uses this game's own arrivals (`slate-feed-lag`, slow end of the last 12, 12 to 45 s, 45 with fewer than 4).
+- Cause 3: new versions only took over on Today's Slate. `swap(leaving)` in shell.html also does it when the app is left from a live feed; `158-feed-return.js` notes the game and scroll spot and opens it again. Never while the page is on screen, a clip plays, or in two panes.
+- Spoiler: on opening, ESPN's whole answer was stamped with its last play's time, so its newer clock showed early. The clock now comes from that last play; ESPN's own waits the delay.
+- The timer is never under the delay (`fdAgo`).
+- Checked by replaying real plays (fast feed 13 s, slow 32 s): staying, leaving 15/40/90 s, and opening mid-drive. Not seen on a real iPhone.
+
 ## 4.61.5: what moved the win chance (DJ, Jan 1, 2027)
 - DJ: the win chance graphic "is not valuable in its current form". He picked "Chart with the plays that moved it" over a plays-only list and removing it. Replaces the 3.273.0 line.
 - `154-win-chance.js` (`fxWinLine`, called by `fxDecorate`), styles in `134-feed-extras.css`. Home team up, away down, 50% in the middle; up to three plays of 2.5 points or more (`FX_SWING`), named with the feed's own titles (`fdRead`, `hpRead`).
