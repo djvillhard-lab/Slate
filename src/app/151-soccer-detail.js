@@ -84,14 +84,15 @@
   }
   // ---- ESPN's full feed ----
   // SCC[event id] = { n: how many events it has, by: { event id: event }, ids: in order }. Live: the newest page every look (8 KB). The whole match once, when a feed opens (about 76 KB).
-  var SCC = {}, SC_PG = 100, SC_TX = /^(halftime|start |end |kickoff|var|deleted)/i, SC_TY = /^(goal$|goal - |own goal|penalty - |shot (on target|off target|blocked|hit woodwork)|yellow|red card|second yellow|substitution|foul$|handball|offside|corner awarded)/i;
+  var SCC = {}, SC_ALL = {}, SC_PG = 100, SC_TX = /^(halftime|start |end |kickoff|var|deleted)/i, SC_TY = /^(goal$|goal - |own goal|penalty - |shot (on target|off target|blocked|hit woodwork)|yellow|red card|second yellow|substitution|foul$|handball|offside|corner awarded)/i;
   function scCoreAdd(ev, j) {
     if (!j || !j.items) return; var C = SCC[ev] || (SCC[ev] = { n: 0, by: {}, ids: [] }); C.n = Number(j.count) || C.n;
     j.items.map(fastNorm).forEach(function (p) { var id = String(p.id || ""); if (!id) return; if (!C.by[id]) C.ids.push(id); C.by[id] = p; });
   }
   function scCorePull(base, ev) {
     var C = SCC[ev], url = function (pg, l) { return base + "/plays?limit=" + (l || SC_PG) + "&page=" + pg; };
-    if (!C || !C.all) return fastGet(url(1, 1000)).then(function (j) { if (!j) return null; var pc = Number(j.pageCount) || 1; return pc > 1 ? fastGet(url(2, 1000)).then(function (k) { if (!k) return null; SCC[ev] = null; scCoreAdd(ev, j); scCoreAdd(ev, k); SCC[ev].all = 1; return SCC[ev]; }) : (SCC[ev] = null, scCoreAdd(ev, j), SCC[ev].all = 1, SCC[ev]); });
+    // one read of the whole match at a time, tried once more if it fails: without it the page has cards but no slim lines, chart or See the goal
+    if (!C || !C.all) { if (SC_ALL[ev]) return SC_ALL[ev]; var whole = function () { return fastGet(url(1, 1000)).then(function (j) { if (!j) return null; var pc = Number(j.pageCount) || 1; return pc > 1 ? fastGet(url(2, 1000)).then(function (k) { if (!k) return null; SCC[ev] = null; scCoreAdd(ev, j); scCoreAdd(ev, k); SCC[ev].all = 1; return SCC[ev]; }) : (SCC[ev] = null, scCoreAdd(ev, j), SCC[ev].all = 1, SCC[ev]); }); }, end = function (x) { delete SC_ALL[ev]; return x; }; return (SC_ALL[ev] = whole().then(function (x) { return x || whole(); }).then(end, function () { return end(null); })); }
     // ESPN fills an event in, or takes it back, for a couple of minutes after it happens: the newest 100 to 200 are read again and replaced each time
     var pg = Math.max(1, Math.ceil((C.n || 1) / SC_PG)), first = C.n % SC_PG < 60 && C.n % SC_PG > 0 ? Math.max(1, pg - 1) : pg;
     var get = []; for (var i = first; i <= pg; i++) get.push(fastGet(url(i)));
