@@ -19,18 +19,19 @@ export function evenScores(plays) {
 const num = (s) => { const n = parseFloat(String(s == null ? "" : s).replace(/,/g, "")); return isNaN(n) ? null : n; };
 const get = (u) => fetch(u, { cf: { cacheTtl: 3600 } }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const TEAM = { football: { third: "thirdDownConvPct", rz: "redzoneTouchdownPct", ppg: "totalPointsPerGame", sacks: "defensive/sacks", g: "teamGamesPlayed" }, basketball: { p3: "threePointPct", ppg: "avgPoints", to: "avgTurnovers", or: "avgOffensiveRebounds" }, hockey: { gf: "goals", ga: "avgGoalsAgainst", sog: "shotsTotal", g: "general/games" } };
-const NAMES = { rec: "receivingYards", rush: "rushingYards", pass: "passingYards", pts: "points", reb: "totalRebounds", ast: "assists", gl: "goals", sv: "saves", ga: "goalsAgainst" };
+const NAMES = { rec: "receivingYards", rush: "rushingYards", pass: "passingYards", pts: "points", reb: "totalRebounds", ast: "assists", gl: "goals", sv: "saves", ga: "goalsAgainst", sg: "totalGoals", sa: "goalAssists" };
 export const day = (iso) => new Date(iso).toLocaleDateString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric" });
 
 // a team's results before this game: { n, w, run (+ won in a row, - lost), home: [w, of], away: [w, of], close: [w, of], hi (most points), met: [{ d, us, them, home }] }
-const CLOSE = { football: 7, basketball: 5, hockey: 1 };
+const CLOSE = { football: 7, basketball: 5, hockey: 1, soccer: 1 };
 export function resultsOf(sched, id, opp, ev, when, sport) {
   const val = (c) => num((c.score || {}).displayValue != null ? c.score.displayValue : (c.score || {}).value), o = { n: 0, w: 0, run: 0, home: [0, 0], away: [0, 0], close: [0, 0], hi: 0, met: [] };
   for (const e of ((sched || {}).events || []).slice().sort((a, b) => (a.date < b.date ? -1 : 1))) {
     const c = (e.competitions || [])[0] || {}, me = (c.competitors || []).find((x) => String((x.team || {}).id || x.id) === id), him = (c.competitors || []).find((x) => x !== me);
     if (String(e.id) === ev || !(Date.parse(e.date) < when) || !((c.status || {}).type || {}).completed || !me || !him) continue;
-    const a = val(me), b = val(him); if (a == null || b == null || a === b) continue; const win = a > b, side = c.neutralSite ? null : me.homeAway === "home" ? o.home : o.away;
-    o.n++; if (win) o.w++; o.run = win ? Math.max(0, o.run) + 1 : Math.min(0, o.run) - 1; if (side) { side[1]++; if (win) side[0]++; } if (Math.abs(a - b) <= CLOSE[sport]) { o.close[1]++; if (win) o.close[0]++; } o.hi = Math.max(o.hi, a);
+    const a = val(me), b = val(him); if (a == null || b == null) continue;
+    if (a === b) { if (sport !== "soccer") continue; o.n++; o.run = 0; o.un = (o.un || 0) + 1; o.wl = (o.wl || 0) + 1; o.close[1]++; if (String((him.team || {}).id || him.id) === opp) o.met.push({ d: day(e.date), us: a, them: b, home: me.homeAway === "home" }); continue; } const win = a > b, side = c.neutralSite ? null : me.homeAway === "home" ? o.home : o.away;
+    o.n++; if (win) o.w++; if (sport === "soccer") { o.un = win ? (o.un || 0) + 1 : 0; o.wl = win ? 0 : (o.wl || 0) + 1; } o.run = win ? Math.max(0, o.run) + 1 : Math.min(0, o.run) - 1; if (side) { side[1]++; if (win) side[0]++; } if (Math.abs(a - b) <= CLOSE[sport]) { o.close[1]++; if (win) o.close[0]++; } o.hi = Math.max(o.hi, a);
     if (String((him.team || {}).id || him.id) === opp) o.met.push({ d: day(e.date), us: a, them: b, home: me.homeAway === "home" });
   }
   return o;
@@ -67,7 +68,7 @@ function careerOf(d) {
 }
 // a player's earlier games this season: how many, each number (newest first), the season high, and the last game against today's opponent
 async function playerPast(path, id, ev, at) {
-  const B = `https://site.api.espn.com/apis/common/v3/sports/${path}/athletes/${id}`, pro = !/college/.test(path), [d, bio, car] = await Promise.all([get(B + "/gamelog"), get(B), pro ? get(B + "/stats") : null]);
+  const B = `https://site.api.espn.com/apis/common/v3/sports/${path}/athletes/${id}`, pro = !/college|^soccer/.test(path), [d, bio, car] = await Promise.all([get(B + "/gamelog"), get(B), pro ? get(B + "/stats") : null]);
   const out = { g: 0, bio: bioOf(bio) }; if (!d) return out;
   const all = []; let reg = 0; for (const s of d.seasonTypes || []) { if (/preseason/i.test(s.displayName)) continue; for (const c of s.categories || []) for (const e of c.events || []) { const x = (d.events || {})[e.eventId] || {}; if (String(e.eventId) === ev || !(Date.parse(x.gameDate) < at.when) || !(e.stats || []).length) continue; if (/regular/i.test(s.displayName)) reg++; all.push([e.stats, String(x.gameDate), String((x.opponent || {}).id || "")]); } }
   all.sort((a, b) => (a[1] < b[1] ? 1 : -1)); out.g = all.length; out.hi = {};

@@ -1,6 +1,7 @@
 // Slate's analysis, tied to the latest plays (DJ, Dec 31, 2026: "Slate analysis isn't obvious what team it's referring to, and oftentimes analysis is not
 // related to recent plays"). Works out who and what the last plays were about, adds facts on just that ("Just now, ..."), leaves out the facts that have
 // nothing to do with it unless a wider look is due, says which team a line is about, and when a line came too late to show.
+import { soccerNow, soccerLate } from "./read-soccer.js";
 const count = (n, one, many) => n + " " + (n === 1 ? one : many || one + "s"), NTH = ["", "", "2nd", "3rd", "4th", "5th", "6th"];
 const mmss = (s) => Math.floor(s / 60) + ":" + ("0" + Math.round(s % 60)).slice(-2);
 const sideOf = (t) => (t.home ? "home" : "away"), leadOf = (x) => x.home - x.away;
@@ -13,6 +14,7 @@ function swing(was, now, us, them) {
 
 // { names: the players in the last plays, tids: the teams they are about, big: a score or a takeaway, facts: what just happened, in numbers }
 const NOW = {
+  soccer: soccerNow,
   football(G) {
     const names = new Set(), tids = new Set(), facts = [], L = G.plays[G.plays.length - 1]; let d = G.poss[G.poss.length - 1]; const fresh = d && !d.plays.some((x) => x.snap);
     if (fresh) { if (d && !/touchdown|field goal/.test((G.poss[G.poss.length - 2] || {}).done || "")) tids.add(d.off); d = G.poss.slice(0, -1).filter((x) => x.plays.length).pop(); }
@@ -94,13 +96,14 @@ export function outOfDate(G, H) {
   const L = G.plays[G.plays.length - 1], k = H.plays.findIndex((x) => x.id === L.id); if (k < 0) return ""; if (H.plays[k].away !== L.away || H.plays[k].home !== L.home) return "ESPN changed the score"; const was = H.plays[k], news = H.plays.slice(k + 1), E = H.plays[H.plays.length - 1]; if (!news.length) return "";
   const pts = Math.abs(E.away - was.away) + Math.abs(E.home - was.home);
   if (H.sport === "hoops") return news.some((x) => x.kind === "end") ? "the period ended" : pts >= 6 ? "6 points since" : Math.sign(leadOf(E)) * Math.sign(leadOf(was)) < 0 ? "the lead changed" : "";
+  if (H.sport === "soccer") return soccerLate(news);
   if (H.sport === "hockey") return news.some((x) => x.kind === "goal") ? "a goal since" : news.some((x) => x.kind === "end") ? "the period ended" : "";
   return pts > 2 || news.some((x) => x.td) ? "a score since" : news.some((x) => x.lost) ? "a turnover since" : news.filter((x) => x.snap).length > 2 ? "three plays since" : "";
 }
 // does the line say anything about the score? Those are checked against ESPN's score again every time they are sent out
-export const aboutScore = (t) => /\b(lead|leads|led|leading|trail\w*|behind|ahead|deficit|margin|tie[sd]?|tying|points?|score|(?:one|full|two)[- ]score|(?:up|down)(?: by| to)? \d+|\d+[- ]to[- ]\d+|\d+-\d+)\b/i.test(t);
+export const aboutScore = (t, G) => (G && G.sport === "soccer" && /\b(goals?|equali[sz]\w*|level)\b/i.test(t)) || /\b(lead|leads|led|leading|trail\w*|behind|ahead|deficit|margin|tie[sd]?|tying|points?|score|(?:one|full|two)[- ]score|(?:up|down)(?: by| to)? \d+|\d+[- ]to[- ]\d+|\d+-\d+)\b/i.test(t);
 // a saved line on a play whose score ESPN has changed since (an extra point first called good, then missed: Baylor at Missouri, Dec 31, 2026)
-export function scoreMoved(x, G) { if (!x.text || !x.s || !aboutScore(x.text)) return false; const p = G.plays.find((y) => y.id === x.pid); return !!p && p.away + "-" + p.home !== x.s; }
+export function scoreMoved(x, G) { if (!x.text || !x.s || !aboutScore(x.text, G)) return false; const p = G.plays.find((y) => y.id === x.pid); return !!p && p.away + "-" + p.home !== x.s; }
 // a touchdown with no word yet on what came after it: a line now would soon have the wrong score
 export function tryPending(G, now) {
   const L = G.plays.filter((x) => x.kind !== "note").pop(); if (!L || !L.td || !(now - L.wall < 90000)) return false;

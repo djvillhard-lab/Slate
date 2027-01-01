@@ -6,6 +6,7 @@
 // Football is in this file; basketball's and hockey's plays, moments and numbers are in read-hoops.js and read-hockey.js, the callouts for all three in read-fun.js.
 import { hoopsGame, hoopsCut, hoopsMoment, hoopsFacts, hoopsNums, hoopsStars, HOOPS_WORDS } from "./read-hoops.js";
 import { hockeyGame, hockeyCut, hockeyMoment, hockeyFacts, hockeyNums, hockeyStars, HOCKEY_WORDS } from "./read-hockey.js";
+import { soccerGame, soccerCut, soccerMoment, soccerMore, soccerFacts, soccerNums, soccerStars, noThe, SOCCER_WORDS } from "./read-soccer.js";
 import { pastFill, pastSay, evenScores } from "./read-past.js";
 import { nowFacts, teamsIn, wrongTeam, tellApart, outOfDate, aboutScore, scoreMoved, tryPending } from "./read-now.js";
 import { funFacts, aroundOf, kindOf, KINDS, ONCE } from "./read-fun.js";
@@ -264,11 +265,11 @@ const FOOT_WORDS = {
 - "Three straight Comets drives have ended without a 1st down, after scoring on their first three."`,
 };
 export function readPrompt(F, moment, reads) {
-  const W = F.sport === "hoops" ? HOOPS_WORDS : F.sport === "hockey" ? HOCKEY_WORDS : FOOT_WORDS, past = (reads || []).filter((x) => x.text).slice(-10).map((x) => "- " + x.text);
+  const W = F.sport === "hoops" ? HOOPS_WORDS : F.sport === "hockey" ? HOCKEY_WORDS : F.sport === "soccer" ? SOCCER_WORDS : FOOT_WORDS, past = (reads || []).filter((x) => x.text).slice(-10).map((x) => "- " + x.text);
   const kinds = (reads || []).filter((x) => x.text && x.k).slice(-3).map((x) => x.k);
   // over a game: an extra in a stoppage once four lines have gone by without one, and something to watch for when it has been a while
   const ks = (reads || []).filter((x) => x.text).map((x) => x.k), nudge = !F.wide ? "" : F.stop && ks.length >= 4 && !ks.slice(-4).some((k) => /^(fun|vs|form|near)$/.test(k)) ? " It has been a while since an extra, and there is time now: use one if a good one is above." : ks.length >= 3 && !ks.slice(-3).includes("watch") ? " It has been a while since something to watch for: make this one if the facts point at it." : "";
-  return `You write the analysis inside a live ${W.game} game's play-by-play in a sports app: a few lines a game, each one there to make the game smarter and more fun to follow. Most of them are about this game: what is working and what isn't, what changed, who is driving it, why the score looks the way it does, and what that means for what to watch next. Now and then a fun fact, a mark somebody is closing in on, or an earlier meeting is a nice extra.
+  const words = `You write the analysis inside a live ${W.game} game's play-by-play in a sports app: a few lines a game, each one there to make the game smarter and more fun to follow. Most of them are about this game: what is working and what isn't, what changed, who is driving it, why the score looks the way it does, and what that means for what to watch next. Now and then a fun fact, a mark somebody is closing in on, or an earlier meeting is a nice extra.
 
 What is known, counted from this game's plays and looked up from this season:
 ${F.facts.map((x, i) => i + 1 + ". " + x).join("\n")}
@@ -301,6 +302,7 @@ ${W.feel}
 - "Harlan and Reed both went to college at Tulsa. Today they are on opposite sides."
 worth: true when a fan who is watching closely would understand this game better for it, say "huh, I didn't know that", or watch the next plays with something new to look at. A line that says again where things stand, what the last play did and nothing more, or that a moment is important is not worth it. Showing how a score or a swing came about, who was behind it, or what it changed in the game is.
 When nothing here is, answer with an empty from, an empty text and worth false. Staying quiet is better than filler.${F.stop ? " But play is stopped now and a fan is waiting, so try harder: unless every fact here is dull or already used, there is a line in one of them." : ""}`;
+  return F.sport === "soccer" ? noThe(words.replace("teams by nickname. ", "teams as named above. ").replace(/ A position \(guard[^.]*\./, " A position only when a fact gives it."), F.teams) : words;
 }
 
 const WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
@@ -309,7 +311,8 @@ export function readCheck(ans, F) {
   const t = clean(ans && ans.text); if (!t) return "";
   if (t.length < 25) return "it was too short"; if (t.length > 170) return "it was too long (" + t.length + " characters, 140 at most)";
   if (F.G) { const m = teamsIn(t, F.G); if (!m.named) return "it doesn't say which team it is about: name the team, and the team of any player in it"; const off = wrongTeam(t, F.G); if (off) return off; }
-  if (F.sport !== "football" && /\b(guard|forward|center|winger|wing|defenseman|big man)\b/i.test(t)) return "it gave a player's position, which isn't in the facts";
+  if (F.sport === "soccer") { const w = (/\b(striker|midfielder|winger|defender|(?:full|left|right|cent(?:er|re))[- ]?back)\b/i.exec(t) || [])[1], c = ((ans || {}).from || []).map((n) => F.facts[n - 1]).join(" "); if (w && !c.toLowerCase().includes(w.toLowerCase())) return "it gave a player's position, which isn't in the facts"; }
+  else if (F.sport !== "football" && /\b(guard|forward|center|winger|wing|defenseman|big man)\b/i.test(t)) return "it gave a player's position, which isn't in the facts";
   if (!/[.?]$/.test(t)) return "the sentence was not finished";
   if ((t.replace(/\b\d(st|nd|rd|th)\b/g, "").match(/\d+(\.\d+)?/g) || []).length > (F.sport === "football" ? 5 : 6)) return "it was a list of numbers";
   if (/[{}<>*#_`!—–]|\p{Extended_Pictographic}/u.test(t)) return "it had an exclamation mark, a dash or stray symbols";
@@ -357,7 +360,7 @@ ${(F.past || []).map((x) => "- " + x).join("\n") || "- none yet"}`;
 // only names the game): sees if there is a moment worth a line, and if so writes one for everyone.
 // Saved in live/read-<ESPN event> { reads: { <play id>: { poss, pid, text, k: what kind of line (KINDS), at, quiet } }, lock }.
 // DJ's exception to "Claude only on a tap" (Dec 27, 2026), for this feature alone. Stopped by RD_GAME, RD_DAY and the daily Claude budget.
-export const RD_OPEN = { football: true, basketball: true, hockey: true };   // who gets it: true = everyone (football, DJ, Dec 27, 2026: "Add the analysis for all users"; basketball and hockey, DJ, Dec 29), false = only the admin (DJ) and the test account
+export const RD_OPEN = { football: true, basketball: true, hockey: true, soccer: false };   // who gets it: true = everyone (football, DJ, Dec 27, 2026: "Add the analysis for all users"; basketball and hockey, DJ, Dec 29), false = only the admin (DJ) and the test account
 const LOCK_MS = 60000, wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const parsed = (b) => { try { return JSON.parse((b.content || []).filter((x) => x.type === "text").map((x) => x.text).join("")); } catch (e) { return null; } };
 
@@ -389,12 +392,13 @@ export async function readWrite(ask, F, moment, reads) {
 const FOOT = { game: (sum) => readGame(sum), cut: readCut, moment: readMoment, facts: readFacts, nums: footNums, stars: footStars, max: 4 };
 const HOOPS = { game: (sum, path) => Object.assign(hoopsGame(sum, path), { nba: /\/nba$/.test(path), women: /wnba|womens/.test(path) }), cut: hoopsCut, moment: hoopsMoment, facts: hoopsFacts, nums: hoopsNums, stars: hoopsStars, max: 3 };
 const HOCKEY = { game: (sum) => hockeyGame(sum), cut: hockeyCut, moment: hockeyMoment, facts: hockeyFacts, nums: hockeyNums, stars: hockeyStars, max: 4 };
-export const kitOf = (path) => (/^football\//.test(path) ? FOOT : /^hockey\//.test(path) ? HOCKEY : HOOPS);
+const SOCCER = { game: (sum) => soccerGame(sum), cut: soccerCut, moment: soccerMoment, more: soccerMore, facts: soccerFacts, nums: soccerNums, stars: soccerStars, max: 4 };
+export const kitOf = (path) => (/^football\//.test(path) ? FOOT : /^hockey\//.test(path) ? HOCKEY : /^soccer\//.test(path) ? SOCCER : HOOPS);
 // what the page gets: every line so far, oldest first. Lines from before Dec 30, 2026 have no kind, and any prediction they made is left out
 // FIXED: lines that turned out wrong, by play, with what they should have said (Miami at Utah, Dec 30, 2026: it said "the last 14 points"; it was 7)
 // The Bears line (Dec 31, 2026): ESPN had the extra point good at first, so it said "from 9 to 2"
 const FIXED = { "401874431704": "The Bears went 76 yards in 11 plays, 10 of them throws, and the touchdown cut the Tigers' lead from 9 to 3.", "401874299486": "The Utes' offense still comes in bursts: an 85-yard gain is one of only 2 plays of 20 or more." };
-const shown = (reads, G) => reads.filter((x) => x.text).map((x) => ({ pid: x.pid, t: x.t || teamsIn(x.text, G).side, s: x.s && aboutScore(x.text) ? x.s : undefined, text: FIXED[x.pid] || x.text, at: x.at, k: KINDS[x.k] ? x.k : "" }));
+const shown = (reads, G) => reads.filter((x) => x.text).map((x) => ({ pid: x.pid, t: x.t || teamsIn(x.text, G).side, s: x.s && aboutScore(x.text, G) ? x.s : undefined, text: FIXED[x.pid] || x.text, at: x.at, k: KINDS[x.k] ? x.k : "" }));
 // a tuning run may bring the lines a replay has shown so far
 const prevOf = (p) => (Array.isArray(p) ? p : []).slice(-RD_GAME).map((x) => ({ pid: String(x.pid || ""), poss: String(x.poss || ""), text: clean(x.text).slice(0, 200), k: String(x.k || "").slice(0, 10), at: String(x.at || "").slice(0, 30), quiet: x.quiet ? 1 : 0, stop: x.stop ? 1 : 0, w: x.w ? 1 : 0, on: (Array.isArray(x.on) ? x.on : []).slice(0, 3).map((t) => String(t).slice(0, 80)) }));
 
@@ -410,7 +414,7 @@ async function follow(env, x, ev, path, docPath) {
 
 export async function readRoute(env, me, p, x) {   // x: { json, ctx, getDoc, putDoc, mergeDoc, ask, logUsage, ctDay, keep: asked by the alert pass, not a phone }
   const ev = String(p.ev || ""), path = String(p.path || "");
-  if (!/^\d{3,14}$/.test(ev) || !/^(football\/(nfl|college-football)|basketball\/(nba|wnba|mens-college-basketball|womens-college-basketball)|hockey\/nhl)$/.test(path)) return x.json({ error: "bad target" }, 400);
+  if (!/^\d{3,14}$/.test(ev) || !/^(football\/(nfl|college-football)|basketball\/(nba|wnba|mens-college-basketball|womens-college-basketball)|hockey\/nhl|soccer\/(eng\.(1|fa)|uefa\.(champions|europa|nations|euroq)|esp\.1|ita\.1|ger\.1|fra\.1|usa\.1|fifa\.(friendly|world|worldq\.(uefa|conmebol|concacaf))|conmebol\.america|concacaf\.(gold|nations\.league)))$/.test(path)) return x.json({ error: "bad target" }, 400);
   if (!RD_OPEN[path.split("/")[0]] && !me.admin && me.id !== "tester") return x.json({ ok: true, off: true, reads: [] });
   const docPath = "live/read-" + ev, tune = me.id === "tester" && Number(p.at) > 0;
   const espn = fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/summary?event=${ev}`, { cf: { cacheTtl: 5 } }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -426,9 +430,10 @@ export async function readRoute(env, me, p, x) {   // x: { json, ctx, getDoc, pu
   let past = doc.past || {};
   // the season's numbers for whoever matters right now, read once a game (worker/read-past.js), then what Claude is given
   const facts = async () => {
+    if (K.more) await K.more(G, path, ev);
     const add = await pastFill(path, ev, Object.keys(G.teams), K.stars(G), past, tune ? 8 : K.max, { when: G.around.when, type: G.around.type, teams: Object.keys(G.teams) }).catch(() => null);
     if (add) { past = { teams: Object.assign({}, past.teams, add.teams), players: Object.assign({}, past.players, add.players) }; if (!tune) await x.mergeDoc(env, docPath, { past: add }); }
-    const F = K.facts(G, reads, last, past, moment.stop ? moment.why : ""); if (F) { F.why = moment.why; F.facts.push(...funFacts(G, F, past, (id) => K.nums(G, id))); nowFacts(F, G, reads); freshFacts(F, G, reads); F.G = G; } return F;
+    const F = K.facts(G, reads, last, past, moment.stop ? moment.why : ""); if (F) { F.why = moment.why; F.facts.push(...funFacts(G, F, past, (id) => K.nums(G, id))); nowFacts(F, G, reads); freshFacts(F, G, reads); if (F.sport === "soccer") F.facts = F.facts.map((t) => noThe(t, F.teams)); F.G = G; } return F;
   };
   const day = (((await x.getDoc(env, "stats/usage")) || {}).days || {})[x.ctDay()] || {};
   if ((Number(day.usd) || 0) >= (Number(env.CLAUDE_DAY_USD) || 15) || ((day.by || {}).read || 0) >= RD_DAY) return done({ paused: true });

@@ -16,6 +16,7 @@ const MARKS = {
   football: [["pass", "passing yards", 75, 250, 5000, 300], ["rush", "rushing yards", 30, 70, 1000, 60], ["rec", "receiving yards", 30, 70, 1000, 60]],
   hoops: [["pts", "points", 8, 18, 1000, 15], ["reb", "rebounds", 3, 9, 0, 0], ["ast", "assists", 3, 8, 0, 0]],
   hockey: [["gl", "goals", 0, 9, 100, 1], ["pts", "points", 1, 3, 100, 2], ["sv", "saves", 6, 25, 0, 0]],
+  soccer: [],
 };
 // nums(id) = today's numbers under the same keys as the past ({ pts, reb, ast }...), or null for a player who isn't in the game yet
 export function funFacts(G, F, past, nums) {
@@ -49,6 +50,7 @@ export function funFacts(G, F, past, nums) {
     if (has) { n++; add(`Shared by ${a.n} (${a.t.name}) and ${b.n} (${b.t.name}): ${has}.`); }
   }
   // the teams: earlier meetings, streaks, home and road, close games, a season's most points. Season-long claims only when ESPN's list has every game
+  if (sport === "soccer") return out.concat(soccerFun(T, PT, who, A));
   const met = ((PT[T[0].id] || {}).res || {}).met || []; if (met.length) { const x = met[met.length - 1], [w, l] = x.us > x.them ? [T[0], T[1]] : [T[1], T[0]], wins = met.filter((y) => y.us > y.them).length; add(`Earlier meeting this season, ${x.d}: the ${w.name} beat the ${l.name} ${Math.max(x.us, x.them)} to ${Math.min(x.us, x.them)}.${met.length > 1 ? ` The ${T[0].name} have won ${wins} of the ${met.length} meetings this season, the ${T[1].name} ${met.length - wins}.` : ""}`); }
   for (const t of T) {
     const r = (PT[t.id] || {}).res, rec = (A.recs || {})[t.id]; if (!r || !rec || r.n < 5 || r.n > rec || r.n < rec - 1) continue; const pts = t.home ? L.home : L.away;
@@ -57,6 +59,17 @@ export function funFacts(G, F, past, nums) {
     if (r.close[1] >= 4 && (r.close[0] / r.close[1] >= .7 || r.close[0] / r.close[1] <= .3)) add(`Coming in, ${t.name} in close games: ${r.close[0]} wins in ${r.close[1]} games decided by ${sport === "football" ? "7 points or fewer" : sport === "hoops" ? "5 points or fewer" : "one goal"} this season.`);
     if (r.hi && pts >= r.hi * .8) add(`Within reach for the ${t.name}: ${pts > r.hi ? `${pts} ${sport === "hockey" ? "goals" : "points"} is already their most in a game this season. The old high was ${r.hi}.` : `their most ${sport === "hockey" ? "goals" : "points"} in a game this season is ${r.hi}; they have ${pts} now.`}`);
   }
+  return out;
+}
+// soccer: draws count, and the numbers are this competition's only
+function soccerFun(T, PT, who, A) {
+  const out = [], add = (s) => out.push(s), sum = (a) => (a || []).reduce((x, y) => x + y, 0), met = ((PT[T[0].id] || {}).res || {}).met || [], x = met[met.length - 1];
+  if (x) add(`Earlier meeting this season, ${x.d}: ${x.us === x.them ? `${T[0].name} and ${T[1].name} tied ${x.us} to ${x.them}` : `${(x.us > x.them ? T[0] : T[1]).name} beat ${(x.us > x.them ? T[1] : T[0]).name} ${Math.max(x.us, x.them)} to ${Math.min(x.us, x.them)}`}.`);
+  for (const t of T) {
+    const r = (PT[t.id] || {}).res, rec = (A.recs || {})[t.id]; if (!r || !rec || r.n < 5 || r.n !== rec) continue;
+    if (r.run >= 3) add(`Coming in, ${t.name} streak: they had won ${r.run} matches in a row in this competition.`); else if (r.un >= 5) add(`Coming in, ${t.name} streak: no loss in their last ${r.un} matches in this competition.`); else if (r.run <= -3) add(`Coming in, ${t.name} streak: they had lost ${-r.run} matches in a row in this competition.`); else if (r.wl >= 5) add(`Coming in, ${t.name} streak: no win in their last ${r.wl} matches in this competition.`);
+  }
+  for (const w of who) { let s = 0; const g = w.p.sg || []; while (s < g.length && g[s] > 0) s++; if (s >= 3) add(`Coming in, ${w.n} (${w.t.name}): a goal in ${s} straight matches played in this competition. Today: ${w.now.sg > 0 ? "yes, again" : "none yet"}.`); if (w.now.sg === 2) add(`Within reach for ${w.n} (${w.t.name}), hat trick: 2 goals today, one short of a hat trick.`); if (w.now.sg && g.length >= 5 && sum(g) + w.now.sg >= 10) add(`Within reach for ${w.n} (${w.t.name}), the season: ${sum(g) + w.now.sg} goals in this competition counting today.`); }
   return out;
 }
 // what the summary says around the game: how many games each team's record holds, the date, the state it is played in
