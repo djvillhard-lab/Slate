@@ -317,3 +317,8 @@ DJ: "Sports center just showed a 2026 sports recap video. Can you find it or som
 - 4.64.0: DJ sent a second one (ESPN on YouTube, 37:47) to sit beside it. They are drawn as the Videos row (`kpWheel`), two across.
 - SportsCenter's own recap from that morning isn't online as a clip: ESPN's search and YouTube had nothing by 12:30 PM Central. ESPN was showing "2026 Best of SportsCenter Featured", a full show in ESPN's app that can't play inside Slate.
 - It is the video on ESPN's "top moments of 2026" story (50921183). ESPN's story feed gives only the video's picture; the mp4 address follows from it (`common/...jpg` -> `16x9/...mp4`), checked Jan 1. ESPN's picture for it shows an "Awards Show" banner: that is ESPN's own.
+
+## The day's games: top of each card (4.78.5, Jan 1, 2027)
+DJ: "Game of the day should be tag on the right top corner. And playoff line or event line should show for all of these games here on explore".
+- `dvDayTop`: league, the write-up's label and the Game of the day tag in one row, then the event line (`.dv-mev`, `noteShort` of the game's own `note`). The label is dropped when the event line or league already says it. No event in ESPN's note: no line (the Game of the day then keeps its reason, like "Ranked matchup").
+- The tag ends its row everywhere on Explore (`.dv-gotd`), with the reason at the start of that row on the other cards.

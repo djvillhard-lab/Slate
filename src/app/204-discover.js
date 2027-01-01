@@ -473,6 +473,18 @@
     }
     wrap.appendChild(c);
   }
+  // the top of one of the day's games (DJ, Jan 1, 2027: "Game of the day should be tag on the right top corner. And playoff line or event
+  // line should show for all of these games"): league, the write-up's label and the Game of the day tag in one row, then the playoff
+  // round or event under it, in the game cards' short words (noteShort). Nothing is said twice; a game without an event has no line
+  function dvDayTop(bx, o, tag) {
+    var g = o.game || games().filter(function (y) { return y.league === o.lg && teamMatch(o.away, y.away, o.lg) && teamMatch(o.home, y.home, o.lg); })[0], gt = dvIsGotd(o) ? dvGotdTag() : null, say = gt && gt.querySelector("em");
+    var lab = o.label || "", ev = (g && noteShort(g.note)) || (say ? say.textContent : ""), ws = function (t) { return String(t).toLowerCase().replace(/college football playoff/g, "cfp").split(/[^a-z0-9]+/).filter(Boolean); };
+    var inside = function (a, b) { b = ws(b); return ws(a).every(function (w) { return b.indexOf(w) >= 0; }); };
+    if (lab && ev) { if (inside(lab, ev + " game " + dvLgName(o.lg))) lab = ""; else if (inside(ev, lab)) { ev = lab; lab = ""; } }
+    var lb = lab ? el("span", "dv-ml", lab) : null;   // beside the tag there is no room for it: it goes under the row
+    if (tag || lab || gt) { var r = el("div", "dv-mlr" + (gt ? " gd" : "")); if (tag) r.appendChild(tag); if (lb && !gt) r.appendChild(lb); if (gt) { if (say) say.remove(); r.appendChild(gt); } bx.appendChild(r); if (lb && gt) bx.appendChild(lb); }
+    if (ev) bx.appendChild(el("span", "dv-mev", ev));
+  }
   // ----- the day's theme: the title over its photo, Claude's paragraph, and the day's games as matchups -----
   // a wide page (the open Duo) cuts a square photo down to a strip with no face in it: ESPN's wide copy of it goes there, the square one when there is none
   // 4.58.1 (DJ, Jan 1, 2027: "The explore header picture glitches when I swipe to that page"): the top photo is saved on the phone (slate-hero:
@@ -537,7 +549,7 @@
       // theme's games come from more than one league, each game wears its own league tag, spelled out for men's and women's
       var tagOf = function (o) { return both && o.lg === "ncaam" ? el("span", "dv-lg", "Men's CBB") : both && o.lg === "ncaaw" ? el("span", "dv-lg", "Women's CBB") : dvLg(o.lg); };
       if (!mixed) gh.appendChild(dvLg(F.lg || tgs[0].lg)); var gn = el("span", "dv-hn"); gn.appendChild(el("b", null, "The day's games")); gh.appendChild(gn); gh.appendChild(dvKind(String(tgs.length), "gold")); gp.appendChild(gh);
-      tgs.forEach(function (o) { shown[o.ev] = 1; var bx = el("div", "dv-mb"); bx.style.setProperty("--c1", nlHex(o.ac) || "transparent"); bx.style.setProperty("--c2", nlHex(o.hc) || "transparent"); if (mixed) { var mr = el("div", "dv-mlr"); mr.appendChild(tagOf(o)); if (o.label) mr.appendChild(el("span", "dv-ml", o.label)); bx.appendChild(mr); } else if (o.label) bx.appendChild(el("span", "dv-ml", o.label)); if (dvIsGotd(o)) bx.appendChild(dvGotdTag()); var m = dvMatch(o); bx.appendChild(m); if (o.game) { bx.classList.add("tap"); bx.addEventListener("click", function () { dvGoGame(o.game); }); } gp.appendChild(bx); });
+      tgs.forEach(function (o) { shown[o.ev] = 1; var bx = el("div", "dv-mb"); bx.style.setProperty("--c1", nlHex(o.ac) || "transparent"); bx.style.setProperty("--c2", nlHex(o.hc) || "transparent"); dvDayTop(bx, o, mixed ? tagOf(o) : null); var m = dvMatch(o); bx.appendChild(m); if (o.game) { bx.classList.add("tap"); bx.addEventListener("click", function () { dvGoGame(o.game); }); } gp.appendChild(bx); });
     }
     return shown;
   }

@@ -629,10 +629,15 @@ html .dv-whos .dv-lgc.on:not(#_):not(#_):not(#_) { background: var(--accent-fill
 .tray .tray-kp .lp-vth { width: 100%; }
 
 /* 3.319.0: the Game of the day tag and why it was picked, on Explore (dvGotdTag) */
-.dv-gotd { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+/* Jan 1, 2027 (DJ: "Game of the day should be tag on the right top corner"): the tag ends the row, the reason starts it */
+.dv-gotd { display: flex; align-items: center; gap: 4px 8px; min-width: 0; }
+.dv-gotd > span { order: 1; flex: none; margin-left: auto; }
+.dv-gotd > em { min-width: 0; }
+.dv-mlr.gd { flex-wrap: nowrap; } .dv-mlr.gd > .dv-gotd { flex: none; margin-left: auto; } .dv-mlr.gd > :is(.dv-lg, .dv-ml) { min-width: 0; white-space: normal; }
+.dv-mev { font-size: 12px; font-weight: 700; line-height: 1.3; color: var(--muted); }
 .dv-gotd > span { padding: 4px 8px; border-radius: 4px; background: #ffd84d; color: #1c1400; font-size: 12px; font-weight: 800; font-stretch: 84%; line-height: 1.2; white-space: nowrap; }
 .dv-gotd > em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--muted); }
-#view-news .g.panel.dv-sg > .dv-gotd { grid-column: 1 / -1; justify-self: start; margin-bottom: 6px; }
+#view-news .g.panel.dv-sg > .dv-gotd { grid-column: 1 / -1; justify-self: stretch; margin-bottom: 6px; }
 /* Dec 30, 2026: the corner tag ("Ranked") covered the end of the reason: the first row starts under it */
 #view-news .g.panel.dv-sg.tagged > :is(.dv-gotd, .dv-crown):first-child { margin-top: 12px; }
 .dv-pls { margin-top: 12px; }
