@@ -273,7 +273,7 @@ const pool = async (items, n, fn) => { const out = new Array(items.length); let 
 // everything the email needs, for one person on their local date: today's slate, yesterday's teams and the rest of last night
 async function gather(env, who, date) {
   const prefix = prefixOf(who.id), prev = prevDay(date);
-  const base = await getDocs(env, [`alertsets/${date}`, `alertsets/${prev}`, `scores/${prev}`, `slates/${date}`, `slates/${prev}`, `previews/${date}`, `previews/${prev}`,
+  const base = await getDocs(env, [`alertsets/${date}`, `alertsets/${prev}`, `scores/${prev}`, `slates/${date}`, `slates/${prev}`, `previews/${date}`, `previews/${prev}`, "live/nfl-clinch",
     `${prefix}mine/user-settings`, `${prefix}mine/user-lineup-${date}`, ...(who.id === "dj" ? ["prefs/pvlines"] : [])]);
   const aset = base[`alertsets/${date}`];
   if (!aset || !Array.isArray(aset.people)) return { wait: "today's slate isn't ready yet" };
@@ -291,7 +291,7 @@ async function gather(env, who, date) {
     for (const p of [`slates/${d}`, `slates/${d}-${slim.league}`]) { const x = ((base[p] || cdocs[p] || {}).games || []).find((g) => g && g.id === id); if (x) return Object.assign({}, x, slim, { id }); }
     return Object.assign({ id }, slim);
   };
-  return { date, prev, me, pme, sett, added: new Set(((base[`${prefix}mine/user-lineup-${date}`] || {}).added) || []), today: ids.map((i) => full(date, i, games[i])), yday: pids.map((i) => full(prev, i, pg[i])),
+  return { date, prev, me, pme, sett, nflWins: base["live/nfl-clinch"] || null, added: new Set(((base[`${prefix}mine/user-lineup-${date}`] || {}).added) || []), today: ids.map((i) => full(date, i, games[i])), yday: pids.map((i) => full(prev, i, pg[i])),
     scores: ((base[`scores/${prev}`] || {}).games) || {}, odds: ((base[`previews/${date}`] || {}).games) || {}, recaps: ((base[`previews/${prev}`] || {}).games) || {},
     pvlines: (base["prefs/pvlines"] || {}).date === date ? (base["prefs/pvlines"].lines || {}) : {} };
 }
@@ -357,7 +357,7 @@ export async function buildEmail(env, who, nowT) {
   if (d.skip) return { skip: true, why: d.skip };
   const T = paperLook(solidLook(Object.assign({}, MIDNIGHT, cleanLook(who.look) || {})));
   const mineT = Object.fromEntries((d.me.mine || []).map((i) => [i, 1])), mineY = Object.fromEntries((d.pme.mine || []).map((i) => [i, 1]));
-  const kit = slateKit({ self: env.SELF, rules: d.sett.rules, mine: mineT, players: d.sett.players }), kitY = slateKit({ rules: d.sett.rules, mine: mineY, players: d.sett.players }), P = painter(T, kit, tz);
+  const kit = slateKit({ self: env.SELF, rules: d.sett.rules, mine: mineT, players: d.sett.players, nflWins: d.nflWins }), kitY = slateKit({ rules: d.sett.rules, mine: mineY, players: d.sett.players }), P = painter(T, kit, tz);
   // the star next to a name: that team is one of yours (from the day's team list; the side is the one whose name matches)
   const teams = (d.sett.teams || []).map((t) => String(t).toLowerCase());
   const favSide = (m) => (g, sd) => !!m[g.id] && teams.some((t) => { const n = String(g[sd] || "").toLowerCase(); return n === t || n.indexOf(t) === 0 || t.indexOf(n) === 0; });
@@ -384,7 +384,7 @@ export async function buildEmail(env, who, nowT) {
   if (env.SELF && env.SUPABASE_SECRET && need.length > 10) {
     const chunks = []; for (let i = 0; i < need.length; i += 10) chunks.push(need.slice(i, i + 10));
     await Promise.all(chunks.map((c) => env.SELF.fetch("https://slate.internal/api/morning-email/lines", { method: "POST", headers: { "content-type": "application/json", "x-slate-run": slateKey(env) },
-      body: JSON.stringify({ rules: d.sett.rules || null, mine: mineT, games: c }) }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+      body: JSON.stringify({ rules: d.sett.rules || null, mine: mineT, games: c, nflWins: d.nflWins }) }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
       .then((j) => c.forEach((g, k) => { got[g.id] = (j && j.lines && j.lines[k]) || { line: "" }; }))));
   }
   const lines = await pool(today, 6, async (g) => {
@@ -471,7 +471,7 @@ ${h}
 export async function linesApi(env, req) {
   if (!env.SUPABASE_SECRET || req.headers.get("x-slate-run") !== slateKey(env)) return { error: "no" };
   const p = await req.json().catch(() => ({})), games = Array.isArray(p.games) ? p.games.slice(0, 12) : [];
-  const kit = slateKit({ self: env.SELF, rules: p.rules || null, mine: p.mine || {} });
+  const kit = slateKit({ self: env.SELF, rules: p.rules || null, mine: p.mine || {}, nflWins: p.nflWins || null });
   const lines = await pool(games, 6, async (g) => {
     const sum = g.ev && kit.BX_SPORT[g.league] ? await kit.rkFetch(kit.bxSummaryUrl(g.league, g.ev)) : null, out = { line: "" };
     for (const c of ((((sum && sum.header || {}).competitions || [])[0] || {}).competitors) || []) { const sd = c.homeAway, h = ((c.team || {}).logos || [])[0] || {}; if ((sd === "away" || sd === "home") && (h.href || (c.team || {}).logo)) out[sd + "Logo"] = h.href || c.team.logo; }

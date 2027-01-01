@@ -930,12 +930,12 @@
     // clinched or how far it is from the last spot, and how far behind its division leader. It replaces a headline that only says "playoff"
     if (lg === "nfl" && sum.pvRace && ids.every(function (i) { return sum.pvRace[i] && sum.pvRace[i].seed > 0; })) { var RC = sum.pvRace;
       // 4.39.0: what each team can still win comes from nflRace (below), so a clinched team still fighting for its division says so
-      var x1 = RC[A], x2 = RC[H], one = function (i) { return nflStake(RC[i], "the " + T[i].name, i === H && x1.conf === x2.conf && !x1.out, ORD); };
+      var x1 = RC[A], x2 = RC[H], one = function (i) { return nflStake(RC[i], "the " + T[i].name, i === H && x1.conf === x2.conf && !x1.out, ORD, comp.id); };
       var top = x1.div === x2.div && x1.divOpen ? [x1, x2].filter(function (x) { return x.leads; })[0] : null, chs = top === x1 ? x2 : x1;
       if (x1.out && x2.out) add("race", 30, "Both teams are out of the playoff race");
       // two rivals playing for the division: that is the game's stake, whatever each has clinched
-      else if (top && chs.divGap != null) { var nT = T[top === x1 ? A : H].name, nC = T[top === x1 ? H : A].name, rc2 = function (x) { return " (" + x.w + "-" + x.l + (x.t ? "-" + x.t : "") + ")"; };
-        add("race", 64, "First place in the " + top.div + " is on the line: the " + nT + rc2(top) + (chs.divGap ? " are " + nflGames(chs.divGap) + " ahead of the " : " are level with the ") + nC + rc2(chs) + (top.cl && chs.cl ? ", and both have clinched a playoff spot" : "")); }
+      else if (top && chs.divGap != null) { var nT = T[top === x1 ? A : H].name, nC = T[top === x1 ? H : A].name, both = [x1, x2].every(function (x) { return x.win === "division" && x.winEv === String(comp.id); });
+        add("race", 64, (both ? "The winner clinches the " + top.div : "First place in the " + top.div + " is on the line") + ": the " + nT + " (" + nflRec(top) + ") are " + (chs.divGap ? nflGames(chs.divGap) + " ahead of" : "level with") + " the " + nC + " (" + nflRec(chs) + ")" + (top.cl && chs.cl ? ", and both already have a playoff spot" : "")); }
       else add("race", 62, "Playoff race: " + one(A) + ", and " + one(H));
       c = c.filter(function (x) { return !(x.k === "art" && /playoff|postseason|wild.?card|seed/i.test(x.tx)); }); }
     // Nov 20, 2026 (DJ: "We need some one-liner text to show for every slate game"): last real facts before the plain records line
@@ -1063,7 +1063,9 @@
   //   onlyDiv   no wild card left: three teams that can't win this team's way in will finish ahead of it whatever happens
   //   byeGap    games behind the No. 1 seed, by the same test     cutGap    games from the last playoff spot (or from the first team out)
   // { team id: {...} }
-  function nflRace(d) {
+  //   win       what a win in game winEv clinches whatever else happens: bye, division or playoffs (scripts/nflclinch.py proves it;
+  //             wins = its saved list). Left out once the team's record moved on or ESPN already marks it clinched
+  function nflRace(d, wins) {
     var all = [], out = {};
     ((d && d.children) || []).forEach(function (cf) { (cf.children || []).forEach(function (dv) { (((dv.standings || {}).entries) || []).forEach(function (e) {
       var sv = {}; (e.stats || []).forEach(function (x) { sv[x.name] = x; }); var n = function (k) { return +((sv[k] || {}).value) || 0; }, tm = e.team || {};
@@ -1084,13 +1086,21 @@
         var cut = at(x.seed > 7 ? 7 : 8); if (cut) { x.cut = cut; x.cutGap = x.seed > 7 ? gb(x, cut) : gb(cut, x); }
       }
       var s1 = at(1); if (!x.out && x !== s1 && s1 && !/\*/.test(s1.cl) && max > s1.pts && (/[z*]/.test(x.cl) || x.divOpen && (x.leads || x.divGap != null))) { x.byeGap = gb(x, s1); x.byeTo = s1; }
+      var wn = ((wins || {}).teams || {})[x.abbr];
+      if (wn && !x.out && wn.rec === nflRec(x) && !(/\*/.test(x.cl) || wn.win === "division" && /z/.test(x.cl) || wn.win === "playoffs" && x.cl)) { x.win = wn.win; x.winEv = String(wn.ev); x.winVs = wn.vs; }
       if (x.id) out[x.id] = x;
     });
     return all.length === 32 ? out : null;   // a table with a team missing proves nothing
   }
+  function nflRec(x) { return x.w + "-" + x.l + (x.t ? "-" + x.t : ""); }
+  function nflWin(x) { return x.win === "bye" ? "the first-round bye" : x.win === "division" ? "the " + x.div : "a playoff spot"; }
   function nflGames(n) { return n === 0.5 ? "half a game" : n === 1 ? "a game" : n + " games"; }
   // one team's place and what it is playing for, in words: nm = "the Lions", same = the conference was just named
-  function nflStake(x, nm, same, ORD) {
+  function nflStake(x, nm, same, ORD, ev) {
+    if (!x.win || x.winEv !== String(ev || "")) return nflPlace(x, nm, same, ORD);
+    return nm + ", " + (x.seed > 7 ? ORD(x.seed) + (same ? "" : " in the " + x.conf) : "the " + (same ? "" : x.conf + "'s ") + "No. " + x.seed + " seed") + ", clinch " + nflWin(x) + " with a win";
+  }
+  function nflPlace(x, nm, same, ORD) {
     var cf = same ? "" : x.conf + "'s ", dn = x.div.replace(x.conf + " ", ""), rv = x.rival ? "the " + x.rival.nick : "", togo = x.left ? " with " + (["", "one", "two", "three", "four"][x.left] || x.left) + " to play" : "";
     if (x.out) return nm + " are out of the playoff race";
     var tx = nm + " are the " + cf + "No. " + x.seed + " seed", and = [];
@@ -1109,13 +1119,20 @@
     if (x.divGap != null) return tx + ", " + (x.divGap ? nflGames(x.divGap) + " behind " + rv + " in the " + dn : "level with " + rv + " in the " + dn);
     return tx + (x.cut ? ", " + (x.cutGap > 0 ? nflGames(x.cutGap) + " ahead of the first team out" : "level with the " + x.cut.nick + " but ahead on a tiebreaker") : "");
   }
+  // the saved list of what a win clinches (live/nfl-clinch), read at most once per 10 minutes; none = the line goes without it
+  var NFLW = { at: 0, p: null };
+  function nflWins() {
+    if (typeof db === "undefined" || !db) return Promise.resolve(null);
+    if (!NFLW.p || Date.now() - NFLW.at > 600000) { NFLW.at = Date.now(); NFLW.p = db.doc("live/nfl-clinch").get().then(function (sn) { return sn.exists ? sn.data() : null; }, function () { NFLW.at = 0; return null; }); }
+    return NFLW.p;
+  }
   // read once per 10 minutes, for games still to come in December and January's regular season: sum.pvRace = nflRace's answer
   var pvRaceC = {};
   function pvRace(lg, sum) {
     var comp = ((sum && sum.header || {}).competitions || [])[0] || {}, mo = new Date(comp.date || Date.now()).getMonth();
     if (lg !== "nfl" || ((sum.header || {}).season || {}).type !== 2 || !(mo === 11 || mo === 0) || ((comp.status || {}).type || {}).state !== "pre") return Promise.resolve();
     var c0 = pvRaceC[lg]; if (!c0 || Date.now() - c0.at > 10 * 60000) c0 = pvRaceC[lg] = { at: Date.now(), p: rkFetch("https://site.api.espn.com/apis/v2/sports/football/nfl/standings?level=3") };
-    return c0.p.then(function (d) { if (!d) { delete pvRaceC[lg]; return; } sum.pvRace = nflRace(d); });
+    return Promise.all([c0.p, nflWins()]).then(function (r) { if (!r[0]) { delete pvRaceC[lg]; return; } sum.pvRace = nflRace(r[0], r[1]); });
   }
   function pvQB(lg, sum) {
     var comp = ((sum && sum.header || {}).competitions || [])[0] || {}, yr = String(((sum.header || {}).season || {}).year || "");

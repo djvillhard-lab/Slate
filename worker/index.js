@@ -1230,7 +1230,7 @@ export class SummaryWorkflow extends WorkflowEntrypoint {
     const t = target(p);
     if (p.user === "wire") await step.do("news wire: trail start", async () => { await wireTrail(this.env, "pass started", { pass: p.at, id: event.instanceId || "", facts: JSON.stringify(p.facts || "").length, prompt: prompt(p).length }); return true; });
     // 3.299.1: who is still in the race, clinched or out (stakes.js), for the instructions and the fact check
-    if (p.kind === "preview" || p.kind === "recap") { const race = await step.do("the race", { retries: { limit: 0, delay: "1 second" }, timeout: "30 seconds" }, async () => raceOf(p.game)).catch(() => null); p = Object.assign({}, p, { race }); }
+    if (p.kind === "preview" || p.kind === "recap") { const race = await step.do("the race", { retries: { limit: 0, delay: "1 second" }, timeout: "30 seconds" }, async () => raceOf(p.game, lgOf(p.game) === "nfl" ? await getDoc(this.env, "live/nfl-clinch").catch(() => null) : null)).catch(() => null); p = Object.assign({}, p, { race }); }
     // 3.300.1: which of the injured actually play (injuries.js)
     if (p.kind === "preview") { const inj = await step.do("who is out", { retries: { limit: 0, delay: "1 second" }, timeout: "30 seconds" }, async () => injuryFacts(p.facts, p.game)).catch(() => null); if (inj) p = Object.assign({}, p, inj);
       if (lgOf(p.game) === "epl") { const fx = await step.do("Premier League team news", { retries: { limit: 0, delay: "1 second" }, timeout: "30 seconds" }, async () => withOut(p.facts, p.game, await getDoc(this.env, "live/epl-out"))).catch(() => null); if (fx) p = Object.assign({}, p, { facts: fx }); } }

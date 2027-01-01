@@ -81,5 +81,12 @@ DJ: "Can you ensure accuracy in showing nfl playoffs stakes and standings".
 - Checked: the NFL's own tiebreakers, run over all 240 games played, gave ESPN's 32 seeds exactly, and 141,000 made-up finishes agreed with every clinched and eliminated mark. ESPN's table is right; the mistakes were in what Slate said about it.
 - `nflRace` (100-highlights.js) is the one source: the card's line (`nflStake`), the morning email (slate-kit.js, built by `scripts/email_kit.py`) and the write-ups (`worker/stakes.js`) all read it. It adds to ESPN only what records prove: division still open, only way in is the division, gap to first when it can be passed on record. Anything that hangs on a tiebreaker is left out, never guessed.
 - `sdgClinch` (132-standings.js) puts ESPN's mark in words under the team's name.
-- Not done: what a win this week would clinch. The News write-up gets no standings facts (its run is near the 50-request limit); it relies on its searches.
+- The News write-up gets no standings facts (its run is near the 50-request limit); it relies on its searches.
 - A saved preview keeps the stakes from when it was written, until someone taps Regenerate.
+
+## 4.40.0 (Dec 31, 2026): what a win clinches
+DJ chose "Yes, add it" on the card "Add what a win this week would clinch for NFL teams?".
+- `scripts/nflclinch.py`, run by tick.py from Dec 8 to Jan 14 whenever a result changes the standings, saves `live/nfl-clinch`. A clinch is listed only when proved: every open game that matters is tried (win, loss, tie), and strength of victory or anything later always goes against the team. So it can miss one, never invent one.
+- Checked: the Week 17 list matched CBS's published win-and-in scenarios exactly (7 teams), and over 300,000 random finishes of real and made-up seasons gave no wrong claim.
+- `nflRace(d, wins)` adds `win`; the line is `nflStake`. It drops off when the team's record changes or ESPN marks it clinched. `NFL_WINS=file node scripts/lines_check.js` shows the lines with a saved list.
+- Not done: clinches that need help from another game, and what a loss would end.

@@ -22,7 +22,7 @@ TAKE = {
     "060-cards.js": ["SPORT", "SPORT_PATH"],
     "090-box-data.js": ["BX_SPORT"],
     "110-box-score.js": ["bxBase", "bxSummaryUrl", "bxApi", "BX_DEPTH", "BX_SAT", "BX_WHY", "bxCollegeOut", "bxDepth", "BX_INJ", "BX_INJ_LG", "bxInjAll", "bxFullInj", "bxProInj"],
-    "100-highlights.js": ["pvCompute", "pvBlandHead", "pvMatchOpen", "pvHeadNews", "hlStage", "hlStageOff", "pvAllHome", "depthOf", "pvQB", "nflRace", "nflGames", "nflStake", "pvRaceC", "pvRace"],
+    "100-highlights.js": ["pvCompute", "pvBlandHead", "pvMatchOpen", "pvHeadNews", "hlStage", "hlStageOff", "pvAllHome", "depthOf", "pvQB", "nflRace", "nflRec", "nflWin", "nflGames", "nflStake", "nflPlace", "pvRaceC", "pvRace"],
     "080-claude.js": ["l5Season", "recapStandouts", "clDay", "trimEspn", "clGame"],
     "165-events.js": ["EV_RULES"],  # normRules reads it for golf and F1 Slate rules (3.119.1); without it the email failed for anyone with those rules
 }
@@ -66,6 +66,7 @@ export function slateKit(opts) {
   function info(g) { var L = LEAGUES[g.league] || {}; return { tag: L.tag || String(g.league || "").toUpperCase().slice(0, 5), name: L.name || "Other" }; }
   function hourCT(iso) { var h = Number(new Intl.DateTimeFormat("en-US", { timeZone: HOME_TZ, hour: "numeric", hourCycle: "h23" }).format(new Date(iso))); return h < 4 ? h + 24 : h; }
   function boRows() { return []; }  // Box Office's ratings: only recaps read them, and the server writes none here
+  function nflWins() { return Promise.resolve(opts.nflWins || null); }  // live/nfl-clinch, read by the email itself
   function quickRecap() { return null; }  // the app's own box-score recap needs its loaded box scores; Claude doesn't need it
   // Slate's own addresses ("/api/wire") go through the worker's binding to itself (opts.self), never over the web
   function rkFetch(u) { var own = u.charAt(0) === "/"; if (own && !opts.self) return Promise.resolve(null); return (own ? opts.self.fetch.bind(opts.self) : fetch)(own ? "https://slate.internal" + u : u, { headers: { "user-agent": "slate-email" }, signal: AbortSignal.timeout(10000) }).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; }); }
