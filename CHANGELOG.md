@@ -6,6 +6,16 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.48.0 (Jan 1, 2027)
+TestFlight: 4.41.1, no new build (web only)
+
+What's new: World Darts has its own page on Explore, with a recap to prep with before the quarter-finals. Tap Darts in the league row.
+- The story so far in six short parts, with the PDC's own clips playing inside Slate.
+- The next matches, each with what to watch, who both players beat and a clip. Then highlights of 16 sessions, the last eight compared and the bracket. Matches update by themselves; the recap runs through December 30.
+- Fixed: a darts match's full matchup page opened and went straight back to the slate. It stays open now. Holding a darts card opens it too, like every other game; a tap still opens the short preview.
+- World rankings are next to darts players' names everywhere, including who they beat. That number used to be the seed, which is now on Full matchup.
+- Darts rankings in Standings go to 128 and count this tournament so far.
+
 ## 4.47.3 (Dec 31, 2026)
 TestFlight: 4.41.1, no new build (web only)
 - New navigation and Duo sidebar are gone from Slate Labs, and their code is deleted (DJ: "Remove new navigation and duo sidebar and delete code"). Only DJ's account ever had them.

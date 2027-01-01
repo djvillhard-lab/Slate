@@ -78,7 +78,7 @@
   }
   // a TGL match drawn as a game card (the same parts as gameRow, so every design and the two-column view size it like a game)
   function tglCard(x, mode) {
-    var day = state.date, open = state.openId === x.id, scored = state.showScores && x.kind !== "upcoming" && !(x.m && !x.m.sc), redraw = function () { keepScroll(mode === "games" ? renderGames : renderLineup); };
+    var day = state.date, open = state.openId === x.id, scored = state.showScores && x.kind !== "upcoming" && !(x.m && !x.m.sc), redraw = function () { keepScroll(mode === "games" ? renderGames : mode === "explore" ? renderNews : renderLineup); };
     var row = el("div", "g panel ev-tgl" + (mode === "games" ? " gpick" : "") + (x.kind === "over" && day >= todayInHome() ? " over" : ""));
     var main = el("div", "g-main"); main.setAttribute("role", "button"); main.tabIndex = 0; main.setAttribute("aria-expanded", open ? "true" : "false");
     main.setAttribute("aria-label", x.sides[0].name + " versus " + x.sides[1].name + ", " + EV_SPORTS[x.sport].name + ", " + timeText(x.start) + ". " + (open ? "Hide" : "Show") + " the match");
@@ -104,6 +104,7 @@
     teamStripe(row, pr, ["away", "home"]);
     if (open) row.appendChild(tglTray(x, mode, scored));
     var flip = function (e) { if (e.target.closest && e.target.closest(".net, .tray")) return; state.openId = open ? null : x.id; redraw(); };
+    if (x.m) lpArm(row, main, function () { dartsOpen(x); });   // 4.47.0 (DJ: "Allow holding down on that card on slate as well")
     main.addEventListener("click", flip);
     main.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(e); } });
     row.addEventListener("click", function (e) { var t = e.target; if (main.contains(t) || (t.closest && t.closest(".tray, .net, .add, a, button"))) return; flip(e); });

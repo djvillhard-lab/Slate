@@ -145,6 +145,10 @@ day's `lineup.added` with the games; `computeSlate` skips `ev-` ids (they aren't
   The name chips in Slate rules still star a player; they don't open the page.
 - 4.37.0: one-liners (`dartsLine`, `dartsPast`, `dartsWon` in 167-darts.js). Facts are counted from the page's results by `addFacts` in worker/darts.js: p.f (this year's run before the match; only when every earlier
   match is on the page) and p.t (earlier World Championships, hand-kept in `BEFORE` from each player's Wikipedia page for the eight quarter-finalists). Next year: a new `BEFORE` and `YEAR`.
+- 4.48.0 (DJ: "Include world rankings by players"): the small number by a darts name is the WORLD RANKING everywhere (`p.r`, `m.r`; Bzzoiro's list, read once a day, kept in `darts/ranks3`),
+  never the seed; a seed is only written out (one-liners, the tape's Seed row). Rankings in Standings = Bzzoiro's live order with money and moves from the PDC's Nov 29 list on Wikipedia.
+  Holding a darts card opens Full matchup (`lpArm` in 150-game-row.js, shared with game cards). Fixed: the "game that's gone goes back a page" check in 070-navigation.js sent Full matchup
+  straight back to the slate, since a darts match isn't in `games()`; it skips `ev-darts-` ids. DJ: the short preview's layout must not move.
 - 4.42.5 (DJ): a darts card has no player taps, so a tap anywhere opens the quick look; the player pages open from the two names inside it (`.dt-hd`). Don't put `dartsTap` back on tglCard.
 - 4.42.0 (DJ: the old quick look "isn't a good short matchup preview"): `dartsBody` = this match only: `dartsCmp` (same rows, same order, for both players), then Full matchup; over = legs by set only,
   the averages are in the one-liners. Nothing about other matches goes back in it. Full matchup = `dartsGame`, drawn inside renderGame when state.gameId starts "ev-darts-" (so Back and the panes work).

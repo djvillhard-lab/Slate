@@ -6,6 +6,7 @@
 // Since 4.35.0 the live score comes from Bzzoiro (below), with that page as the backup and for averages.
 // Nothing is guessed: a score that isn't on that page yet is left out. Next year: a new PAGE, PLAYERS and MATCHES
 // (and DARTS_DAYS in src/app/167-darts.js).
+import { RECAP } from "./darts-recap.js";
 const PAGE = "2027 PDC World Darts Championship";
 const PLAYERS = { // name, country (ESPN's flag file), seed
   littler: ["Luke Littler", "eng", 1], veen: ["Gian van Veen", "ned", 2], humphries: ["Luke Humphries", "eng", 4], gerwen: ["Michael van Gerwen", "ned", 6],
@@ -335,6 +336,7 @@ export function rankMerge(off, now) {
 // rankings a week) and stands in until the next read works
 export async function dartsRoute(url, ctx, h, env) {
   const v = url.searchParams.get("v");
+  if (v === "recap") return stamp(h.json(RECAP), 600);   // the World Darts page's recap (4.47.0)
   if (v === "meet") { // two players' past meetings (4.42.0)
     const id = String(url.searchParams.get("id") || ""); if (!/^(q[1-4]|s[12]|f1)$/.test(id)) return h.json({ error: "Which match?" }, 400);
     const c = caches.default, key = new Request("https://slate.cache/darts/meet1/" + id), hit = await c.match(key); if (hit) return hit;

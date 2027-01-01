@@ -926,9 +926,9 @@
 
   // ----- 3.250.0: league and sport pages (DJ, Dec 15). dv.lg is "" (Home), a league key ("nba") or a sport ("sp:basketball"). -----
   function dvSpOf(k) { return DV_SPORTS.filter(function (sp) { return "sp:" + sp[0].toLowerCase() === k; })[0] || null; }
-  function dvLgsOf(k) { if (!k) return null; var sp = dvSpOf(k); if (sp) { var l = sp[1].filter(function (x) { return !!LEAGUES[x]; }); return l.length ? l : null; } return LEAGUES[k] ? [k] : null; }
-  function dvLgName(k) { var sp = dvSpOf(k); return sp ? sp[0] : LEAGUES[k] ? LEAGUES[k].name : ""; }
-  function dvLgTag(k) { var sp = dvSpOf(k); return sp ? sp[0] : LEAGUES[k] ? LEAGUES[k].tag || LEAGUES[k].name : ""; }
+  function dvLgsOf(k) { if (!k) return null; if (k === "darts") return [k]; var sp = dvSpOf(k); if (sp) { var l = sp[1].filter(function (x) { return !!LEAGUES[x]; }); return l.length ? l : null; } return LEAGUES[k] ? [k] : null; }
+  function dvLgName(k) { if (k === "darts") return "World Darts"; var sp = dvSpOf(k); return sp ? sp[0] : LEAGUES[k] ? LEAGUES[k].name : ""; }
+  function dvLgTag(k) { if (k === "darts") return "Darts"; var sp = dvSpOf(k); return sp ? sp[0] : LEAGUES[k] ? LEAGUES[k].tag || LEAGUES[k].name : ""; }
   function dvToday() { return state.date === todayInHome() ? games() : []; }
   function dvGo(k) { dv.tab = "home"; dv.lg = k || ""; dv.lgMore = false; renderNews(true); window.scrollTo(0, 0); }
   // the leagues on the row, best first: the person's More leagues, leagues with their teams, leagues with games on now, leagues
@@ -938,6 +938,7 @@
     gs.forEach(function (g) { cnt[g.league] = (cnt[g.league] || 0) + 1; if (status(g).kind === "live") live[g.league] = 1; });
     (typeof myTeamList === "function" ? myTeamList() : []).forEach(function (t) { fav[t.lg] = 1; });
     DV_SPORTS.forEach(function (sp) { sp[1].forEach(function (lg) { if (!LEAGUES[lg]) return; var w = (fav[lg] ? 300 : 0) + (live[lg] ? 200 : 0) + (cnt[lg] ? 100 + Math.min(cnt[lg], 40) : 0) + (NL_LGS.indexOf(lg) !== -1 ? 20 : 0) - i++ * 0.01; if (w >= 20) out.push([w, lg]); }); });
+    if (!dartsLate()) { if (dartsOn()) live.darts = 1; out.push([1000, "darts"]); }   // 4.47.0: World Darts leads the row during the tournament (210-darts-page.js)
     return { list: out.sort(function (a, b) { return b[0] - a[0]; }).map(function (x) { return x[1]; }), live: live };
   }
   // one row, never scrolled sideways (DJ's rule for Explore): as many chips as fit, the chosen league always among them
@@ -960,6 +961,7 @@
       var hk = "sp:" + sp[0].toLowerCase(), h = el("button", "dv-lgsp" + (dv.lg === hk ? " on" : "")); h.type = "button"; h.appendChild(el("b", null, sp[0])); h.appendChild(el("span", null, lgs.length > 1 ? "All " + sp[0].toLowerCase() : "")); h.appendChild(icon("more")); h.addEventListener("click", function () { dvGo(hk); }); c.appendChild(h);
       var row = el("div", "dv-lgrow"); lgs.forEach(function (lg) { var b = el("button", "csp-c dv-lgc" + (dv.lg === lg ? " on" : "")); b.type = "button"; b.setAttribute("data-lg", lg); b.appendChild(el("span", null, LEAGUES[lg].name)); if (o.live[lg]) b.appendChild(el("i", "dv-lgdot")); b.addEventListener("click", function () { dvGo(lg); }); row.appendChild(b); }); c.appendChild(row);
     });
+    var dh = el("button", "dv-lgsp" + (dv.lg === "darts" ? " on" : "")); dh.type = "button"; dh.appendChild(el("b", null, "World Darts")); dh.appendChild(el("span", null, "")); dh.appendChild(icon("more")); dh.addEventListener("click", function () { dvGo("darts"); }); c.appendChild(dh);
     return c;
   }
   // under Home, a way into each league with something today
@@ -1028,7 +1030,7 @@
       }
       if (dv.jump) { var jt = document.getElementById("dv-g-" + dv.jump); dv.jump = ""; if (jt) setTimeout(function () { jt.scrollIntoView({ block: "start" }); }, 60); }
     } else if (dv.lg) {
-      dvLgPage(wrap, M, listed, none);
+      if (dv.lg === "darts") dartsPage(wrap); else dvLgPage(wrap, M, listed, none);
     } else {
       // Home: the same for everyone; the league row on top opens one league (the More / Normal / Hide choices went Dec 27, DJ)
       // 4.0.7: the day's card used to arrive on top of Live now and push it down the page. Until the day's page has been read (3

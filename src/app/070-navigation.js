@@ -73,7 +73,7 @@
   // a matchup whose day is still loading waits for it (it used to drop to the slate); a game that's gone goes back a page
   var bkG0 = renderGame;
   renderGame = function () {
-    if (state.view === "game" && !isDuo && !rgGame(state.gameId) && !games().some(function (x) { return x.id === state.gameId; })) {
+    if (state.view === "game" && !isDuo && !/^ev-darts-/.test(state.gameId || "") && !rgGame(state.gameId) && !games().some(function (x) { return x.id === state.gameId; })) {
       if (state.slateStatus === "loading") { if (Date.now() > bkWait) setTimeout(function () { if (state.view === "game") render(); }, 8100); bkWait = Date.now() + 8000; }
       if (Date.now() < bkWait) { var b = $("game-body"); if (b) { b.textContent = ""; b.appendChild(el("div", "notice", "Loading this game…")); } return; }
       if (state.backTo) { setTimeout(function () { if (state.view === "game") bkPop(); }, 0); return; }

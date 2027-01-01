@@ -2,6 +2,29 @@
   // The next touch clears it too, in case the lift never reached the card.
   function lpHold(on) { document.documentElement.classList.toggle("lp-held", on); }
   document.addEventListener("touchstart", function () { lpHold(false); }, { capture: true, passive: true });
+  // holding a card opens its full matchup while the finger is still down: every game card, and since 4.47.0 a darts match's (tglCard)
+  function lpArm(row, main, open) {
+    var lpT = null, lpFired = false, lpX = 0, lpY = 0;
+    // holding anywhere on the card works: the scores, the space beside them, the clock, the one-liners. Only the teams' own block
+    // listened before, and it ends right at the score. What has its own tap (Feed, channels, +, the quick look) is left out.
+    var lpSkip = function (e) { var b = e.target.closest && e.target.closest("a, button, input, .net, .tray, .add, .g-bell, [role=button]"); return !!b && b !== main && row.contains(b); };
+    row.addEventListener("click", function (e) { if (lpFired && !lpSkip(e)) { lpFired = false; e.preventDefault(); e.stopPropagation(); } }, true);  // the lift isn't a tap
+    row.addEventListener("touchstart", function (e) {
+      lpFired = false; if (e.touches.length !== 1) { clearTimeout(lpT); return; } if (lpSkip(e)) return;
+      lpX = e.touches[0].clientX; lpY = e.touches[0].clientY;
+      // 3.124.1 (DJ: "a delay and shows a different page first"): the matchup opens the moment the press is long enough.
+      // Before, the open counted as a redraw under a finger (renderHeld, 240-chrome.js), so the page scrolled to the top
+      // and the matchup only drew 0.4s after you let go. A finger resting on the card isn't a tap that a redraw could drop.
+      clearTimeout(lpT); lpT = setTimeout(function () {
+        lpFired = true; agDown = false; lpHold(true); row.classList.add("lp"); setTimeout(function () { row.classList.remove("lp"); }, 250);
+        var was = agTapping; agTapping = true; try { open(); } finally { agTapping = was; }
+      }, 450);
+    }, { passive: true });
+    row.addEventListener("touchmove", function (e) { var t = e.touches[0]; if (Math.abs(t.clientX - lpX) > 10 || Math.abs(t.clientY - lpY) > 10) clearTimeout(lpT); }, { passive: true });
+    row.addEventListener("touchend", function () { clearTimeout(lpT); lpHold(false); if (lpFired) agSwipeAt = agUpAt = Date.now(); }, { passive: true });  // letting go after a long press: no 0.4s wait for the matchup's data to draw
+    row.addEventListener("touchcancel", function () { clearTimeout(lpT); lpHold(false); }, { passive: true });
+    row.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  }
   function gameRow(g, mode, opts) {
     opts = opts || {};
     var on = inLineup(g.id), st = status(g), pick = mode !== "lineup", closed = pick && isPastDay(), openTray = null;
@@ -151,28 +174,7 @@
           if (state.view !== "game") openSub("game"); else { renderGame(); $("pane-r").scrollTop = 0; }
         }
       };
-      var lpT = null, lpFired = false, lpX = 0, lpY = 0;
-      if (!g.custom && wide) {
-        // holding anywhere on the card works: the scores, the space beside them, the clock, the one-liners. Only the teams' own block
-        // listened before, and it ends right at the score. What has its own tap (Feed, channels, +, the quick look) is left out.
-        var lpSkip = function (e) { var b = e.target.closest && e.target.closest("a, button, input, .net, .tray, .add, .g-bell, [role=button]"); return !!b && b !== main && row.contains(b); };
-        row.addEventListener("click", function (e) { if (lpFired && !lpSkip(e)) { lpFired = false; e.preventDefault(); e.stopPropagation(); } }, true);  // the lift isn't a tap
-        row.addEventListener("touchstart", function (e) {
-          lpFired = false; if (e.touches.length !== 1) { clearTimeout(lpT); return; } if (lpSkip(e)) return;
-          lpX = e.touches[0].clientX; lpY = e.touches[0].clientY;
-          // 3.124.1 (DJ: "a delay and shows a different page first"): the matchup opens the moment the press is long enough.
-          // Before, the open counted as a redraw under a finger (renderHeld, 240-chrome.js), so the page scrolled to the top
-          // and the matchup only drew 0.4s after you let go. A finger resting on the card isn't a tap that a redraw could drop.
-          clearTimeout(lpT); lpT = setTimeout(function () {
-            lpFired = true; agDown = false; lpHold(true); row.classList.add("lp"); setTimeout(function () { row.classList.remove("lp"); }, 250);
-            var was = agTapping; agTapping = true; try { (g.rg ? rgOpen : openMatchup)(g); } finally { agTapping = was; }
-          }, 450);
-        }, { passive: true });
-        row.addEventListener("touchmove", function (e) { var t = e.touches[0]; if (Math.abs(t.clientX - lpX) > 10 || Math.abs(t.clientY - lpY) > 10) clearTimeout(lpT); }, { passive: true });
-        row.addEventListener("touchend", function () { clearTimeout(lpT); lpHold(false); if (lpFired) agSwipeAt = agUpAt = Date.now(); }, { passive: true });  // letting go after a long press: no 0.4s wait for the matchup's data to draw
-        row.addEventListener("touchcancel", function () { clearTimeout(lpT); lpHold(false); }, { passive: true });
-        row.addEventListener("contextmenu", function (e) { e.preventDefault(); });
-      }
+      if (!g.custom && wide) lpArm(row, main, function () { (g.rg ? rgOpen : openMatchup)(g); });
       main.addEventListener("click", flip);
       main.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(e); } });
       if (open) openTray = makeTray();

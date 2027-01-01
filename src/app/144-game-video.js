@@ -39,7 +39,7 @@
   }
   // a game's official condensed game (DJ, Dec 31, 2026): the card's button plays it until highlights are posted (v.cond); after
   // that it comes along as v.c, and the Videos row shows both (kpVids, 207-story-clips.js). It says what it is wherever it shows
-  function vidKind(v) { return v.cond ? "Condensed game" : "Full-game highlights"; }
+  function vidKind(v) { return v.k || (v.cond ? "Condensed game" : "Full-game highlights"); }
   // the capsule: "▶ Highlights" on the matchup page, "▶ Full-game highlights · NBA" in the quick look
   function vidBtn(g, long) {
     var v = vidFor(g); if (!v) return null;

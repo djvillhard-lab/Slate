@@ -283,3 +283,10 @@ DJ: "Give the explore headline photo some sort of short line of text preview, to
 - `nlPicSays` (203-news-front.js): `who` = ESPN's name for the image, only when it's a plain person's name its story or caption also uses (ESPN's image names include "Lakers logo" and "TB-MTL"); `say` = the photo's own story, in Slate's shorter headline when the write-up covered the same link, else ESPN's. Nothing is guessed or written by Claude. Saved with the chosen photo (`slate-fpic`, key `4|`).
 - `dvCap` (204-discover.js) draws it: "Photo: Name. Headline", "Photo, Dec 23:" when the story is two or more days old, the game's name when the card falls back to logos (also when a photo fails to load). With scores hidden, a headline that looks like a result (`fin`) is left out.
 - It wraps to two lines on phones, never cut off.
+
+## World Darts page (4.48.0, Jan 1, 2027)
+DJ: "Build a world darts page for explore and add a recap of the world championship so far that I can prep with before matches tomorrow, include clips where possible as I recap."
+- `dartsPage` (210-darts-page.js), the "darts" key in the league row (first during the tournament and a week after, `dartsLate`) and always under More.
+- The words and clips are in `worker/darts-recap.js` (`/api/darts?v=recap`), written by hand from the results: change them there, no app change needed. `through` says the last day covered. `m` = What to watch by match id, shown until that match starts.
+- Everything else (cards, who each player beat, averages, bracket) comes from the same answers as the cards and moves on by itself to the next day with matches.
+- Clips are the PDC's own videos, each checked to play inside Slate (`lpPlay`). Scores hidden only hides the cards' scores; the recap tells results.
