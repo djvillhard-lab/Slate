@@ -7,3 +7,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
 | DJ | Live feed win chance chart | new 154-win-chance.js, styles/134-feed-extras.css (153 stays with the delay row above) | 2027-01-01 17:52 |
+| DJ | Live feed: See the play on short runs, missing stats on a touchdown | 156-see-the-play.js, styles/149-see-the-play.css, 145-live-feed.js (player stat lines only) | 2027-01-01 17:56 |
