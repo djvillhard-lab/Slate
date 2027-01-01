@@ -2,3 +2,7 @@
 .sc-face > .soc-ph { background: var(--fc, #2a3442); box-shadow: inset 0 0 0 1.5px rgba(127,127,127,.5); visibility: visible; }
 .sc-face.has > .soc-ph { opacity: 1; visibility: visible; }
 .fd-face.has.sc-face > .fd-jer { visibility: hidden; }
+/* See the goal (152-soccer-goal.js): the scorer's picture on the pitch. The rest is See the play's (149) */
+.scg-f { position: relative; }
+.scg-f > .scg-me { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; box-shadow: 0 0 0 2px #FFD54A, 0 2px 6px rgba(0,0,0,.6); border-radius: 50%; }
+.scg-f > .scg-me > .soc-ph { border-radius: 50% !important; }  /* round on the pitch in Marquee too */

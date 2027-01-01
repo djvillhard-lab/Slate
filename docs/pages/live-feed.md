@@ -751,6 +751,15 @@ DJ: "Add the Gilbert clip to its play in the feed, so not just clips for scoring
 - `fdStory` (145): Interception, Fumble, Muffed punt or kickoff, Blocked punt or kick, from ESPN's play type, then its text. "Turnover" is only the fallback; none of about 475 takeaways in 200 finals need it. Other sports' banners already name the event.
 - ESPN's first text can end in "()" before the tackler is known. `fdSay` and `fdTidy` (144) drop it. Finished games never have it, so `plays_check.js` can't catch that kind of thing.
 
+## 4.71.0: See the goal (DJ, Jan 1, 2027: "All five, in my order", idea 1 of 5)
+- `152-soccer-goal.js`, called from 147 after the cards are on the page. Button, box and fact styles are See the play's (`.stp-*`, 149); the scorer's photo is `.scg-me` (155).
+- `scgMove` walks back from the goal in `SCC[ev]` to where the team last got the ball or its last restart. The other team's pass, run, shot or restart ends it; its tackles, blocks and saves don't, nor a clearance or interception won back within 6 seconds. A 20 second gap ends it. Time is ESPN's `wallclock`, because `clock` stands still in added time.
+- Own goals are filed under the team that got the goal, with spots toward that goal, so they draw the same way; the scorer's photo uses the other team.
+- Throw-ins are drawn but not counted as passes. Past nine numbered touches, the earliest ones are small dots and fainter lines.
+- Checked on 36 matches, 159 goals: 17 penalties or direct free kicks, 135 of the other 142 draw. The 7 without a button had no pass, shot or restart by the scoring side in the move. Rerun: `node scripts/soccer_check.js --goals <full feed>.json`.
+- It reads nothing after the goal, so a delay holds.
+- Next: Who's on top, quiet lines between plays, shot map, fuller player lines.
+
 ## 4.70.0: soccer detail from ESPN's full feed (DJ, Jan 1, 2027: "Yes use that for soccer live feed")
 - `151-soccer-detail.js`. ESPN's core feed has about 1,300 events a match (passes, tackles, saves, spots) where the commentary has about 110. Premier League, Championship, La Liga, Serie A, Bundesliga, Ligue 1, Champions League, Europa League, League Cup and MLS have it; League One doesn't. No xG in either.
 - `SCC[event id]` holds it: the whole match once (about 76 KB sent), then the newest 100 to 200 events each look (8 KB a page). `scCorePull` is called from `fastPull` (041); `scCoreMerge` puts events newer than the commentary's last one into `sum.commentary`, in the commentary's own wording, so the delay and the score read them as usual. Their `sequence` is "f" + id, which `fdCatchUp` never finds again, so a missed one waits the whole delay.

@@ -6,6 +6,15 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.71.0 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+Soccer Live feed: See the goal (DJ's pick, the first of five soccer ideas).
+- A "See the goal" button on a goal opens the pitch and plays the move: every pass in order, then the shot and where it crossed the line.
+- The scorer, who played the last ball and who started it are named.
+- Under it: how many passes, how long the move took, and how many players were on the ball, or how far out it started.
+- It stays closed until you tap it. Own goals have it too. Penalties, direct free kicks and goals with no pass before them don't, and neither do leagues where ESPN has no pass detail, like League One.
+
 ## 4.70.0 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 
