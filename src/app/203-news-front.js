@@ -51,6 +51,7 @@
       // headline Slate wrote names its own team before ESPN's tags do, and keeps ESPN's photo only when it isn't of ESPN's other angle
       var ht = x.free ? null : nwFindTeam(x.title, x.lg), et = it ? ncTeamOf(it) : null; x.t = ct || ht || et;
       if (it && it.img && ht && et && et !== ht && et !== ct && nlOffPic(it, x)) x.img = nlNamePic(x);
+      if (!x.img) x.img = nlNamePic(x);   // no photo of its own: one of a person the headline names
       if (x.value && x.kind !== "fun" && x.kind !== "breaking") x.kind = "number";   // Claude sometimes files a number under "news"
       x.c = (x.t && nlHex(x.t.c1)) || ""; x.ms = Date.parse(x.at) || now; return x;
     };
@@ -251,11 +252,16 @@
   // had arrived and picked again after. Now the pick for this card is remembered on the phone and shown at once; the first
   // time a roster is still on its way the photo's place is held empty ({ wait: true }) and only the final pick is drawn.
   function nlFeaturePic(F, M) {
-    var best = nlFeaturePick(F, M), wait = Object.keys(nl.rost).some(function (k) { return nl.rost[k].busy; }) || (!best && nl.tfWait), key = "2|" + String((M.doc || {}).date || "") + "|" + F.title + "|" + (F.lg || ""), sv = null;
+    var best = nlFeaturePick(F, M), wait = Object.keys(nl.rost).some(function (k) { return nl.rost[k].busy; }) || (!best && nl.tfWait), key = "3|" + String((M.doc || {}).date || "") + "|" + F.title + "|" + (F.lg || ""), sv = null;
     try { sv = JSON.parse(localStorage.getItem("slate-fpic") || "null"); } catch (e) {}
-    if (wait) return sv && sv.k === key && sv.img ? { img: sv.img } : { img: "", wait: true };
+    sv = sv && sv.k === key && sv.img ? { img: sv.img } : null;
+    // DJ, Dec 31: "There should always be a relevant picture shown on explore page". The place is held 6 seconds at most, then
+    // the card wears its game's two logos (dvThemePh) and keeps them for the visit, so the picture never switches
+    if (nl.fpK !== key) { nl.fpK = key; nl.fpT = Date.now(); nl.fpOff = false; setTimeout(nwRedraw, 6100); }
+    if (wait && !sv) { if (Date.now() - nl.fpT < 6000) return { img: "", wait: true }; nl.fpOff = true; }
+    if (wait) return sv;
     try { if (best && best.img) localStorage.setItem("slate-fpic", JSON.stringify({ k: key, img: best.img })); } catch (e) {}
-    return best;
+    return nl.fpOff ? null : best || sv;   // a story that has left the feed since keeps its photo
   }
   // 4.0.5 (DJ, of Santa and a giant egg over "Bowl Tuesday": "What is this picture???"): the photo came from a story on the
   // night before's Holiday Bowl, picked because its headline said "Bowl" and the photo was dated today. A card about a whole
@@ -307,12 +313,14 @@
     // 3.201.4 (DJ: "Once again, this picture makes no sense with the main news headline"): SEC/ACC Challenge Night, a college
     // basketball headline, wore the Knicks' title photo. The title named no team, so the old fallback took the "biggest"
     // league among the featured games, and the NBA outranked college basketball. The fallback is now the league Claude says
-    // the headline is about (F.lg), else the league most of the featured games are in; an even split means no photo.
+    // the headline is about (F.lg), else the league most of the featured games are in.
     // a card about a whole day (Boxing Day) shows that day: a photo taken today, best from a match report, beats an old file photo
     var fday = !fmain.length, ftd = "/photo/" + String((M.doc || {}).date || "").replace(/^(\d{4})-(\d\d)-(\d\d)$/, "$1/$2$3") + "/";
     if (!fmain.length) {
     var flgs = F.games.map(function (g) { return g.lg; }), flg = F.lg && flgs.indexOf(F.lg) !== -1 ? F.lg : "";
-    if (!flg) { var fct = {}, ftop = 0, ftie = false; flgs.forEach(function (k) { fct[k] = (fct[k] || 0) + 1; }); Object.keys(fct).forEach(function (k) { if (fct[k] > ftop) { ftop = fct[k]; flg = k; ftie = false; } else if (fct[k] === ftop) ftie = true; }); if (ftie) flg = ""; }
+    if (!flg) { var fct = {}, ftop = 0, ftie = false; flgs.forEach(function (k) { fct[k] = (fct[k] || 0) + 1; }); Object.keys(fct).forEach(function (k) { if (fct[k] > ftop) { ftop = fct[k]; flg = k; ftie = false; } else if (fct[k] === ftop) ftie = true; });
+      // an even split (New Year's Eve: two bowls, two NBA games) used to mean no photo; now the Game of the day's league, else the first listed
+      if (ftie) { var ftg = F.games.filter(function (g) { return fct[g.lg] === ftop; }); flg = (ftg.filter(dvIsGotd)[0] || ftg[0]).lg; } }
     fmain = flg ? F.games.filter(function (g) { return g.lg === flg; }) : [];
     }
     // a story about the day by name: every telling word of the headline is in the story's own headline
@@ -340,10 +348,15 @@
     if (sc > 0 && fday && a.img.indexOf(ftd) !== -1) sc += a.kind === "Recap" ? 5 : 3;
     if (sc > fsc) { fsc = sc; fbest = a; }
     }); });
-    if (!fbest && fday && fmain.length && !(typeof nwx !== "undefined" && nwx.past)) {
-      var dl = fmain[0].lg; if (!M.per[dl]) nl.tfWait = true;   // the league's own feed is still on its way: hold the photo's place
-      else fbest = nlTeamPic(dl, fmain, String((M.doc || {}).date || ""));
+    if (!fbest && fmain.length && !(typeof nwx !== "undefined" && nwx.past)) {
+      var dl = fmain[0].lg; if (M.lgs.indexOf(dl) !== -1 && !M.per[dl]) nl.tfWait = true;   // the league's own feed is still on its way: hold the photo's place
+      else {
+        var fdt = String((M.doc || {}).date || ""), fo = F.games.filter(function (g) { return g.lg !== dl; })[0]; fbest = nlTeamPic(dl, fmain, fdt);
+        // a whole-day card: then the next league's games
+        if (!fbest && !nl.tfWait && fday && fo) fbest = nlTeamPic(fo.lg, F.games.filter(function (g) { return g.lg === fo.lg; }), fdt);
+      }
     }
+    if (!fbest && !nl.tfWait && !F.games.length) fbest = (F.stories || []).filter(function (x) { return x.img; })[0] || null;   // a card of stories, no games
     return fbest;
   }
   // 3.202.0: with DJ's Discover switch on, the page is Discover (204-discover.js); otherwise News, with the switch under it for DJ

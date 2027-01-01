@@ -438,7 +438,7 @@ html .dv-whos .dv-lgc.on:not(#_):not(#_):not(#_) { background: var(--accent-fill
   .dv-two.one .dv-ph43 { aspect-ratio: 16 / 5; }
   .dv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; }
   .dv-grid > * { min-width: 0; margin: 0; }
-  .dv .dv-thp { aspect-ratio: 16 / 5; object-position: center 6%; }
+  .dv .dv-thp { aspect-ratio: 16 / 5; object-position: center 6%; } .dv .dv-thp.sq { object-position: center 32%; }   /* the wide copy of a square photo: aim lower, at the face */
   .dv-card.brk .dv-bk { flex-direction: row; align-items: stretch; }
   .dv-card.brk .dv-bk > .dv-phw, .dv-card.brk .dv-bk > img { flex: 0 0 40%; width: 40%; }
   .dv-card.brk .dv-bk .dv-ph16 { height: 100%; aspect-ratio: auto; min-height: 150px; object-fit: cover; }
@@ -466,6 +466,11 @@ html .dv-whos .dv-lgc.on:not(#_):not(#_):not(#_) { background: var(--accent-fill
 .dv-phlogo > .badge { width: 44%; height: auto; aspect-ratio: 1; border-radius: 8px; font-size: 22px; display: flex; align-items: center; justify-content: center; }
 .dv-phlogo > .badge .badge-logo { top: 0; bottom: 0; height: 100%; margin-top: 0; }
 .dv-phlogo > .dv-lg { font-size: 18px; padding: 6px 12px; }
+/* the wide shapes (a story, the day's card) size the logo by height; the day's card keeps its title clear of the two logos */
+.dv-ph16.dv-phlogo > .badge, .dv-ph2 > .dv-phlogo > .badge { width: auto; height: 62%; }
+.nl .dv-phlogo > .dv-lgim { width: auto; height: 50%; object-fit: contain; background: none; }
+.dv-ph2 { display: flex; } .dv-ph2 > .dv-phlogo { flex: 1; min-width: 0; padding-bottom: 22%; }
+@media (min-width: 700px) { .dv-ph2 > .dv-phlogo { padding-bottom: 8%; } }
 /* 3.266.4: a newsletter edition shows its name where the photo would go */
 .dv-phlogo.nled { flex-direction: column; gap: 4px; padding: 12px; text-align: center; }
 .dv-phlogo.nled > em { font-style: normal; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }

@@ -6,6 +6,15 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.40.1 (Dec 31, 2026)
+TestFlight: 4.28.2, no new build (web only)
+
+What's new: Explore always shows a picture (DJ: "There should always be a relevant picture shown on explore page").
+- The card at the top has one every day. New Year's Eve had none because its games were split evenly between college football and the NBA, and Slate picked no photo on a tie. It now uses a photo of a team in one of the day's games.
+- When no photo fits, or one won't load, the top card shows the two teams' logos on their colors. Headlines and stories show their team's logo, or the league's.
+- If the connection is slow, the top card shows the logos after 6 seconds instead of staying blank.
+- On the open Duo the top card uses the wide copy of a square photo, so faces aren't cut off.
+
 ## 4.40.0 (Dec 31, 2026)
 TestFlight: 4.28.2, no new build (web only)
 

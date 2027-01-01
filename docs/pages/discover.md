@@ -267,3 +267,12 @@ DJ: "Explore page at end of day should write a day recap". Read as: by itself, o
 - 4.26.2: the first recap said Utah "finished the regular season unbeaten at 14-0" (ESPN's record already counts the bowl). Records are no longer in the facts, and `CLAIMS` holds words like unbeaten, comeback, late, night and career-high to ESPN's own text. Raise `V` in `dayrecap.js` to have the newest recap written again (within the 6 PM to 4 AM window).
 - Ours, not DJ's: noon as the end, five games, one player a league.
 - Test a prompt or check change with real facts by calling `recapDue` with a stubbed `getDoc`; show a recap with `shots.py news --readonly --doc "newsdeep/recap-<day>=file.json"`.
+
+## Every story has a picture (4.40.1, Dec 31, 2026)
+DJ: "There should always be a relevant picture shown on explore page". Cause: "New Year's Eve" had two bowls and two NBA games, and `nlFeaturePick` picked no photo on an even split.
+- **Top card:** a tie goes to the Game of the day's league, else the first listed. The rule that a photo shows a team in the card's games stands. Nothing in the league's feed: the teams' own stories (`nlTeamPic`, now for one-game cards too), then the next league's games, then (a card with no games) a photo from its stories. A photo already chosen stays when its story leaves ESPN's feed.
+- **No photo:** `dvThemePh` draws the main game's two logos on their colors. The place is held blank 6 seconds at most; after that the logos stay for the visit (never switch, DJ Dec 11).
+- **Stories:** `dvPic` = the photo, else the team's logo, else the league's. Also used when a photo fails to load (`nwImg`'s third argument). Still no photo of its own: `nlNamePic` looks for a person the headline names.
+- **Open Duo:** ESPN has a wide copy (`_1296x729_16-9`) of square photos; the top card uses it there (`dvThemeImg`), with the square one behind it.
+- **Left alone:** Stats tiles. The number is the picture and the team's logo is already on them.
+- **Testing:** `shots.py --eval` runs about 3 seconds after the page opens whatever `--wait` says; wait inside the eval.

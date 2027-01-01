@@ -465,9 +465,21 @@
     wrap.appendChild(c);
   }
   // ----- the day's theme: the title over its photo, Claude's paragraph, and the day's games as matchups -----
+  // a wide page (the open Duo) cuts a square photo down to a strip with no face in it: ESPN's wide copy of it goes there, the square one when there is none
+  function dvThemeImg(u, ph) {
+    var one = function () { return nwImg(nwPic(u, 800), "dv-thp", ph); }, w = u.replace(/_\d+x\d+_1-1\./, "_1296x729_16-9.");
+    return dvWide() && w !== u ? nwImg(nwPic(w, 800), "dv-thp sq", one) : one();
+  }
+  // no photo for the day's card: the two logos of its main game, each on its team's color; no game at all, the league's logo
+  function dvThemePh(F) {
+    var gs = F.games, o = gs.filter(function (g) { return F.main && g.ev === F.main; })[0] || gs.filter(dvIsGotd)[0] || gs[0] || (F.lg ? null : dvGotdGame()); if (!o) return F.lg ? dvLogoPh({ lg: F.lg }, "dv-thp") : null;
+    var d = el("div", "dv-thp dv-ph2"); d.setAttribute("aria-hidden", "true");
+    (dvSoc(o.lg) ? ["h", "a"] : ["a", "h"]).forEach(function (s) { var c = nlHex(o[s + "c"]), b = el("span", "dv-phlogo"); if (c) b.style.setProperty("--c1", c); b.appendChild(badgeFor(o[s + "a"], s === "a" ? o.away : o.home, c)); d.appendChild(b); });
+    return d;
+  }
   function dvTheme(wrap, M) {
     var F = M.page && M.page.feature; if (!F) { dvRundown(wrap, M); return {}; }
-    var c = dvCard("grp theme"), hero = el("div", "dv-th"), fp = nlFeaturePic(F, M), fi = fp && fp.img ? nwImg(nwPic(fp.img, 800), "dv-thp") : fp && fp.wait ? el("div", "dv-thp") : null; if (fi) { hero.classList.add("ph"); hero.appendChild(fi); }
+    var c = dvCard("grp theme"), hero = el("div", "dv-th"), fp = nlFeaturePic(F, M), ph = function () { return dvThemePh(F); }, fi = fp && fp.img ? dvThemeImg(fp.img, ph) : fp && fp.wait ? el("div", "dv-thp") : ph(); if (fi) { hero.classList.add("ph"); hero.appendChild(fi); }
     var tx = el("div", "dv-tht"); tx.appendChild(el("span", null, fmtDate((typeof nwx !== "undefined" && nwx.past) || todayInHome(), { weekday: "long", month: "long", day: "numeric" }))); tx.appendChild(el("h2", null, (F.emoji ? F.emoji + " " : "") + F.title)); hero.appendChild(tx); c.appendChild(hero);
     // the lead game is over and the paragraph was written before that: the final score and the slate's own line take its place
     // (Dec 21 review: it still said "The Chiefs host the Patriots" after New England won 23-20)
@@ -491,13 +503,13 @@
   // ----- headlines: the breaking story big with its photo, then photo tiles two across -----
   function dvBreaking(x) {
     var c = dvCard("grp brk", x.c), a = el(x.url ? "a" : "div", "dv-bk"); if (x.url) { a.href = safeUrl(x.url); a.target = "_blank"; a.rel = "noopener"; } dvStoryTap(a, x);
-    var im = x.img ? nwImg(nwPic(x.img, 800), "dv-ph16") : null; if (im) { var ph = el("div", "dv-phw"); ph.appendChild(im); if (x.kind === "breaking") ph.appendChild(el("span", "dv-flag", "BREAKING")); a.appendChild(ph); }
-    var p = el("div", "dv-part"); p.appendChild(dvHead(x.lg, x.t, x.t ? dvShort(x.t.name) : "", !im && x.kind === "breaking" ? "Breaking" : dvAgo(x.ms), !im && x.kind === "breaking" ? "gold" : "dim"));
+    var im = dvPic(x, 800, "dv-ph16"); { var ph = el("div", "dv-phw"); ph.appendChild(im); if (x.kind === "breaking") ph.appendChild(el("span", "dv-flag", "BREAKING")); a.appendChild(ph); }
+    var p = el("div", "dv-part"); p.appendChild(dvHead(x.lg, x.t, x.t ? dvShort(x.t.name) : "", dvAgo(x.ms), "dim"));
     p.appendChild(el("h3", "dv-big", x.title)); var bt = dvClean(x.text); if (bt) p.appendChild(el("p", "dv-tx mu", bt)); var bs = dvSrc(x, ""); if (bs) p.appendChild(bs); a.appendChild(p); c.appendChild(a); var slb = slLearnBtn(x); if (slb) c.appendChild(slb); return c;   // 3.262.0: Learn more (208-story-learn.js)
   }
   function dvTile(x) {
     var a = el(x.url ? "a" : "div", "dv-card dv-tile" + (x.c ? " tint" : "")); if (x.c) a.style.setProperty("--c1", x.c); if (x.url) { a.href = safeUrl(x.url); a.target = "_blank"; a.rel = "noopener"; } dvStoryTap(a, x);
-    var im = x.img ? nwImg(nwPic(x.img, 400), "dv-ph43") : null; if (im) a.appendChild(im);
+    if (x.img || !x.value) a.appendChild(dvPic(x, 400, "dv-ph43"));
     var b = el("div", "dv-tb"), h = el("div", "dv-h"); h.appendChild(dvLg(x.lg)); if (x.t) h.appendChild(teamBadge(x.t)); var nm = el("span", "dv-hn"); if (x.t) { nm.appendChild(el("b", null, dvShort(x.t.name))); if (dvFav(x.t.name, x.lg)) nm.appendChild(dvStar()); } h.appendChild(nm); if (dvNl(x)) h.appendChild(dvKind("Newsletter", "gold")); b.appendChild(h);
     // 3.203.2 (DJ: "This united and Michigan cards don't read right"): a number card is the figure, then what it counts as its
     // label, then the sentence. Write-ups from before this version wrote the text as the rest of a sentence the figure
@@ -524,13 +536,15 @@
     while (left.length) { var row = [left.shift()], k = dvKey(row[0]); for (var j = 0; j < left.length && row.length < n; ) { if (dvKey(left[j]) === k) row.push(left.splice(j, 1)[0]); else j++; } while (row.length < n && left.length) row.push(left.shift()); out.push(row); }
     return out;
   }
-  function dvLogoPh(x) { var d = el("div", "dv-ph43 dv-phlogo"); if (x.c) d.style.setProperty("--c1", x.c); var nl = dvNl(x); if (nl) { d.classList.add("nled"); d.appendChild(el("em", null, "Newsletter")); d.appendChild(el("b", null, nl)); } else if (x.t) d.appendChild(teamBadge(x.t)); else d.appendChild(dvLg(x.lg)); d.setAttribute("aria-hidden", "true"); return d; }
+  // a story's picture: its photo, else (or when the photo won't load) its team's logo, else its league's
+  function dvPic(x, w, cls) { var ph = function () { return dvLogoPh(x, cls); }; return x.img ? nwImg(nwPic(x.img, w), cls, ph) : ph(); }
+  function dvLogoPh(x, cls) { var d = el("div", (cls || "dv-ph43") + " dv-phlogo"), lg = function () { return dvLg(x.lg); }; if (x.c) d.style.setProperty("--c1", x.c); var nl = dvNl(x); if (nl) { d.classList.add("nled"); d.appendChild(el("em", null, "Newsletter")); d.appendChild(el("b", null, nl)); } else if (x.t) d.appendChild(teamBadge(x.t)); else d.appendChild(AG_LOGO[x.lg] ? nwImg("https://a.espncdn.com/combiner/i?img=/i/" + (themeIsDark() && AG_LOGO_DARK[x.lg] || AG_LOGO[x.lg]) + ".png&w=200&h=200", "dv-lgim", lg) : lg()); d.setAttribute("aria-hidden", "true"); return d; }
   function dvPairs(wrap, list) { var n = dvWide() ? 3 : 2; dvRows(list, n).forEach(function (row) { var g = el("div", "dv-two" + (row.length === 1 ? " one" : "") + (n === 3 && row.length > 1 ? " three" : "")), pic = row.length > 1 && row.some(function (x) { return !!x.img; }); row.forEach(function (x) { var t = dvTile(x); if (pic && !t.querySelector(".dv-ph43")) t.insertBefore(dvLogoPh(x), t.firstChild); g.appendChild(t); }); wrap.appendChild(g); }); }
   function dvGrid(wrap, cards) { if (!dvWide() || cards.length < 2) { cards.forEach(function (c) { wrap.appendChild(c); }); return; } var g = el("div", "dv-grid"); cards.forEach(function (c) { g.appendChild(c); }); wrap.appendChild(g); }
   // a story with Claude's short version under its photo
   function dvStory(x) {
     var c = dvCard("grp", x.c), a = el(x.url ? "a" : "div", "dv-bk"); if (x.url) { a.href = safeUrl(x.url); a.target = "_blank"; a.rel = "noopener"; } dvStoryTap(a, x);
-    var im = x.img ? nwImg(nwPic(x.img, 800), "dv-ph16") : null; if (im) a.appendChild(im);
+    a.appendChild(dvPic(x, 800, "dv-ph16"));
     var p = el("div", "dv-part"); p.appendChild(dvHead(x.lg, x.t, x.t ? dvShort(x.t.name) : "", x.tag || "Story", "blue", dvAgo(x.ms))); p.appendChild(el("h3", "dv-hl", x.title));
     if (x.text) p.appendChild(dvClaude("The short version", x.text)); var wy = dvClean(x.why); if (wy) p.appendChild(el("p", "dv-tx mu", wy)); var ss = dvSrc(x, ""); if (ss) p.appendChild(ss); a.appendChild(p); c.appendChild(a); c.appendChild(scSlot(x, "dv-sc")); var slb = slLearnBtn(x); if (slb) c.appendChild(slb); return c;
   }
