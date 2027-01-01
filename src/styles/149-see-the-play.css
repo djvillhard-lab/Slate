@@ -3,7 +3,7 @@
 .fd-pls:has(> .stp-row) { width: 100%; }
 .fd-pl.stp-row { display: flex; align-items: center; width: 100%; }
 .stp-row > .fd-pn { min-width: 0; }
-html .stp-go:not(#_):not(#_) { position: relative; flex: none; margin-left: auto; height: 32px; padding: 0 12px; display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 700; white-space: nowrap;
+html .stp-go:not(#_):not(#_) { position: relative; flex: none; margin: -3px 0 -3px auto; height: 32px; padding: 0 12px; display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 700; white-space: nowrap;
   color: var(--ink); background: var(--lg-fill); border: 1px solid var(--lg-edge); box-shadow: var(--lg-hi); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .stp-go::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
 .stp-go svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s ease; }

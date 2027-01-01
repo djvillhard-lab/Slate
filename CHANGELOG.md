@@ -6,6 +6,15 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.68.0 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+What's new: See the play on NFL interceptions (DJ: "Can we do see the play for big plays as well?").
+- The field shows the throw, where it was picked off, and the return running back the other way. A pick six runs into the end zone.
+- Under it: how far it moved the win chance for the team that got the ball, and the touchdown or field goal it led to, once that has happened in your feed.
+- No button on college interceptions or any fumble. ESPN doesn't say where a college interception was thrown.
+- Fixed: "Scored 5 plays later" under a big gain no longer counts timeouts as plays.
+
 ## 4.67.2 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 
