@@ -328,7 +328,7 @@ async function ranksGet(ctx, h, env) {
 export function rankMerge(off, now) {
   if (!now.rows.length) return off;
   const was = {}, flag = {}; off.rows.forEach((x) => { was[fold(x.n)] = x; }); Object.values(PLAYERS).forEach((p) => { flag[fold(p[0])] = p; });
-  return { asOf: off.asOf, live: new Date(now.at).toISOString(), rows: now.rows.slice(0, 128).map((x) => { const k = fold(x.n), o = was[k], p = flag[k] || []; return { r: x.r, n: o ? o.n : p[0] || x.n, e: x.e, m: o ? o.r - x.r : 0, c: o ? o.c : p[1] || "" }; }) };
+  return { asOf: off.asOf, live: new Date(now.at).toISOString(), rows: now.rows.slice(0, 128).map((x) => { const k = fold(x.n), o = was[k], p = flag[k] || []; return { r: x.r, n: o ? o.n : p[0] || x.n, e: o ? o.e : "", m: o ? o.r - x.r : 0, c: o ? o.c : p[1] || "" }; }) };
 }
 // Results: one read of Wikipedia a minute at most while a session is on, else every 10 minutes; the rankings (?v=rank) every 6 hours.
 // Shared by every phone. Wikipedia turns shared servers away now and then (429), so the last good answer is kept (results a day,
@@ -352,7 +352,7 @@ export async function dartsRoute(url, ctx, h, env) {
     else { const last = (await c.match(good)) || (await c.match(new Request(k.replace("4/", "3/") + "/good"))); out = last ? await last.json() : { ms: [], why: why || "nothing found" }; }
     ctx.waitUntil(c.put(key, stamp(h.json(out), !ok ? 60 : v === "all" ? 600 : 86400))); return stamp(h.json(out), 60);
   }
-  const rank = v === "rank", id = rank ? "rank3" : "v9";
+  const rank = v === "rank", id = rank ? "rank4" : "v9";
   const cache = caches.default, key = new Request("https://slate.cache/darts/" + id), good = new Request("https://slate.cache/darts/good-" + id);
   const kept = await cache.match(key); if (kept) return kept;
   const w = await wiki(rank ? "PDC Order of Merit" : PAGE, rank ? "text" : "wikitext"), now = Date.now();
