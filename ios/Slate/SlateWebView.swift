@@ -9,8 +9,7 @@ struct SlateWebView: UIViewRepresentable {
     func makeUIView(context: Context) -> WebHolder { WebHolder() }
     func updateUIView(_ holder: WebHolder, context: Context) { holder.hold(Self.shared(model)) }
 
-    // One web page for the whole app: the plain screen (RootView) and the Duo's sidebar (SideShell) hand the same one back
-    // and forth, so switching between them, folding or turning the phone never reloads Slate.
+    // One web page for the whole app, so folding or turning the phone never reloads Slate.
     private static var web: WKWebView?
     private static var delegate: WebDelegate?
     static func shared(_ model: WebModel) -> WKWebView {
@@ -30,13 +29,7 @@ struct SlateWebView: UIViewRepresentable {
         let content = WKUserContentController()
         content.add(WeakMessageHandler(delegate), name: "slate")
         // set before the page's own script runs, so the page knows it's inside the app from the first frame
-        let boot = "window.SLATE_NATIVE = { platform: 'ios', app: \(WebModel.quote(model.appVersion)), strip: \(model.strip), backBtn: true, liveNow: true, auth: true, webNav: true, pageClock: true, sidebar: \(WebModel.sidebarFlag), build: \(WebModel.quote(model.appBuild)) };"
-        #if DEBUG
-        // the simulator check (-sidebar): look around without signing in, on an iPhone Duo
-        if WebModel.sideTest {
-            content.addUserScript(WKUserScript(source: "try{localStorage.setItem('slate-view-only','1');localStorage.setItem('slate-view-hint','done-2');var k='lineup.look',v=JSON.parse(localStorage.getItem(k)||'{}');v.device='duo';localStorage.setItem(k,JSON.stringify(v))}catch(e){}", injectionTime: .atDocumentStart, forMainFrameOnly: true))
-        }
-        #endif
+        let boot = "window.SLATE_NATIVE = { platform: 'ios', app: \(WebModel.quote(model.appVersion)), strip: \(model.strip), backBtn: true, liveNow: true, auth: true, webNav: true, pageClock: true, build: \(WebModel.quote(model.appBuild)) };"
         content.addUserScript(WKUserScript(source: boot, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         config.userContentController = content
 
@@ -150,5 +143,22 @@ final class WeakMessageHandler: NSObject, WKScriptMessageHandler {
     init(_ target: WKScriptMessageHandler) { self.target = target }
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         target?.userContentController(userContentController, didReceive: message)
+    }
+}
+
+// Holds the shared web page and keeps it the holder's size. If SwiftUI makes a new holder, the page moves there as it is.
+final class WebHolder: UIView {
+    private weak var web: WKWebView?
+    func hold(_ w: WKWebView) {
+        guard w.superview !== self else { return }
+        web = w
+        w.frame = bounds
+        w.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        addSubview(w)
+    }
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard let web, web.superview === self, web.frame != bounds else { return }
+        web.frame = bounds
     }
 }
