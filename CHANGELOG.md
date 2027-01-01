@@ -6,6 +6,14 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.68.2 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+Football Live feed: the "Fake punt" tag covers more fakes (DJ, on Iowa's run at Notre Dame: "This top play was a stopped fake punt. How can slate identify that").
+- A 4th down with a defender or special teams player running, throwing or catching the ball now gets the tag, next to "Stopped on 4th" or "Converted on 4th". Punter throws still do.
+- ESPN never calls it a fake, so Slate goes by who has the ball. In college it needs 4 or more yards to go, near midfield or farther back.
+- No tag when the punter runs with it, or when a regular running back or receiver gets the ball.
+
 ## 4.68.1 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 

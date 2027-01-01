@@ -890,6 +890,16 @@
       pl.type.text = /^Pass Reception$/i.test(ty) ? "Passing Touchdown" : /^Rush$/i.test(ty) ? "Rushing Touchdown" : ty + " Touchdown"; });
   }
   var FD_SPOTS = {};
+  // A fake punt (ESPN never says so), told by who has the ball on 4th down. 4.62.1: the punter throws. DJ, Jan 1, 2027 ("This top play was a stopped fake punt"): also a defender or
+  // special teams player with it. The NFL writes "(Punt formation)"; college doesn't, so there the ball is 43+ yards out (closer could be a fake field goal), a run or a catch
+  // needs 4+ to go and no shotgun (short ones can be a big body at running back), and a quarterback's throw never counts. The punter running is left out (often a bad snap)
+  function fdFake(t, dist, ytg, ix, offT, lg) {
+    var nfl = lg === "nfl", N = "([A-Z][a-z]{0,2})\\.\\s?([A-Z][A-Za-z'\\-]+)", J = "(?:,? (?:Jr|Sr|II|III|IV|V)\\b\\.?)?", m;
+    if (nfl ? !/\(Punt formation\)/i.test(t) || /Aborted|FUMBLES/.test(t) && !/ pass /.test(t) : !(ytg >= 43)) return false;
+    var pos = function (x) { var P = x && fdFind(ix, x[1], x[2], offT); return P && fdPos(P, lg) || ""; }, team = /^([DOIMWS]?LB|D[ETBL]|NT|EDGE|CB|[FS]?S|DB|LS)$/, open = !nfl && dist >= 4 && !/shotgun/i.test(t);
+    if ((m = new RegExp(N + J + " pass\\b").exec(t))) { var a = pos(m); return /^(P|PK|K)$/.test(a) || open && (team.test(a) || !!a && a !== "QB" && team.test(pos(new RegExp("pass (?:in)?complete.*? to (?:#\\d+ )?" + N).exec(t)))); }
+    m = new RegExp(N + J + (nfl ? " (?:up the|left|right)\\b" : " rush\\b")).exec(t); return !!m && (nfl || open && !/fumble/i.test(t)) && team.test(pos(m));
+  }
   function fdTags(allPlays, sum, g, sideOf) {
     fdNorm(allPlays); FD_SPOTS = fdSpotMap(allPlays);
     var out = {}, wpBy = {}, prevWp = null, pa = 0, ph = 0, ix = null;
@@ -904,10 +914,7 @@
       pa = aS; ph = hS;
       var isPen = /penalty/i.test(ty) || /PENALTY on/.test(tx), noPlay = /no play/i.test(tx) || /^penalty$/i.test(ty);
       if ((/^Rush|Rushing Touchdown/i.test(ty) && y >= 20) || (/Pass Reception|Passing Touchdown/i.test(ty) && y >= 25)) add(2, "Big play", "hot");
-      // 4.62.1 (DJ: "Yes, on punter throws only"): a punter throwing on 4th down. The NFL's text says "(Punt formation)"; college's doesn't, so there the ball must be too far
-      // out for a field goal (the punter often holds on those). Runs and sacks get no tag
-      var fk = sd === 4 && !noPlay && /([A-Z][a-z]{0,2})\.\s?([A-Z][A-Za-z'\-]+)(?: (?:Jr|Sr|II|III|IV|V)\b\.?)? pass\b/.exec(fdJoin(ix = ix || fdIndex(sum), tx.split(/\(Original Play:/i)[0]));
-      if (fk && (g.league === "nfl" ? /\(Punt formation\)/i.test(tx) : Number(S.yardsToEndzone) >= 45)) { ix = ix || fdIndex(sum); var fp = fdFind(ix, fk[1], fk[2], offT); if (fp && fdPos(fp, g.league) === "P") add(0, "Fake punt", "hot"); }
+      if (sd === 4 && !noPlay && fdFake(fdJoin(ix = ix || fdIndex(sum), tx.split(/\(Original Play:/i)[0]), Number(S.distance), Number(S.yardsToEndzone), ix, offT, g.league)) add(0, "Fake punt", "hot");
       var firstDown = sd && E.down === 1 && endT && endT === offT && !/Touchdown|Field Goal|Punt|Kickoff/i.test(ty);
       if (sd >= 3 && /Rush|Pass|Sack|Scramble|Touchdown/i.test(ty) && !noPlay) {
         if (firstDown || /Passing Touchdown|Rushing Touchdown/i.test(ty)) add(3, "Converted on " + ordN(sd), "good");

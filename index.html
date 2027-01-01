@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<!-- Built by build.py from src/. Don't edit this file: edit src/, then run python3 build.py (sha ce9515072034) -->
+<!-- Built by build.py from src/. Don't edit this file: edit src/, then run python3 build.py (sha 05ebe16460d3) -->
 <html lang="en" data-look="dark">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-kLasNc05K711sdyv4zFVPtMrOZuAvbgkE9xoS/0MtmQ=' 'sha256-rN1DBFf/TLMdR7RC0ZWlMbL63OldXn1PiGblSbVnFgs=' 'sha256-sjbblC4eYw+7CYRD9242We+Sy2jOpLWSnxQWeKubcgY=' 'sha256-F3voGHWHTO5YIYvFSix72epVs4TUiksIYn4zm4Et1ys=' 'sha256-WsmwAQQdjUos0qpXeuGgILnGV5tRw6ECouPFsxg/z8g=' 'sha256-pKfPxEg12ygoUPnO7dY4Uj25pnxvSJaYpINpwzsSdqk=' 'sha256-EmT+DNd0aav8fY/eXkVJsvmZwclIjcrd2iSBULmin0s=' 'sha256-ZJ5JxGESzvy82ztzxh8bEH8jGEn7Ko9joZwUlZCx7rQ=' 'sha256-KEaN+LCnfqNnrvJz/0hsijkshlRBi+sW4hP7XN+j960='">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-kLasNc05K711sdyv4zFVPtMrOZuAvbgkE9xoS/0MtmQ=' 'sha256-rN1DBFf/TLMdR7RC0ZWlMbL63OldXn1PiGblSbVnFgs=' 'sha256-7QNZEzYQE1rRlJjgf2nMqFhh1//UkZS6vDMNJHC2Fy8=' 'sha256-Y3SUSFZdE4V4/Gvl1zk7q2cIt+Ir6N01FeA7D981BiY=' 'sha256-WsmwAQQdjUos0qpXeuGgILnGV5tRw6ECouPFsxg/z8g=' 'sha256-pKfPxEg12ygoUPnO7dY4Uj25pnxvSJaYpINpwzsSdqk=' 'sha256-EmT+DNd0aav8fY/eXkVJsvmZwclIjcrd2iSBULmin0s=' 'sha256-ZJ5JxGESzvy82ztzxh8bEH8jGEn7Ko9joZwUlZCx7rQ=' 'sha256-4TFigAz6hGG6VKNH2s2M6FUoF3JN9AL00e5KrKNP154='">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#121821">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -105,8 +105,8 @@ var known=(function(){try{return localStorage.getItem("slate-user");}catch(e){re
 if(!w||!w.wrong)return;forgetInApp();try{localStorage.removeItem("slate-pass");localStorage.removeItem("slate-user");}catch(e){}try{sessionStorage.setItem("slate-gate-msg","That passcode didn't work. Check it and try again.");}catch(e){}location.reload();});if(!known)ready=Promise.race([check,new Promise(function(res){setTimeout(res,6000);})]);}else{try{localStorage.removeItem("slate-user");}catch(e){}}
 var db={doc:doc,collection:function(c){return{doc:function(id){return doc(c+"/"+id);}};}};var user={id:function(){return Promise.resolve("dj");},isOwner:function(){return Promise.resolve(!!pass());}};window.claude={use:function(k){return ready.then(function(){return k==="db"?db:k==="user"?user:null;});}};})();
 </script>
-<script>window.SLATE_CHANGES = "## 4.68.1 (Jan 1, 2027)\nTestFlight: 4.52.0, no new build (web only)\n\nA smaller download (DJ picked \"Yes, add it and ship\").\n- Slate is about 5% smaller to download, so a new version loads a little sooner. Nothing looks or works differently.\n\n";</script>
-<script>window.SLATE_BUILD = "20270101132946";
+<script>window.SLATE_CHANGES = "## 4.68.2 (Jan 1, 2027)\nTestFlight: 4.52.0, no new build (web only)\n\nFootball Live feed: the \"Fake punt\" tag covers more fakes (DJ, on Iowa's run at Notre Dame: \"This top play was a stopped fake punt. How can slate identify that\").\n- A 4th down with a defender or special teams player running, throwing or catching the ball now gets the tag, next to \"Stopped on 4th\" or \"Converted on 4th\". Punter throws still do.\n- ESPN never calls it a fake, so Slate goes by who has the ball. In college it needs 4 or more yards to go, near midfield or farther back.\n- No tag when the punter runs with it, or when a regular running back or receiver gets the ball.\n\n";</script>
+<script>window.SLATE_BUILD = "20270101133407";
 window.SLATE_PANE = (function () { try { var m = /[?&]pane=([ab])\b/.exec(location.search); return m && window.parent !== window ? m[1] : ""; } catch (e) { return ""; } })();
 (function () {
   var last = 0;
@@ -700,7 +700,7 @@ html.cu-on,html.cu-on body{overflow:hidden}.cu{position:fixed;inset:0;z-index:89
 <script>
 (function () {
 "use strict"
-var SLATE_VERSION = "4.68.1"
+var SLATE_VERSION = "4.68.2"
 var e="America/Chicago"
 var r=["St. Louis Blues","St. Louis Cardinals","Manchester United","St. Louis City SC"]
 var i={nfl:{tag:"NFL",name:"NFL",hrs:3.5},nba:{tag:"NBA",name:"NBA",hrs:2.5},nhl:{tag:"NHL",name:"NHL",hrs:2.75},mlb:{tag:"MLB",name:"MLB",hrs:3},mls:{tag:"MLS",name:"MLS",hrs:2},epl:{tag:"EPL",name:"Premier League",hrs:2},ucl:{tag:"UCL",name:"Champions League",hrs:2},uel:{tag:"UEL",name:"Europa League",hrs:2},facup:{tag:"FA",name:"FA Cup",hrs:2},laliga:{tag:"LIGA",name:"La Liga",hrs:2},seriea:{tag:"SA",name:"Serie A",hrs:2},bundesliga:{tag:"BUN",name:"Bundesliga",hrs:2},ligue1:{tag:"L1",name:"Ligue 1",hrs:2},intl:{tag:"INTL",name:"International",hrs:2},ncaaf:{tag:"CFB",name:"College Football",hrs:3.5,college:true},ncaam:{tag:"CBB",name:"College Hoops",hrs:2.25,college:true},ncaaw:{tag:"WCBB",name:"Women's Hoops",hrs:2.25,college:true},wnba:{tag:"WNBA",name:"WNBA",hrs:2.25}}
@@ -10810,7 +10810,13 @@ if(/^(Passing|Rushing) Touchdown/i.test(String((e.type||{}).text||""))&&!Number(
 e.forEach(function(e){var r=String((e.type||{}).text||"")
 if(!e.type||/Touchdown/i.test(r)||String((e.scoringType||{}).name||"").toLowerCase()!=="touchdown")return
 e.type.text=/^Pass Reception$/i.test(r)?"Passing Touchdown":/^Rush$/i.test(r)?"Rushing Touchdown":r+" Touchdown"})}var yo={}
-function fdTags(e,r,i,o){fdNorm(e)
+function fdFake(e,r,i,o,l,s){var u,p=s==="nfl",h="([A-Z][a-z]{0,2})\\.\\s?([A-Z][A-Za-z'\\-]+)",m="(?:,? (?:Jr|Sr|II|III|IV|V)\\b\\.?)?"
+if(p?!/\(Punt formation\)/i.test(e)||/Aborted|FUMBLES/.test(e)&&!/ pass /.test(e):!(i>=43))return false
+var pos=function(e){var r=e&&fdFind(o,e[1],e[2],l)
+return r&&fdPos(r,s)||""},b=/^([DOIMWS]?LB|D[ETBL]|NT|EDGE|CB|[FS]?S|DB|LS)$/,w=!p&&r>=4&&!/shotgun/i.test(e)
+if(u=new RegExp(h+m+" pass\\b").exec(e)){var k=pos(u)
+return/^(P|PK|K)$/.test(k)||w&&(b.test(k)||!!k&&k!=="QB"&&b.test(pos(new RegExp("pass (?:in)?complete.*? to (?:#\\d+ )?"+h).exec(e))))}u=new RegExp(h+m+(p?" (?:up the|left|right)\\b":" rush\\b")).exec(e)
+return!!u&&(p||w&&!/fumble/i.test(e))&&b.test(pos(u))}function fdTags(e,r,i,o){fdNorm(e)
 yo=fdSpotMap(e)
 var l={},s={},u=null,p=0,h=0,m=null;(r.winprobability||[]).forEach(function(e){if(e&&e.playId!=null&&e.homeWinPercentage!=null)s[String(e.playId)]=e.homeWinPercentage})
 e.forEach(function(e){var b=String(e.id||e.sequenceNumber||""),w=String((e.type||{}).text||""),k=String(e.text||""),C=Number(e.statYardage)||0
@@ -10825,22 +10831,20 @@ p=O
 h=F
 var j=/penalty/i.test(w)||/PENALTY on/.test(k),G=/no play/i.test(k)||/^penalty$/i.test(w)
 if(/^Rush|Rushing Touchdown/i.test(w)&&C>=20||/Pass Reception|Passing Touchdown/i.test(w)&&C>=25)add(2,"Big play","hot")
-var q=L===4&&!G&&/([A-Z][a-z]{0,2})\.\s?([A-Z][A-Za-z'\-]+)(?: (?:Jr|Sr|II|III|IV|V)\b\.?)? pass\b/.exec(fdJoin(m=m||fdIndex(r),k.split(/\(Original Play:/i)[0]))
-if(q&&(i.league==="nfl"?/\(Punt formation\)/i.test(k):Number(x.yardsToEndzone)>=45)){m=m||fdIndex(r)
-var H=fdFind(m,q[1],q[2],T)
-if(H&&fdPos(H,i.league)==="P")add(0,"Fake punt","hot")}var W=L&&E.down===1&&A&&A===T&&!/Touchdown|Field Goal|Punt|Kickoff/i.test(w)
-if(L>=3&&/Rush|Pass|Sack|Scramble|Touchdown/i.test(w)&&!G){if(W||/Passing Touchdown|Rushing Touchdown/i.test(w))add(3,"Converted on "+ordN(L),"good")
-else if(!/Touchdown/i.test(w)&&!(E.down===1&&A===T))add(3,"Stopped on "+ordN(L),"bad")}else if(W)add(7,"1st down")
-var V=s[b]
-if(V!=null){if(u!=null&&Math.abs(V-u)>=.1){var U=V>u?"home":"away"
-add(4,"+"+Math.round(Math.abs(V-u)*100)+"% "+abbr(i,U),"swing")
-N[N.length-1].sd=U}u=V}if(j&&!/^penalty$/i.test(w)){var K=/PENALTY on [^,]+,\s*([^,]+?),\s*(\d+)\s*yards?/i.exec(k),J=/declined/i.test(k),_=/offsetting/i.test(k)
-add(5,"Flag"+(K?": "+fdPenShort(K[1])+(J?", declined":_?", offsetting":", "+K[2]+" yds"):_?": offsetting":""),"flag")}var Z=Number(x.yardsToEndzone)
-if(L&&Z>0&&Z<=20)add(6,"Red zone","rz")
-var Q=Number((e.period||{}).number)||0,ee=String((e.clock||{}).displayValue||""),te=/^(\d+):(\d+)/.exec(ee)
-if((Q===2||Q===4)&&te&&+te[1]*60+ +te[2]<=120&&!/timeout|end |two-minute/i.test(w))add(8,"Two-minute drill")
-if(N.length>1){var ne=N.filter(function(e){return e.t!=="Red zone"&&e.t!=="Two-minute drill"})
-N=ne.length?ne:N.filter(function(e){return e.t==="Red zone"})}if(b&&N.length)l[b]=N.sort(function(e,r){return e.p-r.p}).slice(0,3)})
+if(L===4&&!G&&fdFake(fdJoin(m=m||fdIndex(r),k.split(/\(Original Play:/i)[0]),Number(x.distance),Number(x.yardsToEndzone),m,T,i.league))add(0,"Fake punt","hot")
+var q=L&&E.down===1&&A&&A===T&&!/Touchdown|Field Goal|Punt|Kickoff/i.test(w)
+if(L>=3&&/Rush|Pass|Sack|Scramble|Touchdown/i.test(w)&&!G){if(q||/Passing Touchdown|Rushing Touchdown/i.test(w))add(3,"Converted on "+ordN(L),"good")
+else if(!/Touchdown/i.test(w)&&!(E.down===1&&A===T))add(3,"Stopped on "+ordN(L),"bad")}else if(q)add(7,"1st down")
+var H=s[b]
+if(H!=null){if(u!=null&&Math.abs(H-u)>=.1){var W=H>u?"home":"away"
+add(4,"+"+Math.round(Math.abs(H-u)*100)+"% "+abbr(i,W),"swing")
+N[N.length-1].sd=W}u=H}if(j&&!/^penalty$/i.test(w)){var V=/PENALTY on [^,]+,\s*([^,]+?),\s*(\d+)\s*yards?/i.exec(k),U=/declined/i.test(k),K=/offsetting/i.test(k)
+add(5,"Flag"+(V?": "+fdPenShort(V[1])+(U?", declined":K?", offsetting":", "+V[2]+" yds"):K?": offsetting":""),"flag")}var J=Number(x.yardsToEndzone)
+if(L&&J>0&&J<=20)add(6,"Red zone","rz")
+var _=Number((e.period||{}).number)||0,Z=String((e.clock||{}).displayValue||""),Q=/^(\d+):(\d+)/.exec(Z)
+if((_===2||_===4)&&Q&&+Q[1]*60+ +Q[2]<=120&&!/timeout|end |two-minute/i.test(w))add(8,"Two-minute drill")
+if(N.length>1){var ee=N.filter(function(e){return e.t!=="Red zone"&&e.t!=="Two-minute drill"})
+N=ee.length?ee:N.filter(function(e){return e.t==="Red zone"})}if(b&&N.length)l[b]=N.sort(function(e,r){return e.p-r.p}).slice(0,3)})
 return l}var wo=[[/unnecessary roughness/i,"Roughness"],[/unsportsmanlike conduct/i,"Unsportsmanlike"],[/roughing the passer/i,"Roughing passer"],[/roughing the kicker/i,"Roughing kicker"],[/running into the kicker/i,"Ran into kicker"],[/defensive pass interference/i,"Def. PI"],[/offensive pass interference/i,"Off. PI"],[/defensive holding/i,"Def. holding"],[/offensive holding/i,"Holding"],[/illegal block above the waist/i,"Illegal block"],[/illegal use of hands/i,"Illegal hands"],[/intentional grounding/i,"Grounding"],[/neutral zone infraction/i,"Neutral zone"],[/horse collar/i,"Horse collar"],[/ineligible (receiver|player) downfield/i,"Ineligible downfield"],[/illegal forward pass/i,"Illegal pass"],[/face ?mask/i,"Face mask"],[/defensive offside/i,"Offside"],[/illegal formation/i,"Formation"],[/delay of game/i,"Delay of game"],[/disqualification/i,"Ejection"],[/targeting/i,"Targeting"]]
 function fdPenShort(e){e=String(e||"").replace(/\s*\([^)]*\)\s*/g," ").replace(/\s+/g," ").trim()
 for(var r=0;r<wo.length;r++)if(wo[r][0].test(e))return wo[r][1]

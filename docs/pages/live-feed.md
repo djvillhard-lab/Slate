@@ -694,7 +694,7 @@ DJ: "Can you attempt to add clips to live feed plays for big plays, game winners
 
 - Slate's analysis (worker) still reads ESPN's own text.
 
-## 4.62.1: "Fake punt" tag (DJ, Jan 1, 2027: "Yes, on punter throws only")
+## 4.62.1: "Fake punt" tag (DJ, Jan 1, 2027: "Yes, on punter throws only"; widened in 4.68.2, below)
 - `fdTags` (145): 4th down, a pass, and the passer's ESPN position is P (`fdPos`, so it shows once the roster is in). NFL also needs "(Punt formation)" in the text; college needs 45+ yards to the end zone (closer could be a fake or botched field goal, where the punter holds). No tag on runs, sacks or no-plays.
 - 200 finals: 4 tags, all real fake punts (3 NFL, 1 college), plus Iowa at Notre Dame.
 
@@ -728,3 +728,9 @@ DJ: "Add the Gilbert clip to its play in the feed, so not just clips for scoring
 - Basketball and-1s: the free throw can be missed, and up to 4 seconds off the basket's clock.
 - Measured on ESPN's single-play clips: college football 4,052 to 4,136 of 4,618, men's college 62 to 64 of 90, NBA 171 of 231, women's college 72 to 71 of 117 (one that had been a guess between two and-1s), NHL 211 of 272 (goals also come from NHL.com). Every new match was read against its play.
 - Left without a tag on purpose: two plays fit (two dunks by one player minutes apart, hockey saves, "nice shot"), no player named ("QB gets smothered"), interviews, crowds and ejections. NFL: 1 single-play ESPN clip in 32 games.
+
+## 4.68.2: "Fake punt" covers defenders and special teams players (DJ, Jan 1, 2027: "Yes, if it tests well")
+- `fdFake` (145), called from `fdTags`. NFL: "(Punt formation)", and a defender or long snapper runs, or the punter or kicker throws. College: 43+ yards from the end zone, and a punter or kicker throws (any distance), or with 4+ to go and no "Shotgun" in the text a defender or long snapper runs, throws, or catches from someone who isn't the quarterback.
+- Checked on 1,142 games (241 NFL, 901 college, about 19,300 fourth downs): 32 tags, 20 punter throws and 12 new. Each of the 11 new college ones was a player who almost never runs, throws or catches: for the runners and throwers, usually their only such play in the sample. ESPN itself never says it was a fake.
+- Why each guard: quarterbacks in shotgun threw to players ESPN's roster lists as DB late in games (two false tags without it); a short-yardage back can be listed as S (shotgun, 4th & 1); closer than 43 is fake field goals (2 of about 390 fourth downs at the 43 and 44 were field goal tries).
+- Missed on purpose: 4th & 1 to 3 runs by a defender in college (3 likely fakes), a quarterback's throw, a regular back or receiver, any punter run (broken plays).
