@@ -461,9 +461,23 @@
   // the moment banner across the top of a big play's box: the team's chip, what happened, and the number (points, or yards on a big play)
   // 4.42.1 (DJ: "need more of a visual distinction between big play and touchdown/field goal"): football's banners come in steps (b.lv, looks in
   // 134-feed-extras.css): "td" the loudest, "sc" any other score, "big" a thin tinted strip with no logo. Other sports send no step and look as before.
+  // 4.65.2: a logo the same color as its banner (Iowa's gold hawk on gold) gets a disc in the card's color behind it, the background that version
+  // of the logo is made for. Read once per logo and color: under a quarter of its pixels standing out from the banner counts as lost.
+  var FD_PLATE = {};
+  function fdBanPlate(b, c) {
+    var im = b.querySelector(".badge-logo"); if (!im || !hexOk(c)) return;
+    var look = function () {
+      var k = im._u + c, v = parseInt(c.slice(1), 16), W = 32, n = 0, out = 0;
+      if (FD_PLATE[k] == null) { try { var cv = document.createElement("canvas"); cv.width = cv.height = W; var cx = cv.getContext("2d"); cx.drawImage(im, 0, 0, W, W); var d = cx.getImageData(0, 0, W, W).data;
+        for (var i = 0; i < d.length; i += 4) if (d[i + 3] > 199) { n++; if (Math.abs(d[i] - (v >> 16)) + Math.abs(d[i + 1] - (v >> 8 & 255)) + Math.abs(d[i + 2] - (v & 255)) > 110) out++; }
+        if (n > 8) FD_PLATE[k] = out < n * 0.25; } catch (e) {} }
+      b.classList.toggle("fd-plate", !!FD_PLATE[k]);
+    };
+    if (im.complete && im.naturalWidth) look(); im.addEventListener("load", look);
+  }
   function fdBanner(g, b) {
     var c = badgeColor(g, b.sd) || "#2a3442", w = el("div", "fd-ban"); w.style.setProperty("--ban", c); w.style.setProperty("--ban-ink", fdNumInk(c));
-    if (b.lv !== "big") w.appendChild(badgeFor(abbr(g, b.sd), g[b.sd], g[b.sd + "Color"], g[b.sd + "Alt"]));
+    if (b.lv !== "big") { var lb = badgeFor(abbr(g, b.sd), g[b.sd], g[b.sd + "Color"], g[b.sd + "Alt"]); w.appendChild(lb); fdBanPlate(lb, c); }
     var t = el("span", "fd-ban-t"); t.appendChild(el("b", null, b.word)); t.appendChild(el("span", null, b.sub || short(g, b.sd))); w.appendChild(t);
     if (b.big) w.appendChild(el("strong", "fd-ban-n", b.big));
     return w;

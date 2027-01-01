@@ -3,7 +3,7 @@
 Shipped in Web 4.45.0 (Dec 31, 2026). Code: `src/app/156-see-the-play.js`, `src/styles/149-see-the-play.css`, called from `fxDecorate` in `153-feed-extras.js`.
 
 ## What it does
-- A "See the play" button on the last player line of a touchdown card. It opens a tilted night field under the players: throw or run, scorer's photo in the end zone, a strip of two or three numbers.
+- A "See the play" button on the last player line of a touchdown card. It opens a tilted night field under the players: throw or run, scorer's photo in the end zone, then up to three facts (`stpFacts`).
 - Everything comes from ESPN's play text, already loaded by the feed. No extra request, no Claude.
 - Drawn: touchdown passes and runs of any length (short runs since 4.61.6; DJ, Jan 1: "Touchdown didn't get a play dropdown"). Returns and bare texts ("Harry Lodge 17 Yd pass from...") get no button.
 - An open field stays open when the feed refreshes. The animation plays once per tap, and not at all with Reduce Motion.
@@ -26,3 +26,10 @@ Shipped in Web 4.45.0 (Dec 31, 2026). Code: `src/app/156-see-the-play.js`, `src/
 - NFL catch spot: nflverse has air yards, but whether it lands within a day isn't proven.
 - The round Focus button (`289-feed-compact.js`) hides and returns with Back, so the bounce at the page's end doesn't put it on top of the button. Anyone scrolling up mid-page can still have it over a card for a moment.
 - Player lines (`fdThen`, 144): ESPN's box score can miss a passing touchdown its plays have (Carr to Flanagan, Jan 1). The plays win when each counted touchdown is a play ESPN scored.
+
+## The facts under the field (4.65.2, DJ, Jan 1: "Find something better to show beneath the graphic")
+- Never repeat the card or the drawing (the snap spot, the yards and the direction did). In order: ESPN's win chance before and after, the biggest gain of the drive (10+ yards, and at least as long as the touchdown), then yards after the catch (college, 5+) or third and fourth downs converted.
+- ESPN's win chance for a touchdown already has the kick or two-point try in it (it equals the kickoff's number), so a two-point touchdown says "after the two-point try". No win chance in overtime, where ESPN's numbers jump about, or when it didn't go up a point.
+- Checked on 304 touchdowns: 293 have at least one fact, 236 have two or three. With none, only the field shows.
+- Left out: the scorer's touchdowns this season. It needs another ESPN request, and whether it counts tonight's game isn't clear.
+- Banner logos: `fdBanPlate` (145) puts a disc behind a logo that disappears into its banner's color.

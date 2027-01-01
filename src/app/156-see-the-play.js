@@ -34,6 +34,31 @@
     else { s.push([yd(o.y - o.cy), "Thrown " + way]); s.push(o.cy ? [yd(o.cy), "After the catch"] : ["End zone", "Where it was caught"]); }
     return s;
   }
+  // 4.65.2 (DJ: "Find something better to show beneath the graphic"): what the card and the drawing don't already say, up to three. How far the
+  // touchdown moved ESPN's win chance (its number for the play has the kick or two-point try in it), the biggest gain that set it up, then the
+  // yards after the catch (college) or the third and fourth downs made on the way. All from the summary the feed was drawn from, so a delay
+  // holds here too. One that has nothing to say is left out.
+  function stpFacts(o, g, sum, pl, sd, ix) {
+    var out = [], pid = String(pl.id || ""), tid = String(((pl.start || {}).team || {}).id || ""), dr = sum.drives || {}, yd = function (n) { return [n, n === 1 ? "yd" : "yds"]; };
+    var w = fxPer(pl) > 4 ? [] : fxWpPoints(sum), i = w.map(function (x) { return x.id; }).indexOf(pid), pc = function (h) { return Math.max(1, Math.min(99, Math.round((sd === "home" ? h : 1 - h) * 100))); };
+    if (i > 0 && pc(w[i].h) > pc(w[i - 1].h)) { var two = /two-point|(?:rush|pass) attempt/i.test(String(pl.text || "")); out.push({ n: pc(w[i].h) + "%", t: abbr(g, sd) + " win chance" + (two ? " after the two-point try" : "") + ", up from " + pc(w[i - 1].h) + "%", hot: 1, wp: 1 }); }
+    var d = (dr.previous || []).concat(dr.current ? [dr.current] : []).filter(function (x) { return x && (x.plays || []).some(function (p) { return String(p.id) === pid; }); })[0], seen = {};
+    var ps = ((d && d.plays) || []).filter(function (p) { var k = String(p.id || ""); if (seen[k] || !((p.start || {}).down > 0) || String(((p.start || {}).team || {}).id || "") !== tid) return false; return (seen[k] = true); }), at = ps.map(function (p) { return String(p.id); }).indexOf(pid);
+    var big = null, conv = { 3: 0, 4: 0 };
+    ps.slice(0, Math.max(0, at)).forEach(function (p, j) {
+      if (/PENALTY|no play|nullified|fumble/i.test(String(p.text || ""))) return; var y = Number(p.statYardage) || 0, dn = p.start.down;
+      if (/^(Rush|Pass Reception)$/i.test(String((p.type || {}).text || "")) && y >= 10 && (!big || y > big.y)) big = { y: y, p: p };
+      if (conv[dn] != null && ps[j + 1].start.down === 1) conv[dn]++;
+    });
+    if (big && big.y >= o.y) {
+      var who = {}; try { fdRead(big.p, ix).ps.forEach(function (x) { if (x.P && !who[x.k]) who[x.k] = fdShort(x.P).replace(/^\S+\s+/, ""); }); } catch (e) {}
+      var t = who.passing && who.receiving ? who.passing + " to " + who.receiving : who.receiving ? who.receiving + " catch" : who.rushing ? who.rushing + " run" : who.passing ? who.passing + " pass" : "";
+      out.push({ n: yd(big.y), t: t ? t + ", biggest play of the drive" : "Biggest play of the drive" }); }
+    if (o.kind === "pass" && o.cy >= 5) out.push({ n: yd(o.cy), t: o.last + " after the catch" });
+    var c3 = conv[3], c4 = conv[4];
+    if (out.length < 3 && (c4 || c3 > 1 || (c3 && out.length < 2))) out.push(c4 && !c3 ? { n: String(c4), t: (c4 > 1 ? "fourth downs" : "fourth down") + " converted on the drive" } : { n: String(c3 + c4), t: (c4 ? "third and fourth downs" : c3 > 1 ? "third downs" : "third down") + " converted on the drive" });
+    return out;
+  }
   // a team color that stands out on the grass: its first color, its second, or the first lightened. Green teams never get plain green
   function stpTint(a, b) {
     var ok = function (c) { if (!hexOk(c)) return false; var n = parseInt(c.slice(1), 16), r = n >> 16, g = n >> 8 & 255, bl = n & 255; return lum(c) >= 0.3 && !(g > r * 1.15 && g > bl * 1.15); };
@@ -126,10 +151,10 @@
   }
   function stpDraw(card, g, o, c, key) {
     var w = el("div", "stp"), box = el("div", "stp-f"), st = el("div", "stp-s"); w.appendChild(box); card.appendChild(w);
-    var paint = stpScene(box, o, c, Math.min(430, Math.round(box.clientWidth) || 400)), cells = stpCells(o);
-    cells.forEach(function (x, i) { var d = el("div", i === cells.length - 1 ? "hot" : ""), b = el("b", null, Array.isArray(x[0]) ? String(x[0][0]) : x[0]); if (Array.isArray(x[0])) b.appendChild(el("small", null, x[0][1])); d.appendChild(b); d.appendChild(el("span", null, x[1])); st.appendChild(d); });
-    w.appendChild(st);
-    w.appendChild(el("p", "stp-n", o.kind === "run" ? "Drawn from ESPN\u2019s play call. The exact path isn\u2019t given." : o.cy == null ? "Drawn from ESPN\u2019s play call, which doesn\u2019t give the catch spot." : "Drawn from ESPN\u2019s play call. The side is given, not the exact spot."));
+    var paint = stpScene(box, o, c, Math.min(430, Math.round(box.clientWidth) || 400)), cells = o.facts;
+    cells.forEach(function (x) { var d = el("div", x.hot ? "hot" : ""), b = el("b", null, Array.isArray(x.n) ? String(x.n[0]) : x.n); if (Array.isArray(x.n)) b.appendChild(el("small", null, x.n[1])); d.appendChild(b); d.appendChild(el("span", null, x.t)); st.appendChild(d); });
+    if (cells.length) w.appendChild(st);
+    w.appendChild(el("p", "stp-n", (o.kind === "run" ? "Drawn from ESPN\u2019s play call. The exact path isn\u2019t given." : o.cy == null ? "Drawn from ESPN\u2019s play call, which doesn\u2019t give the catch spot." : "Drawn from ESPN\u2019s play call. The side is given, not the exact spot.") + (cells.some(function (x) { return x.wp; }) ? " Win chance is ESPN\u2019s." : "")));
     // it plays once when opened, about two seconds, and carries on if an update redraws the page meanwhile
     var ms = o.kind === "run" ? 1200 : 1900, tick = function () { var t0 = STP.t0[key], T = t0 ? Math.min(1, (Date.now() - t0) / ms) : 1; paint(T); if (T < 1 && box.isConnected) requestAnimationFrame(tick); else if (T >= 1) delete STP.t0[key]; };
     tick();
@@ -147,6 +172,7 @@
       var sd = off.homeAway === "home" ? "home" : "away", ds = sd === "home" ? "away" : "home", nfl = g.league === "nfl", key = g.id + " " + pid;
       o.offA = abbr(g, sd); o.defA = abbr(g, ds);
       var oc = badgeColor(g, sd) || "#2a3442", dc = badgeColor(g, ds), c = { off: oc, tint: stpTint(oc, g[sd + "Alt"]), def: hexOk(dc) ? dc : "#2a3442", defAlt: g[ds + "Alt"], name: nfl ? def.team.name || "" : def.team.location || def.team.name || "", nfl: nfl, dir: BX_HEAD[g.league], who: who.P, qb: qb && qb.P, last: fdShort(who.P).replace(/^\S+\s+/, "") };
+      o.last = c.last; o.facts = []; try { o.facts = stpFacts(o, g, sum, pl, sd, ix); } catch (e) {}
       var b = el("button", "stp-go"), lab = el("span"); b.type = "button"; b.appendChild(lab); b.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>');
       var show = function () { var on = !!STP.open[key], old = card.querySelector(".stp"); if (old) old.remove(); lab.textContent = on ? "Hide the play" : "See the play"; b.setAttribute("aria-expanded", on ? "true" : "false"); if (on) { try { stpDraw(card, g, o, c, key); } catch (e) { var bad = card.querySelector(".stp"); if (bad) bad.remove(); delete STP.open[key]; b.remove(); } } };
       b.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); if (STP.open[key]) delete STP.open[key]; else { STP.open[key] = 1; if (!REDUCED) STP.t0[key] = Date.now(); } show(); var w = card.querySelector(".stp"); if (w) w.scrollIntoView({ block: "nearest", behavior: REDUCED ? "auto" : "smooth" }); });

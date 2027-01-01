@@ -6,6 +6,13 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.65.2 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+- Live feed, See the play (DJ: "Find something better to show beneath the graphic than the two shown here"): the snap spot and the run's yards are gone, since the card and the drawing already say both. In their place: how far the touchdown moved the win chance ("15%, up from 11%"), and the biggest play of the drive that set it up. When there's more to say, a third one shows the yards after the catch or the third and fourth downs converted on the way.
+- The win chance is ESPN's and follows your delay. With a two-point try, it says the number is from after the try. Anything ESPN doesn't give is left out.
+- Live feed banners: a logo that's the same color as its banner (Iowa's gold hawk on gold) now sits on a disc, so you can see it. Every team and sport.
+
 ## 4.65.1 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 - Live feed, football (DJ: "No clip for this touchdown?"): a clip of the play that set up a score now shows on that play, like Gilbert's 50-yard catch before Walton's touchdown for Notre Dame. Those clips were skipped, and now and then one landed on the touchdown instead of the catch.
