@@ -47,12 +47,19 @@ def recent(log):  # the changelog's opening lines and its newest entries (the wh
 PLAIN = False  # --plain: the app's code as written
 
 
-def shrink(js):  # comments and spare whitespace out; no renaming (scripts/rjsmin.py, a copy of rJSmin 1.3.0, Apache 2.0)
-    sys.path.insert(0, os.path.join(ROOT, "scripts"))
-    import rjsmin
-    out = rjsmin.jsmin(js)
+def shrink(js):  # comments, spare whitespace and unused bits out, and short names for the variables inside functions
+    # scripts/terser.min.js is a copy of terser 5 (BSD), run by scripts/shorten.js with node. Function names stay as written,
+    # so errors and profiles still show the real ones. SLATE_VERSION keeps its name.
+    import subprocess
+    try:
+        r = subprocess.run(["node", os.path.join(ROOT, "scripts", "shorten.js")], input=js.encode("utf-8"), capture_output=True)
+    except FileNotFoundError:
+        sys.exit("build.py: node is needed to build Slate (nodejs.org)")
+    if r.returncode:
+        sys.exit("build.py: couldn't shorten the app's code\n" + r.stderr.decode("utf-8", "replace")[:2000])
+    out = r.stdout.decode("utf-8").rstrip("\n")
     # the iPhone app's build reads the version from index.html with these exact spaces (ios/ci_scripts/ci_pre_xcodebuild.sh)
-    out, n = re.subn(r'var SLATE_VERSION="([\d.]+)"', r'var SLATE_VERSION = "\1"', out, count=1)
+    out, n = re.subn(r'\bSLATE_VERSION="([\d.]+)"', r'SLATE_VERSION = "\1"', out, count=1)
     if n != 1:
         sys.exit("build.py: SLATE_VERSION went missing while shrinking the code")
     return out
@@ -135,7 +142,7 @@ def with_head(body):
 
 
 def check_version(body):
-    v = re.search(r'var SLATE_VERSION = "([\d.]+)"', body)
+    v = re.search(r'\bSLATE_VERSION = "([\d.]+)"', body)
     log = read(LOG)
     top = re.search(r"^## (\d+\.\d+\.\d+)\b.*$", log, re.M)
     if not v or not top:
