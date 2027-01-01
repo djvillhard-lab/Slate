@@ -186,7 +186,11 @@ html.iphone.bigtext .ev-tgl .nmw > .ev-fs { display: none; }   /* the biggest te
 /* Explore's World Darts page (210-darts-page.js) */
 .dt-lo { color: var(--accent); } .dt-lo svg { width: 32px; height: 32px; }
 .dt-nb { white-space: nowrap; } .dt-wc { gap: 4px; } .dt-wc h3 { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.15; font-stretch: 112%; color: var(--ink); } .dt-wc p { margin: 0; font-size: 15px; font-weight: 800; color: var(--ink); } .dt-wc > span { font-size: 13px; font-weight: 700; color: var(--muted); }
-.dt-dh { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; } .dt-dh b { font-size: 17px; font-weight: 800; color: var(--ink); } .dt-dh span { font-size: 13px; font-weight: 700; color: var(--muted); }
+.dt-fo { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.dt-ft { flex: 1; min-width: 0; } .dt-ft b { display: block; font-size: 16px; font-weight: 800; line-height: 1.25; } .dt-ft span { display: block; margin-top: 2px; font-size: 13px; font-weight: 700; line-height: 1.3; color: var(--muted); }
+.dt-fo em { flex: none; font-style: normal; font-size: 13px; font-weight: 700; color: var(--muted); } .dt-fo .dv-chev { margin: 0 4px 4px 0; } .dt-fo[aria-expanded="true"] .dv-chev { transform: rotate(-135deg); margin-bottom: -4px; }
+.dt-fb { padding: 6px 0 4px; } .dt-fb .dt-fo { border-top: 1px solid var(--hair); } .dt-fb .dt-fb { padding-bottom: 14px; } .dv-card.dt-day, .dv-card.dt-prep { padding-top: 6px; padding-bottom: 6px; }
+.dt-lead { margin: 0 0 10px; font-size: 15px; line-height: 1.45; color: var(--sub, var(--muted)); } .dt-fb .dt-road { margin: 0; }
 .dt-res { align-self: flex-start; min-height: 44px; margin-bottom: -8px; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; } .dt-day .dt-rl { padding: 6px 0; border-top: 1px solid var(--hair); font-size: 14px; }
  
 .dt-day p, .dt-prep p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink); }

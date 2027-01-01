@@ -290,6 +290,7 @@ DJ: "Build a world darts page for explore and add a recap of the world champions
 - The words and clips are in `worker/darts-recap.js` (`/api/darts?v=recap`), written by hand from the results: change them there, no app change needed. `through` says the last day covered. `m` = What to watch by match id, shown until that match starts.
 - Everything else (cards, who each player beat, averages, bracket) comes from the same answers as the cards and moves on by itself to the next day with matches.
 - 4.51.0 (DJ): the World Championship is its own headed section (matches, last eight, day-by-day recap, bracket); rankings in running text go in parentheses after the name; the recap is a dated timeline. `[Name]` in the recap text gets its ranking added by the page. The PDC posts highlights per session (every match in order), not per match. Full-match uploads by other channels are not used.
+- 4.52.4 (DJ: "too long. Need some collapsible sections"): everything below the match cards folds (`dartsFold`): What to watch (next match open), the last eight, the recap by round (`parts`) then by day (latest open), the bracket. Each day needs an `h` line for its folded row.
 - Clips are the PDC's own videos, each checked to play inside Slate (`lpPlay`). Scores hidden only hides the cards' scores; the recap tells results.
 
 ## More menu: pills only (4.51.0, Jan 1, 2027)
