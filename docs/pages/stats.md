@@ -24,5 +24,9 @@ Standings / Stats switch on the Standings page.
 - Left out as wrong at the source: PER, MLB opponents' average. Out of season = last season's final numbers, and the page says so.
 - Check: `node scripts/leaders_local.mjs nba players`, `python3 scripts/soctranks.py players`, `scripts/shots.py stats`.
 
+## Pictures (4.53.12, DJ, Jan 1 2027)
+- Rows use `.rk-fw` at 40px with the face filling it (before, a 36px face sat in the corner of a 44px box). Ask Slate's rows share it.
+- Soccer faces: `lsFace` tags the row, `plFaces(root, who)` (122-box-office-epl.js, shared with Box Office) fills them from `/api/photos`.
+
 ## Open
 - Champions League team stats are goals only. No golf.

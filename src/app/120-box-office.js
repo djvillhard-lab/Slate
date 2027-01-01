@@ -549,7 +549,7 @@
       // tonight: the live top performers, straight from the box scores; the rest is written tomorrow morning
       body.appendChild(el("p", "mm-when", "Today, " + fmtDate(day, { weekday: "long", month: "short", day: "numeric" })));
       rk.date = day; rkSub();  // safe to repeat: it only subscribes once per day, and retries if the database wasn't ready yet
-      if (plOn(mm.lg)) { plTop(body, day, true); plResults(body, day); plTable(body, day); plBoot(body); plFaces(body); body.appendChild(el("p", "pv-at", "Live from ESPN box scores, the table and league stats. Slate can pick the over and underachievers tomorrow when you ask.")); return; }
+      if (plOn(mm.lg)) { plTop(body, day, true); plResults(body, day); plTable(body, day); plBoot(body); plFaces(plBody, "bo"); body.appendChild(el("p", "pv-at", "Live from ESPN box scores, the table and league stats. Slate can pick the over and underachievers tomorrow when you ask.")); return; }
       if (MM_SOCCER[mm.lg]) { body.appendChild(el("div", "notice", "Live player rankings aren't available for soccer. Tonight's finishes show up tomorrow morning.")); return; }
       rkPollL(mm.lg, false);
       var dk = rkData(mm.lg), rows = mmPowerOnly(dk ? dk.rows : [], day, mm.lg);
@@ -646,7 +646,7 @@
       gl.style.setProperty("--rows", Math.ceil(fins.length / 2));
       body.appendChild(gl);
     }
-    if (plOn(mm.lg)) { plTable(body, night); plBoot(body); plFaces(body); body.appendChild(el("p", "pv-at", "Top performers, results, the table and the Golden Boot race from ESPN." + (wrote ? " Over and underachievers picked by Slate from ESPN box scores." : ""))); return; }
+    if (plOn(mm.lg)) { plTable(body, night); plBoot(body); plFaces(plBody, "bo"); body.appendChild(el("p", "pv-at", "Top performers, results, the table and the Golden Boot race from ESPN." + (wrote ? " Over and underachievers picked by Slate from ESPN box scores." : ""))); return; }
     if (wrote) body.appendChild(el("p", "pv-at", "Over and underachievers picked by Slate from ESPN box scores. Finishes come straight from the box scores."));
     else if (fins.length) body.appendChild(el("p", "pv-at", "Top performers and finishes from ESPN box scores."));
   }

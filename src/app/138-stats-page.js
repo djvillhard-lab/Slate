@@ -18,7 +18,7 @@
       ".ls-r.on:not(#_) { background: color-mix(in srgb, var(--accent-fill) 16%, transparent); }" +
       ".ls-r .rk { text-align: center; font-size: 13px; font-weight: 800; color: var(--muted); }" +
       ".ls-r .fc { display: grid; justify-items: center; }" +
-      ".ls-r .rk-face { width: 36px; height: 36px; }" +
+      ".ls-r .rk-fw { width: 40px; height: 40px; } .ls-r .rk-face > img { width: 56px; }" +  // the picture fills its circle, centered (4.53.12)
       ".ls-r .nm { min-width: 0; display: grid; } .ls-r .nm b { font-size: 15px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; } .ls-r .nm small { font-size: 12px; color: var(--muted); }" +
       ".ls-r .vl { font-size: 20px; font-weight: 800; font-stretch: 66%; padding-right: 2px; }" +
       ".ls-more:not(#_) { display: block; width: 100%; min-height: 44px; padding: 0; border: 0; border-top: 1px solid var(--hair); border-radius: 0; background: none; box-shadow: none; color: var(--accent); font: inherit; font-size: 13px; font-weight: 800; text-align: center; }";
@@ -59,6 +59,12 @@
     if (go) r.addEventListener("click", go);
     return r;
   }
+  // a player's picture; soccer's come from the same place as the lineups' (ESPN has almost none), filled in by plFaces
+  function lsFace(x, lg) {
+    var f = playerFace({ id: x.id, name: x.n, team: x.t, teamName: x.tn, color: x.c ? "#" + x.c : "" }, lg);
+    if (BX_HEAD[lg] === "soccer") plFace(f, x.n, x.tn);
+    return f;
+  }
   function lsCard(lg, cat, teams) {
     var card = el("div", "ls-card"), h = el("div", "ls-ch"); h.appendChild(el("span", null, cat.label));
     var note = cat.note || (cat.low ? "Fewest first" : ""); if (/^(ERA|WHIP|Goals against average)$|%$/.test(cat.label) && cat.low) note = "Lowest first";
@@ -73,7 +79,7 @@
       } else {
         if (i >= n) return;
         var go = bxBase(lg) ? function () { openPlayer({ id: x.id, lg: lg, name: x.n }); } : null;
-        card.appendChild(lsRow(x.r, playerFace({ id: x.id, name: x.n, team: x.t, teamName: x.tn, color: x.c ? "#" + x.c : "" }, lg), x.n, [x.pos, x.t].filter(Boolean).join(" · "), x.v, lsMine(x.tn, lg) || isFavPlayer(x.id, lg), cat.label, go));
+        card.appendChild(lsRow(x.r, lsFace(x, lg), x.n, [x.pos, x.t].filter(Boolean).join(" · "), x.v, lsMine(x.tn, lg) || isFavPlayer(x.id, lg), cat.label, go));
       }
     });
     if (most > LS_TOP) {
@@ -112,6 +118,7 @@
       body.appendChild(el("h3", "ls-gt", g.t));
       var grid = el("div", "ls-grid"); g.cats.forEach(function (cat) { grid.appendChild(lsCard(lg, cat, LS.side === "teams" ? d.teams || {} : null)); }); body.appendChild(grid);
     });
+    if (LS.side === "players" && BX_HEAD[lg] === "soccer") plFaces(function () { return state.view === "stats" && LS.lg === lg && LS.side === "players" ? $("stats-body") : null; }, "stats");
     body.appendChild(el("p", "sdg-src", LS.side === "teams" ? "Numbers from ESPN, ranked by Slate. Updated every hour. Tap a team for its page." : "From ESPN. Updated every hour. Tap a player for their page."));
   }
   (function () { var b = $("nav-stats"); if (b) b.addEventListener("click", function () { menuGo("stats"); }); })();

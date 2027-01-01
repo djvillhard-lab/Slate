@@ -147,16 +147,17 @@
   }
   // the players' pictures (DJ, Dec 30): ESPN has very few for soccer, so they come from the same place as the lineup's (090-box-data.js)
   function plFace(face, name, team) { var f = face.firstChild; f.setAttribute("data-full", name); f.setAttribute("data-club", team); }
-  function plFaces(body) {
-    var by = {};
-    var put = function (root) { Array.prototype.forEach.call(root.querySelectorAll(".rk-face[data-full]"), function (f) {
+  // root() answers the part of the page to fill, or null once it's gone; `who` names the asker (Box Office, the Stats page)
+  function plFaces(root, who) {
+    var body = root(), by = {}; if (!body) return;
+    var put = function () { var at = root(); if (at) Array.prototype.forEach.call(at.querySelectorAll(".rk-face[data-full]"), function (f) {
       var tn = f.getAttribute("data-club"), n = f.getAttribute("data-full"), src = (socPhotos[tn] || {})[n];
       if (src) { var old = f.querySelector(":scope > img"); if (old) old.remove(); socPhotoPut(f, src); } else (by[tn] = by[tn] || []).push(n);
     }); };
-    var live = function () { if (state.view === "moments" && plOn(mm.lg) && $("mm-body")) put($("mm-body")); };
-    put(body);
-    Object.keys(by).forEach(function (tn) { socPhotoGet(tn, by[tn], "bo", live, function () { if (state.view === "moments" && plOn(mm.lg) && $("mm-body")) plFaces($("mm-body")); }); });
+    put();
+    Object.keys(by).forEach(function (tn) { socPhotoGet(tn, by[tn], who, put, function () { plFaces(root, who); }); });
   }
+  function plBody() { return state.view === "moments" && plOn(mm.lg) ? $("mm-body") : null; }
   // the season's scorers and assist leaders, read every 30 minutes
   function plLeaders() {
     if (PL.ldrBusy || (PL.ldr && Date.now() - PL.ldrAt < 1800000)) return PL.ldr;
