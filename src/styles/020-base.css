@@ -1,25 +1,14 @@
 /* Layout idea: dark scores-app shell. Lineup = a start-time timeline of your games only; Games = league tabs, date strip, stacked-team cards; floating pill nav. Look (dark/black/light) and accent are user settings. */
 :root {
-
-
-
-  --nav-bg: rgba(35,35,35,.96); --nav-line: #333;
   --accent: #45A85E; --accent-fill: #3E9E5A; --accent-deep: #24603A; --on-accent: #0C0C0C;
-
   color-scheme: dark;
 }
 :root[data-look="black"] {
-
-
-  --nav-bg: rgba(22,22,22,.96); --nav-line: #2A2A2A; --shadow: rgba(0,0,0,.6);
+  --shadow: rgba(0,0,0,.6);
  --glass-line: rgba(255,255,255,.10);
   color-scheme: dark;
 }
 :root[data-look="light"] {
-
-
-  --nav-bg: rgba(255,255,255,.96); --nav-line: #D9D9DF;
-
   color-scheme: light;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }

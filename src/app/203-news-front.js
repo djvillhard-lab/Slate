@@ -323,7 +323,7 @@
   }
   function nlFeaturePick(F, M) {
     nl.tfWait = false;
-    var fkey = (String(F.title).toLowerCase().match(/[a-z]{6,}/) || [""])[0], fwd = function (t) { return String(t || "").toLowerCase().split(" ").pop(); }, fbest = null, fsc = 0;
+    var fwd = function (t) { return String(t || "").toLowerCase().split(" ").pop(); }, fbest = null, fsc = 0;
     var fesc = function (t) { return String(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }, fin = function (txt, w) { return !!w && new RegExp("(^|[^a-z0-9])" + fesc(w) + "($|[^a-z0-9])").test(txt); };
     // 3.198.1 (DJ: "slate news uses football headline but a basketball picture"): the card said Monday Night in Tampa and
     // wore an NBA photo, because every featured game counted the same. The photo now has to be about the game the

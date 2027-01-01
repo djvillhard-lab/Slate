@@ -61,7 +61,6 @@ html[data-strip] nav.dock { grid-template-areas: "day back"; }
 .fab[aria-expanded="true"] .ic-open { display: none; }
 .fab[aria-expanded="true"] .ic-close { display: block; }
 .menu-pop { pointer-events: auto; position: absolute; right: 0; border-radius: 8px; transform-origin: 100% 100%; }
-@keyframes popin { from { opacity: 0; transform: scale(.96) translateY(6px); } to { opacity: 1; transform: none; } }
 .mi { position: relative; display: flex; align-items: center; gap: 12px; height: 50px; padding: 0 16px; border-radius: 8px; font-size: 16px; font-weight: 700; color: var(--ink); text-align: left; }
 .mi svg { width: 21px; height: 21px; flex: none; color: var(--muted); }
 .mi[aria-current="page"] { background: var(--nav-sel); }

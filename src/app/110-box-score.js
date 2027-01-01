@@ -724,7 +724,6 @@
       var pvb = previewBlock(g, true);
       if (!started) { try { qlPre(g, pvb); } catch (er) {} }   // football before kickoff: slimmer, with a player to watch per team
       // soccer before the start: no lineups or season stats in the quick look (DJ, Nov 28, 2026, 3.189.4: "only full page matchup", its Lineups section)
-      var pvo = ((state.previews || {})[g.id] || {}).odds;
       // the line shows whether or not Claude has written a preview (the preview only carries it once it's written)
       if (!pvb.querySelector(".pv-odds")) { var os0 = oddsStrip(g, b); if (!os0 && !started && !qlSb(g) && !(bxc && bxc.at) && window.SLATE_SELF && bxBase(g.league)) os0 = el("div", "odds-strip ql-hold ql-hodds"); if (os0) pvb.insertBefore(os0, pvb.firstChild); }
       if (started && BX_SPORT[g.league]) pvb.insertBefore(el("p", "pv-none bx-wait", window.SLATE_SELF ? "Loading the box score…" : "The box score arrives with the next hourly refresh."), pvb.firstChild);

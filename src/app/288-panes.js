@@ -26,7 +26,7 @@
   }
   function pnOther(id) { return id === "a" ? "b" : "a"; }
   function pnWin(id) { var f = PN.frames[id]; try { return f && f.contentWindow && f.contentWindow.SlateApp ? f.contentWindow : null; } catch (e) { return null; } }
-  function pnSave() { try { sessionStorage.setItem(PN_KEY, JSON.stringify({ left: PN.left, routes: PN.routes, lock: !!PN.lock, from: PN.from || "", days: PN.days || null, today: todayInHome(), two: !PN.full && !PN.beside })); } catch (e) {} }
+  function pnSave() { try { sessionStorage.setItem(PN_KEY, JSON.stringify({ left: PN.left, routes: PN.routes, from: PN.from || "", days: PN.days || null, today: todayInHome(), two: !PN.full && !PN.beside })); } catch (e) {} }
   // ---- 3.141.0 (DJ, Nov 25: "B plus the bar button"): full-screen pages on the unfolded Duo ----
   // A page opens across the whole screen (PN.full): the right side's frame is stretched over both halves and the other
   // frame waits hidden under it. Tapping a game, Live feed, team or story there opens it beside the page (PN.beside):
@@ -83,7 +83,7 @@
   // ---- the host: builds the two frames and the grip ----
   function enterPanes() {
     if (PN.on) return;
-    var sv = pnLoad(); PN.on = true; PN.lock = false; PN.touched = null; PN.beside = false; PN.story = false; PN.at = Date.now();
+    var sv = pnLoad(); PN.on = true; PN.touched = null; PN.beside = false; PN.story = false; PN.at = Date.now();
     PN.left = sv.left === "b" ? "b" : "a";
     PN.routes = sv.routes && typeof sv.routes === "object" ? sv.routes : {};
     // DJ (Nov 17): the left side opens on whatever the front screen showed; the right side keeps its last page, but
@@ -115,15 +115,10 @@
     var grip = el("button", "pn-grip"); grip.type = "button";
     grip.setAttribute("aria-label", "Swap the two sides");
     grip.appendChild(el("i"));
-    // the lock (hold the bar): both sides work on their own
-    var lk = document.createElementNS("http://www.w3.org/2000/svg", "svg"); lk.setAttribute("viewBox", "0 0 24 24"); lk.setAttribute("class", "pn-lock"); lk.setAttribute("aria-hidden", "true");
-    lk.innerHTML = '<rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>';
-    grip.appendChild(lk);
 
     hinge.appendChild(grip); box.appendChild(hinge);
-    box.appendChild(el("div", "pn-shield"));
     document.body.appendChild(box); PN.el = box;
-    pnPlace(); pnGrip(grip); if (PN.lock) box.classList.add("pn-locked");
+    pnPlace(); pnGrip(grip);
     if (typeof nativeSync === "function") setTimeout(nativeSync, 0);
   }
   function exitPanes() {
@@ -187,22 +182,15 @@
   }
   // the grip on the fold: drag a page across, or tap to bring the right page left
   function pnGrip(grip) {
-    function frames() { var L = PN.frames[PN.left], R = PN.frames[pnOther(PN.left)]; return { L: L, R: R, span: R.getBoundingClientRect().left - L.getBoundingClientRect().left }; }
-    function reset(anim) {
-      var fs = frames();
-      [fs.L, fs.R].forEach(function (f) { f.style.transition = anim && !REDUCED ? "transform .2s ease, opacity .2s ease" : "none"; f.style.transform = ""; f.classList.remove("pn-moving", "pn-dim"); });
-      PN.el.classList.remove("pn-dragging");
-    }
     grip.addEventListener("pointerdown", function (e) {
       if (!PN.on || PN.drag) return;
-      PN.drag = { x: e.clientX, dx: 0, moved: false, id: e.pointerId, held: false };
-      var d0 = PN.drag;
+      PN.drag = { x: e.clientX, moved: false, id: e.pointerId };
       try { grip.setPointerCapture(e.pointerId); } catch (er) {}
       e.preventDefault();
     });
-    // DJ (Nov 17): no dragging, the bar only takes a tap (swap) or a hold (lock). A finger that wanders off just cancels.
+    // DJ (Nov 17): no dragging, the bar only takes a tap (swap). A finger that wanders off just cancels.
     grip.addEventListener("pointermove", function (e) {
-      var d = PN.drag; if (!d || e.pointerId !== d.id || d.held) return;
+      var d = PN.drag; if (!d || e.pointerId !== d.id) return;
       if (Math.abs(e.clientX - d.x) > 24) d.moved = true;
     });
     // holding the bar must not select text, show a callout or the iPhone's magnifier
@@ -214,11 +202,7 @@
     function end(e, cancel) {
       var d = PN.drag; if (!d || e.pointerId !== d.id) return;
       PN.drag = null;
-      var fs = frames();
-      if (cancel) { reset(true); return; }
-      clearTimeout(d.t);
-      if (d.held) { reset(false); return; }
-      reset(false); if (!d.moved) pnMove(-1);
+      if (!cancel && !d.moved) pnMove(-1);
     }
     grip.addEventListener("pointerup", function (e) { end(e, false); });
     grip.addEventListener("pointercancel", function (e) { end(e, true); });
@@ -235,8 +219,7 @@
     var mover = dir < 0 ? R : L, stay = mover === R ? L : R;
     mover.classList.add("pn-moving");
     var fin = function () {
-      [L, R].forEach(function (f) { f.style.transition = "none"; f.style.transform = ""; f.classList.remove("pn-moving", "pn-dim"); });
-      PN.el.classList.remove("pn-dragging");
+      [L, R].forEach(function (f) { f.style.transition = "none"; f.style.transform = ""; f.classList.remove("pn-moving"); });
       PN.left = pnOther(PN.left); PN.beside = false; PN.story = false;
       pnPlace(); pnSave();
       if (typeof nativeSync === "function") nativeSync();

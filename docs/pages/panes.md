@@ -148,3 +148,13 @@ DJ: "Using slate folded and then unfolding oftentimes keeps old buttons and navi
 - While Slate is in the background the page no longer folds or unfolds itself (iOS resizes it there for its own pictures). A precaution, not something reproduced.
 - Check: `--steps` takes pieces that start with `size 951x669 4000` (resize, then wait). Start with `SlateApp.setFold(233)` at `--sizes folded --app 4.41.1 --page-clock`, then `size 951x669`, `slatePaneLayout("","two")`, `size 466x678`, `size 951x669`.
 - Not confirmed on a real Duo. Not carried over: scroll position, an open league, a search. Unfolded and upright is still one page.
+
+## Turning the phone for a video (4.67.1, DJ Jan 1, 2027)
+DJ: "I was watching fullscreen embedded video in explore feed, closing full screen took me to top of explore page".
+- Cause, reproduced with shots.py: turning the unfolded Duo (upright one page, sideways the two frames) runs `enterPanes`/`exitPanes`, which build the page again at the top. With the video inside a frame, the turn also threw the video away. On other phones the turn only reflowed the page, and the same scroll number was a different story.
+- `291-video-place.js`: while a player sheet is up (`.lp-pl`, `#bp` on body), `applyLayout` doesn't swap the screens for a turn of the same screen (`vpHold`; a fold always goes through). When the sheet closes, the swap happens. The place is kept as a few lines of text and how far down they sat (`vpSpot`), because scroll numbers mean nothing at another width. It is put back after every re-fit, in whichever page or frame comes up (`vpCarry`, `vpLand`), and for two minutes after, for the turn back. Explore's league page is carried over as well.
+- YouTube's fullscreen happens inside its own frame and can't be seen from Slate, so everything goes by the sheet being open.
+- Check: `shots.py news --sizes tall --steps f.js` with pieces that scroll, click `.lp-vr`, `size 765x538 3000`, `size 538x765 3000`; compare the first line of text on screen. Also `--sizes open` the other way round, and closing the sheet while turned.
+- Not carried over: an opened story when the video is closed while still turned. Turning with no video involved still starts at the top, as before.
+- Not confirmed: real fullscreen on an iPhone (only the turn can be reproduced here).
+- The grip's old hold-to-lock and drag leftovers were removed to stay under the size limit.

@@ -11,15 +11,11 @@ html.panes body > :not(#panes) { display: none !important; }
 /* 44 x 88 to grab, drawn as a small upright bar on the fold line */
 .pn-grip { position: absolute; z-index: 4; top: 50%; left: 50%; height: 88px; margin: -44px 0 0 -22px; padding: 0; border: 0; background: none; display: grid; place-items: center; touch-action: none; cursor: grab; -webkit-tap-highlight-color: transparent; }
 .pn-grip i { display: block; width: 8px; height: 48px; border-radius: 4px; background: var(--raise); box-shadow: inset 0 0 0 1px var(--line); transition: background .15s ease; }
-.pn-grip:active i, .pn-dragging .pn-grip i { background: var(--accent-fill); box-shadow: none; }
+.pn-grip:active i { background: var(--accent-fill); box-shadow: none; }
 .pn-grip:focus-visible i { box-shadow: 0 0 0 2px var(--accent); }
-.pn-shield { display: none; position: absolute; inset: 0; z-index: 3; cursor: grabbing; }
-.pn-dragging .pn-shield { display: block; }
 
 /* 3.81.2 hid the left side's menu and Back ("one menu"). DJ, Dec 28: each page has its own again (288-panes.js). */
 /* the lock (3.81.5): hold the bar; a small lock sits on it while the two sides work on their own */
-.pn-lock { display: none; position: absolute; left: 50%; top: 0; width: 16px; height: 16px; margin-left: -8px; color: var(--accent); }
-.pn-locked .pn-lock { display: block; }
 /* 3.81.6: holding the bar never selects or highlights anything around it (the frames keep their own selection) */
 html.panes, html.panes body, .pn, .pn-hinge, .pn-grip, .pn-grip * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 /* 3.81.8: nothing on the fold can pan, zoom or bounce the screen behind the two sides */

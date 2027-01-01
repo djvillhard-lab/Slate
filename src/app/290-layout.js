@@ -40,7 +40,12 @@
     // waits behind them, laid out like the folded phone, and comes back when the phone is folded
     var host = split && panesOK();
     root.style.setProperty("--fold-shift", (split ? foldShift() : 0) + "px");
+    // a video is open: turning the phone for it doesn't swap the screens, and a real swap keeps your place (291-video-place.js)
+    var flip = split !== (panesOn() || isDuo), spot = null;
+    if (flip && VP) { if (vpHold()) return; spot = vpTake(); }
+    if (VP) VP.sz = [window.innerWidth, window.innerHeight];
     if (host) { split = false; big = false; enterPanes(); } else if (panesOn()) exitPanes();
+    if (spot) vpCarry(spot);
     var corner = !split;
     if (!force && split === isDuo && corner === isCorner && big === isBig && root.classList.contains("iphone") === (deviceMode() !== "duo") && root.classList.contains("duo") === split && root.classList.contains("corner") === corner) return;
     var folded = split !== isDuo;

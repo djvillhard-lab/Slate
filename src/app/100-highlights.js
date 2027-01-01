@@ -246,7 +246,6 @@
       var plFirst = function (i) { var l = scorerList(i); return listAnd(l.filter(function (x) { return !/^an own goal/.test(x); }).concat(l.filter(function (x) { return /^an own goal/.test(x); }))); }, allT = plFirst(HID) + " for " + nameOf(HID) + "; " + plFirst(AID) + " for " + nameOf(AID);
       if (scorers[HID].length && scorers[AID].length && total >= 3) add("allsc|" + total, 46 + total * 3, 0, allT.charAt(0).toUpperCase() + allT.slice(1), {});
       // 3.134.6 (DJ): the line always names every scorer (live and, since 3.139.1, finished), home team first (soccer order, 3.130.5)
-      var scP = function (i) { var l = scorerList(i), pl = l.filter(function (x) { return !/^an own goal/.test(x); }), ogs = l.filter(function (x) { return /^an own goal/.test(x); }); return { pl: pl, ogs: ogs }; };
       // 3.141.1 (DJ: "Include minute that the goal was scored as well. Like how they normally would for soccer"): one entry per scorer
       // with every minute, in the order they scored: "Suárez 33' (pen), 80'", an own goal as "Pavlovic 12' (OG)". Each scorer's
       // clause ends "for <abbreviation>" so the slate puts it in that team's row (hlRows), home team first

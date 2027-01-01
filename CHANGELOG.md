@@ -6,6 +6,15 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.67.1 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+Explore: closing a fullscreen video keeps your place (DJ: "closing full screen took me to top of explore page").
+- On the unfolded Duo, turning the phone for a video made Slate switch between its one-page and two-page screens, which started the page over at the top. Slate now waits while a video is open, and goes back to the story you were on.
+- Closing the video with the phone still turned, then turning it back, keeps your place too.
+- On the folded Duo and a regular iPhone, the page no longer drifts up or down after the phone was turned for a video.
+- Works the same wherever Slate plays a video.
+
 ## 4.67.0 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 

@@ -347,7 +347,7 @@
     plays.forEach(function (p, i) { var pv = plays[i - 1], ty0 = String((p.type || {}).text || "");
       if (/foul/i.test(ty0) && !/technical/i.test(ty0)) { var fa = String((((p.participants || [])[0] || {}).athlete || {}).id || ""); if (fa) lastFoul[fa] = hpPid(p); }
       if (!pv || !isReb(p) || ((p.period || {}).number) !== ((pv.period || {}).number)) return;
-      var pty = String((pv.type || {}).text || ""), missed = !pv.scoringPlay && (pv.shootingPlay || hpFT(pv)); if (!missed) return;
+      var missed = !pv.scoringPlay && (pv.shootingPlay || hpFT(pv)); if (!missed) return;
       // the dead-ball "team rebound" ESPN logs between two free throws isn't a play: left out
       var Tp = tripOf[hpPid(pv)]; if (Tp && Tp.length > 1 && hpPid(Tp[Tp.length - 1]) !== hpPid(pv)) { if (!(p.participants || []).length) rebSkip[hpPid(p)] = 1; return; }
       rebOf[hpPid(pv)] = p; rebSkip[hpPid(p)] = 1; });
