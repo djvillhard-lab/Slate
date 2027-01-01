@@ -929,21 +929,13 @@
     // are. Find a way to show that"): the NFL playoff picture from ESPN's conference standings (pvRace): each team's seed, what it has
     // clinched or how far it is from the last spot, and how far behind its division leader. It replaces a headline that only says "playoff"
     if (lg === "nfl" && sum.pvRace && ids.every(function (i) { return sum.pvRace[i] && sum.pvRace[i].seed > 0; })) { var RC = sum.pvRace;
-      var gbOf = function (a, b) { return ((b.w - a.w) + (a.l - b.l)) / 2; }, gw = function (n) { return n === 0.5 ? "half a game" : n === 1 ? "a game" : n + " games"; };
-      var divL = {}; (((sum.standings || {}).groups) || []).forEach(function (gr) { var es = ((gr.standings || {}).entries) || [], dn = String(gr.header || "").replace(/^\d{4}\s+/, "").replace(/\s+Standings$/, "");
-        var sv = function (e, k) { var x = (e.stats || []).filter(function (y) { return y.name === k || y.abbreviation === k; })[0]; return x ? +x.displayValue || 0 : 0; };
-        es.forEach(function (e) { var id = String(e.id || ""); if (!T[id]) return; var top = es.filter(function (o) { return String(o.id) !== id; }).sort(function (x, y) { return sv(y, "W") - sv(x, "W") || sv(x, "L") - sv(y, "L"); })[0];
-          if (top) divL[id] = { n: String(top.team || ""), dn: dn, gb: gbOf({ w: sv(e, "W"), l: sv(e, "L") }, { w: sv(top, "W"), l: sv(top, "L") }) }; }); });
-      var one = function (i) { var x = RC[i], nm = "the " + T[i].name, cf = i === H && RC[A].conf === x.conf ? "" : x.conf + "'s ", cut = Object.keys(RC).map(function (k) { return RC[k]; }).filter(function (y) { return y.conf === x.conf && y.seed === 7; })[0];
-        if (/e/.test(x.cl)) return nm + " are out of the playoff race";
-        var tx = nm + " are the " + cf + "No. " + x.seed + " seed";
-        if (/\*/.test(x.cl)) return tx + " and have clinched a first-round bye";
-        if (/z/.test(x.cl)) return tx + " and have clinched the division";
-        if (/[xy]/.test(x.cl)) return tx + " and have clinched a playoff spot";
-        if (x.seed > 7 && cut) { var g0 = gbOf(x, cut); return nm + " are " + ORD(x.seed) + (cf ? " in the " + x.conf : "") + ", " + (g0 > 0 ? gw(g0) + " out of a playoff spot" : "tied for the last playoff spot"); }
-        var d0 = divL[i]; if (d0 && d0.gb > 0 && d0.gb <= 3) tx += ", " + gw(d0.gb) + " behind " + d0.n + " in the " + d0.dn.replace(x.conf + " ", "");
-        return tx; };
-      if (ids.every(function (i) { return /e/.test(RC[i].cl); })) add("race", 30, "Both teams are out of the playoff race");
+      // 4.39.0: what each team can still win comes from nflRace (below), so a clinched team still fighting for its division says so
+      var x1 = RC[A], x2 = RC[H], one = function (i) { return nflStake(RC[i], "the " + T[i].name, i === H && x1.conf === x2.conf && !x1.out, ORD); };
+      var top = x1.div === x2.div && x1.divOpen ? [x1, x2].filter(function (x) { return x.leads; })[0] : null, chs = top === x1 ? x2 : x1;
+      if (x1.out && x2.out) add("race", 30, "Both teams are out of the playoff race");
+      // two rivals playing for the division: that is the game's stake, whatever each has clinched
+      else if (top && chs.divGap != null) { var nT = T[top === x1 ? A : H].name, nC = T[top === x1 ? H : A].name, rc2 = function (x) { return " (" + x.w + "-" + x.l + (x.t ? "-" + x.t : "") + ")"; };
+        add("race", 64, "First place in the " + top.div + " is on the line: the " + nT + rc2(top) + (chs.divGap ? " are " + nflGames(chs.divGap) + " ahead of the " : " are level with the ") + nC + rc2(chs) + (top.cl && chs.cl ? ", and both have clinched a playoff spot" : "")); }
       else add("race", 62, "Playoff race: " + one(A) + ", and " + one(H));
       c = c.filter(function (x) { return !(x.k === "art" && /playoff|postseason|wild.?card|seed/i.test(x.tx)); }); }
     // Nov 20, 2026 (DJ: "We need some one-liner text to show for every slate game"): last real facts before the plain records line
@@ -1062,17 +1054,68 @@
         if (w && l) out.push({ w: String((w.team || {}).id), l: String((l.team || {}).id), ws: sc(w), ls: sc(l) }); });
       sum.pvMeet = out; });
   }
-  // the NFL playoff picture for pvCompute's "Playoff race" line: ESPN's conference standings, once per 30 minutes, regular-season
-  // games in December and January only. sum.pvRace = { teamId: { conf, seed, w, l, cl (ESPN's clincher: x y z * e) } }
+  // 4.39.0 (DJ, Dec 31, 2026: "ensure accuracy in showing nfl playoffs stakes and standings"): the NFL playoff picture, worked out
+  // once from ESPN's standings by division (?level=3) for the one-liners, the morning email and the write-ups (worker/stakes.js).
+  // ESPN's seed, clinch mark (x playoffs, y wild card, z division, * bye, e out) and tiebreaks are used as they are. What is added
+  // is only what the records alone prove, never a tiebreak guess:
+  //   divOpen   nobody has won the division yet            leads     first in it now
+  //   divGap    games behind first, only when the team can still pass it on record alone (level or not); rival = who
+  //   onlyDiv   no wild card left: three teams that can't win this team's way in will finish ahead of it whatever happens
+  //   byeGap    games behind the No. 1 seed, by the same test     cutGap    games from the last playoff spot (or from the first team out)
+  // { team id: {...} }
+  function nflRace(d) {
+    var all = [], out = {};
+    ((d && d.children) || []).forEach(function (cf) { (cf.children || []).forEach(function (dv) { (((dv.standings || {}).entries) || []).forEach(function (e) {
+      var sv = {}; (e.stats || []).forEach(function (x) { sv[x.name] = x; }); var n = function (k) { return +((sv[k] || {}).value) || 0; }, tm = e.team || {};
+      var x = { id: String(tm.id || ""), name: tm.displayName || "", nick: tm.shortDisplayName || tm.name || "", abbr: tm.abbreviation || "", conf: cf.abbreviation || "", div: dv.name || "", seed: n("playoffSeed"), w: n("wins"), l: n("losses"), t: n("ties"),
+        cl: String((sv.clincher || {}).displayValue || "").trim() };
+      x.pts = x.w + x.t / 2; x.left = Math.max(0, 17 - x.w - x.l - x.t); x.out = /e/.test(x.cl); all.push(x); }); }); });
+    var gb = function (a, b) { return ((b.w - a.w) + (a.l - b.l)) / 2; };
+    all.forEach(function (x) {
+      var mates = all.filter(function (y) { return y.conf === x.conf; }).sort(function (a, b) { return a.seed - b.seed; }), dv = mates.filter(function (y) { return y.div === x.div; }), max = x.pts + x.left;
+      var at = function (n) { return mates.filter(function (y) { return y.seed === n; })[0]; };
+      x.leads = dv[0] === x; x.divOpen = !dv.some(function (y) { return /[z*]/.test(y.cl); });
+      var lead = x.leads ? dv[1] : dv[0];
+      if (!x.out && x.divOpen && lead && !/y/.test(x.cl)) { if (x.leads) { x.rival = lead; x.divLead = gb(lead, x); } else { x.divBack = gb(x, lead); x.rival = lead; if (max > lead.pts) x.divGap = x.divBack; } }
+      if (!x.out && !x.cl) {
+        // sure to finish ahead: at most one of them per division can be a division winner, and there are three wild cards
+        var sure = mates.filter(function (y) { return y !== x && y.pts > max; }), dvs = {}; sure.forEach(function (y) { dvs[y.div] = 1; });
+        x.onlyDiv = sure.length - Object.keys(dvs).length >= 3;
+        var cut = at(x.seed > 7 ? 7 : 8); if (cut) { x.cut = cut; x.cutGap = x.seed > 7 ? gb(x, cut) : gb(cut, x); }
+      }
+      var s1 = at(1); if (!x.out && x !== s1 && s1 && !/\*/.test(s1.cl) && max > s1.pts && (/[z*]/.test(x.cl) || x.divOpen && (x.leads || x.divGap != null))) { x.byeGap = gb(x, s1); x.byeTo = s1; }
+      if (x.id) out[x.id] = x;
+    });
+    return all.length === 32 ? out : null;   // a table with a team missing proves nothing
+  }
+  function nflGames(n) { return n === 0.5 ? "half a game" : n === 1 ? "a game" : n + " games"; }
+  // one team's place and what it is playing for, in words: nm = "the Lions", same = the conference was just named
+  function nflStake(x, nm, same, ORD) {
+    var cf = same ? "" : x.conf + "'s ", dn = x.div.replace(x.conf + " ", ""), rv = x.rival ? "the " + x.rival.nick : "", togo = x.left ? " with " + (["", "one", "two", "three", "four"][x.left] || x.left) + " to play" : "";
+    if (x.out) return nm + " are out of the playoff race";
+    var tx = nm + " are the " + cf + "No. " + x.seed + " seed", and = [];
+    if (/\*/.test(x.cl)) return tx + " and have clinched the first-round bye";
+    if (x.cl) {
+      tx += " and have clinched " + (/z/.test(x.cl) ? "the division" : "a playoff spot");
+      if (x.divOpen && x.leads && x.rival) and.push(x.divLead ? nflGames(x.divLead) + " ahead of " + rv + " in the " + dn : "level with " + rv + " in the " + dn);
+      else if (x.divGap != null) and.push(x.divGap ? nflGames(x.divGap) + " behind " + rv + " in the " + dn : "level with " + rv + " in the " + dn);
+      if (x.seed === 1) and.push("but not the first-round bye yet");
+      else if (x.byeGap != null && !and.length) and.push(x.byeGap ? nflGames(x.byeGap) + " behind " + "the " + x.byeTo.nick + " for the bye" : "level with the " + x.byeTo.nick + " for the bye");
+      return tx + (and.length ? ", " + and[0] : "");
+    }
+    if (x.leads) return tx + (x.rival ? ", " + (x.divLead ? nflGames(x.divLead) + " ahead of " + rv + " in the " + dn : "level with " + rv + " in the " + dn) : "");
+    if (x.onlyDiv) return nm + " can only get in by winning the " + x.div + (x.divBack ? ", where they're " + nflGames(x.divBack) + " behind " + rv + togo : ", where they're level with " + rv);
+    if (x.seed > 7) return nm + " are " + ORD(x.seed) + (same ? "" : " in the " + x.conf) + (x.cut ? ", " + (x.cutGap > 0 ? nflGames(x.cutGap) + " behind the " + x.cut.nick + " for the last playoff spot" + togo : "level with the " + x.cut.nick + ", who hold the last playoff spot on a tiebreaker") : "");
+    if (x.divGap != null) return tx + ", " + (x.divGap ? nflGames(x.divGap) + " behind " + rv + " in the " + dn : "level with " + rv + " in the " + dn);
+    return tx + (x.cut ? ", " + (x.cutGap > 0 ? nflGames(x.cutGap) + " ahead of the first team out" : "level with the " + x.cut.nick + " but ahead on a tiebreaker") : "");
+  }
+  // read once per 10 minutes, for games still to come in December and January's regular season: sum.pvRace = nflRace's answer
   var pvRaceC = {};
   function pvRace(lg, sum) {
     var comp = ((sum && sum.header || {}).competitions || [])[0] || {}, mo = new Date(comp.date || Date.now()).getMonth();
     if (lg !== "nfl" || ((sum.header || {}).season || {}).type !== 2 || !(mo === 11 || mo === 0) || ((comp.status || {}).type || {}).state !== "pre") return Promise.resolve();
-    var c0 = pvRaceC[lg]; if (!c0 || Date.now() - c0.at > 30 * 60000) c0 = pvRaceC[lg] = { at: Date.now(), p: rkFetch("https://site.api.espn.com/apis/v2/sports/football/nfl/standings") };
-    return c0.p.then(function (d) { var out = {};
-      ((d && d.children) || []).forEach(function (cf) { (((cf.standings || {}).entries) || []).forEach(function (e) { var sv = {}; (e.stats || []).forEach(function (x) { sv[x.name] = x; });
-        out[String((e.team || {}).id || "")] = { conf: cf.abbreviation || "", seed: +((sv.playoffSeed || {}).value) || 0, w: +((sv.wins || {}).value) || 0, l: +((sv.losses || {}).value) || 0, cl: String((sv.clincher || {}).displayValue || "") }; }); });
-      sum.pvRace = out; });
+    var c0 = pvRaceC[lg]; if (!c0 || Date.now() - c0.at > 10 * 60000) c0 = pvRaceC[lg] = { at: Date.now(), p: rkFetch("https://site.api.espn.com/apis/v2/sports/football/nfl/standings?level=3") };
+    return c0.p.then(function (d) { if (!d) { delete pvRaceC[lg]; return; } sum.pvRace = nflRace(d); });
   }
   function pvQB(lg, sum) {
     var comp = ((sum && sum.header || {}).competitions || [])[0] || {}, yr = String(((sum.header || {}).season || {}).year || "");

@@ -395,6 +395,7 @@ export async function buildEmail(env, who, nowT) {
     if (!sum) return "";
     await kit.bxFullInj(sum, kit.bxSummaryUrl(g.league, g.ev));  // 3.315.4: one more request a league, only for lines worked out here
     const q = await kit.pvQB(g.league, sum).catch(() => []);
+    await kit.pvRace(g.league, sum).catch(() => {});   // 4.39.0: the NFL playoff race, one request for every game
     return kit.pvCompute(g.league, sum, q, g) || "";
   });
   const tagOf = (k, g, added) => { const w = k.ruleHits(g).why; return w.length ? w[0] : added ? "Added" : ""; };
@@ -477,6 +478,7 @@ export async function linesApi(env, req) {
     if (!sum) return out;
     await kit.bxFullInj(sum, kit.bxSummaryUrl(g.league, g.ev));  // 3.315.4: one more request a league, only for lines worked out here
     const q = await kit.pvQB(g.league, sum).catch(() => []);
+    await kit.pvRace(g.league, sum).catch(() => {});   // 4.39.0: the NFL playoff race, one request for every game
     out.line = kit.pvCompute(g.league, sum, q, g) || ""; return out;
   });
   return { ok: true, lines: lines.map((x) => x || { line: "" }) };

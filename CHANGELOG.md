@@ -6,6 +6,17 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.39.0 (Dec 31, 2026)
+TestFlight: 4.28.2, no new build (web only)
+
+What's new: NFL playoff stakes and standings, checked and corrected (DJ: "Can you ensure accuracy in showing nfl playoffs stakes and standings").
+- A team that has clinched a playoff spot but not its division now says so. Lions at Bears reads "First place in the NFC North is on the line", and the Broncos show their one-game lead on the Chiefs.
+- A team whose only way in is its division says that. The Commanders read "2.5 games out of a playoff spot", when what matters is the one game between them and the Giants.
+- Slate no longer measures a team against a division it has already lost (the Seahawks) or can't pass on record (the Vikings).
+- A tie for the last spot says who holds the tiebreaker, and the top seeds say when the first-round bye isn't clinched yet.
+- Standings, team pages and matchups show Clinched bye, Won division, In playoffs or Out under each NFL team's name.
+- New written previews and recaps, and the morning email, use the same facts.
+
 ## 4.38.1 (Dec 31, 2026)
 TestFlight: 4.28.2, no new build (web only)
 

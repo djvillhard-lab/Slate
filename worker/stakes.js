@@ -3,10 +3,11 @@
 // raceOf reads ESPN's standings (one free request, on a tap) and says for both teams: clinched, eliminated or still in it, how
 // far from the last playoff spot and the division lead; for soccer leagues, points from the places that matter.
 // Playoff and cup knockout games, college (no single race) and a table that doesn't match the teams' records give null.
+import { slateKit } from "./slate-kit.js";
 const PATHS = { nfl: "football/nfl", nba: "basketball/nba", wnba: "basketball/wnba", nhl: "hockey/nhl", mlb: "baseball/mlb", mls: "soccer/usa.1", epl: "soccer/eng.1",
   ucl: "soccer/uefa.champions", uel: "soccer/uefa.europa", laliga: "soccer/esp.1", seriea: "soccer/ita.1", bundesliga: "soccer/ger.1", ligue1: "soccer/fra.1" };
 // playoff places per conference, only where "games out of the last spot" is that simple (the NHL and WNBA aren't)
-const SPOTS = { nfl: [7, "playoff spot"], nba: [10, "play-in spot"], mlb: [6, "playoff spot"] };
+const SPOTS = { nba: [10, "play-in spot"], mlb: [6, "playoff spot"] };
 const num = (x) => { const n = Number(x); return isNaN(n) ? 0 : n; };
 const played = (rec) => { const r = String(rec || "").split("-").map(Number); return r.length > 1 && !r.some(isNaN) ? r.reduce((a, b) => a + b, 0) : null; };
 const games = (n) => (n === 1 ? "1 game" : n + " games"), pts = (n) => (n === 1 ? "1 point" : n + " points");
@@ -26,8 +27,36 @@ function rows(d) {
 }
 const back = (a, b) => ((b.w - a.w) + (a.l - b.l)) / 2;   // games a is behind b
 
+// 4.39.0 (DJ, Dec 31, 2026: "ensure accuracy in showing nfl playoffs stakes and standings"): the NFL's race is worked out by the
+// app's own nflRace (100-highlights.js, copied into slate-kit.js), so a write-up and the card's line never disagree. Before, a team
+// whose only way in was its division read "2.5 games out of the last playoff spot", and a division already lost read as a race.
+let KIT = null;
+function nflFrom(d, game) {
+  const pic = (KIT = KIT || slateKit({})).nflRace(d), all = Object.values(pic || {}), out = [];
+  for (const side of ["away", "home"]) {
+    const x = all.find((r) => r.name === game[side]) || all.find((r) => r.abbr && r.abbr === game[side + "Abbr"]); if (!x) return null;
+    const n = played(game[side + "Record"]); if (n == null || Math.abs(n - (x.w + x.l + x.t)) > 2) return null;
+    const r = { side, team: x.name, place: "No. " + x.seed + " in the " + x.conf + (x.seed < 8 ? " (in a playoff spot now)" : " (outside the 7 playoff spots now)"), gamesLeft: x.left };
+    if (x.out) { r.status = "ELIMINATED from the playoffs: nothing left to play for in the standings"; r.out = true; out.push(r); continue; }
+    const rv = x.rival && x.rival.name;
+    r.status = /\*/.test(x.cl) ? "has clinched the No. 1 seed and the first-round bye: its place is settled" : /z/.test(x.cl) ? "has clinched its division (" + x.div + ") and a playoff spot" : x.cl ? "has clinched a playoff spot" + (x.divOpen ? ", but not its division" : "") : "still in the race: not clinched, not eliminated";
+    if (!x.divOpen) { if (!/[z*]/.test(x.cl)) r.division = "its division (" + x.div + ") is already won by another team"; }
+    else if (x.leads) r.division = "first in the " + x.div + (rv ? ", " + (x.divLead ? games(x.divLead) + " ahead of " : "level on record with ") + rv : "") + ", not clinched";
+    else if (x.divGap != null) r.division = (x.divGap ? games(x.divGap) + " behind " : "level on record with ") + rv + " for first in the " + x.div;
+    else if (rv && x.onlyDiv) r.division = games(x.divBack) + " behind " + rv + " in the " + x.div;
+    else if (rv) r.division = games(x.divBack) + " behind " + rv + " in the " + x.div + ", and could only win it on a tiebreaker, if at all: don't say it can win the division";
+    if (x.onlyDiv && !x.leads) r.wayIn = "can no longer get a wild card: winning the " + x.div + " is its only way into the playoffs";
+    else if (x.cut && !x.leads) r.gap = x.seed > 7 ? (x.cutGap > 0 ? games(x.cutGap) + " behind " + x.cut.name + ", who hold the last playoff spot" : "level on record with " + x.cut.name + ", who hold the last playoff spot on a tiebreaker")
+      : "holds a wild card, " + (x.cutGap > 0 ? games(x.cutGap) + " ahead of the first team out (" + x.cut.name + ")" : "level on record with the first team out (" + x.cut.name + ")");
+    if (x.seed === 1 && !/\*/.test(x.cl)) r.bye = "holds the No. 1 seed and the first-round bye, not clinched";
+    else if (x.byeGap != null) r.bye = (x.byeGap ? games(x.byeGap) + " behind " : "level on record with ") + x.byeTo.name + " for the No. 1 seed and the first-round bye";
+    out.push(r);
+  }
+  return out;
+}
 export function raceFrom(lg, d, game) {
   if (!PATHS[lg] || !game || game.post || /round of|quarter|semi|final|knockout|playoff|\bleg\b/i.test(String(game.stage || "") + " " + String(game.note || ""))) return null;
+  if (lg === "nfl") return nflFrom(d, game);
   const all = rows(d), soc = PATHS[lg].startsWith("soccer/"), out = [];
   for (const side of ["away", "home"]) {
     const x = all.find((r) => r.name === game[side]) || all.find((r) => r.abbr && r.abbr === game[side + "Abbr"]); if (!x) return null;
@@ -74,4 +103,4 @@ export async function raceOf(gameJson) {
 }
 // the lines about it in the preview and recap instructions
 export const raceText = (race) => (race ? `The race (JSON, from ESPN's standings right now): ${JSON.stringify(race)}
-It is the only source for what the standings mean to each team. A team marked ELIMINATED has no playoff hope, no race and nothing at stake in the standings: say plainly that it is out, never that it is alive, in the hunt or needs wins. For a team still in it, name the exact thing and how far away it is.` : `No standings race was found for this game: say nothing about a team's playoff, title or relegation chances unless your searches state it.`);
+It is the only source for what the standings mean to each team. A team marked ELIMINATED has no playoff hope, no race and nothing at stake in the standings: say plainly that it is out, never that it is alive, in the hunt or needs wins. For a team still in it, name the exact thing and how far away it is. Never say what a win or a loss would clinch or eliminate unless a search result states it, and never work out a tiebreaker yourself.` : `No standings race was found for this game: say nothing about a team's playoff, title or relegation chances unless your searches state it.`);

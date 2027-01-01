@@ -75,3 +75,11 @@ DJ: "Use SEC for conference name instead of southeastern. Do that convention for
 DJ: "Pull in world darts (PDC) to standings page". A Darts tile after golf (`dartsStd` in 167-darts.js): Bracket (the World Championship from the last 16,
 `DARTS_DRAW` = match ids in the PDC's draw order, on the CFP bracket's styles) and Rankings (PDC Order of Merit from Wikipedia, `/api/darts?v=rank`, read every
 6 hours, with the page's own "as of" date). Next year: new `DARTS_DRAW` with the new match list. Check with `shots.py standings --darts-demo over`.
+
+## 4.39.0 (Dec 31, 2026): NFL playoff race
+DJ: "Can you ensure accuracy in showing nfl playoffs stakes and standings".
+- Checked: the NFL's own tiebreakers, run over all 240 games played, gave ESPN's 32 seeds exactly, and 141,000 made-up finishes agreed with every clinched and eliminated mark. ESPN's table is right; the mistakes were in what Slate said about it.
+- `nflRace` (100-highlights.js) is the one source: the card's line (`nflStake`), the morning email (slate-kit.js, built by `scripts/email_kit.py`) and the write-ups (`worker/stakes.js`) all read it. It adds to ESPN only what records prove: division still open, only way in is the division, gap to first when it can be passed on record. Anything that hangs on a tiebreaker is left out, never guessed.
+- `sdgClinch` (132-standings.js) puts ESPN's mark in words under the team's name.
+- Not done: what a win this week would clinch. The News write-up gets no standings facts (its run is near the 50-request limit); it relies on its searches.
+- A saved preview keeps the stakes from when it was written, until someone taps Regenerate.

@@ -22,7 +22,7 @@ TAKE = {
     "060-cards.js": ["SPORT", "SPORT_PATH"],
     "090-box-data.js": ["BX_SPORT"],
     "110-box-score.js": ["bxBase", "bxSummaryUrl", "bxApi", "BX_DEPTH", "BX_SAT", "BX_WHY", "bxCollegeOut", "bxDepth", "BX_INJ", "BX_INJ_LG", "bxInjAll", "bxFullInj", "bxProInj"],
-    "100-highlights.js": ["pvCompute", "pvBlandHead", "pvMatchOpen", "pvHeadNews", "hlStage", "hlStageOff", "pvAllHome", "depthOf", "pvQB"],
+    "100-highlights.js": ["pvCompute", "pvBlandHead", "pvMatchOpen", "pvHeadNews", "hlStage", "hlStageOff", "pvAllHome", "depthOf", "pvQB", "nflRace", "nflGames", "nflStake", "pvRaceC", "pvRace"],
     "080-claude.js": ["l5Season", "recapStandouts", "clDay", "trimEspn", "clGame"],
     "165-events.js": ["EV_RULES"],  # normRules reads it for golf and F1 Slate rules (3.119.1); without it the email failed for anyone with those rules
 }
@@ -72,7 +72,7 @@ export function slateKit(opts) {
 '''
 TAIL = '''
   state.rules = normRules(state.rules || RULE_DEFAULTS);
-  return { ruleHits: ruleHits, pvCompute: pvCompute, pvQB: pvQB, trimEspn: trimEspn, clGame: clGame, short: short, sideOrder: sideOrder, sep: sep, SPORT: SPORT, SPORT_PATH: SPORT_PATH, hourCT: hourCT, rkFetch: rkFetch, bxFullInj: bxFullInj, bxSummaryUrl: bxSummaryUrl, info: info, abbr: abbr, BX_SPORT: BX_SPORT, LEAGUES: LEAGUES };
+  return { ruleHits: ruleHits, pvCompute: pvCompute, pvQB: pvQB, pvRace: pvRace, nflRace: nflRace, trimEspn: trimEspn, clGame: clGame, short: short, sideOrder: sideOrder, sep: sep, SPORT: SPORT, SPORT_PATH: SPORT_PATH, hourCT: hourCT, rkFetch: rkFetch, bxFullInj: bxFullInj, bxSummaryUrl: bxSummaryUrl, info: info, abbr: abbr, BX_SPORT: BX_SPORT, LEAGUES: LEAGUES };
 }
 '''
 

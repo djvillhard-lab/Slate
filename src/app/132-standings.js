@@ -22,6 +22,7 @@
     ".sdg-tm { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 15px; font-weight: 700; color: var(--ink); }" +
     ".sdg-tm .badge { flex: none; width: 28px; height: 28px; min-width: 0; }" +  // the usual 42px box left a gap and cut "Commanders" short on an iPhone
     ".sdg-tm .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }" +
+    ".sdg-nm { display: grid; min-width: 0; line-height: 1.2; } .sdg-cl { font-size: 11px; font-weight: 700; color: var(--dim); white-space: nowrap; }" +
     ".sdg-c { text-align: right; white-space: nowrap; }" +
     ".sdg-c.b { font-weight: 800; color: var(--ink); }" +
     ".sdg-line { display: flex; align-items: center; gap: 8px; margin: 2px 0; font-size: 11px; font-weight: 700; color: var(--dim); }" +
@@ -188,6 +189,8 @@
   }
   function sdgShowing() { return state.view === "standings"; }
   function sdgRedraw() { if (sdgShowing() && typeof renderStandings === "function") keepScroll(renderStandings); }
+  // ESPN's clinch marks in words: * the bye, z the division, x or y a playoff spot, e eliminated. "" while nothing is settled
+  function sdgClinch(c) { c = String(c || ""); return /\*/.test(c) ? "Clinched bye" : /z/.test(c) ? "Won division" : /[xy]/.test(c) ? "In playoffs" : /e/.test(c) ? "Out" : ""; }
   // one table (a division, conference or league), shared by the Standings page and a team page's Standings card
   function sdgBox(gr, lg, isMine, lines, zones) {
     var soc = BX_SPORT[lg] === "soccer", cols = sdgCols(lg, true);
@@ -204,7 +207,11 @@
       var row = el("button", "sdg-row" + (isMine(r) ? " on" : ""));
       if (soc && r.zc) { row.classList.add("zb"); row.style.setProperty("--zc", "#" + r.zc); } row.type = "button"; row.setAttribute("aria-label", r.name + ", " + (i + 1));
       row.appendChild(el("span", "sdg-rk", String(i + 1)));
-      var tm = el("span", "sdg-tm"); tm.appendChild(badgeFor(r.abbr, r.name)); tm.appendChild(el("span", "n", r.short)); if (r.lv) { var dt = el("i", "sdg-lv " + r.lv); dt.setAttribute("aria-label", r.lv === "w" ? "winning now" : r.lv === "l" ? "losing now" : "level now"); tm.appendChild(dt); } row.appendChild(tm);
+      var tm = el("span", "sdg-tm"); tm.appendChild(badgeFor(r.abbr, r.name));
+      // 4.39.0: what an NFL team has settled, from ESPN's clinch mark, in small words under its name
+      var cw = lg === "nfl" ? sdgClinch(r.st.clincher) : "", nn = el("span", "n", r.short);
+      if (cw) { var sk = el("span", "sdg-nm"); sk.appendChild(nn); sk.appendChild(el("span", "sdg-cl", cw)); tm.appendChild(sk); row.setAttribute("aria-label", r.name + ", " + (i + 1) + ", " + cw); } else tm.appendChild(nn);
+      if (r.lv) { var dt = el("i", "sdg-lv " + r.lv); dt.setAttribute("aria-label", r.lv === "w" ? "winning now" : r.lv === "l" ? "losing now" : "level now"); tm.appendChild(dt); } row.appendChild(tm);
       cols.forEach(function (cdef) { row.appendChild(el("span", "sdg-c" + (cdef[2] ? " b" : ""), cdef[1](r) || "–")); });
       row.addEventListener("click", function () { openTeam(r.name, lg); });
       box.appendChild(row);
