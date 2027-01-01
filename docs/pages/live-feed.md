@@ -670,3 +670,9 @@ DJ: "Can you attempt to add clips to live feed plays for big plays, game winners
 - 200 finals: nothing changed; with every TD wiped, 1,130 of 1,203 came back and none went over. Iowa at Notre Dame: Carr 1 to 2, Flanagan 0 to 1.
 - One-line stats say "rush TD" / "rec TD" (`fdLine`, `rkFootball`, `liveLeadLine`, highlights, quick look). Small All games cards don't (no room).
 - Open: lines from ESPN's scoreboard leaders (a live card before its box score is read) and Slate's analysis still use ESPN's count.
+
+## 4.65.1 Clips of the play that set up a score (Jan 1, 2027)
+- DJ: "No clip for this touchdown?" (Walton, Iowa at Notre Dame). ESPN's only clip was "Micah Gilbert's 50-yard reception sets up a Jonaz Walton TD" (58 s). `FX_SETUP` in `153-feed-extras.js`: football titles with "sets up" or "leads to" are read only up to those words, and go on that catch, run or takeaway, never on the score. `fxClipMatch` skips them (it had put a 67-yard catch on a later 5-yard touchdown).
+- Checked on 726 games, 4,618 single-play clips: 4 gained a tag, 1 wrong tag moved to the right play, none lost.
+- Open: whether the long ones (58 s and up) also show the touchdown. ESPN's video host is blocked in cloud sessions, so DJ has to look.
+- 4.42.2 (Dec 31): the missed-kick word "miss" also matched Missouri, Mississippi State and Ole Miss, which dropped their clips. Whole words only now, with "Ole Miss" and "Southern Miss" set aside.

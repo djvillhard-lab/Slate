@@ -324,7 +324,8 @@
   ];
   function fxClipPid(g, p) { return BX_SPORT[g.league] === "bball" && typeof hpPid === "function" ? hpPid(p) : String(p.id || p.sequenceNumber || ""); }
   function fxClipMatch(g, sum, v) {
-    var h = String(v.headline || ""); if (/highlights|recap|postgame|press conference|interview|injur|carted|celebrat|reacts|mic'd|presser|breaks down/i.test(h)) return null;
+    var h = String(v.headline || ""); if (BX_SPORT[g.league] === "football" && FX_SETUP.test(h)) return null;  // the play before the score: fxScoreClip's job
+    if (/highlights|recap|postgame|press conference|interview|injur|carted|celebrat|reacts|mic'd|presser|breaks down/i.test(h)) return null;
     var nm = /^([A-Z][\w.'\-]+(?: [A-Z][\w.'\-]+){0,3})/.exec(h); if (!nm) return null;
     var parts = nm[1].split(" ").filter(function (w) { return !/^(Jr\.?|Sr\.?|II|III|IV)$/.test(w); }), last = (parts[parts.length - 1] || "").replace(/'s$/, ""); if (last.length < 3 || parts.length > 3) return null;
     var kind = null, mustScore = false; FX_CLIP_KIND.some(function (k) { if (k[0].test(h)) { kind = k[1]; mustScore = !!k[2]; return true; } return false; }); if (!kind) return null;
@@ -423,8 +424,12 @@
     if (/\b\d{2,3}-yard (?:\w+ )?(gain|reception|run|catch|rush|completion|pass|strike|bomb)\b/i.test(h) && !/\b(TD|touchdown|FG|field goal|punt|kick)\b/i.test(h)) return { k: "gain", re: /reception|rush|pass|run/i, type: 1 };
     return null;
   }
+  var FX_SETUP = /^(.+?)\s+(?:to )?(?:sets? up|setting up|leads? to|leading to)\b/i;
   function fxScoreClip(g, sum, v) {
     var h = fxPlain(v.headline), cov = String((v.tracking || {}).coverageType || ""); if (BX_SPORT[g.league] !== "football" || cov !== "OnePlay") return null;
+    // DJ (Jan 1, Iowa at Notre Dame): "Gilbert's 50-yard reception sets up a Walton TD" is a clip of the reception, so only the words before
+    // "sets up" are read, and it goes on that catch, run or takeaway, never on the score it led to
+    var su = FX_SETUP.exec(h); if (su) { h = su[1].replace(/\bfor (\d{2,3}) (?:yards|yds)\b/i, "$1-yard gain"); if (!fxFootKind(h)) return null; }
     // DJ (Dec 31, "No clip for this touchdown?"): the "miss" that marks a missed kick also matched Missouri, Mississippi State and Ole Miss
     var hk = h.replace(/\b(Ole|Southern) Miss\b/gi, "$1");
     var bg = fxFootKind(hk);  // 4.11.0: takeaways, blocked and missed kicks, safeties and long gains get theirs too
