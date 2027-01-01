@@ -888,6 +888,7 @@
     try { fxTv(body, g, sum); } catch (e) {}
     try { fxTvBan(body, g, sum, warm); } catch (e) {}
     try { fxPlayer(body, g); } catch (e) {}
+    try { scpFor(body, g, sum); } catch (e) {}  // soccer: the tapped player's numbers (152-soccer-player.js)
     try { fxStepUi(body, g); } catch (e) {}
     try { fxBet(body, g, sum); } catch (e) {}
     try { fxNudge(g); } catch (e) {}

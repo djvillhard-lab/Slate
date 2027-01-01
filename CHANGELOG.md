@@ -6,6 +6,14 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.76.0 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+Soccer Live feed: tap a player for the whole match (DJ's pick, the last of five soccer ideas).
+- Tapping a player on a play already showed only that player's plays. Now the numbers are on top too: passes completed, final-third passes, dribbles, tackles, duels, shots set up, expected goals and more.
+- They are ESPN's own numbers, up to eight, and anything at zero is left out. They refresh while the match is on.
+- With a delay on, they're counted up to the newest play you see, so they can't give anything away.
+
 ## 4.75.0 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 

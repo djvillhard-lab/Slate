@@ -751,6 +751,11 @@ DJ: "Add the Gilbert clip to its play in the feed, so not just clips for scoring
 - `fdStory` (145): Interception, Fumble, Muffed punt or kickoff, Blocked punt or kick, from ESPN's play type, then its text. "Turnover" is only the fallback; none of about 475 takeaways in 200 finals need it. Other sports' banners already name the event.
 - ESPN's first text can end in "()" before the tackler is known. `fdSay` and `fdTidy` (144) drop it. Finished games never have it, so `plays_check.js` can't catch that kind of thing.
 
+## 4.76.0: fuller player lines (idea 5 of 5)
+- `152-soccer-player.js`, `scpFor`, called in fxDecorate right after player mode (153). Reads ESPN's core player statistics, `.../competitors/<team>/roster/<player>/statistics/0` (about 110 numbers a player, live, readable by phones), only for the tapped player. It has ESPN's own expected goals, so showing it breaks no rule. League One's has passes only, which is why zeros are left out.
+- With a delay on, `scpHeld` counts from SCC up to the newest play shown.
+- Checked live with a 30 second delay set: the cards, Who's on top, quiet lines and player numbers all held. Open: DJ's reaction on his phone.
+
 ## 4.74.0: shot map (idea 4 of 5)
 - `152-soccer-shots.js`: `scmEl` draws from the cards' own events (rows in 147), so it needs no full feed and a delay holds. Home's shots are at the left goal, under home's column of numbers, not where the team attacked. `scmGo` opens earlier plays until the card is there, then scrolls.
 
