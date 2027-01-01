@@ -50,6 +50,13 @@ DJ: "When slate opens, it still feels like the app isn't ready immediately. It's
 - The page: `/` is sent with `stale-while-revalidate` (one day, `_headers`), which WebKit honors for the page itself (read in its source, not seen on a phone). shell.html downloads a new version quietly (`have`) and moves to it in `swap`: on leaving the app from today's slate, or after 20 untouched seconds. So an open can be one version behind until then; Update now still goes straight to the new one.
 - Left: Marquee's buttons settle 17px sideways once at about 0.5 s when its font arrives (seen on a slow connection).
 
+## Explore's top photo (4.58.1, Jan 1, 2027)
+DJ: "The explore header picture glitches when I swipe to that page". Filmed on a slow connection: after every reopening the page slid in with an empty box and the photo popped in about 0.6 s later; the pick could also change while headlines were still coming in.
+- `HERO` / `slate-hero` (204-discover.js): the last two top photos as JPEG data, loaded 0.6 s after Slate opens. `decoding = "sync"` so the phone doesn't blank it when the page is shown or redrawn (our reading of how iPhones treat large pictures, not seen on a phone).
+- `nlFeaturePic` keeps the photo on screen while any headlines are loading, and until the new pick's own photo has loaded (`dvHeroReady`).
+- A photo this phone has never shown fades in (`.hero-in`; don't call it `.ld`, that's the loading hammer's class).
+- Left: the first look at a new write-up's photo still waits for the headlines and the download. Getting it early would mean reading about 15 headline feeds on every new write-up without Explore being open; not done, it's against the "fetch only what the page shows" standard.
+
 ## The hammer on the iPhone app's own opening screen
 DJ said yes on Dec 30, "with the next build". It is one commit on branch `claude/project-thread-4cp5im` ("DJ: iPhone app: the hammer shows while Slate is opening", only `ios/` files). Whoever makes the next iPhone build DJ approves: cherry-pick it. Never merge it to main before that.
 

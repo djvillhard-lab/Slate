@@ -473,6 +473,26 @@
   }
   // ----- the day's theme: the title over its photo, Claude's paragraph, and the day's games as matchups -----
   // a wide page (the open Duo) cuts a square photo down to a strip with no face in it: ESPN's wide copy of it goes there, the square one when there is none
+  // 4.58.1 (DJ, Jan 1, 2027: "The explore header picture glitches when I swipe to that page"): the top photo is saved on the phone (slate-hero:
+  // the last two, as a folded and an open Duo use different ones) and made ready just after Slate opens, so it comes in with the page.
+  // decoding "sync" keeps it from blinking when the page is shown or redrawn; one that isn't here yet fades in
+  var HERO = (function () { try { return JSON.parse(localStorage.getItem("slate-hero") || "{}") || {}; } catch (e) { return {}; } })();
+  function dvHero(im, k, src) {
+    im.decoding = "sync"; var h = HERO[k]; if (h && /^data:image\/jpeg;base64,/.test(h.d)) { im.src = h.d; return; }
+    if (/^https:\/\/a\.espncdn\.com\//.test(src)) im.crossOrigin = "anonymous";   // so the copy can be made
+    im.classList.add("hero-in"); im.onload = function () { im.onload = null; im.classList.remove("hero-in"); if (im._next) { im._next = false; nwRedraw(); } setTimeout(function () { dvHeroKeep(im, k); }, 1500); }; im.src = src;
+  }
+  function dvHeroKeep(im, k) {
+    try {
+      var cv = document.createElement("canvas"); cv.width = im.naturalWidth; cv.height = im.naturalHeight; cv.getContext("2d").drawImage(im, 0, 0);
+      var d = cv.toDataURL("image/jpeg", 0.85); if (d.length > 250000) return; HERO[k] = { d: d, at: Date.now() };
+      Object.keys(HERO).sort(function (a, b) { return HERO[b].at - HERO[a].at; }).slice(2).forEach(function (x) { delete HERO[x]; });
+      localStorage.setItem("slate-hero", JSON.stringify(HERO));
+    } catch (e) {}
+  }
+  // is this story's photo loaded? If not, it starts loading and the page is drawn again when it's here
+  function dvHeroReady(u) { var im = dvThemeImg(u, null); if (!im || im.dead || (im.complete && im.naturalWidth)) return true; im._next = true; return false; }
+  setTimeout(function () { Object.keys(HERO).forEach(function (k) { var i = k.indexOf("|"), im = nwImg(k.slice(i + 1), k.slice(0, i)); if (im && im.decode) im.decode().catch(function () {}); }); }, 600);
   function dvThemeImg(u, ph) {
     var one = function () { return nwImg(nwPic(u, 800), "dv-thp", ph); }, w = u.replace(/_\d+x\d+_1-1\./, "_1296x729_16-9.");
     return dvWide() && w !== u ? nwImg(nwPic(w, 800), "dv-thp sq", one) : one();

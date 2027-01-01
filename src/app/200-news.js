@@ -130,7 +130,7 @@
   // one <img> per picture, kept across redraws, so a photo still loading isn't started over each time the page redraws
   nw.imgs = {};
   // fb: what to draw in its place when the photo fails to load
-  function nwImg(src, cls, fb) { var k = cls + "|" + src, im = nw.imgs[k]; if (!im) { im = nw.imgs[k] = document.createElement("img"); im.className = cls; im.alt = ""; im.onerror = function () { im.dead = 1; if (im.fb && im.parentNode) im.replaceWith(im.fb()); else im.remove(); }; im.src = src; } im.fb = fb; return im.dead ? (fb ? fb() : null) : im; }
+  function nwImg(src, cls, fb) { var k = cls + "|" + src, im = nw.imgs[k]; if (!im) { im = nw.imgs[k] = document.createElement("img"); im.className = cls; im.alt = ""; im.onerror = function () { im.dead = 1; if (im.fb && im.parentNode) im.replaceWith(im.fb()); else im.remove(); }; if (/^dv-thp/.test(cls)) dvHero(im, k, src); else im.src = src; } im.fb = fb; return im.dead ? (fb ? fb() : null) : im; }
   function nwItem(lg, url) { return url ? ((((nw.feeds[lg] || {}).items) || []).filter(function (a) { return a.url === url; })[0] || null) : null; }
   function nwBriefLgs() {
     var ok = nwLeagueKeys(), ord = (state.gamesOrder || []).filter(function (k) { return ok.indexOf(k) !== -1; });

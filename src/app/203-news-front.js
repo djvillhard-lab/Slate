@@ -267,9 +267,14 @@
     sv = sv && sv.k === key && sv.img ? sv : null;
     // DJ, Dec 31: "There should always be a relevant picture shown on explore page". The place is held 6 seconds at most, then
     // the card wears its game's two logos (dvThemePh) and keeps them for the visit, so the picture never switches
-    if (nl.fpK !== key) { nl.fpK = key; nl.fpT = Date.now(); nl.fpOff = false; setTimeout(nwRedraw, 6100); }
+    if (nl.fpK !== key) { nl.fpK = key; nl.fpT = Date.now(); nl.fpOff = false; setTimeout(nwRedraw, 2600); setTimeout(nwRedraw, 6100); }
     if (wait && !sv) { if (Date.now() - nl.fpT < 6000) return { img: "", wait: true }; nl.fpOff = true; }
     if (wait) return sv;
+    // headlines still coming in (4.58.1): the pick isn't final, so the photo on screen stays and a first one waits its turn (2.5 seconds
+    // at most). A new pick takes over once its own photo has loaded, so the top of the page goes from one photo straight to the next
+    var fb = Object.keys(nw.feeds).some(function (k) { return nw.feeds[k].busy; });
+    if (!sv && fb && Date.now() - nl.fpT < 2500) return { img: "", wait: true };
+    if (sv && best && best.img !== sv.img && (fb || !dvHeroReady(best.img))) return sv;
     if (best) best = Object.assign({ k: key, img: best.img }, nlPicSays(best, M));
     try { if (best && best.img) localStorage.setItem("slate-fpic", JSON.stringify(best)); } catch (e) {}
     return nl.fpOff ? null : best || sv;   // a story that has left the feed since keeps its photo
