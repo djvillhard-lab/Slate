@@ -6,6 +6,14 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.72.0 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+Soccer Live feed: Who's on top (DJ's pick, the second of five soccer ideas).
+- A small chart under possession shows which team has been attacking, every five minutes: home on top, away below, with a ball where the goals came.
+- It counts passes, crosses, dribbles, shots and restarts in the final third, and says the count for the last ten minutes. Tap a bar for its five minutes.
+- It follows your delay, and isn't there for leagues where ESPN has no pass detail.
+
 ## 4.71.0 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 

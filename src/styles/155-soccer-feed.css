@@ -6,3 +6,14 @@
 .scg-f { position: relative; }
 .scg-f > .scg-me { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; box-shadow: 0 0 0 2px #FFD54A, 0 2px 6px rgba(0,0,0,.6); border-radius: 50%; }
 .scg-f > .scg-me > .soc-ph { border-radius: 50% !important; }  /* round on the pitch in Marquee too */
+/* Who's on top (152-soccer-top.js): the five-minute bars under possession */
+.sct { border-top: 1px solid var(--hair); padding-top: 8px; }
+.sct-h { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; font-size: 13px; line-height: 1.35; color: var(--muted); }
+.sct-h b { color: var(--ink); font-weight: 750; }
+.sct-h span { font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.sct svg { display: block; width: 100%; max-width: 560px; margin: 4px auto 0; }
+.sct-t { font: 750 11px var(--font); fill: var(--muted); }
+.sct-l { stroke: var(--hair); stroke-width: 1; }
+.sct-g { font-size: 9px; }
+.sct svg [data-k] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sct-n { margin: 2px 0 0; font-size: 12px; color: var(--dim); }

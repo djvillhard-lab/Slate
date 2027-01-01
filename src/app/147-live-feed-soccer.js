@@ -179,6 +179,7 @@
       wr.appendChild(el("p", "fd-wpl hp-wpl1", "Possession")); wr.appendChild(el("span", null, abbr(g, "home") + " " + hp + "%"));
       var bar = el("span", "fd-wpb"), bh = el("i"), ba = el("i"); bh.style.width = hp + "%"; bh.style.background = fdTint(g, "home"); ba.style.width = ap + "%"; ba.style.background = fdTint(g, "away"); bar.appendChild(bh); bar.appendChild(ba); wr.appendChild(bar);
       wr.appendChild(el("span", null, ap + "% " + abbr(g, "away"))); wr.setAttribute("aria-label", "Possession: " + abbr(g, "home") + " " + hp + " percent, " + abbr(g, "away") + " " + ap + " percent"); top.appendChild(wr); }
+    if (!pre) try { var tp = sctEl(g, sum, comp, { live: live, over: over, ht: ht }); if (tp) top.appendChild(tp); } catch (e) {}  // Who's on top (152-soccer-top.js)
     if (top.firstChild) body.appendChild(top);
     // the events, oldest first, with the score as it stood after each one (from ESPN's own "Goal! A 1, B 0." line; counted when it isn't there)
     var evs = scOneFoul((sum.commentary || []).filter(function (c) { return c && (c.text || c.play); }).map(scFill)), fromKey = false;

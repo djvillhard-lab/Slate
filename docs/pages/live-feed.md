@@ -751,6 +751,11 @@ DJ: "Add the Gilbert clip to its play in the feed, so not just clips for scoring
 - `fdStory` (145): Interception, Fumble, Muffed punt or kickoff, Blocked punt or kick, from ESPN's play type, then its text. "Turnover" is only the fallback; none of about 475 takeaways in 200 finals need it. Other sports' banners already name the event.
 - ESPN's first text can end in "()" before the tackler is known. `fdSay` and `fdTidy` (144) drop it. Finished games never have it, so `plays_check.js` can't catch that kind of thing.
 
+## 4.72.0: Who's on top (idea 2 of 5)
+- `152-soccer-top.js`, `sctEl`, added to the scorers card in 147. Counts SCC events past 66.7 of 100 by kind (`SCT_TY`), by match clock in fives; added time goes into the half's last bar ("41–45+'"). Extra time adds bars.
+- "Last 10 min" goes by ESPN's wallclock inside the same half; before ten minutes, at the break and after it says the match so far.
+- SCC is never held back, so with a delay on `sctCount` stops at the newest play the card list shows. Anything new that reads SCC needs the same.
+
 ## 4.71.0: See the goal (DJ, Jan 1, 2027: "All five, in my order", idea 1 of 5)
 - `152-soccer-goal.js`, called from 147 after the cards are on the page. Button, box and fact styles are See the play's (`.stp-*`, 149); the scorer's photo is `.scg-me` (155).
 - `scgMove` walks back from the goal in `SCC[ev]` to where the team last got the ball or its last restart. The other team's pass, run, shot or restart ends it; its tackles, blocks and saves don't, nor a clearance or interception won back within 6 seconds. A 20 second gap ends it. Time is ESPN's `wallclock`, because `clock` stands still in added time.
