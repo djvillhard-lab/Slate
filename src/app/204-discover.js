@@ -470,17 +470,29 @@
     var one = function () { return nwImg(nwPic(u, 800), "dv-thp", ph); }, w = u.replace(/_\d+x\d+_1-1\./, "_1296x729_16-9.");
     return dvWide() && w !== u ? nwImg(nwPic(w, 800), "dv-thp sq", one) : one();
   }
+  // the line under the day's title: why this photo is here (nlPicSays), or which game the two logos are for. A story from an
+  // earlier day says its date; with scores hidden, a headline that gives a result is left out
+  function dvCap(p, fp, F) {
+    p.textContent = ""; if (fp && fp.wait) return;
+    if (fp) {
+      var say = fp.fin && !state.showScores ? "" : fp.say || "", d = fp.at && !isNaN(Date.parse(fp.at)) ? (homeFmts(), homeFmt.format(new Date(fp.at))) : "", old = d && d < shiftDate(todayInHome(), -1) ? fmtDate(d, { month: "short", day: "numeric" }) : "";
+      if (!fp.who && !say) return; p.appendChild(el("i", null, "Photo" + (old ? ", " + old : "") + ": ")); if (fp.who) p.appendChild(el("b", null, fp.who + (say ? ". " : ""))); p.appendChild(document.createTextNode(say)); return;
+    }
+    var o = dvThemeGame(F), s = o && dvSoc(o.lg), nt = o ? String(o.note || "") : ""; if (!o) return;
+    p.textContent = (dvIsGotd(o) ? "Game of the day: " : "") + dvShort(s ? o.home : o.away) + " vs. " + dvShort(s ? o.away : o.home) + (nt && nt.length < 36 ? ", " + nt : "");
+  }
+  function dvThemeGame(F) { var gs = F.games; return gs.filter(function (g) { return F.main && g.ev === F.main; })[0] || gs.filter(dvIsGotd)[0] || gs[0] || (F.lg ? null : dvGotdGame()); }
   // no photo for the day's card: the two logos of its main game, each on its team's color; no game at all, the league's logo
   function dvThemePh(F) {
-    var gs = F.games, o = gs.filter(function (g) { return F.main && g.ev === F.main; })[0] || gs.filter(dvIsGotd)[0] || gs[0] || (F.lg ? null : dvGotdGame()); if (!o) return F.lg ? dvLogoPh({ lg: F.lg }, "dv-thp") : null;
+    var o = dvThemeGame(F); if (!o) return F.lg ? dvLogoPh({ lg: F.lg }, "dv-thp") : null;
     var d = el("div", "dv-thp dv-ph2"); d.setAttribute("aria-hidden", "true");
     (dvSoc(o.lg) ? ["h", "a"] : ["a", "h"]).forEach(function (s) { var c = nlHex(o[s + "c"]), b = el("span", "dv-phlogo"); if (c) b.style.setProperty("--c1", c); b.appendChild(badgeFor(o[s + "a"], s === "a" ? o.away : o.home, c)); d.appendChild(b); });
     return d;
   }
   function dvTheme(wrap, M) {
     var F = M.page && M.page.feature; if (!F) { dvRundown(wrap, M); return {}; }
-    var c = dvCard("grp theme"), hero = el("div", "dv-th"), fp = nlFeaturePic(F, M), ph = function () { return dvThemePh(F); }, fi = fp && fp.img ? dvThemeImg(fp.img, ph) : fp && fp.wait ? el("div", "dv-thp") : ph(); if (fi) { hero.classList.add("ph"); hero.appendChild(fi); }
-    var tx = el("div", "dv-tht"); tx.appendChild(el("span", null, fmtDate((typeof nwx !== "undefined" && nwx.past) || todayInHome(), { weekday: "long", month: "long", day: "numeric" }))); tx.appendChild(el("h2", null, (F.emoji ? F.emoji + " " : "") + F.title)); hero.appendChild(tx); c.appendChild(hero);
+    var c = dvCard("grp theme"), hero = el("div", "dv-th"), fp = nlFeaturePic(F, M), cap = el("p", "dv-cap"), ph = function () { dvCap(cap, null, F); return dvThemePh(F); }; dvCap(cap, fp, F); var fi = fp && fp.img ? dvThemeImg(fp.img, ph) : fp && fp.wait ? el("div", "dv-thp") : ph(); if (fi) { hero.classList.add("ph"); hero.appendChild(fi); }
+    var tx = el("div", "dv-tht"); tx.appendChild(el("span", null, fmtDate((typeof nwx !== "undefined" && nwx.past) || todayInHome(), { weekday: "long", month: "long", day: "numeric" }))); tx.appendChild(el("h2", null, (F.emoji ? F.emoji + " " : "") + F.title)); tx.appendChild(cap); hero.appendChild(tx); c.appendChild(hero);
     // the lead game is over and the paragraph was written before that: the final score and the slate's own line take its place
     // (Dec 21 review: it still said "The Chiefs host the Patriots" after New England won 23-20)
     var fl = F.games.filter(function (o) { return F.main ? o.ev === F.main : F.games.length === 1; })[0], fe = fl && dvStale(fl) ? dvEndScore(fl) : "";

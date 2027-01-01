@@ -251,16 +251,27 @@
   // DJ, Dec 11: "Why is the picture changing immediately when I go to that page". The photo was picked before the rosters
   // had arrived and picked again after. Now the pick for this card is remembered on the phone and shown at once; the first
   // time a roster is still on its way the photo's place is held empty ({ wait: true }) and only the final pick is drawn.
+  // what the line on the photo says (DJ, Dec 31: "some sort of short line of text preview, to understand why the photo is shown"):
+  // who: the person in it, only when ESPN's name for the photo is a plain name that its story or caption also uses;
+  // say: the photo's own story, in Slate's shorter headline when it wrote one, else ESPN's. Nothing here is guessed
+  function nlPicSays(a, M) {
+    var n = String(a.inn || "").replace(/\[[^\]]*\]/g, " ").replace(/- Copy/i, "").trim(), all = " " + normT([a.title, a.desc, a.inm].join(" ")) + " ";
+    var who = /^[A-Z][A-Za-z\u00C0-\u017F.'\u2019-]+( [A-Z][A-Za-z\u00C0-\u017F.'\u2019-]+){1,2}$/.test(n) && !/['\u2019]s\b|\b(Bowl|Cup|Stadium|Arena|Field|Center|Trophy|Logo|Classic|Fans|Photo|Celebration|Coach|Team|Playoff)\b/i.test(n) && !nwFindTeam(n, a.lg) && all.split(" " + normT(n) + " ").length > 2 ? n : "";
+    var own = a.url && [M.lead].concat(M.stories, M.items).filter(function (x) { return x && !x.free && !x.value && x.url === a.url; })[0], say = String((own || a).title || "");
+    if (who && (" " + normT(say) + " ").indexOf(" " + normT(who) + " ") !== -1) who = "";
+    return { who: who, say: say, at: a.at || "", fin: a.kind === "Recap" || /\b(beats?|tops?|rall(y|ies)|routs?|wins?|defeats?|edges?|downs?|holds? off|upsets?|loss|loses?|falls?|victory|blowout|comeback|advances?|into|clinch\w*|eliminat\w*|semis|\d+-\d+)\b/i.test(say) };
+  }
   function nlFeaturePic(F, M) {
-    var best = nlFeaturePick(F, M), wait = Object.keys(nl.rost).some(function (k) { return nl.rost[k].busy; }) || (!best && nl.tfWait), key = "3|" + String((M.doc || {}).date || "") + "|" + F.title + "|" + (F.lg || ""), sv = null;
+    var best = nlFeaturePick(F, M), wait = Object.keys(nl.rost).some(function (k) { return nl.rost[k].busy; }) || (!best && nl.tfWait), key = "4|" + String((M.doc || {}).date || "") + "|" + F.title + "|" + (F.lg || ""), sv = null;
     try { sv = JSON.parse(localStorage.getItem("slate-fpic") || "null"); } catch (e) {}
-    sv = sv && sv.k === key && sv.img ? { img: sv.img } : null;
+    sv = sv && sv.k === key && sv.img ? sv : null;
     // DJ, Dec 31: "There should always be a relevant picture shown on explore page". The place is held 6 seconds at most, then
     // the card wears its game's two logos (dvThemePh) and keeps them for the visit, so the picture never switches
     if (nl.fpK !== key) { nl.fpK = key; nl.fpT = Date.now(); nl.fpOff = false; setTimeout(nwRedraw, 6100); }
     if (wait && !sv) { if (Date.now() - nl.fpT < 6000) return { img: "", wait: true }; nl.fpOff = true; }
     if (wait) return sv;
-    try { if (best && best.img) localStorage.setItem("slate-fpic", JSON.stringify({ k: key, img: best.img })); } catch (e) {}
+    if (best) best = Object.assign({ k: key, img: best.img }, nlPicSays(best, M));
+    try { if (best && best.img) localStorage.setItem("slate-fpic", JSON.stringify(best)); } catch (e) {}
     return nl.fpOff ? null : best || sv;   // a story that has left the feed since keeps its photo
   }
   // 4.0.5 (DJ, of Santa and a giant egg over "Bowl Tuesday": "What is this picture???"): the photo came from a story on the
@@ -288,7 +299,7 @@
     gs.slice(0, 3).forEach(function (g) { [[g.away, g.aa], [g.home, g.ha]].forEach(function (t) {
       if (!t[0] || !t[1]) return; var k = lg + "|" + t[1], c = nl.tf[k];
       if (!c) { c = nl.tf[k] = { busy: true, list: [] }; rkFetch(bxApi(lg, "news?limit=25&team=" + encodeURIComponent(t[1]))).then(function (d) {
-        c.list = ((d || {}).articles || []).map(function (a) { var im = (a.images || []).filter(function (m) { return m && /^https:\/\//.test(m.url || "") && !/stitcher/.test(m.url); })[0] || {}; return { title: String(a.headline || ""), at: a.published || "", img: im.url || "", inm: String(im.name || "").replace(/\[[^\]]*\]/g, " ") + " " + String(im.caption || "") }; });
+        c.list = ((d || {}).articles || []).map(function (a) { var im = (a.images || []).filter(function (m) { return m && /^https:\/\//.test(m.url || "") && !/stitcher/.test(m.url); })[0] || {}; return { title: String(a.headline || ""), desc: a.description || "", url: ((a.links || {}).web || {}).href || "", inn: im.name || "", lg: lg, at: a.published || "", img: im.url || "", inm: String(im.name || "").replace(/\[[^\]]*\]/g, " ") + " " + String(im.caption || "") }; });
         c.busy = false; nwRedraw();
       }); }
       if (c.busy) { nl.tfWait = true; return; }

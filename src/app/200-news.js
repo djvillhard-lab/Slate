@@ -33,7 +33,7 @@
         var im0 = (a.images || []).filter(function (m) { return m && /^https:\/\//.test(m.url || "") && !/stitcher/.test(m.url); })[0] || {}, img = im0.url || "";
         // who the photo shows, as ESPN names it ("Sir Jim Ratcliffe [1296x729]"), so the big story only uses a photo of its subject (3.94.2)
         var inm = String(im0.name || "").replace(/\[[^\]]*\]/g, " ") + " " + String(im0.caption || "") + " " + String(im0.alt || "");
-        return { title: a.headline, desc: a.description || "", url: ((a.links || {}).web || {}).href || "", at: a.published || a.lastModified || "", src: "ESPN", lg: lg, teams: teams, events: evs, img: img, inm: inm, kind: a.type || "", rk: i };
+        return { title: a.headline, desc: a.description || "", url: ((a.links || {}).web || {}).href || "", at: a.published || a.lastModified || "", src: "ESPN", lg: lg, teams: teams, events: evs, img: img, inm: inm, inn: im0.name || "", kind: a.type || "", rk: i };
       });
     }, function () { return []; });
     var ath = ATH_SLUG[lg] ? fetch("/api/athletic?slug=" + ATH_SLUG[lg]).then(function (r) { return r.ok ? r.json() : { items: [] }; }).then(function (j) {

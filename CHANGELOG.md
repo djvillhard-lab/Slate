@@ -6,6 +6,16 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.42.3 (Dec 31, 2026)
+TestFlight: 4.41.1, no new build (web only)
+
+What's new: a short line on Explore's top photo says why it's there (DJ: "Give the explore headline photo some sort of short line of text preview, to understand why the photo is shown").
+- Tonight's reads "Photo: Anthony Colandrea. Cornhuskers rally late, top Gators in ReliaQuest Bowl": the person in the photo, then the headline of the story it came with.
+- The name shows only when ESPN states it clearly. A photo from an earlier day says its date.
+- When the card shows two logos instead of a photo, the line names the game.
+- With scores hidden, a headline that gives away a result is left out.
+- On the open Duo less of the photo is darkened behind the words.
+
 ## 4.42.2 (Dec 31, 2026)
 TestFlight: 4.41.1, no new build (web only)
 - Live feed, football (DJ: "No clip for this touchdown?"): Missouri's 79-yard touchdown against Baylor gets its Clip button. Slate skips clips of missed kicks when it looks for touchdowns, and it was reading the "Miss" in Missouri, Mississippi State and Ole Miss as a miss.

@@ -7,4 +7,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
 | DJ | Live feed Focus view: score banner while scrolling | styles/108-feed-compact.css, scripts/shots.py, docs/pages/live-feed.md | 2027-01-01 02:33 |
-| DJ | Explore (line on the top photo) | 200-news.js, 203-news-front.js, 204-discover.js, styles/103-news-front.css | 2027-01-01 02:38 |

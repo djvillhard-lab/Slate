@@ -222,6 +222,8 @@
 .dv-th.ph .dv-tht span { color: rgba(255,255,255,.85); }
 .dv .dv-tht h2 { margin: 0; font-size: 32px; line-height: 1; font-weight: 900; font-stretch: 74%; text-transform: uppercase; color: var(--ink); overflow-wrap: anywhere; }
 .dv .dv-th.ph h2 { color: #fff; }
+.dv .dv-cap { margin: 0; font-size: 13px; line-height: 1.3; font-weight: 600; color: rgba(255,255,255,.92); text-wrap: pretty; overflow-wrap: anywhere; } .dv .dv-cap:empty { display: none; }
+.dv-cap i { font-style: normal; color: rgba(255,255,255,.7); } .dv-cap b { font-weight: 800; color: #fff; }
 /* headlines and stories */
 .dv-bk { display: flex; flex-direction: column; min-width: 0; }
 .dv-phw { position: relative; }
@@ -438,7 +440,7 @@ html .dv-whos .dv-lgc.on:not(#_):not(#_):not(#_) { background: var(--accent-fill
   .dv-two.one .dv-ph43 { aspect-ratio: 16 / 5; }
   .dv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; }
   .dv-grid > * { min-width: 0; margin: 0; }
-  .dv .dv-thp { aspect-ratio: 16 / 5; object-position: center 6%; } .dv .dv-thp.sq { object-position: center 32%; }   /* the wide copy of a square photo: aim lower, at the face */
+  .dv .dv-thp { aspect-ratio: 16 / 5; object-position: center 6%; } .dv .dv-thp.sq { object-position: center 48%; } .dv-th.ph .dv-tht { padding-top: 36px; }   /* the wide copy of a square photo: aim lower, at the face */
   .dv-card.brk .dv-bk { flex-direction: row; align-items: stretch; }
   .dv-card.brk .dv-bk > .dv-phw, .dv-card.brk .dv-bk > img { flex: 0 0 40%; width: 40%; }
   .dv-card.brk .dv-bk .dv-ph16 { height: 100%; aspect-ratio: auto; min-height: 150px; object-fit: cover; }

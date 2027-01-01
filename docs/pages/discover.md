@@ -276,3 +276,9 @@ DJ: "There should always be a relevant picture shown on explore page". Cause: "N
 - **Open Duo:** ESPN has a wide copy (`_1296x729_16-9`) of square photos; the top card uses it there (`dvThemeImg`), with the square one behind it.
 - **Left alone:** Stats tiles. The number is the picture and the team's logo is already on them.
 - **Testing:** `shots.py --eval` runs about 3 seconds after the page opens whatever `--wait` says; wait inside the eval.
+
+## The line on the top photo (4.42.3, Dec 31, 2026)
+DJ: "Give the explore headline photo some sort of short line of text preview, to understand why the photo is shown".
+- `nlPicSays` (203-news-front.js): `who` = ESPN's name for the image, only when it's a plain person's name its story or caption also uses (ESPN's image names include "Lakers logo" and "TB-MTL"); `say` = the photo's own story, in Slate's shorter headline when the write-up covered the same link, else ESPN's. Nothing is guessed or written by Claude. Saved with the chosen photo (`slate-fpic`, key `4|`).
+- `dvCap` (204-discover.js) draws it: "Photo: Name. Headline", "Photo, Dec 23:" when the story is two or more days old, the game's name when the card falls back to logos (also when a photo fails to load). With scores hidden, a headline that looks like a result (`fin`) is left out.
+- It wraps to two lines on phones, never cut off.
