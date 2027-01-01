@@ -6,6 +6,13 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.61.7 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+Live feed: the right player on a football play ESPN's text gets wrong (DJ, on Iowa's fake punt against Notre Dame: "This was a punter pass on a fake punt").
+- ESPN's play text said quarterback Hank Brown threw it. ESPN's box score then gave it to punter Boston Everitt, 1 for 1 for 32 yards. Slate now names the player the box score credits, for passes, runs and catches, and both players' stats follow. It changes a name only when the two line up exactly on one play.
+- When ESPN goes back and corrects a play's words or a player's numbers, the page now updates right away in every sport. Before, it waited for the clock, the score or the next play to change.
+
 ## 4.61.6 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 

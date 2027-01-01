@@ -638,3 +638,9 @@ DJ: "Can you attempt to add clips to live feed plays for big plays, game winners
 ## 4.61.4: the filter never hides new plays quietly (DJ, Jan 1, 2027)
 - DJ's "latest plays aren't showing" was Scoring left on. `157-feed-filter.js`: `FD.scOnly` turns off when the app comes back, and `.ff-note` above the plays turns it off while on (Scoring, Big plays, Key events).
 - No "Delayed" label anywhere: DJ read it as the game being delayed. He wants the normal score, as it stood the delay ago.
+
+## 4.61.7: ESPN's play text names the wrong player (DJ, Jan 1, 2027)
+- Iowa at Notre Dame (401874320), Q2 11:17, fake punt: the text and ESPN's core feed said "#9 H.Brown pass"; the box score first gave Brown 3/5, 40, then moved it to punter B.Everitt (1/1, 32) and Brown went to 2/4, 8. The text stayed wrong.
+- `fdCredit` (144, called from `fdTrue`): counts passes, runs and catches per play (`fdThen`'s `at`/`now`) and changes the name in `p.text` only when one player's box score is over by exactly one play, a teammate is under by the same one, and only one play fits. `p.textWas` keeps ESPN's words. 200 finals: 3 changes, all real mismatches (two catches, one run by the other #10). Skipped on a cut summary (delay catch-up).
+- `fdMark` in `fdSig`: play text and player stats count as a change, so corrections redraw every sport's feed.
+- No "Fake punt" label: ESPN doesn't say so, and DJ hasn't asked. Slate's analysis (worker) still reads ESPN's own text.

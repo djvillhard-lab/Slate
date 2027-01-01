@@ -34,7 +34,14 @@
   }
   function fdSig(sum) {  // what's on screen: the newest play, the clock, the score and the win probability
     var comp = ((sum.header || {}).competitions || [])[0] || {}, st = comp.status || {}, dr = sum.drives || {}, cur = dr.current || (dr.previous || [])[(dr.previous || []).length - 1] || {}, pl = (cur.plays || [])[(cur.plays || []).length - 1] || {};
-    return [(dr.previous || []).length, cur.id, (cur.plays || []).length, pl.id, pl.awayScore, pl.homeScore, st.displayClock, st.period, (st.type || {}).state, (comp.competitors || []).map(function (k) { return k.score; }).join("-"), (sum.winprobability || []).length, (sum.plays || []).length, hpPid((sum.plays || [])[(sum.plays || []).length - 1] || {}), (sum.commentary || []).length, (sum.keyEvents || []).length, String(((((sum.boxscore || {}).teams || [])[0] || {}).statistics || []).map(function (x) { return x.displayValue; }))].join("|");
+    return [(dr.previous || []).length, cur.id, (cur.plays || []).length, pl.id, pl.awayScore, pl.homeScore, st.displayClock, st.period, (st.type || {}).state, (comp.competitors || []).map(function (k) { return k.score; }).join("-"), (sum.winprobability || []).length, (sum.plays || []).length, hpPid((sum.plays || [])[(sum.plays || []).length - 1] || {}), (sum.commentary || []).length, (sum.keyEvents || []).length, String(((((sum.boxscore || {}).teams || [])[0] || {}).statistics || []).map(function (x) { return x.displayValue; })), fdMark(sum)].join("|");
+  }
+  // ESPN goes back and corrects a play's words or a player's numbers with nothing else moving: one number for all of them, so the page redraws then too
+  function fdMark(sum) {
+    var h = 7, add = function (s) { s = String(s || ""); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; }, dr = sum.drives || {};
+    (dr.previous || []).concat(dr.current ? [dr.current] : [], [{ plays: sum.plays || [] }]).forEach(function (d) { (d.plays || []).forEach(function (p) { add(p.text); }); });
+    ((sum.boxscore || {}).players || []).forEach(function (t) { (t.statistics || []).forEach(function (gr) { (gr.athletes || []).forEach(function (r) { add((r.athlete || {}).id); add((r.stats || []).join(",")); }); }); });
+    return h;
   }
   // ---- the delay (3.69.0, DJ: "It's faster than the game on TV") ----
   // Set per game from the page (0 to 90 seconds, in fives), remembered on this phone for that game only; a game nobody has set starts
@@ -719,6 +726,7 @@
     if (!sum) return sum; var dr = sum.drives || {}, ds = (dr.previous || []).concat(dr.current ? [dr.current] : []), foot = ds.length > 0, seen = {}, P = [], head = ((sum.header || {}).competitions || [])[0] || {};
     (foot ? [].concat.apply([], ds.map(function (d) { return d.plays || []; })) : sum.plays || []).forEach(function (p) { var id = p && (p.id || p.sequenceNumber); if (!id || p.awayScore == null || p.homeScore == null) return; if (seen[id]) { seen[id].push(p); return; } seen[id] = [p]; P.push(p); });
     if (!P.length || sum.trueN === P.length) return sum; sum.trueN = P.length;
+    if (foot && !sum.held && !sum.allPlays) { try { fdCredit(sum, ds, (((head.status || {}).type) || {}).state !== "post"); } catch (e) {} }  // the right name when ESPN's box score has corrected its play text (144)
     var per = function (p) { return Number((p.period || {}).number) || 0; }, reg = Number(((sum.header || {}).season || {}).type) !== 3, hockey = !foot && P.some(function (p) { return /^(period start|face ?off)/i.test((p.type || {}).text || ""); });
     if (hockey && reg) { var so = P.filter(function (p) { return per(p) > 4; }), gm = P.filter(function (p) { return per(p) <= 4; }), end = gm[gm.length - 1], c = { away: 0, home: 0 };
       if (so.length && end) { so.forEach(function (p) { var t = String((p.team || {}).id || ""), k = (head.competitors || []).filter(function (x) { return String((x.team || {}).id || "") === t; })[0]; if (k && /^goal$/i.test((p.type || {}).text || "")) c[k.homeAway]++; p.so = { a: c.away, h: c.home }; p.awayScore = end.awayScore; p.homeScore = end.homeScore; }); P = gm; } }

@@ -58,7 +58,7 @@
     // 4.61.6 (DJ: Carr and Flanagan lost their lines): ESPN's box score can miss a passing touchdown its own plays have ("1 rec, 3 yds, 0 TD" on a
     // touchdown catch). When every touchdown counted is one ESPN scored as a touchdown, the plays win over a box score with fewer.
     var fitTd = function (P, c, v) { var x = (now[P.id] || {})[c] || {}; return fit(P, c, "td", v) || !!x.td && x.sure === x.td && (parseFloat(v) || 0) < x.td; };
-    return function (pid, P, first) {
+    var line = function (pid, P, first) {
       var o = (at[pid] || {})[P.id], b = P.st || {}, st = {}; if (!at[pid] || !P.id) return ""; o = o || {};
       var pair = function (v) { return String(v || "0/0").split("/"); }, x, y, n0 = function (v) { return v || 0; };
       x = o.passing || {}; y = b.passing || {}; var ca = pair(y["C/ATT"]);
@@ -74,4 +74,35 @@
       if (!st[first] || (first === "defensive" && !st.defensive.SACKS)) return "";
       if (!o.kicking) delete st.kicking; return fdLine({ st: st }, first);
     };
+    line.at = at; line.now = now; return line;
+  }
+  // 4.61.7 (DJ: "This was a punter pass on a fake punt"): ESPN's play text can name the wrong passer, runner or receiver while its box score already has the
+  // right one (Iowa's fake punt: the text said the quarterback, the box score gave the punter 1/1, 32 yds). The name is changed only when the two add up
+  // exactly: one player in the box score is short exactly one play, a teammate is over by that same play, and only one play fits.
+  function fdCredit(sum, ds, live) {
+    var all = [], copies = {}; ds.forEach(function (d) { (d.plays || []).forEach(function (p) { var id = String(p.id || p.sequenceNumber || ""); if (!id) return; if (copies[id]) { copies[id].push(p); return; } copies[id] = [p]; all.push(p); }); });
+    var lg = (((sum.header || {}).league) || {}).slug, ix = fdIndex(sum), T = fdThen(all, ix, live, lg === "college-football"), ids = all.map(function (p) { return String(p.id || p.sequenceNumber); }), Ps = [], n = all.length;
+    Object.keys(ix.byLast).forEach(function (k) { Ps = Ps.concat(ix.byLast[k]); });
+    var num = function (v) { return parseFloat(v) || 0; }, G = {
+      passing: { k: ["att", "cmp", "yds", "int"], box: function (b) { var c = String(b["C/ATT"] || "0/0").split("/"); return [num(c[1]), num(c[0]), num(b.YDS), num(b.INT)]; }, at: "(?= pass\\b)" },
+      rushing: { k: ["car", "yds"], box: function (b) { return [num(b.CAR), num(b.YDS)]; }, at: "(?= (?:rush|run|scramble|left|right|up the middle)\\b)" },
+      receiving: { k: ["rec", "yds"], box: function (b) { return [num(b.REC), num(b.YDS)]; }, pre: "( to )" } };
+    var got = function (o, P, c) { var x = ((o || {})[P.id] || {})[c] || {}; return G[c].k.map(function (k) { return x[k] || 0; }); }, same = function (a, b) { return a.every(function (v, i) { return Math.abs(v - b[i]) < 0.01; }); }, less = function (a, b) { return a.map(function (v, i) { return v - b[i]; }); };
+    Object.keys(G).forEach(function (c) {
+      Ps.forEach(function (B) {
+        if (!B.st[c]) return; var miss = less(G[c].box(B.st[c]), got(T.now, B, c)); if (miss[0] !== 1) return;
+        var hit = [];
+        Ps.forEach(function (A) {
+          if (A === B || A.tid !== B.tid || !(T.now[A.id] || {})[c]) return; var box = G[c].box(A.st[c] || {}), mine = [];
+          ids.forEach(function (id, i) { if (same(less(got(T.at[id], A, c), i ? got(T.at[ids[i - 1]], A, c) : miss.map(function () { return 0; })), miss)) mine.push(i); });
+          mine.forEach(function (i) { for (var k = 0; k <= (live ? 8 : 0) && n - 1 - k >= i; k++) if (same(less(got(T.at[ids[n - 1 - k]], A, c), miss), box)) { hit.push([A, i]); return; } });  // live: the box score may trail the newest plays
+        });
+        if (hit.length !== 1) return;
+        var A = hit[0][0], p = all[hit[0][1]], tx = String(p.text || ""), esc = function (s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }, last = function (P) { return String(P.name).split(" ").slice(1).join(" ").replace(/\s+(Jr|Sr|II|III|IV|V)\.?$/, ""); };
+        var tok = function (P) { return "(?:#(\\d+) ?)?" + esc(String(P.name).charAt(0)) + "[A-Za-z]{0,2}\\. ?" + esc(last(P)) + "(?: (?:Jr|Sr|II|III|IV|V)\\b\\.?)?"; }, jer = B.jer, r = new RegExp((G[c].pre || "()") + tok(A) + (G[c].at || ""));
+        if (!jer) all.some(function (q) { var m = new RegExp(tok(B)).exec(String(q.text || "")); return m && m[1] && (jer = m[1]); });
+        var nt = r.test(tx) ? tx.replace(r, function (m, a, j) { return a + (j && jer ? "#" + jer + " " : "") + B.name.charAt(0) + "." + last(B); }) : tx.split(A.name).length === 2 ? tx.replace(A.name, function () { return B.name; }) : tx;
+        if (nt !== tx) copies[ids[hit[0][1]]].forEach(function (q) { q.textWas = tx; q.text = nt; });
+      });
+    });
   }
