@@ -32,6 +32,45 @@
     if (n(b, "walks")) o.push(n(b, "walks") + " BB");
     return o.join(", ");
   }
+  // Each player's line as it stood right after every play, counted from ESPN's plays (4.53.3, DJ: "Hockey, then the rest"; hockey's is hkThen).
+  // A number is used only if its count matches the box score (live: the box may trail the last 12 rows, two or three batters). Hits, at-bats, outs or
+  // strikeouts that don't match leave the whole line to the saved one.
+  function bbThen(plays, ix, live) {
+    var now = {}, at = {}, early = {}, n = plays.length, outs = 0, half = "", seen = {}, byLast = {}, put = {};
+    Object.keys(ix).forEach(function (id) { var k = scNorm(String(ix[id].name).split(" ").slice(1).join(" ")); (byLast[k] = byLast[k] || []).push(id); });
+    var add = function (id, k, m) { if (!id || !m) return; var o = now[id] = Object.assign({}, now[id]); o[k] = (o[k] || 0) + m; };
+    plays.forEach(function (p, i) {
+      if (i === n - 12) early = Object.assign({}, now);
+      var ty = String((p.type || {}).text || ""), tx = String(p.text || "").replace(/\s+/g, " "), b = bbWho(p, "batter"), q = bbWho(p, "pitcher"), h = String((p.period || {}).type || "") + (p.period || {}).number;
+      if (h !== half) { half = h; outs = 0; }
+      if (/^pitch \d+/i.test(tx) && !/automatic ball - ibb/i.test(tx) && !seen[p.atBatId + tx]) { seen[p.atBatId + tx] = 1; add(q, "P", 1); }
+      if (/^play result$/i.test(ty)) {
+        var t = String((p.alternativeType || {}).text || ""), ab = plays[i + 1] && /^end batter/i.test(String((plays[i + 1].type || {}).text || "")), runs = Number(p.scoreValue) || 0, hr = ab && /home run/i.test(t);
+        if (ab) {
+          var walk = /walked/i.test(tx);
+          if (/^(single|double|triple|home run|bunt (single|double|triple)|ground rule double)/i.test(t)) add(b, "H", 1);
+          if (!walk && !/hit by pitch|^sacrifice|interference/i.test(t) && !/hit by pitch|sacrifice (fly|bunt)/i.test(tx)) add(b, "AB", 1);
+          if (walk) add(b, "BB", 1); if (hr) { add(b, "HR", 1); add(b, "R", 1); }
+          if (/struck out/i.test(tx)) add(q, "K", 1);
+          if (!/error/i.test(t) && !/double play/i.test(t + tx)) add(b, "RBI", runs);
+        }
+        if (ab && b) put[b] = q; if (hr) add(q, "ER", 1);  // a run is charged to the pitcher who put the runner on
+        // between at-bats ESPN already gives the outs after the next batter, so a steal or pickoff counts the out its sentence names
+        var o1 = ab ? p.outs != null ? Number(p.outs) : outs : outs + (/caught stealing|picked off|\bout (at|stretching|advancing)\b/i.test(tx) && !/\bsafe at\b/i.test(tx) ? 1 : 0); if (o1 > outs) { add(q, "O", o1 - outs); outs = o1; }
+        var tid = String((p.team || {}).id || ""); tx.replace(/(?:^|, | and )([^,]+?) (?:scored|scores|stole home)\b/g, function (m0, nm) { var L = (byLast[scNorm(nm.replace(/^.* and /, ""))] || []).filter(function (id) { return ix[id].tid === tid; }); if (L.length === 1) { add(L[0], "R", 1); add(put[L[0]] || q, "ER", 1); } return m0; });
+      }
+      var o = at[hpPid(p)] = {}; [b, q].forEach(function (id) { if (id) o[id] = now[id] || {}; });
+    });
+    return function (pid, P, asP) {
+      var o = (at[pid] || {})[P.id], s = asP ? P.pit : P.bat; if (!o || !s) return "";
+      var fit = function (k, v) { var hi = (now[P.id] || {})[k] || 0, lo = live ? (early[P.id] || {})[k] || 0 : hi; v = Number(v) || 0; return v >= lo && v <= hi; }, g = function (k) { return o[k] || 0; }, st = {};
+      if (asP) { var ip = String(s["fullInnings.partInnings"] || "0").split("."); if (!fit("O", ip[0] * 3 + (+ip[1] || 0)) || !fit("K", s.strikeouts)) return "";
+        st = { "fullInnings.partInnings": Math.floor(g("O") / 3) + "." + g("O") % 3, strikeouts: g("K") }; if (fit("ER", s.earnedRuns)) st.earnedRuns = g("ER"); if (fit("P", s.pitches)) st.pitches = g("P"); return bbLine({ pit: st }, true); }
+      if (!fit("H", s.hits) || !fit("AB", s.atBats)) return "";
+      st["hits-atBats"] = g("H") + "-" + g("AB"); [["homeRuns", "HR"], ["RBIs", "RBI"], ["runs", "R"], ["walks", "BB"]].forEach(function (k) { if (fit(k[1], s[k[0]])) st[k[0]] = g(k[1]); });
+      return bbLine({ bat: st }, false);
+    };
+  }
   function bbHalf(pl) { var t = String((pl.period || {}).type || ""), n = Number((pl.period || {}).number) || 0; return (/^top/i.test(t) ? "▲ " : /^bot/i.test(t) ? "▼ " : "") + (n ? ordN(n) : ""); }
   function bbWho(pl, type) { var id = ""; (pl.participants || []).forEach(function (p) { if (p.type === type && p.athlete && p.athlete.id) id = String(p.athlete.id); }); return id; }
   // how an at-bat ended, from ESPN's type for the last pitch and its sentence
@@ -178,8 +217,9 @@
     var keyOnly = !!FD.scOnly, list = el("div", "fd-list"), cap = keyOnly ? 1e9 : 14 * (1 + (+FD.more || 0)), shown = 0, total = 0, fresh = FD.seen || null, seenNow = {};
     var scoreTx = function (pl) { return pl.awayScore != null && pl.homeScore != null ? abbr(g, "away") + " " + pl.awayScore + "  " + abbr(g, "home") + " " + pl.homeScore : ""; };
     var plRow = function (card, id, role, asP, sd) { var P = ix[id]; if (!P) return; var psd = sideOf[P.tid] || sd || "away", row = el("div", "fd-pl"); row.appendChild(fdFace(g, psd, P, fdJerseyOnly(g, psd, P)));
-      var w = el("span", "fd-pn"); w.appendChild(el("b", null, fdShort(P))); w.appendChild(el("em", "fd-pos", role)); var ln = fdFzLine(it.pid, id + (asP ? "|p" : "|b"), bbLine(P, asP)); if (ln) w.appendChild(el("i", null, ln)); row.appendChild(w); card.appendChild(row); };
+      var w = el("span", "fd-pn"); w.appendChild(el("b", null, fdShort(P))); w.appendChild(el("em", "fd-pos", role)); var ln = then && then(it.pid, P, asP) || fdFzLine(it.pid, id + (asP ? "|p" : "|b"), bbLine(P, asP)); if (ln) w.appendChild(el("i", null, ln)); row.appendChild(w); card.appendChild(row); };
     var story = {}; try { story = bbStory(items, g, ix); } catch (e) { story = {}; }
+    var then = null; try { then = bbThen((sum.allPlays || plays).filter(function (p) { return p && (p.id || p.sequenceNumber); }), ix, live); } catch (e) { then = null; }
     fdFzStart(g);
     for (var k = items.length - 1; k >= 0; k--) {
       var it = items[k], p = it.pl; seenNow[it.pid] = 1;

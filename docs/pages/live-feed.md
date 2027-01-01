@@ -531,9 +531,14 @@ DJ: "Can you attempt to add clips to live feed plays for big plays, game winners
 - `hpOrder` (146): plays at the same clock go in score order, the basket first. `hpSettled`: a tie, lead, margin or run counts only when the play moved its own team's score by its own points. Hockey and baseball skip a lead word when the other team's score moved too; football already did.
 - Replayed 121 games plus the last 2:30 with a recent scoring play missing: wrong tie/lead/margin banners 707 of 9,928 before, 1 of 9,133 after. Final big play counts are about the same.
 
+## 4.53.3: baseball player lines as of the play
+- `bbThen` (149) counts batter lines (hits, at-bats, homers, RBI, runs, walks) and pitcher lines (outs, strikeouts, earned runs, pitches) from ESPN's plays. 90 games from September 2026: outs, strikeouts, homers and walks all match (792 pitchers, 2,016 batters); hits miss 1, at-bats 2, runs 11, RBI 14, pitches 38, earned runs 75 (unearned runs aren't marked in the plays). 15 of 14,575 lines are left off.
+- Between at-bats ESPN's `outs` is already the number after the next batter, so a steal or pickoff counts only the out its sentence names. A run is charged to the pitcher who put the runner on.
+- Seen on screen with two September games shown in place of NHL games in a throwaway build; not yet on a live game. This was the last sport.
+
 ## 4.28.1: soccer player lines as of the play
 - `scThen` (147) counts goals, assists, shots, shots on target and yellow cards from ESPN's commentary. 157 finals (EPL, La Liga, Serie A, MLS, Champions League), 6,818 player lines: goals all match, assists miss 1, shots 2, yellows 14, on target 48. 5,346 of 5,386 lines on plays show; most of the rest are sent-off players with nothing else to show. Woodwork counts as a shot, not on target; own goals and shootout kicks count for nobody.
-- Keepers' saves aren't counted. Baseball is the last sport left.
+- Keepers' saves aren't counted.
 
 ## 4.15.12: football player lines as of the play
 - `fdThen` (144-live-feed-football-lines.js) reads the play descriptions (ESPN gives football no player ids on plays). Checked on 90 NFL and 110 college finals (38,158 player lines): 99% of NFL and 96% of college lines show; the rest don't match the box score and are left off. Yards alone are left off when only they miss.
@@ -542,7 +547,7 @@ DJ: "Can you attempt to add clips to live feed plays for big plays, game winners
 
 ## 4.15.11: hockey player lines as of the play, and the streak tag (DJ: "Hockey, then the rest")
 - `hkThen` (148) counts goals, assists, shots and penalty minutes from ESPN's plays. 151 finals, 5,436 skater lines: goals and assists all match, shots miss 6, penalty minutes 1. A stat that doesn't match the box score is left off (live: the box may trail 20 plays). Goalies use the saved line (`fdFzLine`).
-- Next: baseball (football and soccer have shipped), held to the same box score check.
+- Football, soccer and baseball have since shipped, held to the same box score check.
 - Basketball tags: `.fd-tags` was capped at 46% wide, so a long tag hung out of its box over the headline. It's 75% now, and on a card whose banner has the score the tags sit beside the clock.
 
 ## 4.15.9: basketball player lines as of the play (DJ: "The big plays on basketball games don't show the players stats at time of play")
