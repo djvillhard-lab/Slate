@@ -27,6 +27,8 @@
     if (H.S.length) { var nx = H.S[0].t + d; if (!dhT || nx < dhAt) { clearTimeout(dhT); dhAt = nx; dhT = setTimeout(function () { dhT = null; liveRender(); }, Math.max(250, nx - now + 50)); } }
     var g = dhGame(id), v = H.v, s = H.sum && g ? dhFromSum(g, H) : null;
     if (s && (!v || s.state === "post" && v.state !== "post" || s.state === v.state && s.state === "in" && dhAhead(g, s, v))) v = s;
+    // 4.76.1 (DJ: "the score is still incorrect"): ESPN took a football score back (a flag, a replay). The delay never shows more points than the game really has
+    if (v && g && r && r.state === v.state && v.state === "in" && BX_SPORT[g.league] === "football" && r.a != null && r.h != null && (+v.a > +r.a || +v.h > +r.h)) v = Object.assign({}, v, { a: Math.min(+v.a, +r.a), h: Math.min(+v.h, +r.h) });
     if (v && v.state === "post") H.fin = true;
     return v || SC_HOLD;
   }
@@ -60,8 +62,10 @@
     return dhSumNow(g.id);
   }
   function dhSumNow(id) {
-    var H = DH[id]; if (!H) return null; var p = dhDue(H.B, fdDelay(id) * 1000); if (!p || p.sig === H.sig) return H.sum;
-    H.sig = p.sig; H.raw = p.sum; H.sum = dhClean((dhGame(id) || {}).league, p.sum); return H.sum;
+    var H = DH[id]; if (!H) return null; var p = dhDue(H.B, fdDelay(id) * 1000), g = dhGame(id) || {}, nw = (H.B[H.B.length - 1] || {}).sum; if (p && p.sig !== H.sig) { H.sig = p.sig; H.raw = p.sum; H.sum = dhClean(g.league, p.sum); H.nw = null; }
+    // points ESPN has taken back since come off this copy too (fdFresh, 145-live-feed.js)
+    if (nw && nw !== H.nw && H.sum) { H.nw = nw; H.sum = fdFresh(g, H.sum, nw); }
+    return H.sum;
   }
   // a copy cut back to an earlier play still carries ESPN's newest player numbers for the feed to sort out: the other pages get the ones from back then
   function dhClean(lg, sum) {

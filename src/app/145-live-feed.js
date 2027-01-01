@@ -39,7 +39,7 @@
   // ESPN goes back and corrects a play's words or a player's numbers with nothing else moving: one number for all of them, so the page redraws then too
   function fdMark(sum) {
     var h = 7, add = function (s) { s = String(s || ""); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; }, dr = sum.drives || {};
-    (dr.previous || []).concat(dr.current ? [dr.current] : [], [{ plays: sum.plays || [] }]).forEach(function (d) { (d.plays || []).forEach(function (p) { var E = p.end || {}; add(p.text); add(p.statYardage); add(E.possessionText); add(E.shortDownDistanceText); }); });
+    (dr.previous || []).concat(dr.current ? [dr.current] : [], [{ plays: sum.plays || [] }]).forEach(function (d) { (d.plays || []).forEach(function (p) { var E = p.end || {}; add(p.text); add(p.statYardage); add((p.scoringPlay ? "s" : "") + (p.type || {}).text); add(E.possessionText); add(E.shortDownDistanceText); }); });
     ((sum.boxscore || {}).players || []).forEach(function (t) { (t.statistics || []).forEach(function (gr) { (gr.athletes || []).forEach(function (r) { add((r.athlete || {}).id); add((r.stats || []).join(",")); }); }); });
     return h;
   }
@@ -151,12 +151,21 @@
   // after the play (a replay review, the extra point, points changing) is not taken early: it waits its turn.
   function fdFresh(g, sum, last) {
     var dr = sum.drives; if (BX_SPORT[g.league] !== "football" || !dr || !last || last === sum || !last.drives) return sum;
+    fdTrue(sum); fdTrue(last);  // a flag ESPN has only written into the words so far counts too
     var by = {}, n = 0, LATE = /review|challeng|REVERSED|CALL |kick attempt|extra point|TWO-POINT|(?:pass|rush|run) attempt|Injury Update/gi, late = function (t) { return (String(t || "").match(LATE) || []).length; }, ds = function (x) { return (x.previous || []).concat(x.current ? [x.current] : []); };
     ds(last.drives).forEach(function (x) { (x.plays || []).forEach(function (p) { if (p.id) by[p.id] = p; }); });
-    var one = function (x) { if (!x || !x.plays) return x; var hit = false, ps = x.plays.map(function (p) {
-      var q = by[p.id]; if (!q || !q.text || (q.text === p.text && q.statYardage === p.statYardage) || q.awayScore !== p.awayScore || q.homeScore !== p.homeScore || !q.scoringPlay !== !p.scoringPlay || late(q.text) > late(p.text)) return p;
+    var cut = false, one = function (x) { if (!x || !x.plays) return x; var hit = false, ps = x.plays.map(function (p) {
+      // points ESPN has taken back since (a flag, a replay) come off now, on this play and the ones after it: nothing to spoil, and the delay no longer shows a touchdown that didn't count
+      var q = by[p.id]; if (q && p.awayScore != null && q.awayScore != null && (p.scoringPlay && !q.scoringPlay || Number(q.awayScore) + Number(q.homeScore) < Number(p.awayScore) + Number(p.homeScore)) && Number(q.awayScore) <= Number(p.awayScore) && Number(q.homeScore) <= Number(p.homeScore)) {
+        hit = true; n++; cut = true; return Object.assign({}, p, { text: q.text || p.text, type: q.type || p.type, statYardage: q.statYardage, scoringPlay: q.scoringPlay, scoringType: q.scoringType, pointAfterAttempt: q.pointAfterAttempt, awayScore: q.awayScore, homeScore: q.homeScore, r6: q.r6, gone: q.gone || (p.scoringPlay && !q.scoringPlay ? { why: "pen" } : undefined), end: q.end || p.end, isTurnover: q.isTurnover }); }
+      if (!q || !q.text || (q.text === p.text && q.statYardage === p.statYardage) || q.awayScore !== p.awayScore || q.homeScore !== p.homeScore || !q.scoringPlay !== !p.scoringPlay || late(q.text) > late(p.text)) return p;
       hit = true; n++; return Object.assign({}, p, { text: q.text, statYardage: q.statYardage, type: q.type || p.type, end: q.end || p.end, isTurnover: q.isTurnover }); }); return hit ? Object.assign({}, x, { plays: ps }) : x; };
-    var out = Object.assign({}, sum, { drives: Object.assign({}, dr, { previous: (dr.previous || []).map(one), current: one(dr.current) }) }); return n ? out : sum;
+    var out = Object.assign({}, sum, { drives: Object.assign({}, dr, { previous: (dr.previous || []).map(one), current: one(dr.current) }) }); if (!n) return sum; if (!cut) return out;
+    // the drive's result and the score in the bar go with them
+    var ps2 = fxPlays(out).filter(function (p) { return p.awayScore != null; }), l2 = ps2[ps2.length - 1], c0 = ((sum.header || {}).competitions || [])[0]; out.trueN = 0;
+    out.drives.previous = out.drives.previous.map(function (d) { var td = /Touchdown|Field Goal/i.test(d.displayResult || "") && !(d.plays || []).some(function (p) { return p.scoringPlay; }); return td ? Object.assign({}, d, { displayResult: "", isScore: false }) : d; });
+    if (l2 && c0) out.header = Object.assign({}, sum.header, { competitions: [Object.assign({}, c0, { competitors: (c0.competitors || []).map(function (k) { var v = Number(l2[k.homeAway === "home" ? "homeScore" : "awayScore"]); return Number(k.score) > v ? Object.assign({}, k, { score: String(v) }) : k; }) })] });
+    return fdBoxTd(fdTrue(out));
   }
   // puts the newest update that is old enough on the page; true when what's shown changed. It never steps backwards: after the delay
   // is turned up, the page holds where it is until the game catches up
@@ -411,6 +420,11 @@
     var lead = function (P, k, x) { if (P) out.ps.push({ P: P, k: k, x: x || "" }); }, back = fdBack(src, ix, ty, offTid), far = back && back.y ? back.y + "-yd return" + (/touchdown/i.test(ty) ? " TD" : "") : "";
     var pick = function () { var q = b || back && back.P; if (q && a && q.id === a.id) q = null; lead(q, "interceptions", far); lead(a, "passing"); out.def = true; };  // the man who made the play first (DJ, Jan 1, 2027)
     if (/^(End Period|End of Half|End of Game|Two-minute warning|Official Timeout|Timeout|End of Regulation)/i.test(ty)) { out.note = true; out.title = /two-minute/i.test(ty) ? "Two-minute warning" : /timeout/i.test(ty) ? (/official/i.test(ty) ? "TV timeout" : "Timeout" + ((m = /Timeout #\d+ by ([A-Z]{2,4})/i.exec(tx)) ? " " + m[1] : "")) : tx.replace(/^END /, "End of ").replace(/QUARTER/i, "quarter").replace(/HALF/i, "half").replace(/GAME/i, "game"); return out; }
+    // a touchdown that a flag took away says so, whatever type ESPN files it under
+    if (/TOUCHDOWN nullified/i.test(tx.split("(Original Play:")[0]) && !/REVERSED/.test(tx)) {
+      m = /PENALTY on ([A-Z]{2,4})(?:-(?:[A-Z][a-z]{0,2}\.)+ ?([^,]+))?, ([^,]+),/.exec(tx); var cm = m ? null : /PENALTY ([A-Z][A-Za-z&'\-]*) +([A-Za-z][A-Za-z:\/ \-]*?) *(?:\((?:#\d+ )?(?:[A-Z][A-Za-z]{0,2}\. ?)*([^)]*)\) *)?(?:\d+ yards?|offsetting|from|$)/.exec(tx);
+      var fl = m ? m[3] : cm ? cm[2] : ""; fl = fdPenShort(fl.replace(/^(Offensive|Defensive) /i, "").replace(/^UN[SR]: /, "")); fl = fl.charAt(0).toLowerCase() + fl.slice(1);
+      out.title = "Touchdown called back" + (fl ? ": " + fl + (m || cm ? " on " + (m ? m[2] || fdAb(m[1]) : cm[3] || cm[1]).replace(/,? (?:Jr|Sr|II|III|IV|V)\.?$/, "") : "") : ""); out.noTeam = true; out.back = true; return out; }
     if (/Passing Touchdown/i.test(ty)) { out.kind = "score"; out.title = "TD: " + (a && b ? ln(a) + " to " + ln(b) + ", " : "pass, ") + ya(y); lead(a, "passing"); lead(b, "receiving"); }
     else if (/Rushing Touchdown/i.test(ty)) { out.kind = "score"; out.title = "TD: " + (a ? ln(a) + " run, " : "run, ") + ya(y); lead(a, "rushing"); }
     else if (/Touchdown/i.test(ty)) { out.kind = "score"; out.title = /interception/i.test(ty) ? "Pick six!" : /fumble/i.test(ty) ? "Fumble return touchdown!" : /punt|kick/i.test(ty) ? "Return touchdown!" : "Touchdown!"; if (/interception/i.test(ty)) pick(); else { if (back) { out.teamP = back.P; lead(back.P, "return", (back.y ? back.y + "-yd " : "") + (/fumble/i.test(ty) ? "fumble" : /block/i.test(ty) ? "blocked kick" : /punt/i.test(ty) ? "punt" : "kickoff") + (back.y ? " return TD" : " recovery TD")); } if (/fumble/i.test(ty)) out.def = true; } }
@@ -438,8 +452,10 @@
   // "Cuts it to 3", "Caps an 8-play, 75-yard drive in 4:12", "Allen's 2nd TD pass today", "Longest play of the game".
   var FD_FLAIR_FOOT = true;  // DJ chose basketball first (Nov 26), then "Every sport" the same day (3.165.0): football's banner, field tracer and story line are on
   function fdPoss(n) { n = String(n || ""); return n + (/s$/i.test(n) ? "'" : "'s"); }
-  function fdStory(drives, g, sideOf, ix) {
+  function fdStory(drives, g, sideOf, ix, then) {
     var out = {}, pa = 0, ph = 0, cnt = {}, best = 0, bump = function (k) { cnt[k] = (cnt[k] || 0) + 1; return cnt[k]; };
+    // the same count as the player's line under the play (4.70.0, DJ: "Carr's 2nd TD pass today" sat beside 4 TD)
+    var nth = function (k, pid, P, c, f) { var v = ((((then || {}).at || {})[pid] || {})[P.id] || {})[c] || {}; cnt[k + P.id] = Math.max((cnt[k + P.id] || 0) + 1, v[f] || 0); return cnt[k + P.id]; };
     var ln = function (P) { return P ? String(P.name).split(" ").slice(1).join(" ").replace(/\s+(Jr|Sr|II|III|IV|V)\.?$/, "") || P.name : ""; };
     var other = function (sd) { return sd === "away" ? "home" : sd === "home" ? "away" : ""; };
     var snap = function (p) { return /^Rush|^Pass|Sack|Interception|Fumble/i.test(String((p.type || {}).text || "")) && !/no play/i.test(String(p.text || "")); };
@@ -460,10 +476,10 @@
           var dm = /(\d+) plays?, (-?\d+) yards?, (\d+:\d\d)/.exec(String(d.description || ""));
 
           var P0 = (rd.ps[0] || {}).P, P1 = (rd.ps[1] || {}).P, n;
-          if (/Passing Touchdown/i.test(ty) && P0) { n = bump("ptd" + P0.id); if (n >= 2) st.lines.push(fdPoss(ln(P0)) + " " + ordN(n) + " TD pass today"); }
-          if (/Passing Touchdown/i.test(ty) && P1) { n = bump("rtd" + P1.id); if (n >= 2) st.lines.push(fdPoss(ln(P1)) + " " + ordN(n) + " TD catch today"); }
-          if (/Rushing Touchdown/i.test(ty) && P0) { n = bump("utd" + P0.id); if (n >= 2) st.lines.push(fdPoss(ln(P0)) + " " + ordN(n) + " rushing TD today"); }
-          if (/Field Goal Good/i.test(ty) && P0) { n = bump("fg" + P0.id); if (n >= 2) st.lines.push(fdPoss(ln(P0)) + " " + ordN(n) + " field goal today"); }
+          if (/Passing Touchdown/i.test(ty) && P0) { n = nth("ptd", pid, P0, "passing", "td"); if (n >= 2) st.lines.push(fdPoss(ln(P0)) + " " + ordN(n) + " TD pass today"); }
+          if (/Passing Touchdown/i.test(ty) && P1) { n = nth("rtd", pid, P1, "receiving", "td"); if (n >= 2) st.lines.push(fdPoss(ln(P1)) + " " + ordN(n) + " TD catch today"); }
+          if (/Rushing Touchdown/i.test(ty) && P0) { n = nth("utd", pid, P0, "rushing", "td"); if (n >= 2) st.lines.push(fdPoss(ln(P0)) + " " + ordN(n) + " rushing TD today"); }
+          if (/Field Goal Good/i.test(ty) && P0) { n = nth("fg", pid, P0, "kicking", "fgm"); if (n >= 2) st.lines.push(fdPoss(ln(P0)) + " " + ordN(n) + " field goal today"); }
         } else if (rd.kind === "turn" && offSd && !noPlay) {
           var ds = other(offSd); st.ban = { sd: ds, word: /interception/i.test(ty) ? "Interception" : /\bmuff/i.test(tx) ? "Muffed " + (/kickoff|kicks /i.test(ty + tx) ? "kickoff" : "punt") : /block/i.test(ty) ? "Blocked " + (/punt/i.test(ty) ? "punt" : "kick") : /fumble/i.test(ty + tx) ? "Fumble" : "Turnover", sub: short(g, ds) + " ball" };
           var nt = bump("tk" + ds); if (nt >= 2) st.lines.push(fdPoss(short(g, ds)) + " " + ordN(nt) + " takeaway today");
@@ -785,6 +801,55 @@
       });
     });
   }
+  // 4.76.1 (DJ, Jan 1, 2027: "A penalty taking away a touchdown needs to be quicker about removing the touchdown banner"): ESPN writes the flag or the replay into the play minutes
+  // before it takes the touchdown and the points back. fdGone reads that text: "pen" (a flag on the scoring team took it away), "rev" (a replay did), or "" (it stands, or we can't be
+  // sure: a declined or defensive foul, a dead-ball foul, a foul marked off on the try or the kickoff, or any text that already has the try in it)
+  function fdGone(p, mine, codes) {
+    var t = String(p.text || "").replace(/\s+/g, " "), k = t.lastIndexOf("the play was REVERSED"), now = k >= 0 ? t.slice(k) : t, o = t.indexOf("(Original Play:"), m;
+    if (k >= 0 && !/TOUCHDOWN/.test(now) && /TOUCHDOWN/.test(t)) return "rev";
+    if (o > 0) { now = t.slice(0, o); if (/CALL OVERTURNED/.test(now) && !/TOUCHDOWN/.test(now) && /TOUCHDOWN/.test(t.slice(o))) return "rev"; }
+    if (/TOUCHDOWN nullified/i.test(now)) return "pen";
+    var at = now.indexOf("TOUCHDOWN"); if (at < 0 || /extra point|TWO-POINT|(?:kick|rush|pass|run) attempt|KICK\)|conversion/i.test(now)) return "";
+    var TM = function (a) { a = fdAb(a); return a === "WAS" ? "WSH" : a === "LA" ? "LAR" : a; }, LIVE = /holding|illegal (?:block|formation|shift|motion|forward)|pass interference|ineligible|chop|clip|block in the back/i, DEAD = /unsportsmanlike|unnecessary|\bUN[SR]\b|taunting|disqualif|false start|delay of game|encroach|neutral zone/i, FS = /false start/i, S = p.start || {}, y0 = Number(S.yardsToEndzone), spot = Number((/(\d+)$/.exec(String(S.possessionText || "")) || [])[1]), after = now.slice(at), same = function (a, b) { a = String(a).toLowerCase().replace(/[^a-z]/g, ""); b = String(b).toLowerCase().replace(/[^a-z]/g, ""); return !!a && !!b && (a.indexOf(b) === 0 || b.indexOf(a) === 0); };
+    var re = /PENALTY on ([A-Z]{2,4})(?:-[^,]+)?, ([^,]+), \d+ yards?, enforced at (?:[A-Z]{2,4} )?(\d+)/g; while ((m = re.exec(after))) if (mine && TM(m[1]) === TM(mine) && !DEAD.test(m[2])) return "pen";
+    var into = (/to the ([A-Za-z&'\- ]+?) ?00\b[^#]*$/.exec(now.slice(0, at)) || [])[1]; if (!into) return "";
+    re = /PENALTY ([A-Z][A-Za-z&'\-]*) +([A-Za-z][A-Za-z:\/ \-]*?) *(?:\((?:#\d+ )?[^)]*\) *)?(\d+) yards? from ([A-Za-z&'\- ]+?) ?0?(\d+) to /g;
+    while ((m = re.exec(after))) if (!same(m[1], into) && (codes || []).some(function (c) { return same(c, m[1]); }) && (!DEAD.test(m[2]) || FS.test(m[2]) && Number(m[5]) === spot && spot !== 3) && (Number(m[5]) === spot || LIVE.test(m[2]) || Number(m[5]) !== 35 && Number(m[5]) !== 3)) return "pen";
+    return "";
+  }
+  // takes those touchdowns down everywhere at once: the play reads the way ESPN ends up writing it, so the banner, tags, stats and See the play go with it
+  function fdUndo(P, seen, head) {
+    var ab = {}, codes = null; (head.competitors || []).forEach(function (k) { ab[String((k.team || {}).id || "")] = (k.team || {}).abbreviation; });
+    P.forEach(function (p, i) {
+      var ty = String((p.type || {}).text || ""); if (p.gone || !p.scoringPlay || !(/Touchdown/i.test(ty) || /touchdown/i.test((p.scoringType || {}).name || "")) || !/PENALTY|REVERSED|OVERTURNED|nullified/i.test(p.text || "")) return;
+      var off = String(((p.start || {}).team || {}).id || ""), ret = /interception|fumble|punt|kick|block/i.test(ty), me = Object.keys(ab).filter(function (t) { return ret ? t !== off : t === off; })[0];
+      if (!codes) { codes = {}; P.forEach(function (q) { String(q.text || "").replace(/(?:to the|at|from) ([A-Za-z&'\-]+(?: [A-Z][A-Za-z]+)?) ?\d\d\b/g, function (_, c) { codes[c] = 1; }); }); codes = Object.keys(codes); }
+      var why = fdGone(p, ab[me], codes); if (!why) return;
+      var t = String(p.text), now = t, x, was = i ? P[i - 1] : null, R = function (q) { return q.r6 || q; }, set = { scoringPlay: false, scoringType: null, pointAfterAttempt: null, gone: { why: why } };
+      if (why === "pen") { set.text = /nullified/i.test(t) ? t : t.replace(/TOUCHDOWN(?![\s\S]*TOUCHDOWN)/, "TOUCHDOWN nullified by penalty"); set.type = { text: "Penalty" }; }
+      else { now = t.indexOf("(Original Play:") > 0 ? t.slice(0, t.indexOf("(Original Play:")) : t.slice(t.lastIndexOf("the play was REVERSED"));
+        set.type = { text: / pass incomplete/.test(now) ? "Pass Incompletion" : /INTERCEPTED|pass intercepted/.test(now) ? "Pass Interception Return" : /sacked/.test(now) ? "Sack" : / pass /.test(now) ? "Pass Reception" : / punts? /.test(now) ? "Punt Return" : / kick(?:s|off) /.test(now) ? "Kickoff" : "Rush" };
+        x = /for (loss of )?(-?\d+) yards?( loss)?/.exec(now); set.statYardage = / pass incomplete/.test(now) || !x ? 0 : Number(x[2]) * (x[1] || x[3] ? -1 : 1); set.isTurnover = /Interception/.test(set.type.text); }
+      ["awayScore", "homeScore"].forEach(function (k) { var d = Number(R(p)[k]) - (was ? Number(R(was)[k]) : 0); if (d >= 6) { set.gone.k = k; set.gone.hi = Number(R(p)[k]); set.gone.d = d > 8 ? 6 : d; } });
+      (seen[p.id || p.sequenceNumber] || [p]).forEach(function (q) { Object.assign(q, set); });
+    });
+  }
+  // ...and the points: on the play, on the plays after it until ESPN takes them back itself, and on ESPN's own score for the game
+  function fdUnscore(P, head) {
+    P.forEach(function (p, i) {
+      var G = p.gone; if (!G || !G.k) return; var on = true, a = Number((p.r6 || p)[G.k]); if (a < G.hi) return;
+      for (var j = i, O = G.k === "homeScore" ? "awayScore" : "homeScore", w = null; j < P.length; j++) { var q = P[j], R = q.r6 || q, v = Number(R[G.k]), o = Number(R[O]);
+        // ESPN took the points back, or took them back and this side has scored again since
+        if (v < G.hi || j > i && q.scoringPlay && !q.gone && v < G.hi + 3 && o === w && /Touchdown/i.test((q.type || {}).text || "")) { on = false; break; } w = o; q[G.k] = v - G.d; }
+      if (on) (head.competitors || []).forEach(function (c) { if ((c.homeAway === "home") === (G.k === "homeScore") && !c.un && Number(c.score) >= G.hi) { c.un = 1; c.score = String(Number(c.score) - G.d); } });
+    });
+  }
+  // a drive that lost its touchdown isn't a "Touchdown" drive
+  function fdUndrive(ds, sum) {
+    var ids = {}; ds.forEach(function (d) { var ps = d.plays || [], g = ps.filter(function (p) { return p.gone; }); g.forEach(function (p) { ids[p.id] = 1; });
+      if (g.length && /Touchdown/i.test(d.displayResult || "") && !ps.some(function (p) { return p.scoringPlay && /Touchdown/i.test((p.type || {}).text || ""); })) { d.displayResult = ""; d.isScore = false; } });
+    if (sum.scoringPlays) sum.scoringPlays = sum.scoringPlays.filter(function (q) { return !ids[q.id]; });
+  }
   function fdTrue(sum) {
     if (!sum) return sum; var dr = sum.drives || {}, ds = (dr.previous || []).concat(dr.current ? [dr.current] : []), foot = ds.length > 0, seen = {}, P = [], head = ((sum.header || {}).competitions || [])[0] || {};
     (foot ? [].concat.apply([], ds.map(function (d) { return d.plays || []; })) : sum.plays || []).forEach(function (p) { var id = p && (p.id || p.sequenceNumber); if (!id || p.awayScore == null || p.homeScore == null) return; if (seen[id]) { seen[id].push(p); return; } seen[id] = [p]; P.push(p); });
@@ -795,7 +860,7 @@
     if (hockey && reg) { var so = P.filter(function (p) { return per(p) > 4; }), gm = P.filter(function (p) { return per(p) <= 4; }), end = gm[gm.length - 1], c = { away: 0, home: 0 };
       if (so.length && end) { so.forEach(function (p) { var t = String((p.team || {}).id || ""), k = (head.competitors || []).filter(function (x) { return String((x.team || {}).id || "") === t; })[0]; if (k && /^goal$/i.test((p.type || {}).text || "")) c[k.homeAway]++; p.so = { a: c.away, h: c.home }; p.awayScore = end.awayScore; p.homeScore = end.homeScore; }); P = gm; } }
     var was = P.map(function (p) { return [p.awayScore, p.homeScore]; });
-    if (foot) fdSix(P);
+    if (foot) { fdUndo(P, seen, head); fdSix(P); fdUnscore(P, head); fdUndrive(ds, sum); }
     ["awayScore", "homeScore"].forEach(function (k) {
       var v = P.map(function (p) { return Number(p[k]) || 0; }); if (!v.some(function (n, i) { return i && n < v[i - 1]; })) return;
       var len = [], from = [], e = 0, i, j, b, ok = {}, last = 0; for (i = 0; i < v.length; i++) { b = -1; for (j = i - 1; j >= 0; j--) if (v[j] <= v[i] && (b < 0 || len[j] > len[b])) b = j; from[i] = b; len[i] = b < 0 ? 1 : len[b] + 1; if (len[i] >= len[e]) e = i; }
@@ -821,6 +886,10 @@
     if (!ds.length && sum.plays) ds = [{ plays: sum.plays }];  // basketball: one flat list of plays
     ds.forEach(function (d) { (d.plays || []).forEach(function (pl) { if (pl.awayScore != null && pl.homeScore != null) p = { a: Number(pl.awayScore), h: Number(pl.homeScore), so: pl.so }; }); });
     FD.hold = FD.hold || {};
+    // 4.76.1 (DJ: "the score is still incorrect"): ESPN's score was up at the plays' score and has come back down. It took points back, so the lower score shows at once, no waiting
+    var tk = id + (sum === FD.sum ? "" : "~"), top = (FD.top = FD.top || {})[tk] = (FD.top[tk] || []).filter(function (x) { return Date.now() - x.at < 600000; }), fell = p && !p.so && p.a >= hd.a && p.h >= hd.h && p.a + p.h > hd.a + hd.h && top.some(function (x) { return x.a === p.a && x.h === p.h; });
+    if (!top.length || top[top.length - 1].a !== hd.a || top[top.length - 1].h !== hd.h) top.push({ a: hd.a, h: hd.h, at: Date.now() });
+    if (fell) { delete FD.hold[id]; return hd; }
     if (p && p.so && ((comp.status || {}).type || {}).state === "in") { delete FD.hold[id]; return p; }  // a shootout: the game's score stands until it's over
     if (!p || p.so || (p.a === hd.a && p.h === hd.h)) { delete FD.hold[id]; return hd; }
     var key = hd.a + "-" + hd.h, H = FD.hold[id]; if (!H || H.k !== key) H = FD.hold[id] = { k: key, at: Date.now() };
@@ -1092,7 +1161,8 @@ function renderFeed(fromPoll) {
     var ix = fdIndex(sum), drives = [], byId = {};
     var dr = sum.drives || {}; (dr.previous || []).concat(dr.current ? [dr.current] : []).forEach(function (d) { if (!d || !d.id) return; if (byId[d.id] != null) drives[byId[d.id]] = d; else { byId[d.id] = drives.length; drives.push(d); } });
     var allPlays = []; drives.forEach(function (d) { (d.plays || []).forEach(function (p2) { allPlays.push(p2); }); });
-    var tags = fdTags(allPlays, sum, g, sideOf), story = {}; if (FD_FLAIR_FOOT) { try { story = fdStory(drives, g, sideOf, ix); } catch (e) { story = {}; } }
+    var then = null; try { then = fdThen(sum.allPlays || allPlays, ix, st.state !== "post", g.league === "cfb"); } catch (e) { then = null; }
+    var tags = fdTags(allPlays, sum, g, sideOf), story = {}; if (FD_FLAIR_FOOT) { try { story = fdStory(drives, g, sideOf, ix, then); } catch (e) { story = {}; } }
     var last = allPlays[allPlays.length - 1] || null, over = st.state === "post";
     // possession and the spot: the latest play's end (a score or kickoff leaves no down to show)
     var spot = null; for (var j = allPlays.length - 1; j >= 0 && !spot; j--) { var e = allPlays[j].end || {}; if (e.possessionText || e.yardLine != null) spot = { e: e, p: allPlays[j] }; }
@@ -1166,7 +1236,6 @@ function renderFeed(fromPoll) {
     // 3.69.1 (DJ): the Scoring button shows only the scoring plays (all of them, under their drives)
     var scOnly = !!FD.scOnly, isScore = function (p) { return fdRead(p, ix).kind === "score" || FD.scBig && !!(story[String(p.id || p.sequenceNumber || "")] || {}).ban; };  // scBig: "Scores + big plays" (157-feed-filter.js)
     var list = el("div", "fd-list"), shown = 0, cap = scOnly ? 1e9 : 8 * (1 + (+FD.more || 0)), fresh = FD.seen ? FD.seen : null, seenNow = {};
-    var then = null; try { then = fdThen(sum.allPlays || allPlays, ix, !over, g.league === "cfb"); } catch (e) { then = null; }
     fdFzStart(g);
     for (var fzd = drives.length - 1; fzd >= 0; fzd--) { var fzp = drives[fzd].plays || []; for (var fzi = fzp.length - 1; fzi >= 0; fzi--) { var fzid = String(fzp[fzi].id || fzp[fzi].sequenceNumber || ""); if (!fzid) continue; try { fdRead(fzp[fzi], ix).ps.forEach(function (o) { fdFzMark(String(o.P.id || o.P.name || ""), fzid); }); } catch (e) {} } }
     for (var di = drives.length - 1; di >= 0 && shown < cap; di--) {

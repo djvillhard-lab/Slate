@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<!-- Built by build.py from src/. Don't edit this file: edit src/, then run python3 build.py (sha 3252a159b3fd) -->
+<!-- Built by build.py from src/. Don't edit this file: edit src/, then run python3 build.py (sha 59b0f1855a8b) -->
 <html lang="en" data-look="dark">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-kLasNc05K711sdyv4zFVPtMrOZuAvbgkE9xoS/0MtmQ=' 'sha256-rN1DBFf/TLMdR7RC0ZWlMbL63OldXn1PiGblSbVnFgs=' 'sha256-gXKeQfLeXLsrqFK6PRwZ+VlFVNYKPcQvhdFCMtBPnZc=' 'sha256-nr9auZh+oUUEndGNaKsBYTVuz3K8LiiBr+DUKt2Sr0A=' 'sha256-WsmwAQQdjUos0qpXeuGgILnGV5tRw6ECouPFsxg/z8g=' 'sha256-pKfPxEg12ygoUPnO7dY4Uj25pnxvSJaYpINpwzsSdqk=' 'sha256-EmT+DNd0aav8fY/eXkVJsvmZwclIjcrd2iSBULmin0s=' 'sha256-ZJ5JxGESzvy82ztzxh8bEH8jGEn7Ko9joZwUlZCx7rQ=' 'sha256-+g25kvSpo/sF1wKJNVBldSRP+eNa7kbrSPWqqyLzqgY='">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-kLasNc05K711sdyv4zFVPtMrOZuAvbgkE9xoS/0MtmQ=' 'sha256-rN1DBFf/TLMdR7RC0ZWlMbL63OldXn1PiGblSbVnFgs=' 'sha256-aylfdBxETwi21mHRfk4PKHaJPDpUHrEVuq6opcl1TSk=' 'sha256-MDmcwAi7L2ix1oA1jtCkKAyL1GiUDGzUkRbZWeDahW0=' 'sha256-WsmwAQQdjUos0qpXeuGgILnGV5tRw6ECouPFsxg/z8g=' 'sha256-pKfPxEg12ygoUPnO7dY4Uj25pnxvSJaYpINpwzsSdqk=' 'sha256-EmT+DNd0aav8fY/eXkVJsvmZwclIjcrd2iSBULmin0s=' 'sha256-ZJ5JxGESzvy82ztzxh8bEH8jGEn7Ko9joZwUlZCx7rQ=' 'sha256-/cKMh4oBdTYIYVTQLpY4XoCO5dBIrPHQt++519mRyfA='">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#121821">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -105,8 +105,8 @@ var known=(function(){try{return localStorage.getItem("slate-user");}catch(e){re
 if(!w||!w.wrong)return;forgetInApp();try{localStorage.removeItem("slate-pass");localStorage.removeItem("slate-user");}catch(e){}try{sessionStorage.setItem("slate-gate-msg","That passcode didn't work. Check it and try again.");}catch(e){}location.reload();});if(!known)ready=Promise.race([check,new Promise(function(res){setTimeout(res,6000);})]);}else{try{localStorage.removeItem("slate-user");}catch(e){}}
 var db={doc:doc,collection:function(c){return{doc:function(id){return doc(c+"/"+id);}};}};var user={id:function(){return Promise.resolve("dj");},isOwner:function(){return Promise.resolve(!!pass());}};window.claude={use:function(k){return ready.then(function(){return k==="db"?db:k==="user"?user:null;});}};})();
 </script>
-<script>window.SLATE_CHANGES = "## 4.76.0 (Jan 1, 2027)\nTestFlight: 4.52.0, no new build (web only)\n\nSoccer Live feed: tap a player for the whole match (DJ's pick, the last of five soccer ideas).\n- Tapping a player on a play already showed only that player's plays. Now the numbers are on top too: passes completed, final-third passes, dribbles, tackles, duels, shots set up, expected goals and more.\n- They are ESPN's own numbers, up to eight, and anything at zero is left out. They refresh while the match is on.\n- With a delay on, they're counted up to the newest play you see, so they can't give anything away.\n\n";</script>
-<script>window.SLATE_BUILD = "20270101144856";
+<script>window.SLATE_CHANGES = "## 4.76.1 (Jan 1, 2027)\nTestFlight: 4.52.0, no new build (web only)\n\nFootball Live feed: a touchdown that gets called back comes down right away (DJ: \"A penalty taking away a touchdown needs to be quicker about removing the touchdown banner\", \"And the score is still incorrect\").\n- As soon as the flag or the replay is in ESPN's words, the play reads \"Touchdown called back: holding on Gilbert\". The banner, the points, the tags, the clip and the touchdown in the players' stats go with it. ESPN itself took a minute or more.\n- The score can drop at once on every page. Slate no longer waits up to 90 seconds when ESPN takes points back, and a game on a delay no longer replays a touchdown that didn't count.\n- A touchdown stands when the flag is declined, on the defense, after the play, or marked off on the extra point or kickoff.\n- \"Carr's 2nd TD pass today\" now uses the same count as the stats line beside it.\n\n";</script>
+<script>window.SLATE_BUILD = "20270101145442";
 window.SLATE_PANE = (function () { try { var m = /[?&]pane=([ab])\b/.exec(location.search); return m && window.parent !== window ? m[1] : ""; } catch (e) { return ""; } })();
 (function () {
   var last = 0;
@@ -701,7 +701,7 @@ html.cu-on,html.cu-on body{overflow:hidden}.cu{position:fixed;inset:0;z-index:89
 <script>
 (function () {
 "use strict"
-var SLATE_VERSION = "4.76.0"
+var SLATE_VERSION = "4.76.1"
 var e="America/Chicago"
 var r=["St. Louis Blues","St. Louis Cardinals","Manchester United","St. Louis City SC"]
 var i={nfl:{tag:"NFL",name:"NFL",hrs:3.5},nba:{tag:"NBA",name:"NBA",hrs:2.5},nhl:{tag:"NHL",name:"NHL",hrs:2.75},mlb:{tag:"MLB",name:"MLB",hrs:3},mls:{tag:"MLS",name:"MLS",hrs:2},epl:{tag:"EPL",name:"Premier League",hrs:2},ucl:{tag:"UCL",name:"Champions League",hrs:2},uel:{tag:"UEL",name:"Europa League",hrs:2},facup:{tag:"FA",name:"FA Cup",hrs:2},laliga:{tag:"LIGA",name:"La Liga",hrs:2},seriea:{tag:"SA",name:"Serie A",hrs:2},bundesliga:{tag:"BUN",name:"Bundesliga",hrs:2},ligue1:{tag:"L1",name:"Ligue 1",hrs:2},intl:{tag:"INTL",name:"International",hrs:2},ncaaf:{tag:"CFB",name:"College Football",hrs:3.5,college:true},ncaam:{tag:"CBB",name:"College Hoops",hrs:2.25,college:true},ncaaw:{tag:"WCBB",name:"Women's Hoops",hrs:2.25,college:true},wnba:{tag:"WNBA",name:"WNBA",hrs:2.25}}
@@ -765,12 +765,12 @@ var U={busy:false,next:null,curDate:null}
 var K={busy:false,dirty:false}
 O.isOwner=true
 function localGet(){try{return JSON.parse(localStorage.getItem("lineup.local")||"{}")||{}}catch(e){return{}}}function localPut(e){try{localStorage.setItem("lineup.local",JSON.stringify(e))}catch(e){}}var J={busy:false,dirty:false}
-var _={}
 var Z={}
-try{Z=JSON.parse(localStorage.getItem("slate-moved")||"{}")||{}}catch(Op){}function mvAll(){var e=false;(O.slate&&O.slate.moved||[]).forEach(function(r){if(r&&r.ev&&JSON.stringify(Z[r.ev])!==JSON.stringify(r)){Z[r.ev]=r
+var _={}
+try{_=JSON.parse(localStorage.getItem("slate-moved")||"{}")||{}}catch(Op){}function mvAll(){var e=false;(O.slate&&O.slate.moved||[]).forEach(function(r){if(r&&r.ev&&JSON.stringify(_[r.ev])!==JSON.stringify(r)){_[r.ev]=r
 e=true}})
-if(e){Object.keys(Z).forEach(function(e){if(Date.parse(Z[e].start||Z[e].was)<Date.now()-14*864e5)delete Z[e]})
-try{localStorage.setItem("slate-moved",JSON.stringify(Z))}catch(e){}}return Z}function mvFor(e){var r=/\/sports\/([^?]+)\/scoreboard\?dates=(\d{8})(?:&|$)/.exec(e)
+if(e){Object.keys(_).forEach(function(e){if(Date.parse(_[e].start||_[e].was)<Date.now()-14*864e5)delete _[e]})
+try{localStorage.setItem("slate-moved",JSON.stringify(_))}catch(e){}}return _}function mvFor(e){var r=/\/sports\/([^?]+)\/scoreboard\?dates=(\d{8})(?:&|$)/.exec(e)
 if(!r)return null
 var i=mvAll(),o={day:r[2],off:{},add:{}},l=0
 Object.keys(i).forEach(function(e){var s=i[e],u=s.start?etDate(Date.parse(s.start)):""
@@ -1376,15 +1376,15 @@ if(r.ou)i.ou=String(r.ou)
 var o=Number(r.line)
 if(r.line!=null&&r.line!==""&&isFinite(o))i.ln=o
 if(r.kind==="ml"&&typeof Qt!=="undefined"&&Qt[r.lg||e.league])i.d3=true
-return i}catch(e){return null}}var _e=""
+return i}catch(e){return null}}var Ze=""
 function laBetsShare(){if(!I||!j||!O.isOwner||O.date!==todayInHome())return
 var e={}
 games().forEach(function(r){var i=laBetOf(r)
 if(i)e[r.id]=i})
 var r=O.date+JSON.stringify(e)
-if(r===_e||!_e&&!Object.keys(e).length)return
-_e=r
-I.doc("prefs/livebets").set({date:O.date,bets:e,updatedAt:(new Date).toISOString()}).then(null,function(){_e=""})}var Ze="",Qe=null
+if(r===Ze||!Ze&&!Object.keys(e).length)return
+Ze=r
+I.doc("prefs/livebets").set({date:O.date,bets:e,updatedAt:(new Date).toISOString()}).then(null,function(){Ze=""})}var _e="",Qe=null
 function laEndOf(e,r,i){if(!Qe||Qe.date!==O.date){Qe=null
 try{Qe=JSON.parse(localStorage.getItem("slate.widgetEnds")||"null")}catch(e){}if(!Qe||Qe.date!==O.date)Qe={date:O.date,live:{},end:{}}}var o=String(e.id),l=false
 if(r==="in"&&!Qe.live[o]){Qe.live[o]=1
@@ -1413,8 +1413,8 @@ var l=i.filter(past).sort(function(e,r){return(r.t||0)-(e.t||0)}).slice(0,12-o.l
 if(!o.some(function(e){return e.s==="pre"})){l.forEach(function(e,r){e.r=100+r})
 o.concat(l).forEach(function(e){if(e.s==="post"&&e.t)e.e=e.t+86400})}i=o.concat(l)
 var s=JSON.stringify(i)
-if(s===Ze)return
-Ze=s
+if(s===_e)return
+_e=s
 nativePost({t:"slate",date:O.date,at:Math.floor(Date.now()/1e3),games:i})}function laLogo(e,r){try{var i=logoSeg(e[r+"Logo"])
 if(i)return i
 var o=teamLook(e[r])
@@ -1737,6 +1737,7 @@ ct=h
 ut=setTimeout(function(){ut=null
 liveRender()},Math.max(250,h-l+50))}}var m=dhGame(e),b=r.v,w=r.sum&&m?dhFromSum(m,r):null
 if(w&&(!b||w.state==="post"&&b.state!=="post"||w.state===b.state&&w.state==="in"&&dhAhead(m,w,b)))b=w
+if(b&&m&&o&&o.state===b.state&&b.state==="in"&&jn[m.league]==="football"&&o.a!=null&&o.h!=null&&(+b.a>+o.a||+b.h>+o.h))b=Object.assign({},b,{a:Math.min(+b.a,+o.a),h:Math.min(+b.h,+o.h)})
 if(b&&b.state==="post")r.fin=true
 return b||De}function dhAhead(e,r,i){return(r.p||0)===(i.p||0)&&r.ck===i.ck&&jn[e.league]!=="baseball"?(r.a||0)+(r.h||0)>(i.a||0)+(i.h||0):fastLiveAhead(e,r,i)}function dhFromSum(e,r){if(r.fromS===r.sum)return r.from
 r.fromS=r.sum
@@ -1762,12 +1763,12 @@ if(p||h)try{fdCatchUp(e,r,s,p,l)}catch(e){}if(!s.length||s[s.length-1].sig!==u)s
 if(s.length>40)s.splice(0,s.length-40)
 return dhSumNow(e.id)}function dhSumNow(e){var r=dt[e]
 if(!r)return null
-var i=dhDue(r.B,fdDelay(e)*1e3)
-if(!i||i.sig===r.sig)return r.sum
-r.sig=i.sig
+var i=dhDue(r.B,fdDelay(e)*1e3),o=dhGame(e)||{},l=(r.B[r.B.length-1]||{}).sum
+if(i&&i.sig!==r.sig){r.sig=i.sig
 r.raw=i.sum
-r.sum=dhClean((dhGame(e)||{}).league,i.sum)
-return r.sum}function dhClean(e,r){if(!r.held)return r
+r.sum=dhClean(o.league,i.sum)
+r.nw=null}if(l&&l!==r.nw&&r.sum){r.nw=l
+r.sum=fdFresh(o,r.sum,l)}return r.sum}function dhClean(e,r){if(!r.held)return r
 var i=Object.assign({},r),o=Object.assign({},((r.header||{}).competitions||[])[0]),l=o.status||{},s=l.type||{}
 i.boxscore=(r.boxWas||{}).boxscore||{}
 delete i.allPlays
@@ -2252,9 +2253,9 @@ render()}})
 var Ut={v:2,tvg:1,favorites:true,players:true,events:true,after:0,max:0,by:{ncaaf:{ranked:"both"},ncaam:{ranked:"both"}}}
 var Kt=/(classic|tournament|invitational|showcase|challenge|rivalry|cup|bowl|final|playoff|championship|derby|world series|battle|clash|tip-off|tipoff|opener)/i
 function isEvent(e){return!!(e.note&&Kt.test(e.note)&&!/group (play|stage)/i.test(e.note))}function eventKey(e){return String(e.note||"").split(" - ")[0].trim()}var Jt=/\b(acc|sec|big ten|big 12|big east|pac-12|a-10|atlantic 10|aac|american athletic|mountain west|wcc|west coast|mvc|missouri valley|mac|sun belt|c-usa|conference usa|horizon|summit|big sky|big west|caa|coastal athletic|colonial|ivy|patriot|swac|meac|ohio valley|asun|southland|southern|northeast|america east|maac|wac)\b.*\b(tournament|championship)/i
-var _t={ncaaf:"College football",ncaam:"Men's college hoops",ncaaw:"Women's college hoops",nfl:"NFL",nba:"NBA",nhl:"NHL",mlb:"MLB",wnba:"WNBA",soccer:"Soccer"}
-var Zt={"ncaaf:cfp":"College Football Playoff","ncaaf:bowls":"Bowl games","ncaaf:confchamp":"Conference championships","ncaaf:classics":"Rivalries and classics","ncaam:ncaa":"NCAA Tournament","ncaam:post":"NIT, Crown and other postseason","ncaam:conftourn":"Conference tournaments","ncaam:challenges":"Conference challenges","ncaam:mte":"Holiday tournaments and classics","ncaaw:ncaa":"NCAA Tournament","ncaaw:post":"WBIT, WNIT and other postseason","ncaaw:conftourn":"Conference tournaments","ncaaw:challenges":"Conference challenges","ncaaw:mte":"Holiday tournaments and classics","nfl:sb":"Super Bowl","nfl:playoffs":"Playoffs","nfl:other":"Special games","nba:cup":"NBA Cup","nba:playoffs":"Play-in and playoffs","nba:other":"Special games","nhl:outdoor":"Outdoor and special games","nhl:playoffs":"Playoffs","nhl:other":"Special games","mlb:playoffs":"Postseason","mlb:other":"Special games","wnba:playoffs":"Playoffs","wnba:other":"Special games","soccer:finals":"Finals","soccer:cups":"Cup ties and derbies"}
-function evSport(e){return Qt[e]?"soccer":_t[e]?e:"other"}function evGroup(e,r){var i=String(e||"").toLowerCase(),o=evSport(r),l="other"
+var Zt={ncaaf:"College football",ncaam:"Men's college hoops",ncaaw:"Women's college hoops",nfl:"NFL",nba:"NBA",nhl:"NHL",mlb:"MLB",wnba:"WNBA",soccer:"Soccer"}
+var _t={"ncaaf:cfp":"College Football Playoff","ncaaf:bowls":"Bowl games","ncaaf:confchamp":"Conference championships","ncaaf:classics":"Rivalries and classics","ncaam:ncaa":"NCAA Tournament","ncaam:post":"NIT, Crown and other postseason","ncaam:conftourn":"Conference tournaments","ncaam:challenges":"Conference challenges","ncaam:mte":"Holiday tournaments and classics","ncaaw:ncaa":"NCAA Tournament","ncaaw:post":"WBIT, WNIT and other postseason","ncaaw:conftourn":"Conference tournaments","ncaaw:challenges":"Conference challenges","ncaaw:mte":"Holiday tournaments and classics","nfl:sb":"Super Bowl","nfl:playoffs":"Playoffs","nfl:other":"Special games","nba:cup":"NBA Cup","nba:playoffs":"Play-in and playoffs","nba:other":"Special games","nhl:outdoor":"Outdoor and special games","nhl:playoffs":"Playoffs","nhl:other":"Special games","mlb:playoffs":"Postseason","mlb:other":"Special games","wnba:playoffs":"Playoffs","wnba:other":"Special games","soccer:finals":"Finals","soccer:cups":"Cup ties and derbies"}
+function evSport(e){return Qt[e]?"soccer":Zt[e]?e:"other"}function evGroup(e,r){var i=String(e||"").toLowerCase(),o=evSport(r),l="other"
 if(o==="ncaaf")l=/playoff|national championship/.test(i)?"cfp":/bowl/.test(i)?"bowls":/championship/.test(i)?"confchamp":"classics"
 else if(o==="ncaam"||o==="ncaaw")l=/\bw?nit\b|\bcbi\b|\bwbit\b|crown|invitation/.test(i)?"post":/ncaa|march madness|final four|basketball championship/.test(i)?"ncaa":Jt.test(i)?"conftourn":/challenge|battle|series|showdown/.test(i)&&/(acc|sec|big|pac|east|ten|12|american|mountain|west)/.test(i)?"challenges":"mte"
 else if(o==="nfl")l=/super bowl/.test(i)?"sb":/playoff|wild card|divisional|championship/.test(i)?"playoffs":"other"
@@ -3217,11 +3218,11 @@ return o||"var(--raise)"}function socInk(e){var r=/^#?([0-9a-f]{6})$/i.exec(Stri
 if(!r)return"#fff"
 var i=parseInt(r[1],16),o=i>>16,l=i>>8&255,s=i&255
 return.299*o+.587*l+.114*s>170?"#111820":"#fff"}var Jn={G:"Goalkeeper",GK:"Goalkeeper",LB:"Left back",RB:"Right back",CB:"Centre back",CD:"Centre back",SW:"Sweeper",D:"Defender",LWB:"Left wing-back",RWB:"Right wing-back",WB:"Wing-back",DM:"Holding midfielder",CM:"Central midfielder",M:"Midfielder",LM:"Left midfielder",RM:"Right midfielder",AM:"Attacking midfielder",LW:"Left winger",RW:"Right winger",W:"Winger",LF:"Left forward",RF:"Right forward",CF:"Striker",F:"Striker",S:"Striker",ST:"Striker"}
-var _n={GK:"Goalkeeper",CB:"Defender",FB:"Defender",MID:"Midfielder",ATT:"Midfielder",ST:"Forward"}
+var Zn={GK:"Goalkeeper",CB:"Defender",FB:"Defender",MID:"Midfielder",ATT:"Midfielder",ST:"Forward"}
 function socPosName(e,r){var i=/^([A-Z]+)(?:-([LR]))?$/.exec(String(e||"").toUpperCase()),o=i&&Jn[i[1]]
-if(!o)return _n[r]||""
+if(!o)return Zn[r]||""
 if(i[2]&&!/^(Left|Right)/.test(o))o=(i[2]==="L"?"Left ":"Right ")+o.charAt(0).toLowerCase()+o.slice(1)
-return o}var Zn={G:"GK",GK:"GK",CD:"CB",CB:"CB",SW:"SW",D:"DF",LB:"LB",RB:"RB",LWB:"LWB",RWB:"RWB",WB:"WB",DM:"DM",CM:"CM",M:"MF",LM:"LM",RM:"RM",AM:"CAM",LW:"LW",RW:"RW",W:"W",LF:"LF",RF:"RF",CF:"ST",F:"ST",S:"ST",ST:"ST"}
+return o}var _n={G:"GK",GK:"GK",CD:"CB",CB:"CB",SW:"SW",D:"DF",LB:"LB",RB:"RB",LWB:"LWB",RWB:"RWB",WB:"WB",DM:"DM",CM:"CM",M:"MF",LM:"LM",RM:"RM",AM:"CAM",LW:"LW",RW:"RW",W:"W",LF:"LF",RF:"RF",CF:"ST",F:"ST",S:"ST",ST:"ST"}
 var Qn={GK:"GK",CB:"CB",FB:"FB",MID:"CM",ATT:"AM",ST:"ST"}
 function socSpotAb(e,r,i){var o=e.length-1,l=(e[r]||[]).length,s=l>1&&(i===0||i===l-1),u=i===0
 if(r===0)return"GK"
@@ -3232,7 +3233,7 @@ if(l>=4&&s)return u?"LM":"RM"
 if(p>1&&h===p-1)return l===3&&s?u?"LM":"RM":"CAM"
 if(p>1&&h===0&&l===1)return"CDM"
 return"CM"}var Xn={GK:"Goalkeeper",CB:"Centre back",LB:"Left back",RB:"Right back",LWB:"Left wing-back",RWB:"Right wing-back",CDM:"Holding midfielder",CM:"Central midfielder",CAM:"Attacking midfielder",LM:"Left midfielder",RM:"Right midfielder",LW:"Left winger",RW:"Right winger",ST:"Striker"}
-function socPosAb(e,r){var i=/^([A-Z]+)(?:-([LR]))?$/.exec(String(e||"").toUpperCase()),o=i&&Zn[i[1]]
+function socPosAb(e,r){var i=/^([A-Z]+)(?:-([LR]))?$/.exec(String(e||"").toUpperCase()),o=i&&_n[i[1]]
 if(!o)return Qn[r]||""
 if(i[1]==="AM"&&i[2])o=i[2]+"AM"
 return o}function socLines(e){var r=e.xi||[],i=[],o=0
@@ -3751,10 +3752,10 @@ var G,q=String(b.text||"")
 if(r==="football"){var H=/^(.+?) pass to (.+?) for (\d+) yds?/i.exec(q),W=/^(.+?) run for (\d+) yds?/i.exec(q),V=/^(.+?) (\d+) (?:yd|yard) (?:FG|field goal)/i.exec(q)
 G=H?nm(H[1])+"'s "+H[3]+"-yd TD pass to "+nm(H[2]):W?nm(W[1])+"'s "+W[2]+"-yd TD run":V?nm(V[1])+"'s "+V[2]+"-yd field goal":""
 var ln=function(e){return nm(String(e||"").replace(/\s+(Jr\.?|Sr\.?|II|III|IV)$/i,"").split(" ").slice(-1)[0])}
-var U=/^(.+?) (\d+) Yd pass from (.+?)(?:\s*\(|$)/i.exec(q),K=/^(.+?) (\d+) Yd (?:Run|Rush)/i.exec(q),J=/^(.+?) (\d+) Yd Field Goal/i.exec(q),_=/^(.+?) (\d+) Yd (Fumble|Interception|Punt|Kickoff) Return/i.exec(q)
-if(!G)G=U?ln(U[3])+"'s "+U[2]+"-yd TD pass to "+ln(U[1]):K?ln(K[1])+"'s "+K[2]+"-yd TD run":J?ln(J[1])+"'s "+J[2]+"-yd field goal":_?ln(_[1])+"'s "+_[2]+"-yd "+_[3].toLowerCase()+" return TD":""}else if(r==="bball"){var Z=/^(.+?) makes (.+)$/i.exec(q)
-if(Z){var Q=Z[2].toLowerCase(),ee=(/(\d+)-foot/.exec(Q)||[])[1],te=/free throw/.test(Q)?"free throw"+(/(\d) of (\d)/.test(Q)?"s":""):/three point/.test(Q)?"three":/dunk/.test(Q)?"dunk":/layup/.test(Q)?"layup":/tip/.test(Q)?"tip-in":/hook/.test(Q)?"hook shot":"jumper"
-G=nm(Z[1].replace(/\s+(Jr\.?|Sr\.?|II|III|IV)$/i,"").split(" ").slice(-1)[0])+"'s "+(ee&&te!=="dunk"&&te!=="layup"&&te.indexOf("free")<0?ee+"-foot ":"")+te}}else if(r==="hockey"){var ne=(b.participants||[]).filter(function(e){return e.type==="scorer"})[0]||(b.participants||[])[0]
+var U=/^(.+?) (\d+) Yd pass from (.+?)(?:\s*\(|$)/i.exec(q),K=/^(.+?) (\d+) Yd (?:Run|Rush)/i.exec(q),J=/^(.+?) (\d+) Yd Field Goal/i.exec(q),Z=/^(.+?) (\d+) Yd (Fumble|Interception|Punt|Kickoff) Return/i.exec(q)
+if(!G)G=U?ln(U[3])+"'s "+U[2]+"-yd TD pass to "+ln(U[1]):K?ln(K[1])+"'s "+K[2]+"-yd TD run":J?ln(J[1])+"'s "+J[2]+"-yd field goal":Z?ln(Z[1])+"'s "+Z[2]+"-yd "+Z[3].toLowerCase()+" return TD":""}else if(r==="bball"){var _=/^(.+?) makes (.+)$/i.exec(q)
+if(_){var Q=_[2].toLowerCase(),ee=(/(\d+)-foot/.exec(Q)||[])[1],te=/free throw/.test(Q)?"free throw"+(/(\d) of (\d)/.test(Q)?"s":""):/three point/.test(Q)?"three":/dunk/.test(Q)?"dunk":/layup/.test(Q)?"layup":/tip/.test(Q)?"tip-in":/hook/.test(Q)?"hook shot":"jumper"
+G=nm(_[1].replace(/\s+(Jr\.?|Sr\.?|II|III|IV)$/i,"").split(" ").slice(-1)[0])+"'s "+(ee&&te!=="dunk"&&te!=="layup"&&te.indexOf("free")<0?ee+"-foot ":"")+te}}else if(r==="hockey"){var ne=(b.participants||[]).filter(function(e){return e.type==="scorer"})[0]||(b.participants||[])[0]
 G=ne?nm((ne.athlete||{}).shortName||(ne.athlete||{}).displayName)+"'s goal":""}else if(r==="soccer"){var ae=((b.participants||[])[0]||{}).athlete||{}
 G=ae.displayName?nm(ae.lastName||ae.displayName)+"'s goal":""}if(!G){G=q.replace(/\s*\(.*?\)\s*/g," ").replace(/,?\s*for a TD/i,"").trim()
 if(G.length>70)G=G.slice(0,68)+"…"
@@ -3810,8 +3811,8 @@ if(B[1]>=9&&B[0]/B[1]<=.2)add("cold|"+E+"|"+Math.floor(B[1]/3),24+B[1],-1,k+" is
 if(l&&V>0&&/^(passing|rushing|receiving)$/.test(p)){var K=p==="rushing"?" rush TD":p==="receiving"?" rec TD":" TD",J=U?" and "+(U===1?"a":U)+K:""
 best(r,p==="passing"?V*.5+U*20-hlNum(w.INT)*10:V+U*20,k+(s?" had ":" has ")+V+" "+p+" yds"+J+l,E)}if(p==="passing"&&(V>=275||U>=3))add("pass|"+E+"|"+Math.floor(V/50)+U,V/8+U*8,1,k+" "+V+" passing yds, "+U+" TD",{player:k,line:(w["C/ATT"]||"")+", "+V+" yds, "+U+" TD, "+(w.INT||0)+" INT"})
 if(p==="passing"&&hlNum(w.INT)>=3)add("int|"+E+"|"+w.INT,40,-1,k+" has thrown "+w.INT+" interceptions",{player:k,line:w.INT+" INT"})
-if((p==="rushing"||p==="receiving")&&(V>=125||U>=2))add(p+"|"+E+"|"+Math.floor(V/25)+U,V/5+U*8,1,k+" "+V+" "+(p==="rushing"?"rushing":"receiving")+" yds"+(U?", "+U+(p==="rushing"?" rush TD":" rec TD"):""),{player:k,line:V+" yds, "+U+(p==="rushing"?" rush TD":" rec TD")})}else if(i==="baseball"){if(l&&(p||String(e.type||"").toLowerCase())==="batting"){var _=hlNum(w.H),Z=hlNum(w.AB),Q=hlNum(w.HR),ee=hlNum(w.RBI)
-if(_>=1)best(r,_*10+Q*25+ee*8,k+(s?" went ":" is ")+_+"-for-"+Z+(Q?", "+(Q===1?"a HR":Q+" HR"):"")+(ee?", "+ee+" RBI":"")+l,E)}if(l&&(p||String(e.type||"").toLowerCase())==="pitching"){var te=parseFloat(w.IP)||0,ne=hlNum(w.K),ae=hlNum(w.ER)
+if((p==="rushing"||p==="receiving")&&(V>=125||U>=2))add(p+"|"+E+"|"+Math.floor(V/25)+U,V/5+U*8,1,k+" "+V+" "+(p==="rushing"?"rushing":"receiving")+" yds"+(U?", "+U+(p==="rushing"?" rush TD":" rec TD"):""),{player:k,line:V+" yds, "+U+(p==="rushing"?" rush TD":" rec TD")})}else if(i==="baseball"){if(l&&(p||String(e.type||"").toLowerCase())==="batting"){var Z=hlNum(w.H),_=hlNum(w.AB),Q=hlNum(w.HR),ee=hlNum(w.RBI)
+if(Z>=1)best(r,Z*10+Q*25+ee*8,k+(s?" went ":" is ")+Z+"-for-"+_+(Q?", "+(Q===1?"a HR":Q+" HR"):"")+(ee?", "+ee+" RBI":"")+l,E)}if(l&&(p||String(e.type||"").toLowerCase())==="pitching"){var te=parseFloat(w.IP)||0,ne=hlNum(w.K),ae=hlNum(w.ER)
 if(te>=5)best(r,te*8+ne*4-ae*10,k+(s?" had ":" has ")+ne+" K in "+w.IP+" IP ("+ae+" ER)"+l,E)}}else if(i==="hockey"){var re=hlNum(w.G),ie=hlNum(w.SV),oe=hlNum(w.A),le=(h.athlete||{}).lastName||String(k).split(" ").slice(-1)[0]
 if(re||oe)(L[o.abbr]=L[o.abbr]||[]).push({n:le,g:re,a:oe,id:E})
 if(ie>=15&&hlNum(w.GA)===0&&ie<30&&!s)add("so|"+E+"|"+Math.floor(ie/5),26+ie,1,le+" has "+ie+" saves and a shutout going",{player:k,line:ie+" saves, 0 GA"})
@@ -3854,54 +3855,54 @@ else if(!K&&V+U>=10)add("hknil|"+H+"|"+u,30,0,s?"Scoreless, though "+hT(H)+" out
 else if(V>=10&&V-U>=7)add("hksh|"+H+"|"+Math.floor(V/5),26+(V-U),0,"The "+p[H].name+(s?" outshot ":" are outshooting ")+hT(W)+" "+V+" to "+U,{team:p[H].name})
 k.forEach(function(e){var r=hlNum(q[e].powerPlayGoals),i=hlNum(q[e].powerPlayOpportunities)
 if(r>=2)add("hkpp|"+e+"|"+r,34+r*4,1,"The "+p[e].name+(s?" went ":" are ")+r+"-for-"+i+" on the power play",{team:p[e].name})
-else if(i>=4&&!r)add("hkpp0|"+e+"|"+i,24+i,-1,"The "+p[e].name+(s?" went ":" are ")+"0-for-"+i+" on the power play",{team:p[e].name})})}}if(i==="soccer"&&k.length===2){var J=k.filter(function(e){return p[e].side==="home"})[0],_=k.filter(function(e){return p[e].side!=="home"})[0]
-var other=function(e){return e===J?_:J}
-var Z={};(r.rosters||[]).forEach(function(e){(e.roster||[]).forEach(function(e){var r=e.athlete||{}
-if(r.id)Z[String(r.id)]=r.lastName||r.displayName})})
+else if(i>=4&&!r)add("hkpp0|"+e+"|"+i,24+i,-1,"The "+p[e].name+(s?" went ":" are ")+"0-for-"+i+" on the power play",{team:p[e].name})})}}if(i==="soccer"&&k.length===2){var J=k.filter(function(e){return p[e].side==="home"})[0],Z=k.filter(function(e){return p[e].side!=="home"})[0]
+var other=function(e){return e===J?Z:J}
+var _={};(r.rosters||[]).forEach(function(e){(e.roster||[]).forEach(function(e){var r=e.athlete||{}
+if(r.id)_[String(r.id)]=r.lastName||r.displayName})})
 var shortN=function(e){var r=e&&e.athlete||{}
-return Z[String(r.id||"")]||r.lastName||r.displayName||""}
+return _[String(r.id||"")]||r.lastName||r.displayName||""}
 var minOf=function(e){return parseInt(String((e.clock||{}).displayValue||"0"),10)||0}
 var Q=["","one","two","three","four","five"],ORD=function(e){var r=e%100
 return e+(r>=11&&r<=13?"th":["th","st","nd","rd"][e%10]||"th")}
 var listAnd=function(e){return e.length<2?e.join(""):e.slice(0,-1).join(", ")+" and "+e[e.length-1]}
 var ee=[],te=[],ne=0,ae=0,re={},ie={},oe={},le={}
 re[J]=0
-re[_]=0
+re[Z]=0
 ie[J]=[]
-ie[_]=[]
+ie[Z]=[]
 socKeyEv(r).forEach(function(e){var r=String((e.type||{}).text||""),i=e.participants||[],o=minOf(e),l=/own goal/i.test(r)
 if(l||e.scoringPlay||/^goal|penalty - scored/i.test(r)){var s,u=/(\d+), .*? (\d+)\./.exec(String(e.text||"")),h=u?+u[1]:ne,m=u?+u[2]:ae
 if(u&&h>ne)s=J
-else if(u&&m>ae)s=_
+else if(u&&m>ae)s=Z
 else{s=String((e.team||{}).id||"")
 if(!u)if(s===J)h++
-else m++}if(s!==J&&s!==_)return
+else m++}if(s!==J&&s!==Z)return
 var b=s===J?ne-ae:ae-ne,w=l?"":shortN(i[0]),k=l?"":shortN(i[1]),C=l?shortN(i[0]):""
 ee.push({by:s,mn:o,mt:String((e.clock||{}).displayValue||"").trim(),nm:w,as:k,og:l,ogBy:C,before:b,pen:/penalty/i.test(r),how:/header/i.test(String(e.text))?"header":/free kick|free-kick/i.test(String(e.text)+r)?"free kick":""})
 ne=h
 ae=m
 re[J]=Math.min(re[J],ne-ae)
-re[_]=Math.min(re[_],ae-ne)
-if(l)ie[s].push("an own goal"+(C?" by "+p[s===J?_:J].name+"'s "+C:""))
+re[Z]=Math.min(re[Z],ae-ne)
+if(l)ie[s].push("an own goal"+(C?" by "+p[s===J?Z:J].name+"'s "+C:""))
 else if(w){if(!oe[w])ie[s].push(w)
 oe[w]=(oe[w]||0)+1}if(k)le[k]=(le[k]||0)+1}else if(/red card|second yellow/i.test(r)){var E=String((e.team||{}).id||"")
 if(p[E])te.push({nm:shortN(i[0]),t:E,mn:o})}})
-var nameOf=function(e){return p[e].name},se=p[J].score-p[_].score,de=se>0?J:se<0?_:null,ue=p[J].score+p[_].score
+var nameOf=function(e){return p[e].name},se=p[J].score-p[Z].score,de=se>0?J:se<0?Z:null,ue=p[J].score+p[Z].score
 var tag=function(e){return{team:nameOf(e)}}
 var scorerList=function(e){var r={},i=[]
 ie[e].forEach(function(e){if(/^an own goal/.test(e)){i.push(e)
 return}if(r[e])return
 r[e]=1
 i.push(e+(oe[e]>=3?" (3)":oe[e]===2?" (2)":""))})
-return i};[J,_].forEach(function(e){var r=p[e].score,i=scorerList(e)
+return i};[J,Z].forEach(function(e){var r=p[e].score,i=scorerList(e)
 if(!r||!i.length)return
 var o=i.filter(function(e){return!/^an own goal/.test(e)}),l=i.filter(function(e){return/^an own goal/.test(e)})
 if(r>=2)add("scorers|"+e+"|"+r,44+r*7+(e===de?6:0),1,o.length?listAnd(o)+(s?" scored for ":o.length===1?" has scored for ":" have scored for ")+nameOf(e)+(l.length?", plus "+listAnd(l):""):nameOf(e)+(s?"'s goals came from ":"'s goals have come from ")+(l.length===2?"two own goals":listAnd(l)),tag(e))
 else if(e===de&&se===1)add("solo|"+e,42,1,/^an own goal/.test(i[0])?"A"+i[0].slice(1)+(s?" decided it for ":" has ")+nameOf(e)+(s?"":" in front"):i[0]+(s?"'s goal won it for ":"'s goal has ")+nameOf(e)+(s?"":" in front"),tag(e))})
 var plFirst=function(e){var r=scorerList(e)
-return listAnd(r.filter(function(e){return!/^an own goal/.test(e)}).concat(r.filter(function(e){return/^an own goal/.test(e)})))},ce=plFirst(J)+" for "+nameOf(J)+"; "+plFirst(_)+" for "+nameOf(_)
-if(ie[J].length&&ie[_].length&&ue>=3)add("allsc|"+ue,46+ue*3,0,ce.charAt(0).toUpperCase()+ce.slice(1),{})
-var fe=[J,_].filter(function(e){return ee.some(function(r){return r.by===e&&(r.nm||r.ogBy)})})
+return listAnd(r.filter(function(e){return!/^an own goal/.test(e)}).concat(r.filter(function(e){return/^an own goal/.test(e)})))},ce=plFirst(J)+" for "+nameOf(J)+"; "+plFirst(Z)+" for "+nameOf(Z)
+if(ie[J].length&&ie[Z].length&&ue>=3)add("allsc|"+ue,46+ue*3,0,ce.charAt(0).toUpperCase()+ce.slice(1),{})
+var fe=[J,Z].filter(function(e){return ee.some(function(r){return r.by===e&&(r.nm||r.ogBy)})})
 if(fe.length)T={n:ue,tm:fe.length===1?p[fe[0]].abbr:"",text:fe.map(function(e){var r=[],i={}
 ee.forEach(function(o){if(o.by!==e)return
 var l=o.og?o.ogBy:o.nm
@@ -3916,7 +3917,7 @@ var i=ee.filter(function(r){return r.nm===e})[0]
 add("brace|"+e+"|"+r,50+r*14,1,r>=3?e+(s?" scored a hat trick for ":" has a hat trick for ")+nameOf(i.by):e+(s?" scored twice for ":" has scored twice for ")+nameOf(i.by),{player:e,team:nameOf(i.by)})})
 Object.keys(le).forEach(function(e){if(le[e]<2)return
 var r=(ee.filter(function(r){return r.as===e})[0]||{}).by
-add("ast2|"+e+"|"+le[e],48,1,e+(s?" set up ":" has set up ")+Q[Math.min(le[e],5)]+" goals"+(r?" for "+nameOf(r):""),r?{player:e,team:nameOf(r)}:{player:e})});[J,_].forEach(function(e){var r=-re[e],i=e===J?se:-se
+add("ast2|"+e+"|"+le[e],48,1,e+(s?" set up ":" has set up ")+Q[Math.min(le[e],5)]+" goals"+(r?" for "+nameOf(r):""),r?{player:e,team:nameOf(r)}:{player:e})});[J,Z].forEach(function(e){var r=-re[e],i=e===J?se:-se
 if(r<1||i<0)return
 var o=r===1?"behind":Q[Math.min(r,5)]+" goals down"
 var l=scorerList(e).filter(function(e){return!/^an own goal/.test(e)}),u=l.length&&l.length<=3?" through "+listAnd(l):""
@@ -3937,25 +3938,25 @@ var ye={};(E.teams||[]).forEach(function(e){var r=String((e.team||{}).id)
 if(!p[r])return
 var i={};(e.statistics||[]).forEach(function(e){i[e.name]=Number(String(e.displayValue).replace("%",""))||0})
 ye[r]=i})
-if(ye[J]&&ye[_]){var we=ye[J].possessionPct>=ye[_].possessionPct?J:_,ke=other(we),Ce=Math.round(ye[we].possessionPct||0)
+if(ye[J]&&ye[Z]){var we=ye[J].possessionPct>=ye[Z].possessionPct?J:Z,ke=other(we),Ce=Math.round(ye[we].possessionPct||0)
 var Se=ye[we].totalShots||0,xe=ye[ke].totalShots||0
 ye[we].shotsOnTarget,ye[ke].shotsOnTarget
 if(Ce>=58&&Se-xe>=5)add("dom|"+we+"|"+Math.floor(Ce/5),34+(Ce-55)+(Se-xe),0,nameOf(we)+(s?" ran the game: ":" are running the game: ")+Ce+"% of the ball and "+Se+" shots to "+xe,tag(we))
 else if(Ce>=62)add("pos|"+we+"|"+Math.floor(Ce/5),22+(Ce-60),0,nameOf(we)+(s?" had ":" have ")+Ce+"% of the ball",tag(we))
 if(de&&de===ke&&Ce>=58)add("smash|"+ke,58+(Ce-58),1,nameOf(ke)+(s?" won with just ":" lead with just ")+(100-Ce)+"% of the ball",tag(ke))
-var Ee=(ye[J].totalShots||0)>=(ye[_].totalShots||0)?J:_,Le=other(Ee),Te=ye[Ee].totalShots||0,Ae=ye[Le].totalShots||0
+var Ee=(ye[J].totalShots||0)>=(ye[Z].totalShots||0)?J:Z,Le=other(Ee),Te=ye[Ee].totalShots||0,Ae=ye[Le].totalShots||0
 if(!(Ce>=58&&Se-xe>=5)&&Te>=8&&Te-Ae>=6)add("shots|"+Ee+"|"+Math.floor(Te/4),26+(Te-Ae),0,nameOf(Ee)+(s?" outshot ":" are outshooting ")+nameOf(Le)+" "+Te+" to "+Ae,tag(Ee))
-var Ne=(ye[J].shotsOnTarget||0)>=(ye[_].shotsOnTarget||0)?J:_,Pe=other(Ne),Oe=ye[Ne].shotsOnTarget||0,De=ye[Pe].shotsOnTarget||0
+var Ne=(ye[J].shotsOnTarget||0)>=(ye[Z].shotsOnTarget||0)?J:Z,Pe=other(Ne),Oe=ye[Ne].shotsOnTarget||0,De=ye[Pe].shotsOnTarget||0
 if(Oe>=5&&De<=1)add("ot|"+Pe+"|"+De,30+Oe*2,-1,nameOf(Pe)+(s?" managed ":" have managed ")+(De?"one shot":"no shots")+" on target to "+nameOf(Ne)+"'s "+Oe,tag(Pe))
 if(!ue&&s&&Te-Ae>=3)add("nil|"+Ee,32,0,"Goalless, though "+nameOf(Ee)+" outshot "+nameOf(Le)+" "+Te+" to "+Ae,tag(Ee))
 if(!ue&&!s){var sx=function(e){var r=ye[e].totalShots||0
 return p[e].abbr+": "+(r?r+(r===1?" shot, ":" shots, ")+(ye[e].shotsOnTarget||0)+" on target":"No shots yet")}
-add("live00",14,0,sx(J)+"; "+sx(_))}if(!ue&&s&&Te+Ae>0){var sf=function(e){var r=ye[e].totalShots||0,i=ye[e].shotsOnTarget||0
+add("live00",14,0,sx(J)+"; "+sx(Z))}if(!ue&&s&&Te+Ae>0){var sf=function(e){var r=ye[e].totalShots||0,i=ye[e].shotsOnTarget||0
 return p[e].abbr+": "+(r?r+(r===1?" shot, ":" shots, ")+(i||"none")+" on target":"No shots")}
-add("nil00",13,0,sf(J)+"; "+sf(_))}}(r.rosters||[]).forEach(function(e){var r=String((e.team||{}).id)
+add("nil00",13,0,sf(J)+"; "+sf(Z))}}(r.rosters||[]).forEach(function(e){var r=String((e.team||{}).id)
 if(!p[r])return;(e.roster||[]).forEach(function(e){if(!/^G/.test((e.position||{}).abbreviation||""))return
 var i=0;(e.stats||[]).forEach(function(e){if(e.name==="saves")i=Number(e.value||e.displayValue)||0})
-var o=Z[String((e.athlete||{}).id||"")]||(e.athlete||{}).displayName||"",l=!p[other(r)].score
+var o=_[String((e.athlete||{}).id||"")]||(e.athlete||{}).displayName||"",l=!p[other(r)].score
 if(i>=4&&o)add("sv|"+o+"|"+i,28+i*3+(l?10:0),1,(l?nameOf(r)+"'s ":"")+o+(s?" made ":" has made ")+i+" saves"+(l?s?" for the clean sheet":" to keep "+nameOf(other(r))+" out":" for "+nameOf(r)),{player:o,team:nameOf(r)})})})}C=""
 var Fe=(r.plays||r.scoringPlays||[]).filter(function(e){return e.scoringPlay!==false&&e.awayScore!=null})
 if(Fe.length&&k.length===2){var Me=k.filter(function(e){return p[e].side==="away"})[0],Re=k.filter(function(e){return p[e].side==="home"})[0]
@@ -3982,11 +3983,11 @@ if(Ue)add("win|"+Ue.k,Ue.sc,1,Ue.text,{team:Ue.team})}catch(e){}if(k.length===2)
 Ke>0?p[k[0]]:p[k[1]],Math.abs(Ke)}if(m)add("top|"+m.id+"|"+Math.floor(m.pts/5),10+m.pts/2,0,m.nm+" leads all scorers with "+m.pts,{player:m.nm,team:m.abbr,line:m.line})
 if(s)h=hlFinal(h,p)
 var Je=[]
-if(s&&k.length===2){var ab=function(e){return p[e].abbr},_e=p[k[0]].score>p[k[1]].score?k[0]:p[k[1]].score>p[k[0]].score?k[1]:null
+if(s&&k.length===2){var ab=function(e){return p[e].abbr},Ze=p[k[0]].score>p[k[1]].score?k[0]:p[k[1]].score>p[k[0]].score?k[1]:null
 var st2=function(e,r){return(I[e]||{})[r]}
 if(i==="bball"){if(O&&O.lc>=10)Je.push({tm:"",sc:40+O.lc,text:O.lc+" lead changes"})
-if(O&&_e){var Ze=_e===O.A?O.maxH:O.maxA,Qe=_e===O.A?O.maxA:O.maxH
-if(Ze<=0&&Qe>=15)Je.push({tm:ab(_e),sc:42+Qe/2,text:"Never trailed and led by as many as "+Qe})}k.forEach(function(e){var r=hlMA(st2(e,"threePointFieldGoalsMade-threePointFieldGoalsAttempted"))
+if(O&&Ze){var _e=Ze===O.A?O.maxH:O.maxA,Qe=Ze===O.A?O.maxA:O.maxH
+if(_e<=0&&Qe>=15)Je.push({tm:ab(Ze),sc:42+Qe/2,text:"Never trailed and led by as many as "+Qe})}k.forEach(function(e){var r=hlMA(st2(e,"threePointFieldGoalsMade-threePointFieldGoalsAttempted"))
 if(r[1]<25)return
 if(r[0]/r[1]>=.45&&r[0]>=14)Je.push({tm:ab(e),sc:36+r[0],text:"Made "+r[0]+" of "+r[1]+" threes"})
 else if(r[0]/r[1]<=.2)Je.push({tm:ab(e),sc:50-r[0]*2,text:"Went "+r[0]+"-of-"+r[1]+" from three"})})
@@ -4088,7 +4089,7 @@ if(o.dataset.side){s.dataset.side=o.dataset.side
 delete o.dataset.side}s.style.color=o.style.color
 while(o.firstChild)s.appendChild(o.firstChild)
 o.appendChild(s)}o.classList.add("hl-rows")}var u=o.querySelector(".hl-mu")
-if(u&&status(e).kind==="over"){if(Zo[e.id]&&Zo[e.id].t.indexOf(l)>=0)u.textContent+=" · "+l
+if(u&&status(e).kind==="over"){if(_o[e.id]&&_o[e.id].t.indexOf(l)>=0)u.textContent+=" · "+l
 return}if(u)u.remove()
 o.insertBefore(el("span","hl-row hl-mu",l),o.firstChild)}function hlVs(e,r,i,o,l){var s=r[i.id],u=r[o.id]
 if(!s||!u)return""
@@ -4252,9 +4253,9 @@ if(h[r]&&e.aggregateScore!=null)G[r]=+e.aggregateScore})
 if(G[w]!=null&&G[b]!=null){var q=G[w],H=G[b],W=q>H?w:b,V=Math.abs(q-H),U=Math.max(q,H),K=Math.min(q,H)
 if(!V)add("agg",70,"Level at "+q+"-"+H+" on aggregate going into the second leg")
 else if(V===1)add("agg|"+W,70,h[W].name+" lead "+h[oth(W)].name+" "+U+"-"+K+" on aggregate going into the second leg")
-else add("agg|"+W,70,h[W].name+" lead "+U+"-"+K+" on aggregate going into the second leg")}}var J=(r.header||{}).season||{},_=!!(l&&l.post)||J.type===3||/playoff|post-?season/i.test(String(J.name||""))
-if(_&&j&&!j.leg&&j.summary){var Z=String(j.summary).replace(/^([A-Z]{2,5}) (leads?|wins?|won)\b/,function(e,r,i){return E[r]?h[E[r]].name+" "+i.replace(/s$/,""):e})
-if(/series/i.test(Z)&&!/^\s*series starts/i.test(Z))add("pser",72,Z.charAt(0).toUpperCase()+Z.slice(1))}var Q={};(r.leaders||[]).forEach(function(e){var r=String((e.team||{}).id||"");(e.leaders||[]).forEach(function(e){(e.leaders||[]).slice(0,1).forEach(function(i){var o=i.athlete||{}
+else add("agg|"+W,70,h[W].name+" lead "+U+"-"+K+" on aggregate going into the second leg")}}var J=(r.header||{}).season||{},Z=!!(l&&l.post)||J.type===3||/playoff|post-?season/i.test(String(J.name||""))
+if(Z&&j&&!j.leg&&j.summary){var _=String(j.summary).replace(/^([A-Z]{2,5}) (leads?|wins?|won)\b/,function(e,r,i){return E[r]?h[E[r]].name+" "+i.replace(/s$/,""):e})
+if(/series/i.test(_)&&!/^\s*series starts/i.test(_))add("pser",72,_.charAt(0).toUpperCase()+_.slice(1))}var Q={};(r.leaders||[]).forEach(function(e){var r=String((e.team||{}).id||"");(e.leaders||[]).forEach(function(e){(e.leaders||[]).slice(0,1).forEach(function(i){var o=i.athlete||{}
 if(o.displayName)(Q[r]=Q[r]||{})[o.displayName]={pos:(o.position||{}).abbreviation||"",cat:e.displayName||e.name,v:i.displayValue}})})})
 var ee={};(r.injuries||[]).forEach(function(e){var r=String((e.team||{}).id||"")
 if(!h[r])return
@@ -4365,16 +4366,16 @@ else{if(o&&u>=Je.reb)add("reb|"+e,23,o.n+" averages "+d1(u)+" rebounds for "+h[e
 if(l&&m>=Je.ast)add("ast|"+e,23,l.n+" averages "+d1(m)+" assists for "+h[e].abbr)
 if(i&&s>=Je.pts)p.forEach(function(r){if(/^scorer\|/.test(r.k)&&r.k.split("|")[1]===e)r.sc=25})}})
 p=p.filter(function(e){return!(/^scorer\|/.test(e.k)&&p.some(function(r){return r.k==="dd|"+e.k.split("|")[1]}))})
-var _e={nba:[120,108,8],wnba:[88,76,8],ncaam:[85,63,15],ncaaw:[80,56,18]}[e]
-if(_e&&B[w]&&B[b]){xe=function(e){return nf1(B[e].avgPoints)},Se=function(e){return nf1(B[e].avgPointsAgainst)}
-if(m.every(function(e){return!isNaN(xe(e))&&!isNaN(Se(e))})){var Ze=null
+var Ze={nba:[120,108,8],wnba:[88,76,8],ncaam:[85,63,15],ncaaw:[80,56,18]}[e]
+if(Ze&&B[w]&&B[b]){xe=function(e){return nf1(B[e].avgPoints)},Se=function(e){return nf1(B[e].avgPointsAgainst)}
+if(m.every(function(e){return!isNaN(xe(e))&&!isNaN(Se(e))})){var _e=null
 m.forEach(function(e){var r=oth(e)
-if(!Ze&&xe(e)>=_e[0]&&Se(r)<=_e[1])Ze=["ovd",40,"Strength on strength: "+h[e].name+" "+vb("score ","scores ")+d1(xe(e))+" points a game, "+thN(r)+" "+vb("allow ","allows ")+d1(Se(r))]})
-if(!Ze&&Se(w)<=_e[1]&&Se(b)<=_e[1])Ze=["def2",36,"Two stingy defenses: "+h[w].name+" "+vb("allow ","allows ")+d1(Se(w))+" points a game, "+h[b].name+" "+d1(Se(b))]
-if(!Ze&&xe(w)>=_e[0]&&xe(b)>=_e[0])Ze=["off2",36,"Points likely: "+h[w].name+" "+vb("score ","scores ")+d1(xe(w))+" a game, "+h[b].name+" "+d1(xe(b))]
-if(!Ze)m.forEach(function(e){var r=oth(e),i=xe(e)-Se(e),o=xe(r)-Se(r)
-if(!Ze&&i>=_e[2]&&o<=-_e[2]/2)Ze=["mgap",30,h[e].name+" "+vb("win ","wins ")+"by "+d1(i)+" points a game on average, "+thN(r)+" "+vb("lose ","loses ")+"by "+d1(-o)]})
-if(Ze)add(Ze[0],Ze[1],Ze[2])}}}if(s==="football"){var Qe=null,Xe=T[w]||[],et=T[b]||[]
+if(!_e&&xe(e)>=Ze[0]&&Se(r)<=Ze[1])_e=["ovd",40,"Strength on strength: "+h[e].name+" "+vb("score ","scores ")+d1(xe(e))+" points a game, "+thN(r)+" "+vb("allow ","allows ")+d1(Se(r))]})
+if(!_e&&Se(w)<=Ze[1]&&Se(b)<=Ze[1])_e=["def2",36,"Two stingy defenses: "+h[w].name+" "+vb("allow ","allows ")+d1(Se(w))+" points a game, "+h[b].name+" "+d1(Se(b))]
+if(!_e&&xe(w)>=Ze[0]&&xe(b)>=Ze[0])_e=["off2",36,"Points likely: "+h[w].name+" "+vb("score ","scores ")+d1(xe(w))+" a game, "+h[b].name+" "+d1(xe(b))]
+if(!_e)m.forEach(function(e){var r=oth(e),i=xe(e)-Se(e),o=xe(r)-Se(r)
+if(!_e&&i>=Ze[2]&&o<=-Ze[2]/2)_e=["mgap",30,h[e].name+" "+vb("win ","wins ")+"by "+d1(i)+" points a game on average, "+thN(r)+" "+vb("lose ","loses ")+"by "+d1(-o)]})
+if(_e)add(_e[0],_e[1],_e[2])}}}if(s==="football"){var Qe=null,Xe=T[w]||[],et=T[b]||[]
 Xe.forEach(function(e){et.forEach(function(r){var i=(e.opponent||{}).displayName
 if(i&&i===(r.opponent||{}).displayName)Qe={},Qe[w]=e,Qe[b]=r})})
 if(Qe){var cg=function(e){var r=Qe[e],i=+r.homeTeamScore||0,o=+r.awayTeamScore||0,l=/\b(\d?)OT\b/.exec(String(r.score||""))
@@ -4431,7 +4432,7 @@ if(xt&&l&&hlStageOff(l,xt))xt=""
 if(xt&&pvHeadNews(xt,r))xt=""
 if(xt&&xt.length<=120&&!pvBlandHead(xt,m.reduce(function(e,r){var i=String(h[r].full||"").split(" ")
 return e.concat([h[r].name,h[r].full,h[r].abbr,i.length>1?i[i.length-1]:"",i.length>2?i.slice(-2).join(" "):"",i.length>1?i.slice(0,-1).join(" "):""])},[])))add("art",44,xt)
-if(_)p=p.filter(function(e){return!/^(div|divlast|topclash|relclash|leader|gap|unbs|winless|unb0|ser|top|chase|drop|close)(\||$)/.test(e.k)})
+if(Z)p=p.filter(function(e){return!/^(div|divlast|topclash|relclash|leader|gap|unbs|winless|unb0|ser|top|chase|drop|close)(\||$)/.test(e.k)})
 if(!p.some(function(e){return e.sc>=18}))m.forEach(function(e){var r=Ke[e]||{},n0=function(e){var r=/(?:Goals|Assists):\s*(\d+)/i.exec(e)
 return r?+r[1]:parseFloat(String(e).replace(/,/g,""))}
 var i=[["pointsPerGame"," averages "," points"],["points",s==="bball"?" averages ":" has "," points"],["goalsLeaders"," has "," goals"],["goals"," has "," goals"],["assistsLeaders"," has "," assists"],["passingYards","",""]].filter(function(e){return r[e[0]]&&n0(r[e[0]].v)>0})[0]
@@ -4982,8 +4983,8 @@ setInterval(function(){if(document.hidden)return;[].forEach(function(e){if(!e)re
 var r=games().filter(function(r){return r.id===e})[0]
 if(r&&status(r).kind==="live")bxNeed(r)})
 if(O.date===todayInHome())lineupGames().forEach(function(e){if(!e.custom&&status(e).kind==="live")bxNeed(e)})
-if(O.date===todayInHome()&&(O.view==="lineup"||ne))games().forEach(function(e){if(bd[e.id]&&!inLineup(e.id)&&status(e).kind==="live")bxNeed(e)})},3e4)}var _a={"":"Players",game:"Per game",team:"Skaters",goalkeeping:"Goalies",forwards:"Forwards",defenses:"Defense",goalies:"Goalies",passing:"Passing",rushing:"Rushing",receiving:"Receiving",fumbles:"Fumbles",defensive:"Defense",interceptions:"Interceptions",kickReturns:"Kick returns",puntReturns:"Punt returns",kicking:"Kicking",punting:"Punting",batting:"Batting",pitching:"Pitching",lineup:"Lineup",outfield:"Season stats",keepers:"Goalkeepers"}
-var Za={bball:{"":{cols:["MIN","PTS","REB","AST","FG","3PT","FT","STL","BLK","TO","+/-"],sort:["PTS","REB","AST"],n:6}},hockey:{forwards:{cols:["G","A","+/-","S","TOI"],sort:["G","A","S"],n:4},defenses:{cols:["G","A","S","TOI"],sort:["G","A","S"],n:2},goalies:{cols:["SA","SV","SV%"],sort:["SA"],n:2}},football:{passing:{cols:["C/ATT","YDS","AVG","TD","INT"],sort:["YDS"],n:1},rushing:{cols:["CAR","YDS","AVG","TD","LONG"],sort:["YDS"],n:2},receiving:{cols:["REC","YDS","AVG","TD","TGTS","LONG"],max:5,sort:["YDS"],n:3},kicking:{cols:["FG","LONG","XP","PTS"],sort:["PTS"],n:2}},baseball:{batting:{cols:["AB","R","H","RBI"],sort:["H","RBI","R"],n:4},pitching:{cols:["IP","H","ER","K"],sort:["IP","K"],n:2}},soccer:{lineup:{cols:["G","A","SH"],sort:["G","A","SH"],n:5}}}
+if(O.date===todayInHome()&&(O.view==="lineup"||ne))games().forEach(function(e){if(bd[e.id]&&!inLineup(e.id)&&status(e).kind==="live")bxNeed(e)})},3e4)}var Za={"":"Players",game:"Per game",team:"Skaters",goalkeeping:"Goalies",forwards:"Forwards",defenses:"Defense",goalies:"Goalies",passing:"Passing",rushing:"Rushing",receiving:"Receiving",fumbles:"Fumbles",defensive:"Defense",interceptions:"Interceptions",kickReturns:"Kick returns",puntReturns:"Punt returns",kicking:"Kicking",punting:"Punting",batting:"Batting",pitching:"Pitching",lineup:"Lineup",outfield:"Season stats",keepers:"Goalkeepers"}
+var _a={bball:{"":{cols:["MIN","PTS","REB","AST","FG","3PT","FT","STL","BLK","TO","+/-"],sort:["PTS","REB","AST"],n:6}},hockey:{forwards:{cols:["G","A","+/-","S","TOI"],sort:["G","A","S"],n:4},defenses:{cols:["G","A","S","TOI"],sort:["G","A","S"],n:2},goalies:{cols:["SA","SV","SV%"],sort:["SA"],n:2}},football:{passing:{cols:["C/ATT","YDS","AVG","TD","INT"],sort:["YDS"],n:1},rushing:{cols:["CAR","YDS","AVG","TD","LONG"],sort:["YDS"],n:2},receiving:{cols:["REC","YDS","AVG","TD","TGTS","LONG"],max:5,sort:["YDS"],n:3},kicking:{cols:["FG","LONG","XP","PTS"],sort:["PTS"],n:2}},baseball:{batting:{cols:["AB","R","H","RBI"],sort:["H","RBI","R"],n:4},pitching:{cols:["IP","H","ER","K"],sort:["IP","K"],n:2}},soccer:{lineup:{cols:["G","A","SH"],sort:["G","A","SH"],n:5}}}
 var Qa={hockey:{forwards:["G","A","+/-","S","TOI","SHFT","HT","BS","FO%","PIM"],defenses:["G","A","+/-","S","TOI","SHFT","HT","BS","PIM"],goalies:["SA","GA","SV","SV%","TOI","PIM"]}}
 var Xa={hockey:["PPTOI","SHTOI","ESTOI","YTDG","SM","SOG","FW","FL","TK","GV","PN","SOS","SOSA","ESSV","PPSV","SHSV"]}
 var er={bball:["fieldGoalsMade-fieldGoalsAttempted","fieldGoalPct","threePointFieldGoalsMade-threePointFieldGoalsAttempted","totalRebounds","assists","totalTurnovers","avgPoints","avgPointsAgainst","threePointFieldGoalPct","avgRebounds","avgAssists"],hockey:["shotsTotal","powerPlayGoals","powerPlayOpportunities","faceoffPercent","hits","blockedShots","avgGoals","avgGoalsAgainst","avgShots","powerPlayPct","penaltyKillPct"],football:["totalYards","netPassingYards","rushingYards","firstDowns","thirdDownEff","turnovers","possessionTime","totalPointsPerGame","totalPointsPerGameAllowed","yardsPerGame","yardsPerGameAllowed"],baseball:["hits","errors","homeRuns","strikeouts","walks"],soccer:["possessionPct","xG","totalShots","shotsOnTarget","wonCorners","foulsCommitted","saves"]}
@@ -5007,7 +5008,7 @@ r.appendChild(el("span","bx-v",e[2]))
 r.appendChild(el("span","bx-l",e[1]))
 r.appendChild(el("span","bx-v",u[e[0]][2]))
 m.appendChild(r)})
-return m}function bxCompactGroup(e,r){var i=(Za[e]||{})[r.k],o=r.cols||[]
+return m}function bxCompactGroup(e,r){var i=(_a[e]||{})[r.k],o=r.cols||[]
 if(!i)return r
 var l=i.cols.filter(function(e){return o.indexOf(e)!==-1}),s=i.sort.map(function(e){return o.indexOf(e)}).filter(function(e){return e!==-1})
 if(i.max)l=l.slice(0,i.max)
@@ -5191,7 +5192,7 @@ O.bxSide[e.id]=s
 p.replaceWith(bxPlayers(e,r,i,o))})
 h.appendChild(m)})
 p.appendChild(h)
-var m=r.teams[l]||r.teams[0],b=(m.groups||[]).filter(function(e){return!i||(Za[u]||{})[e.k]})
+var m=r.teams[l]||r.teams[0],b=(m.groups||[]).filter(function(e){return!i||(_a[u]||{})[e.k]})
 var w=u==="soccer"?socLineup(e,m,r):null
 if(!b.length){if(w){if(!o){var k=bxTeamCard(e,m,u)
 if(k)p.appendChild(k)}p.appendChild(w)}else p.appendChild(el("p","bx-dnp",o?"No season stats for this team yet.":"No player stats yet."))
@@ -5203,7 +5204,7 @@ O.bxAll=O.bxAll||{}
 if(u==="football"&&!i&&!o){var A=b.filter(function(e){return L.indexOf(e.k)!==-1})
 T=b.length-A.length
 if(A.length&&T&&!O.bxAll[E])b=A
-else if(!A.length)T=0}b.forEach(function(o){p.appendChild(bxRows(e,i?bxCompactGroup(u,o):o,u,r.state==="in",m,0,b.length>1?_a[o.k]||o.k:""))})
+else if(!A.length)T=0}b.forEach(function(o){p.appendChild(bxRows(e,i?bxCompactGroup(u,o):o,u,r.state==="in",m,0,b.length>1?Za[o.k]||o.k:""))})
 if(T){var F=el("button","bx-more",O.bxAll[E]?"Hide defense and special teams":"Show defense and special teams")
 F.type="button"
 F.setAttribute("aria-expanded",O.bxAll[E]?"true":"false")
@@ -5397,11 +5398,11 @@ if(K)add(3*K,rkF(K)+" INT")}i.sort(function(e,r){return r[0]-e[0]})
 var J=i.filter(function(e){return/ (pass|rush|rec) yds/.test(e[1])})
 if(J.length>1)J.forEach(function(e){var r=/ (pass|rush|rec) yds/.exec(e[1])[1]
 e[1]=e[1].replace(/^([^·]+· \d+) TD/,"$1 "+r+" TD")})
-var _=[],Z=[]
+var Z=[],_=[]
 i.forEach(function(e){var r=e[1].split(" · "),i=/TD$/.test(r[1]||"")?2:1
-_=_.concat(r.slice(0,i))
-Z=Z.concat(r.slice(i))})
-return i.length?[r,_.concat(Z).join(" · ")]:null}function rkBaseball(e,r){if(e==="pitching"){var i=rkNum(r.IP)
+Z=Z.concat(r.slice(0,i))
+_=_.concat(r.slice(i))})
+return i.length?[r,Z.concat(_).join(" · ")]:null}function rkBaseball(e,r){if(e==="pitching"){var i=rkNum(r.IP)
 if(i<3)return null
 var o=rkNum(r.K),l=rkNum(r.ER)
 return[1.5*i+o-2*l-.5*(rkNum(r.H)+rkNum(r.BB)),r.IP+" IP · "+rkF(o)+" K · "+rkF(l)+" ER · "+rkF(rkNum(r.H))+" H · "+rkF(rkNum(r.BB))+" BB"]}var s=rkNum(r.H),u=rkNum(r.HR),p=rkNum(r.RBI),h=rkNum(r.R),m=rkNum(r.BB)
@@ -5752,13 +5753,13 @@ if(e.live){var K=el("div","mm-r1")
 K.appendChild(el("i","rk-dot"))
 K.appendChild(el("span","rk-live",e.detail||"Live"))
 U.appendChild(K)}var J=/^[WLT] /.test(H)?H.charAt(0):""
-if(H){var _=el("div","mm-r1")
-if(J)_.appendChild(el("b","rk-wl "+J.toLowerCase(),J))
-_.appendChild(el("span","rk-sc",J?H.slice(2):H))
-U.appendChild(_)}if(W)U.appendChild(el("div","mm-r2",(V?"vs ":"@ ")+W))
+if(H){var Z=el("div","mm-r1")
+if(J)Z.appendChild(el("b","rk-wl "+J.toLowerCase(),J))
+Z.appendChild(el("span","rk-sc",J?H.slice(2):H))
+U.appendChild(Z)}if(W)U.appendChild(el("div","mm-r2",(V?"vs ":"@ ")+W))
 if(Dr=mmSlim()){w.classList.add("mm-slim")
-var Z=E.querySelector(".mm-lead")||E.appendChild(el("div","mm-lead"))
-Z.appendChild(U)}else w.appendChild(U)
+var _=E.querySelector(".mm-lead")||E.appendChild(el("div","mm-lead"))
+_.appendChild(U)}else w.appendChild(U)
 plrTap(C,{id:e.id,lg:s,name:e.name})
 return w}function mmHow(e){var r=cr[e]
 return el("p","mm-how",r==="bball"?"How they're ranked: Game Score, a one-number grade for a night's box score. Points, plus credit for rebounds, assists, steals and blocks, minus missed shots, turnovers and fouls.":r==="football"?"How they're ranked: total production. Yards, touchdowns and catches add up and interceptions count against; defenders earn credit for tackles, sacks and picks.":plOn(e)?"How they're ranked: by Slate rating, Slate's own score out of 10, worked out from ESPN's match stats and each player's position. Players need 15 minutes to get one. The matchup page's lineup shows how each rating adds up.":Sr[e]?"How they're picked: Slate weighs goals, assists and the key moments of each match.":"How they're ranked: a one-number grade built from the box score.")}var Fr=0,Mr=""
@@ -5857,15 +5858,15 @@ return}var U="standouts/"+G
 if(!Sr[Er.lg])mmWatch(U)
 var K=mmPowerBar(Er.lg)
 if(K)e.appendChild(K)
-var J=mmPowerOnly(Sr[Er.lg]?B&&B.top||[]:((Er.docs[U]||{}).leagues||{})[Er.lg]||[],G,Er.lg),_=J.slice(0,20)
-if(!_.length&&mmPowerOn(Er.lg)&&!Sr[Er.lg]&&(((Er.docs[U]||{}).leagues||{})[Er.lg]||[]).length)e.appendChild(el("div","notice",gcBoard(G,Er.lg)?"No top performers from the power conferences this night. Tap All for everyone.":"Loading…"))
+var J=mmPowerOnly(Sr[Er.lg]?B&&B.top||[]:((Er.docs[U]||{}).leagues||{})[Er.lg]||[],G,Er.lg),Z=J.slice(0,20)
+if(!Z.length&&mmPowerOn(Er.lg)&&!Sr[Er.lg]&&(((Er.docs[U]||{}).leagues||{})[Er.lg]||[]).length)e.appendChild(el("div","notice",gcBoard(G,Er.lg)?"No top performers from the power conferences this night. Tap All for everyone.":"Loading…"))
 if(plOn(Er.lg))plTop(e,G,false)
-else if(_.length){e.appendChild(mmSec("Top performers",gamesLine(G,Er.lg,0)||"Top "+_.length))
-var Z=el("div","bs-list mm-top mm-cards"),Q=Sr[Er.lg]?mmLookup(Er.lg,G):null,ee=mmTags(J,_,Er.lg,G)
-_.forEach(function(e,r){if(Sr[Er.lg])Z.appendChild(mmCard(e,r+1,"",Q))
-else mmPlayer(Z,mmCard(e,r+1,"",null,ee),e)})
-Z.style.setProperty("--rows",Math.ceil(_.length/2))
-e.appendChild(Z)
+else if(Z.length){e.appendChild(mmSec("Top performers",gamesLine(G,Er.lg,0)||"Top "+Z.length))
+var _=el("div","bs-list mm-top mm-cards"),Q=Sr[Er.lg]?mmLookup(Er.lg,G):null,ee=mmTags(J,Z,Er.lg,G)
+Z.forEach(function(e,r){if(Sr[Er.lg])_.appendChild(mmCard(e,r+1,"",Q))
+else mmPlayer(_,mmCard(e,r+1,"",null,ee),e)})
+_.style.setProperty("--rows",Math.ceil(Z.length/2))
+e.appendChild(_)
 e.appendChild(mmHow(Er.lg))}var te=!!(B&&B.at)
 if(!te)if(!B||!B.ready){var ne=s+"|"+Er.lg,ae=mmBuildReq(s,Er.lg)
 var re=el("div","cl-ctl mm-cl")
@@ -6675,15 +6676,15 @@ return}var U=[],K=[]
 s.sched.forEach(function(e){var r=((((e.competitions||[])[0]||{}).status||{}).type||{}).state;(r==="pre"?K:U).push(e)})
 var J=gvCard("Schedule","tm-sched")
 if(K.length){J.appendChild(el("b","pv-h","Next"))
-var _=!!(Wr.allNext||{})[o]
-K.slice(0,_?K.length:4).forEach(function(e){var r=tmSchedRow(e,u.id)
+var Z=!!(Wr.allNext||{})[o]
+K.slice(0,Z?K.length:4).forEach(function(e){var r=tmSchedRow(e,u.id)
 if(r)J.appendChild(r)})
-if(jn[r.lg]==="soccer"&&K.length>4){var Z=el("button","rlink rg-more",_?"Show fewer":"Show all "+K.length)
-Z.type="button"
-Z.addEventListener("click",function(){Wr.allNext=Wr.allNext||{}
-Wr.allNext[o]=!_
+if(jn[r.lg]==="soccer"&&K.length>4){var _=el("button","rlink rg-more",Z?"Show fewer":"Show all "+K.length)
+_.type="button"
+_.addEventListener("click",function(){Wr.allNext=Wr.allNext||{}
+Wr.allNext[o]=!Z
 keepScroll(renderTeam)})
-J.appendChild(Z)}}if(U.length){J.appendChild(el("b","pv-h","Recent"))
+J.appendChild(_)}}if(U.length){J.appendChild(el("b","pv-h","Recent"))
 var Q=!!(Wr.allPast||{})[o],ee=U.slice().reverse().map(function(e){return tmSchedRow(e,u.id)}).filter(Boolean)
 ee.slice(0,Q?ee.length:5).forEach(function(e){J.appendChild(e)})
 if(ee.length>5){var te=el("button","rlink rg-more",Q?"Show fewer":"Show all "+ee.length)
@@ -6706,15 +6707,15 @@ e.appendChild(oe)}s.news.map(function(e){return{title:e.headline,url:((e.links||
 var le=s.info&&(s.info.name||s.info.shortDisplayName)||r.name.split(" ").slice(-1)[0]
 var se=s.info&&s.info.location,de=i[r.lg]&&i[r.lg].college?[se||r.name.split(" ")[0]]:[le]
 var ue=athFor(r.lg,de,true)
-if(ue.length)e.appendChild(linkList("From The Athletic",ue.slice(0,6)))}var _r=[["pulse","The Pulse","The day in sports"],["bounce","The Bounce","NBA"],["windup","The Windup","MLB"],["moneycall","Money Call","Sports business"],["peak","Peak","The mental side of sports"],["primetire","Prime Tire","F1"],["fulltime","Full Time","Women's soccer"],["nooffseason","No Offseason","Women's basketball"],["fc","The Athletic FC","Soccer, from your email","mine"]]
-function nlList(){return _r.filter(function(e){return!e[3]||isAdmin()})}var Zr=null
+if(ue.length)e.appendChild(linkList("From The Athletic",ue.slice(0,6)))}var Zr=[["pulse","The Pulse","The day in sports"],["bounce","The Bounce","NBA"],["windup","The Windup","MLB"],["moneycall","Money Call","Sports business"],["peak","Peak","The mental side of sports"],["primetire","Prime Tire","F1"],["fulltime","Full Time","Women's soccer"],["nooffseason","No Offseason","Women's basketball"],["fc","The Athletic FC","Soccer, from your email","mine"]]
+function nlList(){return Zr.filter(function(e){return!e[3]||isAdmin()})}var _r=null
 var Qr=null
 function nlWatch(){if(Qr||!I)return
 Qr={items:{}}
 I.doc("news/newsletters").onSnapshot(function(e){Qr=e.exists?e.data():{items:{}}
 if(O.view==="lineup"||ne)keepScroll(renderLineup)},function(){})
-if(isAdmin()){Zr={items:{}}
-I.doc("news/email-dj").onSnapshot(function(e){Zr=e.exists?e.data():{items:{}}
+if(isAdmin()){_r={items:{}}
+I.doc("news/email-dj").onSnapshot(function(e){_r=e.exists?e.data():{items:{}}
 if(O.view==="lineup"||ne)keepScroll(renderLineup)},function(){})}}function nlRead(){var e={}
 try{e=JSON.parse(localStorage.getItem("slate-nl-read")||"{}")||{}}catch(e){}var r=shiftDate(todayInHome(),-15)
 Object.keys(e).forEach(function(i){if(e[i]<r)delete e[i]})
@@ -6724,7 +6725,7 @@ nlWatch()
 if(!Qr)return null
 var i=[],o=O.date
 var dayOf=function(r){return new Intl.DateTimeFormat("en-CA",{timeZone:e,year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(r))}
-nlList().forEach(function(e){if(r.indexOf(e[0])===-1)return;(((e[3]?Zr:Qr)||{}).items||{})[e[0]]&&(((e[3]?Zr:Qr)||{}).items||{})[e[0]].forEach(function(r){if(!r||!r.url)return
+nlList().forEach(function(e){if(r.indexOf(e[0])===-1)return;(((e[3]?_r:Qr)||{}).items||{})[e[0]]&&(((e[3]?_r:Qr)||{}).items||{})[e[0]].forEach(function(r){if(!r||!r.url)return
 var l=Date.parse(r.at)
 if(isNaN(l)||dayOf(l)!==o)return
 if(!i.some(function(r){return r.n[0]===e[0]}))i.push({n:e,it:r,t:l})})})
@@ -7307,17 +7308,17 @@ r.appendChild(el("span",null,e.shortDisplayName||e.abbreviation||""))
 if(e.rankDisplayValue)r.appendChild(el("i",null,e.rankDisplayValue))
 r.title=e.displayName||""
 U.appendChild(r)})
-s.appendChild(U)}var K=l.statistics||{},J=K.labels||[],_=(K.splits||[]).filter(function(e){return e&&(e.stats||[]).length&&!/project/i.test(e.displayName||"")})
-if(J.length&&_.length){s.appendChild(el("h4","plr-h","Season lines"))
-s.appendChild(plrTable([""].concat(J),_.map(function(e){return[e.displayName||""].concat(e.stats)})))}var Z=l.gameLog||{},Q=Z.events||{},ee=!!hi.full[e.lg+"|"+e.id]
+s.appendChild(U)}var K=l.statistics||{},J=K.labels||[],Z=(K.splits||[]).filter(function(e){return e&&(e.stats||[]).length&&!/project/i.test(e.displayName||"")})
+if(J.length&&Z.length){s.appendChild(el("h4","plr-h","Season lines"))
+s.appendChild(plrTable([""].concat(J),Z.map(function(e){return[e.displayName||""].concat(e.stats)})))}var _=l.gameLog||{},Q=_.events||{},ee=!!hi.full[e.lg+"|"+e.id]
 if(ee)plrFullLog(s,e)
-else(Z.statistics||[]).forEach(function(e,r){var i=(e.events||[]).map(function(e){var r=Q[e.eventId]||{},i=(r.opponent||{}).abbreviation||""
+else(_.statistics||[]).forEach(function(e,r){var i=(e.events||[]).map(function(e){var r=Q[e.eventId]||{},i=(r.opponent||{}).abbreviation||""
 var o=[plrDay(r.gameDate)+(i?" "+(r.atVs||"vs")+" "+i:""),[r.gameResult,r.score].filter(Boolean).join(" ")].concat(e.stats||[])
 o.wl=1
 return o})
 if(!i.length)return
 var o=el("h4","plr-h",r?String(e.displayName||""):"Last "+i.length+" games")
-if(!r&&(Z.statistics||[]).length>1&&e.displayName)o.appendChild(el("span",null,e.displayName))
+if(!r&&(_.statistics||[]).length>1&&e.displayName)o.appendChild(el("span",null,e.displayName))
 s.appendChild(o)
 s.appendChild(plrTable(["Game","Result"].concat(e.labels||[]),i))})
 if(i.a||i.o){var te=el("button","plr-more",ee?"Show the last 5 games only":"Full game log")
@@ -8173,14 +8174,14 @@ var U=s.querySelector(".gv-acts")
 if(q&&U)U.appendChild(q)
 else if(q&&!G)s.insertBefore(q.parentNode,V)}var K=mybCard(r)
 if(K)e.appendChild(K)
-var J=I==="soccer"&&F!=="live"&&(F!=="over"||boxShown(r)),_=J?el("div","gv-sec ps-list ps-end"):null
-var Z=wxReport(r)
-if(Z&&J){var Q=Z.querySelector(".wx-main b")
-var ee=pvFold("wx","Weather",Q?Q.textContent:"",Z)}else if(Z){var te=el("div","gv-sec open gv-sec-flat wx-sec"),ae=el("div","gv-sech")
+var J=I==="soccer"&&F!=="live"&&(F!=="over"||boxShown(r)),Z=J?el("div","gv-sec ps-list ps-end"):null
+var _=wxReport(r)
+if(_&&J){var Q=_.querySelector(".wx-main b")
+var ee=pvFold("wx","Weather",Q?Q.textContent:"",_)}else if(_){var te=el("div","gv-sec open gv-sec-flat wx-sec"),ae=el("div","gv-sech")
 ae.appendChild(el("h2",null,"Weather"))
 te.appendChild(ae)
 var re=el("div","gv-sec-in")
-re.appendChild(Z)
+re.appendChild(_)
 te.appendChild(re)
 e.appendChild(te)}var ie=gameClaudeCtl(r,true,true)
 if(ie)ie.classList.add("gv-cl")
@@ -8227,7 +8228,7 @@ l.appendChild(bxPlayers(r,j,false,false))
 l.appendChild(el("p","pv-at bx-at",bxStamp(j)))
 var s=pvFold("box","Lineups","Both teams",l,O.boxJumped===r.id)
 s.id="gv-boxscore"
-_.appendChild(s)}else if(oe){var u=gvCard(null,"gv-box")
+Z.appendChild(s)}else if(oe){var u=gvCard(null,"gv-box")
 u.id="gv-boxscore"
 if(jn[r.league]==="soccer"&&boxShown(r)){var p=socTimeline(r,j,false)
 if(p)u.appendChild(p)}u.appendChild(boxShown(r)?bxPlayers(r,j,false,false):boxGate(r))
@@ -8242,11 +8243,11 @@ var b=B&&window.SLATE_SELF&&boxJump()
 if(b&&b.id===r.id){m.id="gv-boxscore"
 m.style.minHeight="100vh"
 ldSign(m,"box"+r.id)}}}function teamSec(){if(J){var e=oe?bxTeamStats(r,j,false):null,i=(pdLoad(r)||{}).data
-if(e)_.appendChild(pvFold("tstats","Team stats",pvBoth(r,function(e){var r=i&&i.stats[e].totalShots
+if(e)Z.appendChild(pvFold("tstats","Team stats",pvBoth(r,function(e){var r=i&&i.stats[e].totalShots
 return r?r.v+" shots":""}),e))
 var o=el("div")
 standFill(o)
-if(o.firstChild)_.appendChild(pvFold("table","Table",pvPlace(r),o))
+if(o.firstChild)Z.appendChild(pvFold("table","Table",pvPlace(r),o))
 return}section("team","Team stats",B?F==="live"?"Live":"Final":"This season",function(e){var i=oe&&boxShown(r)||le?bxTeamStats(r,j,false):null
 var o=gvCard(null,"gv-box")
 if(i)o.appendChild(i)
@@ -8257,7 +8258,7 @@ if(F==="over"){i&&recapOf(i)
 section("recap",J?"Recap":I==="soccer"?"Recap, lineups and summary":"Recap and players","Final",function(e){var o=oe?boxStars(r,j):null,l=el("div")
 previewSections(r,i,l,"recap",true)
 var s=boxShown(r)?pgBlock(r,i,o,l.firstChild?l:null):null
-if(s)e.appendChild(J?pgFolds(s,o,_):s)
+if(s)e.appendChild(J?pgFolds(s,o,Z):s)
 else{while(l.firstChild)e.appendChild(l.firstChild)
 if(o)e.appendChild(o)}var u=J?pgVideos(r):kpSlot(r)
 if(u)e.appendChild(u)
@@ -8279,13 +8280,13 @@ section("pv","Preview",de?null:"Not written yet",function(e){previewSections(r,i
 pvExtras(e)})}else{section("pv","Preview",de?null:"Not written yet",function(e){previewSections(r,i,e)
 pvExtras(e)})
 if(I==="soccer"&&j&&j.state==="pre"&&(j.teams||[]).length===2){var luB=function(){return socLineupsBlock(r,j)||el("p","pv-none","No lineup yet.")},ue=j.teams.some(function(e){return e.xi&&e.xi.length})
-_.appendChild(ue?pvFold("xi11","Lineups","Starting lineups",luB,false,true):pvFold("lu","Lineups",eoList(r,"home")?"Likely lineups, a guess":"Last lineups",luB))}if(ee)_.appendChild(ee)
+Z.appendChild(ue?pvFold("xi11","Lineups","Starting lineups",luB,false,true):pvFold("lu","Lineups",eoList(r,"home")?"Likely lineups, a guess":"Last lineups",luB))}if(ee)Z.appendChild(ee)
 if(I){if(I!=="soccer")section("box","Player stats","This season",boxFill)
 if(I==="soccer"){var ce=el("div")
 standFill(ce)
-if(ce.firstChild)_.appendChild(pvFold("table","Table",pvPlace(r),ce))}else teamSec()}}if(ie)e.appendChild(ie)
+if(ce.firstChild)Z.appendChild(pvFold("table","Table",pvPlace(r),ce))}else teamSec()}}if(ie)e.appendChild(ie)
 var fe=athFor(r.league,[short(r,"away"),short(r,"home")])
-if(J&&_.firstChild)e.appendChild(_)
+if(J&&Z.firstChild)e.appendChild(Z)
 if(fe.length)e.appendChild(linkList("From The Athletic",fe.slice(0,5)))}var Ii={bball:["PTS","REB","AST","FG","3PT","STL","BLK"],hockey:["G","A","S","+/-","TOI","SV","SA"],football:["C/ATT","YDS","TD","INT","CAR","REC","LONG"],baseball:["AB","H","R","RBI","HR","BB","K"],soccer:["G","A","SH","ST"]}
 function boxStars(e,r){var i=jn[e.league]||"",o=Ii[i]
 if(!o||!r||!r.teams)return null
@@ -8300,7 +8301,7 @@ var b=o.filter(function(e){return h[e]!=null&&h[e]!==""&&h[e]!=="0"&&h[e]!=="0-0
 if(b.length<4)b=o.filter(function(e){return h[e]!=null&&h[e]!==""}).slice(0,4).map(function(e){return h[e]+" "+e})
 var w=i==="football"&&["passing","rushing","receiving"].indexOf(s.k)===-1
 if(w){if(!n("TD"))return
-b=[n("TD")+" TD ("+(_a[s.k]||s.k).toLowerCase()+")"]}if(i==="football"){var k=r.abbr+"|"+p.n,C=l.filter(function(e){return e.key===k})[0]
+b=[n("TD")+" TD ("+(Za[s.k]||s.k).toLowerCase()+")"]}if(i==="football"){var k=r.abbr+"|"+p.n,C=l.filter(function(e){return e.key===k})[0]
 if(!C){C={key:k,n:p.n,id:p.id,p:p.p,team:r.abbr,score:0,bits:[],scored:false,fb:{td:0,ptd:0,py:0,ry:0,cy:0,int:0,odd:[]}}
 l.push(C)}if(!C.p&&p.p)C.p=p.p
 var E=C.fb
@@ -8441,16 +8442,16 @@ U.appendChild(icon("more"))
 U.addEventListener("click",function(){try{localStorage.setItem("slate-longread",W?"0":"1")}catch(e){}keepScroll(render)})
 V.appendChild(U)
 i.appendChild(V)}if(W)i.appendChild(H)}var K=q?[]:Array.isArray(r.long)?r.long.filter(Boolean):[]
-var J=gvCard(null),_=false
-try{_=localStorage.getItem("slate-longread")==="1"}catch(e){}if(K.length){var Z=el("button","gv-tg"+(_?"":" shut"))
-Z.type="button"
-Z.setAttribute("aria-expanded",_?"true":"false")
-Z.appendChild(el("span","gv-h",E?"Before the game":"The deep dive"))
-Z.appendChild(el("em",null,_?"Hide":K.length+" paragraphs"))
-Z.appendChild(icon("more"))
-Z.addEventListener("click",function(){try{localStorage.setItem("slate-longread",_?"0":"1")}catch(e){}keepScroll(render)})
-J.appendChild(Z)
-if(_)K.forEach(function(e){J.appendChild(el("p","gv-p",e))})}else{J.appendChild(el("h3","gv-h","The deep dive"))
+var J=gvCard(null),Z=false
+try{Z=localStorage.getItem("slate-longread")==="1"}catch(e){}if(K.length){var _=el("button","gv-tg"+(Z?"":" shut"))
+_.type="button"
+_.setAttribute("aria-expanded",Z?"true":"false")
+_.appendChild(el("span","gv-h",E?"Before the game":"The deep dive"))
+_.appendChild(el("em",null,Z?"Hide":K.length+" paragraphs"))
+_.appendChild(icon("more"))
+_.addEventListener("click",function(){try{localStorage.setItem("slate-longread",Z?"0":"1")}catch(e){}keepScroll(render)})
+J.appendChild(_)
+if(Z)K.forEach(function(e){J.appendChild(el("p","gv-p",e))})}else{J.appendChild(el("h3","gv-h","The deep dive"))
 if(!E)J.appendChild(el("p","pv-none","Regenerate the preview to add the longer read."))}if(!q&&(K.length||!E))i.appendChild(J)
 var Q=L&&Array.isArray(E.stars)?boStars(e)||E.stars.filter(function(e){return e&&e.name}):[]
 var ee=Q.length||!(q&&H)?pwList(e,r,Q):[]
@@ -9072,16 +9073,16 @@ if(i)put(pdMeetings(e,i))
 if(!recapOf(r))put(pdNews(e,i))
 var m=pdLineup(e,i)
 if(m){var b=m.sums.join(" · ")
-put(pvFold("xi","Lineup changes",b,bare(m)))}return s}var _i={docs:{},at:{},busy:{}},Zi=30,Qi=3
+put(pvFold("xi","Lineup changes",b,bare(m)))}return s}var Zi={docs:{},at:{},busy:{}},_i=30,Qi=3
 function lwEv(e){return String((((Hi.cache[e.id]||{}).raw||{}).header||{}).id||"")}function lwDraw(e){if(O.view==="game"&&O.gameId===e.id)try{gameFresh()}catch(e){}}function lwLoad(e){var r=lwEv(e)
 if(!r)return null
-if(typeof I!=="undefined"&&I&&!(_i.at[r]&&Date.now()-_i.at[r]<12e4)){_i.at[r]=Date.now()
-I.doc("live/lineup-"+r).get().then(function(i){var o=i.exists?i.data():null,l=_i.docs[r]
-if(o&&o.at&&(!l||Date.parse(o.at)>Date.parse(l.at))){_i.docs[r]=o
-lwDraw(e)}},function(){})}return _i.docs[r]||null}function lwLine(e,r,i){var o=e&&(e.why||{})[r],l=i?"On the bench":"Not in the squad"
+if(typeof I!=="undefined"&&I&&!(Zi.at[r]&&Date.now()-Zi.at[r]<12e4)){Zi.at[r]=Date.now()
+I.doc("live/lineup-"+r).get().then(function(i){var o=i.exists?i.data():null,l=Zi.docs[r]
+if(o&&o.at&&(!l||Date.parse(o.at)>Date.parse(l.at))){Zi.docs[r]=o
+lwDraw(e)}},function(){})}return Zi.docs[r]||null}function lwLine(e,r,i){var o=e&&(e.why||{})[r],l=i?"On the bench":"Not in the squad"
 if(o&&o.t)return o.t+" ("+(o.sure?"":"reported by ")+o.src+")"
-return e&&(e.asked||[]).indexOf(r)>=0?i?l+", no reason reported":"No reason reported":l}function lwCtl(e,r,i){var o=lwEv(e),l=el("div","lw-row"),s=r&&r.v===Qi?Date.parse(r.at)+Zi*6e4-Date.now():0
-if(_i.busy[o]){var u=el("span","cl-busy")
+return e&&(e.asked||[]).indexOf(r)>=0?i?l+", no reason reported":"No reason reported":l}function lwCtl(e,r,i){var o=lwEv(e),l=el("div","lw-row"),s=r&&r.v===Qi?Date.parse(r.at)+_i*6e4-Date.now():0
+if(Zi.busy[o]){var u=el("span","cl-busy")
 u.appendChild(el("i","cl-dot"))
 u.appendChild(el("span",null,"Slate is reading the team news…"))
 l.appendChild(u)
@@ -9097,11 +9098,11 @@ else lwAsk(e,o)})
 l.appendChild(h)
 return l}function lwAsk(e,r){var i=slatePass()
 if(!i){toast("Log in first to use Slate.")
-return}if(_i.busy[r])return
-_i.busy[r]=1
+return}if(Zi.busy[r])return
+Zi.busy[r]=1
 lwDraw(e)
-var done=function(i){delete _i.busy[r]
-if(i&&i.doc){_i.docs[r]=i.doc
+var done=function(i){delete Zi.busy[r]
+if(i&&i.doc){Zi.docs[r]=i.doc
 if(!Object.keys(i.doc.why||{}).length)toast("No reasons have been reported yet.")}else toast(i&&i.error||"Couldn't reach Slate's server. Try again.")
 lwDraw(e)}
 fetch("/api/lineup-why",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({pass:i,ev:r,path:xcPath(e,r)})}).then(function(e){return e.json().catch(function(){return{error:"Slate didn't answer. Try again."}})}).then(done,function(){done(null)})}var Xi=".qlf{display:block}.qlf .ql-line{font-size:1.5rem;line-height:1.38;color:var(--ink);margin:2px 0 8px}"+".ql-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}"+".ql-chip{font-size:1.3rem;font-weight:800;line-height:1;padding:7px 9px;border-radius:6px;background:var(--raise);color:var(--ink)}"+".ql-chip.ok{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}"+".ql-hero{display:flex;align-items:center;gap:12px;padding:10px;border-radius:8px;border:1px solid var(--hair);background:linear-gradient(90deg,color-mix(in srgb,var(--qc) 55%,transparent),var(--bg))}"+".ql-hero .pd-face{width:60px;height:60px}.ql-hero .pd-face i{font-size:1.8rem}"+".ql-hero .k{display:block;font-size:1.1rem;font-weight:800;color:var(--accent);letter-spacing:.08em;text-transform:uppercase;font-stretch:85%}"+".ql-hero b{display:block;font-size:1.9rem;font-weight:800;line-height:1.15}.ql-hero p{margin:2px 0 0;font-size:1.4rem;color:var(--head)}"+".ql-mini{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:8px}"+".ql-mini>div{display:flex;align-items:center;gap:8px;min-width:0;padding:6px 8px;border-radius:8px;border:1px solid var(--hair);background:var(--bg)}"+".ql-mini .pd-face{width:32px;height:32px}.ql-mini span{min-width:0}"+".ql-mini>div,.ql-hero{flex-wrap:wrap}.ql-mini>div>.pd-face{flex:none}.ql-mini>div>span:not(.pd-face){flex:1 1 118px}.ql-hero>div:not(.ql-cells):not(.pd-face){flex:1 1 60%}"+".ql-cells{display:grid;grid-template-columns:2.9em 2.3em 2.4em 2.4em;gap:0 4px;margin-left:auto;font-size:1.4rem}.ql-cells.five{grid-template-columns:repeat(3,2.5em) 1.8em 1.8em}.ql-cells i{font-style:normal;text-align:center}"+".ql-hero .ql-cells{flex:1 1 100%;margin:0;grid-template-columns:repeat(4,3.6em)}.ql-hero .ql-cells.five{grid-template-columns:repeat(5,3.2em)}"+".ql-mini{container-type:inline-size;font-size:1.4rem}@container (max-width:24em){.ql-mini .ql-cells{flex:1 1 100%;margin:0;padding-left:34px;grid-template-columns:repeat(4,3.4em)}.ql-mini .ql-cells.five{grid-template-columns:repeat(5,2.9em)}}"+".ql-mini .ql-cells b,.ql-hero .ql-cells b{display:block;font-size:1.4rem;font-weight:800;line-height:1.2;white-space:nowrap}.ql-mini .ql-cells small,.ql-hero .ql-cells small{display:block;font-size:1.1rem;font-weight:700;color:var(--muted);white-space:nowrap}"+".ql-mini em{display:block;font-style:normal;font-size:1.05rem;font-weight:800;color:var(--dim);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}"+".ql-mini b{display:block;font-size:1.45rem;font-weight:800;line-height:1.2;overflow-wrap:anywhere}.ql-mini small{display:block;font-size:1.3rem;color:var(--muted)}"+".ql-gs{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}"+".ql-gt{display:flex;align-items:center;gap:6px;margin:0 0 2px!important;font-size:1.2rem!important;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.ql-gs .r .ql-gt{flex-direction:row-reverse}"+".ql-gt .badge,.ql-gt img,.ql-gt>span:first-child{width:20px!important;height:20px!important;font-size:.9rem}.ql-gt b{font-weight:800}.ql-ng{color:var(--dim)!important;font-weight:700!important}"+".ql-gs>*{min-width:0}.ql-gs p{margin:0;font-size:1.4rem;line-height:1.5;font-weight:800;overflow-wrap:anywhere}.ql-gs p span{color:var(--muted);font-weight:700}.ql-gs .r{text-align:right}"+".qlf .pg-st{padding:5px 0 6px;border-top:0;grid-template-columns:44px 1fr 44px}.qlf .pg-st.none .pg-bar{height:2px;background:var(--hair)}";(function(){var e=document.createElement("style")
@@ -9721,10 +9722,10 @@ add(full(G[1],k),"receiving",{tgt:1,rec:1,yds:+G[2],td:G[4]&&!/TD/i.test(G[4])?0
 else if((G=/^([^#(]+?) pass intercepted\b/i.exec(E))&&full(G[1],k))add(full(G[1],k),"passing",{att:1,cmp:0,int:1})
 else if(G=/^(.+?) (\d+) Yds? (?:Field Goal|FG GOOD)/i.exec(E))add(full(G[1],k),"kicking",{fga:1,fgm:1})
 else if(/kicks|punts?\b|kickoff|field goal/.test(L)){if(G=new RegExp(m+" (?:\\d+ yard )?field goal").exec(L))add(who(G,1,k),"kicking",{fga:1,fgm:/is GOOD|yards GOOD/.test(L)?1:0})}else if(o&&/Intentional Grounding/.test(E)&&/Sack/i.test(w)&&(G=new RegExp(m+" pass").exec(L)))add(who(G,1,k),"rushing",{car:1,yds:-Math.abs(Number(e.statYardage)||0)})
-else if(/ pass\b/.test(L)&&(G=new RegExp(m+" pass").exec(L))||(G=new RegExp(m+" spiked").exec(L))){var W=who(G,1,k),V=/pass incomplete|spiked/.test(L),U=/intercepted/i.test(L),K=new RegExp("(?: to|intended for) "+m).exec(L.slice(G.index)),J=K?who(K,1,k):null,_=V||U?0:yd(L)||0
-add(W,"passing",{att:1,cmp:V||U?0:1,yds:_,td:q&&!U?1:0,int:U?1:0})
-if(J)add(J,"receiving",{tgt:1,rec:V||U?0:1,yds:_,td:q&&!U&&!V?1:0})
-if(U&&(K=new RegExp("intercepted by "+m,"i").exec(L)))add(who([0,K[1],K[2],K[3]],1,C),"interceptions",{int:1})}else if(/sacked/.test(L)){var Z=/\(([^)]*)\)/.exec(L.slice(L.indexOf("sacked"))),Q=Z?Z[1].replace(/sack split by /,"").split(/;| and |,/):[]
+else if(/ pass\b/.test(L)&&(G=new RegExp(m+" pass").exec(L))||(G=new RegExp(m+" spiked").exec(L))){var W=who(G,1,k),V=/pass incomplete|spiked/.test(L),U=/intercepted/i.test(L),K=new RegExp("(?: to|intended for) "+m).exec(L.slice(G.index)),J=K?who(K,1,k):null,Z=V||U?0:yd(L)||0
+add(W,"passing",{att:1,cmp:V||U?0:1,yds:Z,td:q&&!U?1:0,int:U?1:0})
+if(J)add(J,"receiving",{tgt:1,rec:V||U?0:1,yds:Z,td:q&&!U&&!V?1:0})
+if(U&&(K=new RegExp("intercepted by "+m,"i").exec(L)))add(who([0,K[1],K[2],K[3]],1,C),"interceptions",{int:1})}else if(/sacked/.test(L)){var _=/\(([^)]*)\)/.exec(L.slice(L.indexOf("sacked"))),Q=_?_[1].replace(/sack split by /,"").split(/;| and |,/):[]
 if(o&&(G=new RegExp(m+" sacked").exec(L)))add(who(G,1,k),"rushing",{car:1,yds:-Math.abs(+(/loss of (\d+) yard/.exec(L)||[])[1]||0)})
 Q.forEach(function(e){add(who(new RegExp(m).exec(e),1,C),"sacks",{n:1/Q.length})})}else if((G=new RegExp("^[^#]{0,25}?"+m).exec(L))&&yd(L)!=null)add(who(G,1,k),"rushing",{car:1,yds:yd(L),td:q?1:0})
 else if(G&&/FUMBLES \(Aborted\)/.test(L))add(who(G,1,k),"rushing",{car:1,yds:0,td:0})
@@ -9789,17 +9790,21 @@ var A=T.test(E)?E.replace(T,function(e,i,o){return i+(o&&L?"#"+L+" ":"")+r.name.
 if(A!==E)l[h[u[0][1]]].forEach(function(e){e.textWas=E
 e.text=A})})})}function fdBoxTd(e){try{var r=(e||{}).drives,i=((e||{}).boxscore||{}).players
 if(!r||!i||!i.length)return e
+fdTrue(e)
 var o={},l=[];(r.previous||[]).concat(r.current?[r.current]:[]).forEach(function(e){((e||{}).plays||[]).forEach(function(e){var r=String(e.id||e.sequenceNumber||"")
 if(r&&!o[r]){o[r]=1
 l.push(e)}})})
-if(!l.some(function(e){return e.scoringPlay&&/(Pass|Rush)ing Touchdown/i.test((e.type||{}).text||"")}))return e
-var s=((e.header||{}).competitions||[])[0]||{},u=((s.status||{}).type||{}).state!=="post",p=fdThen(l,fdIndex(e),u,((e.header||{}).league||{}).slug==="college-football"),h=l.length
-i.forEach(function(e){(e.statistics||[]).forEach(function(e){var r=e.name,i={passing:"att",rushing:"car",receiving:"rec"}[r],o=e.labels||[],s=o.indexOf("TD"),m=o.indexOf({passing:"C/ATT",rushing:"CAR",receiving:"REC"}[r]),b=0
-if(!i||s<0||m<0)return;(e.athletes||[]).forEach(function(e){var o=e.stats||[],w=String((e.athlete||{}).id||""),k=parseFloat(String(o[m]).split("/").pop()),C=parseFloat(o[s])||0,E=null
-for(var L=0;L<=(u?8:0)&&L<h&&!E;L++){var T=((p.at[String(l[h-1-L].id||l[h-1-L].sequenceNumber)]||{})[w]||{})[r]
-if(T&&T[i]===k)E=T}if(E&&E.td>C&&E.sure===E.td){o[s]=String(E.td)
-b+=E.td-C}})
-if(b&&(e.totals||[])[s]!=null)e.totals[s]=String((parseFloat(e.totals[s])||0)+b)})})}catch(e){}return e}function fdYards(e){e.forEach(function(e){(e.plays||[]).forEach(function(e){if(!/^(Rush|Pass Reception|Sack)$/i.test(String((e.type||{}).text||"")))return
+var s=l.filter(function(e){return e.gone})
+if(!s.length&&!l.some(function(e){return e.scoringPlay&&/(Pass|Rush)ing Touchdown/i.test((e.type||{}).text||"")}))return e
+var u=((e.header||{}).competitions||[])[0]||{},p=((u.status||{}).type||{}).state!=="post",h=fdThen(l,fdIndex(e),p,((e.header||{}).league||{}).slug==="college-football"),m=l.length
+i.forEach(function(e){(e.statistics||[]).forEach(function(e){var r=e.name,i={passing:"att",rushing:"car",receiving:"rec"}[r],o=e.labels||[],u=o.indexOf("TD"),b=o.indexOf({passing:"C/ATT",rushing:"CAR",receiving:"REC"}[r]),w=0
+if(!i||u<0||b<0)return;(e.athletes||[]).forEach(function(e){var o=e.stats||[],k=String((e.athlete||{}).id||""),C=parseFloat(String(o[b]).split("/").pop()),E=parseFloat(o[u])||0,L=null
+for(var T=0;T<=(p?8:0)&&T<m&&!L;T++){var A=((h.at[String(l[m-1-T].id||l[m-1-T].sequenceNumber)]||{})[k]||{})[r]
+if(A&&A[i]===C)L=A}var O=s.length?(h.now[k]||{})[r]:null,F=String((e.athlete||{}).displayName||"").replace(/ (?:Jr|Sr|II|III|IV|V)\.?$/,"").split(" ").pop()
+if(O&&F&&E===(O.td||0)+1&&(O.sure||0)===(O.td||0)&&s.some(function(e){return String(e.text||"").indexOf(F)>=0})){o[u]=String(O.td||0)
+w--}if(L&&L.td>E&&L.sure===L.td){o[u]=String(L.td)
+w+=L.td-E}})
+if(w&&(e.totals||[])[u]!=null)e.totals[u]=String((parseFloat(e.totals[u])||0)+w)})})}catch(e){}return e}function fdYards(e){e.forEach(function(e){(e.plays||[]).forEach(function(e){if(!/^(Rush|Pass Reception|Sack)$/i.test(String((e.type||{}).text||"")))return
 var r=String(e.text||"").replace(/\.?\s*PENALTY (?:(?!PENALTY).)*?\bdeclined\b.*$/i,"")
 if(/penalty|no play|revers|overturn|original play|fumble|lateral|kneel/i.test(r))return
 var i=/\bfor (?:(loss of )?(-?\d+) yards?( loss)?|no gain)/.exec(r),o=Number(e.statYardage)||0
@@ -9874,7 +9879,7 @@ var U="",K=""
 for(s=0;s<4;s++){if(!u&&eat("((?:"+G+"(?:,? and |, )?|#?\\d+(?:,? and |, )?)+) (?:reported in as eligible|reports? as eligible)"))K+=" "+list(names(l[1]))+" reported as eligible."
 if(!u&&eat("Direct snap to "+G))K+=" The snap went straight to "+nm(l[1])+"."
 if(u?eat("(No Huddle-Shotgun|No Huddle|Shotgun)\\b"):eat("\\(([^()]*(?:Huddle|Shotgun|formation)[^()]*)\\)")){var J=l[1]
-U=/formation/.test(J)?J.replace(/^(.*?) formation.*$/,"$1 formation: "):/Huddle/.test(J)?"No huddle"+(/Shotgun/.test(J)?", shotgun: ":": "):"Shotgun: "}}var _=r.start||{},Z=r.end||{},Q=!u&&!r.isTurnover&&Number(_.down)>0&&Number(Z.down)===1&&String((Z.team||{}).id||"")===String((_.team||{}).id||"x")
+U=/formation/.test(J)?J.replace(/^(.*?) formation.*$/,"$1 formation: "):/Huddle/.test(J)?"No huddle"+(/Shotgun/.test(J)?", shotgun: ":": "):"Shotgun: "}}var Z=r.start||{},_=r.end||{},Q=!u&&!r.isTurnover&&Number(Z.down)>0&&Number(_.down)===1&&String((_.team||{}).id||"")===String((Z.team||{}).id||"x")
 var ee="(?:(left|right) (end|tackle|guard)|up the (middle))",way=function(e,r,i){return i?"up the middle":r==="end"?"around the "+e+" end":r==="tackle"?"off "+e+" tackle":"behind the "+e+" guard"}
 var toPat=function(){k=true},te="",ne=false
 var rush=function(e,r,i,o){te=e
@@ -9998,6 +10003,7 @@ return[(o.previous||[]).length,l.id,(l.plays||[]).length,s.id,s.awayScore,s.home
 for(var i=0;i<e.length;i++)r=r*31+e.charCodeAt(i)|0},i=e.drives||{};(i.previous||[]).concat(i.current?[i.current]:[],[{plays:e.plays||[]}]).forEach(function(e){(e.plays||[]).forEach(function(e){var r=e.end||{}
 add(e.text)
 add(e.statYardage)
+add((e.scoringPlay?"s":"")+(e.type||{}).text)
 add(r.possessionText)
 add(r.shortDownDistanceText)})});((e.boxscore||{}).players||[]).forEach(function(e){(e.statistics||[]).forEach(function(e){(e.athletes||[]).forEach(function(e){add((e.athlete||{}).id)
 add((e.stats||[]).join(","))})})})
@@ -10092,17 +10098,30 @@ o.forEach(function(e){if(e.play)p[String(e.play.id)]=1})
 var h=(u.time||{}).displayValue||"",m=Object.assign({},s,{details:[],competitors:(s.competitors||[]).map(function(e){return Object.assign({},e,{score:String(l[e.homeAway==="home"?"home":"away"]),winner:false,shootoutScore:void 0})}),status:Object.assign({},s.status||{},{displayClock:h,type:{state:"in",completed:false,name:"STATUS_IN_PROGRESS",shortDetail:h,detail:h}})})
 return Object.assign({},e,{commentary:o,keyEvents:(e.keyEvents||[]).filter(function(e){return p[String(e.id)]}),header:Object.assign({},e.header,{competitions:[m]})})}function fdFresh(e,r,i){var o=r.drives
 if(jn[e.league]!=="football"||!o||!i||i===r||!i.drives)return r
+fdTrue(r)
+fdTrue(i)
 var l={},s=0,u=/review|challeng|REVERSED|CALL |kick attempt|extra point|TWO-POINT|(?:pass|rush|run) attempt|Injury Update/gi,late=function(e){return(String(e||"").match(u)||[]).length},ds=function(e){return(e.previous||[]).concat(e.current?[e.current]:[])}
 ds(i.drives).forEach(function(e){(e.plays||[]).forEach(function(e){if(e.id)l[e.id]=e})})
-var one=function(e){if(!e||!e.plays)return e
+var p=false,one=function(e){if(!e||!e.plays)return e
 var r=false,i=e.plays.map(function(e){var i=l[e.id]
-if(!i||!i.text||i.text===e.text&&i.statYardage===e.statYardage||i.awayScore!==e.awayScore||i.homeScore!==e.homeScore||!i.scoringPlay!==!e.scoringPlay||late(i.text)>late(e.text))return e
+if(i&&e.awayScore!=null&&i.awayScore!=null&&(e.scoringPlay&&!i.scoringPlay||Number(i.awayScore)+Number(i.homeScore)<Number(e.awayScore)+Number(e.homeScore))&&Number(i.awayScore)<=Number(e.awayScore)&&Number(i.homeScore)<=Number(e.homeScore)){r=true
+s++
+p=true
+return Object.assign({},e,{text:i.text||e.text,type:i.type||e.type,statYardage:i.statYardage,scoringPlay:i.scoringPlay,scoringType:i.scoringType,pointAfterAttempt:i.pointAfterAttempt,awayScore:i.awayScore,homeScore:i.homeScore,r6:i.r6,gone:i.gone||(e.scoringPlay&&!i.scoringPlay?{why:"pen"}:void 0),end:i.end||e.end,isTurnover:i.isTurnover})}if(!i||!i.text||i.text===e.text&&i.statYardage===e.statYardage||i.awayScore!==e.awayScore||i.homeScore!==e.homeScore||!i.scoringPlay!==!e.scoringPlay||late(i.text)>late(e.text))return e
 r=true
 s++
 return Object.assign({},e,{text:i.text,statYardage:i.statYardage,type:i.type||e.type,end:i.end||e.end,isTurnover:i.isTurnover})})
 return r?Object.assign({},e,{plays:i}):e}
-var p=Object.assign({},r,{drives:Object.assign({},o,{previous:(o.previous||[]).map(one),current:one(o.current)})})
-return s?p:r}function fdRelease(e){clearTimeout(fo.dt)
+var h=Object.assign({},r,{drives:Object.assign({},o,{previous:(o.previous||[]).map(one),current:one(o.current)})})
+if(!s)return r
+if(!p)return h
+var m=fxPlays(h).filter(function(e){return e.awayScore!=null}),b=m[m.length-1],w=((r.header||{}).competitions||[])[0]
+h.trueN=0
+h.drives.previous=h.drives.previous.map(function(e){var r=/Touchdown|Field Goal/i.test(e.displayResult||"")&&!(e.plays||[]).some(function(e){return e.scoringPlay})
+return r?Object.assign({},e,{displayResult:"",isScore:false}):e})
+if(b&&w)h.header=Object.assign({},r.header,{competitions:[Object.assign({},w,{competitors:(w.competitors||[]).map(function(e){var r=Number(b[e.homeAway==="home"?"homeScore":"awayScore"])
+return Number(e.score)>r?Object.assign({},e,{score:String(r)}):e})})]})
+return fdBoxTd(fdTrue(h))}function fdRelease(e){clearTimeout(fo.dt)
 fo.bufs=fo.bufs||{}
 fo.last=fo.last||{}
 var r=fo.bufs[e.id]||[],i=fdDelay(e.id)*1e3,o=Date.now(),l=null
@@ -10338,6 +10357,14 @@ lead(w,"passing")
 E.def=true}
 if(/^(End Period|End of Half|End of Game|Two-minute warning|Official Timeout|Timeout|End of Regulation)/i.test(i)){E.note=true
 E.title=/two-minute/i.test(i)?"Two-minute warning":/timeout/i.test(i)?/official/i.test(i)?"TV timeout":"Timeout"+((b=/Timeout #\d+ by ([A-Z]{2,4})/i.exec(o))?" "+b[1]:""):o.replace(/^END /,"End of ").replace(/QUARTER/i,"quarter").replace(/HALF/i,"half").replace(/GAME/i,"game")
+return E}if(/TOUCHDOWN nullified/i.test(o.split("(Original Play:")[0])&&!/REVERSED/.test(o)){b=/PENALTY on ([A-Z]{2,4})(?:-(?:[A-Z][a-z]{0,2}\.)+ ?([^,]+))?, ([^,]+),/.exec(o)
+var G=b?null:/PENALTY ([A-Z][A-Za-z&'\-]*) +([A-Za-z][A-Za-z:\/ \-]*?) *(?:\((?:#\d+ )?(?:[A-Z][A-Za-z]{0,2}\. ?)*([^)]*)\) *)?(?:\d+ yards?|offsetting|from|$)/.exec(o)
+var q=b?b[3]:G?G[2]:""
+q=fdPenShort(q.replace(/^(Offensive|Defensive) /i,"").replace(/^UN[SR]: /,""))
+q=q.charAt(0).toLowerCase()+q.slice(1)
+E.title="Touchdown called back"+(q?": "+q+(b||G?" on "+(b?b[2]||fdAb(b[1]):G[3]||G[1]).replace(/,? (?:Jr|Sr|II|III|IV|V)\.?$/,""):""):"")
+E.noTeam=true
+E.back=true
 return E}if(/Passing Touchdown/i.test(i)){E.kind="score"
 E.title="TD: "+(w&&k?ln(w)+" to "+ln(k)+", ":"pass, ")+ya(l)
 lead(w,"passing")
@@ -10376,32 +10403,35 @@ if(/NULLIFIED/.test(o))E.title+=" (play wiped out)"
 E.noTeam=true}else if(/Extra Point|Two-Point|2pt/i.test(i))E.title=i
 return E}var yo=true
 function fdPoss(e){e=String(e||"")
-return e+(/s$/i.test(e)?"'":"'s")}function fdStory(e,r,i,o){var l={},s=0,u=0,p={},h=0,bump=function(e){p[e]=(p[e]||0)+1
-return p[e]}
+return e+(/s$/i.test(e)?"'":"'s")}function fdStory(e,r,i,o,l){var s={},u=0,p=0,h={},m=0,bump=function(e){h[e]=(h[e]||0)+1
+return h[e]}
+var nth=function(e,r,i,o,s){var u=((((l||{}).at||{})[r]||{})[i.id]||{})[o]||{}
+h[e+i.id]=Math.max((h[e+i.id]||0)+1,u[s]||0)
+return h[e+i.id]}
 var ln=function(e){return e?String(e.name).split(" ").slice(1).join(" ").replace(/\s+(Jr|Sr|II|III|IV|V)\.?$/,"")||e.name:""}
 var other=function(e){return e==="away"?"home":e==="home"?"away":""}
-e.forEach(function(e){var p=e.plays||[]
-p.forEach(function(e,r){if(e.scoringPlay)0})
-p.forEach(function(p,m){var b=String(p.id||p.sequenceNumber||""),w=String((p.type||{}).text||""),k=String(p.text||""),C=Number(p.statYardage)||0
-var E=p.awayScore!=null?Number(p.awayScore):s,L=p.homeScore!=null?Number(p.homeScore):u,T=E-s,A=L-u
-var O=fdRead(p,o),F=p.start||{},B=i[O.offTid]||"",I=/no play/i.test(k),j={lines:[]}
-if(O.note){s=E
-u=L
+e.forEach(function(e){var l=e.plays||[]
+l.forEach(function(e,r){if(e.scoringPlay)0})
+l.forEach(function(l,h){var b=String(l.id||l.sequenceNumber||""),w=String((l.type||{}).text||""),k=String(l.text||""),C=Number(l.statYardage)||0
+var E=l.awayScore!=null?Number(l.awayScore):u,L=l.homeScore!=null?Number(l.homeScore):p,T=E-u,A=L-p
+var O=fdRead(l,o),F=l.start||{},B=i[O.offTid]||"",I=/no play/i.test(k),j={lines:[]}
+if(O.note){u=E
+p=L
 return}var G=T>0&&A<=0?"away":A>0&&T<=0?"home":"",q=T+A
 if(G&&q>0){var H=/Field Goal/i.test(w)?"Field goal":/Safety/i.test(w)?"Safety":q>=6?"Touchdown":"Points"
 j.ban={sd:G,word:H,big:"+"+q,lv:H==="Touchdown"?"td":"sc"}
-var W=s>u?"away":u>s?"home":"",V=E>L?"away":L>E?"home":"",U=Math.abs(E-L)
-if(!s&&!u)j.lines.push("First points of the game")
+var W=u>p?"away":p>u?"home":"",V=E>L?"away":L>E?"home":"",U=Math.abs(E-L)
+if(!u&&!p)j.lines.push("First points of the game")
 else if(W&&W===V)j.lines.push(V===G?"Lead grows to "+U:"Cuts it to "+U);/(\d+) plays?, (-?\d+) yards?, (\d+:\d\d)/.exec(String(e.description||""))
-var K,J=(O.ps[0]||{}).P,_=(O.ps[1]||{}).P
-if(/Passing Touchdown/i.test(w)&&J){K=bump("ptd"+J.id)
-if(K>=2)j.lines.push(fdPoss(ln(J))+" "+ordN(K)+" TD pass today")}if(/Passing Touchdown/i.test(w)&&_){K=bump("rtd"+_.id)
-if(K>=2)j.lines.push(fdPoss(ln(_))+" "+ordN(K)+" TD catch today")}if(/Rushing Touchdown/i.test(w)&&J){K=bump("utd"+J.id)
-if(K>=2)j.lines.push(fdPoss(ln(J))+" "+ordN(K)+" rushing TD today")}if(/Field Goal Good/i.test(w)&&J){K=bump("fg"+J.id)
-if(K>=2)j.lines.push(fdPoss(ln(J))+" "+ordN(K)+" field goal today")}}else if(O.kind==="turn"&&B&&!I){var Z=other(B)
-j.ban={sd:Z,word:/interception/i.test(w)?"Interception":/\bmuff/i.test(k)?"Muffed "+(/kickoff|kicks /i.test(w+k)?"kickoff":"punt"):/block/i.test(w)?"Blocked "+(/punt/i.test(w)?"punt":"kick"):/fumble/i.test(w+k)?"Fumble":"Turnover",sub:short(r,Z)+" ball"}
-var Q=bump("tk"+Z)
-if(Q>=2)j.lines.push(fdPoss(short(r,Z))+" "+ordN(Q)+" takeaway today")
+var K,J=(O.ps[0]||{}).P,Z=(O.ps[1]||{}).P
+if(/Passing Touchdown/i.test(w)&&J){K=nth("ptd",b,J,"passing","td")
+if(K>=2)j.lines.push(fdPoss(ln(J))+" "+ordN(K)+" TD pass today")}if(/Passing Touchdown/i.test(w)&&Z){K=nth("rtd",b,Z,"receiving","td")
+if(K>=2)j.lines.push(fdPoss(ln(Z))+" "+ordN(K)+" TD catch today")}if(/Rushing Touchdown/i.test(w)&&J){K=nth("utd",b,J,"rushing","td")
+if(K>=2)j.lines.push(fdPoss(ln(J))+" "+ordN(K)+" rushing TD today")}if(/Field Goal Good/i.test(w)&&J){K=nth("fg",b,J,"kicking","fgm")
+if(K>=2)j.lines.push(fdPoss(ln(J))+" "+ordN(K)+" field goal today")}}else if(O.kind==="turn"&&B&&!I){var _=other(B)
+j.ban={sd:_,word:/interception/i.test(w)?"Interception":/\bmuff/i.test(k)?"Muffed "+(/kickoff|kicks /i.test(w+k)?"kickoff":"punt"):/block/i.test(w)?"Blocked "+(/punt/i.test(w)?"punt":"kick"):/fumble/i.test(w+k)?"Fumble":"Turnover",sub:short(r,_)+" ball"}
+var Q=bump("tk"+_)
+if(Q>=2)j.lines.push(fdPoss(short(r,_))+" "+ordN(Q)+" takeaway today")
 var ee=/Interception/i.test(w)?(O.ps.filter(function(e){return e.k==="passing"})[0]||{}).P:null
 if(ee){var te=bump("int"+ee.id)
 if(te>=2)j.lines.push(fdPoss(ln(ee))+" "+ordN(te)+" interception today")}}else if(C>=20&&/^Rush|Pass Reception/i.test(w)&&!I&&B)j.ban={sd:B,word:"Big play",big:C+" yds",lv:"big"}
@@ -10409,13 +10439,13 @@ else if(/Field Goal/i.test(w)&&/miss|block/i.test(w)&&!I&&B){var ne=/block/i.tes
 j.ban={sd:ne?other(B):B,word:ne?"Field goal blocked":"Missed field goal",big:ae?(ae[1]||ae[2])+" yds":"",lv:"big"}
 if(ne)j.ban.sub="by "+short(r,other(B))}if(/Sack/i.test(w)&&!I){var re=(O.ps[1]||{}).P
 if(re){var ie=bump("sk"+re.id)
-if(ie>=2)j.lines.push(fdPoss(ln(re))+" "+ordN(ie)+" sack today")}}if(/^Rush|Pass Reception|Passing Touchdown|Rushing Touchdown/i.test(w)&&!I&&C>0){if(C>=20&&C>h)j.lines.push("Longest play of the game so far")
-if(C>h)h=C}var oe=Number(F.yardsToEndzone)
+if(ie>=2)j.lines.push(fdPoss(ln(re))+" "+ordN(ie)+" sack today")}}if(/^Rush|Pass Reception|Passing Touchdown|Rushing Touchdown/i.test(w)&&!I&&C>0){if(C>=20&&C>m)j.lines.push("Longest play of the game so far")
+if(C>m)m=C}var oe=Number(F.yardsToEndzone)
 if(/^Rush|Pass Reception|Sack|Passing Touchdown|Rushing Touchdown/i.test(w)&&!I&&B&&F.yardsToEndzone!=null&&oe>=0&&oe<=100)j.tr={x0:B==="away"?100-oe:oe,dir:B==="away"?1:-1,y:C,sd:B,from:String(F.possessionText||"")}
-if(j.ban||j.tr||j.lines.length)l[b]=j
-s=E
-u=L})})
-return l}var wo={}
+if(j.ban||j.tr||j.lines.length)s[b]=j
+u=E
+p=L})})
+return s}var wo={}
 function fdBanPlate(e,r){var i=e.querySelector(".badge-logo")
 if(!i||!hexOk(r))return
 var look=function(){var o=i._u+r,l=parseInt(r.slice(1),16),s=32,u=0,p=0
@@ -10708,7 +10738,53 @@ l=p
 s=h
 if(w&&e.scoringPlay&&(m===1||m===2)&&b<=0)u+=6
 else if(u&&m>=6&&(b>0||!e.scoringPlay||m>(w?8:5)))u-=6
-if(u)e[r]=p+u})})}function fdTrue(e){if(!e)return e
+if(u)e[r]=p+u})})}function fdGone(e,r,i){var o,l=String(e.text||"").replace(/\s+/g," "),s=l.lastIndexOf("the play was REVERSED"),u=s>=0?l.slice(s):l,p=l.indexOf("(Original Play:")
+if(s>=0&&!/TOUCHDOWN/.test(u)&&/TOUCHDOWN/.test(l))return"rev"
+if(p>0){u=l.slice(0,p)
+if(/CALL OVERTURNED/.test(u)&&!/TOUCHDOWN/.test(u)&&/TOUCHDOWN/.test(l.slice(p)))return"rev"}if(/TOUCHDOWN nullified/i.test(u))return"pen"
+var h=u.indexOf("TOUCHDOWN")
+if(h<0||/extra point|TWO-POINT|(?:kick|rush|pass|run) attempt|KICK\)|conversion/i.test(u))return""
+var TM=function(e){e=fdAb(e)
+return e==="WAS"?"WSH":e==="LA"?"LAR":e},m=/holding|illegal (?:block|formation|shift|motion|forward)|pass interference|ineligible|chop|clip|block in the back/i,b=/unsportsmanlike|unnecessary|\bUN[SR]\b|taunting|disqualif|false start|delay of game|encroach|neutral zone/i,w=/false start/i,k=e.start||{},C=(Number(k.yardsToEndzone),Number((/(\d+)$/.exec(String(k.possessionText||""))||[])[1])),E=u.slice(h),same=function(e,r){e=String(e).toLowerCase().replace(/[^a-z]/g,"")
+r=String(r).toLowerCase().replace(/[^a-z]/g,"")
+return!!e&&!!r&&(e.indexOf(r)===0||r.indexOf(e)===0)}
+var L=/PENALTY on ([A-Z]{2,4})(?:-[^,]+)?, ([^,]+), \d+ yards?, enforced at (?:[A-Z]{2,4} )?(\d+)/g
+while(o=L.exec(E))if(r&&TM(o[1])===TM(r)&&!b.test(o[2]))return"pen"
+var T=(/to the ([A-Za-z&'\- ]+?) ?00\b[^#]*$/.exec(u.slice(0,h))||[])[1]
+if(!T)return""
+L=/PENALTY ([A-Z][A-Za-z&'\-]*) +([A-Za-z][A-Za-z:\/ \-]*?) *(?:\((?:#\d+ )?[^)]*\) *)?(\d+) yards? from ([A-Za-z&'\- ]+?) ?0?(\d+) to /g
+while(o=L.exec(E))if(!same(o[1],T)&&(i||[]).some(function(e){return same(e,o[1])})&&(!b.test(o[2])||w.test(o[2])&&Number(o[5])===C&&C!==3)&&(Number(o[5])===C||m.test(o[2])||Number(o[5])!==35&&Number(o[5])!==3))return"pen"
+return""}function fdUndo(e,r,i){var o={},l=null;(i.competitors||[]).forEach(function(e){o[String((e.team||{}).id||"")]=(e.team||{}).abbreviation})
+e.forEach(function(i,s){var u=String((i.type||{}).text||"")
+if(i.gone||!i.scoringPlay||!(/Touchdown/i.test(u)||/touchdown/i.test((i.scoringType||{}).name||""))||!/PENALTY|REVERSED|OVERTURNED|nullified/i.test(i.text||""))return
+var p=String(((i.start||{}).team||{}).id||""),h=/interception|fumble|punt|kick|block/i.test(u),m=Object.keys(o).filter(function(e){return h?e!==p:e===p})[0]
+if(!l){l={}
+e.forEach(function(e){String(e.text||"").replace(/(?:to the|at|from) ([A-Za-z&'\-]+(?: [A-Z][A-Za-z]+)?) ?\d\d\b/g,function(e,r){l[r]=1})})
+l=Object.keys(l)}var b=fdGone(i,o[m],l)
+if(!b)return
+var w,k=String(i.text),C=k,E=s?e[s-1]:null,R=function(e){return e.r6||e},L={scoringPlay:false,scoringType:null,pointAfterAttempt:null,gone:{why:b}}
+if(b==="pen"){L.text=/nullified/i.test(k)?k:k.replace(/TOUCHDOWN(?![\s\S]*TOUCHDOWN)/,"TOUCHDOWN nullified by penalty")
+L.type={text:"Penalty"}}else{C=k.indexOf("(Original Play:")>0?k.slice(0,k.indexOf("(Original Play:")):k.slice(k.lastIndexOf("the play was REVERSED"))
+L.type={text:/ pass incomplete/.test(C)?"Pass Incompletion":/INTERCEPTED|pass intercepted/.test(C)?"Pass Interception Return":/sacked/.test(C)?"Sack":/ pass /.test(C)?"Pass Reception":/ punts? /.test(C)?"Punt Return":/ kick(?:s|off) /.test(C)?"Kickoff":"Rush"}
+w=/for (loss of )?(-?\d+) yards?( loss)?/.exec(C)
+L.statYardage=/ pass incomplete/.test(C)||!w?0:Number(w[2])*(w[1]||w[3]?-1:1)
+L.isTurnover=/Interception/.test(L.type.text)}["awayScore","homeScore"].forEach(function(e){var r=Number(R(i)[e])-(E?Number(R(E)[e]):0)
+if(r>=6){L.gone.k=e
+L.gone.hi=Number(R(i)[e])
+L.gone.d=r>8?6:r}});(r[i.id||i.sequenceNumber]||[i]).forEach(function(e){Object.assign(e,L)})})}function fdUnscore(e,r){e.forEach(function(i,o){var l=i.gone
+if(!l||!l.k)return
+var s=true,u=Number((i.r6||i)[l.k])
+if(u<l.hi)return
+for(var p=o,h=l.k==="homeScore"?"awayScore":"homeScore",m=null;p<e.length;p++){var b=e[p],w=b.r6||b,k=Number(w[l.k]),C=Number(w[h])
+if(k<l.hi||p>o&&b.scoringPlay&&!b.gone&&k<l.hi+3&&C===m&&/Touchdown/i.test((b.type||{}).text||"")){s=false
+break}m=C
+b[l.k]=k-l.d}if(s)(r.competitors||[]).forEach(function(e){if(e.homeAway==="home"===(l.k==="homeScore")&&!e.un&&Number(e.score)>=l.hi){e.un=1
+e.score=String(Number(e.score)-l.d)}})})}function fdUndrive(e,r){var i={}
+e.forEach(function(e){var r=e.plays||[],o=r.filter(function(e){return e.gone})
+o.forEach(function(e){i[e.id]=1})
+if(o.length&&/Touchdown/i.test(e.displayResult||"")&&!r.some(function(e){return e.scoringPlay&&/Touchdown/i.test((e.type||{}).text||"")})){e.displayResult=""
+e.isScore=false}})
+if(r.scoringPlays)r.scoringPlays=r.scoringPlays.filter(function(e){return!i[e.id]})}function fdTrue(e){if(!e)return e
 var r=e.drives||{},i=(r.previous||[]).concat(r.current?[r.current]:[]),o=i.length>0,l={},s=[],u=((e.header||{}).competitions||[])[0]||{};(o?[].concat.apply([],i.map(function(e){return e.plays||[]})):e.plays||[]).forEach(function(e){var r=e&&(e.id||e.sequenceNumber)
 if(!r||e.awayScore==null||e.homeScore==null)return
 if(l[r]){l[r].push(e)
@@ -10724,7 +10800,10 @@ e.so={a:k.away,h:k.home}
 e.awayScore=w.awayScore
 e.homeScore=w.homeScore})
 s=b}}var C=s.map(function(e){return[e.awayScore,e.homeScore]})
-if(o)fdSix(s);["awayScore","homeScore"].forEach(function(e){var r=s.map(function(r){return Number(r[e])||0})
+if(o){fdUndo(s,l,u)
+fdSix(s)
+fdUnscore(s,u)
+fdUndrive(i,e)}["awayScore","homeScore"].forEach(function(e){var r=s.map(function(r){return Number(r[e])||0})
 if(!r.some(function(e,i){return i&&e<r[i-1]}))return
 var i,o,l,u=[],p=[],h=0,m={},b=0
 for(i=0;i<r.length;i++){l=-1
@@ -10756,13 +10835,16 @@ var l=r.drives||{},s=(l.previous||[]).concat(l.current?[l.current]:[]),u=null
 if(!s.length&&r.plays)s=[{plays:r.plays}]
 s.forEach(function(e){(e.plays||[]).forEach(function(e){if(e.awayScore!=null&&e.homeScore!=null)u={a:Number(e.awayScore),h:Number(e.homeScore),so:e.so}})})
 fo.hold=fo.hold||{}
-if(u&&u.so&&((i.status||{}).type||{}).state==="in"){delete fo.hold[e]
+var p=e+(r===fo.sum?"":"~"),h=(fo.top=fo.top||{})[p]=(fo.top[p]||[]).filter(function(e){return Date.now()-e.at<6e5}),m=u&&!u.so&&u.a>=o.a&&u.h>=o.h&&u.a+u.h>o.a+o.h&&h.some(function(e){return e.a===u.a&&e.h===u.h})
+if(!h.length||h[h.length-1].a!==o.a||h[h.length-1].h!==o.h)h.push({a:o.a,h:o.h,at:Date.now()})
+if(m){delete fo.hold[e]
+return o}if(u&&u.so&&((i.status||{}).type||{}).state==="in"){delete fo.hold[e]
 return u}if(!u||u.so||u.a===o.a&&u.h===o.h){delete fo.hold[e]
-return o}var p=o.a+"-"+o.h,h=fo.hold[e]
-if(!h||h.k!==p)h=fo.hold[e]={k:p,at:Date.now()}
-if(Date.now()-h.at>9e4)return o
+return o}var b=o.a+"-"+o.h,w=fo.hold[e]
+if(!w||w.k!==b)w=fo.hold[e]={k:b,at:Date.now()}
+if(Date.now()-w.at>9e4)return o
 if(!fo.ht)fo.ht=setTimeout(function(){fo.ht=null
-if(O.view==="feed")renderFeed(true)},91e3-(Date.now()-h.at))
+if(O.view==="feed")renderFeed(true)},91e3-(Date.now()-w.at))
 return u}function fdStrip(e){var r={},i=fdList(e)
 if(!i.length)return null
 var o=el("div","fd-strip")
@@ -10866,9 +10948,9 @@ else if(!/Touchdown/i.test(w)&&!(L.down===1&&O===A))add(3,"Stopped on "+ordN(T),
 var V=s[b]
 if(V!=null){if(u!=null&&Math.abs(V-u)>=.1){var U=V>u?"home":"away"
 add(4,"+"+Math.round(Math.abs(V-u)*100)+"% "+abbr(i,U),"swing")
-F[F.length-1].sd=U}u=V}if(q&&!/^penalty$/i.test(w)){var K=/PENALTY on [^,]+,\s*([^,]+?),\s*(\d+)\s*yards?/i.exec(k),J=/declined/i.test(k),_=/offsetting/i.test(k)
-add(5,"Flag"+(K?": "+fdPenShort(K[1])+(J?", declined":_?", offsetting":", "+K[2]+" yds"):_?": offsetting":""),"flag")}var Z=Number(E.yardsToEndzone)
-if(T&&Z>0&&Z<=20)add(6,"Red zone","rz")
+F[F.length-1].sd=U}u=V}if(q&&!/^penalty$/i.test(w)){var K=/PENALTY on [^,]+,\s*([^,]+?),\s*(\d+)\s*yards?/i.exec(k),J=/declined/i.test(k),Z=/offsetting/i.test(k)
+add(5,"Flag"+(K?": "+fdPenShort(K[1])+(J?", declined":Z?", offsetting":", "+K[2]+" yds"):Z?": offsetting":""),"flag")}var _=Number(E.yardsToEndzone)
+if(T&&_>0&&_<=20)add(6,"Red zone","rz")
 var Q=Number((e.period||{}).number)||0,ee=String((e.clock||{}).displayValue||""),te=/^(\d+):(\d+)/.exec(ee)
 if((Q===2||Q===4)&&te&&+te[1]*60+ +te[2]<=120&&!/timeout|end |two-minute/i.test(w))add(8,"Two-minute drill")
 if(F.length>1){var ne=F.filter(function(e){return e.t!=="Red zone"&&e.t!=="Two-minute drill"})
@@ -11024,7 +11106,7 @@ if(!r)return
 if(fo.touch&&Date.now()-(fo.touchAt||0)>1e4)fo.touch=false
 if(e&&(fo.drag||fo.touch||Date.now()-(fo.scrollAt||0)<700)){clearTimeout(fo.rt)
 fo.rt=setTimeout(function(){renderFeed(true)},300)
-return}if(O.view!=="feed"){try{fxLeave()}catch(te){}fo.more=0
+return}if(O.view!=="feed"){try{fxLeave()}catch(ae){}fo.more=0
 fo.scOnly=false
 if(r.firstChild)r.textContent=""
 r.style.minHeight=""
@@ -11072,112 +11154,112 @@ else{W[e.id]=H.length
 H.push(e)}})
 var U=[]
 H.forEach(function(e){(e.plays||[]).forEach(function(e){U.push(e)})})
-var K=fdTags(U,T,i,B),J={}
-if(yo)try{J=fdStory(H,i,B,q)}catch(te){J={}}var _=U[U.length-1]||null,Z=F.state==="post"
-var Q=null
-for(var ee=U.length-1;ee>=0&&!Q;ee--){var te=U[ee].end||{}
-if(te.possessionText||te.yardLine!=null)Q={e:te,p:U[ee]}}if(_&&/End Period|End of Half|End of Game|End of Regulation/i.test(String((_.type||{}).text||""))&&/half|end/i.test(String(F.shortDetail||F.detail||"")))Q=null
-var ae=Q?String((Q.e.team||{}).id||((Q.p.start||{}).team||{}).id||""):"",re=B[ae]||""
-var ie=fdSumScore(i.id,T)
-if(ie){j.away=ie.a
-j.home=ie.h}var oe=el("div","fd-bug"),le=Number(j.away),se=Number(j.home);["away","mid","home"].forEach(function(e){if(e==="mid"){var r=el("div","fd-mid")
-var o=Number((A.status||{}).period)||0,l=!Z&&fdIsHT(F.shortDetail||F.detail,i.league)
-Q&&!Z&&Number(Q.e.down)
+var K=null
+try{K=fdThen(T.allPlays||U,q,F.state!=="post",i.league==="cfb")}catch(ae){K=null}var J=fdTags(U,T,i,B),Z={}
+if(yo)try{Z=fdStory(H,i,B,q,K)}catch(ae){Z={}}var _=U[U.length-1]||null,Q=F.state==="post"
+var ee=null
+for(var te=U.length-1;te>=0&&!ee;te--){var ae=U[te].end||{}
+if(ae.possessionText||ae.yardLine!=null)ee={e:ae,p:U[te]}}if(_&&/End Period|End of Half|End of Game|End of Regulation/i.test(String((_.type||{}).text||""))&&/half|end/i.test(String(F.shortDetail||F.detail||"")))ee=null
+var re=ee?String((ee.e.team||{}).id||((ee.p.start||{}).team||{}).id||""):"",ie=B[re]||""
+var oe=fdSumScore(i.id,T)
+if(oe){j.away=oe.a
+j.home=oe.h}var le=el("div","fd-bug"),se=Number(j.away),de=Number(j.home);["away","mid","home"].forEach(function(e){if(e==="mid"){var r=el("div","fd-mid")
+var o=Number((A.status||{}).period)||0,l=!Q&&fdIsHT(F.shortDetail||F.detail,i.league)
+ee&&!Q&&Number(ee.e.down)
 if(l)r.appendChild(fdHT("b"))
 else{var s=el("span","fd-ck")
-if(!Z)s.appendChild(el("i",null,o>4?"OT":o?ordN(o):""))
-s.appendChild(el("b",null,Z?"Final":F.state==="pre"?timeText(i.start):(A.status||{}).displayClock||""))
-r.appendChild(s)}var u=fdWatch(i,Z)
+if(!Q)s.appendChild(el("i",null,o>4?"OT":o?ordN(o):""))
+s.appendChild(el("b",null,Q?"Final":F.state==="pre"?timeText(i.start):(A.status||{}).displayClock||""))
+r.appendChild(s)}var u=fdWatch(i,Q)
 if(u)r.appendChild(u)
-oe.appendChild(r)
+le.appendChild(r)
 return}var p=el("div","fd-tm fd-tm-"+e)
 p.appendChild(badgeFor(abbr(i,e),i[e],i[e+"Color"],i[e+"Alt"]))
 var h=el("b",null,G[e]||"")
 h.setAttribute("aria-label",short(i,e)+(G[e]?", "+G[e]:""))
 p.appendChild(h)
 fdRkAdd(h,i,e)
-var m=el("b","fd-sc"+(Z&&(e==="away"?le<se:se<le)?" trail":""),String(j[e]!=null?j[e]:"–"))
-if(e==="away"){oe.appendChild(p)
-oe.appendChild(m)}else{oe.appendChild(m)
-oe.appendChild(p)}})
-if(!Z&&re&&Q&&Number(Q.e.down)&&Q.e.shortDownDistanceText){var de=Q.e,ue=el("div","fd-sit"),ce=el("i","fd-ball"),fe=el("b","fd-sit-t",abbr(i,re))
-fe.style.color=fdTint(i,re)
-ue.style.setProperty("--fd-team",fdTint(i,re))
-var pe=String(de.possessionText||"").replace(/^([A-Z]{2,4})/,function(e){return I[e]?abbr(i,I[e]):e}),he=Number(de.down)&&de.shortDownDistanceText?String(de.shortDownDistanceText):""
-ue.appendChild(ce)
-ue.appendChild(fe)
-ue.appendChild(el("span","fd-sit-d",he?he+(pe?" at "+pe:""):"ball"+(pe?" at "+pe:"")))
-ue.setAttribute("aria-label",abbr(i,re)+" has the ball"+(he?", "+he:"")+(pe?" at "+pe:""))
-oe.appendChild(ue)}r.appendChild(oe)
-var ve=document.querySelector("#pane-r > header.top")
-$("view-feed").style.setProperty("--fd-top",(ve?ve.offsetHeight:0)+"px")
-if(!Z&&Q){var ge=Q.e,be=String(ge.possessionText||""),ye=/^([A-Z]{2,4})\s+(\d+)$/.exec(be),we=null
-if(ye&&I[ye[1]])we=I[ye[1]]==="away"?+ye[2]:100-+ye[2]
-else if(/^50$/.test(be))we=50
-var ke=el("div","fd-field")
-var Ce=el("div","fd-dd"),Se=Number(ge.down)||0
-Ce.appendChild(el("b",null,Se?String(ge.shortDownDistanceText||""):_&&/kickoff/i.test((_.type||{}).text||"")?"Kickoff":" "))
-Ce.appendChild(el("span",null,be?(re?abbr(i,re)+" ball · ":"")+be.replace(/^([A-Z]{2,4})/,function(e){return I[e]?abbr(i,I[e]):e}):""))
-var xe=Number(ge.yardsToEndzone)
-if(Se&&xe>0&&xe<=20)Ce.appendChild(el("em","fd-rz","Red zone"))
-if(!Se)ke.appendChild(Ce)
-var Ee=el("div","fd-pitch")
-Ee.setAttribute("aria-hidden","true")
-Ee.style.backgroundImage="none"
-for(var Le=0;Le<=10;Le++){var Te=el("i")
-Te.style.cssText="position:absolute;top:0;bottom:0;width:1px;margin-left:-.5px;background:rgba(255,255,255,"+(Le===5?".3":".16")+");left:"+(8+Le*8.4)+"%"
-Ee.appendChild(Te)}["away","home"].forEach(function(e){var r=el("span","fd-ez fd-ez-"+e,abbr(i,e))
+var m=el("b","fd-sc"+(Q&&(e==="away"?se<de:de<se)?" trail":""),String(j[e]!=null?j[e]:"–"))
+if(e==="away"){le.appendChild(p)
+le.appendChild(m)}else{le.appendChild(m)
+le.appendChild(p)}})
+if(!Q&&ie&&ee&&Number(ee.e.down)&&ee.e.shortDownDistanceText){var ue=ee.e,ce=el("div","fd-sit"),fe=el("i","fd-ball"),pe=el("b","fd-sit-t",abbr(i,ie))
+pe.style.color=fdTint(i,ie)
+ce.style.setProperty("--fd-team",fdTint(i,ie))
+var he=String(ue.possessionText||"").replace(/^([A-Z]{2,4})/,function(e){return I[e]?abbr(i,I[e]):e}),ve=Number(ue.down)&&ue.shortDownDistanceText?String(ue.shortDownDistanceText):""
+ce.appendChild(fe)
+ce.appendChild(pe)
+ce.appendChild(el("span","fd-sit-d",ve?ve+(he?" at "+he:""):"ball"+(he?" at "+he:"")))
+ce.setAttribute("aria-label",abbr(i,ie)+" has the ball"+(ve?", "+ve:"")+(he?" at "+he:""))
+le.appendChild(ce)}r.appendChild(le)
+var ge=document.querySelector("#pane-r > header.top")
+$("view-feed").style.setProperty("--fd-top",(ge?ge.offsetHeight:0)+"px")
+if(!Q&&ee){var be=ee.e,ye=String(be.possessionText||""),we=/^([A-Z]{2,4})\s+(\d+)$/.exec(ye),ke=null
+if(we&&I[we[1]])ke=I[we[1]]==="away"?+we[2]:100-+we[2]
+else if(/^50$/.test(ye))ke=50
+var Ce=el("div","fd-field")
+var Se=el("div","fd-dd"),xe=Number(be.down)||0
+Se.appendChild(el("b",null,xe?String(be.shortDownDistanceText||""):_&&/kickoff/i.test((_.type||{}).text||"")?"Kickoff":" "))
+Se.appendChild(el("span",null,ye?(ie?abbr(i,ie)+" ball · ":"")+ye.replace(/^([A-Z]{2,4})/,function(e){return I[e]?abbr(i,I[e]):e}):""))
+var Ee=Number(be.yardsToEndzone)
+if(xe&&Ee>0&&Ee<=20)Se.appendChild(el("em","fd-rz","Red zone"))
+if(!xe)Ce.appendChild(Se)
+var Le=el("div","fd-pitch")
+Le.setAttribute("aria-hidden","true")
+Le.style.backgroundImage="none"
+for(var Te=0;Te<=10;Te++){var Ae=el("i")
+Ae.style.cssText="position:absolute;top:0;bottom:0;width:1px;margin-left:-.5px;background:rgba(255,255,255,"+(Te===5?".3":".16")+");left:"+(8+Te*8.4)+"%"
+Le.appendChild(Ae)}["away","home"].forEach(function(e){var r=el("span","fd-ez fd-ez-"+e,abbr(i,e))
 r.style.background=badgeColor(i,e)||"var(--raise)"
 if(lum(badgeColor(i,e)||"#333333")>.62)r.style.color="#111"
 fdEzLogo(r,i,e,18)
-Ee.appendChild(r)})
+Le.appendChild(r)})
 var at=function(e){return 8+Math.max(0,Math.min(100,e))*.84+"%"}
-if(we!=null){var Ae=re==="away"?1:-1,Ne=Number(ge.distance)||0
-if(Se&&Ne){var Pe=we+Ae*Ne,Oe=Math.min(we,Pe),De=Math.max(we,Pe),Fe=el("span","fd-band")
-Fe.style.left=at(Oe)
-Fe.style.width=(Math.min(100,De)-Math.max(0,Oe))*.84+"%"
-Ee.appendChild(Fe)
-if(Pe>0&&Pe<100){var Me=el("span","fd-ltg")
-Me.style.left=at(Pe)
-Ee.appendChild(Me)}}var Re=el("span","fd-los")
-Re.style.left=at(we)
-Ee.appendChild(Re)
-var Be=el("span","fd-fb")
-Be.style.left=at(we)
-Ee.appendChild(Be)}ke.appendChild(Ee)
-var Ie=el("div","fd-yl")
-Ie.setAttribute("aria-hidden","true");["G","10","20","30","40","50","40","30","20","10","G"].forEach(function(e,r){var i=el("span",null,e)
+if(ke!=null){var Ne=ie==="away"?1:-1,Pe=Number(be.distance)||0
+if(xe&&Pe){var Oe=ke+Ne*Pe,De=Math.min(ke,Oe),Fe=Math.max(ke,Oe),Me=el("span","fd-band")
+Me.style.left=at(De)
+Me.style.width=(Math.min(100,Fe)-Math.max(0,De))*.84+"%"
+Le.appendChild(Me)
+if(Oe>0&&Oe<100){var Re=el("span","fd-ltg")
+Re.style.left=at(Oe)
+Le.appendChild(Re)}}var Be=el("span","fd-los")
+Be.style.left=at(ke)
+Le.appendChild(Be)
+var Ie=el("span","fd-fb")
+Ie.style.left=at(ke)
+Le.appendChild(Ie)}Ce.appendChild(Le)
+var je=el("div","fd-yl")
+je.setAttribute("aria-hidden","true");["G","10","20","30","40","50","40","30","20","10","G"].forEach(function(e,r){var i=el("span",null,e)
 i.style.left=at(r*10)
-Ie.appendChild(i)})
-ke.appendChild(Ie)
-ke.setAttribute("aria-label",(Se?ge.shortDownDistanceText+", ":"")+"ball on the "+be)
-r.appendChild(ke)}var je=r.lastChild&&r.lastChild.classList.contains("fd-field")?r.lastChild:r
-var Ge=(T.winprobability||[])[(T.winprobability||[]).length-1]
-if(!Z&&Ge&&Ge.homeWinPercentage!=null){var qe=Math.round(Ge.homeWinPercentage*100),$e=100-qe,He=el("div","fd-wp")
-He.appendChild(el("span",null,abbr(i,"away")+" "+$e+"%"))
-var We=el("span","fd-wpb"),ze=el("i"),Ve=el("i")
-ze.style.width=$e+"%"
-ze.style.background=fdTint(i,"away")
-Ve.style.width=qe+"%"
-Ve.style.background=fdTint(i,"home")
+je.appendChild(i)})
+Ce.appendChild(je)
+Ce.setAttribute("aria-label",(xe?be.shortDownDistanceText+", ":"")+"ball on the "+ye)
+r.appendChild(Ce)}var Ge=r.lastChild&&r.lastChild.classList.contains("fd-field")?r.lastChild:r
+var qe=(T.winprobability||[])[(T.winprobability||[]).length-1]
+if(!Q&&qe&&qe.homeWinPercentage!=null){var $e=Math.round(qe.homeWinPercentage*100),He=100-$e,We=el("div","fd-wp")
+We.appendChild(el("span",null,abbr(i,"away")+" "+He+"%"))
+var ze=el("span","fd-wpb"),Ve=el("i"),Ye=el("i")
+Ve.style.width=He+"%"
+Ve.style.background=fdTint(i,"away")
+Ye.style.width=$e+"%"
+Ye.style.background=fdTint(i,"home")
+ze.appendChild(Ve)
+ze.appendChild(Ye)
 We.appendChild(ze)
-We.appendChild(Ve)
-He.appendChild(We)
-He.appendChild(el("span",null,qe+"% "+abbr(i,"home")))
-He.setAttribute("aria-label","ESPN win probability: "+abbr(i,"away")+" "+$e+" percent, "+abbr(i,"home")+" "+qe+" percent")
-var Ye=el("p","fd-wpl hp-wpl1","Win prob. (ESPN)")
-He.classList.add("hp-wp1")
-He.insertBefore(Ye,He.firstChild)
-je.appendChild(He)}var Ue=!!fo.scOnly,isScore=function(e){return fdRead(e,q).kind==="score"||fo.scBig&&!!(J[String(e.id||e.sequenceNumber||"")]||{}).ban}
-var Ke=el("div","fd-list"),Je=(ie=0,Ue?1e9:8*(1+(+fo.more||0))),_e=fo.seen?fo.seen:null,Ze={}
-var Qe=null
-try{Qe=fdThen(T.allPlays||U,q,!Z,i.league==="cfb")}catch(te){Qe=null}fdFzStart(i)
+We.appendChild(el("span",null,$e+"% "+abbr(i,"home")))
+We.setAttribute("aria-label","ESPN win probability: "+abbr(i,"away")+" "+He+" percent, "+abbr(i,"home")+" "+$e+" percent")
+var Ue=el("p","fd-wpl hp-wpl1","Win prob. (ESPN)")
+We.classList.add("hp-wp1")
+We.insertBefore(Ue,We.firstChild)
+Ge.appendChild(We)}var Ke=!!fo.scOnly,isScore=function(e){return fdRead(e,q).kind==="score"||fo.scBig&&!!(Z[String(e.id||e.sequenceNumber||"")]||{}).ban}
+var Je=el("div","fd-list"),Ze=(oe=0,Ke?1e9:8*(1+(+fo.more||0))),_e=fo.seen?fo.seen:null,Qe={}
+fdFzStart(i)
 for(var Xe=H.length-1;Xe>=0;Xe--){var et=H[Xe].plays||[]
 for(var tt=et.length-1;tt>=0;tt--){var nt=String(et[tt].id||et[tt].sequenceNumber||"")
 if(!nt)continue
-try{fdRead(et[tt],q).ps.forEach(function(e){fdFzMark(String(e.P.id||e.P.name||""),nt)})}catch(te){}}}for(var rt=H.length-1;rt>=0&&ie<Je;rt--){var it=H[rt],ot=B[String((it.team||{}).id||"")]||"",lt=V.current&&it.id===V.current.id&&!Z&&!it.displayResult&&(!re||ot===re)
+try{fdRead(et[tt],q).ps.forEach(function(e){fdFzMark(String(e.P.id||e.P.name||""),nt)})}catch(ae){}}}for(var rt=H.length-1;rt>=0&&oe<Ze;rt--){var it=H[rt],ot=B[String((it.team||{}).id||"")]||"",lt=V.current&&it.id===V.current.id&&!Q&&!it.displayResult&&(!ie||ot===ie)
 var dt=(it.plays||[]).slice().reverse()
-if(Ue){dt=dt.filter(isScore)
+if(Ke){dt=dt.filter(isScore)
 if(!dt.length)continue}var ut=el("div","fd-drive")
 if(ot)ut.appendChild(badgeFor(abbr(i,ot),i[ot],i[ot+"Color"],i[ot+"Alt"]))
 var ct=el("span","fd-dt")
@@ -11187,10 +11269,10 @@ ut.appendChild(ct)
 var ft=it.displayResult||""
 if(ft&&!lt)ut.appendChild(fdRes(it))
 var ht=false,head=function(){if(!ht){ht=true
-Ke.appendChild(ut)}}
+Je.appendChild(ut)}}
 if(!dt.length)head()
-for(var mt=0;mt<dt.length&&ie<Je;mt++){var vt=dt[mt],gt=fdRead(vt,q),bt=String(vt.id||vt.sequenceNumber||rt+"-"+mt)
-Ze[bt]=1
+for(var mt=0;mt<dt.length&&oe<Ze;mt++){var vt=dt[mt],gt=fdRead(vt,q),bt=String(vt.id||vt.sequenceNumber||rt+"-"+mt)
+Qe[bt]=1
 var yt=_e&&!_e[bt],wt=gt.note&&/^End (Period|of )/i.test(String((vt.type||{}).text||""))
 if(!wt)head()
 if(gt.note&&/timeout/i.test(gt.title)){var kt=(/^Timeout ([A-Z]{2,4})$/.exec(gt.title)||[])[1],Ct=kt?abbr(i,"away")===fdAb(kt)?"away":abbr(i,"home")===fdAb(kt)?"home":"":""
@@ -11200,20 +11282,20 @@ Et.appendChild(el("span",null,(xt?(xt>4?"OT":"Q"+xt)+" ":"")+((vt.clock||{}).dis
 if(vt.awayScore!=null&&vt.homeScore!=null)Et.appendChild(el("span","fd-psc",abbr(i,"away")+" "+vt.awayScore+"  "+abbr(i,"home")+" "+vt.homeScore))
 St.appendChild(Et)
 St.appendChild(fdTitle(Ct?"Timeout, "+short(i,Ct):kt?"Timeout, "+fdAb(kt):gt.title))
-Ke.appendChild(St)
+Je.appendChild(St)
 continue}if(gt.note){var Lt=(vt.period||{}).number||0
-Ke.appendChild(fdNoteCard(gt.title,yt,bt,(Lt?(Lt>4?"OT":"Q"+Lt)+" ":"")+((vt.clock||{}).displayValue||""),vt.awayScore!=null&&vt.homeScore!=null?abbr(i,"away")+" "+vt.awayScore+"  "+abbr(i,"home")+" "+vt.homeScore:""))
-if(wt)Ke.lastChild.classList.add("fd-qend")
-continue}ie++
-var Tt=fdPlayCard(i,vt,gt,bt,B,K,yt,J[bt],Qe)
-Ke.appendChild(Tt)}}if(!U.length)Ke.appendChild(el("p","pv-none",F.state==="pre"?"Plays show up here once the game kicks off.":"No plays yet."))
-else if(Ue&&!ie)Ke.appendChild(el("p","pv-none",fo.scBig?"No scores or big plays yet.":"No scoring plays yet."))
-fdAgo(Ke,T,F.state==="in",i)
-r.appendChild(Ke)
-if(U.length){try{fdDrvHook(Ke,i,H,B,!Z&&V.current?V.current.id:"")}catch(te){}fdLdHook(Ke,i,T)}fdMoreRow(Ke,!Ue&&U.length>ie&&ie>=Je,Ue)
-r.appendChild(el("p","pv-at fd-at",Z?"Final":"Updates every few seconds while this page is open"))
+Je.appendChild(fdNoteCard(gt.title,yt,bt,(Lt?(Lt>4?"OT":"Q"+Lt)+" ":"")+((vt.clock||{}).displayValue||""),vt.awayScore!=null&&vt.homeScore!=null?abbr(i,"away")+" "+vt.awayScore+"  "+abbr(i,"home")+" "+vt.homeScore:""))
+if(wt)Je.lastChild.classList.add("fd-qend")
+continue}oe++
+var Tt=fdPlayCard(i,vt,gt,bt,B,J,yt,Z[bt],K)
+Je.appendChild(Tt)}}if(!U.length)Je.appendChild(el("p","pv-none",F.state==="pre"?"Plays show up here once the game kicks off.":"No plays yet."))
+else if(Ke&&!oe)Je.appendChild(el("p","pv-none",fo.scBig?"No scores or big plays yet.":"No scoring plays yet."))
+fdAgo(Je,T,F.state==="in",i)
+r.appendChild(Je)
+if(U.length){try{fdDrvHook(Je,i,H,B,!Q&&V.current?V.current.id:"")}catch(ae){}fdLdHook(Je,i,T)}fdMoreRow(Je,!Ke&&U.length>oe&&oe>=Ze,Ke)
+r.appendChild(el("p","pv-at fd-at",Q?"Final":"Updates every few seconds while this page is open"))
 fdFzEnd()
-fo.seen=Object.assign(fo.seen||{},Ze)
+fo.seen=Object.assign(fo.seen||{},Qe)
 fdSettle(r,i,s,u,o)}var Eo={cache:{}}
 var Lo=".gfx-h { margin: 0 0 8px; font: 800 1.5rem var(--font); font-stretch: 112%; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }"+".gfx-h span { font-weight: 700; font-size: 1.3rem; color: var(--muted); }"+".gfx-wp { position: relative; }"+".gfx-wp svg { display: block; width: 100%; height: auto; }"+".gfx-side { display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: 700; color: var(--muted); margin: 2px 0; }"+".gfx-per { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; font-size: 1.2rem; color: var(--dim); text-align: center; margin-top: 2px; }"+".gfx-courts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }"+".gfx-court b { display: block; font: 800 1.4rem var(--font); margin-bottom: 4px; }"+".gfx-court i { display: block; font-style: normal; font-size: 1.2rem; color: var(--muted); margin-top: 4px; }"+".gfx-court svg { display: block; width: 100%; height: auto; }"+".gfx-key { margin: 8px 0 0; font-size: 1.2rem; color: var(--dim); }"+".gfx-none { margin: 0; color: var(--muted); font-size: 1.5rem; }";(function(){var e=document.createElement("style")
 e.id="gfx-css"
@@ -11502,30 +11584,30 @@ e.forEach(function(e){if(hpFT(e)&&/1 of 1/i.test(String((e.type||{}).text||"")+"
 E[(e.period||{}).number+"|"+(e.clock||{}).displayValue+"|"+r.id]=1}})
 e.forEach(function(e){var r=hpPid(e),l=[],q=String((((e.participants||[])[0]||{}).athlete||{}).id||""),H=e.shootingPlay&&!hpFT(e),add=function(e,r,i){l.push({p:e,t:r,c:i||""})}
 var W=e.awayScore!=null?Number(e.awayScore):b,V=e.homeScore!=null?Number(e.homeScore):w,U=o[String((e.team||{}).id||"")]||""
-var K=b>w?"away":w>b?"home":"",J=W>V?"away":V>W?"home":"",_=W!==b||V!==w,Z=hpSettled(e,W-b,V-w,U)?W-b+(V-w):0
-if(!Z&&(_||e.scoringPlay)){k={sd:"",n:0}
+var K=b>w?"away":w>b?"home":"",J=W>V?"away":V>W?"home":"",Z=W!==b||V!==w,_=hpSettled(e,W-b,V-w,U)?W-b+(V-w):0
+if(!_&&(Z||e.scoringPlay)){k={sd:"",n:0}
 T=[]
 j={}
 if(e.scoringPlay&&q)p[q]=(p[q]||0)+(Number(e.scoreValue)||0)}if(H&&q)I[q]=e.scoringPlay?(I[q]||0)+1:0
-if(Z>0){if(K&&J&&K!==J)add(1,"Lead change","hot")
+if(_>0){if(K&&J&&K!==J)add(1,"Lead change","hot")
 else if(K&&!J)add(1,"Tie game","hot")
 var Q=W!==b?"away":"home"
 k.sd===Q&&k.n
-if(k.sd===Q)k.n+=Z
-else k={sd:Q,n:Z}
+if(k.sd===Q)k.n+=_
+else k={sd:Q,n:_}
 if(k.n>=8)add(2,abbr(i,Q)+" "+k.n+"-0 run","good")
 var ee=Number((e.period||{}).number)||0,te=hpSecs((e.clock||{}).displayValue),ne=ee>C||ee===C&&te<=300,ae=Math.abs(b-w),re=Math.abs(W-V)
 var ie=String((((e.participants||[])[0]||{}).athlete||{}).id||"")
-if(ie&&e.scoringPlay){var oe=p[ie]||0,le=oe+(Number(e.scoreValue)||Z)
+if(ie&&e.scoringPlay){var oe=p[ie]||0,le=oe+(Number(e.scoreValue)||_)
 p[ie]=le
 if([30,40,50].some(function(e){return oe<e&&le>=e}))u[r]={k:"pts"}}if(ee>=C&&te<=120&&Math.min(ae,re)<=3&&re<=6)u[r]={k:"clutch"}
 var se=ee<=C?ee*G-te:C*G+(ee-C)*300-te,de=0,ue=0,ce=null,fe=Q==="away"?W-V:V-W
-T.push({t:se,w:Q,x:Z})
+T.push({t:se,w:Q,x:_})
 for(var pe=T.length-1;pe>=0&&se-T[pe].t<=300&&T[pe].t>A[Q];pe--){if(T[pe].w===Q)de+=T[pe].x
 else ue+=T[pe].x
 if(ue>4)break
 if(T[pe].w===Q&&de-ue>=10&&(!ce||de-ue>ce[0]-ce[1]))ce=[de,ue]}var he=ie+"|"+ee,ve=B[he]||0,ge=hpHalves(i.league)?16:12
-if(ie)B[he]=ve+Z
+if(ie)B[he]=ve+_
 if(!u[r]){if(ie&&ve<ge&&B[he]>=ge)u[r]={k:"hot",n:B[he],per:ee}
 if(fe>=20&&!F[Q]&&!ne)u[r]={k:"up",n:fe}
 if(fe<0&&fe>=-3&&L[Q]>=12&&!O[Q]){u[r]={k:"cut",n:L[Q],m:-fe}
@@ -11535,18 +11617,18 @@ if(ce){A[Q]=se
 if(!u[r]||!/^(pts|clutch|cut)$/.test(u[r].k))u[r]={k:"run",w:ce[0]+"-"+ce[1]}}if(J!==K){if(L[Q]>=10)u[r]={k:"back",n:L[Q]}
 else if(ne)u[r]={k:"lead"}
 L[Q]=0}var be=j[Q],ye=h[r],we=ye!=null&&m!=null?Q==="home"?ye-m:m-ye:0
-j[Q]=be&&be.id===q?{id:q,n:be.n+Z}:{id:q,n:Z}
-if(!u[r]&&H&&q&&J!==K&&ee>C/2&&(Z>=3)+(I[q]>=3)+(j[Q].n>=8)+(we>=.1)>=2)u[r]={k:"lead"}
+j[Q]=be&&be.id===q?{id:q,n:be.n+_}:{id:q,n:_}
+if(!u[r]&&H&&q&&J!==K&&ee>C/2&&(_>=3)+(I[q]>=3)+(j[Q].n>=8)+(we>=.1)>=2)u[r]={k:"lead"}
 if(J){var ke=J==="away"?"home":"away"
 L[ke]=Math.max(L[ke],re)}var Ce=((e.participants||[])[0]||{}).athlete||{}
 if(e.shootingPlay&&!hpFT(e)&&E[(e.period||{}).number+"|"+(e.clock||{}).displayValue+"|"+Ce.id])add(3,"And-one","hot")
 if(e.shootingPlay&&!hpFT(e)&&hpSecs((e.clock||{}).displayValue)<=1&&/\./.test(String((e.clock||{}).displayValue||""))){add(2,"Buzzer-beater","hot")
 u[r]={k:"buzz"}}}b=W
 w=V
-if(!(Z>0)&&(Number((e.period||{}).number)||0)>=C){var Se=hpSecs((e.clock||{}).displayValue),xe=Math.abs(W-V),Ee=String(e.text||"")+" "+String((e.type||{}).text||"")
+if(!(_>0)&&(Number((e.period||{}).number)||0)>=C){var Se=hpSecs((e.clock||{}).displayValue),xe=Math.abs(W-V),Ee=String(e.text||"")+" "+String((e.type||{}).text||"")
 if(Se<=120&&xe<=4&&/\bblocks\b|\bsteals?\)/i.test(Ee))u[r]={k:"stop"}
 else if(Se<=10&&e.shootingPlay&&!e.scoringPlay&&!hpFT(e)&&lead1Of(W,V)&&U&&lead1Of(W,V)!==U){var Le=/three point|heave/i.test(Ee)||Number(e.pointsAttempted)===3?3:2
-if(xe<=Le)u[r]={k:"miss",win:xe<Le}}}var Te=Number((e.period||{}).number)||0,Ae=Z>0||/turnover|blocks|steals/i.test(String(e.text||"")+String((e.type||{}).text||""))
+if(xe<=Le)u[r]={k:"miss",win:xe<Le}}}var Te=Number((e.period||{}).number)||0,Ae=_>0||/turnover|blocks|steals/i.test(String(e.text||"")+String((e.type||{}).text||""))
 if(Ae&&Te>=C&&hpSecs((e.clock||{}).displayValue)<=300&&Math.abs(W-V)<=5)add(4,"Clutch","rz")
 var Ne=h[r]
 if(Ne!=null){if(m!=null&&Math.abs(Ne-m)>=.08){var Pe=Ne>m?"home":"away"
@@ -11569,8 +11651,8 @@ if(J.last!=null&&K-J.last>=180)L.lines.push("First "+abbr(r,I)+" points in "+mms
 J.last=K
 if(j){if(J.run&&J.run.id===j)J.run.n+=B
 else J.run={id:j,n:B}
-if(J.run.n>=8&&G)L.lines.push(last(G)+" has scored "+fdPoss(abbr(r,I))+" last "+J.run.n)}if(j&&G){var _=who(j).pts,Z=_+B
-who(j).pts=Z;[50,40,30,20].some(function(e){if(_<e&&Z>=e){if(e>=30)L.ban={sd:I,word:e+" points",sub:fdShort(G),big:String(Z)}
+if(J.run.n>=8&&G)L.lines.push(last(G)+" has scored "+fdPoss(abbr(r,I))+" last "+J.run.n)}if(j&&G){var Z=who(j).pts,_=Z+B
+who(j).pts=_;[50,40,30,20].some(function(e){if(Z<e&&_>=e){if(e>=30)L.ban={sd:I,word:e+" points",sub:fdShort(G),big:String(_)}
 else L.lines.push("That's "+e+" for "+last(G))
 return true}return false})}if(W===I&&U>J.max){if(U>=10&&J.max<10)L.lines.push("First double-digit lead of the game")
 else if(U>=20&&J.max<20)L.lines.push("The lead hits 20")
@@ -11644,25 +11726,25 @@ $("view-feed").style.setProperty("--fd-top",(W?W.offsetHeight:0)+"px")
 var V=null
 var U=(i.winprobability||[])[(i.winprobability||[]).length-1]
 if(!L&&U&&U.homeWinPercentage!=null){if(!V){V=el("div","fd-field hp-top hp-wponly")
-e.appendChild(V)}var K=V||e,J=Math.round(U.homeWinPercentage*100),_=100-J,Z=el("div","fd-wp")
-Z.appendChild(el("span",null,abbr(r,"away")+" "+_+"%"))
+e.appendChild(V)}var K=V||e,J=Math.round(U.homeWinPercentage*100),Z=100-J,_=el("div","fd-wp")
+_.appendChild(el("span",null,abbr(r,"away")+" "+Z+"%"))
 var Q=el("span","fd-wpb"),ee=el("i"),te=el("i")
-ee.style.width=_+"%"
+ee.style.width=Z+"%"
 ee.style.background=fdTint(r,"away")
 te.style.width=J+"%"
 te.style.background=fdTint(r,"home")
 Q.appendChild(ee)
 Q.appendChild(te)
-Z.appendChild(Q)
-Z.appendChild(el("span",null,J+"% "+abbr(r,"home")))
-Z.setAttribute("aria-label","ESPN win probability: "+abbr(r,"away")+" "+_+" percent, "+abbr(r,"home")+" "+J+" percent")
+_.appendChild(Q)
+_.appendChild(el("span",null,J+"% "+abbr(r,"home")))
+_.setAttribute("aria-label","ESPN win probability: "+abbr(r,"away")+" "+Z+" percent, "+abbr(r,"home")+" "+J+" percent")
 var ne=el("p","fd-wpl","Win probability (ESPN)")
-if(V){Z.classList.add("hp-wp1")
+if(V){_.classList.add("hp-wp1")
 ne.className="fd-wpl hp-wpl1"
 ne.textContent="Win prob. (ESPN)"
-Z.insertBefore(ne,Z.firstChild)
-K.appendChild(Z)}else{K.appendChild(ne)
-K.appendChild(Z)}}fo.hpOpen=fo.hpOpen||{}
+_.insertBefore(ne,_.firstChild)
+K.appendChild(_)}else{K.appendChild(ne)
+K.appendChild(_)}}fo.hpOpen=fo.hpOpen||{}
 var ae=!!fo.scOnly,re=0,ie=el("div","fd-list"),oe=0,le=ae?1e9:12*(1+(+fo.more||0)),se=fo.seen||null,de={},ue=0
 var ce={},fe={}
 C.forEach(function(e){if(!hpFT(e))return
@@ -11753,10 +11835,10 @@ else{var Je=m[String((Ge.team||{}).id||"")]||""
 Ve.appendChild(el("p","fd-px hp-treb","Team rebound"+(Je?", "+abbr(r,Je):"")))}ie.appendChild(Ve)}}if(!C.length)ie.appendChild(el("p","pv-none",h.state==="pre"?"Plays show up here once the game tips off.":"No plays yet."))
 if(ae&&C.length&&!re)ie.appendChild(el("p","pv-none",L?"No big plays in this one.":"No big plays yet."))
 fdAgo(ie,i,h.state==="in",r)
-if(C.length){var _e=ie.querySelector(".fd-bar")
-if(!_e){_e=el("div","fd-bar")
-_e.appendChild(el("p","fd-ago",""))
-ie.insertBefore(_e,ie.firstChild)}_e.appendChild(fdScoringBtn("Big plays"))
+if(C.length){var Ze=ie.querySelector(".fd-bar")
+if(!Ze){Ze=el("div","fd-bar")
+Ze.appendChild(el("p","fd-ago",""))
+ie.insertBefore(Ze,ie.firstChild)}Ze.appendChild(fdScoringBtn("Big plays"))
 fdLdHook(ie,r,i)}e.appendChild(ie)
 fdMoreRow(ie,!ae&&C.length>ue,ae)
 e.appendChild(el("p","pv-at fd-at",L?"Final":"Updates every few seconds while this page is open"))
@@ -12034,12 +12116,12 @@ if(W.away.length||W.home.length)H.appendChild(whoEl(W))
 var U={};((i.boxscore||{}).teams||[]).forEach(function(e){var r=sdOf(e.team)
 if(!r)return
 U[r]={};(e.statistics||[]).forEach(function(e){U[r][e.name]=e.displayValue})})
-var K=!L&&U.away&&U.home,J=K?parseFloat(U.away.possessionPct):NaN,_=K?parseFloat(U.home.possessionPct):NaN
-if(!isNaN(J)&&!isNaN(_)&&J+_>0){var Z=Math.round(_),Q=100-Z,ee=el("div","fd-wp hp-wp1")
+var K=!L&&U.away&&U.home,J=K?parseFloat(U.away.possessionPct):NaN,Z=K?parseFloat(U.home.possessionPct):NaN
+if(!isNaN(J)&&!isNaN(Z)&&J+Z>0){var _=Math.round(Z),Q=100-_,ee=el("div","fd-wp hp-wp1")
 ee.appendChild(el("p","fd-wpl hp-wpl1","Possession"))
-ee.appendChild(el("span",null,abbr(r,"home")+" "+Z+"%"))
+ee.appendChild(el("span",null,abbr(r,"home")+" "+_+"%"))
 var te=el("span","fd-wpb"),ne=el("i"),ae=el("i")
-ne.style.width=Z+"%"
+ne.style.width=_+"%"
 ne.style.background=fdTint(r,"home")
 ae.style.width=Q+"%"
 ae.style.background=fdTint(r,"away")
@@ -12047,7 +12129,7 @@ te.appendChild(ne)
 te.appendChild(ae)
 ee.appendChild(te)
 ee.appendChild(el("span",null,Q+"% "+abbr(r,"away")))
-ee.setAttribute("aria-label","Possession: "+abbr(r,"home")+" "+Z+" percent, "+abbr(r,"away")+" "+Q+" percent")
+ee.setAttribute("aria-label","Possession: "+abbr(r,"home")+" "+_+" percent, "+abbr(r,"away")+" "+Q+" percent")
 H.appendChild(ee)}if(!L)try{var re=sctEl(r,i,u,{live:T,over:E,ht:F})
 if(re)H.appendChild(re)}catch(e){}if(H.firstChild)e.appendChild(H)
 var ie=scOneFoul((i.commentary||[]).filter(function(e){return e&&(e.text||e.play)}).map(scFill)),oe=false
@@ -12338,17 +12420,17 @@ var r=tmOf(e),i=((e.participants||[])[0]||{}).athlete||{}
 if(!r||!i.displayName)return
 var o=i.displayName.split(" ")
 J[r].push({nm:o.length>1?o.slice(1).join(" "):o[0],at:when(e).trim()})})
-if(J.away.length||J.home.length){var _=el("div","sc-who");["away","home"].forEach(function(e){var r=el("div","sc-whoc sc-who-"+e)
+if(J.away.length||J.home.length){var Z=el("div","sc-who");["away","home"].forEach(function(e){var r=el("div","sc-whoc sc-who-"+e)
 J[e].forEach(function(e){var i=el("p","sc-wl")
 i.appendChild(el("span","sc-wi","🚨"))
 i.appendChild(el("b",null,e.nm))
 i.appendChild(el("i",null,e.at))
 r.appendChild(i)})
-_.appendChild(r)})
-K.appendChild(_)}var Z={};((i.boxscore||{}).teams||[]).forEach(function(e){var r=m[String((e.team||{}).id||"")]
+Z.appendChild(r)})
+K.appendChild(Z)}var _={};((i.boxscore||{}).teams||[]).forEach(function(e){var r=m[String((e.team||{}).id||"")]
 if(!r)return
-Z[r]={};(e.statistics||[]).forEach(function(e){Z[r][e.name]=e.displayValue})})
-var Q=!C&&Z.away&&Z.home,ee=Q?parseInt(Z.away.shotsTotal,10):NaN,te=Q?parseInt(Z.home.shotsTotal,10):NaN
+_[r]={};(e.statistics||[]).forEach(function(e){_[r][e.name]=e.displayValue})})
+var Q=!C&&_.away&&_.home,ee=Q?parseInt(_.away.shotsTotal,10):NaN,te=Q?parseInt(_.home.shotsTotal,10):NaN
 if(!isNaN(ee)&&!isNaN(te)&&ee+te>0){var ne=el("div","fd-wp hp-wp1")
 ne.appendChild(el("p","fd-wpl hp-wpl1","Shots on goal"))
 ne.appendChild(el("span",null,abbr(r,"away")+" "+ee))
@@ -12422,7 +12504,7 @@ Re.appendChild(el("b",null,abbr(r,"away")))
 Re.appendChild(el("span",null,"Team stats"))
 Re.appendChild(el("b",null,abbr(r,"home")))
 Me.appendChild(Re)
-var Be=Z.away,Ie=Z.home
+var Be=_.away,Ie=_.home
 add(Be.shotsTotal,"Shots on goal",Ie.shotsTotal)
 if(Be.powerPlayGoals!=null&&Be.powerPlayOpportunities!=null&&Ie.powerPlayGoals!=null&&Ie.powerPlayOpportunities!=null)add(Be.powerPlayGoals+"/"+Be.powerPlayOpportunities,"Power play",Ie.powerPlayGoals+"/"+Ie.powerPlayOpportunities)
 add(Be.faceoffsWon,"Faceoffs won",Ie.faceoffsWon)
@@ -12610,11 +12692,11 @@ var W=document.querySelector("#pane-r > header.top")
 $("view-feed").style.setProperty("--fd-top",(W?W.offsetHeight:0)+"px")
 var V=el("div","fd-field sc-top bb-top")
 if(T&&B&&!H&&B.outs!=null&&Number(B.outs)<3){var U=B.resultCount||B.pitchCount||{},K=/play result|end batter/i.test(String((B.type||{}).text||"")),J=el("div","bb-now")
-var _=el("span","bb-dia");["onSecond","onThird","onFirst"].forEach(function(e){_.appendChild(el("i","bb-b bb-"+e+(B[e]?" on":"")))})
-var Z=["onFirst","onSecond","onThird"].filter(function(e){return B[e]}).map(function(e){return e==="onFirst"?"first":e==="onSecond"?"second":"third"})
-_.setAttribute("role","img")
-_.setAttribute("aria-label",Z.length?"Runners on "+Z.join(" and "):"Bases empty")
-J.appendChild(_)
+var Z=el("span","bb-dia");["onSecond","onThird","onFirst"].forEach(function(e){Z.appendChild(el("i","bb-b bb-"+e+(B[e]?" on":"")))})
+var _=["onFirst","onSecond","onThird"].filter(function(e){return B[e]}).map(function(e){return e==="onFirst"?"first":e==="onSecond"?"second":"third"})
+Z.setAttribute("role","img")
+Z.setAttribute("aria-label",_.length?"Runners on "+_.join(" and "):"Bases empty")
+J.appendChild(Z)
 var Q=el("div","bb-nt"),ee=Number(B.outs)||0
 Q.appendChild(el("b",null,(K||U.balls==null||U.balls>3||U.strikes>2?"":U.balls+"-"+U.strikes+", ")+ee+(ee===1?" out":" outs")))
 var te=bbWho(B,"batter"),ne=bbWho(B,"pitcher"),ae=te&&O[te]?fdShort(O[te]):"",re=ne&&O[ne]?fdShort(O[ne]):""
@@ -12707,13 +12789,13 @@ var Ke=Se.querySelector(".fd-bar")
 if(!Ke&&F.length){Ke=el("div","fd-bar")
 Ke.appendChild(el("p","fd-ago",""))
 Se.insertBefore(Ke,Se.firstChild)}if(Ke){var Je=Ke.querySelector(".fd-ago")
-if(pe){var _e=scStatsOpen(),Ze=el("button","fd-scf fd-ldb"+(_e?" on":""),"Stats")
-Ze.type="button"
-Ze.setAttribute("aria-expanded",_e?"true":"false")
-Ze.addEventListener("click",function(){try{localStorage.setItem("slate-feed-stats",_e?"0":"1")}catch(e){}fdKeepY(renderFeed)})
-Ke.insertBefore(Ze,Je.nextSibling)
-Je=Ze
-if(_e){var Qe=el("div","fd-field sc-stats"),add=function(e,r,i){if(e==null||i==null)return
+if(pe){var Ze=scStatsOpen(),_e=el("button","fd-scf fd-ldb"+(Ze?" on":""),"Stats")
+_e.type="button"
+_e.setAttribute("aria-expanded",Ze?"true":"false")
+_e.addEventListener("click",function(){try{localStorage.setItem("slate-feed-stats",Ze?"0":"1")}catch(e){}fdKeepY(renderFeed)})
+Ke.insertBefore(_e,Je.nextSibling)
+Je=_e
+if(Ze){var Qe=el("div","fd-field sc-stats"),add=function(e,r,i){if(e==null||i==null)return
 var o=el("div","sc-sr")
 o.appendChild(el("b",null,String(e)))
 o.appendChild(el("span",null,r))
@@ -12932,18 +13014,18 @@ J.addEventListener("click",function(r){r.stopPropagation()
 r.preventDefault()
 openFeed(e)})
 h.appendChild(J)
-h.classList.add("has-feed")}else if((r==="lineup"||r==="games")&&feedOk(e)&&status(e).kind==="over"){var _=el("button","g-feed g-box")
-_.type="button"
-_.appendChild(el("span",null,"Box score"))
-_.appendChild(el("i","g-feed-chev"))
-_.setAttribute("aria-label","Open the box score for "+pairText(e,function(r){return e[r]}," at "))
-_.addEventListener("click",function(r){r.stopPropagation()
+h.classList.add("has-feed")}else if((r==="lineup"||r==="games")&&feedOk(e)&&status(e).kind==="over"){var Z=el("button","g-feed g-box")
+Z.type="button"
+Z.appendChild(el("span",null,"Box score"))
+Z.appendChild(el("i","g-feed-chev"))
+Z.setAttribute("aria-label","Open the box score for "+pairText(e,function(r){return e[r]}," at "))
+Z.addEventListener("click",function(r){r.stopPropagation()
 r.preventDefault()
 openBox(e)})
-h.appendChild(_)
-h.classList.add("has-box")}if(r==="lineup"&&!e.custom&&(l.kind==="live"||l.kind==="over")){var Z=hlNode(e)
-if(Z){if(l.kind==="live"){Z.classList.add("hl-live")
-hlTeamInk(e,Z)}h.appendChild(Z)}else{if(!(l.kind==="over"&&va[e.id]))bxNeed(e)
+h.appendChild(Z)
+h.classList.add("has-box")}if(r==="lineup"&&!e.custom&&(l.kind==="live"||l.kind==="over")){var _=hlNode(e)
+if(_){if(l.kind==="live"){_.classList.add("hl-live")
+hlTeamInk(e,_)}h.appendChild(_)}else{if(!(l.kind==="over"&&va[e.id]))bxNeed(e)
 var Q=l.kind==="live"?liveLeadLine(e):""
 var ee=Q?hlLine(e,Q,teamOfText(e,Q),"hl hl-live"):pvShowText(e)?hlLine(e,pvShowText(e),Ca[e.id].tm,"hl hl-pre"):l.kind==="live"?pvNode(e):null
 if(ee&&Q)hlTeamInk(e,ee)
@@ -13336,10 +13418,10 @@ if(e.ball){J.push({p:r,e,at:U.length})
 if(e.x2!=null){var i=M(e.x2,e.y2)
 add(r,i,/^shot/.test(e.ty)?"shot":"pass",e)
 K=i}}})
-var _=M(r.goal.x,r.goal.y)
-add(K,_,"run")
-var Z=typeof r.goal.gy==="number"?r.goal.gy:50,Q=[M(100,clamp(Z,45.4,54.6))[0],0],ee=typeof r.goal.gz==="number"?clamp(r.goal.gz/38,0,1)*2.3:.4
-U.push({a:_,b:Q,kind:"goal",w:12+_[1],h:ee})
+var Z=M(r.goal.x,r.goal.y)
+add(K,Z,"run")
+var _=typeof r.goal.gy==="number"?r.goal.gy:50,Q=[M(100,clamp(_,45.4,54.6))[0],0],ee=typeof r.goal.gz==="number"?clamp(r.goal.gz/38,0,1)*2.3:.4
+U.push({a:Z,b:Q,kind:"goal",w:12+Z[1],h:ee})
 var te=U.reduce(function(e,r){return e+r.w},0),ne=Math.max(0,J.length-9),ae=l(A,"g",{}),re=l(A,"g",{}),ie=hlContrast(i.tint,"#111111")>6?"#111":"#fff"
 return function(e){ae.textContent=""
 re.textContent=""
@@ -13361,7 +13443,7 @@ return}l(re,"circle",{cx:o[0],cy:o[1],r:9,fill:i.tint,stroke:"#fff","stroke-widt
 l(re,"text",{x:o[0],y:o[1]+3.9,"text-anchor":"middle","font-size":11,class:"stp-pt",fill:ie},String(r+1))
 m.push([o[0]-10,o[1]-10,o[0]+10,o[1]+10])})
 if(!b){l(re,"circle",{cx:u[0],cy:u[1],r:4.6,fill:"#fff",stroke:"#0a0f17","stroke-width":1.4})
-return null}var w=pt(_[0],_[1]),C=17,E=w[1]+C+7
+return null}var w=pt(Z[0],Z[1]),C=17,E=w[1]+C+7
 l(re,"circle",{cx:w[0],cy:w[1],r:4,fill:"#FFD54A",stroke:"#0a0f17","stroke-width":1.2})
 l(re,"circle",{cx:u[0],cy:u[1],r:3.6,fill:"#fff",stroke:"#0a0f17","stroke-width":1.2})
 var L=[[0,0],[C+14,-8],[-C-14,-8],[C+20,14],[-C-20,14]].map(function(e){var r=clamp(w[0]+e[0],C+4,o-C-4),i=E+e[1]
@@ -13542,7 +13624,7 @@ r=find()}}setTimeout(function(){var e=find()
 if(!e)return
 e.scrollIntoView({block:"center",behavior:Il?"auto":"smooth"})
 e.classList.add("scm-hit")
-setTimeout(function(){e.classList.remove("scm-hit")},2600)},60)}var Jo={pick:{}},_o=/^(pass|cross|take on|free kick|throw in|corner awarded|goal$|goal - .*|penalty - .*|shot .*)$/i
+setTimeout(function(){e.classList.remove("scm-hit")},2600)},60)}var Jo={pick:{}},Zo=/^(pass|cross|take on|free kick|throw in|corner awarded|goal$|goal - .*|penalty - .*|shot .*)$/i
 function sctCount(e,r,i){var o=e.ids.length
 if(i){var l={};(r.commentary||[]).forEach(function(e){if(e.play&&e.play.id)l[String(e.play.id)]=1})
 for(o=e.ids.length;o>0&&!l[e.ids[o-1]];o--);}var s={b:{},goals:[],all:{},late:{},max:0,last:-1,per:0,n:0,mins:0},u=[]
@@ -13552,7 +13634,7 @@ var C=[0,0,9,18,21][b],E=[0,8,17,20,23][b],L=Math.max(C,Math.min(E,Math.floor(w/
 if(L>=s.last){s.last=L
 s.per=b}if(h.scoringPlay)s.goals.push({k:L,t:k,f:(w-L*300)/300})
 u.push({w:T,per:b,t:0})
-if(!_o.test(m)||!(h.fieldPositionX>66.7))continue
+if(!Zo.test(m)||!(h.fieldPositionX>66.7))continue
 var A=s.b[L]||(s.b[L]={})
 A[k]=(A[k]||0)+1
 s.max=Math.max(s.max,A[k])
@@ -13600,11 +13682,11 @@ show()})
 F.setAttribute("aria-label","Plays in the final third, every five minutes. Match so far: "+pair(u.all))
 T.appendChild(el("p","sct-n","Plays in the final third, every 5 minutes"))
 show()
-return T}var Zo={}
-try{Zo=JSON.parse(localStorage.getItem("slate-wwb")||"{}")||{}}catch(jp){Zo={}}(function(){var e=Date.now(),r=false
-Object.keys(Zo).forEach(function(i){if(e-(Zo[i].at||0)>4*864e5){delete Zo[i]
+return T}var _o={}
+try{_o=JSON.parse(localStorage.getItem("slate-wwb")||"{}")||{}}catch(jp){_o={}}(function(){var e=Date.now(),r=false
+Object.keys(_o).forEach(function(i){if(e-(_o[i].at||0)>4*864e5){delete _o[i]
 r=true}})
-if(r)try{localStorage.setItem("slate-wwb",JSON.stringify(Zo))}catch(e){}})()
+if(r)try{localStorage.setItem("slate-wwb",JSON.stringify(_o))}catch(e){}})()
 var Qo={nba:4,wnba:4,ncaaw:4,ncaam:2,nfl:4,ncaaf:4,nhl:3}
 function wwbClock(e){var r=e.clock||{}
 if(typeof r.value==="number")return r.value
@@ -13641,10 +13723,10 @@ var G=i==="bball"?15:i==="football"?14:2
 if(F>=G)k.push("Comeback from "+F+" down")
 return k}function wwbPut(e,r,i){var o
 try{o=wwbCompute(r,i)}catch(e){o=null}if(!o)return
-var l=Zo[e.id]
+var l=_o[e.id]
 if(l&&l.t.join("|")===o.join("|"))return
-Zo[e.id]={t:o,at:Date.now()}
-try{localStorage.setItem("slate-wwb",JSON.stringify(Zo))}catch(e){}}var Xo=[/^Comeback/,/shootout/,/^Won in overtime/,/^Decided/,/^Go-ahead/,/lead changes/,/overtime/i,/./]
+_o[e.id]={t:o,at:Date.now()}
+try{localStorage.setItem("slate-wwb",JSON.stringify(_o))}catch(e){}}var Xo=[/^Comeback/,/shootout/,/^Won in overtime/,/^Decided/,/^Go-ahead/,/lead changes/,/overtime/i,/./]
 function wwbPick(e,r){var i=/\bwon it\b|walked it off/i.test(r),o=/overtime|shootout/i.test(r)
 var l=e.filter(function(e){if(/^Comeback/.test(e))return!/came back|comeback|rallied|erased|\d+ down/i.test(r)
 if(/^\d+ lead changes/.test(e))return!/lead changes/i.test(r)
@@ -13652,8 +13734,8 @@ if(/overtimes?$|shootout/i.test(e))return!o
 return!i})
 for(var s=0;s<Xo.length;s++){var u=l.filter(function(e){return Xo[s].test(e)})[0]
 if(u)return u}return""}function wwbText(e,r,i){if(!e||e.custom||!Qo[e.league]||status(e).kind!=="over")return""
-var o=Zo[e.id]
-if(!o){var need=function(){if(!Zo[e.id]&&!(Ga.live[e.id]||{}).busy)bxNeed(e)}
+var o=_o[e.id]
+if(!o){var need=function(){if(!_o[e.id]&&!(Ga.live[e.id]||{}).busy)bxNeed(e)}
 if(i&&r)agSeen(r,need)
 else need()
 return""}return wwbPick(o.t,r?[].map.call(r.querySelectorAll("p.hl"),function(e){return e.textContent}).join(" "):"")}var tl={seen:{},snap:{}}
@@ -14942,10 +15024,10 @@ if(w<0){poly([[-m,-10],[m,-10],[m,0],[-m,0]],{fill:i.def})
 poly([[-m,-10],[m,-10],[m,0],[-m,0]],{fill:grad(h,"ez",{x1:0,x2:0,y1:0,y2:1},[[0,"#000",.32],[1,"#000",.05]])})
 var V=String(i.name||"").toUpperCase().split(""),U=null
 try{U=document.createElement("canvas").getContext("2d")
-U.font="900 100px "+getComputedStyle(document.body).fontFamily}catch(e){U=null}var K=V.map(function(e){return U?U.measureText(e).width/100:.7}),J=K.reduce(function(e,r){return e+r},0)+Math.max(0,V.length-1)*.12,_=Math.min(7,(W?33:20)/Math.max(1,J)),Z=(H>1||!H?-1:1)*(W?6:15)-J*_/2
+U.font="900 100px "+getComputedStyle(document.body).fontFamily}catch(e){U=null}var K=V.map(function(e){return U?U.measureText(e).width/100:.7}),J=K.reduce(function(e,r){return e+r},0)+Math.max(0,V.length-1)*.12,Z=Math.min(7,(W?33:20)/Math.max(1,J)),_=(H>1||!H?-1:1)*(W?6:15)-J*Z/2
 var Q=hexOk(i.defAlt)&&hlContrast(i.defAlt,i.def)>3?i.defAlt:hlContrast("#ffffff",i.def)>2.4?"#ffffff":"#111111"
-V.forEach(function(e,r){if(e!==" ")paintOn(e,Z+K[r]*_/2,-5,_,{fill:Q,"fill-opacity":.92})
-Z+=(K[r]+.12)*_})}for(B=j;B<C;B+=5)line(-m,B,m,B,{"stroke-opacity":B%10?.28:.6,"stroke-width":(B%10?.9:1.3)*pt(0,B)[2]+.15})
+V.forEach(function(e,r){if(e!==" ")paintOn(e,_+K[r]*Z/2,-5,Z,{fill:Q,"fill-opacity":.92})
+_+=(K[r]+.12)*Z})}for(B=j;B<C;B+=5)line(-m,B,m,B,{"stroke-opacity":B%10?.28:.6,"stroke-width":(B%10?.9:1.3)*pt(0,B)[2]+.15})
 var ee=i.nfl?3.08:6.67,te=""
 for(B=Math.ceil(I)+1;B<C;B++)if(B%5)[-ee,ee,.9-m,m-.9].forEach(function(e){var r=pt(e-.45,B),i=pt(e+.45,B)
 te+="M"+r[0].toFixed(1)+" "+r[1].toFixed(1)+"H"+i[0].toFixed(1)})
@@ -15002,10 +15084,10 @@ if(!ne&&B>r.y-1)continue
 var G=pt(H+pe*j/Math.abs(ce-fe),B),q=8*G[2],V=q*I
 l(le,"path",{d:"M"+(G[0]-q)+" "+(G[1]+V*.55)+"L"+G[0]+" "+(G[1]-V*.25)+"L"+(G[0]+q)+" "+(G[1]+V*.55),fill:"none",stroke:Se,"stroke-opacity":.5,"stroke-width":1+1.6*G[2],"stroke-linejoin":"round","stroke-linecap":"round"})}m=k[b]}if(ne){var U=[],K=[]
 for(o=0;o<=40;o++){U.push(arc(o/40*p))
-K.push(ground(o/40*p))}var J=ground(0),_=arc(1),Z=ae?grad(le,"th",{gradientUnits:"userSpaceOnUse",x1:J[0],y1:J[1],x2:_[0],y2:_[1]+.1},[[0,"#fff"],[.55,"#fff"],[1,"#fff",0]]):"#fff"
+K.push(ground(o/40*p))}var J=ground(0),Z=arc(1),_=ae?grad(le,"th",{gradientUnits:"userSpaceOnUse",x1:J[0],y1:J[1],x2:Z[0],y2:Z[1]+.1},[[0,"#fff"],[.55,"#fff"],[1,"#fff",0]]):"#fff"
 l(le,"path",{d:path(K),fill:"none",stroke:"#000","stroke-opacity":ae?.18:.32,"stroke-width":4,"stroke-linecap":"round"})
-l(le,"path",{d:path(U),fill:"none",stroke:Z,"stroke-opacity":.3,"stroke-width":8,"stroke-linecap":"round"})
-l(le,"path",{d:path(U),fill:"none",stroke:Z,"stroke-width":3,"stroke-linecap":"round"})
+l(le,"path",{d:path(U),fill:"none",stroke:_,"stroke-opacity":.3,"stroke-width":8,"stroke-linecap":"round"})
+l(le,"path",{d:path(U),fill:"none",stroke:_,"stroke-width":3,"stroke-linecap":"round"})
 if((r.cy>0||r.int)&&p===1){var Q=pt(H,r.cy)
 l(le,"ellipse",{cx:Q[0],cy:Q[1],rx:9,ry:5.5,fill:"#fff","fill-opacity":.25,stroke:"#fff","stroke-width":2})
 l(le,"circle",{cx:Q[0],cy:Q[1],r:2.6,fill:"#fff"})}var ee=p<1?p:he,te=arc(ee),re=arc(Math.min(1,ee+.02)),ie=arc(Math.max(0,ee-.02)),oe=l(le,"g",{transform:"translate("+te[0]+" "+te[1]+") rotate("+Math.atan2(re[1]-ie[1],re[0]-ie[0])*180/Math.PI+")",filter:"url(#"+s+"ds)"})
@@ -15630,11 +15712,11 @@ try{if(agWiden(e))agFitNames()
 else agFitNames(e)}catch(e){}if(ql.length)Wl=setTimeout(more,24)}
 if(ql.length)Wl=setTimeout(more,24)
 if(!i)agFitLater()}
-var _l=null
-function agFitLater(){clearTimeout(_l)
-_l=setTimeout(function(){try{agFitNames()}catch(e){}},120)}try{document.fonts&&document.fonts.ready.then(agFitLater)}catch(qp){}var Zl=null
-window.addEventListener("resize",function(){clearTimeout(Zl)
-Zl=setTimeout(function(){try{agFitNames()}catch(e){}},300)})
+var Zl=null
+function agFitLater(){clearTimeout(Zl)
+Zl=setTimeout(function(){try{agFitNames()}catch(e){}},120)}try{document.fonts&&document.fonts.ready.then(agFitLater)}catch(qp){}var _l=null
+window.addEventListener("resize",function(){clearTimeout(_l)
+_l=setTimeout(function(){try{agFitNames()}catch(e){}},300)})
 var Ql={golf:{tag:"PGA",name:"PGA Tour",golf:true,feeds:[["golf/pga","PGA Tour"]]},wgolf:{tag:"LPGA",name:"LPGA Tour",golf:true,feeds:[["golf/lpga","LPGA"]]},tgl:{tag:"TGL",name:"TGL",match:true,feeds:[["golf/tgl","TGL"]]},dpwt:{tag:"DPWT",name:"DP World Tour",golf:true,feeds:[["golf/eur","DP World Tour"]]},champ:{tag:"CHAMPS",name:"PGA Tour Champions",golf:true,feeds:[["golf/champions-tour","PGA Tour Champions"]]},liv:{tag:"LIV",name:"LIV Golf",golf:true,feeds:[["golf/liv","LIV Golf"]]},f1:{tag:"F1",name:"Formula 1",feeds:[["racing/f1","Formula 1"]]},darts:{tag:"DARTS",name:"World Darts",match:true,feeds:[]}}
 var Xl=["golf","wgolf","tgl","dpwt","champ","liv","f1","darts"]
 var es={},ts={},ns=null;(function(){var e=keptGet("ev")
@@ -16042,15 +16124,15 @@ V.appendChild(K)
 var J=el("div","tray-acts")
 if(hs[e.sport])J.appendChild(glfLink(e.sport))
 J.appendChild(el("span","ta-sp"))
-var _=el("button","rm ta-ic")
-_.type="button"
-_.appendChild(icon("x"))
-_.setAttribute("aria-label","Remove "+e.name+" from the slate")
-_.title="Remove from slate"
-_.addEventListener("click",function(r){r.stopPropagation()
+var Z=el("button","rm ta-ic")
+Z.type="button"
+Z.appendChild(icon("x"))
+Z.setAttribute("aria-label","Remove "+e.name+" from the slate")
+Z.title="Remove from slate"
+Z.addEventListener("click",function(r){r.stopPropagation()
 O.openId=null
 evRemove(e)})
-J.appendChild(_)
+J.appendChild(Z)
 V.appendChild(J)
 l.appendChild(V)}var flip=function(r){if(r.target.closest&&r.target.closest(".net, .tray"))return
 O.openId=O.openId===e.id?null:e.id
@@ -17176,19 +17258,19 @@ u.insertBefore(el("h2","sl-done-t","Finished"),u.firstChild)}e.appendChild(slDon
 var U=evSlateBlock(W)
 if(U)e.appendChild(U)
 if(H.length||V.length){var K=!!(O.slateFold||{}).__fin,J=el("section","sl-sec sl-fin"+(K?" shut":""))
-var _=el("button","sl-h")
-_.type="button"
-_.setAttribute("aria-expanded",K?"false":"true")
-_.appendChild(el("b",null,"Finished"))
-_.appendChild(el("span","count",String(H.length+V.length)))
-_.appendChild(icon("more"))
-_.addEventListener("click",function(){var e=Object.assign({},O.slateFold||{})
+var Z=el("button","sl-h")
+Z.type="button"
+Z.setAttribute("aria-expanded",K?"false":"true")
+Z.appendChild(el("b",null,"Finished"))
+Z.appendChild(el("span","count",String(H.length+V.length)))
+Z.appendChild(icon("more"))
+Z.addEventListener("click",function(){var e=Object.assign({},O.slateFold||{})
 if(e.__fin)delete e.__fin
 else e.__fin=1
 O.slateFold=e
 saveSettings()
 keepScroll(renderLineup)})
-J.appendChild(_)
+J.appendChild(Z)
 if(!K&&O.slateSort!=="league")J.appendChild(timeGroups(tgMix(H.slice().sort(function(e,r){return String(e.start).localeCompare(String(r.start))}),V,true)))
 else if(!K)slLeagueGroups(H).forEach(function(e){var r="__fin|"+e.k,i=!!(O.slateFold||{})[r],o=el("div","sl-fin-lg"+(i?" shut":""))
 var l=el("button","sl-fin-h")
@@ -17211,9 +17293,9 @@ i.textContent=""
 i.appendChild(el("span","fin-t",timeText(e.start)))
 if(o)i.appendChild(o)}s.appendChild(r)})
 o.appendChild(s)}J.appendChild(o)})
-e.appendChild(J)}if(l.length&&O.slateSort==="league"&&!O.slOrderEdit){var Z=el("div","sl-ord-row")
-Z.appendChild(slOrdBtn("sl-ordb"))
-e.appendChild(Z)}}slSortPlace()
+e.appendChild(J)}if(l.length&&O.slateSort==="league"&&!O.slOrderEdit){var _=el("div","sl-ord-row")
+_.appendChild(slOrdBtn("sl-ordb"))
+e.appendChild(_)}}slSortPlace()
 if(!slSortPlace.q){slSortPlace.q=1
 requestAnimationFrame(function(){slSortPlace.q=0
 slSortPlace()})
@@ -17326,7 +17408,7 @@ try{Js.off=localStorage.getItem("slate-cw-off")==="1"
 Js.friends=localStorage.getItem("slate-cw-friends")!=="0"}catch(Wp){}(function(){var e=keptGet("cw"),r=""
 try{r=localStorage.getItem("slate-user")||""}catch(e){}if(e&&e.v.u===r){Js.date=e.v.d
 Js.games=e.v.g||{}}})()
-var _s=10*6e4
+var Zs=10*6e4
 function cwAsk(e){var r=slatePass()
 if(!r)return
 Js.busy=true
@@ -17342,7 +17424,7 @@ Js.friends=!!r.friends
 try{localStorage.setItem("slate-cw-off",Js.off?"1":"0")
 localStorage.setItem("slate-cw-friends",Js.friends?"1":"0")}catch(e){}cwSeg()
 try{keptPut("cw",{u:localStorage.getItem("slate-user")||"",d:Js.date,g:Js.games})}catch(e){}if(JSON.stringify([Js.games,Js.off,Js.friends])!==i)render()},function(){Js.busy=false})}function cwNeed(){if(Js.busy||Js.off||!Js.friends||document.hidden||!slatePass()||O.date!==todayInHome())return
-if(Js.date===O.date&&Date.now()-Js.at<_s)return
+if(Js.date===O.date&&Date.now()-Js.at<Zs)return
 Js.at=Date.now()
 cwAsk({date:O.date})}function cwFriends(e){var r=e.map(function(e){return e.id}).sort().join(","),i=Js.ids
 Js.ids=r
@@ -17380,7 +17462,7 @@ try{localStorage.setItem("slate-cw-off",r?"1":"0")}catch(e){}cwSeg()
 render()
 cwAsk({date:todayInHome(),off:r})})})
 cwSeg()
-var Zs={kept:{},open:false}
+var _s={kept:{},open:false}
 function ssgBtn(){var e=el("button","ssg-btn")
 e.type="button"
 e.appendChild(icon("sparkle"))
@@ -17397,7 +17479,7 @@ var u=O.slate&&O.slate.gotd||{}
 var p={}
 try{nwSub("slates/big");((($d.docs["slates/big"]||{}).days||{})[O.date]||{games:[]}).games.forEach(function(e,r){p[e.id]={n:9-r,why:e.why}})}catch(e){}(O.lineup.removed||[]).forEach(function(e){l[e]=1})
 games().forEach(function(e){if(e.custom||l[e.id]||o[O.date+"|"+e.id])return
-if(inLineup(e.id)&&!Zs.kept[e.id])return
+if(inLineup(e.id)&&!_s.kept[e.id])return
 var h=status(e).kind
 if(h!=="upcoming"&&h!=="live")return
 var m=!!u.id&&e.id===u.id,b=suggReasons(e,r)
@@ -17459,16 +17541,16 @@ var r=e.querySelector(".ssg-list"),i=r?r.scrollTop:0
 r.textContent=""
 var o=[]
 try{o=ssgList()}catch(e){o=[]}var l=null
-try{l=ruleSuggestions()[0]}catch(e){}if(l)r.appendChild(habCard(l,function(){if(Zs.open)ssgFill()}))
+try{l=ruleSuggestions()[0]}catch(e){}if(l)r.appendChild(habCard(l,function(){if(_s.open)ssgFill()}))
 var s=o.filter(function(e){return e.live}),u=o.filter(function(e){return!e.live})
 if(!o.length){r.appendChild(el("p","ssg-empty","Nothing else stands out "+ssgWhen()+". Your slate already has the big games."))
 return}[[s,"On now"],[u,"Coming up"]].forEach(function(e){if(!e[0].length)return
 if(s.length&&u.length)r.appendChild(el("h4","ssg-sec",e[1]))
 e[0].forEach(function(e){r.appendChild(ssgItem(e))})})
 r.scrollTop=i}var Xs=null
-function ssgLines(){if(!Zs.open)return
+function ssgLines(){if(!_s.open)return
 clearTimeout(Xs)
-Xs=setTimeout(function(){if(Zs.open)ssgFill()},400)}function ssgOpen(){var e=$("sheet-ssg")
+Xs=setTimeout(function(){if(_s.open)ssgFill()},400)}function ssgOpen(){var e=$("sheet-ssg")
 if(!e){e=el("div","sheet-backdrop")
 e.id="sheet-ssg"
 e.setAttribute("role","dialog")
@@ -17491,19 +17573,19 @@ document.body.appendChild(e)
 r.addEventListener("click",function(e){var r=e.target.closest&&e.target.closest(".ssg-item .add")
 if(!r)return
 var i=r.closest(".ssg-item"),o=i?i.getAttribute("data-gid"):null
-if(o)Zs.kept[o]=1
+if(o)_s.kept[o]=1
 setTimeout(ssgFill,0)},true)
-document.addEventListener("keydown",function(e){if(e.key==="Escape"&&Zs.open)ssgClose()})}Zs.kept={}
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&_s.open)ssgClose()})}_s.kept={}
 actLoad()
 e.querySelector(".ssg-sub").textContent="Big games and good stories "+ssgWhen()+" that your slate rules didn't pick. Tap + to add one. They follow what you add and take off."
 e.querySelector(".ssg-list").scrollTop=0
 ssgFill()
 e.classList.add("open")
-Zs.open=true
-ssgWait(0)}function ssgLoaded(){return md.loaded&&rt.every(function(e){return e in(O.slateParts||{})})}function ssgWait(e){if(ssgLoaded()){if(e&&Zs.open)ssgFill()}else if(e<30)setTimeout(function(){ssgWait(e+1)},500)}function ssgClose(){var e=$("sheet-ssg")
+_s.open=true
+ssgWait(0)}function ssgLoaded(){return md.loaded&&rt.every(function(e){return e in(O.slateParts||{})})}function ssgWait(e){if(ssgLoaded()){if(e&&_s.open)ssgFill()}else if(e<30)setTimeout(function(){ssgWait(e+1)},500)}function ssgClose(){var e=$("sheet-ssg")
 if(e)e.classList.remove("open")
-Zs.open=false
-Zs.kept={}}var ed={at:0,busy:false,data:null,pick:"",slates:{},msg:"",open:false,q:"",fresh:"",adding:false,seen:null,hits:{}}
+_s.open=false
+_s.kept={}}var ed={at:0,busy:false,data:null,pick:"",slates:{},msg:"",open:false,q:"",fresh:"",adding:false,seen:null,hits:{}}
 var td=10*6e4
 try{ed.pick=localStorage.getItem("slate-frd-pick")||""
 ed.seen=JSON.parse(localStorage.getItem("slate-frd-seen")||"null")}catch(zp){}function frdAsk(e,r){var i=slatePass()
@@ -18847,7 +18929,7 @@ var p=l.filter(function(e){return e.split(":")[0]===s}),h=p.filter(evGroupOn).le
 var b=el("button","ev-sport"+(m?" open":""))
 b.type="button"
 b.setAttribute("aria-expanded",m?"true":"false")
-b.appendChild(el("b",null,_t[s]||"Other"))
+b.appendChild(el("b",null,Zt[s]||"Other"))
 b.appendChild(el("span",null,p.length===1?h?"On":"Off":h===p.length?"All "+p.length+" groups on":h?h+" of "+p.length+" groups on":"All off"))
 b.appendChild(icon("more"))
 b.addEventListener("click",function(){O.evSportOpen=O.evSportOpen||{}
@@ -18861,7 +18943,7 @@ var T=el("button","ev-gh")
 T.type="button"
 T.setAttribute("aria-expanded",E?"true":"false")
 var A=el("span","ev-tx")
-A.appendChild(el("b",null,Zt[i]||"Other events"))
+A.appendChild(el("b",null,_t[i]||"Other events"))
 var F=w[0],B=F.first===todayInHome()?"today":fmtDate(F.first,{month:"short",day:"numeric"})
 A.appendChild(el("span",null,w.length+(w.length===1?" event":" events")+(C&&C<w.length?" · "+C+" on":"")+" · next "+B))
 T.appendChild(A)
@@ -18870,7 +18952,7 @@ T.addEventListener("click",function(){O.evOpenG=O.evOpenG||{}
 O.evOpenG[i]=!E
 keepScroll(renderRules)})
 L.appendChild(T)
-L.appendChild(switchEl(k,Zt[i]||"Other events",function(r){e.eventGroups=e.eventGroups||{}
+L.appendChild(switchEl(k,_t[i]||"Other events",function(r){e.eventGroups=e.eventGroups||{}
 e.eventGroups[i]=r
 var o=w.map(function(e){return e.name.toLowerCase()})
 e.eventsOn=(e.eventsOn||[]).filter(function(e){return o.indexOf(e.toLowerCase())===-1})
@@ -19007,7 +19089,7 @@ if(!Object.keys(e).length)delete O.rules.by[s]}})})
 var m=habSum(e,function(e){return e.indexOf(s+":")===0})
 if(o.length===h&&m.bad&&!r["cut:"+s])o.push({k:"cut:"+s,title:"Pick fewer "+p+" games",btn:"Choose which",no:"Leave it",why:words(m)+" your "+p+" rule picked.",open:"lg:"+s})})
 if(l.events)Object.keys(e).forEach(function(i){if(i.indexOf("ev:")!==0||r["cut:"+i])return
-var l=i.slice(3),s=habSum(e,function(e){return e===i}),u=(_t[l.split(":")[0]]?_t[l.split(":")[0]]+": ":"")+(Zt[l]||"Other events")
+var l=i.slice(3),s=habSum(e,function(e){return e===i}),u=(Zt[l.split(":")[0]]?Zt[l.split(":")[0]]+": ":"")+(_t[l]||"Other events")
 if(!s.bad||!evGroupOn(l))return
 o.push({k:"cut:"+i,title:"Turn off "+u,btn:"Turn off",no:"Leave it on",done:"Off: "+u,why:words(s)+" that only this Big events group picked.",run:function(){var e=O.rules,r=l.split(":")[0]
 e.eventGroups=Object.assign({},e.eventGroups||{})
@@ -19326,7 +19408,7 @@ if(r&&r.exists){$d.docs[e]=r.data()
 i=JSON.stringify($d.docs[e])}I.doc(e).onSnapshot(function(r){if(i){var o=r.exists&&JSON.stringify(r.data())===i
 i=""
 if(o)return}$d.docs[e]=r.exists?r.data():null
-if(e==="slates/big"&&Zs.open)ssgFill()
+if(e==="slates/big"&&_s.open)ssgFill()
 if(O.view==="news")keepScroll(renderNews)
 else if(O.view==="lineup"&&/play-/.test(e))keepScroll(renderLineup)},function(){if($d.docs[e]===void 0)$d.docs[e]=null
 if(O.view==="news")keepScroll(renderNews)})}function nwCloseDeep(){if(typeof Kd!=="undefined"&&Kd&&!$d.deep){if(Kd.story){nlStoryClose()
@@ -19511,11 +19593,11 @@ try{V=JSON.parse(localStorage.getItem("slate-newsseen")||"null")}catch(e){}Kd.pr
 try{localStorage.setItem("slate-newsseen",JSON.stringify({d:todayInHome(),t:E}))}catch(e){}var isNew=function(e){return Kd.prev>0&&Math.max(e.free?e.ms:0,Date.parse(e.w)||(e.free?0:e.ms))>Kd.prev}
 L.concat(O,A?[A]:[],H,G).forEach(function(e){e.nw=isNew(e)})
 var U=L.filter(function(e){return e.kind==="breaking"&&(r||E-e.ms<8*36e5)})
-return{doc:u,has:p,busy:m,past:r,page:W,lead:A,stories:O,brk:U,items:L,previews:H,recaps:G,nums:L.filter(function(e){return(e.kind==="number"||e.kind==="fun")&&e.value}),news:L.filter(function(e){return!((e.kind==="number"||e.kind==="fun")&&e.value)}),top:(p?L.filter(wrote):L).filter(function(e){return!((e.kind==="number"||e.kind==="fun")&&e.value)}),leagues:p?(u.leagues||[]).filter(function(e){return i[e.key]&&(e.text||e.line)}):[],nNew:L.concat(O,A?[A]:[],H,G).filter(function(e){return e.nw}).length,loading:C,per:k,lgs:w}}var _d={breaking:["Breaking","🚨"],number:["Number","🔢"],fun:["Did you know","🎲"]}
+return{doc:u,has:p,busy:m,past:r,page:W,lead:A,stories:O,brk:U,items:L,previews:H,recaps:G,nums:L.filter(function(e){return(e.kind==="number"||e.kind==="fun")&&e.value}),news:L.filter(function(e){return!((e.kind==="number"||e.kind==="fun")&&e.value)}),top:(p?L.filter(wrote):L).filter(function(e){return!((e.kind==="number"||e.kind==="fun")&&e.value)}),leagues:p?(u.leagues||[]).filter(function(e){return i[e.key]&&(e.text||e.line)}):[],nNew:L.concat(O,A?[A]:[],H,G).filter(function(e){return e.nw}).length,loading:C,per:k,lgs:w}}var Zd={breaking:["Breaking","🚨"],number:["Number","🔢"],fun:["Did you know","🎲"]}
 function nlPill(e,r,i){var o=el("span","nl-pill"+(r?" "+r:""))
 if(i)o.appendChild(nwEm(i))
 o.appendChild(document.createTextNode(e))
-return o}function nlTags(e,r){var o=el("div","nl-kr"),l=_d[e.kind],s=l?l[0]:e.tag||""
+return o}function nlTags(e,r){var o=el("div","nl-kr"),l=Zd[e.kind],s=l?l[0]:e.tag||""
 if(s)o.appendChild(nlPill(s,r?"dk":e.kind==="breaking"?"red":l?"acc":"",l?l[1]:nwCatEm(s)))
 var u=(i[e.lg]||{}).tag
 if(u)o.appendChild(nlPill(u,r?"dk":"",""))
@@ -19626,8 +19708,8 @@ return r}Kd.sb={}
 Kd.sbWant={}
 Kd.sbAt={}
 Kd.sbBy={}
-function nlNorm(e){return String(e||"").toLowerCase().replace(/[^a-z0-9]/g,"")}var Zd=null
-function nlSbDay(e,r){var i=(Zd||(Zd=new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}))).format(new Date(e+(r||0)*864e5))
+function nlNorm(e){return String(e||"").toLowerCase().replace(/[^a-z0-9]/g,"")}var _d=null
+function nlSbDay(e,r){var i=(_d||(_d=new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}))).format(new Date(e+(r||0)*864e5))
 return i.replace(/-/g,"")}function nlSbPoll(){if(!window.SLATE_SELF||O.view!=="news"||document.hidden)return
 Object.keys(Kd.sbWant).forEach(function(e){if(Date.now()-(Kd.sbAt[e]||0)<19e3)return
 Kd.sbAt[e]=Date.now()
@@ -19899,7 +19981,7 @@ var r=dvRight(e,l)
 p.by[e.k]={ok:r,pts:r?dvWorth(e,u):0}
 if(r===true){p.right++
 p.pts+=dvWorth(e,u)}else if(r===false)p.wrong++})
-return p}function dvPkDay(e,r){var i=r&&r[e.ev],o=Z[e.ev]
+return p}function dvPkDay(e,r){var i=r&&r[e.ev],o=_[e.ev]
 return dvDayOf(i&&i.st||!i&&o&&o.start||e.st||e.at)}function dvDayOf(e){try{return dvCt().format(new Date(e))}catch(r){return String(e).slice(0,10)}}function dvBonus(e,r){return e>=ou&&r.all>=iu&&r.right===r.all?"night":r.n>=ru&&r.ok===r.n?"sweep":""}function dvKept(e){var r=e.sweeps==null
 return{nights:r?0:e.nights||0,sweeps:r?e.nights||0:e.sweeps}}function dvScore(e){var r={},i=e&&e.res||{},o=dvLocks(e)
 dvPicks(e).forEach(function(e){var l=r[e.u]||(r[e.u]={u:e.u,n:e.n||e.u,pts:0,right:0,wrong:0,open:0,nights:0,sweeps:0,win:[0,0],cov:[0,0],ou:[0,0],days:{}}),s=dvRight(e,i),u=e.k==="live"?"win":e.k
@@ -19987,7 +20069,7 @@ else nu.mine[o]=l
 toast(e)}keepScroll(renderNews)})}function dvSettle(e,r){if(!e||!slatePass())return
 var i=e.res||{},o=0
 dvPicks(e).filter(function(e){return!e.hid}).concat(e.due||[]).forEach(function(e){if(i[e.ev]||o>=3)return
-var l=Z[e.ev],s=Date.parse(l&&l.start||e.st)||0,u=Kd.sb[e.ev],p=u?u.state==="post":s&&Date.now()>s+2*36e5
+var l=_[e.ev],s=Date.parse(l&&l.start||e.st)||0,u=Kd.sb[e.ev],p=u?u.state==="post":s&&Date.now()>s+2*36e5
 if(!p||nu.ask[e.ev]&&Date.now()-nu.ask[e.ev]<5*6e4)return
 nu.ask[e.ev]=Date.now()
 o++
@@ -20151,20 +20233,20 @@ var G=dvListed(e.ev),q=G&&dvLockEv()===String(e.ev)
 if(G&&G.tag){var H=el("span","dv-crown",G.tag)
 b.insertBefore(H,L)}if(dvIsGotd(e))b.insertBefore(dvGotdTag(e),L)
 if(G&&e.ev&&p){var W=dvShort(e.away),V=dvShort(e.home),bg=function(r){return badgeFor(r?e.aa:e.ha,r?e.away:e.home,nlHex(r?e.ac:e.hc))},U=h!=="pre",K=dvSoc(e.lg)||e.lg==="nhl"?"goals":e.lg==="mlb"?"runs":"points",J=q?2:1
-var _=null,Z=h==="fin"?dvOutcome(e,dvDoc()):null
-if(Z){_={by:Z.by,ans:{win:dvAnswer("win",Z.r,G,e.lg),cov:dvAnswer("cov",Z.r,G,e.lg),ou:dvAnswer("ou",Z.r,G,e.lg)}}
-var Q=Z.right+Z.wrong
-if(Q){var ee=!Z.wrong?"ok":!Z.right?"no":"mix",te=el("div","dv-res "+ee)
+var Z=null,_=h==="fin"?dvOutcome(e,dvDoc()):null
+if(_){Z={by:_.by,ans:{win:dvAnswer("win",_.r,G,e.lg),cov:dvAnswer("cov",_.r,G,e.lg),ou:dvAnswer("ou",_.r,G,e.lg)}}
+var Q=_.right+_.wrong
+if(Q){var ee=!_.wrong?"ok":!_.right?"no":"mix",te=el("div","dv-res "+ee)
 m.classList.add("res","res-"+ee)
-m.style.setProperty("--rp",Math.round(100*Z.right/Q)+"%")
-te.appendChild(el("i",null,ee==="ok"?"✓":ee==="no"?"✗":Z.right+"/"+Q))
-te.appendChild(el("b",null,ee==="ok"?Q===1?"Your pick was right":"All "+Q+" picks right":ee==="no"?Q===1?"Your pick was wrong":"All "+Q+" picks wrong":Z.right+" right, "+Z.wrong+" wrong"))
-te.appendChild(el("span",null,Z.pts?"+"+Z.pts:"0 pts"))
+m.style.setProperty("--rp",Math.round(100*_.right/Q)+"%")
+te.appendChild(el("i",null,ee==="ok"?"✓":ee==="no"?"✗":_.right+"/"+Q))
+te.appendChild(el("b",null,ee==="ok"?Q===1?"Your pick was right":"All "+Q+" picks right":ee==="no"?Q===1?"Your pick was wrong":"All "+Q+" picks wrong":_.right+" right, "+_.wrong+" wrong"))
+te.appendChild(el("span",null,_.pts?"+"+_.pts:"0 pts"))
 m.insertBefore(te,m.firstChild)}}var ne=dvPay(G.wa,G.start)*J,ae=dvPay(G.wh,G.start)*J,re=[["a",W,bg(true),nlHex(e.ac),ne],["h",V,bg(false),nlHex(e.hc),ae]]
 if(G.soc){re.reverse()
-re.splice(1,0,["d","Draw",null,"",dvPay(G.wd,G.start,true)*J])}dvPlay(dvPart(m),"Who wins?",0,e,"win",re,U,_)
+re.splice(1,0,["d","Draw",null,"",dvPay(G.wd,G.start,true)*J])}dvPlay(dvPart(m),"Who wins?",0,e,"win",re,U,Z)
 if(G.pts&&G.fav){var ie=G.fav==="a"
-dvPlay(dvPart(m),"Against the spread",au.cov*J,e,"cov",[["y",(ie?W:V)+" -"+G.pts,bg(ie),nlHex(ie?e.ac:e.hc)],["n",(ie?V:W)+" +"+G.pts,bg(!ie),nlHex(ie?e.hc:e.ac)]],U,_)}if(G.tot)dvPlay(dvPart(m),"Total "+K+": over or under "+G.tot+"?",au.ou*J,e,"ou",[["o","Over "+G.tot,null,""],["u","Under "+G.tot,null,""]],U,_)
+dvPlay(dvPart(m),"Against the spread",au.cov*J,e,"cov",[["y",(ie?W:V)+" -"+G.pts,bg(ie),nlHex(ie?e.ac:e.hc)],["n",(ie?V:W)+" +"+G.pts,bg(!ie),nlHex(ie?e.hc:e.ac)]],U,Z)}if(G.tot)dvPlay(dvPart(m),"Total "+K+": over or under "+G.tot+"?",au.ou*J,e,"ou",[["o","Over "+G.tot,null,""],["u","Under "+G.tot,null,""]],U,Z)
 var oe=dvLockEv(),le=oe&&oe!==String(e.ev)?dvListed(oe):null,se=le&&Date.parse(le.start)<=Date.now(),de=nu.at&&!q?el("div"):dvPart(m),ue=el("button","dv-lock"+(q?" on":""))
 ue.type="button"
 if(!q&&(oe||U))ue.classList.add("off")
@@ -21084,19 +21166,19 @@ if(dvRecap(i,false))k=true
 if(Object.keys(V).length||i.querySelector(".dv-run"))k=true
 if(scDayCard(i))k=true
 var U=[r.lead].concat(r.items.filter(function(e){return!((e.kind==="number"||e.kind==="fun")&&e.value)})).filter(Boolean),K=r.brk.filter(function(e){return e.img})[0]||r.brk[0]||r.lead,J={}
-if(K){var _=U.filter(function(e){return e!==K&&e.img&&!/fantasy|betting|\bodds\b|\bDFS\b|rankings:/i.test(e.title)})
-_=_.filter(function(e){return!e.free}).concat(_.filter(function(e){return e.free})).slice(0,6)
-dvSec(i,"Headlines",_.length+1+(_.length?" stories":" story"))
+if(K){var Z=U.filter(function(e){return e!==K&&e.img&&!/fantasy|betting|\bodds\b|\bDFS\b|rankings:/i.test(e.title)})
+Z=Z.filter(function(e){return!e.free}).concat(Z.filter(function(e){return e.free})).slice(0,6)
+dvSec(i,"Headlines",Z.length+1+(Z.length?" stories":" story"))
 i.appendChild(dvBreaking(K))
 J[K.title]=1
-_.forEach(function(e){J[e.title]=1})
-dvPairs(i,_)
+Z.forEach(function(e){J[e.title]=1})
+dvPairs(i,Z)
 k=true}dvDaily(i,0)
-var Z=nlLive().map(function(e){return dvFromGame(e.g)}).filter(Boolean),gotdUp=function(e,r){return(dvIsGotd(r)?1:0)-(dvIsGotd(e)?1:0)}
-Z.sort(gotdUp)
-if(Z.length){dvSec(i,"Live now",Z.length+(Z.length===1?" game":" games"))
-dvGrid(i,Z.slice(0,6).map(function(e){return dvSlateCard(e)||dvGame(e,"Live","red","","","")}))
-k=true}var Q=todayInHome(),fin=function(e){return e.game?status(e.game).kind==="over":dvState(e)==="fin"},ee={};[[Q,"Today's big games"],[shiftDate(Q,1),"Tomorrow's big games"]].forEach(function(e){var r=dvBigs(e[0]),o=r.filter(function(e){return!Z.slice(0,6).some(function(r){return r.game&&e.game&&r.game.id===e.game.id})}),l=r.length-o.length
+var _=nlLive().map(function(e){return dvFromGame(e.g)}).filter(Boolean),gotdUp=function(e,r){return(dvIsGotd(r)?1:0)-(dvIsGotd(e)?1:0)}
+_.sort(gotdUp)
+if(_.length){dvSec(i,"Live now",_.length+(_.length===1?" game":" games"))
+dvGrid(i,_.slice(0,6).map(function(e){return dvSlateCard(e)||dvGame(e,"Live","red","","","")}))
+k=true}var Q=todayInHome(),fin=function(e){return e.game?status(e.game).kind==="over":dvState(e)==="fin"},ee={};[[Q,"Today's big games"],[shiftDate(Q,1),"Tomorrow's big games"]].forEach(function(e){var r=dvBigs(e[0]),o=r.filter(function(e){return!_.slice(0,6).some(function(r){return r.game&&e.game&&r.game.id===e.game.id})}),l=r.length-o.length
 o.sort(function(e,r){return gotdUp(e,r)||fin(e)-fin(r)})
 o.forEach(function(e){ee[e.ev||"-"]=1})
 if(o.length){dvSec(i,e[1],r.length+(r.length===1?" game":" games")+(l?", "+l+" live above":""))
@@ -22610,8 +22692,8 @@ bellPaint()
 if(ed.data)frdDot()}})})()
 var Ku={open:false,step:0,qi:0,fresh:false,a:null,q:"",tick:null,tlg:"",cf:"",ret:false}
 var Ju=["why","q","rules","notify","tour"]
-var _u={NFL:"nfl",NBA:"nba",MLB:"mlb",NHL:"nhl","Premier League":"epl",MLS:"mls",WNBA:"wnba","La Liga":"laliga","Serie A":"seriea",Bundesliga:"bundesliga","Ligue 1":"ligue1"}
-var Zu=[["football","Football"],["basketball","Basketball"],["hockey","Hockey"],["baseball","Baseball"],["soccer","Soccer"],["golf","Golf"],["f1","F1"]]
+var Zu={NFL:"nfl",NBA:"nba",MLB:"mlb",NHL:"nhl","Premier League":"epl",MLS:"mls",WNBA:"wnba","La Liga":"laliga","Serie A":"seriea",Bundesliga:"bundesliga","Ligue 1":"ligue1"}
+var _u=[["football","Football"],["basketball","Basketball"],["hockey","Hockey"],["baseball","Baseball"],["soccer","Soccer"],["golf","Golf"],["f1","F1"]]
 var Qu={football:[["nfl","NFL"],["ncaaf","College football"]],basketball:[["nba","NBA"],["ncaam","Men's college hoops"],["ncaaw","Women's college hoops"],["wnba","WNBA"]],hockey:[["nhl","NHL"]],baseball:[["mlb","MLB"]],soccer:[["epl","Premier League"],["ucl","Champions League"],["uel","Europa League"],["facup","FA Cup"],["mls","MLS"],["laliga","La Liga"],["seriea","Serie A"],["bundesliga","Bundesliga"],["ligue1","Ligue 1"],["intl","International"]]}
 function wlLgName(e){var r=""
 Object.keys(Qu).forEach(function(i){Qu[i].forEach(function(i){if(i[0]===e)r=i[1]})})
@@ -22625,7 +22707,7 @@ wlPickLgs().forEach(function(r){if(!e.pickAuto[r]&&wlMyIn(r).length){e.pickAuto[
 e.pick[r]=true}})
 return wlPickLgs().filter(function(r){return e.pick[r]})}function wlSyncLgs(e){e.leagues=o.filter(function(r){var i=e.ans[r]||{}
 return!!i.all||!i.mine&&Object.keys(i).some(function(e){return i[e]})})
-Zu.forEach(function(r){if(Qu[r[0]])e.sports[r[0]]=Qu[r[0]].some(function(r){return e.leagues.indexOf(r[0])!==-1})})}function wlAnsList(e){var r=i[e]||{},o=un[e]||4,l=Qt[e],has=function(r){return(Xt[e]||[]).indexOf(r)!==-1},s=[["all","Every game","All of them, all day."]]
+_u.forEach(function(r){if(Qu[r[0]])e.sports[r[0]]=Qu[r[0]].some(function(r){return e.leagues.indexOf(r[0])!==-1})})}function wlAnsList(e){var r=i[e]||{},o=un[e]||4,l=Qt[e],has=function(r){return(Xt[e]||[]).indexOf(r)!==-1},s=[["all","Every game","All of them, all day."]]
 var u=r.college?"A top-10 team is playing.":e==="nfl"||e==="mlb"?"Both teams have winning records.":e==="epl"?"Big Six clashes, and two top-"+o+" clubs.":e==="ucl"||e==="uel"?"Two of Europe's giants: Real Madrid, Barcelona, Bayern, PSG, Man City and the like.":e==="facup"?"A Big Six club is playing.":e==="intl"?"Two big nations: Argentina, Brazil, France, England, Spain and the like.":"Two top-"+o+" teams in their "+(l?"table.":"conference.")
 s.push(["big","Big games",u])
 if(r.college)s.push(["rr","Ranked vs ranked","Two AP Top 25 teams."])
@@ -22659,7 +22741,7 @@ if(e==="ucl"||e==="uel")on("knockout")
 if(e==="intl")on("competitive")
 if(p[e])p[e].forEach(function(r){l.push(e+":"+r)})
 else if(Qt[e]&&e!=="intl"){l.push("soccer:finals")
-if(e!=="mls"&&e!=="ucl"&&e!=="uel")l.push("soccer:cups")}}return{by:o,evg:l.filter(function(r){return Zt[r]&&r.split(":")[0]===(s==="soccer"?"soccer":e)})}}function wlAnsFrom(e,r,i){var o={},g=function(e){return!!i[e]}
+if(e!=="mls"&&e!=="ucl"&&e!=="uel")l.push("soccer:cups")}}return{by:o,evg:l.filter(function(r){return _t[r]&&r.split(":")[0]===(s==="soccer"?"soccer":e)})}}function wlAnsFrom(e,r,i){var o={},g=function(e){return!!i[e]}
 if(r.all)o.all=true
 if(r.ranked==="big"){o.rr=true
 o.big=true}else if(r.ranked==="both")o.rr=true
@@ -22958,14 +23040,14 @@ if(e)e.scrollTop=r}function wlQTitle(e,r){if(e.indexOf("lg:")===0)return wlLgNam
 return{teams:"Your favorite teams",leagues:"Which leagues do you follow?",golf:"Golf and F1",wal:"Worth a look: live games that get good"}[e]||""}function wlMyIn(e){var r=[]
 O.teams.forEach(function(o){var l=parseTeam(o),s=teamByName(l.name)
 if(!s)return
-var u=s.lg==="College"?(i[e]||{}).college&&(!l.lg||l.lg===e):_u[s.lg]===e
+var u=s.lg==="College"?(i[e]||{}).college&&(!l.lg||l.lg===e):Zu[s.lg]===e
 if(u&&r.indexOf(l.name)===-1)r.push(l.name)})
 return r}function wlTeamLgs(e){return Xu}function wlQuestion(e,r,i){if(i.indexOf("lg:")===0){var o=wlQs(r).filter(function(e){return e.indexOf("lg:")===0})
 e.appendChild(el("p","wl-eyebrow","League "+(o.indexOf(i)+1)+" of "+o.length))}e.appendChild(el("h1","wl-h",wlQTitle(i,r)))
 if(i==="teams")wlTeamsStep(e,r)
 else if(i==="leagues"){e.appendChild(el("p","wl-p","Pick every league you want on your slate. Next, a quick question for each one. Leagues you leave off stay off, and your teams' games always count."))
 var l=wlPicked(r)
-Zu.forEach(function(i){var o=(Qu[i[0]]||[]).filter(function(e){return wlPickLgs().indexOf(e[0])!==-1})
+_u.forEach(function(i){var o=(Qu[i[0]]||[]).filter(function(e){return wlPickLgs().indexOf(e[0])!==-1})
 if(!o.length)return
 e.appendChild(el("p","wl-eyebrow wl-lgsp",i[1]))
 var s=el("div","wl-chips")
@@ -24200,7 +24282,7 @@ if(b.length){s.push("You follow "+joinList(b.map(function(e){return e.name}))+",
 u.push("players")}var w=(Xt[e.league]||[]).filter(function(r){return h[r]&&gn[r](e,h[r])})
 if(w.length){s.push("Your "+m+" rule picks "+(w.indexOf("all")!==-1?"every game":"games "+joinList(w.map(function(r){return optPhrase(e.league,r,h[r])}),"and"))+".")
 u.push("lg:"+e.league)}if(r.events&&eventOn(e)){var k=evGroup(eventKey(e),e.league)
-s.push("It's part of "+(/^the /i.test(eventKey(e))?"":"the ")+eventKey(e)+". Your Big events rule includes "+(Zt[k]?Zt[k]+" ("+(_t[k.split(":")[0]]||"")+")":"events like it")+".")
+s.push("It's part of "+(/^the /i.test(eventKey(e))?"":"the ")+eventKey(e)+". Your Big events rule includes "+(_t[k]?_t[k]+" ("+(Zt[k.split(":")[0]]||"")+")":"events like it")+".")
 u.push("events")}if(l){if(!p.why.length)s=["You added it by hand. None of your rules pick it."]
 return{on:true,head:askNames(e)+" is on your slate.",why:s,to:u}}if((o.removed||[]).indexOf(e.id)!==-1)return{head:askNames(e)+" isn't on your slate because you took it off.",why:p.why.length?["Your rules would pick it:"].concat(s):[],to:u,add:1}
 if(!p.why.length)return{head:askNames(e)+" isn't on your slate because none of your rules pick it.",why:askOnRules().indexOf("lg:"+e.league)!==-1?["Your "+m+" rule only picks: "+rlInfo("lg:"+e.league).sum+"."]:["You have no "+m+" rule."],to:["lg:"+e.league],add:1}
@@ -24236,8 +24318,8 @@ return[{t:(E?"Add "+T+" to":"Take "+T+" off")+" my teams",s:"Teams",tm:1,no:isFa
 var line=function(e,r,i){return[{t:(l?"Turn on ":"Turn off ")+e,s:"Slate rules, "+rlName(o),id:o,no:r===l?l?"Already in your rules":"Not in your rules":"",run:i}]}
 if(o==="favorites"||o==="players")return line(rlName(o),rlInfo(o).on,function(){O.rules[o]=l})
 if(o==="events"){if(!e.key)return line("Big events",!!r.events,function(){O.rules.events=l})
-if(!Zt[e.key])return[]
-return line(Zt[e.key]+" ("+(_t[e.key.split(":")[0]]||"")+")",!!r.events&&evGroupOn(e.key),function(){var r=O.rules
+if(!_t[e.key])return[]
+return line(_t[e.key]+" ("+(Zt[e.key.split(":")[0]]||"")+")",!!r.events&&evGroupOn(e.key),function(){var r=O.rules
 if(l&&!r.events){r.events=true
 r.eventMode="pick"
 r.eventGroups={}
@@ -24725,8 +24807,8 @@ agDraw=function(){var e=Kc.apply(this,arguments)
 dsFitSoon()
 return e}}window.addEventListener("resize",dsFitSoon)
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(dsFitSoon)
-var Jc="2027-01-13",_c=["More at stake","Better teams","Rivalry","Bigger names","Star players","Bigger sport","One of my teams"]
-var Zc={d:null,day:"",id:"",tags:{},note:"",all:false,q:"",busy:false,err:""}
+var Jc="2027-01-13",Zc=["More at stake","Better teams","Rivalry","Bigger names","Star players","Bigger sport","One of my teams"]
+var _c={d:null,day:"",id:"",tags:{},note:"",all:false,q:"",busy:false,err:""}
 function gpNext(){try{return localStorage.getItem("slate-gotd-next")||""}catch(e){return""}}function gpHold(e){try{localStorage.setItem("slate-gotd-next",e)}catch(e){}}function gpCard(){var e=shiftDate(todayInHome(),1)
 if(!isAdmin()||!slatePass()||smOn()||yc.open||e>Jc||gpNext()>e)return null
 var r=el("div","app-upd"),i=el("button","au-go"),o=el("span"),l=el("button","au-x","✕")
@@ -24749,8 +24831,8 @@ e.type="button"
 e.id="gotd-mine"
 gpMineFill(e)
 e.addEventListener("click",function(){gpOpen(e.gpDay)})
-if(!Zc.asked){Zc.asked=true
-gpAsk({action:"picks"},function(e,r){if(e){Zc.asked=false
+if(!_c.asked){_c.asked=true
+gpAsk({action:"picks"},function(e,r){if(e){_c.asked=false
 return}gpKeep(r.picks)})}return e}function gpSaved(){try{return JSON.parse(localStorage.getItem("slate-gotd-mine")||"{}")||{}}catch(e){return{}}}function gpKeep(e){var r={},i=shiftDate(todayInHome(),1),o=i
 Object.keys(e||{}).forEach(function(i){if(i>=todayInHome())r[i]={id:e[i].id,name:e[i].name}})
 try{localStorage.setItem("slate-gotd-mine",JSON.stringify(r))}catch(e){}while(r[o])o=shiftDate(o,1)
@@ -24766,22 +24848,22 @@ e.appendChild(icon("star"))
 e.appendChild(l)
 e.appendChild(el("i",null,p||r[o]?"Change":"Pick"))}window.addEventListener("storage",function(e){if(e.key==="slate-gotd-mine"&&$("gotd-mine"))gpMineFill($("gotd-mine"))})
 function gpAsk(e,r){e.pass=slatePass()
-fetch("/api/gotd",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(e)}).then(function(e){return e.json().then(function(i){r(e.ok&&i.ok?null:i.error||"That didn't work. Try again.",i)},function(){r("That didn't work. Try again.")})},function(){r("Couldn't reach Slate's server. Try again.")})}function gpGames(){return(Zc.d&&Zc.d.days[Zc.day]||{}).games||[]}function gpFind(e){return gpGames().filter(function(r){return r.id===e})[0]}function gpPicked(e){var r=Zc.d&&Zc.d.picks[e]
-return r&&r.id||""}function gpCur(){return gpPicked(Zc.day)||Zc.day===Zc.d.today&&Zc.d.now&&Zc.d.now.id||""}function gpSlate(){var e=Zc.day===Zc.d.today&&Zc.d.now
-return e&&e.id&&(e.by==="dj"?(e.slate||{}).id:e.id)||Zc.d.days[Zc.day].slate}function gpStarted(e){return!!e&&Date.parse(e.start)<=Date.now()}function gpLocked(){return Zc.day===Zc.d.today&&!!(Zc.d.now&&Zc.d.now.id)&&gpStarted(gpFind(Zc.d.now.id))}function gpGo(e){var r=Zc.d.picks[e]||{}
-Zc.day=e
-Zc.all=false
-Zc.q=""
-Zc.err=""
-Zc.id=r.id||""
-Zc.tags={};(r.tags||[]).forEach(function(e){Zc.tags[e]=1})
-Zc.note=r.note||""
-gpFill(true)}function gpMark(){gpKeep(Zc.d.picks)
-var e=shiftDate(Zc.d.today,1),r=0
+fetch("/api/gotd",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(e)}).then(function(e){return e.json().then(function(i){r(e.ok&&i.ok?null:i.error||"That didn't work. Try again.",i)},function(){r("That didn't work. Try again.")})},function(){r("Couldn't reach Slate's server. Try again.")})}function gpGames(){return(_c.d&&_c.d.days[_c.day]||{}).games||[]}function gpFind(e){return gpGames().filter(function(r){return r.id===e})[0]}function gpPicked(e){var r=_c.d&&_c.d.picks[e]
+return r&&r.id||""}function gpCur(){return gpPicked(_c.day)||_c.day===_c.d.today&&_c.d.now&&_c.d.now.id||""}function gpSlate(){var e=_c.day===_c.d.today&&_c.d.now
+return e&&e.id&&(e.by==="dj"?(e.slate||{}).id:e.id)||_c.d.days[_c.day].slate}function gpStarted(e){return!!e&&Date.parse(e.start)<=Date.now()}function gpLocked(){return _c.day===_c.d.today&&!!(_c.d.now&&_c.d.now.id)&&gpStarted(gpFind(_c.d.now.id))}function gpGo(e){var r=_c.d.picks[e]||{}
+_c.day=e
+_c.all=false
+_c.q=""
+_c.err=""
+_c.id=r.id||""
+_c.tags={};(r.tags||[]).forEach(function(e){_c.tags[e]=1})
+_c.note=r.note||""
+gpFill(true)}function gpMark(){gpKeep(_c.d.picks)
+var e=shiftDate(_c.d.today,1),r=0
 while(gpPicked(e)&&r++<7)e=shiftDate(e,1)
 if(e>gpNext())gpHold(e)
-if(gpNext()>shiftDate(Zc.d.today,1)&&$("gotd-card"))$("gotd-card").remove()}function gpDayName(e){var r=dayLabel(e)
-return r==="today"||r==="tomorrow"?r.charAt(0).toUpperCase()+r.slice(1):fmtDate(e,{weekday:"short",month:"short",day:"numeric"})}function gpRow(e){var r=el("button","gp-row"),i=Zc.id===e.id,o=Zc.d.days[Zc.day],l=el("span","gp-top"),s=gpStarted(e)&&!i
+if(gpNext()>shiftDate(_c.d.today,1)&&$("gotd-card"))$("gotd-card").remove()}function gpDayName(e){var r=dayLabel(e)
+return r==="today"||r==="tomorrow"?r.charAt(0).toUpperCase()+r.slice(1):fmtDate(e,{weekday:"short",month:"short",day:"numeric"})}function gpRow(e){var r=el("button","gp-row"),i=_c.id===e.id,o=_c.d.days[_c.day],l=el("span","gp-top"),s=gpStarted(e)&&!i
 r.type="button"
 r.setAttribute("role","radio")
 r.setAttribute("aria-checked",i?"true":"false")
@@ -24791,7 +24873,7 @@ p.setAttribute("aria-label","Slate's number "+u)
 l.appendChild(p)
 l.appendChild(el("span","gp-lg",info(e).tag))
 if(gpSlate()===e.id)l.appendChild(el("span","gp-tag","Slate's pick"))
-if(gpPicked(Zc.day)===e.id)l.appendChild(el("span","gp-tag you","Your pick"))
+if(gpPicked(_c.day)===e.id)l.appendChild(el("span","gp-tag you","Your pick"))
 l.appendChild(el("span","gp-when",(gpStarted(e)?"Started ":"")+timeText(e.start)+(oneTv(e.tv)?" · "+oneTv(e.tv):"")))
 r.appendChild(l)
 sideOrder(e).forEach(function(i){var o=el("span","gp-team")
@@ -24800,8 +24882,8 @@ o.appendChild(el("b",null,(e[i+"Rank"]?e[i+"Rank"]+" ":"")+(e[i+"Short"]||e[i]))
 if(e[i+"Record"])o.appendChild(el("i",null,e[i+"Record"]))
 r.appendChild(o)})
 r.appendChild(el("span","gp-why",gotdOcc(e,e.why)||[e.why==="pick"||/^(post|playoff)$/.test(e.why)&&e.note?"":Sp[e.why](e).replace(/ today$/,""),e.note].filter(Boolean).join(" · ")))
-r.addEventListener("click",function(){Zc.id=e.id
-Zc.err=""
+r.addEventListener("click",function(){_c.id=e.id
+_c.err=""
 gpFill()})
 return r}function gpFill(e){var r=$("sheet-gotd")
 if(!r)return
@@ -24809,52 +24891,52 @@ var i=r.querySelector(".gp-days"),o=r.querySelector(".gp-list"),l=r.querySelecto
 i.textContent=""
 o.textContent=""
 l.textContent=""
-if(!Zc.d){o.appendChild(el("p","ssg-empty",Zc.err||"Loading the games…"))
-return}var u=Object.keys(Zc.d.days).sort()
+if(!_c.d){o.appendChild(el("p","ssg-empty",_c.err||"Loading the games…"))
+return}var u=Object.keys(_c.d.days).sort()
 if(!u.length){o.appendChild(el("p","ssg-empty","The next days' games aren't ready yet. Try again in about 10 minutes."))
 return}u.forEach(function(e){var r=el("button","frd-chip",gpDayName(e)+(gpPicked(e)?" ✓":""))
 r.type="button"
 r.setAttribute("role","tab")
-r.setAttribute("aria-selected",e===Zc.day?"true":"false")
+r.setAttribute("aria-selected",e===_c.day?"true":"false")
 r.addEventListener("click",function(){gpGo(e)})
 i.appendChild(r)})
-var p=Zc.d.days[Zc.day],h=gpGames(),m=gpLocked(),b=gpCur(),w=gpFind(Zc.id)
+var p=_c.d.days[_c.day],h=gpGames(),m=gpLocked(),b=gpCur(),w=gpFind(_c.id)
 if(m)o.appendChild(el("p","gp-msg","Today's Game of the day has started, so it stays."))
-var k=p.top.slice();[b,Zc.id].forEach(function(e){if(e&&k.indexOf(e)===-1&&gpFind(e))k.unshift(e)})
-var C=!Zc.all&&p.top.some(function(e,r){return h[r]&&h[r].id!==e})
+var k=p.top.slice();[b,_c.id].forEach(function(e){if(e&&k.indexOf(e)===-1&&gpFind(e))k.unshift(e)})
+var C=!_c.all&&p.top.some(function(e,r){return h[r]&&h[r].id!==e})
 o.appendChild(el("p","gp-msg gp-ord","Numbered in Slate's order, biggest game first: playoffs, then the best NFL and ranked college games, then the rest. The point spread favors closer games."+(C?" At most three games a league here, so some numbers are skipped.":"")))
 var E=el("div","gp-rows")
 E.setAttribute("role","radiogroup")
 E.setAttribute("aria-label","Games")
 var draw=function(){E.textContent=""
-var e=Zc.q.trim().toLowerCase(),r=Zc.all?h.filter(function(r){return!e||(r.away+" "+r.home+" "+info(r).tag+" "+info(r).name).toLowerCase().indexOf(e)!==-1}):h.filter(function(e){return k.indexOf(e.id)!==-1})
+var e=_c.q.trim().toLowerCase(),r=_c.all?h.filter(function(r){return!e||(r.away+" "+r.home+" "+info(r).tag+" "+info(r).name).toLowerCase().indexOf(e)!==-1}):h.filter(function(e){return k.indexOf(e.id)!==-1})
 r.forEach(function(e){E.appendChild(gpRow(e))})
 if(!r.length)E.appendChild(el("p","gp-msg","No game matches that."))}
-if(Zc.all){var L=el("input","gp-in")
+if(_c.all){var L=el("input","gp-in")
 L.type="search"
 L.placeholder="Find a team or league"
 L.setAttribute("aria-label","Find a team or league")
-L.value=Zc.q
-L.addEventListener("input",function(){Zc.q=L.value
+L.value=_c.q
+L.addEventListener("input",function(){_c.q=L.value
 draw()})
 o.appendChild(L)}draw()
 o.appendChild(E)
-if(!m&&h.length>k.length){var T=el("button","gp-more",Zc.all?"Show fewer":"Show all "+h.length+" games")
+if(!m&&h.length>k.length){var T=el("button","gp-more",_c.all?"Show fewer":"Show all "+h.length+" games")
 T.type="button"
-T.addEventListener("click",function(){Zc.all=!Zc.all
-Zc.q=""
+T.addEventListener("click",function(){_c.all=!_c.all
+_c.q=""
 gpFill()})
 o.appendChild(T)}o.scrollTop=s
-if(!w||m&&gpPicked(Zc.day)!==w.id)return
+if(!w||m&&gpPicked(_c.day)!==w.id)return
 l.appendChild(el("p","gp-msg","Why this one? Optional, and only you see it."))
 var A=el("div","gp-tags")
-_c.forEach(function(e){var r=el("button","gp-chip",e)
+Zc.forEach(function(e){var r=el("button","gp-chip",e)
 r.type="button"
-r.setAttribute("aria-checked",Zc.tags[e]?"true":"false")
+r.setAttribute("aria-checked",_c.tags[e]?"true":"false")
 r.setAttribute("role","checkbox")
-r.addEventListener("click",function(){if(Zc.tags[e])delete Zc.tags[e]
-else Zc.tags[e]=1
-r.setAttribute("aria-checked",Zc.tags[e]?"true":"false")})
+r.addEventListener("click",function(){if(_c.tags[e])delete _c.tags[e]
+else _c.tags[e]=1
+r.setAttribute("aria-checked",_c.tags[e]?"true":"false")})
 A.appendChild(r)})
 l.appendChild(A)
 var O=el("input","gp-in")
@@ -24862,29 +24944,29 @@ O.type="text"
 O.maxLength=200
 O.placeholder="Anything else Slate should know"
 O.setAttribute("aria-label","Anything else Slate should know")
-O.value=Zc.note
-O.addEventListener("input",function(){Zc.note=O.value})
+O.value=_c.note
+O.addEventListener("input",function(){_c.note=O.value})
 l.appendChild(O)
-if(Zc.err)l.appendChild(el("p","gp-msg bad",Zc.err))
-var F=el("button","gp-save",Zc.busy?"Saving…":gpPicked(Zc.day)===w.id?"Save":gpSlate()===w.id?"Keep Slate's pick":"Make it the Game of the day")
+if(_c.err)l.appendChild(el("p","gp-msg bad",_c.err))
+var F=el("button","gp-save",_c.busy?"Saving…":gpPicked(_c.day)===w.id?"Save":gpSlate()===w.id?"Keep Slate's pick":"Make it the Game of the day")
 F.type="button"
-F.disabled=Zc.busy
+F.disabled=_c.busy
 F.addEventListener("click",gpSave)
-l.appendChild(F)}function gpSave(){if(Zc.busy)return
-var e=Zc.day,r=gpFind(Zc.id)
+l.appendChild(F)}function gpSave(){if(_c.busy)return
+var e=_c.day,r=gpFind(_c.id)
 if(!r)return
-Zc.busy=true
-Zc.err=""
+_c.busy=true
+_c.err=""
 gpFill()
-gpAsk({action:"pick",day:e,id:r.id,tags:Object.keys(Zc.tags),note:Zc.note},function(i,o){Zc.busy=false
-if(i){Zc.err=i
+gpAsk({action:"pick",day:e,id:r.id,tags:Object.keys(_c.tags),note:_c.note},function(i,o){_c.busy=false
+if(i){_c.err=i
 gpFill()
-return}Zc.d.picks[e]=o.pick
+return}_c.d.picks[e]=o.pick
 gpMark()
-if(o.live){Zc.d.now=o.live
+if(o.live){_c.d.now=o.live
 if(O.slate&&O.date===e){O.slate.gotd=o.live
-render()}}toast((e===Zc.d.today?"Today":gpDayName(e))+": "+pairText(r,function(e){return r[e+"Short"]||r[e]}," at "))
-if(Zc.day===e)gpFill()})}function gpOpen(e){var r=$("sheet-gotd")
+render()}}toast((e===_c.d.today?"Today":gpDayName(e))+": "+pairText(r,function(e){return r[e+"Short"]||r[e]}," at "))
+if(_c.day===e)gpFill()})}function gpOpen(e){var r=$("sheet-gotd")
 if(!r){r=el("div","sheet-backdrop")
 r.id="sheet-gotd"
 r.setAttribute("role","dialog")
@@ -24904,13 +24986,13 @@ i.appendChild(u)
 i.appendChild(el("div","ssg-list gp-list"))
 i.appendChild(el("div","gp-foot"))
 r.appendChild(i)
-document.body.appendChild(r)}Zc.d=null
-Zc.err=""
+document.body.appendChild(r)}_c.d=null
+_c.err=""
 gpFill(true)
 r.classList.add("open")
-gpAsk({action:"list"},function(r,i){if(r){Zc.err=r
+gpAsk({action:"list"},function(r,i){if(r){_c.err=r
 gpFill()
-return}Zc.d=i
+return}_c.d=i
 gpMark()
 var o=Object.keys(i.days).sort(),l=typeof e==="string"?e:o.filter(function(e){return e>i.today&&!gpPicked(e)})[0]
 if(o.length)gpGo(o.indexOf(l)!==-1?l:o[0])
@@ -25045,9 +25127,9 @@ if(J){j.textContent=""
 while(q.firstChild)j.appendChild(q.firstChild)}q=j
 q.hidden=!(H||e==="games"&&O.league==="all")||!q.childNodes.length
 if(!q.hidden&&J){q.scrollLeft=G
-var _=q.querySelector('[aria-pressed="true"]')
-if(_)try{_.scrollIntoView({block:"nearest",inline:"nearest"})}catch(e){}}var Z=$("dates")
-Z.textContent=""
+var Z=q.querySelector('[aria-pressed="true"]')
+if(Z)try{Z.scrollIntoView({block:"nearest",inline:"nearest"})}catch(e){}}var _=$("dates")
+_.textContent=""
 var Q=-1,ee=Math.round((new Date(O.date+"T12:00:00")-new Date(r+"T12:00:00"))/864e5)
 if(ee<-1||ee>3)Q=ee-2
 if(Q!==-1){var te=el("button","day")
@@ -25055,13 +25137,13 @@ te.type="button"
 te.appendChild(el("div","d",fmtDate(r,{month:"short",day:"numeric"})))
 te.appendChild(el("div","w","Today"))
 te.addEventListener("click",function(){setDate(r)})
-Z.appendChild(te)}for(var ae=Q;ae<=Q+4;ae++)(function(e){var i=el("button","day")
+_.appendChild(te)}for(var ae=Q;ae<=Q+4;ae++)(function(e){var i=el("button","day")
 i.type="button"
 i.appendChild(el("div","d",fmtDate(e,{month:"short",day:"numeric"})))
 i.appendChild(el("div","w",e===r?"Today":fmtDate(e,{weekday:"short"})))
 i.setAttribute("aria-pressed",e===O.date?"true":"false")
 i.addEventListener("click",function(){setDate(e)})
-Z.appendChild(i)})(shiftDate(r,ae))
+_.appendChild(i)})(shiftDate(r,ae))
 var re=el("label","day cal")
 re.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h16V20H4zM4 10.5h16M8.5 4v4M15.5 4v4"/></svg>'
 var ie=document.createElement("input")
@@ -25072,8 +25154,8 @@ ie.className="cal-in"
 ie.addEventListener("change",function(){if(ie.value)setDate(ie.value)})
 re.appendChild(ie)
 re.classList.add("dpick")
-Z.appendChild(re)
-Z.hidden=e!=="games"
+_.appendChild(re)
+_.hidden=e!=="games"
 if(e==="news"&&$("view-news").hidden)$d.back=true
 $("view-news").hidden=e!=="news"
 var oe=$("nav-settings2")
@@ -25425,7 +25507,7 @@ U.curDate=e.date
 var r=lineupRef(e.date)
 r.set(e.body).then(done,function(i){if(i&&i.code==="unavailable")setTimeout(function(){r.set(e.body).then(done,fail)},600+Math.random()*800)
 else fail(i)})
-function done(){_[e.date]=true
+function done(){Z[e.date]=true
 if(!O.isOwner){U.busy=false
 flushLineup()
 return}I.doc("mine/lineup-"+e.date).set({date:e.date,ids:e.body.ids,custom:e.body.custom,updatedAt:e.body.updatedAt}).then(function(){U.busy=false
@@ -25540,7 +25622,7 @@ O.lineupAutoDone=!!(i&&i.autoDone)
 if(!r.metadata.fromCache)V=true
 O.lineupLoaded=true
 maybeAutoAdd()
-if(O.isOwner&&V&&!_[e]&&!pendingFor(e)&&i)saveLineup()
+if(O.isOwner&&V&&!Z[e]&&!pendingFor(e)&&i)saveLineup()
 render()},function(){O.lineupLoaded=true})
 setTimeout(function(){if(e===O.date)O.lineupLoaded=true},1e4)}else{var r=(localGet().lineups||{})[e]||{}
 O.lineup=normLineup(r)
@@ -27188,7 +27270,7 @@ if(e&&!pnDet())try{window.parent.slatePaneClose(gf)}catch(e){}return r}
 window.addEventListener("pointerdown",function(){try{window.parent.slatePaneTouch(gf)}catch(e){}},{capture:true,passive:true})
 var pnToRight=function(e){try{window.parent.slatePaneOpen(e,O.date)
 return true}catch(e){return false}}
-var Kf=openMatchup,Jf=openFeed,_f=openTeam
+var Kf=openMatchup,Jf=openFeed,Zf=openTeam
 openMatchup=function(e){if(e&&pnLeft()&&pnToRight("game:"+e.id))return
 if(e&&pnSolo()&&pnBeside("game:"+e.id))return
 return Kf.apply(null,arguments)}
@@ -27199,19 +27281,19 @@ return Jf.apply(null,arguments)}
 openTeam=function(e,r){var i="team:"+JSON.stringify([e,r||""])
 if(pnLeft()&&pnToRight(i))return
 if(pnSolo()&&pnBeside(i))return
-return _f.apply(null,arguments)}
+return Zf.apply(null,arguments)}
 var pnGo=function(e,r){try{window.parent.slatePaneWake(gf,e)}catch(e){}var i=bkPlace()
 if(/^(game|feed|team):/.test(e||"")){if(pnDet()){while(i&&/^(game|feed|team)$/.test(i.view))i=i.parent
 i=i||{view:homeView(),y:0,date:O.date,off:O.date!==todayInHome()}}if(r&&r!==O.date&&!/^team:/.test(e))setDate(r)}var go=function(e){return function(){return bkFrom(i,e,null,arguments)}}
-pnGoTo(e,go(Kf),go(Jf),go(_f))}
+pnGoTo(e,go(Kf),go(Jf),go(Zf))}
 window.SlateApp.paneGo=pnGo
 setTimeout(function(){var e=window.SlateApp.newsStory
 if(!e)return
 window.SlateApp.newsStory=function(){try{window.parent.slatePaneWake(gf,"story")}catch(e){}return e.apply(window.SlateApp,arguments)}},0)
-var Zf=/[#&]go=([^&]+)/.exec(location.hash)
+var _f=/[#&]go=([^&]+)/.exec(location.hash)
 var Qf=/[#&]day=(\d{4}-\d{2}-\d{2})/.exec(location.hash)
-var Xf=Zf?decodeURIComponent(Zf[1]):"",ep=Date.now(),tp=!Xf
-function pnReady(){return tp=tp||Wf()===Xf||O.view!=="lineup"||Date.now()-ep>15e3}if(Zf)setTimeout(function(){if(Qf)setDate(Qf[1])
+var Xf=_f?decodeURIComponent(_f[1]):"",ep=Date.now(),tp=!Xf
+function pnReady(){return tp=tp||Wf()===Xf||O.view!=="lineup"||Date.now()-ep>15e3}if(_f)setTimeout(function(){if(Qf)setDate(Qf[1])
 pnGo(Xf)
 if(!/^(feed|game):/.test(Xf))tp=true},0)
 var np=window.innerWidth,ap=0
@@ -28117,7 +28199,7 @@ if(e.slateSort==="league"||e.slateSort==="time")O.slateSort=e.slateSort
 if(Array.isArray(e.slateLgOrder))O.slateLgOrder=e.slateLgOrder.slice()
 if(e.slateFold&&typeof e.slateFold==="object")O.slateFold=Object.assign({},e.slateFold)
 if(e.walRules&&typeof e.walRules==="object")O.walRules=Object.assign({},e.walRules)
-if(Array.isArray(e.newsletters))O.newsletters=e.newsletters.filter(function(e){return _r.some(function(r){return r[0]===e})})
+if(Array.isArray(e.newsletters))O.newsletters=e.newsletters.filter(function(e){return Zr.some(function(r){return r[0]===e})})
 applyLook()
 applyLayout()}
 var i=I.collection("data/users/"+j).doc("settings"),o=i.peek&&slatePass()?i.peek():null,l=o&&o.exists?o.data():null,s=""

@@ -789,3 +789,13 @@ DJ: "Add the Gilbert clip to its play in the feed, so not just clips for scoring
 - Check: `node scripts/soccer_check.js <summary.json>...`. Lag seen live on 4 plays of Leeds v Everton: full feed 0, 26, 26 and 154 seconds ahead of the commentary; both can trail the match by a minute or two.
 - Other sources looked at: Bzzoiro's free plan lists xG shot maps (not tested), TheSportsDB live is paid, API-Football is 100 requests a day free, Sportmonks EUR 29 a month plus 29 for xG. DJ chose ESPN.
 - Next, in DJ's order ("All five, in my order"): See the goal, Who's on top, quiet lines between plays, shot map, fuller player lines. Passes never get cards.
+
+## 4.76.1: called-back touchdowns (DJ, Jan 1, 2027: "needs to be quicker about removing the touchdown banner", "the score is still incorrect")
+- ESPN writes the flag into the play's words a minute or more before it changes the type and the points (Carr to James, event 401874320, play 401874320742). `fdGone` (145) reads the words, `fdUndo` makes the play a Penalty (or what the replay left), `fdUnscore` takes the points off it, later plays and ESPN's header until ESPN does, `fdUndrive` clears the drive's result. All run inside `fdTrue`, so every page that reads a summary gets it.
+- Kept on purpose when unsure: dead-ball fouls, declined, offsetting, and any text that already has the try in it. ESPN's own "nullified" still takes those down.
+- Checked on 1,141 finals: none of 269 touchdowns with a flag or review that stood was removed. Of 410 that didn't stand, put back to +6, 409 come down from ESPN's "nullified" or replay words (2 with a score still off, where ESPN's own points were jumbled). With "nullified" cut out, 267 of 285 come down from the flag's words alone.
+- Delay: `fdFresh` takes points off at once when ESPN's newest copy has fewer, on that play and those after it. `dhScore` (043) never shows more football points than the game has now.
+- `fdSumScore`: when ESPN's header was at the plays' score and falls, the header wins at once. The 90-second hold is only for a header that hasn't caught up yet.
+- "Nth TD pass today" takes its count from `fdThen`, like the player's line.
+- `fdBoxTd` (144) runs after `fdTrue` now, and takes the touchdown off the box score of the players in a called-back play when ESPN still has it there.
+- Alerts (`worker/alerts.js`) not changed: football has no touchdown alert. The Lock Screen scores and the close-finish and overtime alerts use ESPN's score, so they can be wrong until ESPN corrects it.

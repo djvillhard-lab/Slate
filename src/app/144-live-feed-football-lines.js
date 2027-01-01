@@ -113,14 +113,19 @@
   function fdBoxTd(sum) {
     try {
       var dr = (sum || {}).drives, teams = ((sum || {}).boxscore || {}).players; if (!dr || !teams || !teams.length) return sum;
+      fdTrue(sum);  // a touchdown a flag or a replay took away is off the plays first (4.76.1), so it isn't counted here
       var seen = {}, all = []; (dr.previous || []).concat(dr.current ? [dr.current] : []).forEach(function (d) { ((d || {}).plays || []).forEach(function (p) { var id = String(p.id || p.sequenceNumber || ""); if (id && !seen[id]) { seen[id] = 1; all.push(p); } }); });
-      if (!all.some(function (p) { return p.scoringPlay && /(Pass|Rush)ing Touchdown/i.test((p.type || {}).text || ""); })) return sum;
+      var off = all.filter(function (p) { return p.gone; });
+      if (!off.length && !all.some(function (p) { return p.scoringPlay && /(Pass|Rush)ing Touchdown/i.test((p.type || {}).text || ""); })) return sum;
       var head = ((sum.header || {}).competitions || [])[0] || {}, live = (((head.status || {}).type) || {}).state !== "post", T = fdThen(all, fdIndex(sum), live, ((sum.header || {}).league || {}).slug === "college-football"), n = all.length;
       teams.forEach(function (t) { (t.statistics || []).forEach(function (gr) {
         var c = gr.name, k = { passing: "att", rushing: "car", receiving: "rec" }[c], L = gr.labels || [], iT = L.indexOf("TD"), iN = L.indexOf({ passing: "C/ATT", rushing: "CAR", receiving: "REC" }[c]), up = 0; if (!k || iT < 0 || iN < 0) return;
         (gr.athletes || []).forEach(function (r) {
           var s = r.stats || [], id = String((r.athlete || {}).id || ""), cnt = parseFloat(String(s[iN]).split("/").pop()), box = parseFloat(s[iT]) || 0, x = null;
           for (var b = 0; b <= (live ? 8 : 0) && b < n && !x; b++) { var y = ((T.at[String(all[n - 1 - b].id || all[n - 1 - b].sequenceNumber)] || {})[id] || {})[c]; if (y && y[k] === cnt) x = y; }  // live: the box score may trail the newest plays
+          // ...and off the line of the players in it, when ESPN's box score still has it
+          var z = off.length ? (T.now[id] || {})[c] : null, zl = String((r.athlete || {}).displayName || "").replace(/ (?:Jr|Sr|II|III|IV|V)\.?$/, "").split(" ").pop();
+          if (z && zl && box === (z.td || 0) + 1 && (z.sure || 0) === (z.td || 0) && off.some(function (p) { return String(p.text || "").indexOf(zl) >= 0; })) { s[iT] = String(z.td || 0); up--; }
           if (x && x.td > box && x.sure === x.td) { s[iT] = String(x.td); up += x.td - box; }
         });
         if (up && (gr.totals || [])[iT] != null) gr.totals[iT] = String((parseFloat(gr.totals[iT]) || 0) + up);
