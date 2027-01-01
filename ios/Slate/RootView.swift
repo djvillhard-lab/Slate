@@ -72,7 +72,6 @@ private struct Destination: Identifiable {
     static let all = [
         Destination(title: "Settings", symbol: "gearshape", target: "settings"),
         Destination(title: "Explore", symbol: "safari", target: "news"),   // the page's name since Web 3.204.5 (was Discover); the compass matches the web bar
-        Destination(title: "On TV", symbol: "tv", target: "tv"),
         Destination(title: "Teams", symbol: "tshirt", target: "teams"),
         Destination(title: "Box Office", symbol: "ticket", target: "moments"),
         Destination(title: "All games", symbol: "list.bullet.rectangle", target: "games"),

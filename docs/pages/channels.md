@@ -5,7 +5,7 @@ Code: `watchLink`, `openWatch`, `watchOptions` in `src/app/010-core.js`, `013-ch
 ## On TV is gone (4.41.0, DJ Dec 31: "Remove On TV from app and all code associated with it")
 - Removed: the page (My TVs and Channels tabs), the TV setups, its Rules, My channels, the menu entries, `210-tv.js`, `215-tv-setups.js`, their styles. The channel and its link on game cards, the matchup and the Live feed stay. To look at the old code: `git show 76d736d:src/app/215-tv-setups.js`.
 - People's saved setups (`data/users/<uid>/tv-setups`) and the `slate-tv-*` keys on phones were left alone; nothing reads them.
-- `SlateApp.go("tv")` opens the slate: iPhone builds up to 4.28.2 still draw an On TV button in the app's own (Classic) menu (`Destination.all` in `ios/Slate/RootView.swift`). Take that one line out with the next iPhone build DJ approves, and the mentions in `ios/WEEKEND.md`.
+- `SlateApp.go("tv")` opens the slate: iPhone builds up to 4.28.2 still draw an On TV button in the app's own (Classic) menu (`Destination.all` in `ios/Slate/RootView.swift`). iPhone 4.41.1 takes it out (DJ's yes, Dec 31); keep the redirect while older builds are around.
 - Ask Slate answers "what's on ESPN" with the games; its closest page is All games. A saved Labs bar with On TV on it gets the next page instead.
 - The dashboard (`status.html`) keeps the page's name so older usage still reads "On TV".
 

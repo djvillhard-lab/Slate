@@ -53,7 +53,7 @@ web app moves to 3.0.0 the same day, so the release history marks the real app a
 
 ### 5. Try it
 - Folded and unfolded, rotated both ways. On iPhone Duo folded, the side column on the right holds one glass
-  capsule: the menu button, Back above it, and the pages (On TV / Teams / Box Office / All games / Slate) inside
+  capsule: the menu button, Back above it, and the pages (Teams / Box Office / All games / Slate) inside
   it when it's open. The page's own menu button goes away.
   Unfolded, the left side is your slate and the right side opens on All games.
 - Links to ESPN, streaming apps and maps open outside the app, like the Home Screen version.
@@ -108,7 +108,7 @@ Xcode put on your phone, then repeat the starred items in the TestFlight copy on
 - [ ] **Unfolded, upright and sideways:** the page fills the screen to both edges, nothing hidden under the clock
       or the side strip. *
 - [ ] **The side column (3.31.0):** one glass capsule, centered in the column, with the menu button at the bottom.
-      Tap it: On TV, Teams, Box Office, All games and Slate open inside the same capsule, above the button (the open
+      Tap it: Teams, Box Office, All games and Slate open inside the same capsule, above the button (the open
       page lit); the X closes it. Back sits in the capsule above the menu button when there's somewhere to go back to.
       Unfolded and upright (no side column), the same capsule floats bottom right. Pages run beside the column; the
       header buttons, day picker and Back sit just left of it. Settings > Phone > iPhone: the capsule goes away and
