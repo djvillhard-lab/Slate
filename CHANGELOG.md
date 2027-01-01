@@ -6,6 +6,10 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.42.2 (Dec 31, 2026)
+TestFlight: 4.41.1, no new build (web only)
+- Live feed, football (DJ: "No clip for this touchdown?"): Missouri's 79-yard touchdown against Baylor gets its Clip button. Slate skips clips of missed kicks when it looks for touchdowns, and it was reading the "Miss" in Missouri, Mississippi State and Ole Miss as a miss.
+
 ## 4.42.1 (Dec 31, 2026)
 TestFlight: 4.41.1, no new build (web only)
 

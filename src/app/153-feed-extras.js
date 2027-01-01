@@ -466,8 +466,10 @@
   }
   function fxScoreClip(g, sum, v) {
     var h = fxPlain(v.headline), cov = String((v.tracking || {}).coverageType || ""); if (BX_SPORT[g.league] !== "football" || cov !== "OnePlay") return null;
-    var bg = fxFootKind(h);  // 4.11.0: takeaways, blocked and missed kicks, safeties and long gains get theirs too
-    if (!bg && /highlights|recap|postgame|press conference|interview|injur|carted|reacts|mic'd|breaks down|attempt|doink|\bmiss|no good|\bblock|scoreless|leads to|sets? up|setting up|\bden(y|ies)|\bstop|overturn|nullif|called back|\bTDs\b|touchdowns/i.test(h)) return null;
+    // DJ (Dec 31, "No clip for this touchdown?"): the "miss" that marks a missed kick also matched Missouri, Mississippi State and Ole Miss
+    var hk = h.replace(/\b(Ole|Southern) Miss\b/gi, "$1");
+    var bg = fxFootKind(hk);  // 4.11.0: takeaways, blocked and missed kicks, safeties and long gains get theirs too
+    if (!bg && /highlights|recap|postgame|press conference|interview|injur|carted|reacts|mic'd|breaks down|attempt|doink|\bmiss(?:es|ed|ing)?\b|no good|\bblock|scoreless|leads to|sets? up|setting up|\bden(y|ies)|\bstop|overturn|nullif|called back|\bTDs\b|touchdowns/i.test(hk)) return null;
     var fg = /\b(FG|field goal)\b/i.test(h), td = !fg && /\b(TD|touchdown|scores|end zone|to the house|pick-six)\b/i.test(h);
     if (!bg && !fg && !td && !/\b(first score|on the board|extends?\b.*\blead|ahead|go-ahead|takes? the lead|ties? (the )?game|game-winner|walk-off)\b/i.test(h)) return null;
     var pub = Date.parse(v.originalPublishDate || "") || 0; if (!pub) return null;
