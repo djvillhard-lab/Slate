@@ -6,6 +6,13 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.44.3 (Dec 31, 2026)
+TestFlight: 4.41.1, no new build (web only)
+
+What's new: Open screen layout is gone from Settings (DJ: "Remove open screen layout from settings").
+- It was the Left, Auto and Right buttons that moved the unfolded Duo's split off the crease, in Settings > Look and text.
+- Nothing moves on your phone: the split stays where you have it. The layout button in the bar still switches between one page and two.
+
 ## 4.44.2 (Dec 31, 2026)
 - **Live feed: the swipe between games no longer gets stuck.** Swiping past the last live game brings you round to the first one, and the other way too. A slow swipe counts now, and a swipe that starts while the page is updating isn't lost.
 - **Focus view swipes through every live game on your slate**, even if you opened the feed from a league in All games. Before, it quietly stayed in that league. My games still swipes only the games you picked.

@@ -98,14 +98,6 @@
   window.addEventListener("pageshow", function () { refit("same"); });
   window.addEventListener("focus", function () { refit("same"); });
   if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener("change", refit);
-  function nudgeFold(d) {
-    state.foldNudge = d === 0 ? 0 : (Number(state.foldNudge) || 0) + d; saveSettings(); applyLayout(true);
-    if (PANE) { try { window.parent.slatePaneNudge(state.foldNudge); } catch (e) {} toast("Split moved"); return; }
-    toast(isDuo ? "Split moved" : "Applies when the phone is open and sideways");
-  }
-  $("fold-left").addEventListener("click", function () { nudgeFold(-4); });
-  $("fold-right").addEventListener("click", function () { nudgeFold(4); });
-  $("fold-auto").addEventListener("click", function () { nudgeFold(0); });
   $("l-day-prev").addEventListener("click", function () { slideDir = "r"; setDate(shiftDate(state.date, -1)); });
   $("l-day-next").addEventListener("click", function () { slideDir = "l"; setDate(shiftDate(state.date, 1)); });
   $("l-btn-copy").addEventListener("click", function () { $("btn-copy").click(); });

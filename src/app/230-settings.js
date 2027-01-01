@@ -81,7 +81,6 @@
   Array.prototype.forEach.call(document.querySelectorAll("#view-settings [data-open]"), function (b) { b.addEventListener("click", function () { setPageOpen(b.getAttribute("data-open")); }); });
   function renderSettings() {
     setPagesDraw();
-    var fn = Number(state.foldNudge) || 0; $("fold-val").textContent = fn ? (fn > 0 ? "+" : "") + fn + " pt" : "Auto";
     var dm = deviceMode();
     Array.prototype.forEach.call($("device-seg").children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-device") === dm ? "true" : "false"); });
     $("device-hint").textContent = dm === "duo" ? "Opened up and sideways, the screen splits on the crease: your slate on the left, games on the right." : "One page that fits a regular iPhone. Turn the phone sideways and it stays one page.";

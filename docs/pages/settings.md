@@ -16,7 +16,9 @@ opening a sub-page inside the same view, and each row's second line says what it
   Lock Screen and Quiet hours fold (`[data-fold]`, `ntFolds()`), each with a summary line; they close when you leave.
   The row's line is `alertsSummary()` (alerts plus "email 7 AM" when on).
 - **Look and text** (`look`): Look, Font, Text size, Simple mode (`#sm-slot`, filled by `287-simple.js`), then Phone,
-  Navigation (added by `283-three-pages.js` after Phone) and Open screen layout at the bottom.
+  Navigation (added by `283-three-pages.js` after Phone). Open screen layout (the crease nudge: Left, Auto, Right) was
+  removed in 4.44.3 (DJ, Dec 31, 2026). A split someone had already moved stays where it is: `foldNudge` is still saved
+  and read by `290-layout.js`; nothing in the app changes it any more.
 - **Account** (`account`, `acctRows` in `232-welcome.js`): This phone, Welcome, then **Admin** (only `isAdmin()`):
   Try the new user setup, Invite someone, People.
 - **Send feedback** (4.5.0): DJ asked for it as its own button on this page, the one exception to "five rows"

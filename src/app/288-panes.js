@@ -281,7 +281,6 @@
     ws.forEach(function (w, i) { w.SlateApp.paneHeadSet(H, pad[i]); });
   }
   setInterval(pnAlign, 1500);
-  window.slatePaneNudge = function (n) { state.foldNudge = Number(n) || 0; applyLayout(true); };
   // one side saved its settings: the other side and this copy take the same values
   window.slatePaneSaved = function (id, json) {
     pnTakeSettings(json);

@@ -131,8 +131,6 @@ main.wrap { max-width: 640px; margin: 0 auto; padding: 4px 16px 128px; }
 .hint { color: var(--muted); margin: -4px 0 12px; }
 .seg { display: grid; grid-template-columns: repeat(3, 1fr); }
 .seg.segw2 { grid-template-columns: repeat(2, 1fr); }
-.foldrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.foldrow .outline { height: 40px; padding: 0 16px; font-size: 15px; }
 .sizerow { gap: 8px; padding: 12px 0; }
 .sizerow + .sizerow { border-top: 0; }
 .seg.seg2 { grid-template-columns: repeat(2, 1fr); width: 150px; flex: none; }

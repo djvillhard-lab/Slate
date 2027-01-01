@@ -14,7 +14,7 @@
 .rlink::after { left: -6px; right: -6px; }
 /* ::before, not ::after: the selected tab's accent underline is its ::after (3.51.2) */
 .lg-tab::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 100%; min-width: calc(34px / var(--z, 1)); transform: translateX(-50%); }
-html .sl-h, html .tdd-h, html .sa-clear, html .gv-act, html .cf-tab, html .seg button, html .net, html .fd-chip, html .fd-more, html #nl-head, html #wal-head, html #ver-btn, html .foldrow button, html input.field {
+html .sl-h, html .tdd-h, html .sa-clear, html .gv-act, html .cf-tab, html .seg button, html .net, html .fd-chip, html .fd-more, html #nl-head, html #wal-head, html #ver-btn, html input.field {
   min-height: calc(44px / var(--z, 1)) !important; }
 html .rm.ta-ic { min-height: calc(44px / var(--z, 1)); min-width: calc(44px / var(--z, 1)); }
 html #btn-find { min-width: calc(44px / var(--z, 1)); min-height: calc(44px / var(--z, 1)); }
