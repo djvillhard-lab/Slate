@@ -6,6 +6,13 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.55.0 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+Only DJ's account:
+- Best plays of the day (DJ: "Let me pick clips today for yesterday"): the bell has "Pick yesterday's best plays yourself". It lists every clip from Dec 31 by league, with the ones Slate's new picker and old rules chose marked as a head start. Tap a picture to watch, tap a play to add it, up to ten.
+- Saved picks become the Dec 31 set to rank. They are kept beside both pickers' lists, to judge the new picker by. This is for Dec 31 only, not every day.
+
 ## 4.54.1 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 

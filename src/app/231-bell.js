@@ -54,6 +54,7 @@
       });
     }
     if (BELL.pk) add("picks:" + dvDay(), "pk", "Make today's picks", BELL.pk, { go: function () { dv.pv = "today"; dv.pd = ""; nl.story = null; tourExplore("play"); tourGo("news"); } });
+    var bq = bpPoolBell(); if (bq) add("pool:" + bq.day, "pk", bq.t, bq.s, { go: bq.go });   // DJ picks a day's ten himself (294-best-plays.js)
     // yesterday's best plays, all day: the only way in, and the way back to the ranking, so ranked ones stay and count as read (DJ, Jan 1, 2027: "make picks a notification in alerts"). Loaded by 294-best-plays.js
     var bp = bpBell(); if (bp) { if (bp.done) st.seen["plays:" + bp.day] = 1; add("plays:" + bp.day, "bp", bp.t, bp.s, { go: bp.go }); }
     var up = $("app-upd"), upv = up && up.dataset.up;
