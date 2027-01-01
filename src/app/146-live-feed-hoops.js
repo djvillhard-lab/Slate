@@ -420,7 +420,7 @@
   // the feed's box score (3.40.3), from the same ESPN summary the feed already has. Since 3.162.0 it opens from the Box score button (fdLdHook in 145), not under the plays
   function feedBox(g, sum) {
     if (!boxShown(g)) return null;
-    var b = null; try { b = bxNorm(g.league, sum, null); } catch (e) { b = null; }
+    var b = null; try { b = bxNorm(g.league, sum.boxWas || sum, null); } catch (e) { b = null; }
     if (!b || !b.teams || !b.teams.length) return null;
     var w = el("div", "fd-box"); w.setAttribute("data-id", "box"); w.appendChild(el("h3", "fd-boxh", BX_SPORT[g.league] === "soccer" ? "Lineup" : "Box score"));
     var pl = null; try { pl = bxPlayers(g, b, true, false); } catch (e) { pl = null; } if (!pl) return null;

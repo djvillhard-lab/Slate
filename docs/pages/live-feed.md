@@ -2,6 +2,14 @@
 Last updated: Nov 16, 2026, 3.52.4 (checked by the basketball feed thread)
 Code: `src/app/145-live-feed.js` (shared page, football) and `src/app/146-live-feed-hoops.js` (basketball: `hpFeed` draws everything under the switcher; `feedBox` draws the box score for both sports), styles under "Live feed" in `src/styles/040-components.css`. Football and basketball.
 
+## 4.61.1: the delay holds when you leave and come back (DJ, Jan 1, 2027)
+- Two bugs, both replayed from Iowa at Notre Dame. In memory: nothing was collected while away, so the page sat on old plays until the first answer was itself as old as the delay. After a reload: the first look showed ESPN's newest at once, which gave away a touchdown.
+- `fdCatchUp` (called by `fdTake` on a first look, or after 12 s without an answer) cuts ESPN's answer by each play's `wallclock` + `FD_LAG` (45 s; measured Jan 1: 31 to 35 s site feed, 9 to 19 s fast feed) and puts the cuts in the buffer at the time each play would have come in. `fdRelease` stays the only way onto the page. Keep FD_LAG on the slow side: early is a spoiler.
+- A cut has `held`: team totals, leaders, clips and the box score stay as they were (`boxWas`), and `fdFzLine` shows no box score line.
+- What can't be placed (no play time, a soccer score that can't be read) waits the whole delay. With a delay on, never fall back to the newest answer.
+- `FD.run`/`FD.busyAt`: a look older than 15 s, or from before the app was left, is replaced. Request limits cover the whole answer, not just its start.
+- Checked with a replay in Chromium (leaving the page, hiding the app, reloading) and real ESPN answers for soccer, hockey and the NBA. Not on a real iPhone.
+
 ## 4.44.6: the score header never moves (DJ, Dec 31, third report)
 DJ: "Swiping on live feeds is still not smooth and glitching the score header". Found by logging the bar on every frame while scrolled, with slanted swipes:
 - Every live update emptied `#feed-body`, so the browser scrolled to 0 and back (both views). `renderFeed` now holds the height with `min-height`, and `fdSettle` restores the place in the same step.

@@ -30,7 +30,7 @@
   // Straight from the phone to ESPN's public feed (nothing of ours in between), only while this page is open and on screen.
   function fdGet(url) {
     var ac = typeof AbortController === "function" ? new AbortController() : null, t = ac ? setTimeout(function () { ac.abort(); }, 7000) : null;  // a stuck request never holds up the next
-    return fetch(url, ac ? { cache: "no-store", signal: ac.signal } : { cache: "no-store" }).then(function (r) { clearTimeout(t); return r.ok ? r.json() : null; }, function () { clearTimeout(t); return null; }).then(function (j) { return bxStarterQB(bxGoneLeaders(j), url); });
+    return fetch(url, ac ? { cache: "no-store", signal: ac.signal } : { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { clearTimeout(t); return j; }, function () { clearTimeout(t); return null; }).then(function (j) { return bxStarterQB(bxGoneLeaders(j), url); });
   }
   function fdSig(sum) {  // what's on screen: the newest play, the clock, the score and the win probability
     var comp = ((sum.header || {}).competitions || [])[0] || {}, st = comp.status || {}, dr = sum.drives || {}, cur = dr.current || (dr.previous || [])[(dr.previous || []).length - 1] || {}, pl = (cur.plays || [])[(cur.plays || []).length - 1] || {};
@@ -47,12 +47,64 @@
     try { localStorage.setItem("slate-feed-delay", JSON.stringify(m)); } catch (e) {}
   }
   function fdTake(g, sum) {
-    FD.bufs = FD.bufs || {}; var B = FD.bufs[g.id] || (FD.bufs[g.id] = []), sg = fdSig(sum);
+    FD.bufs = FD.bufs || {}; var B = FD.bufs[g.id] || (FD.bufs[g.id] = []), sg = fdSig(sum), now = Date.now(), L = fdLastAt(sum);
+    FD.look = FD.look || {}; var heard = FD.look[g.id] || 0, away = heard && now - heard > 12000 ? heard : 0; FD.look[g.id] = now;  // away: when this page last heard from ESPN, if that's a while ago
+    if (away || (!heard && fdDelay(g.id))) { try { fdCatchUp(g, sum, B, away, now); } catch (e) {} }
     if (!B.length || B[B.length - 1].sig !== sg) B.push({ t: Date.now(), sum: sum, sig: sg });
     // when each newest play first reached this page, so the "Last play" timer can count the delay too (DJ, Nov 17)
-    try { FD.keyAt = FD.keyAt || {}; var KA = FD.keyAt[g.id] || (FD.keyAt[g.id] = {}), kk = fdLastAt(sum).key; if (!KA[kk]) { KA[kk] = Date.now(); var ks = Object.keys(KA); if (ks.length > 120) ks.sort(function (x, y) { return KA[x] - KA[y]; }).slice(0, ks.length - 120).forEach(function (k) { delete KA[k]; }); } } catch (e) {}
+    try { FD.keyAt = FD.keyAt || {}; var KA = FD.keyAt[g.id] || (FD.keyAt[g.id] = {}), kk = L.key; if (!KA[kk]) { KA[kk] = away && L.t ? Math.min(now, Math.max(away, L.t + FD_LAG)) : now; /* it came in while you were away */ var ks = Object.keys(KA); if (ks.length > 120) ks.sort(function (x, y) { return KA[x] - KA[y]; }).slice(0, ks.length - 120).forEach(function (k) { delete KA[k]; }); } } catch (e) {}
     if (B.length > 60) B.splice(0, B.length - 60);
     return fdRelease(g);
+  }
+  // Coming back to a delayed game (4.61.1, DJ: "Leaving this page and coming back didn't load the new plays"): nothing was collected while you were
+  // away, so the page sat on the old plays until ESPN's first answer was itself as old as the delay. Now that answer is taken apart by ESPN's own
+  // time on each play, and every play you missed goes in the line at the moment it would have come in. Nothing shows sooner than the delay allows.
+  // The same goes for the first look after the app was closed or the page reloaded (DJ: "showed me touchdown before I saw it on tv"): it used to show
+  // ESPN's newest at once. Whatever can't be placed in time is held for the whole delay.
+  var FD_LAG = 45000;  // how long after a play's own time ESPN's feed usually has it (measured 25 to 45 seconds); the slow end, so nothing is early
+  function fdCatchUp(g, sum, B, away, now) {
+    var d = fdDelay(g.id) * 1000, was = B.length ? B[B.length - 1].sum : (FD.last || {})[g.id] || null; if (!d) return; if (!was) away = 0;
+    var soc = BX_SPORT[g.league] === "soccer", dr = sum.drives || {}, one = sum;
+    if (dr.current) one = Object.assign({}, sum, { drives: Object.assign({}, dr, { previous: (dr.previous || []).filter(function (x) { return x && x.id !== dr.current.id; }) }) });  // ESPN lists the drive in progress twice
+    var list = function (s) { return soc ? s.commentary || [] : fxPlays(s); }, idOf = function (p) { return String(soc ? p.sequence : p.id || p.sequenceNumber || ""); };
+    var ps = list(one), wp = was ? list(was) : [], last = wp.length ? idOf(wp[wp.length - 1]) : "", from = 0; if (!ps.length) return;
+    ps.forEach(function (p, i) { if (last && idOf(p) === last) from = i + 1; }); if (!from && last) return;  // can't tell where you left off: wait out the delay as before
+    var t = away + 1, due = was ? null : { n: 0, t: now - d }, add = [];  // n 0: nothing is old enough yet, so the game shows before its first play
+    for (var i = from; i < ps.length; i++) {
+      t = Math.min(now, Math.max(t, (Date.parse((soc ? (ps[i].play || {}) : ps[i]).wallclock || "") || 0) + FD_LAG));
+      if (!(Date.parse((soc ? (ps[i].play || {}) : ps[i]).wallclock || "") > 0) && i === ps.length - 1) t = now;  // a newest play with no time of its own waits the whole delay
+      if (t <= now - d) due = { n: i + 1, t: t }; else add.push({ n: i + 1, t: t });
+    }
+    if (due) add.unshift(due);
+    add.forEach(function (a) {
+      var c = a.n === ps.length && fdEven(sum, ps[a.n - 1], ps, soc) ? sum : soc ? fdSocCut(sum, ps, a.n) : fxCut(g, one, a.n); if (!c) return;
+      if (c !== sum) {  // the numbers that don't come from the plays stay as they were when you left, until the delay lets the new ones through
+        var bs = sum.boxscore || {}, old = was || {}; c.held = true; c.boxWas = old.boxWas || (was ? was : { boxscore: {} }); c.leaders = old.leaders || []; c.videos = old.videos || []; c.boxscore = Object.assign({}, bs, { teams: (old.boxscore || {}).teams || [] });
+        FD.keyAt = FD.keyAt || {}; (FD.keyAt[g.id] = FD.keyAt[g.id] || {})[fdLastAt(c).key] = a.t;
+      }
+      B.push({ t: a.t, sum: c, sig: c === sum ? fdSig(sum) : "cut" + a.n + "|" + fdSig(c) });
+    });
+  }
+  // does ESPN's score match its newest play? If not, the score is ahead of the plays and would give the next one away
+  function fdEven(sum, p, ps, soc) {
+    var at = soc ? fdSocAt(sum, ps) : { away: Number(p.awayScore), home: Number(p.homeScore) }, ok = !!at;
+    ((((sum.header || {}).competitions || [])[0] || {}).competitors || []).forEach(function (k) { if (at && Number(k.score) !== at[k.homeAway === "home" ? "home" : "away"]) ok = false; });
+    return ok;
+  }
+  // soccer's events carry no score: it's read from ESPN's own "Goal! A 1, B 0." line. null when it can't be read, and then the page waits
+  function fdSocAt(sum, ps) {
+    var nm = {}, at = { away: 0, home: 0 }, ok = true;
+    ((((sum.header || {}).competitions || [])[0] || {}).competitors || []).forEach(function (k) { var t = k.team || {}; [t.displayName, t.name, t.shortDisplayName, t.location].forEach(function (n) { if (n) nm[scNorm(n)] = k.homeAway === "home" ? "home" : "away"; }); });
+    ps.forEach(function (c) { var p = c.play || {}, tx = String(c.text || ""), m = /(?:Goal!|Own Goal by [^.]+\.)\s+(.+?) (\d+), (.+?) (\d+)\./.exec(tx), a = m && nm[scNorm(m[1])], b = m && nm[scNorm(m[3])];
+      if (a && b && a !== b) { at[a] = +m[2]; at[b] = +m[4]; ok = true; } else if (p.scoringPlay || /^(goal|own goal)/i.test(tx)) ok = false; });
+    return ok ? at : null;
+  }
+  function fdSocCut(sum, ps, n) {
+    var kept = ps.slice(0, n), at = fdSocAt(sum, kept); if (!at) return null;
+    var comp = ((sum.header || {}).competitions || [])[0] || {}, l = kept[n - 1] || {}, ids = {}; kept.forEach(function (c) { if (c.play) ids[String(c.play.id)] = 1; });
+    var ck = (l.time || {}).displayValue || "", c2 = Object.assign({}, comp, { details: [], competitors: (comp.competitors || []).map(function (k) { return Object.assign({}, k, { score: String(at[k.homeAway === "home" ? "home" : "away"]), winner: false, shootoutScore: undefined }); }),
+      status: Object.assign({}, comp.status || {}, { displayClock: ck, type: { state: "in", completed: false, name: "STATUS_IN_PROGRESS", shortDetail: ck, detail: ck } }) });
+    return Object.assign({}, sum, { commentary: kept, keyEvents: (sum.keyEvents || []).filter(function (k) { return ids[String(k.id)]; }), header: Object.assign({}, sum.header, { competitions: [c2] }) });
   }
   // puts the newest update that is old enough on the page; true when what's shown changed. It never steps backwards: after the delay
   // is turned up, the page holds where it is until the game catches up
@@ -60,7 +112,7 @@
     clearTimeout(FD.dt); FD.bufs = FD.bufs || {}; FD.last = FD.last || {};
     var B = FD.bufs[g.id] || [], d = fdDelay(g.id) * 1000, now = Date.now(), pick = null;
     B.forEach(function (e) { if (e.t <= now - d) pick = e; });
-    if (!pick && !(FD.id === g.id && FD.sum)) pick = B[0] || null;  // the first look at a game shows what ESPN has now
+    if (!pick && !d && !(FD.id === g.id && FD.sum)) pick = B[0] || null;  // the first look at a game shows what ESPN has now. Never with a delay on: that gave away a touchdown when the app came back (DJ, Jan 1)
     if (pick) B.splice(0, B.indexOf(pick));
     var changed = false;
     if (pick && (FD.id !== g.id || FD.sig !== pick.sig || !FD.sum)) { FD.sum = pick.sum; FD.sig = pick.sig; FD.id = g.id; FD.last[g.id] = pick.sum; changed = true; }
@@ -103,12 +155,12 @@
     if (state.view !== "feed") return;
     var g = feedGame(); if (!g) return;
     if (document.hidden) return;  // the visibilitychange listener picks it up the moment the page is back
-    if (FD.busy) return; FD.busy = true;
+    if (FD.busy && Date.now() - (FD.busyAt || 0) < 15000) return; FD.busy = true; FD.busyAt = Date.now(); var run = FD.run = (FD.run || 0) + 1;  // a look older than that is lost (iOS can drop it when you leave the app); the next one takes over
     var cur = bx.live[g.id] || (bx.live[g.id] = {});
     // Dec 19, 2026 (DJ): ESPN's fast feed (041-espn-fast.js) is asked at the same time; its newer clock, score and plays go into the summary
     (cur.ev ? Promise.resolve(cur.ev) : bxFindEvent(g)).then(function (ev) { if (!ev) return null; cur.ev = ev; var sp = BX_SPORT[g.league];
       return Promise.all([fdGet(bxSummaryUrl(g.league, ev)), status(g).kind === "live" ? fastPull(g.league, ev, cur.rawN && FAST_N[ev] ? Math.min(cur.rawN, FAST_N[ev]) : cur.rawN || FAST_N[ev] || 0, !(sp === "bball" || sp === "hockey" || sp === "football")) : null]).then(function (r) { if (r[0]) cur.rawN = fdPlayCount(r[0]); if (r[0] && r[1]) { try { fastMerge(sp, r[0], r[1]); } catch (e) {} } try { fdTrue(r[0]); } catch (e) {} return r[0]; }); }).then(function (sum) {
-      FD.busy = false; if (state.feedId !== g.id) return feedPoll();
+      if (run !== FD.run) return; FD.busy = false; if (state.feedId !== g.id) return feedPoll();
       var changed = true;
       if (sum) { FD.err = 0; FD.at = Date.now(); cur.sum = sum; cur.sumAt = Date.now(); changed = fdTake(g, sum); try { if (BX_SPORT[g.league] === "hockey" && status(g).kind === "live") hkIceAsk(g, sum); } catch (e) {} try { rdAsk(g, cur.ev, cur.rawN); } catch (e) {} /* 3.314.0: Slate's analysis */ }
       else FD.err = (FD.err || 0) + 1;
@@ -118,7 +170,7 @@
       var wait = !sum ? Math.min(60000, 6000 * Math.pow(2, Math.min(FD.err, 4))) : k === "post" ? 120000 : k === "pre" ? 30000 : brk ? 12000 : BX_SPORT[g.league] === "soccer" ? 8000 : 4000;  /* soccer's commentary moves slower than a play clock */
       if (state.view === "feed") FD.t = setTimeout(feedPoll, wait);
       if (sum) fdPrefetch(g);
-    }, function () { FD.busy = false; FD.err = (FD.err || 0) + 1; if (state.view === "feed") FD.t = setTimeout(feedPoll, Math.min(60000, 6000 * Math.pow(2, Math.min(FD.err, 4)))); });
+    }, function () { if (run !== FD.run) return; FD.busy = false; FD.err = (FD.err || 0) + 1; if (state.view === "feed") FD.t = setTimeout(feedPoll, Math.min(60000, 6000 * Math.pow(2, Math.min(FD.err, 4)))); });
   }
   // where to start reading ESPN's fast feed: the last play the page already has (a summary from the last look), so the newest plays join on without a gap
   function fdPlayCount(sum) {
@@ -126,7 +178,7 @@
     else if (sum && sum.drives) { ((sum.drives.previous || []).concat(sum.drives.current ? [sum.drives.current] : [])).forEach(function (d) { c += (d.plays || []).length; }); }
     return c;
   }
-  document.addEventListener("visibilitychange", function () { if (!document.hidden && state.view === "feed") feedPoll(); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && state.view === "feed") { if (Date.now() - (FD.busyAt || 0) > 2000) FD.busy = false; /* don't wait on a look from before you left */ feedPoll(); } });
   (function () {
     var mark = function () { if (state.view === "feed") FD.scrollAt = Date.now(); };
     window.addEventListener("scroll", mark, { passive: true }); var pr = $("pane-r"); if (pr) pr.addEventListener("scroll", mark, { passive: true });
@@ -220,6 +272,7 @@
   // called newest play first, for every play (also the ones a filter hides): the first play seen for a player is his newest
   function fdFzMark(key, pid) { if (FZ.on && key && pid && FZ.latest[key] == null) FZ.latest[key] = pid; }
   function fdFzLine(pid, key, live) {
+    if (FD.sum && FD.sum.held) return "";  // catching up behind a delay (fdCatchUp): the box score's numbers run ahead of it, so only lines counted up to the play show
     if (!FZ.on || !key || !pid || FZ.latest[key] == null) return live;
     var k = pid + "|" + key;
     if (FZ.latest[key] === pid) { if (live && FZ.snap[k] !== live) { FZ.snap[k] = live; FZ.dirty = true; } return live; }
@@ -909,6 +962,8 @@
   // ESPN sometimes files a touchdown under the plain play type for a while ("Pass Reception" with scoringType touchdown): DJ saw a touchdown
   // pass tagged "Stopped on 3rd". The type is put right once, here, so the headline, the tags and the story all read it as a touchdown.
   function fdNorm(allPlays) {
+    // ESPN can post a touchdown with 0 yards and fix it minutes later ("TD: Carr to Flanagan, 0 yds"). A touchdown covers the whole way to the goal line, so the spot it started from has the yards
+    allPlays.forEach(function (pl) { var y = Number((pl.start || {}).yardsToEndzone); if (/^(Passing|Rushing) Touchdown/i.test(String((pl.type || {}).text || "")) && !Number(pl.statYardage) && y > 0 && y < 100) pl.statYardage = y; });
     allPlays.forEach(function (pl) { var ty = String((pl.type || {}).text || ""); if (!pl.type || /Touchdown/i.test(ty) || String((pl.scoringType || {}).name || "").toLowerCase() !== "touchdown") return;
       pl.type.text = /^Pass Reception$/i.test(ty) ? "Passing Touchdown" : /^Rush$/i.test(ty) ? "Rushing Touchdown" : ty + " Touchdown"; });
   }
@@ -1065,7 +1120,7 @@ function renderFeed(fromPoll) {
       clearTimeout(FD.t); FD.t = null; return; }
     var g = feedGame();
     if (!g) { fxStepOff(); body.textContent = ""; body.appendChild(el("div", "notice", "That game isn't on today's list anymore.")); return; }
-    if ((FD.id !== g.id || !FD.t) && !FD.busy) setTimeout(function () { if (!FD.t && !FD.busy) feedPoll(); }, 0);
+    if (FD.id !== g.id || !FD.t) setTimeout(function () { if (!FD.t) feedPoll(); }, 0);
     // keep the reader's place: when new plays land on top, the play at the top of the screen stays where it was
     var sc = isDuo ? $("pane-r") : null, y0 = sc ? sc.scrollTop : (window.scrollY || 0), anchor = null, aTop = 0;
     // 3.41.2: a play, a basketball line or the box score below can be the anchor
@@ -1082,7 +1137,7 @@ function renderFeed(fromPoll) {
     var strip = fdStrip(g); if (strip) body.appendChild(strip);
     var sum = FD.id === g.id ? FD.sum : null;
     if (sum && FX.stepOn(g)) sum = fxCut(g, sum, FX.step.n);  // Dec 2026: step-through (153-feed-extras.js) draws the game only up to the play you're on
-    if (!sum) { fxStepOff(); body.appendChild(fdWaitBug(g)); body.appendChild(el("p", "pv-none bx-wait fd-wait", "Loading the play-by-play…")); ldSign(body, "feed"); return; }
+    if (!sum) { fxStepOff(); body.appendChild(fdWaitBug(g)); body.appendChild(el("p", "pv-none bx-wait fd-wait", fdDelay(g.id) && Date.now() - ((FD.look || {})[g.id] || 0) < 20000 ? "Holding the game for your " + fdDelay(g.id) + "-second delay." : "Loading the play-by-play…")); ldSign(body, "feed"); return; }
     if (BX_SPORT[g.league] === "soccer") return scFeed(body, g, sum, anchor, aTop, sc);  // 3.87.0: soccer, in 147-live-feed-soccer.js
     if (BX_SPORT[g.league] === "baseball") return bbFeed(body, g, sum, anchor, aTop, sc);  // baseball, in 149-live-feed-baseball.js
     if (BX_SPORT[g.league] === "hockey") return hkFeed(body, g, sum, anchor, aTop, sc);  // 3.88.0: hockey, in 148-live-feed-hockey.js

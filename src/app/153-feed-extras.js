@@ -25,7 +25,7 @@
   // ESPN's own team box score (not counted from plays), the better side lit, then each team's leading scorer (basketball) and
   // ESPN's lead changes. Older period cards get nothing.
   function fxTotals(g, sum) {
-    var sp = BX_SPORT[g.league], sideOf = fxSides(sum), T = { away: null, home: null }, P = { away: null, home: null };
+    sum = sum.boxWas || sum; var sp = BX_SPORT[g.league], sideOf = fxSides(sum), T = { away: null, home: null }, P = { away: null, home: null };
     (((sum.boxscore || {}).teams) || []).forEach(function (t) { var sd = sideOf[String((t.team || {}).id || "")]; if (!sd) return; var m = {}; (t.statistics || []).forEach(function (x) { if (!(x.name in m)) m[x.name] = String(x.displayValue == null ? "" : x.displayValue); }); T[sd] = m; });
     (((sum.boxscore || {}).players) || []).forEach(function (t) { var sd = sideOf[String((t.team || {}).id || "")]; if (sd) P[sd] = (t.statistics || [])[0] || null; });
     if (!T.away || !T.home) return null;

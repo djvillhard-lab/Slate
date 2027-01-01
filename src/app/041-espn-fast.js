@@ -9,7 +9,7 @@
   function fastBase(lg, ev) { var p = bxBase(lg).split("/"); return p.length < 2 || !ev ? "" : "https://sports.core.api.espn.com/v2/sports/" + p[0] + "/leagues/" + p[1] + "/events/" + ev + "/competitions/" + ev; }
   function fastGet(url) {
     var ac = typeof AbortController === "function" ? new AbortController() : null, t = ac ? setTimeout(function () { ac.abort(); }, 6000) : null;
-    return fetch(url, ac ? { cache: "no-store", signal: ac.signal } : { cache: "no-store" }).then(function (r) { clearTimeout(t); return r.ok ? r.json() : null; }, function () { clearTimeout(t); return null; }).then(null, function () { return null; });
+    return fetch(url, ac ? { cache: "no-store", signal: ac.signal } : { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { clearTimeout(t); return j; }, function () { clearTimeout(t); return null; });  // the limit covers the whole answer, not just its start
   }
   // the fast feed names teams and players by link ({"$ref": ".../teams/3?..."}); the site feed gives {"id": "3"}. Same shape otherwise.
   function fastNorm(o) {

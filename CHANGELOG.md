@@ -6,6 +6,14 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.61.1 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+- Live feed (DJ: "showed me touchdown before I saw it on tv even though I had 30 second delay on"): the delay now holds when you leave the app and come back, or when Slate reloads. Before, a reload showed ESPN's newest play right away.
+- Live feed (DJ: "Leaving this page and coming back didn't load the new plays"): with a delay on, the plays you missed are there when you come back, up to your delay. Before, the page sat still until the whole delay had passed again.
+- If one of ESPN's answers gets lost when you leave the app, the feed asks again instead of staying stuck.
+- A touchdown ESPN first posts with 0 yards shows its real distance ("TD: Carr to Flanagan, 3 yds").
+
 ## 4.61.0 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 
