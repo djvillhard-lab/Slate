@@ -41,6 +41,7 @@ import { checkPage } from "./cards.js";  // Discover's games: picks and the week
 import { wireDue, wireSoon, WIRE_AUTO, SOC, soccerWord } from "./newswire.js";  // the News wire, written without a tap when there is news (3.138.0)
 import { qbSoon, qbDue, qbGame, depthCollege } from "./qbcheck.js";  // college starting QBs and who is out, from the news (4.33.0)
 import { recapSoon, recapDue, recapPrompt, checkRecap } from "./dayrecap.js";  // the day recap on Explore (4.26.0)
+import { bestPlaysRoute } from "./best-plays.js";  // yesterday's best plays and everyone's rankings (4.49.0)
 
 const SB = "https://xpkzcdaawaqiqgwkkwst.supabase.co";
 const PUB = "sb_publishable_G7sLoJ7ihWxKivYsmkxRJw_CgomPngZ";
@@ -458,6 +459,8 @@ export default {
     }
     // Discover's games: a pick, or a finished game's score for the leaderboard (worker/play.js)
     if (url.pathname === "/api/play" && req.method === "POST") return playRoute(req, env, { json, whoIs, getDoc, putDoc, patchDoc });
+    // Explore's best plays of the day: the series, and a person's ranking (worker/best-plays.js)
+    if (url.pathname === "/api/best-plays" && req.method === "POST") return bestPlaysRoute(req, env, { json, whoIs, rpc, patchDoc });
     // Settings → Send feedback, and the daily report that reads it (worker/feedback.js)
     if (url.pathname.startsWith("/api/feedback")) return feedbackRoute(req, env, url, { rpc, whoIs, json });
     // how much each person uses Slate, for DJ's Project status page (worker/usage.js)

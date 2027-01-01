@@ -1286,6 +1286,9 @@ def main():
     try:  # Explore's cards about today: birthdays, milestones, this day (scripts/today.py, Web 4.21.0)
         import today; today.run(now, sb_get, sb_fields, sb_put, iso)
     except Exception as e: print("today cards error", e)
+    try:  # yesterday's best plays, for everyone to rank (scripts/bestplays.py, Web 4.49.0)
+        import bestplays; bestplays.run(now, sb_fields, sb_put, sys.modules[__name__])
+    except Exception as e: print("best plays error", e)
     sb_put("stats/tick", {"at": iso(now), "games": len(games)})
     print("writes:", WRITES or "none")
 

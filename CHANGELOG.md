@@ -6,6 +6,15 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.49.0 (Jan 1, 2027)
+TestFlight: 4.41.1, no new build (web only)
+
+What's new: the best plays of the day, for DJ's account only until he approves it.
+- On top of Explore, Slate lines up as many as ten of the previous day's best plays from every league, in the order they happened. They play one after another, with the score after the play when ESPN's play-by-play makes it certain.
+- Tap the heart on the ones you like, then put up to five in order. First place is worth 5 points, fifth place 1, and everyone's rankings add up to the day's No. 1 play.
+- You see everyone's ranking, and your friends' picks by name, once you've saved your own. The next day's card shows which play won.
+- The list is picked once the night's games are over and stays the same for everyone.
+
 ## 4.48.0 (Jan 1, 2027)
 TestFlight: 4.41.1, no new build (web only)
 

@@ -15,6 +15,7 @@ Live at https://slate.djvillhard.workers.dev (Cloudflare Workers, deploys every 
 | Box Office and Moments | `120-box-office.js` |
 | News | `200-news.js` |
 | Catch Up stories (Explore, Slate Labs) | `293-catch-up.js` (`docs/pages/catch-up.md`) |
+| Best plays of the day (Explore) | `294-best-plays.js` (`worker/best-plays.js`, `scripts/bestplays.py`, `docs/pages/best-plays.md`) |
 | Channel links on cards and the Watch sheet | `watchLink` / `openWatch` in `010-core.js`, `013-channels.js`, `216-espn-game.js` (`docs/pages/channels.md`) |
 | Notifications | `220-notifications.js` |
 | Settings (and team search) | `230-settings.js` |

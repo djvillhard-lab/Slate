@@ -1,0 +1,24 @@
+# Best plays of the day (Explore)
+
+DJ, Dec 31, 2026: "Slate builds a series of the best plays from the previous day, users watch them all and rank their favorites. Get this working for me and then I'll approve before we release it tomorrow for users". This came after Catch Up stories ("isn't that great").
+
+## State
+4.49.0 (Jan 1, 2027): live for DJ's account only, waiting for his yes.
+
+**To open it to everyone:** `FOR_ALL = true` in `worker/best-plays.js`, drop `isAdmin() &&` from `bpOn()` in `src/app/294-best-plays.js`, add a stop to the app tour (`234-tour.js`), and decide whether Catch Up stories stays.
+
+## How it works
+- **Picking** (`scripts/bestplays.py`, run by `tick.py`): once all of yesterday's games (Central) are over and the last one began 3 hours ago (or from 5 AM), it reads every game's ESPN clips and keeps up to 10. Free, fixed rules, no Claude. Saved once to `plays/<day>` and never changed, so everyone ranks the same list. Under 5 good plays: retried until noon, then no series that day.
+- **What scores well:** buzzer beaters, winners, overtime, go-ahead and late scores, returns, one-handed and trick plays, 40+ yard scores, close games. ESPN's stock lines ("big-time swat", "gets the and-1") score low. At most 2 from a game, 1 from a player, and 4 from a league unless nothing else is left. Fights, injuries, interviews and recaps are never used.
+- **Try a day:** `python3 scripts/bestplays.py 2026-12-31` prints the list with scores and saves nothing.
+- **The line under a play** ("Put the Mammoth ahead 2-1", the clock): only when the headline can mean exactly one play in ESPN's play-by-play. Never guessed.
+- **Server** (`worker/best-plays.js`, POST `/api/best-plays`): `get` and `rank`. Rankings are in `users/plays-<day>` (the test account's in `users/plays-test-<day>`). First place 5 points, then 4, 3, 2, 1. Names go out for friends only, and nothing about today's rankings until you've saved yours.
+- **On the phone** (`294-best-plays.js`, `152-best-plays.css`): the card on top of Explore Home, then full screen: plays in the order they happened, hearts, the ranking (up to five), the results. Seen plays and hearts are kept on the phone (`slate-bp`). The look and small pieces come from Catch Up (`293-catch-up.js`, `151-catch-up.css`), so keep those files even if Catch Up goes.
+
+## Known limits
+- Soccer never makes the list: ESPN has no soccer play clips, only talk and recaps.
+- NBA clips often have no score line, because ESPN doesn't say which dunk or three a clip shows.
+- Clips play from espnmedia-cdn.akamaized.net, which cloud sessions can't reach: checked with a stand-in video, real clips need DJ's phone.
+
+## Waits
+DJ's highlights feed idea (plays from every game with the live score, any time of day) comes after this one.
