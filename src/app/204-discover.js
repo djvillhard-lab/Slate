@@ -1074,6 +1074,7 @@
       }
       if (dvRecap(wrap, true)) any = true;   // 4.26.0: the day recap (209-day-recap.js) leads the page once the day's games are over
       var shown = dvTheme(wrap, M); if (dvRecap(wrap, false)) any = true; if (Object.keys(shown).length || wrap.querySelector(".dv-run")) any = true;
+      if (scDayCard(wrap)) any = true;   // 4.60.0: a video picked by hand for the day (207-story-clips.js)
       // headlines
       var newsAll = [M.lead].concat(M.items.filter(function (x) { return !((x.kind === "number" || x.kind === "fun") && x.value); })).filter(Boolean), brk = M.brk.filter(function (x) { return x.img; })[0] || M.brk[0] || M.lead, used = {};
       if (brk) {

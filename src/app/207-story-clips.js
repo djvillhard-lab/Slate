@@ -82,6 +82,17 @@
   }
   function scClose() { var b = document.getElementById("sc-pl"); if (b) { var vd = b.querySelector("video"); if (vd) vd.pause(); b.remove(); } if (SC.esc) { document.removeEventListener("keydown", SC.esc); SC.esc = null; } }
 
+  // ----- 4.60.0 (DJ, Jan 1, 2027: "Sports center just showed a 2026 sports recap video. Can you find it ... and post to explore page
+  // for today?"): one video picked by hand, on Home for its day only. ESPN's own video, played in the clip sheet (scPlay)
+  var SC_DAY = { day: "2027-01-01", sec: "2026 in review", say: "The plays, titles and headlines that made the year.", v: { h: "The biggest sports moments of 2026", d: 171, mp4: "https://espnmedia-cdn.akamaized.net/espn/media/16x9/2026/1230/ss_20261230_164542096_3811120/ss_20261230_164542096_3811120.mp4", th: "https://espnmedia-cdn.akamaized.net/espn/media/common/2026/1230/ss_20261230_164542096_3811120/ss_20261230_164542096_3811120.jpg", web: "https://www.espn.com/espn/story/_/id/50921183/2026-sports-biggest-topics" } };
+  function scDayCard(wrap) {
+    if (todayInHome() !== SC_DAY.day) return false;
+    var v = SC_DAY.v, c = dvCard("grp brk"), b = el("button", "dv-bk sc-day"), ph = el("span", "dv-phw"), im = document.createElement("img"), p = el("span", "dv-part"); b.type = "button"; b.setAttribute("aria-label", "Play: " + v.h + ", " + scLen(v.d) + ", ESPN");
+    im.className = "dv-ph16"; im.alt = ""; im.decoding = "async"; im.src = v.th; ph.appendChild(im); ph.appendChild(el("i", "lp-play")); ph.appendChild(el("em", "sc-dl", scLen(v.d)));
+    p.appendChild(el("b", "dv-big", v.h)); p.appendChild(el("span", "dv-tx mu", SC_DAY.say)); p.appendChild(el("span", "sc-dby", "ESPN"));
+    b.appendChild(ph); b.appendChild(p); b.addEventListener("click", function () { scPlay(v); }); c.appendChild(b); dvSec(wrap, SC_DAY.sec, ""); wrap.appendChild(c); return true;
+  }
+
   // ----- 3.260.0 (DJ, Dec 16, picked "Matchup page: Key plays" on a card): a finished game's own ESPN clips (dunks, goals, ejections),
   // in ESPN's order, as a sideways row of two a page on the matchup page (under the recap) and in the quick look. Only once the
   // score is shown: clip titles can give the result away. "Game Highlights" clips are left out (the full-game video is the

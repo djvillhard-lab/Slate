@@ -310,3 +310,8 @@ DJ, of the Missouri-Baylor brawl over "New Year's Day Playoff Triple": "This pho
 - Claude's choices, easy to change: +15, the 5-pick minimum (so one lucky pick isn't a perfect night), the name Winners sweep, one bonus a day.
 - Same rule twice: `dayBonus` (`worker/play.js`) and `dvBonus` (`204-discover.js`). From Jan 1, 2027 (`NIGHT_FROM`); earlier days score as before.
 - Kept weekly totals hold `nights` and `sweeps`. Weeks kept before the split have only `nights`, all on the old rule, so `dvKept` shows them as sweeps.
+
+## A video for the day (4.60.0, Jan 1, 2027)
+DJ: "Sports center just showed a 2026 sports recap video. Can you find it or something similar and post to explore page for today? Let me see it before posting".
+- `SC_DAY` and `scDayCard` (207-story-clips.js), drawn on Home above Headlines on `SC_DAY.day` only. To post another day's video, change `SC_DAY` (day, heading, line, clip); show DJ the video first.
+- It is the video on ESPN's "top moments of 2026" story (50921183). ESPN's story feed gives only the video's picture; the mp4 address follows from it (`common/...jpg` -> `16x9/...mp4`), checked Jan 1. ESPN's picture for it shows an "Awards Show" banner: that is ESPN's own.

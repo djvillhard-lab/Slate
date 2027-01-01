@@ -6,6 +6,11 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.60.0 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+- Explore (DJ: "Sports center just showed a 2026 sports recap video"): ESPN's "The biggest sports moments of 2026" (2:51) is on Home for today, above Headlines. Tap it and it plays inside Slate. The card goes away by itself when the day is over.
+
 ## 4.59.0 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 
