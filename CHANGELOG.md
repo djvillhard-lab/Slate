@@ -6,7 +6,7 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
-## 4.77.0 (Jan 1, 2027)
+## 4.77.1 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 
 Soccer Live feed: about twice as many entries (DJ: "Soccer live feed I expected more plays to come through now").
@@ -16,6 +16,13 @@ Soccer Live feed: about twice as many entries (DJ: "Soccer live feed I expected 
 - On 27 real matches that's about 225 entries a match, up from about 107, with something new about every 30 to 40 seconds of play.
 - Fixed: a new line could wait up to a minute to show, because the page only redrew for a new card or a new minute. "Last play" counts the slim lines too.
 - All of it follows your delay.
+
+## 4.77.0 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+Only DJ's account (DJ: "Make choose game of that day something for me in my alerts"):
+- Choosing the Game of the day is now an alert in the bell, in place of the banner on the slate. It's one alert that names every day still to choose, and it leaves once they're all picked.
+- If a game DJ chose moves or is postponed, the alert comes back for that day, and that game can't be picked there anymore.
 
 ## 4.76.1 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)

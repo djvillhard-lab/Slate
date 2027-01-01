@@ -48,6 +48,7 @@ def settle(SL, day, pick):
     if not pick or not pick.get("id"): return None
     v = SL.sb_get([f"slates/{day}"]).get(f"slates/{day}")
     if not v: return None
+    if any(m.get("id") == pick["id"] and m.get("from") == day and m.get("to") != day for m in v.get("moved") or []): return None   # postponed: not put back on
     cur = v.get("gotd") or {}
     if cur.get("id") == pick["id"] and cur.get("by") == "dj": return None
     gs = day_games(SL, day); by = {g["id"]: g for g in gs}; g = by.get(pick["id"])

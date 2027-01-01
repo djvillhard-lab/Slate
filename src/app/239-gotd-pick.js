@@ -2,22 +2,29 @@
   // DJ (Dec 29, 2026): "I want to help manually pick the game of the day for the next amount of days that slates are generated.
   // Hoping my edits or selections will help you going forward." Admin only, here and on the server (worker/gotd.js). The sheet lists
   // Slate's own pick and strong alternatives for today and the next three days (scripts/gotd.py), or every game that day. What he
-  // picks, what Slate would have picked and his reason are kept. A banner on today's slate asks while tomorrow has no pick; it stops
-  // by itself after GP_TILL, and Settings > Account > Game of the day always opens the sheet.
-  var GP_TILL = "2027-01-13", GP_TAGS = ["More at stake", "Better teams", "Rivalry", "Bigger names", "Star players", "Bigger sport", "One of my teams"];  // the same list as worker/gotd.js
+  // picks, what Slate would have picked and his reason are kept. The bell asks while a day has no pick (gpBell),
+  // and Settings > Account > Game of the day always opens the sheet.
+  var GP_TAGS = ["More at stake", "Better teams", "Rivalry", "Bigger names", "Star players", "Bigger sport", "One of my teams"];  // the same list as worker/gotd.js
   var gp = { d: null, day: "", id: "", tags: {}, note: "", all: false, q: "", busy: false, err: "" };
-  function gpNext() { try { return localStorage.getItem("slate-gotd-next") || ""; } catch (e) { return ""; } }  // the first day the banner should ask about
-  function gpHold(day) { try { localStorage.setItem("slate-gotd-next", day); } catch (e) {} }
-  function gpCard() {
-    var tm = shiftDate(todayInHome(), 1);
-    if (!isAdmin() || !slatePass() || smOn() || tour.open || tm > GP_TILL || gpNext() > tm) return null;
-    var c = el("div", "app-upd"), go = el("button", "au-go"), sp = el("span"), x = el("button", "au-x", "\u2715"); c.id = "gotd-card";
-    go.type = x.type = "button"; go.appendChild(icon("star")); sp.appendChild(el("b", null, "Pick tomorrow's Game of the day")); sp.appendChild(el("em", null, "Keep Slate's choice or make your own.")); go.appendChild(sp);
-    go.addEventListener("click", function () { gpOpen(tm); });
-    x.setAttribute("aria-label", "Hide until tomorrow"); x.addEventListener("click", function () { gpHold(shiftDate(tm, 1)); c.remove(); });
-    c.appendChild(go); c.appendChild(x); return c;
+  // the alert in the bell (4.77.0, DJ, Jan 1, 2027: "Make choose game of that day something for me in my alerts"), in place of the banner that
+  // used to sit on the slate: one row while a day that can be picked has no pick, however many days. Only an admin is ever asked for.
+  // gp.open comes from the server: [{day, was?}], was = the game that was chosen, when it moved or was postponed (worker/gotd.js).
+  // Today counts only until its Game of the day starts. tokens: what has been read, so one more open day lights the bell and one fewer doesn't
+  function gpBell() {
+    if (!gp || !gp.open || !isAdmin() || !slatePass()) return null;
+    var t = todayInHome(), ps = gpSaved();
+    if (state.date === t && state.slate) { var id = (state.slate.gotd || {}).id, g = id && games().filter(function (x) { return x.id === id; })[0]; gp.lock = g ? { day: t, at: Date.parse(g.start) } : null; }
+    var o = gp.open.filter(function (x) { return !ps[x.day] && (x.day > t || (x.day === t && gp.lock && gp.lock.day === t && gp.lock.at > Date.now())); }); if (!o.length) return null;
+    var w = o.filter(function (x) { return x.was; })[0], d = (w || o[0]).day, nm = gpDayName(d);
+    return { tokens: o.map(function (x) { return x.day + (x.was ? ":" + x.was.id : ""); }), t: o.length === 1 ? "Choose " + (/^To/.test(nm) ? nm.toLowerCase() : fmtDate(d, { weekday: "long" })) + "'s Game of the day" : "Choose the Game of the day",
+      s: w ? "Your pick for " + (/^To/.test(nm) ? nm.toLowerCase() : nm) + ", " + w.was.name + ", moved or was postponed." + (o.length > 1 ? " " + o.length + " days to choose." : "") : o.length === 1 ? "Keep Slate's choice or make your own." : "For " + o.map(function (x) { var n = gpDayName(x.day); return /^To/.test(n) ? n.toLowerCase() : fmtDate(x.day, { weekday: "long" }); }).join(", ").replace(/, ([^,]*)$/, " and $1") + ".",
+      go: function () { gpOpen(d); } };
   }
-  window.addEventListener("storage", function (e) { if (e.key === "slate-gotd-next" && $("gotd-card") && gpNext() > shiftDate(todayInHome(), 1)) $("gotd-card").remove(); });  // the open Duo's other page
+  // asked with the slate and the bell's list, at most every 30 minutes; a failed ask waits a minute
+  function gpLoad() {
+    if (!gp || !isAdmin() || !slatePass() || gp.asking || Date.now() - (gp.at || 0) < (gp.open ? 1800000 : 60000)) return; gp.asking = true;
+    gpAsk({ action: "picks" }, function (err, j) { gp.asking = false; gp.at = Date.now(); if (err) return; gp.open = j.open || []; gpKeep(j.picks); });
+  }
   // the way back in once a choice is saved (DJ, Dec 29: "Let me makes today's top game picks again"; on a card he picked reopening the
   // choice from the slate): a row under the games, not a banner, so it never holds up another one. It shows what he chose for
   // today (until that game starts) and tomorrow. Kept on the phone, so it's there at once; checked with the server once a visit.
@@ -25,16 +32,15 @@
     if (!isAdmin() || !slatePass() || smOn()) return null;
     var b = el("button", "gp-mine"); b.type = "button"; b.id = "gotd-mine"; gpMineFill(b);
     b.addEventListener("click", function () { gpOpen(b.gpDay); });
-    if (!gp.asked) { gp.asked = true; gpAsk({ action: "picks" }, function (err, j) { if (err) { gp.asked = false; return; } gpKeep(j.picks); }); }
+    gpLoad();
     return b;
   }
   function gpSaved() { try { return JSON.parse(localStorage.getItem("slate-gotd-mine") || "{}") || {}; } catch (e) { return {}; } }
   function gpKeep(ps) {
-    var o = {}, tm = shiftDate(todayInHome(), 1), d = tm; Object.keys(ps || {}).forEach(function (k) { if (k >= todayInHome()) o[k] = { id: ps[k].id, name: ps[k].name }; });
+    var o = {}; Object.keys(ps || {}).forEach(function (k) { if (k >= todayInHome()) o[k] = { id: ps[k].id, name: ps[k].name }; });
     try { localStorage.setItem("slate-gotd-mine", JSON.stringify(o)); } catch (e) {}
-    while (o[d]) d = shiftDate(d, 1);   // a day picked on another phone: no banner for it here either
-    if (d > tm && d > gpNext()) { gpHold(d); if ($("gotd-card")) $("gotd-card").remove(); }
     if ($("gotd-mine")) gpMineFill($("gotd-mine"));
+    bellPaint();
   }
   function gpMineFill(b) {
     var ps = gpSaved(), t = todayInHome(), tm = shiftDate(t, 1), sp = el("span"), tp = ps[t], g = tp && state.date === t ? games().filter(function (x) { return x.id === tp.id; })[0] : null;
@@ -44,7 +50,7 @@
     sp.appendChild(el("em", null, "Tomorrow: " + (ps[tm] ? ps[tm].name : "not picked yet")));
     b.appendChild(icon("star")); b.appendChild(sp); b.appendChild(el("i", null, on || ps[tm] ? "Change" : "Pick"));
   }
-  window.addEventListener("storage", function (e) { if (e.key === "slate-gotd-mine" && $("gotd-mine")) gpMineFill($("gotd-mine")); });
+  window.addEventListener("storage", function (e) { if (e.key !== "slate-gotd-mine") return; if ($("gotd-mine")) gpMineFill($("gotd-mine")); bellPaint(); });  // the open Duo's other page
   function gpAsk(body, done) {
     body.pass = slatePass();
     fetch("/api/gotd", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
@@ -59,8 +65,6 @@
   function gpStarted(g) { return !!g && Date.parse(g.start) <= Date.now(); }
   function gpLocked() { return gp.day === gp.d.today && !!(gp.d.now && gp.d.now.id) && gpStarted(gpFind(gp.d.now.id)); }
   function gpGo(day) { var p = gp.d.picks[day] || {}; gp.day = day; gp.all = false; gp.q = ""; gp.err = ""; gp.id = p.id || ""; gp.tags = {}; (p.tags || []).forEach(function (t) { gp.tags[t] = 1; }); gp.note = p.note || ""; gpFill(true); }
-  // the banner asks again on the first day from tomorrow without a pick
-  function gpMark() { gpKeep(gp.d.picks); var d = shiftDate(gp.d.today, 1), n = 0; while (gpPicked(d) && n++ < 7) d = shiftDate(d, 1); if (d > gpNext()) gpHold(d); if (gpNext() > shiftDate(gp.d.today, 1) && $("gotd-card")) $("gotd-card").remove(); }
   function gpDayName(d) { var w = dayLabel(d); return w === "today" || w === "tomorrow" ? w.charAt(0).toUpperCase() + w.slice(1) : fmtDate(d, { weekday: "short", month: "short", day: "numeric" }); }
   function gpRow(g) {
     var r = el("button", "gp-row"), on = gp.id === g.id, o = gp.d.days[gp.day], top = el("span", "gp-top"), lk = gpStarted(g) && !on; r.type = "button";
@@ -113,7 +117,7 @@
     if (gp.busy) return; var day = gp.day, g = gpFind(gp.id); if (!g) return; gp.busy = true; gp.err = ""; gpFill();
     gpAsk({ action: "pick", day: day, id: g.id, tags: Object.keys(gp.tags), note: gp.note }, function (err, j) {
       gp.busy = false; if (err) { gp.err = err; gpFill(); return; }
-      gp.d.picks[day] = j.pick; gpMark();
+      gp.d.picks[day] = j.pick; gpKeep(gp.d.picks);
       if (j.live) { gp.d.now = j.live; if (state.slate && state.date === day) { state.slate.gotd = j.live; render(); } }
       toast((day === gp.d.today ? "Today" : gpDayName(day)) + ": " + pairText(g, function (s) { return g[s + "Short"] || g[s]; }, " at "));
       if (gp.day === day) gpFill();
@@ -130,7 +134,7 @@
     gp.d = null; gp.err = ""; gpFill(true); bd.classList.add("open");
     gpAsk({ action: "list" }, function (err, j) {
       if (err) { gp.err = err; gpFill(); return; }
-      gp.d = j; gpMark(); var ks = Object.keys(j.days).sort(), want = typeof day === "string" ? day : ks.filter(function (d) { return d > j.today && !gpPicked(d); })[0];
+      gp.d = j; gp.open = j.open || []; gp.at = Date.now(); gpKeep(j.picks); var ks = Object.keys(j.days).sort(), want = typeof day === "string" ? day : ks.filter(function (d) { return d > j.today && !gpPicked(d); })[0];
       if (ks.length) gpGo(ks.indexOf(want) !== -1 ? want : ks[0]); else gpFill();
     });
   }

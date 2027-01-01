@@ -751,7 +751,7 @@ DJ: "Add the Gilbert clip to its play in the feed, so not just clips for scoring
 - `fdStory` (145): Interception, Fumble, Muffed punt or kickoff, Blocked punt or kick, from ESPN's play type, then its text. "Turnover" is only the fallback; none of about 475 takeaways in 200 finals need it. Other sports' banners already name the event.
 - ESPN's first text can end in "()" before the tackler is known. `fdSay` and `fdTidy` (144) drop it. Finished games never have it, so `plays_check.js` can't catch that kind of thing.
 
-## 4.77.0: more soccer plays (DJ, Jan 1, 2027: "I expected more plays to come through now")
+## 4.77.1: more soccer plays (DJ, Jan 1, 2027: "I expected more plays to come through now")
 - DJ's phone was on the newest version and nothing ESPN sent was dropped; about 14 lines a match was simply too few. One real fault: `fdSig` didn't know about the full feed, so new lines waited for a new card or minute. `scqStamp` now puts `sum.scUp` on each live summary (the full feed's last event, the newest line), and `fdSig` and `fdLastAt` read it.
 - `152-soccer-quiet.js`: `scqFind` writes the sentences, `scqPick` keeps the best per 20 seconds of ESPN's clock (`SCQ.every`; raise it for fewer). Fixed stretches, so a line that's up stays. 27 matches: 131 lines and 93 cards a match; before, 14 lines. Count: `node scripts/soccer_check.js --lines <full feed>.json [--show]`.
 - Checked against ESPN's player totals on one match: a Take On counts as beating a defender only when no tackle sits beside it and its side keeps the ball (12 of 13 players match "won"); "Aerial" events are the ones won (19 of 20).
