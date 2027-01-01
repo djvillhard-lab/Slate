@@ -1,4 +1,4 @@
-# See the play (touchdowns in the football Live feed)
+# See the play (touchdowns and big plays in the football Live feed)
 
 Shipped in Web 4.45.0 (Dec 31, 2026). Code: `src/app/156-see-the-play.js`, `src/styles/149-see-the-play.css`, called from `fxDecorate` in `153-feed-extras.js`.
 
@@ -28,8 +28,14 @@ Shipped in Web 4.45.0 (Dec 31, 2026). Code: `src/app/156-see-the-play.js`, `src/
 - Player lines (`fdThen`, 144): ESPN's box score can miss a passing touchdown its plays have (Carr to Flanagan, Jan 1). The plays win when each counted touchdown is a play ESPN scored.
 
 ## The facts under the field (4.65.2, DJ, Jan 1: "Find something better to show beneath the graphic")
-- Never repeat the card or the drawing (the snap spot, the yards and the direction did). In order: ESPN's win chance before and after, the biggest gain of the drive (10+ yards, and at least as long as the touchdown), then yards after the catch (college, 5+) or third and fourth downs converted.
+- Never repeat the card or the drawing (the snap spot, the yards and the direction did). In order: ESPN's win chance before and after, the biggest gain of the drive (10+ yards, and at least as long as the touchdown), then yards after the catch (college, 5+) or conversions on third and fourth down.
 - ESPN's win chance for a touchdown already has the kick or two-point try in it (it equals the kickoff's number), so a two-point touchdown says "after the two-point try". No win chance in overtime, where ESPN's numbers jump about, or when it didn't go up a point.
 - Checked on 304 touchdowns: 293 have at least one fact, 236 have two or three. With none, only the field shows.
 - Left out: the scorer's touchdowns this season. It needs another ESPN request, and whether it counts tonight's game isn't clear.
 - Banner logos: `fdBanPlate` (145) puts a disc behind a logo that disappears into its banner's color.
+
+## Big plays (4.66.0, DJ, Jan 1: "Can we do see the play for big plays as well?")
+- Same button on the cards with the Big play banner: throws and runs of 20+ yards. The field runs from behind the snap to about 11 yards past where the play ended, and fades out there; the end zone is only drawn when the play got within 12 yards of it.
+- Facts: win chance, yards after the catch, and the score it set up on the same drive (only from plays already in the feed, so a delay holds).
+- Checked on 64 games: of 374 gains of 20+, 371 can be drawn. A flag that changed the yards gets no button.
+- Not done: turnovers. They need their own drawing (the return runs the other way), college text gives an interception's spot but never the side, and fumble texts vary a lot. NFL interceptions do have the side and the return, so those could be drawn.

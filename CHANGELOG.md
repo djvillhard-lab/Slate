@@ -6,6 +6,14 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.66.0 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+What's new: See the play on big plays (DJ: "Can we do see the play for big plays as well?").
+- Throws and runs of 20 yards or more in the football Live feed have the **See the play** button too, NFL and college. The field shows the stretch the play covered, and the player stops where it ended.
+- Under it: how far it moved the win chance, the yards after the catch, and the touchdown or field goal it set up, once that has happened in your feed. Anything ESPN doesn't give is left out.
+- Not on interceptions, fumbles or missed field goals. ESPN's college text doesn't say which side an interception was thrown to.
+
 ## 4.65.8 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 

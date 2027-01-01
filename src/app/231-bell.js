@@ -20,7 +20,7 @@
     { id: "widgets", d: "2027-01-01", t: "Home Screen widgets stay full", s: "Finished games fill the spots that used to go empty. Needs iPhone app 4.52.0." },
     { id: "bell", d: "2027-01-01", t: "Notifications in one list", s: "Friend requests, picks reminders and new features. Settings moved: tap the hammer on your slate, or the gear on top of the list." },
     { id: "darts", d: "2027-01-01", t: "World Darts has its own page", s: "On Explore, tap Darts in the league row." },
-    { id: "seeplay", d: "2026-12-31", t: "See the play", s: "Long touchdowns in the football Live feed can show you the play on a field." },
+    { id: "seeplay", d: "2026-12-31", t: "See the play", s: "Touchdowns and big plays in the football Live feed can show you the play on a field." },
     { id: "done", d: "2026-12-31", t: "A tighter slate once games finish", s: "More games fit before you scroll." },
     { id: "condensed", d: "2026-12-31", t: "Condensed games", s: "Finished games offer the condensed game when there is one." },
     { id: "today", d: "2026-12-30", t: "Explore is about today", s: "Cards on who was born and who made history on this day." }
