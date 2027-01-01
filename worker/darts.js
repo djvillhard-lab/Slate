@@ -297,11 +297,37 @@ async function meetRead(env, h, id) {
   } catch (e) { return { why: "no answer" }; }
 }
 
+// ---- everyone's world ranking (4.47.0, DJ: "Include world rankings by players, including in match previews showing who players beat to get there") ----
+// Wikipedia's table stops at 32, so this is the whole PDC list from the same free account as the live scores: one read a day at most,
+// kept in Supabase for every phone. The last good list stands in until a read works
+const RANKS_DOC = "darts/ranks";
+export function ranksOf(x) {
+  const seen = {}, rows = (Array.isArray((x || {}).results) ? x.results : []).filter((r) => r && Number.isInteger(r.position) && r.position > 0 && r.position < 1000 && r.player && typeof r.player.name === "string")
+    .sort((a, b) => a.position - b.position).filter((r) => { const k = fold(r.player.name); return seen[k] ? false : (seen[k] = 1); }).map((r) => ({ r: r.position, n: r.player.name.slice(0, 50) }));
+  return rows.length > 32 ? rows : null;
+}
+async function ranksRead(env, h) {
+  const doc = (await h.get(RANKS_DOC)) || {}, now = Date.now(); if (doc.rows && now - doc.at < 86400000 || now < (doc.next || 0) || !env.DARTS_KEY) return doc;
+  const lv = (await h.get(LIVE_DOC)) || {}; if (lv.day === new Date(now).toISOString().slice(0, 10) && lv.left <= 20) return doc;
+  const next = now + 3600000; await h.put(RANKS_DOC, Object.assign({}, doc, { next }));
+  try {
+    const r = await fetch(BZ + "rankings/?limit=200", { headers: { authorization: "Token " + env.DARTS_KEY.trim(), "user-agent": "SlateSportsApp/4 (sports scores)" }, signal: AbortSignal.timeout(8000) });
+    const rows = r.ok ? ranksOf(await r.json()) : null; if (!rows) return Object.assign({}, doc, { why: "status " + r.status });
+    const out = { rows, at: now }; await h.put(RANKS_DOC, out); return out;
+  } catch (e) { return doc; }
+}
+
 // Results: one read of Wikipedia a minute at most while a session is on, else every 10 minutes; the rankings (?v=rank) every 6 hours.
 // Shared by every phone. Wikipedia turns shared servers away now and then (429), so the last good answer is kept (results a day,
 // rankings a week) and stands in until the next read works
 export async function dartsRoute(url, ctx, h, env) {
   const v = url.searchParams.get("v");
+  if (v === "ranks") { // everyone's world ranking (4.47.0)
+    const c = caches.default, key = new Request("https://slate.cache/darts/ranks1"), hit = await c.match(key); if (hit) return hit;
+    let d = {}; try { d = await ranksRead(env, h); } catch (e) { /* no answer */ }
+    const out = d.rows ? { rows: d.rows, at: new Date(d.at).toISOString() } : { why: d.why || "none" };
+    ctx.waitUntil(c.put(key, stamp(h.json(out), out.why ? 600 : 21600))); return stamp(h.json(out), 300);
+  }
   if (v === "meet") { // two players' past meetings (4.42.0)
     const id = String(url.searchParams.get("id") || ""); if (!/^(q[1-4]|s[12]|f1)$/.test(id)) return h.json({ error: "Which match?" }, 400);
     const c = caches.default, key = new Request("https://slate.cache/darts/meet1/" + id), hit = await c.match(key); if (hit) return hit;
