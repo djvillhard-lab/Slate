@@ -676,3 +676,7 @@ DJ: "Can you attempt to add clips to live feed plays for big plays, game winners
 - Checked on 726 games, 4,618 single-play clips: 4 gained a tag, 1 wrong tag moved to the right play, none lost.
 - Open: whether the long ones (58 s and up) also show the touchdown. ESPN's video host is blocked in cloud sessions, so DJ has to look.
 - 4.42.2 (Dec 31): the missed-kick word "miss" also matched Missouri, Mississippi State and Ole Miss, which dropped their clips. Whole words only now, with "Ole Miss" and "Southern Miss" set aside.
+
+## 4.65.3: college's two-minute timeout
+- ESPN files college's two-minute timeout as "Timeout <team>, clock 02:00". `fsDraw` (159) shows any college timeout at exactly 2:00 of Q2 or Q4 as the small line (32 of them in 24 games).
+- ESPN credits teams with more timeouts than the three they get: 21 times in 24 games a team had more than three in a half, up to eight. So some of its college "team" timeouts are probably TV breaks, and nothing in the data says which. That's why the red box names no team in college.

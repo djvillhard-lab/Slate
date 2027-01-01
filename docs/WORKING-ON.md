@@ -8,4 +8,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 |---|---|---|---|
 | DJ | Live feed: plays still not loading on return | 145-live-feed.js (lines 60-200: delay and polling only), 041-espn-fast.js, 043-delay.js | 2027-01-01 18:32 |
 | DJ | shared: shell.html (the update check only), 220-notifications.js (opening a game on start) | same as above | 2027-01-01 18:32 |
-| DJ | Live feed: college two-minute timeout | 159-feed-stops.js, docs/pages/live-feed.md | 2027-01-01 18:38 |

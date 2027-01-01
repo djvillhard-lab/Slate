@@ -38,6 +38,8 @@
         var c = cards[String(p.id || p.sequenceNumber)], ty = String((p.type || {}).text || ""), tx = String(p.text || "").replace(/\s+/g, " "); if (!c) return;
         // the NFL's "Official Timeout" is its TV break, but after an injury it can be the trainers' time
         if (/^official timeout/i.test(ty)) { var hurt = k && / was injured during the play/i.test(String(ps[k - 1].text || "")); swap(c, hurt ? "\u23f8\ufe0f" : "\ud83d\udcfa", hurt ? "Official timeout" : "TV timeout"); return; }
+        // college's two-minute timeout belongs to neither team, but ESPN files it under one. On the text, so the NFL's ("at 02:00", beside its own two-minute warning) stays as it is
+        if (/^timeout$/i.test(ty) && /^Timeout .+, clock 0?2:00\b/i.test(tx) && /^[24]$/.test(String((p.period || {}).number))) { swap(c, "\u23f1\ufe0f", "Two-minute timeout"); return; }
         // these sit in the play's own text, which ESPN adds to afterwards: behind a delay they wait for the next play, so a result never shows early
         if (fdDelay(g.id) > 0 && k === ps.length - 1) return;
         var rv = fsReview(tx), inj = /#\d+ ([A-Z][A-Za-z]{0,2})\.\s?([^#.(]+?) injured on the play/.exec(tx);   // the NFL's injury note is already on the play's card
