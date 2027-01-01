@@ -61,7 +61,9 @@
     var y0 = 0;
     window.addEventListener("scroll", function () {
       var y = window.scrollY || 0, dy = y - y0; y0 = y;
-      if (y < 24 || dy < -1) btn.classList.remove("fdc-away"); else if (dy > 0 && y > 40) btn.classList.add("fdc-away");
+      // 4.61.6: the bounce at the end of the page isn't a scroll up (the same rule as the bar and Back, 283): it came back alone, on top of See the play
+      var end = y + window.innerHeight >= document.documentElement.scrollHeight - 2, dk = document.querySelector("nav.dock"); if (dk && dk.classList.contains("n3-away")) end = true;
+      if (y < 24 || (dy < -1 && !end)) btn.classList.remove("fdc-away"); else if (dy > 0 && y > 40) btn.classList.add("fdc-away");
     }, { passive: true });
     window.addEventListener("resize", apply);
     if (window.visualViewport) window.visualViewport.addEventListener("resize", apply);

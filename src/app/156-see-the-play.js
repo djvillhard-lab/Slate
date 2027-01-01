@@ -4,7 +4,7 @@
   // the field says what ESPN doesn't give. Nothing is drawn for a formation or another receiver. A text this can't read gets no button.
   // Notes: docs/pages/see-the-play.md. Check on real games: node scripts/seeplay_check.js
   var STP = { open: {}, t0: {}, n: 0 };
-  // one touchdown's play text in parts, or null when there isn't enough to draw (a short text, a run under 10 yards, a lateral or fumble on the way)
+  // one touchdown's play text in parts, or null when there isn't enough to draw (a short text, a lateral or fumble on the way)
   function stpRead(pl) {
     var ty = String((pl.type || {}).text || ""), st = pl.start || {}, y = Number(st.yardsToEndzone), pass = /^Passing Touchdown/i.test(ty);
     if (!pass && !/^Rushing Touchdown/i.test(ty) || !(y >= 1 && y <= 99)) return null;
@@ -18,7 +18,7 @@
       if (m[3] && m[6]) { var n = Number(m[4]); o.cy = m[3].toUpperCase() === m[6].toUpperCase() ? n : 100 - n; }
     } else {
       if (!(m = new RegExp(NM + " (?:scrambles |rush |rushes )?(?:(left|right) (end|tackle|guard)|up the middle|(left|right|middle)) for (\\d+) yards?").exec(t))) return null;
-      o.dir = (m[1] || m[3] || "middle").toLowerCase(); o.gap = m[2] || ""; if (Number(m[4]) !== y || y < 10) return null;
+      o.dir = (m[1] || m[3] || "middle").toLowerCase(); o.gap = m[2] || ""; if (Number(m[4]) !== y) return null;  // 4.61.6 (DJ: "Touchdown didn't get a play dropdown"): every run, short ones too
     }
     o.shot = /\bshotgun\b/i.test(t.slice(0, m.index + 1));
     var goal = /goal/i.test(st.downDistanceText || st.shortDownDistanceText || ""); o.gain = !goal && Number(st.distance) > 0 && Number(st.distance) < y ? Number(st.distance) : 0;
@@ -63,7 +63,7 @@
     var X = o.kind === "pass" ? { left: -17.78, middle: 0, right: 17.78 }[o.dir] : { left: -1, middle: 0, right: 1 }[o.dir] * (o.gap === "end" ? 12 : o.gap === "tackle" ? 4.8 : o.gap === "guard" ? 2.4 : 7.8), wide = Math.abs(X) > 11;
     poly([[-hw, -10], [hw, -10], [hw, 0], [-hw, 0]], { fill: c.def }); poly([[-hw, -10], [hw, -10], [hw, 0], [-hw, 0]], { fill: grad(defs, "ez", { x1: 0, x2: 0, y1: 0, y2: 1 }, [[0, "#000", 0.32], [1, "#000", 0.05]]) });
     var nm = String(c.name || "").toUpperCase().split(""), cv = null; try { cv = document.createElement("canvas").getContext("2d"); cv.font = "900 100px " + getComputedStyle(document.body).fontFamily; } catch (e) { cv = null; }
-    var ww = nm.map(function (ch) { return cv ? cv.measureText(ch).width / 100 : 0.7; }), tot = ww.reduce(function (a, b) { return a + b; }, 0) + Math.max(0, nm.length - 1) * 0.12, sz = Math.min(7, (wide ? 33 : 24) / Math.max(1, tot)), xx = (X > 1 || !X ? -1 : 1) * (wide ? 6 : 13) - tot * sz / 2;
+    var ww = nm.map(function (ch) { return cv ? cv.measureText(ch).width / 100 : 0.7; }), tot = ww.reduce(function (a, b) { return a + b; }, 0) + Math.max(0, nm.length - 1) * 0.12, sz = Math.min(7, (wide ? 33 : 20) / Math.max(1, tot)), xx = (X > 1 || !X ? -1 : 1) * (wide ? 6 : 15) - tot * sz / 2;
     var ink = hexOk(c.defAlt) && hlContrast(c.defAlt, c.def) > 3 ? c.defAlt : hlContrast("#ffffff", c.def) > 2.4 ? "#ffffff" : "#111111";
     nm.forEach(function (ch, j) { if (ch !== " ") paintOn(ch, xx + ww[j] * sz / 2, -5, sz, { fill: ink, "fill-opacity": 0.92 }); xx += (ww[j] + 0.12) * sz; });
     for (y = 5; y < near; y += 5) line(-hw, y, hw, y, { "stroke-opacity": y % 10 ? 0.28 : 0.6, "stroke-width": (y % 10 ? 0.9 : 1.3) * pt(0, y)[2] + 0.15 });

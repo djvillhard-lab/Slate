@@ -5,7 +5,7 @@ Shipped in Web 4.45.0 (Dec 31, 2026). Code: `src/app/156-see-the-play.js`, `src/
 ## What it does
 - A "See the play" button on the last player line of a touchdown card. It opens a tilted night field under the players: throw or run, scorer's photo in the end zone, a strip of two or three numbers.
 - Everything comes from ESPN's play text, already loaded by the feed. No extra request, no Claude.
-- Drawn: touchdown passes, and runs of 10 yards or more. Returns, short runs and bare texts ("Harry Lodge 17 Yd pass from...") get no button.
+- Drawn: touchdown passes and runs of any length (short runs since 4.61.6; DJ, Jan 1: "Touchdown didn't get a play dropdown"). Returns and bare texts ("Harry Lodge 17 Yd pass from...") get no button.
 - An open field stays open when the feed refreshes. The animation plays once per tap, and not at all with Reduce Motion.
 
 ## Decisions (DJ, Dec 31, 2026)
@@ -20,7 +20,9 @@ Shipped in Web 4.45.0 (Dec 31, 2026). Code: `src/app/156-see-the-play.js`, `src/
 - A penalty on the extra-point try can sit in a touchdown's text. Reversed plays use the final ruling (`fdRev`).
 
 ## Check it
-`node scripts/seeplay_check.js <ESPN summary.json>...` prints draw or skip for each touchdown. On Dec 31: 64 games, 319 touchdowns, 187 drawn; the skips were runs under 10 yards and bare texts.
+`node scripts/seeplay_check.js <ESPN summary.json>...` prints draw or skip for each touchdown. On Dec 31: 64 games, 319 touchdowns, 187 drawn; the skips were runs under 10 yards and bare texts. With short runs (Jan 1): 302 of 321; the 19 skips are bare texts.
 
 ## Open
 - NFL catch spot: nflverse has air yards, but whether it lands within a day isn't proven.
+- The round Focus button (`289-feed-compact.js`) hides and returns with Back, so the bounce at the page's end doesn't put it on top of the button. Anyone scrolling up mid-page can still have it over a card for a moment.
+- Player lines (`fdThen`, 144): ESPN's box score can miss a passing touchdown its plays have (Carr to Flanagan, Jan 1). The plays win when each counted touchdown is a play ESPN scored.

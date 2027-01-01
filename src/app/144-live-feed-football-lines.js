@@ -18,7 +18,7 @@
       if (i === n - 8) early = Object.assign({}, now);
       var pid = String(pl.id || pl.sequenceNumber || ""), ty = String((pl.type || {}).text || ""), off = String(((pl.start || {}).team || {}).id || ""), def = tids.filter(function (t) { return t !== off; })[0] || "";
       if (!pid || at[pid]) return;
-      var add = function (P, c, o) { if (!P) return; var v = Object.assign({}, (now[P.id] || {})[c]); Object.keys(o).forEach(function (k) { v[k] = (v[k] || 0) + o[k]; }); now[P.id] = Object.assign({}, now[P.id]); now[P.id][c] = v; };
+      var add = function (P, c, o) { if (!P) return; if (o.td) o.sure = pl.scoringPlay && /Touchdown/i.test(ty) ? o.td : 0; var v = Object.assign({}, (now[P.id] || {})[c]); Object.keys(o).forEach(function (k) { v[k] = (v[k] || 0) + o[k]; }); now[P.id] = Object.assign({}, now[P.id]); now[P.id][c] = v; };
       var tx = fdPre(String(pl.text || "").replace(/\s*\*\* Injury Update:.*?returned to the game\./g, " ").replace(/\(Original Play:.*$/i, "")).replace(/^\s*\(\d{1,2}:\d\d\)\s*/, "").replace(/\s+/g, " ").replace(/^ ?(\([^)]*\) ?)+/, "");
       if (!/no play|nullified|^Kneel down|pass incomplete, Spike/i.test(tx) && !/^(Timeout|Official|End|Two-min)/i.test(ty)) {
         var main = tx.split(/\bPENALTY\b|TWO-POINT|\bkick attempt\b|(?:#\d+ \S+ )?(?:pass|rush) attempt\b/)[0], yd = function (s) { var y = /\bfor (?:(loss of )?(-?\d+) yards?( loss)?|no gain)/.exec(s); return y ? (+y[2] || 0) * (y[1] || y[3] ? -1 : 1) : null; };
@@ -55,15 +55,18 @@
     // One number is used only if its count matches the box score (live: the box may trail the last 8 plays). Yards that don't add up are left out of
     // the line; a wrong count of throws, carries, catches, touchdowns or kicks leaves that whole part out.
     var fit = function (P, c, k, v) { var g = function (o) { return ((o[P.id] || {})[c] || {})[k] || 0; }, hi = g(now), lo = live ? g(early) : hi, b = parseFloat(v) || 0; return b >= Math.min(lo, hi) - 0.01 && b <= Math.max(lo, hi) + 0.01; };
+    // 4.61.6 (DJ: Carr and Flanagan lost their lines): ESPN's box score can miss a passing touchdown its own plays have ("1 rec, 3 yds, 0 TD" on a
+    // touchdown catch). When every touchdown counted is one ESPN scored as a touchdown, the plays win over a box score with fewer.
+    var fitTd = function (P, c, v) { var x = (now[P.id] || {})[c] || {}; return fit(P, c, "td", v) || !!x.td && x.sure === x.td && (parseFloat(v) || 0) < x.td; };
     return function (pid, P, first) {
       var o = (at[pid] || {})[P.id], b = P.st || {}, st = {}; if (!at[pid] || !P.id) return ""; o = o || {};
       var pair = function (v) { return String(v || "0/0").split("/"); }, x, y, n0 = function (v) { return v || 0; };
       x = o.passing || {}; y = b.passing || {}; var ca = pair(y["C/ATT"]);
-      if (fit(P, "passing", "cmp", ca[0]) && fit(P, "passing", "att", ca[1]) && fit(P, "passing", "td", y.TD) && fit(P, "passing", "int", y.INT)) st.passing = { "C/ATT": n0(x.cmp) + "/" + n0(x.att), YDS: fit(P, "passing", "yds", y.YDS) ? n0(x.yds) : null, TD: n0(x.td), INT: n0(x.int) };
+      if (fit(P, "passing", "cmp", ca[0]) && fit(P, "passing", "att", ca[1]) && fitTd(P, "passing", y.TD) && fit(P, "passing", "int", y.INT)) st.passing = { "C/ATT": n0(x.cmp) + "/" + n0(x.att), YDS: fit(P, "passing", "yds", y.YDS) ? n0(x.yds) : null, TD: n0(x.td), INT: n0(x.int) };
       x = o.rushing || {}; y = b.rushing || {};
-      if (fit(P, "rushing", "car", y.CAR) && fit(P, "rushing", "td", y.TD)) st.rushing = { CAR: n0(x.car), YDS: fit(P, "rushing", "yds", y.YDS) ? n0(x.yds) : null, TD: n0(x.td) };
+      if (fit(P, "rushing", "car", y.CAR) && fitTd(P, "rushing", y.TD)) st.rushing = { CAR: n0(x.car), YDS: fit(P, "rushing", "yds", y.YDS) ? n0(x.yds) : null, TD: n0(x.td) };
       x = o.receiving || {}; y = b.receiving || {};
-      if (fit(P, "receiving", "rec", y.REC) && fit(P, "receiving", "td", y.TD)) { st.receiving = { REC: n0(x.rec), YDS: fit(P, "receiving", "yds", y.YDS) ? n0(x.yds) : null, TD: n0(x.td) }; if (y.TGTS != null && fit(P, "receiving", "tgt", y.TGTS)) st.receiving.TGTS = n0(x.tgt); }
+      if (fit(P, "receiving", "rec", y.REC) && fitTd(P, "receiving", y.TD)) { st.receiving = { REC: n0(x.rec), YDS: fit(P, "receiving", "yds", y.YDS) ? n0(x.yds) : null, TD: n0(x.td) }; if (y.TGTS != null && fit(P, "receiving", "tgt", y.TGTS)) st.receiving.TGTS = n0(x.tgt); }
       if (fit(P, "sacks", "n", (b.defensive || {}).SACKS)) st.defensive = { SACKS: n0((o.sacks || {}).n) };
       if (fit(P, "interceptions", "int", (b.interceptions || {}).INT)) st.interceptions = { INT: n0((o.interceptions || {}).int) };
       x = o.kicking || {}; y = b.kicking || {}; var fg = pair(y.FG), xp = pair(y.XP);
