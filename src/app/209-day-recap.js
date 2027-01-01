@@ -25,6 +25,7 @@
     r.appendChild(f); m.appendChild(el("b", null, x.name)); m.appendChild(el("p", null, x.line)); m.appendChild(el("p", "drc-w", [dvLgName(x.lg), dvShort(x.team), x.result + (x.opp ? " vs " + x.opp : "")].join(" · "))); r.appendChild(m); return r;
   }
   function dvRecap(wrap, top) {
+    if (top) try { cuCard(wrap); } catch (e) { console.error(e); }   // Catch Up stories lead the page (293-catch-up.js, Slate Labs)
     var R = drcGet(); if (!R || R.top !== top) return false;
     var d = R.doc, key = "recap-" + R.day, open = !!dv.open[key], hid = !state.showScores && !open, c = dvCard("grp drc"), p = dvPart(c), gs = (d.games || []).filter(function (x) { return x && x.ev && x.text; }), st = (d.stars || []).filter(function (x) { return x && x.name && x.line; });
     p.appendChild(dvHead("all", null, fmtDate(R.day, { weekday: "long", month: "long", day: "numeric" }), "Day recap", "gold"));

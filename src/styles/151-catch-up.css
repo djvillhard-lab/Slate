@@ -1,0 +1,57 @@
+/* ===== Catch Up stories (4.46.0, Slate Labs; 293-catch-up.js) ===== */
+.cu-card { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.cu-card h3 { margin: 0; font-size: 22px; font-weight: 800; font-stretch: 108%; line-height: 1.1; }
+.cu-card > p { margin: -4px 0 0; color: var(--muted); font-size: 15px; }
+.cu-card .dv-btn { flex: none; min-height: 48px; font-size: 16px; font-weight: 800; }
+.cu-duos { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 6px; }
+.cu-duos span:not(.badge):not(.badge *) { display: flex; align-items: center; justify-content: center; gap: 2px; min-height: 42px; border-radius: 8px; background: color-mix(in srgb, var(--raise) 70%, transparent); }
+html.cu-on, html.cu-on body { overflow: hidden; }
+.cu { position: fixed; inset: 0; z-index: 8900; background: var(--bg); color: var(--ink); overflow: hidden; touch-action: none; outline: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; --top: env(safe-area-inset-top, 0px); --ft: calc(60px + max(12px, env(safe-area-inset-bottom, 0px))); }
+.cu-st { position: absolute; inset: 0 0 var(--ft); display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
+.cu-bars { position: absolute; top: calc(var(--top) + 8px); left: 12px; right: 12px; display: flex; gap: 4px; pointer-events: none; }
+.cu-bars > i { flex: 1; height: 3px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 28%, transparent); overflow: hidden; }
+.cu-bars i i { display: block; height: 100%; background: var(--ink); transform: scaleX(0); transform-origin: 0 0; }
+.cu-hd { position: absolute; top: calc(var(--top) + 18px); left: 12px; right: 84px; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; pointer-events: none; }
+.cu-hd > * { background: var(--card); border-radius: 4px; padding: 3px 7px; }
+.cu-hd > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cu-tx { position: relative; padding: 0 16px 12px; }
+.cu-tx h2 { margin: 0; font-size: 26px; font-weight: 800; font-stretch: 102%; line-height: 1.1; text-wrap: balance; overflow-wrap: break-word; }
+.cu-tx p { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
+.cu-tx .cu-k { margin: 0 0 5px; font-weight: 700; }
+/* the photo ends where the words begin, whatever the text size */
+.cu-ph, .cu-who { flex: 1 1 0; min-height: 0; position: relative; overflow: hidden; margin-bottom: -40px; background: linear-gradient(115deg, color-mix(in srgb, var(--c1) 70%, var(--bg)), color-mix(in srgb, var(--c2, var(--c1)) 70%, var(--bg))); }
+.cu-ph::after, .cu-who::after { content: ""; position: absolute; inset: auto 0 0; height: 110px; background: linear-gradient(transparent, var(--bg) 85%); }
+.cu-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.cu-ph:not(.big):not(.no) img { inset: calc(var(--top) + 48px) 0 auto; height: auto; max-height: calc(100% - var(--top) - 48px); aspect-ratio: 16 / 9; }
+.cu-ph.no { display: flex; align-items: center; justify-content: center; gap: 40px; }
+.cu-ph.no > .badge { scale: 2.4; }
+.cu-who { background: linear-gradient(160deg, var(--c1), color-mix(in srgb, var(--c1) 30%, var(--bg)) 90%); margin-bottom: -14px; }
+.cu-who::after { height: 60px; }
+.cu-who img { position: absolute; bottom: 0; left: 50%; translate: -50% 0; max-height: 80%; max-width: 100%; }
+.cu-sc { margin-top: 12px; border-top: 1px solid var(--line); }
+.cu-sc > div { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 17px; }
+.cu-sc > div + div { border-top: 1px solid var(--hair); }
+.cu-sc b { flex: 1; min-width: 0; font-weight: 800; }
+.cu-sc strong { font-size: 30px; line-height: 1; font-weight: 800; font-stretch: 66%; }
+.cu-sc .lo b, .cu-sc .lo strong { color: var(--muted); }
+.cu-st.clip { justify-content: flex-start; padding-top: calc(var(--top) + 52px); }
+.cu-v { flex: 0 1 auto; width: 100%; aspect-ratio: 16 / 9; min-height: 120px; position: relative; background: #000; margin-bottom: 14px; }
+.cu-v video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.cu-st.clip .cu-tx { flex: none; }
+.cu-no { position: absolute; inset: auto 0 12px; margin: 0; text-align: center; color: #fff; font-size: 14px; font-weight: 700; }
+.cu-a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-size: 15px; font-weight: 800; text-decoration: none; }
+.cu-n { margin-top: 12px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-block: 1px solid var(--line); text-align: center; }
+.cu-n div { padding: 9px 4px; } .cu-n div + div { border-left: 1px solid var(--hair); }
+.cu-n b { display: block; font-size: 32px; line-height: 1; font-weight: 800; font-stretch: 66%; } .cu-n span { font-size: 13px; color: var(--muted); font-weight: 700; }
+.cu-st.wait { align-items: center; justify-content: center; color: var(--muted); }
+.cu-st.end { justify-content: center; overflow-y: auto; }
+.cu-x { display: flex; align-items: center; gap: 6px; padding: 10px 0; border-top: 1px solid var(--hair); } .cu-x:first-of-type { margin-top: 12px; }
+.cu-x > span:not(.badge) { flex: 1; min-width: 0; margin-left: 4px; } .cu-x b { display: block; font-weight: 800; font-size: 15px; } .cu-x small { display: block; color: var(--muted); font-size: 12px; } .cu-x strong { font-size: 15px; white-space: nowrap; }
+.cu-st.end .dv-btn { width: 100%; margin-top: 12px; min-height: 48px; }
+.cu-ft { position: absolute; left: 0; right: 0; bottom: 0; height: var(--ft); padding: 8px 12px 0; display: flex; align-items: flex-start; gap: 6px; }
+.cu-b { flex: none; min-height: 44px; padding: 0 13px; border-radius: 999px; border: 1px solid var(--lg-edge); background: var(--lg-fill); box-shadow: var(--lg-hi); color: var(--ink); font-size: 14px; font-weight: 800; white-space: nowrap; }
+.cu-b[hidden] { display: none; }
+.cu-dots { flex: 1; min-width: 0; display: flex; justify-content: center; }
+.cu-dots button { flex: 0 1 24px; min-width: 0; height: 44px; padding: 0; border: 0; background: none; display: grid; place-items: center; }
+.cu-dots i { max-width: 65%; width: 7px; height: 7px; border-radius: 9px; background: color-mix(in srgb, var(--ink) 28%, transparent); } .cu-dots .was i { background: var(--muted); } .cu-dots .on i { width: 14px; background: var(--accent); }
+#l5-set > .l5-set-r:has(#cu-sw) { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--hair); }

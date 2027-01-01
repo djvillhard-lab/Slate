@@ -6,6 +6,14 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.47.0 (Dec 31, 2026)
+TestFlight: 4.41.1, no new build (web only)
+
+What's new: Catch Up stories, in Slate Labs for now (DJ asked for something to do when no games are on). Only DJ's account sees it.
+- Turn it on in Settings > Look and text size > Slate Labs. A Catch up card then sits on top of Explore once two games are over.
+- Each finished game plays like a story: the final score, up to three big plays as video, then the best player by Box Office. Tap for the next one, hold to pause, swipe sideways for another game, swipe down to close.
+- It picks up where you left off, and ends with the next day's big games. Clips start with the sound off; one tap turns it on and it stays on.
+
 ## 4.46.0 (Dec 31, 2026)
 TestFlight: 4.41.1, no new build (web only)
 
