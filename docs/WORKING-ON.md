@@ -6,3 +6,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
+| DJ | Stats page: compare players | `138-stats-page.js`, new `139-compare.js`, `worker/lgstats.js`, `docs/pages/stats.md` | 2027-01-01 16:16 |
