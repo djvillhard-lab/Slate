@@ -12,8 +12,8 @@ import { friendsOf } from "./friends.js";
 //       { v, day, at, games: [{ ev, lg, away, home, aa, ha, ac, hc, ak, hk, ar, hr, start, tv, soc, fav?, pts?, tot?, tag? }], mu }
 //       The Game of the day (gotd on slates/<day>) is always one of the five, whatever its spread: gd on the game = why it was picked, gdid on
 //       the list = the pick last looked at (4.6.0). No game has gd when the pick was already under way or is in a league Make Picks doesn't have.
-//       A Manchester United game is always on the list, over and above DAY_MAX, with tag "Biggest club in the world" (mu = its event, or "none").
-//       Every College Football Playoff game is on it too, even past DAY_MAX (po = their events, or "none").
+//       A Manchester United game is always on the list, as one of the five (4.53.4), with tag "Biggest club in the world" (mu = its event, or "none").
+//       College Football Playoff games come first, whatever their spread (po = the day's events, or "none"). Never more than DAY_MAX games.
 //   users/play-<Monday>         the week's picks and finals
 //       picks: { "<user>|<event>|<kind>": { u, n, ev, lg, k: win|cov|ou (live = a 3.202.0 live call), s, at, st, aa, ha, f?, pts?, t?, w? } }
 //              { "<user>|lock|<day>": { u, n, k: "lock", ev, lg, day, at, st } }   that person's lock for the day: picks on that game pay double
@@ -129,6 +129,19 @@ async function gotdOf(env, day) {
   return p && (!p.id || p.g) ? p : null;   // g: the game's facts, with ESPN's event number
 }
 
+// back down to five (DJ, Jan 1, 2027: "just 5 picks always, never more"): the smallest game nobody has picked and that hasn't started comes off, never one
+// that keeps its spot. With none of those, whatever this ask added comes back off, so a pick someone made is never lost
+const LG_SIZE = { nfl: 5, ucl: 6, nba: 3, ncaaf: 3, ncaam: 2, nhl: 2, mlb: 2, epl: 4 };   // as in bigGames; the Premier League with a usual pair of sides
+async function trim(env, doc, day, now, keeps, was) {
+  let picked = null;
+  try { const p = NEW + weekKey(Date.parse(day + "T18:00:00Z")); picked = new Set(Object.values(((await readDocs(env, byPath([p])))[p] || {}).picks || {}).map((x) => String((x && x.ev) || ""))); } catch {}   // couldn't read: nothing old comes off
+  const size = (g) => (LG_SIZE[g.lg] || 1) + (g.ak && g.hk ? 4 : g.ak || g.hk ? 2 : 0) - (g.pts || 0) / 100;
+  const off = picked ? doc.games.filter((g) => was.has(g.ev) && !keeps(g) && !picked.has(g.ev) && Date.parse(g.start) > now).sort((a, b) => size(a) - size(b)) : [];
+  const late = doc.games.filter((g) => !was.has(g.ev)).reverse();
+  for (const g of off.concat(late)) { if (doc.games.length <= DAY_MAX) break; doc.games = doc.games.filter((x) => x !== g); }
+  return !!picked;
+}
+
 // the day's list: made the first time a phone asks after the morning write-up, then only ever added to
 export async function daySlate(env, day, now, { getDoc, putDoc }) {
   const path = "newsdeep/play-day-" + day, doc = (await getDoc(env, path)) || { v: 1, day, at: "", games: [] };
@@ -151,14 +164,16 @@ export async function daySlate(env, day, now, { getDoc, putDoc }) {
       if (muNew) await putDoc(env, path, doc);
     }
   }
-  const full = doc.games.filter((g) => !g.tag).length >= DAY_MAX && doc.games.every((g) => g.lined || Date.parse(g.start) <= now);
+  const full = doc.games.length >= DAY_MAX && doc.games.every((g) => g.lined || Date.parse(g.start) <= now);
   if (doc.at && now - Date.parse(doc.at) < 4 * 60000) return doc;
   // read on every ask, so a Game of the day changed after the list went out moves the featured spot: every listed game stays
   const gp = day >= GOTD_FROM ? await gotdOf(env, day) : null, pick = gp && (gp.id || "none") !== doc.gdid ? gp : null;
   // DJ, Jan 1, 2027: "this is cfp so all three should be included". BYU at Georgia was left off for its 17.5-point spread. Every College Football
-  // Playoff game still to start goes on, whatever its spread and even past DAY_MAX. Looked up once a day, in December and January only
+  // Playoff game still to start goes on, whatever its spread. Then, the same day: "Still want just 5 picks always, never more", so they take the place of
+  // other games (trim, below), and past five the biggest go on. Looked up once a day, in December and January only
   const po = doc.po ? null : /-(12|01)-/.test(day) ? await cfpGames(day) : [];   // null here: settled already, or ESPN couldn't be read (the next ask tries again)
-  if (full && !pick && !po) return doc;
+  if (full && !pick && !po && doc.games.length <= DAY_MAX) return doc;
+  const was = new Set(doc.games.map((g) => g.ev));
   const wire = (await getDoc(env, "newsdeep/" + day + "-w-wire")) || {}, have = {}; doc.games.forEach((g) => { have[g.ev] = 1; });
   // 3.208.0: Claude's own five for the day come first (wire.picks, chosen for a mix of sports and leagues); the theme's games and the previews only fill what is left
   // 3.268.6 (DJ, Dec 19: "How are the games for picks chosen? Seem different than explore pages big games of the day ... tighten up"):
@@ -176,7 +191,7 @@ export async function daySlate(env, day, now, { getDoc, putDoc }) {
     if ((g.pts || SOCCER(g.lg)) && g.tot && g.wa) g.lined = 1;
   }
   // until the Game of the day is picked, one of the five spots waits for it; from 9 AM the list no longer waits
-  const short = () => doc.games.filter((g) => !g.tag).length < DAY_MAX - (day >= GOTD_FROM && !doc.gdid && ctHour < 9 ? 1 : 0), last = [];
+  const short = () => doc.games.length < DAY_MAX - (day >= GOTD_FROM && !doc.gdid && ctHour < 9 ? 1 : 0), last = [];
   // the spread that keeps a game for last: a mismatch's, or 99 for football and basketball with no spread posted yet. 0: fine now
   const wait = (lg, line) => (!tight ? 0 : mismatch(lg, line) ? Number(line.pts) : /football|basketball/.test(PATHS[lg]) && !(line && line.pts != null) ? 99 : 0);
   // one candidate: checked with ESPN and put on the list. how: "named" (the write-up's), "fill" (the next biggest close game), "last" (whatever is left)
@@ -199,15 +214,18 @@ export async function daySlate(env, day, now, { getDoc, putDoc }) {
     if (can && !find()) { looks++; const e = await espnGame(c.lg, c.ev); if (e) { have[c.ev] = 1; await add(c, "gotd", e); } else read = false; }   // ESPN couldn't be read: the next ask tries again
     if (read) { doc.games.forEach((g) => { delete g.gd; delete g.gn; delete g.gs; }); const g = can && find(); if (g) { g.gd = pick.why || "pick"; if (c.note) g.gn = String(c.note).slice(0, 120); if (c.stage) g.gs = String(c.stage).slice(0, 60); } doc.gdid = pick.id || "none"; }   // gn, gs: what the game is (its name and round), for the reason shown
   }
+  // the games that always keep their spot: the Game of the day, United, and the playoff games
+  const must = new Set(String(doc.po || "").split(" ").concat((po || []).map((c) => c.ev))), keeps = (g) => !!(g.gd || g.tag || must.has(g.ev));
   if (po) {
-    let read = true;
-    for (const c of po) {
-      if (have[c.ev]) continue;
+    const size = (c) => c.w - (c.sp || 0) / 100, cap = DAY_MAX - (!doc.gdid && ctHour < 9 ? 1 : 0); let read = true;   // ranks and TV, a tie to the closer spread; a spot waits for the Game of the day
+    for (const c of po.filter((c) => !have[c.ev] && c.status === "not started" && Date.parse(c.start) > now).sort((a, b) => size(b) - size(a))) {
+      if (doc.games.filter(keeps).length >= cap) { if (cap < DAY_MAX) read = false; break; }
       looks++; const e = await espnGame(c.lg, c.ev); if (!e) { read = false; continue; }
       have[c.ev] = 1; await add(c, "playoff", e);
     }
     if (read) doc.po = po.map((c) => c.ev).join(" ") || "none";
   }
+  if (doc.games.length > DAY_MAX && !(await trim(env, doc, day, now, keeps, was)) && po) delete doc.po;   // the picks couldn't be read: the next ask tries the playoff games again
   // DJ, Dec 29, 2026 (picked "Both Make Picks and Suggestions" on a card): the day's big games, the same list Explore shows (slates/big,
   // scripts/slates.py), come before the write-up's. Only once today's list is settled. A lopsided one, or a football or basketball game
   // with no spread yet, waits (add's "fill"), so it goes on only when nothing closer is left

@@ -6,6 +6,12 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.53.4 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+- Make Picks (DJ: "Still want just 5 picks always, never more"): a day's list is five games, never more. College Football Playoff games get their spots first, whatever the spread, and on a day with more than five of them the biggest get in.
+- The Game of the day, a Manchester United game and playoff games now take a spot from the smallest game instead of adding one. A game someone has already picked is never taken off.
+
 ## 4.53.3 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 - Baseball Live feed: every play now shows the batter's and pitcher's stats as they stood right after it, like "3-4, HR, 5 RBI" or "4.1 IP, 2 K, 60 pitches", live or finished. Before, a past play only had stats if your feed was open when it happened.
