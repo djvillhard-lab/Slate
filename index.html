@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<!-- Built by build.py from src/. Don't edit this file: edit src/, then run python3 build.py (sha db34c0fdec82) -->
+<!-- Built by build.py from src/. Don't edit this file: edit src/, then run python3 build.py (sha 2a32721d0cee) -->
 <html lang="en" data-look="dark">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-kLasNc05K711sdyv4zFVPtMrOZuAvbgkE9xoS/0MtmQ=' 'sha256-rN1DBFf/TLMdR7RC0ZWlMbL63OldXn1PiGblSbVnFgs=' 'sha256-VnyLYSuhXG2nQwlnyVCa7bPrTRcta6CYeBYTrtnDqJ8=' 'sha256-Ok2ZgLuRCwuxIeyjvlWq6BSAE26pSWFIKnfg9pxQbF0=' 'sha256-WsmwAQQdjUos0qpXeuGgILnGV5tRw6ECouPFsxg/z8g=' 'sha256-pKfPxEg12ygoUPnO7dY4Uj25pnxvSJaYpINpwzsSdqk=' 'sha256-EmT+DNd0aav8fY/eXkVJsvmZwclIjcrd2iSBULmin0s=' 'sha256-ZJ5JxGESzvy82ztzxh8bEH8jGEn7Ko9joZwUlZCx7rQ=' 'sha256-v964IA5d1FSojgVIgYy9yGUc7ltjYhvCF972ZM7KK8Y='">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-kLasNc05K711sdyv4zFVPtMrOZuAvbgkE9xoS/0MtmQ=' 'sha256-rN1DBFf/TLMdR7RC0ZWlMbL63OldXn1PiGblSbVnFgs=' 'sha256-NHoxAASuoPircpjQzqdadusG6lBTOSZumgBgxURxNxQ=' 'sha256-Wiuh1Uh0SecRt8F78SygHirrpIF9/rQyt4oKq0UhDP8=' 'sha256-WsmwAQQdjUos0qpXeuGgILnGV5tRw6ECouPFsxg/z8g=' 'sha256-pKfPxEg12ygoUPnO7dY4Uj25pnxvSJaYpINpwzsSdqk=' 'sha256-EmT+DNd0aav8fY/eXkVJsvmZwclIjcrd2iSBULmin0s=' 'sha256-ZJ5JxGESzvy82ztzxh8bEH8jGEn7Ko9joZwUlZCx7rQ=' 'sha256-OPbRfyyO3N0Mm5AL8w/KpUNtR+xWUZeBHxxUutQ6jm4='">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#121821">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -105,8 +105,8 @@ var known=(function(){try{return localStorage.getItem("slate-user");}catch(e){re
 if(!w||!w.wrong)return;forgetInApp();try{localStorage.removeItem("slate-pass");localStorage.removeItem("slate-user");}catch(e){}try{sessionStorage.setItem("slate-gate-msg","That passcode didn't work. Check it and try again.");}catch(e){}location.reload();});if(!known)ready=Promise.race([check,new Promise(function(res){setTimeout(res,6000);})]);}else{try{localStorage.removeItem("slate-user");}catch(e){}}
 var db={doc:doc,collection:function(c){return{doc:function(id){return doc(c+"/"+id);}};}};var user={id:function(){return Promise.resolve("dj");},isOwner:function(){return Promise.resolve(!!pass());}};window.claude={use:function(k){return ready.then(function(){return k==="db"?db:k==="user"?user:null;});}};})();
 </script>
-<script>window.SLATE_CHANGES = "## 4.73.0 (Jan 1, 2027)\nTestFlight: 4.52.0, no new build (web only)\n\nSoccer Live feed: quiet lines between plays (DJ's pick, the third of five soccer ideas).\n- One small line where something was going on between two cards: \"Leeds: 14 passes in a row\", \"Third tackle by Garner\", \"Fifth clearance by Tarkowski\".\n- Never more than one between two plays, about 14 a match. They follow your delay, and the Scoring view leaves them out.\n\n";</script>
-<script>window.SLATE_BUILD = "20270101144159";
+<script>window.SLATE_CHANGES = "## 4.74.0 (Jan 1, 2027)\nTestFlight: 4.52.0, no new build (web only)\n\nSoccer Live feed: a shot map (DJ's pick, the fourth of five soccer ideas).\n- Tap Stats: every shot is on one pitch under the numbers, each team's on its own side. Goals get a ball, shots on target are filled, misses and blocks are hollow.\n- Tap a shot to go to its play, even one further down than the page shows.\n- It follows your delay. Shootout kicks and own goals aren't on it.\n\n";</script>
+<script>window.SLATE_BUILD = "20270101144315";
 window.SLATE_PANE = (function () { try { var m = /[?&]pane=([ab])\b/.exec(location.search); return m && window.parent !== window ? m[1] : ""; } catch (e) { return ""; } })();
 (function () {
   var last = 0;
@@ -228,7 +228,7 @@ html body .fd-filt .cf-tab.fd3-tab{display:inline-flex;align-items:center;gap:6p
 html.cu-on,html.cu-on body{overflow:hidden}.cu{position:fixed;inset:0;z-index:8900;background:var(--bg);color:var(--ink);overflow:hidden;touch-action:none;outline:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;--top:env(safe-area-inset-top,0px);--cut:12px;--ft:calc(60px + max(12px,env(safe-area-inset-bottom,0px)))}.cu-st{position:absolute;inset:0 0 var(--ft);display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}.cu-bars{position:absolute;top:calc(var(--top) + 8px);left:12px;right:var(--cut);display:flex;gap:4px;pointer-events:none}.cu-bars>i{flex:1;height:3px;border-radius:3px;background:color-mix(in srgb,var(--ink) 28%,transparent);overflow:hidden}.cu-bars i i{display:block;height:100%;background:var(--ink);transform:scaleX(0);transform-origin:0 0}.cu-hd{position:absolute;top:calc(var(--top) + 16px);height:44px;left:12px;right:calc(var(--cut) + 76px);display:flex;align-items:center;gap:8px;font-size:1.4rem;font-weight:700;pointer-events:none}.cu-hd>*{background:var(--card);border-radius:4px;padding:3px 7px}.cu-hd>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cu-tx{position:relative;padding:0 16px 12px}.cu-tx h2{margin:0;font-size:2.6rem;font-weight:800;font-stretch:102%;line-height:1.1;text-wrap:balance;overflow-wrap:break-word}.cu-tx p{margin:6px 0 0;color:var(--muted);font-size:1.5rem}.cu-tx .cu-k{margin:0 0 5px;font-weight:700}.cu-st.clip{justify-content:flex-start;padding-top:calc(var(--top) + 66px)}.cu-v{flex:0 1 auto;width:100%;aspect-ratio:16 / 9;min-height:120px;position:relative;background:#000;margin-bottom:14px}.cu-v video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}.cu-st.clip .cu-tx{flex:none}.cu-no{position:absolute;inset:auto 0 12px;margin:0;text-align:center;color:#fff;font-size:1.4rem;font-weight:700}.cu-ft{position:absolute;left:0;right:0;bottom:0;height:var(--ft);padding:8px 12px 0;display:flex;align-items:flex-start;gap:6px}.cu-b{flex:none;min-height:44px;padding:0 13px;border-radius:999px;border:1px solid var(--lg-edge);background:var(--lg-fill);box-shadow:var(--lg-hi);color:var(--ink);font-size:1.4rem;font-weight:800;white-space:nowrap}.cu-b[hidden]{display:none}.bp-th{display:block;aspect-ratio:16 / 9;border-radius:8px;overflow:hidden;background:var(--raise)}.bp-th img{display:block;width:100%;height:100%;object-fit:cover}.cu-tx .bp-why{margin-top:8px;color:var(--ink);font-size:1.7rem;font-weight:700}.cu-tx .bp-fin{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);color:var(--ink)}.bp-fin i{font-style:normal;color:var(--muted)}.bp-fin b{font-weight:800}.bp-fin>span:last-child{color:var(--muted);margin-left:auto}.bp-gap{flex:1}.bp .cu-b:disabled{opacity:.5}.cu-b.bp-next{background:var(--accent-fill);color:var(--on-accent,#fff);border-color:transparent}.bp-heart[aria-pressed="true"]{color:var(--accent)}.cu-st.list{justify-content:flex-start;overflow-y:auto;touch-action:pan-y;top:calc(var(--top) + 66px)}.cu:has(.cu-st.list){touch-action:pan-y}.bp-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--hair)}.cu-tx>p + .bp-row{margin-top:12px}.bp-row button{border:0;background:none;color:inherit;padding:0;text-align:left;font:inherit}.bp-w{flex:0 0 96px}.bp-t{flex:1;min-width:0;min-height:54px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;column-gap:10px}.bp-t b{font-size:1.5rem;font-weight:800;line-height:1.2;overflow-wrap:break-word}.bp-t small{grid-column:1;color:var(--muted);font-size:1.3rem;margin-top:2px}.bp-n{flex:none;width:36px;height:36px;border-radius:99px;display:grid;place-items:center;border:2px solid var(--line);font-size:1.8rem;font-weight:800;font-stretch:75%}.bp-t .bp-n{grid-column:2;grid-row:1 / span 2;align-self:center}.bp-row.on .bp-n,.bp-row.res:nth-of-type(1)>.bp-n{background:var(--accent-fill);border-color:transparent;color:var(--on-accent,#fff)}.bp-row.res>.bp-n{width:30px;height:30px;font-size:1.6rem}.bp-x{position:absolute;top:calc(var(--top) + 16px);right:var(--cut)}html[data-native].side-col:not(.duo) .cu{--cut:72px}html.open-duo:not(.pn-left) .cu:not(#_){--cut:calc(16px + max(84px,var(--strip-w,0px),var(--pn-isl,0px)))}@media (orientation:portrait){html.open-duo:not(.pn-left) .cu:not(#_){--cut:12px}}html.duo-split[data-native]:not(.duo):not(.open-duo) .cu:not(#_){--cut:92px}.cu-hd>h2{margin:0;padding:0;background:none;font-size:min(24px,5.8vw);font-weight:800;font-stretch:102%;line-height:1.1}.bp .cu-b{font-size:min(14px,3.5vw);padding:0 min(13px,3vw)}.bp .cu-v,.bp .cu-v video{pointer-events:auto;touch-action:auto}.bp-w{flex-basis:112px}.bp-row{align-items:flex-start}.bp-row>.bp-n{align-self:center}.bp-w .bp-th{position:relative}.bp-th.no{display:flex;align-items:center;justify-content:center;gap:6px}.bp-pl{position:absolute;right:6px;bottom:6px;width:24px;height:24px;border-radius:99px;background:rgba(0,0,0,.62)}.bp-pl::after{content:"";position:absolute;inset:7px 6px 7px 8px;background:#fff;clip-path:polygon(0 0,100% 50%,0 100%)}.bp-t .bp-n{grid-row:1 / span 4}.bp-tell{font-weight:700}.bp-t small.bp-tell{color:var(--ink)}.bp-t small.bp-pts{color:var(--accent);font-weight:700}.bp-h{margin:16px 0 6px;font-size:1.5rem;font-weight:800}
 .fd-list>.fs-line{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 6px;margin:0;padding:1px 4px;min-width:0;font-size:1.2rem;line-height:1.35;color:var(--muted);text-align:center}.fs-line::before,.fs-line::after{content:"";flex:1 1 12px;min-width:12px;height:1px;background:var(--hair)}.fs-line>b{font-weight:600;min-width:0;max-width:76%;overflow-wrap:anywhere}.fs-line>.fs-w{color:var(--dim);font-variant-numeric:tabular-nums}
 .fd-list>.ff-note{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 6px;margin:0;min-height:44px;font-size:1.4rem;color:var(--muted)}.ff-note>.ff-seg{display:flex;flex:0 1 auto;padding:3px;gap:2px}.ff-note>.ff-seg button{position:relative;height:auto;min-height:32px;padding:0 7px;font-size:1.3rem;white-space:nowrap}.ff-note>.ff-seg button::after{content:"";position:absolute;inset:-6px 0}.ff-note>.ff-all{min-height:44px;margin-left:auto;padding:0 2px;border:0;background:none;color:var(--accent);font:inherit;font-size:1.3rem;font-weight:700;white-space:nowrap}.fd-bar>.fd-dlw{margin-left:auto}html.in-pane .fd-bar>.fd-scf,html.in-pane .fd-bar .fd-dlb{padding:0 7px}
-.sc-face>.soc-ph{background:var(--fc,#2a3442);box-shadow:inset 0 0 0 1.5px rgba(127,127,127,.5);visibility:visible}.sc-face.has>.soc-ph{opacity:1;visibility:visible}.fd-face.has.sc-face>.fd-jer{visibility:hidden}.scg-f{position:relative}.scg-f>.scg-me{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;box-shadow:0 0 0 2px #FFD54A,0 2px 6px rgba(0,0,0,.6);border-radius:50%}.scg-f>.scg-me>.soc-ph{border-radius:50%!important}.sct{border-top:1px solid var(--hair);padding-top:8px}.sct-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px;font-size:1.3rem;line-height:1.35;color:var(--muted)}.sct-h b{color:var(--ink);font-weight:750}.sct-h span{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}.sct svg{display:block;width:100%;max-width:560px;margin:4px auto 0}.sct-t{font:750 1.1rem var(--font);fill:var(--muted)}.sct-l{stroke:var(--hair);stroke-width:1}.sct-g{font-size:.9rem}.sct svg [data-k]{cursor:pointer;-webkit-tap-highlight-color:transparent}.sct-n{margin:2px 0 0;font-size:1.2rem;color:var(--dim)}
+.sc-face>.soc-ph{background:var(--fc,#2a3442);box-shadow:inset 0 0 0 1.5px rgba(127,127,127,.5);visibility:visible}.sc-face.has>.soc-ph{opacity:1;visibility:visible}.fd-face.has.sc-face>.fd-jer{visibility:hidden}.scg-f{position:relative}.scg-f>.scg-me{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;box-shadow:0 0 0 2px #FFD54A,0 2px 6px rgba(0,0,0,.6);border-radius:50%}.scg-f>.scg-me>.soc-ph{border-radius:50%!important}.sct{border-top:1px solid var(--hair);padding-top:8px}.sct-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px;font-size:1.3rem;line-height:1.35;color:var(--muted)}.sct-h b{color:var(--ink);font-weight:750}.sct-h span{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}.sct svg{display:block;width:100%;max-width:560px;margin:4px auto 0}.sct-t{font:750 1.1rem var(--font);fill:var(--muted)}.sct-l{stroke:var(--hair);stroke-width:1}.sct-g{font-size:.9rem}.sct svg [data-k]{cursor:pointer;-webkit-tap-highlight-color:transparent}.sct-n{margin:2px 0 0;font-size:1.2rem;color:var(--dim)}.scm{margin-top:10px}.scm svg{display:block;width:100%;max-width:560px;margin:0 auto;border-radius:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}.scm-n{margin:6px 0 0;font-size:1.2rem;line-height:1.35;color:var(--dim);text-align:center}.fd-play.scm-hit{outline:2px solid var(--accent);outline-offset:1px}
 </style>
 <script>try { document.fonts.load("700 16px Archivo"); document.documentElement.style.setProperty("--bg0", localStorage.getItem("slate-bg") || ""); } catch (e) {}</script>
 </head>
@@ -701,7 +701,7 @@ html.cu-on,html.cu-on body{overflow:hidden}.cu{position:fixed;inset:0;z-index:89
 <script>
 (function () {
 "use strict"
-var SLATE_VERSION = "4.73.0"
+var SLATE_VERSION = "4.74.0"
 var e="America/Chicago"
 var r=["St. Louis Blues","St. Louis Cardinals","Manchester United","St. Louis City SC"]
 var i={nfl:{tag:"NFL",name:"NFL",hrs:3.5},nba:{tag:"NBA",name:"NBA",hrs:2.5},nhl:{tag:"NHL",name:"NHL",hrs:2.75},mlb:{tag:"MLB",name:"MLB",hrs:3},mls:{tag:"MLS",name:"MLS",hrs:2},epl:{tag:"EPL",name:"Premier League",hrs:2},ucl:{tag:"UCL",name:"Champions League",hrs:2},uel:{tag:"UEL",name:"Europa League",hrs:2},facup:{tag:"FA",name:"FA Cup",hrs:2},laliga:{tag:"LIGA",name:"La Liga",hrs:2},seriea:{tag:"SA",name:"Serie A",hrs:2},bundesliga:{tag:"BUN",name:"Bundesliga",hrs:2},ligue1:{tag:"L1",name:"Ligue 1",hrs:2},intl:{tag:"INTL",name:"International",hrs:2},ncaaf:{tag:"CFB",name:"College Football",hrs:3.5,college:true},ncaam:{tag:"CBB",name:"College Hoops",hrs:2.25,college:true},ncaaw:{tag:"WCBB",name:"Women's Hoops",hrs:2.25,college:true},wnba:{tag:"WNBA",name:"WNBA",hrs:2.25}}
@@ -12113,8 +12113,9 @@ if(U.away.totalPasses!=null&&U.home.totalPasses!=null&&U.away.accuratePasses!=nu
 Ge.appendChild(el("b",null,U[I].accuratePasses+"/"+U[I].totalPasses))
 Ge.appendChild(el("span",null,"Passes completed"))
 Ge.appendChild(el("b",null,U[j].accuratePasses+"/"+U[j].totalPasses))
-Be.appendChild(Ge)}var qe=ge.querySelector(".fd-dlrow")||De
-ge.insertBefore(Be,qe.nextSibling)}}if(!oe&&se.length)De.appendChild(fdScoringBtn())}if(De)fdLdHook(ge,r,i)
+Be.appendChild(Ge)}try{var qe=scmEl(r,se)
+if(qe)Be.appendChild(qe)}catch(e){}var $e=ge.querySelector(".fd-dlrow")||De
+ge.insertBefore(Be,$e.nextSibling)}}if(!oe&&se.length)De.appendChild(fdScoringBtn())}if(De)fdLdHook(ge,r,i)
 e.appendChild(ge)
 try{scgCards(ge,r,i,B)}catch(e){}if(!he)try{scqLines(ge,r,i,T)}catch(e){}fdMoreRow(ge,!he&&we>ye,he)
 e.appendChild(el("p","pv-at fd-at",E?"Full time":"Updates every few seconds while this page is open"))
@@ -13442,7 +13443,42 @@ if(!k)return
 var C=fsLine("",k,p.min)
 C.firstChild.remove()
 C.classList.add("sc-quiet")
-e.insertBefore(C,i.el)})}var Uo={pick:{}},Ko=/^(pass|cross|take on|free kick|throw in|corner awarded|goal$|goal - .*|penalty - .*|shot .*)$/i
+e.insertBefore(C,i.el)})}function scmEl(e,r){var i=360,o=i/105,l=Math.round(68*o),s=stpEl,u=[],p={home:0,away:0}
+r.forEach(function(e){var r=e.rd.ty,l=e.c.play,s=scSpot(l)
+if(!e.sd||!s||!/^(goal$|goal - |shot|penalty - )/i.test(r)||Number((l.period||{}).number)>4)return
+var h=Math.abs(s.y-50),m=s.x>=83?(100-s.x)*16.5/17:16.5+(83-s.x)*36/33,b=(h<4.8?h*3.66/4.8:h<28.9?3.66+(h-4.8)*16.5/24.1:20.16+(h-28.9)*13.84/21.1)*(s.y>50?1:-1),w=e.sd==="home"
+p[e.sd]++
+u.push({x:w?m*o:i-m*o,y:(34+(w?b:-b))*o,sd:e.sd,goal:!!e.rd.goal,on:/on target|saved/i.test(r),pid:e.pid})})
+if(!u.length)return null
+var h=el("div","scm"),m=s(h,"svg",{viewBox:"0 0 "+i+" "+l,role:"img","aria-label":"Shots: "+short(e,"home")+" "+p.home+", "+short(e,"away")+" "+p.away}),ln=function(e,r){r.fill="none"
+r.stroke="#fff"
+r["stroke-opacity"]=.45
+r["stroke-width"]=1.2
+s(m,e,r)}
+for(var b=0;b<20;b++)s(m,"rect",{x:b*i/20,y:0,width:i/20+.3,height:l,fill:b&1?"#1a5c34":"#1f6b3c"})
+ln("rect",{x:1,y:1,width:i-2,height:l-2})
+ln("path",{d:"M"+i/2+" 0V"+l})
+ln("circle",{cx:i/2,cy:l/2,r:9.15*o});[[16.5,40.32],[5.5,18.32]].forEach(function(e){[0,i-e[0]*o].forEach(function(r){ln("rect",{x:r,y:(34-e[1]/2)*o,width:e[0]*o,height:e[1]*o})})});[1,i-4].forEach(function(e){s(m,"rect",{x:e,y:(34-3.66)*o,width:3,height:7.32*o,fill:"#fff"})})
+var w={home:stpTint(badgeColor(e,"home")||"#2a3442",e.homeAlt),away:stpTint(badgeColor(e,"away")||"#2a3442",e.awayAlt)}
+u.sort(function(e,r){return e.goal-r.goal||e.on-r.on}).forEach(function(e){var r=w[e.sd]
+if(e.goal){s(m,"circle",{cx:e.x,cy:e.y,r:8,fill:"#0a0f17",stroke:r,"stroke-width":2})
+s(m,"text",{x:e.x,y:e.y+4,"font-size":11,"text-anchor":"middle"},"⚽")}else s(m,"circle",{cx:e.x,cy:e.y,r:4.6,fill:e.on?r:"#0a0f17","fill-opacity":e.on?1:.35,stroke:e.on?"#0a0f17":r,"stroke-width":e.on?1:1.8})})
+m.addEventListener("click",function(e){var r=m.getBoundingClientRect(),o=(e.clientX-r.left)*i/r.width,l=(e.clientY-r.top)*i/r.width,s=null,p=26
+u.forEach(function(e){var r=Math.sqrt((e.x-o)*(e.x-o)+(e.y-l)*(e.y-l))-(e.goal?3:0)
+if(r<p){p=r
+s=e}})
+if(s){e.stopPropagation()
+scmGo(s.pid)}})
+h.appendChild(el("p","scm-n","⚽ goal, filled on target, hollow missed or blocked. Tap a shot to see its play."))
+return h}function scmGo(e){var find=function(){return document.querySelector('#feed-body .fd-list [data-id="'+e+'"]')},r=find()
+if(!r){co.scOnly=false
+for(var i=0;i<12&&!r;i++){co.more=(+co.more||0)+1
+renderFeed()
+r=find()}}setTimeout(function(){var e=find()
+if(!e)return
+e.scrollIntoView({block:"center",behavior:Rl?"auto":"smooth"})
+e.classList.add("scm-hit")
+setTimeout(function(){e.classList.remove("scm-hit")},2600)},60)}var Uo={pick:{}},Ko=/^(pass|cross|take on|free kick|throw in|corner awarded|goal$|goal - .*|penalty - .*|shot .*)$/i
 function sctCount(e,r,i){var o=e.ids.length
 if(i){var l={};(r.commentary||[]).forEach(function(e){if(e.play&&e.play.id)l[String(e.play.id)]=1})
 for(o=e.ids.length;o>0&&!l[e.ids[o-1]];o--);}var s={b:{},goals:[],all:{},late:{},max:0,last:-1,per:0,n:0,mins:0},u=[]

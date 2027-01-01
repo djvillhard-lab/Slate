@@ -6,6 +6,14 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.74.0 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+Soccer Live feed: a shot map (DJ's pick, the fourth of five soccer ideas).
+- Tap Stats: every shot is on one pitch under the numbers, each team's on its own side. Goals get a ball, shots on target are filled, misses and blocks are hollow.
+- Tap a shot to go to its play, even one further down than the page shows.
+- It follows your delay. Shootout kicks and own goals aren't on it.
+
 ## 4.73.0 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 

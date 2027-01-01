@@ -239,6 +239,7 @@
           var hd2 = el("div", "sc-sr sc-srh"); hd2.appendChild(el("b", null, abbr(g, SL))); hd2.appendChild(el("span", null, "Match stats")); hd2.appendChild(el("b", null, abbr(g, SR))); card2.appendChild(hd2);
           rowsS.forEach(function (r) { var a = stOf[SL][r[0]], h = stOf[SR][r[0]]; if (a == null || h == null) return; var x = el("div", "sc-sr"); x.appendChild(el("b", null, String(a))); x.appendChild(el("span", null, r[1])); x.appendChild(el("b", null, String(h))); card2.appendChild(x); });
           if (stOf.away.totalPasses != null && stOf.home.totalPasses != null && stOf.away.accuratePasses != null && stOf.home.accuratePasses != null) { var x2 = el("div", "sc-sr"); x2.appendChild(el("b", null, stOf[SL].accuratePasses + "/" + stOf[SL].totalPasses)); x2.appendChild(el("span", null, "Passes completed")); x2.appendChild(el("b", null, stOf[SR].accuratePasses + "/" + stOf[SR].totalPasses)); card2.appendChild(x2); }
+          try { var sm = scmEl(g, rows); if (sm) card2.appendChild(sm); } catch (e) {}  // the shot map (152-soccer-shots.js)
           var aft = list.querySelector(".fd-dlrow") || fb; list.insertBefore(card2, aft.nextSibling); } }
       if (!fromKey && rows.length) fb.appendChild(fdScoringBtn()); }
     if (fb) fdLdHook(list, g, sum);  // 3.162.0: the Box score button (it took the Leaders button's place)
