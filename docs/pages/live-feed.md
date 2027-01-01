@@ -2,6 +2,13 @@
 Last updated: Nov 16, 2026, 3.52.4 (checked by the basketball feed thread)
 Code: `src/app/145-live-feed.js` (shared page, football) and `src/app/146-live-feed-hoops.js` (basketball: `hpFeed` draws everything under the switcher; `feedBox` draws the box score for both sports), styles under "Live feed" in `src/styles/040-components.css`. Football and basketball.
 
+## 4.61.5: what moved the win chance (DJ, Jan 1, 2027)
+- DJ: the win chance graphic "is not valuable in its current form". He picked "Chart with the plays that moved it" over a plays-only list and removing it. Replaces the 3.273.0 line.
+- `154-win-chance.js` (`fxWinLine`, called by `fxDecorate`), styles in `134-feed-extras.css`. Home team up, away down, 50% in the middle; up to three plays of 2.5 points or more (`FX_SWING`), named with the feed's own titles (`fdRead`, `hpRead`).
+- Left out: points the next play takes back (`fxWpPoints`), and kneel-downs, timeouts and period ends (`fxWpSwings`). ESPN sent 100% then 50% around a kneel-down in Texas Tech at Miami.
+- It reads only the summary the feed was drawn from, so the delay holds. Never fetch here or use `scReal` / `bx.live[id].sum`.
+- Live games only, because the bar is. Focus view hides the bar, so the card goes too.
+
 ## 4.61.1: the delay holds when you leave and come back (DJ, Jan 1, 2027)
 - Two bugs, both replayed from Iowa at Notre Dame. In memory: nothing was collected while away, so the page sat on old plays until the first answer was itself as old as the delay. After a reload: the first look showed ESPN's newest at once, which gave away a touchdown.
 - `fdCatchUp` (called by `fdTake` on a first look, or after 12 s without an answer) cuts ESPN's answer by each play's `wallclock` + `FD_LAG` (45 s; measured Jan 1: 31 to 35 s site feed, 9 to 19 s fast feed) and puts the cuts in the buffer at the time each play would have come in. `fdRelease` stays the only way onto the page. Keep FD_LAG on the slow side: early is a spoiler.

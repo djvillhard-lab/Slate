@@ -6,6 +6,13 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.61.5 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+- Live feed (DJ: "This win change graphic is not valuable in its current form"): tapping the win probability bar now shows what moved it. The chart is full width, with percentages and quarters, and colored for whichever team is ahead.
+- Up to three plays that moved it most are numbered on the chart and named under it with how much, like "Carr to Gilbert for 50 yds, ND +4". Tap one to go to that play. Football and basketball.
+- A stray number from ESPN that the next play takes right back is left out.
+
 ## 4.61.4 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 
