@@ -417,25 +417,28 @@ async function follow(env, x, ev, path, docPath) {
 
 export async function readRoute(env, me, p, x) {   // x: { json, ctx, getDoc, putDoc, mergeDoc, ask, logUsage, ctDay, keep: asked by the alert pass, not a phone }
   const ev = String(p.ev || ""), path = String(p.path || "");
-  if (!/^\d{3,14}$/.test(ev) || !/^(football\/(nfl|college-football)|basketball\/(nba|wnba|mens-college-basketball|womens-college-basketball)|hockey\/nhl|soccer\/(eng\.(1|fa)|uefa\.(champions|europa|nations|euroq)|esp\.1|ita\.1|ger\.1|fra\.1|usa\.1|fifa\.(friendly|world|worldq\.(uefa|conmebol|concacaf))|conmebol\.america|concacaf\.(gold|nations\.league)))$/.test(path)) return x.json({ error: "bad target" }, 400);
+  if (!/^\d{3,14}$/.test(ev) || !/^(football\/(nfl|college-football)|basketball\/(nba|wnba|mens-college-basketball|womens-college-basketball)|hockey\/nhl|soccer\/(all|eng\.(1|fa)|uefa\.(champions|europa|nations|euroq)|esp\.1|ita\.1|ger\.1|fra\.1|usa\.1|fifa\.(friendly|world|worldq\.(uefa|conmebol|concacaf))|conmebol\.america|concacaf\.(gold|nations\.league)))$/.test(path)) return x.json({ error: "bad target" }, 400);
   if (!RD_OPEN[path.split("/")[0]] && !me.admin && me.id !== "tester") return x.json({ ok: true, off: true, reads: [] });
   const docPath = "live/read-" + ev, tune = me.id === "tester" && Number(p.at) > 0;
   const espn = fetch(`https://site.api.espn.com/apis/site/v2/sports/${path}/summary?event=${ev}`, { cf: { cacheTtl: 5 } }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const K = kitOf(path), doc = tune ? {} : (await x.getDoc(env, docPath)) || {}, all = (tune ? prevOf(p.prev) : Object.values(doc.reads || {})).sort((a, b) => (a.at < b.at ? -1 : 1));
   const sum = await espn; if (!sum) return x.json({ error: "Couldn't reach ESPN" }, 502);
   const G = K.game(tune ? K.cut(sum, Math.min(900, Number(p.at))) : sum, path), reads = all.filter((x) => !scoreMoved(x, G)), last = reads[reads.length - 1], now = tune ? (G.plays[G.plays.length - 1] || {}).wall + (p.late ? STILL : 0) || 0 : Date.now();   // late: as if nothing had happened since that play
+  // the app asks for soccer as "all"; the season's numbers are looked up under the match's own league
+  const slug = ((sum.header || {}).league || {}).slug, home = path === "soccer/all" && /^[a-z0-9._]{3,40}$/.test(slug || "") ? "soccer/" + slug : path;
   tellApart(G); G.around = aroundOf(sum, path);
   if (!tune && !x.keep && G.live && !(Date.now() - Date.parse(doc.followed) < KEEP_MARK)) x.ctx.waitUntil(follow(env, x, ev, path, docPath).catch(() => {}));
   const moment = reads.length >= RD_GAME || (!tune && /^football/.test(path) && tryPending(G, now)) ? null : K.moment(G, reads, now);
   const done = (more) => x.json(Object.assign({ ok: true, reads: shown(reads, G) }, more));
   if (!moment) return done();
   const lock = doc.lock || {}; if (lock.pid === moment.pid && Date.now() - Date.parse(lock.at) < LOCK_MS) return done({ busy: true });
+  if (K.core && x.keep && Date.now() - Date.parse(doc.followed) < KEEP_MARK + 90000) return done();   // soccer: a phone is still there, and its line has the full feed to go on
   if (K.core && !tune && !x.keep && p.core === undefined) return done({ core: 1 });   // soccer: a moment is due, so the phone sends ESPN's full feed with its next ask
   let past = doc.past || {};
   // the season's numbers for whoever matters right now, read once a game (worker/read-past.js), then what Claude is given
   const facts = async () => {
     if (K.core) G.core = K.core(p.core, G);
-    const add = await pastFill(path, ev, Object.keys(G.teams), K.stars(G), past, tune ? 8 : K.max, { when: G.around.when, type: G.around.type, teams: Object.keys(G.teams) }).catch(() => null);
+    const add = await pastFill(home, ev, Object.keys(G.teams), K.stars(G), past, tune ? 8 : K.max, { when: G.around.when, type: G.around.type, teams: Object.keys(G.teams) }).catch(() => null);
     if (add) { past = { teams: Object.assign({}, past.teams, add.teams), players: Object.assign({}, past.players, add.players) }; if (!tune) await x.mergeDoc(env, docPath, { past: add }); }
     const F = K.facts(G, reads, last, past, moment.stop ? moment.why : ""); if (F) { F.why = moment.why; F.facts.push(...funFacts(G, F, past, (id) => K.nums(G, id))); nowFacts(F, G, reads); freshFacts(F, G, reads); if (F.sport === "soccer") F.facts = F.facts.map((t) => noThe(t, F.teams)); F.G = G; } return F;
   };
