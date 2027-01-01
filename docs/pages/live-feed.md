@@ -739,3 +739,10 @@ DJ: "Add the Gilbert clip to its play in the feed, so not just clips for scoring
 - `fdDrvHook` (145): `.fd-dq` lines (134-feed-extras.css) by the quarter a drive started in, "Halftime" between the 3rd and 2nd. A quarter no drive started in gets no line. College overtime has no clock, so none is shown.
 - `fdRes`: the result pill for the list and the feed's drive headings. Green only for ESPN's plain "Touchdown" and "Field Goal": in 200 finals, every other result ESPN marks `isScore` (58: pick sixes, returned kicks and fumbles, safeties) was the other team's points.
 - ESPN's drive in progress has no start clock (its first play's is used), and about 1 drive in 70 starts at a made-up "XX 0" (left out; the first play's own spot was missing or doubtful too often to use instead).
+
+## 4.69.0: quarter recaps fold, drives stay whole (DJ, Jan 1, 2027)
+- `fxRecaps` (153): an end-of-period card folds to `.fx-fold` once any real play of a later period is in the data (timeouts, kickoffs, jump balls, faceoffs, substitutions and reviews don't count unless they scored). `RC` keeps, per card, the totals drawn while it was newest and whether DJ opened it; it lives until the page reloads.
+- `fxTotals` is ESPN's box score now, never as of then, so a newest card first seen later says "Game totals now" and older ones have no arrow.
+- Scrolled into an open recap, it is the anchor (`renderFeed`, `FD.anc`) and doesn't fold until you scroll on. Nearly past it, the play under it holds still.
+- Football: one heading per drive. The recap stands above the heading only when nothing in that drive is newer.
+- Tested by replaying the end of a quarter on Iowa at Notre Dame, Florida at Nashville, Iowa at Michigan State (women) and a men's game at halftime.

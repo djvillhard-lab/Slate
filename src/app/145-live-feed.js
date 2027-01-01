@@ -1070,11 +1070,13 @@ function renderFeed(fromPoll) {
     if (fromPoll && y0 > 60) { var cs = body.querySelectorAll(".fd-play[data-id], .hp-row[data-id], .fd-box[data-id]");  var bg0 = body.querySelector(".fd-bug"), lim = Math.max(140, bg0 ? bg0.getBoundingClientRect().bottom + 8 : 0), l0 = body.querySelector(".fd-list"), first = l0 ? l0.querySelector(".fd-play[data-id], .hp-row[data-id]") : null;
       for (var i = 0; i < cs.length; i++) { var rc = cs[i].getBoundingClientRect(); if (rc.bottom > lim) {
         // 3.81.3 (DJ): parked on the newest play, the list's top holds its place, so a new play lands right there in view. Deeper in the plays, the play you're reading holds still and a pill says what's new.
-        if (cs[i] === first) { anchor = ".fd-list"; aTop = l0.getBoundingClientRect().top; } else { anchor = '[data-id="' + cs[i].getAttribute("data-id") + '"]'; aTop = rc.top; } break; } } }
+        // 4.69.0: scrolled into a quarter's recap, it holds still like a play you're reading (and folds later); nearly past it, the play under it does
+        var inRc = cs[i] === first && rc.top < lim - 60 && cs[i].classList.contains("fx-hasrecap"); if (inRc && rc.bottom < lim + 100 && cs[i + 1]) continue;
+        if (cs[i] === first && !inRc) { anchor = ".fd-list"; aTop = l0.getBoundingClientRect().top; } else { anchor = '[data-id="' + cs[i].getAttribute("data-id") + '"]'; aTop = rc.top; } break; } } }
     // Emptying the page made it short for a moment, so the browser scrolled to the very top and back on every update: the pinned score bar dropped and came
     // back (DJ, Dec 31: "glitching the score header"). Keeping the height means the page never moves.
     if (y0 > 0) body.style.minHeight = (y0 + (sc ? sc.clientHeight : window.innerHeight)) + "px";
-    body.textContent = "";
+    FD.anc = anchor; body.textContent = "";
     fdIsland();
     body.appendChild(fdFilters(g));
     var strip = fdStrip(g); if (strip) body.appendChild(strip);
@@ -1173,14 +1175,13 @@ function renderFeed(fromPoll) {
       var dh = el("div", "fd-drive"); if (dsd) dh.appendChild(badgeFor(abbr(g, dsd), g[dsd], g[dsd + "Color"], g[dsd + "Alt"]));
       var dt = el("span", "fd-dt"); dt.appendChild(el("b", null, isCur ? "Current drive" : (dsd ? abbr(g, dsd) + " drive" : "Drive"))); if (d2.description) dt.appendChild(el("span", null, d2.description)); dh.appendChild(dt);
       var res = d2.displayResult || ""; if (res && !isCur) dh.appendChild(fdRes(d2));
-      // 3.314.1 (DJ: "Move end of quarter summary outside of the current drive"): the end of a quarter stands on its own. The drive's heading goes in just
-      // before its first play, and a drive the break cut in two gets a second, shorter heading for the plays from before it.
-      var headed = 0, open = false, head = function () { if (open) return; open = true; if (!headed++) { list.appendChild(dh); return; }
-        var h2 = el("div", "fd-drive"); if (dsd) h2.appendChild(badgeFor(abbr(g, dsd), g[dsd], g[dsd + "Color"], g[dsd + "Alt"])); var t2 = el("span", "fd-dt"); t2.appendChild(el("b", null, dsd ? abbr(g, dsd) + " drive" : "Drive")); t2.appendChild(el("span", null, "Earlier in this drive")); h2.appendChild(t2); list.appendChild(h2); };
+      // 3.314.1 (DJ: "Move end of quarter summary outside of the current drive"): the end of a quarter stands above the drive's heading while it is the newest thing in that drive.
+      // 4.69.0 (DJ: "combine the drive so there's no split for the quarter ending"): a drive that goes on into the next quarter keeps one heading, and the quarter's row sits inside it
+      var open = false, head = function () { if (!open) { open = true; list.appendChild(dh); } };
       if (!pls.length) head();
       for (var pi = 0; pi < pls.length && shown < cap; pi++) {
         var pl = pls[pi], rd = fdRead(pl, ix), pid = String(pl.id || pl.sequenceNumber || (di + "-" + pi)); seenNow[pid] = 1;
-        var isNew = fresh && !fresh[pid], qEnd = rd.note && /^End (Period|of )/i.test(String((pl.type || {}).text || "")); if (qEnd) open = false; else head();
+        var isNew = fresh && !fresh[pid], qEnd = rd.note && /^End (Period|of )/i.test(String((pl.type || {}).text || "")); if (!qEnd) head();
         if (rd.note && /timeout/i.test(rd.title)) {  // 3.81.3 (DJ): a timeout is a red box, the same as in the basketball feed, not a loose gray line
           var tab = (/^Timeout ([A-Z]{2,4})$/.exec(rd.title) || [])[1], tsd0 = tab ? (abbr(g, "away") === fdAb(tab) ? "away" : abbr(g, "home") === fdAb(tab) ? "home" : "") : "";
           var tc = el("div", "fd-play fd-k-to" + (isNew ? " fd-new" : "")), tq = ((pl.period || {}).number) || 0, th = el("div", "fd-ph"); tc.setAttribute("data-id", pid);

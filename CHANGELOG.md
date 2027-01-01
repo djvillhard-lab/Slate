@@ -6,6 +6,15 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.69.0 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+What's new: quarter recaps fold up (DJ: "Make the quarter recap collapse after new plays are shown next").
+- The end of a quarter, half or period stays open while it's the newest thing in the feed. Once the next one has a real play, it folds to one row: "End of 3rd", and the score. Tap to open it. Football, basketball and hockey.
+- Opened later, it shows the totals from when that quarter ended. If Slate wasn't open then, it says "Game totals now".
+- Nothing moves while you read further down, and a recap you opened stays open.
+- Football: a drive that runs into the next quarter is one drive, with the folded quarter row inside it (DJ: "combine the drive so there's no split for the quarter ending").
+
 ## 4.68.4 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 

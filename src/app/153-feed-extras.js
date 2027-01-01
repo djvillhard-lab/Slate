@@ -46,20 +46,33 @@
     if (!rows.length) return null;
     return { head: "Game totals", rows: rows, notes: notes };
   }
+  // 4.69.0 (DJ, Jan 1, 2027: "Make the quarter recap collapse after new plays are shown next"): once a real play of the next period is in the feed (not a timeout, a kickoff or a
+  // faceoff alone), the card is one slim row, "End of 3rd \u00b7 IOWA 21, ND 28", and a tap opens it. It keeps the totals it had when the period ended. Opened by a tap, it stays open.
+  // A card being read (at the top of the screen, further down the feed) waits until you scroll on
+  var RC = {};  // by game and play: t = the totals when the period ended, o = opened (true) or closed by a tap, s = was last drawn open by itself
+  function fxPerEnd(g, n) { var reg = hpHalves(g.league) ? 2 : BX_SPORT[g.league] === "hockey" ? 3 : 4; return n * 2 === reg ? "Halftime" : n === reg ? "End of regulation" : n > reg ? "End of " + (n - reg > 1 ? ordN(n - reg) + " overtime" : "overtime") : "End of " + ordN(n); }
+  function fxTable(g, R, w) {
+    if (R.rows.length) { var t = el("div", "fx-rt"); t.appendChild(el("span"));
+      ["away", "home"].forEach(function (sd) { var hd = el("span", "fx-rt-tm"); hd.appendChild(badgeFor(abbr(g, sd), g[sd], g[sd + "Color"], g[sd + "Alt"])); hd.appendChild(el("b", null, abbr(g, sd))); t.appendChild(hd); });
+      R.rows.forEach(function (r) { t.appendChild(el("span", "fx-rt-l", r[0])); var aw = r[5] ? r[3] < r[4] : r[3] > r[4], hw = r[5] ? r[4] < r[3] : r[4] > r[3];
+        t.appendChild(el("b", aw ? "fx-win" : null, r[1])); t.appendChild(el("b", hw ? "fx-win" : null, r[2])); }); w.appendChild(t); }
+    if (R.notes.length) { var nt = el("div", "fx-rn"); R.notes.forEach(function (x) { var ln = el("p"); if (x.sd) { var dt = el("i"); dt.style.background = badgeColor(g, x.sd) || "var(--muted)"; ln.appendChild(dt); } ln.appendChild(document.createTextNode(x.t)); nt.appendChild(ln); }); w.appendChild(nt); }
+  }
   function fxRecaps(body, g, sum) {
     var sp = BX_SPORT[g.league]; if (sp !== "bball" && sp !== "football" && sp !== "hockey") return;
-    var plays = fxPlays(sum), byId = {}; plays.forEach(function (p) { byId[String(p.id || p.sequenceNumber || "")] = p; });
-    var done = false;
+    var plays = fxPlays(sum), byId = {}, top = 0, newest = true;
+    plays.forEach(function (p) { byId[String(p.id || p.sequenceNumber || "")] = p; if (fxPer(p) > top && (p.scoringPlay || !/^$|time ?out|\bend\b|start|kickoff|jump ?ball|substitution|challenge|review|face ?off|stoppage|coin toss/i.test(String((p.type || {}).text || "")))) top = fxPer(p); });
     Array.prototype.forEach.call(body.querySelectorAll(".fd-list .fd-play[data-id]"), function (card) {
-      if (done) return; var p = byId[card.getAttribute("data-id")]; if (!p || !/^(End Period|Period End|End of Half|End of Regulation|End of (the )?\w+ (Quarter|Period|Half))/i.test(String((p.type || {}).text || "") + "|" + String(p.text || "").replace(/^.*\|/, "")) || /game/i.test(String((p.type || {}).text || ""))) return;
-      done = true; var R = fxTotals(g, sum); if (!R) return;
-      var w = el("div", "fx-recap"); w.appendChild(el("p", "fx-rh", R.head));
-      if (R.rows.length) { var t = el("div", "fx-rt"); t.appendChild(el("span"));
-        ["away", "home"].forEach(function (sd) { var hd = el("span", "fx-rt-tm"); hd.appendChild(badgeFor(abbr(g, sd), g[sd], g[sd + "Color"], g[sd + "Alt"])); hd.appendChild(el("b", null, abbr(g, sd))); t.appendChild(hd); });
-        R.rows.forEach(function (r) { t.appendChild(el("span", "fx-rt-l", r[0])); var aw = r[5] ? r[3] < r[4] : r[3] > r[4], hw = r[5] ? r[4] < r[3] : r[4] > r[3];
-          t.appendChild(el("b", aw ? "fx-win" : null, r[1])); t.appendChild(el("b", hw ? "fx-win" : null, r[2])); }); w.appendChild(t); }
-      if (R.notes.length) { var nt = el("div", "fx-rn"); R.notes.forEach(function (x) { var ln = el("p"); if (x.sd) { var dt = el("i"); dt.style.background = badgeColor(g, x.sd) || "var(--muted)"; ln.appendChild(dt); } ln.appendChild(document.createTextNode(x.t)); nt.appendChild(ln); }); w.appendChild(nt); }
-      card.classList.add("fx-hasrecap"); card.appendChild(w);
+      var pid = card.getAttribute("data-id"), p = byId[pid]; if (!p || !/^(End Period|Period End|End of Half|End of Regulation|End of (the )?\w+ (Quarter|Period|Half))/i.test(String((p.type || {}).text || "") + "|" + String(p.text || "").replace(/^.*\|/, "")) || /game/i.test(String((p.type || {}).text || ""))) return;
+      var k = g.id + "|" + pid, c = RC[k] || (RC[k] = {}), n = fxPer(p), last = newest, past = top > n; newest = false;
+      if (past && c.s && c.o == null && FD.anc === '[data-id="' + pid + '"]') past = false;
+      if (!past) { if (!last) return; var R = top > n && c.t || fxTotals(g, sum); if (!R) return; c.t = R; c.s = true;
+        var w = el("div", "fx-recap"); w.appendChild(el("p", "fx-rh", R.head)); fxTable(g, R, w); card.classList.add("fx-hasrecap"); card.appendChild(w); return; }
+      c.s = false; var T = c.t || (last ? fxTotals(g, sum) : null), on = !!(T && c.o), b = el(T ? "button" : "div", "fx-fb");
+      b.appendChild(el("b", null, fxPerEnd(g, n))); if (p.awayScore != null && p.homeScore != null) b.appendChild(el("span", null, abbr(g, "away") + " " + p.awayScore + ", " + abbr(g, "home") + " " + p.homeScore));
+      card.textContent = ""; card.className = "fd-play fx-fold" + (card.classList.contains("fd-qend") ? " fd-qend" : "") + (on ? " on" : ""); card.appendChild(b); if (!T) return;
+      b.type = "button"; b.setAttribute("aria-expanded", on ? "true" : "false"); b.addEventListener("click", function () { c.o = !on; fdKeepY(renderFeed); });
+      if (on) { var w2 = el("div", "fx-recap"); w2.appendChild(el("p", "fx-rh", c.t ? T.head : "Game totals now")); fxTable(g, T, w2); card.appendChild(w2); }
     });
   }
 
