@@ -6,3 +6,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
+| DJ | Slate cards (Feed button over text) | src/styles/050-ux-review.css | 2027-01-01 01:30 |
