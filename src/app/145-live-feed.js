@@ -173,7 +173,7 @@
     return changed;
   }
   // The delay control (3.69.3, DJ). A "Delay" pill on the "Last play" line opens and closes a slider under it: 0 to 90 seconds in steps of 5, with Off beside it.
-  // Closed, the pill shows the delay ("Delay 30s") and an × next to it turns it off in one tap. History: + and − (3.69.0) were too fiddly; always-showing chips (3.69.2) couldn't be hidden.
+  // Closed, the pill shows the delay ("Delay 30s"); the × that turns it off is in the controls it opens, "× Off" (DJ, Jan 1, 2027: "only show when delay pill is selected"; beside the pill a stray tap gave the game away). History: + and − (3.69.0) were too fiddly; always-showing chips (3.69.2) couldn't be hidden.
   // 4.44.0 (DJ): − and + are back beside the slider, 5 seconds a tap, around the delay's own number (they took "From the start"'s place).
   function fdKeepY(fn) { var sc = isDuo ? $("pane-r") : null, y = sc ? sc.scrollTop : (window.scrollY || 0); fn(); if (sc) sc.scrollTop = y; else window.scrollTo(0, y); }
   function fdDelayPick(g, v, close) { fdSetDelay(g.id, v); fdRelease(g); if (close) FD.dlOpen = null; fdKeepY(renderFeed); }
@@ -182,12 +182,11 @@
     b.setAttribute("aria-expanded", open ? "true" : "false");
     b.addEventListener("click", function () { FD.dlOpen = open ? null : g.id; fdKeepY(renderFeed); });
     w.appendChild(b);
-    if (d > 0 && !open) { var x = el("button", "fd-scf fd-dlx", "×"); x.type = "button"; x.setAttribute("aria-label", "Turn the delay off"); x.addEventListener("click", function () { fdDelayPick(g, 0, true); }); w.appendChild(x); }
     return w;
   }
   function fdDelayRow(g) {
     if (FD.dlOpen !== g.id) return null;
-    var d = fdDelay(g.id), w = el("div", "fd-dlrow"), off = el("button", "fd-dlc" + (d ? "" : " on"), "Off"); off.type = "button";
+    var d = fdDelay(g.id), w = el("div", "fd-dlrow"), off = el("button", "fd-dlc" + (d ? "" : " on"), d ? "\u00d7 Off" : "Off"); off.type = "button"; off.setAttribute("aria-label", "Turn the delay off");
     off.addEventListener("click", function () { fdDelayPick(g, 0, true); });
     var r = document.createElement("input"); r.type = "range"; r.className = "fd-dlr"; r.min = "0"; r.max = "90"; r.step = "5"; r.value = String(d); r.setAttribute("aria-label", "Delay the feed, in seconds");
     var v = el("b", "fd-dlv" + (d ? " on" : ""), d ? d + "s" : "Off");

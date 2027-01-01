@@ -5,3 +5,4 @@
 .ff-note > .ff-seg button::after { content: ""; position: absolute; inset: -6px 0; }
 .ff-note > .ff-all { min-height: 44px; margin-left: auto; padding: 0 2px; border: 0; background: none; color: var(--accent); font: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; }
 .fd-bar > .fd-dlw { margin-left: auto; }  /* on a narrow phone with a delay on it drops to a second line: on the right, by the thumb */
+html.in-pane .fd-bar > .fd-scf, html.in-pane .fd-bar .fd-dlb { padding: 0 7px; }  /* unfolded: the row with "Delay 40s" stays on one line */

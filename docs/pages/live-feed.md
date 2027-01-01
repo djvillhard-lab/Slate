@@ -21,7 +21,7 @@ Code: `src/app/145-live-feed.js` (shared page, football) and `src/app/146-live-f
 - DJ: "Make scoring button more accessible. Swap with box score. Make consistent across sports." Order: Box score (Lineup), Drives or Stats, Scoring (Big plays in basketball), Delay. `ffOrder` in `157-feed-filter.js` sorts the finished row, so a sport's own file just adds its buttons.
 - `fdScoringBtn` (146) is every sport's filter button. Soccer's and hockey's Key events is now Scoring: "Goals", or "Goals + key events" / "Goals + penalties" (`FD.scGoals`). Finished games there still open on all key events.
 - Basketball keeps Big plays: nearly every play is a score. Baseball has no switch.
-- With a delay on, Delay drops to a second line on a regular iPhone (as before), now on the right.
+- 4.68.3: the × beside the pill is gone; the controls under it start with "× Off" (`fdDelayRow`). DJ didn't want it showing until the pill is tapped.
 
 ## 4.65.7: same-size field, missed field goals (DJ, Jan 1, 2027)
 - `.fd-tr` has `clear: both` (tags float right and used to squeeze it, its `overflow: hidden` box shrank) and the big field's scale: end zones 8%, 0.84% a yard. Keep the two in step.
