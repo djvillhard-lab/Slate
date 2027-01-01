@@ -83,14 +83,16 @@
   function scClose() { var b = document.getElementById("sc-pl"); if (b) { var vd = b.querySelector("video"); if (vd) vd.pause(); b.remove(); } if (SC.esc) { document.removeEventListener("keydown", SC.esc); SC.esc = null; } }
 
   // ----- 4.60.0 (DJ, Jan 1, 2027: "Sports center just showed a 2026 sports recap video. Can you find it ... and post to explore page
-  // for today?"): one video picked by hand, on Home for its day only. ESPN's own video, played in the clip sheet (scPlay)
-  var SC_DAY = { day: "2027-01-01", sec: "2026 in review", say: "The plays, titles and headlines that made the year.", v: { h: "The biggest sports moments of 2026", d: 171, mp4: "https://espnmedia-cdn.akamaized.net/espn/media/16x9/2026/1230/ss_20261230_164542096_3811120/ss_20261230_164542096_3811120.mp4", th: "https://espnmedia-cdn.akamaized.net/espn/media/common/2026/1230/ss_20261230_164542096_3811120/ss_20261230_164542096_3811120.jpg", web: "https://www.espn.com/espn/story/_/id/50921183/2026-sports-biggest-topics" } };
+  // for today?"): videos picked by hand, on Home for their day only. 4.64.0 (DJ: "Let's include this video in addition to the one
+  // posted"): side by side, as the Videos row draws them: ESPN's own file plays in the clip sheet, a YouTube one in the player sheet
+  var SC_DAY = { day: "2027-01-01", sec: "2026 in review", list: [
+    { h: "The biggest sports moments of 2026", d: 171, mp4: "https://espnmedia-cdn.akamaized.net/espn/media/16x9/2026/1230/ss_20261230_164542096_3811120/ss_20261230_164542096_3811120.mp4", th: "https://espnmedia-cdn.akamaized.net/espn/media/common/2026/1230/ss_20261230_164542096_3811120/ss_20261230_164542096_3811120.jpg", web: "https://www.espn.com/espn/story/_/id/50921183/2026-sports-biggest-topics" },
+    { h: "The best, worst and weirdest sports moments of 2026", d: 2267, yt: "6uTyAUjqGNk" }
+  ] };
   function scDayCard(wrap) {
     if (todayInHome() !== SC_DAY.day) return false;
-    var v = SC_DAY.v, c = dvCard("grp brk"), b = el("button", "dv-bk sc-day"), ph = el("span", "dv-phw"), im = document.createElement("img"), p = el("span", "dv-part"); b.type = "button"; b.setAttribute("aria-label", "Play: " + v.h + ", " + scLen(v.d) + ", ESPN");
-    im.className = "dv-ph16"; im.alt = ""; im.decoding = "async"; im.src = v.th; ph.appendChild(im); ph.appendChild(el("i", "lp-play")); ph.appendChild(el("em", "sc-dl", scLen(v.d)));
-    p.appendChild(el("b", "dv-big", v.h)); p.appendChild(el("span", "dv-tx mu", SC_DAY.say)); p.appendChild(el("span", "sc-dby", "ESPN"));
-    b.appendChild(ph); b.appendChild(p); b.addEventListener("click", function () { scPlay(v); }); c.appendChild(b); dvSec(wrap, SC_DAY.sec, ""); wrap.appendChild(c); return true;
+    var box = el("div", "sc-days"); box.appendChild(kpWheel(SC_DAY.list.map(function (v) { return v.yt ? { h: v.h, d: v.d, th: lpYtThumb(v.yt), yt: { v: { v: v.yt, ch: "ESPN", k: "Video" }, t: v.h, lg: "all" } } : v; })));
+    dvSec(wrap, SC_DAY.sec, "ESPN"); wrap.appendChild(box); return true;
   }
 
   // ----- 3.260.0 (DJ, Dec 16, picked "Matchup page: Key plays" on a card): a finished game's own ESPN clips (dunks, goals, ejections),

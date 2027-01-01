@@ -313,5 +313,7 @@ DJ, of the Missouri-Baylor brawl over "New Year's Day Playoff Triple": "This pho
 
 ## A video for the day (4.60.0, Jan 1, 2027)
 DJ: "Sports center just showed a 2026 sports recap video. Can you find it or something similar and post to explore page for today? Let me see it before posting".
-- `SC_DAY` and `scDayCard` (207-story-clips.js), drawn on Home above Headlines on `SC_DAY.day` only. To post another day's video, change `SC_DAY` (day, heading, line, clip); show DJ the video first.
+- `SC_DAY` and `scDayCard` (207-story-clips.js), drawn on Home above Headlines on `SC_DAY.day` only. To post another day's videos, change `SC_DAY` (day, heading, list; `mp4` for an ESPN clip, `yt` for a YouTube id); show DJ the video first.
+- 4.64.0: DJ sent a second one (ESPN on YouTube, 37:47) to sit beside it. They are drawn as the Videos row (`kpWheel`), two across.
+- SportsCenter's own recap from that morning isn't online as a clip: ESPN's search and YouTube had nothing by 12:30 PM Central. ESPN was showing "2026 Best of SportsCenter Featured", a full show in ESPN's app that can't play inside Slate.
 - It is the video on ESPN's "top moments of 2026" story (50921183). ESPN's story feed gives only the video's picture; the mp4 address follows from it (`common/...jpg` -> `16x9/...mp4`), checked Jan 1. ESPN's picture for it shows an "Awards Show" banner: that is ESPN's own.

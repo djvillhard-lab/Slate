@@ -616,11 +616,9 @@ html .dv-whos .dv-lgc.on:not(#_):not(#_):not(#_) { background: var(--accent-fill
 .sc-cm b { font-size: 11px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
 .sc-cm span { font-size: 14px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
 .sc-cm em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--muted); }
-/* 4.60.0: the day's video on Home (scDayCard) */
-.sc-day { width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.sc-day .dv-phw, .sc-day .dv-ph16 { display: block; object-fit: cover; background: var(--raise); }
-.sc-dl { position: absolute; right: 8px; bottom: 8px; padding: 2px 6px; border-radius: 4px; background: rgba(0,0,0,.75); color: #fff; font-style: normal; font-size: 12px; font-weight: 700; }
-.sc-dby { font-size: 12px; font-weight: 700; color: var(--muted); }
+/* 4.60.0: the day's videos on Home (scDayCard); the titles are never cut off */
+.sc-days .lp-vr { cursor: pointer; }
+.sc-days .sc-vt { display: block; overflow: visible; font-size: 15px; font-weight: 800; }
 .lp-plf video { position: absolute; inset: 0; width: 100%; height: 100%; background: #000; }
 /* 3.260.0: Key plays, a finished game's ESPN clips (kpSlot in 207-story-clips.js), two a page */
 .sc-kp:not(.on) { display: none; }
