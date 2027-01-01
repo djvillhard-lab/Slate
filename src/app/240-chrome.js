@@ -274,7 +274,7 @@
     if (box.id === "lineup-body") slateFitNames(box);  // 3.68.8: names that still don't fit lose records, then shorten (170-slate-page.js)
   }
   // live score updates redraw the slate on their own: refit the scores each time
-  var renderLineup0 = renderLineup; renderLineup = function () { slHold(); renderLineup0.apply(this, arguments); try { fitScores($("lineup-body")); } catch (e) {} };
+  var renderLineup0 = renderLineup; renderLineup = function () { slHold(); renderLineup0.apply(this, arguments); try { fitScores($("lineup-body")); sideNow($("lineup-body")); } catch (e) {} };
   // 4.0.7: a card that gets a line (or loses one) as its data comes in grows into it. Heights are read once before the slate is
   // redrawn and compared once before the phone paints; a card with its quick look open is left to trayFresh
   function slHold() {
@@ -283,7 +283,7 @@
     var each = function (fn) { Array.prototype.forEach.call(b.querySelectorAll(".g.panel"), function (r) { if (r._tray && !r.querySelector(".tray")) fn(r, r._tray); }); };
     each(function (r, id) { was[id] = r.offsetHeight; });
     requestAnimationFrame(function () {
-      S.at = 0; if (day !== state.date) return; var up = [];
+      S.at = 0; if (day !== state.date) return; var up = []; sideNow(b);
       each(function (r, id) { var h = was[id], d = h ? Math.abs(r.offsetHeight - h) : 0; if (d > 2 && d < 80 && r.getBoundingClientRect().top < window.innerHeight) up.push([r, h]); });
       up.forEach(function (x) { glide(x[0], x[1]); });
     });
@@ -312,5 +312,5 @@
     // update rebuilt all fourteen pages, which froze taps for a moment on a phone with 20 live games.
     var on = function (v) { var sc = $("view-" + v); return !sc || !sc.hidden; };
     if (on("lineup")) renderLineup(); if (on("rules")) renderRules(); if (on("game")) renderGame(); if (on("feed")) renderFeed(); if (on("moments")) renderMoments(); if (on("teams")) renderTeams(); if (on("standings")) renderStandings(); if (on("stats")) renderStats(); if (on("team")) renderTeam(); if (on("tabs")) renderTabs(); if (on("games")) renderGames(); if (on("news")) renderNews(); if (on("settings")) renderSettings(); if (on("notify") || on("settings")) renderNotify();  // its Settings row lives on Settings
-    renderFoot(); renderBack(); if (on("lineup")) { alignSides($("lineup-body")); fitScores($("lineup-body")); } }); }
+    renderFoot(); renderBack(); if (on("lineup")) { alignSides($("lineup-body")); fitScores($("lineup-body")); sideNow($("lineup-body")); } }); }
 

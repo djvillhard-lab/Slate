@@ -4,6 +4,8 @@
   var DARTS_DAYS = ["2026-12-28", "2027-01-03"], DARTS = { at: 0, busy: false, ms: [] }, dartsT = null;
   var DARTS_RD = { r3: ["Third round", "Third round"], r4: ["Fourth round", "Fourth round"], qf: ["Quarter-final", "Quarter-finals"], sf: ["Semi-final", "Semi-finals"], f: ["Final", "Final"] };
   var DARTS_INK = { eng: "#C8102E", sco: "#005EB8", nir: "#00843D", ned: "#E8590C", ger: "#3A3A3A", hkg: "#C2185B" };
+  // 4.53.10: today's matches are drawn from the phone's copy first. A score more than 5 minutes old isn't shown while the new one loads
+  (function () { var k = keptGet("darts"); if (!k || !Array.isArray(k.v.ms)) return; if (Date.now() - k.at > 300000) k.v.ms.forEach(function (m) { if (!m.over) { ["sc", "sets", "legs", "avg", "lv", "at"].forEach(function (f) { delete m[f]; }); } }); DARTS.ms = k.v.ms; DARTS.field = k.v.field; })();
   // live = past its start with no final result, once the match before it is over (only a session's first start is a set time).
   // After 5 hours with no result it's called done, with no score shown
   function dartsKind(m) {
@@ -18,7 +20,7 @@
     if (day < DARTS_DAYS[0] || day > DARTS_DAYS[1] || DARTS.busy || Date.now() - DARTS.at < (dartsOn() || !DARTS.ms.length ? 55000 : 900000)) return;
     DARTS.busy = true;
     fetch("/api/darts").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (d) {
-      var old = JSON.stringify(DARTS.ms); DARTS.busy = false; DARTS.at = Date.now(); if (d && d.ms && (d.live || !DARTS.good)) { DARTS.ms = d.ms; DARTS.good = d.live; if (d.field) DARTS.field = d.field; }
+      var old = JSON.stringify(DARTS.ms); DARTS.busy = false; DARTS.at = Date.now(); if (d && d.ms && (d.live || !DARTS.good)) { DARTS.ms = d.ms; DARTS.good = d.live; if (d.field) DARTS.field = d.field; keptPut("darts", { ms: DARTS.ms, field: DARTS.field }); }
       if (JSON.stringify(DARTS.ms) !== old) { liveRender(); if (SDG.lg === "darts") sdgRedraw(); dartsPlDraw(true); dartsRedraw(); }
       clearTimeout(dartsT); if (dartsOn()) dartsT = setTimeout(function () { if (!document.hidden) dartsNeed(todayInHome()); }, 60000);
     });

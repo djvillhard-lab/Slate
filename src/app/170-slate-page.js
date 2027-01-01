@@ -235,7 +235,7 @@
   // is a banner up? The "New designs" bubble and DJ's "New visual" strip wait while one is
   function slBan() { return document.querySelector("#app-upd:not([hidden]), #lineup-body > .frd-card, #lineup-body > .app-upd"); }
   function renderLineup() {
-    var body = $("lineup-body"); body.textContent = "";
+    var body = $("lineup-body"); picHarvest(body); body.textContent = "";
     fwFab();  // New Year's fireworks, bottom right (022-fireworks.js)
     // 3.170.0 (DJ: "Want two columns option on my slate page too"): the same small cards as All games' "2 columns",
     // from a square-grid button after Time | League; remembered on this phone (styles/109-slate-two.css)

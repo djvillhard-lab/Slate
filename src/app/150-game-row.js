@@ -277,6 +277,13 @@
       return [m.parentNode, t.offsetTop - l.offsetTop];
     }).forEach(function (x) { if (x && x[0] && x[1] > 0) x[0].style.setProperty("--lgh", x[1] + "px"); });  // all the measuring first
   }) : null;
+  // the same for cards just drawn, without waiting for the observer (4.53.10): slHold compares card heights before it has run, and
+  // glided every card 3 points up and back on every redraw of the slate
+  function sideNow(box) {
+    Array.prototype.map.call(box.querySelectorAll(".g.panel > .g-main > .g-lg"), function (l) {
+      var t = l.parentNode.querySelector(".tm"); return t && l.offsetHeight ? [l.parentNode.parentNode, t.offsetTop - l.offsetTop] : null;
+    }).forEach(function (x) { if (x && x[1] > 0) x[0].style.setProperty("--lgh", x[1] + "px"); });
+  }
   function sideMid(row) { var l = sideRO && row.querySelector(":scope > .g-main > .g-lg"); if (l) sideRO.observe(l); }
 
   // ---- the live one-liner in the color of the team it's about (DJ, 3.71.0) ----

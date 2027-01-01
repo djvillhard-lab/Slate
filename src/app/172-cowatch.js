@@ -6,6 +6,7 @@
   // the slate is being drawn again (no timer). Settings > My slate > Watching too turns it off both ways.
   var CW = { date: "", at: 0, busy: false, games: {}, off: false, friends: true, ids: null, open: {} };
   try { CW.off = localStorage.getItem("slate-cw-off") === "1"; CW.friends = localStorage.getItem("slate-cw-friends") !== "0"; } catch (e) {}
+  (function () { var k = keptGet("cw"), u = ""; try { u = localStorage.getItem("slate-user") || ""; } catch (e) {} if (k && k.v.u === u) { CW.date = k.v.d; CW.games = k.v.g || {}; } })();  // 4.53.10: the line is there on opening
   var CW_EVERY = 10 * 60000;
   function cwAsk(body) {
     var pass = slatePass(); if (!pass) return;
@@ -17,7 +18,7 @@
         var before = JSON.stringify([CW.games, CW.off, CW.friends]);
         CW.date = body.date; CW.at = Date.now(); CW.games = j.games || {}; CW.off = !!j.off; CW.friends = !!j.friends;
         try { localStorage.setItem("slate-cw-off", CW.off ? "1" : "0"); localStorage.setItem("slate-cw-friends", CW.friends ? "1" : "0"); } catch (e) {}
-        cwSeg();
+        cwSeg(); try { keptPut("cw", { u: localStorage.getItem("slate-user") || "", d: CW.date, g: CW.games }); } catch (e) {}
         if (JSON.stringify([CW.games, CW.off, CW.friends]) !== before) render();
       }, function () { CW.busy = false; });
   }

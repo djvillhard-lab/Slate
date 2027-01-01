@@ -9,6 +9,10 @@
 # Files that rarely change keep on the phone instead of being re-checked on every open (speed review, 3.243.6).
 # The fonts are never changed in place (a new font gets a new file name). The app page itself is not listed:
 # it is refreshed by its build stamp (sw.js, version.json).
+# The app page opens from the phone's own copy, which the phone refreshes in the background (4.53.10). sw.js does the same in a
+# browser, but it never runs inside the iPhone app, where every open waited for this page. Past a day old it is asked for first.
+/
+  Cache-Control: public, max-age=0, stale-while-revalidate=86400
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
 /supabase.js

@@ -25,13 +25,26 @@ window.SLATE_PANE = (function () { try { var m = /[?&]pane=([ab])\b/.exec(locati
     if (Date.now() - last < 60000) return; last = Date.now();
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
       if (!v || !v.build || v.build === window.SLATE_BUILD) return;
-      // tried this version in the last 2 minutes (GitHub still publishing): don't loop, but try again later
-      try { var tr = JSON.parse(localStorage.getItem("slate-tried") || "{}"); if (tr.b === v.build && Date.now() - tr.at < 120000) return; localStorage.setItem("slate-tried", JSON.stringify({ b: v.build, at: Date.now() })); } catch (e) {}
-      // a pane reloads on its own page; the two-pane screen itself waits until it is folded (it would reset both sides)
-      if (window.SLATE_PANE) { location.replace(location.pathname + "?pane=" + window.SLATE_PANE + "&v=" + v.build + (location.hash || "")); return; }
-      if (document.documentElement.classList.contains("panes")) return;
-      location.replace(location.pathname + "?v=" + v.build);
+      have(v.build).then(function (ok) { if (ok) ready = v.build; }, function () {});
     }, function () {});
+  }
+  // 4.53.10 (DJ: "when slate opens, it still feels like the app isn't ready immediately"): Slate opens from the copy on the phone (_headers
+  // lets a phone show it while it asks for a newer one), and a new version is downloaded quietly first. It takes over
+  // when nobody is looking: on leaving the app, or after the slate sat untouched; else the next open has it.
+  var ready = "", own = location.pathname + (window.SLATE_PANE ? "?pane=" + window.SLATE_PANE : "");
+  function have(b) {
+    if (navigator.serviceWorker && navigator.serviceWorker.controller && window.caches) return caches.match("slate-build").then(function (r) { return r ? r.text() : ""; }).then(function (t) { return t === b; });
+    return fetch(own, { cache: "no-cache" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) { return t.indexOf('SLATE_BUILD = "' + b + '"') !== -1; });
+  }
+  function swap() {
+    var h = document.documentElement;
+    if (!ready || h.getAttribute("data-view") !== "lineup" || h.hasAttribute("data-offday") || document.querySelector("#lineup-body .tray, .open[role=\"dialog\"], #sl-menu")) return;
+    if (h.classList.contains("panes")) return;   // the two-pane screen itself waits until it is folded (it would reset both sides)
+    // tried this version in the last 2 minutes (still publishing): don't loop. Tried before and still on the old one: ask for it by name
+    var tr = {}; try { tr = JSON.parse(localStorage.getItem("slate-tried") || "{}") || {}; } catch (e) {}
+    if (tr.b === ready && Date.now() - tr.at < 120000) return;
+    try { localStorage.setItem("slate-tried", JSON.stringify({ b: ready, at: Date.now() })); } catch (e) {}
+    location.replace(own + (tr.b === ready ? (window.SLATE_PANE ? "&" : "?") + "v=" + ready : "") + (window.SLATE_PANE ? location.hash || "" : ""));
   }
   // Settings > Update now: drop the phone's saved copy and load straight from GitHub
   window.slateForceUpdate = function () {
@@ -39,23 +52,25 @@ window.SLATE_PANE = (function () { try { var m = /[?&]pane=([ab])\b/.exec(locati
     var p = [];
     try { if (window.caches) p.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); })); } catch (e) {}
     try { if (navigator.serviceWorker) p.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.update().catch(function () {}); })); })); } catch (e) {}
-    Promise.all(p).then(go, go); setTimeout(go, 2500);
+    p.push(fetch(own, { cache: "reload" }).then(function (r) { return r.text(); }).catch(function () {}));   // the copy Slate opens from
+    Promise.all(p).then(go, go); setTimeout(go, 4000);
   };
   // the app often stays open for a whole game: look again every 2 minutes, and move to a new version only while
   // Tonight's Slate is showing and the screen hasn't been touched for 20 seconds, so nothing jumps under a finger (3.39.3)
   var touched = Date.now();
   ["touchstart", "scroll", "keydown"].forEach(function (t) { window.addEventListener(t, function () { touched = Date.now(); }, { passive: true, capture: true }); });
   // 4.0.7: a new version never reloads the app under someone who has already started using it; the check below picks it up later
-  var opened = touched; setTimeout(function () { if (touched === opened) check(); }, 1500);
+  setTimeout(check, 4000);   // after the slate has its data
   setInterval(function () {
-    if (document.hidden || Date.now() - touched < 20000 || document.documentElement.getAttribute("data-view") !== "lineup" || document.documentElement.hasAttribute("data-offday") || document.documentElement.classList.contains("panes")) return;
-    last = 0; check();
+    if (document.hidden || Date.now() - touched < 20000) return;
+    if (ready) { swap(); return; }
+    if (document.documentElement.getAttribute("data-view") === "lineup" && !document.documentElement.classList.contains("panes")) { last = 0; check(); }
   }, 120000);
   // back from another app within 10 minutes, on any page but today's slate: stay where you were (4.41.2, DJ). The check above
   // moves to the new version once today's slate is up again
   var left = 0;
   document.addEventListener("visibilitychange", function () {
-    if (document.hidden) { left = Date.now(); return; }
+    if (document.hidden) { left = Date.now(); swap(); return; }
     var h = document.documentElement; if (left && Date.now() - left < 600000 && (h.getAttribute("data-view") !== "lineup" || h.hasAttribute("data-offday"))) return;
     check();
   });

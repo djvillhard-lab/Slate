@@ -67,12 +67,14 @@
     return top(out.replace(/^(.+?) won (.*) · \1 won /, "$1 won $2 and "));
   }
   function tglBadge(s) {
-    if (s.flags && s.flags.length) { var fl = el("span", "badge dt-fl" + (s.flags.length > 1 ? " two" : "")); s.flags.slice(0, 2).forEach(function (c) { var i = el("img"); i.alt = ""; i.src = "https://a.espncdn.com/combiner/i?img=/i/teamlogos/countries/500/" + c + ".png&w=96&h=96"; fl.appendChild(i); }); return fl; }   // a darts side not decided yet
+    if (s.flags && s.flags.length) { var fl = el("span", "badge dt-fl" + (s.flags.length > 1 ? " two" : "")); s.flags.slice(0, 2).forEach(function (c) { fl.appendChild(flagPic(c)); }); return fl; }   // a darts side not decided yet
     var b = badgeFor(s.abbr, "custom", s.color, s.alt);
     if (/^https:\/\/a\.espncdn\.com\//.test(s.logo)) {
-      var im = document.createElement("img"); im.className = "badge-logo"; im.alt = ""; im.decoding = "async";
+      var u = s.logo.replace("https://a.espncdn.com/", "https://a.espncdn.com/combiner/i?img=/") + "&w=96&h=96", im = picTake(u);
+      if (im) { im.onload = im.onerror = null; im.className = "badge-logo"; b.classList.add("lg"); b.appendChild(im); return b; }
+      im = picNew(u); im.className = "badge-logo";
       im.addEventListener("load", function () { b.classList.add("lg"); }); im.addEventListener("error", function () { im.remove(); });
-      im.src = s.logo.replace("https://a.espncdn.com/", "https://a.espncdn.com/combiner/i?img=/") + "&w=96&h=96"; b.appendChild(im);
+      im.src = picSrc(u); b.appendChild(im);
     }
     return b;
   }

@@ -19,6 +19,7 @@
   };
   var EV_ORDER = ["golf", "wgolf", "tgl", "dpwt", "champ", "liv", "f1", "darts"];
   var EV = {}, EV_OPEN = {}, evPollT = null;
+  (function () { var k = keptGet("ev"); if (k && k.v.d && Array.isArray(k.v.l)) EV[k.v.d] = { at: 0, busy: false, list: k.v.l, live: false }; })();  // 4.53.10: on the slate from the first draw, then read again
   var evEtFmt = null, evHomeFmt = null;
   function evDay(iso, tz) {  // "2026-11-19" for a time, in that time zone
     var f = tz === "et" ? (evEtFmt = evEtFmt || new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }))
@@ -230,6 +231,7 @@
     Promise.all(jobs).then(function (rs) {
       var list = [].concat.apply([], rs), old = JSON.stringify(EV[day].list);
       EV[day] = { at: Date.now(), busy: false, list: list, live: list.some(function (x) { return x.kind === "live"; }) };
+      if (day === todayInHome()) keptPut("ev", { d: day, l: list });
       if (JSON.stringify(list) !== old) { if (typeof liveRender === "function") liveRender(); else render(); }
       evSchedule();
     });

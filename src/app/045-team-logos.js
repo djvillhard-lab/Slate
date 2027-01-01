@@ -130,13 +130,62 @@
       return { n: n, sat: n ? sat / n : 0, br: n ? br / n : 0 };
     } catch (e) { return null; }
   }
+  // ---- the slate's logos and flags are there in the first frame (4.53.10, DJ, Jan 1, 2027: "logos/flags aren't ready") ----
+  // Inside the iPhone app a page can't keep files of its own (sw.js never runs there), and ESPN lets a phone keep a logo for half
+  // a day at most, so logos were asked for again on opening and the chips stood empty until they came. Now the pictures on
+  // today's slate are saved on the phone (slate-pics: address -> picture, up to 48, 30 days) and made ready before the first
+  // draw. A redraw of the slate hands the pictures already on screen to the new cards instead of loading them again.
+  var PICS = (function () { try { var m = JSON.parse(localStorage.getItem("slate-pics") || "{}") || {}, cut = Date.now() - 30 * 864e5; Object.keys(m).forEach(function (u) { if (!(m[u].at > cut) || !/^data:image\/png;base64,/.test(m[u].d)) delete m[u]; }); return m; } catch (e) { return {}; } })();
+  var PIC_POOL = {}, picT = 0;
+  // a new picture for this address, from the phone's copy when there is one (crossOrigin lets picKeep and logoStats read a downloaded one)
+  function picNew(u) { var im = document.createElement("img"); im.alt = ""; im.draggable = false; im._u = u; if (PICS[u]) im.decoding = "sync"; else im.crossOrigin = "anonymous"; return im; }
+  Object.keys(PICS).forEach(function (u) { var im = picNew(u); im.src = PICS[u].d; PIC_POOL[u] = [im]; });
+  // a loaded picture for this address that no card is using, or null
+  function picTake(u) { var l = PIC_POOL[u] || []; for (var i = 0; i < l.length; i++) if (l[i].complete && l[i].naturalWidth) return l.splice(i, 1)[0]; return null; }
+  function picSrc(u) { return PICS[u] ? PICS[u].d : u; }
+  // before the slate is emptied for a redraw: its pictures, except those in an open quick look (that box is kept whole)
+  function picHarvest(box) {
+    Array.prototype.forEach.call(box.querySelectorAll("img"), function (im) {
+      if (!im._u || !im.complete || !im.naturalWidth || im.closest(".tray")) return;
+      var l = PIC_POOL[im._u] = PIC_POOL[im._u] || []; if (l.length < 4) l.push(im);
+    });
+    clearTimeout(picT); picT = setTimeout(function () { PIC_POOL = {}; picKeep(box); }, 5000);
+  }
+  function picKeep(box) {
+    var now = Date.now(), ch = false;
+    Array.prototype.forEach.call(box.querySelectorAll("img"), function (im) {
+      var u = im._u; if (!u || !im.complete || !im.naturalWidth) return;
+      if (PICS[u]) { if (now - (PICS[u].used || PICS[u].at) > 864e5) { PICS[u].used = now; ch = true; } return; }
+      if (/^data:/.test(im.src)) return;
+      try {
+        var cv = document.createElement("canvas"); cv.width = im.naturalWidth; cv.height = im.naturalHeight; cv.getContext("2d").drawImage(im, 0, 0);
+        var d = cv.toDataURL("image/png"); if (d.length > 30000) return;
+        PICS[u] = { d: d, at: now, used: now }; ch = true;
+      } catch (e) {}
+    });
+    if (!ch) return;
+    var t = function (u) { return PICS[u].used || PICS[u].at; }, size = 0;
+    Object.keys(PICS).sort(function (a, b) { return t(b) - t(a); }).forEach(function (u, i) { size += PICS[u].d.length; if (i >= 48 || size > 320000) delete PICS[u]; });
+    try { localStorage.setItem("slate-pics", JSON.stringify(PICS)); } catch (e) { try { localStorage.removeItem("slate-pics"); } catch (x) {} }
+  }
+  // a country's flag by ESPN's three letters
+  function flagPic(c) {
+    var u = logoUrl("countries/" + c + ".png", false), im = picTake(u); if (im) { im.className = ""; return im; }
+    im = picNew(u); im.src = picSrc(u); return im;
+  }
+  // the rest of what the slate shows from other servers (golf, F1 and darts, who else is watching), kept from the last visit so those
+  // cards and lines stand there at once too. Each page that fills one in asks its server again straight away
+  function keptGet(k) { try { var o = JSON.parse(localStorage.getItem("slate-kept-" + k) || "null"); return o && Date.now() - o.at < 20 * 3600000 ? o : null; } catch (e) { return null; } }
+  function keptPut(k, v) { try { var s = JSON.stringify({ at: Date.now(), v: v }); if (s.length < 60000) localStorage.setItem("slate-kept-" + k, s); else localStorage.removeItem("slate-kept-" + k); } catch (e) {} }
+
   // puts the logo into a chip made by badgeFor; the chip keeps its colors and letters until the picture has loaded
   function addLogo(b, name) {
     var hit = teamLook(name); if (!hit || !hit[0]) { b.setAttribute("data-lg-wait", name); return; }
     var seg = hit[0], dark = themeIsDark(), light = logoUrl(seg, false), url = dark && LOGO_PICK[seg] !== "l" ? logoUrl(seg, true) : light;
     var bad = function (u) { return LOGO_BAD[u] && Date.now() - LOGO_BAD[u] < 120000; };   // 3.91.2: a failed download is tried again two minutes later
     if (bad(url)) { if (!dark || bad(url = light)) return; }
-    var im = document.createElement("img"); im.className = "badge-logo"; im.alt = ""; im.decoding = "async"; im.draggable = false; im.crossOrigin = "anonymous";
+    var have = picTake(url); if (have) { have.onload = have.onerror = null; have.className = "badge-logo"; b.classList.add("lg"); b.appendChild(have); return; }
+    var im = picNew(url); im.className = "badge-logo"; im.decoding = "async";
     var done = false;
     if (LOGO_OK[url]) {                                 // loaded on this phone before: show it straight away, no letters flashing first
       b.classList.add("lg"); im.decoding = "sync";
@@ -150,21 +199,22 @@
       if (dark && url !== light && !LOGO_PICK[seg] && st) {
         if (st.sat >= 0.12) { LOGO_PICK[seg] = "d"; logoPickSave(); return; }
         var pr = new Image(); pr.crossOrigin = "anonymous";   // one-color dark mark: is the full-color logo readable on the card?
-        pr.onload = function () { var s2 = logoStats(pr); LOGO_PICK[seg] = s2 && s2.n >= 8 && s2.sat > 0.3 && s2.br >= 0.3 ? "l" : "d"; logoPickSave(); if (LOGO_PICK[seg] === "l") { url = light; im.src = light; } };
+        pr.onload = function () { var s2 = logoStats(pr); LOGO_PICK[seg] = s2 && s2.n >= 8 && s2.sat > 0.3 && s2.br >= 0.3 ? "l" : "d"; logoPickSave(); if (LOGO_PICK[seg] === "l") { url = im._u = light; im.src = light; } };
         pr.onerror = function () { LOGO_PICK[seg] = "d"; logoPickSave(); };
         pr.src = light;
       }
     };
     im.onerror = function () {
       LOGO_BAD[url] = Date.now(); delete LOGO_OK[url];
-      if (url !== light && !bad(light)) { url = light; im.src = light; return; }   // no dark version: try the regular one
+      if (PICS[url]) { delete PICS[url]; im.crossOrigin = "anonymous"; }   // never stuck on a copy that won't draw
+      if (url !== light && !bad(light)) { url = im._u = light; im.src = light; return; }   // no dark version: try the regular one
       // 3.91.2 (DJ: the Thunder showed "OKC"): one dropped download on the phone used to leave the letters for the whole visit.
       // Try once more a few seconds later; the letters stay meanwhile
       b.classList.remove("lg");
       if (!im._again) { im._again = 1; setTimeout(function () { if (!im.isConnected) return; delete LOGO_BAD[url]; im.src = url + "&t=" + (Date.now() % 100000); }, 4000); return; }
       done = true; im.remove();
     };
-    im.src = url; b.appendChild(im);
+    im.src = picSrc(url); b.appendChild(im);
   }
   // team colors that work as a pair and on this theme: the alternate color when the two sides clash,
   // or when the main color nearly disappears into the background (black on Midnight, white on Sunday Paper)

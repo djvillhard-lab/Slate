@@ -6,6 +6,15 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.53.10 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+- Opening Slate is smoother (DJ: "it still feels like the app isn't ready immediately").
+- Team logos and flags on today's slate are saved on your phone, so they're there when the cards are.
+- The cards no longer wobble a few pixels up and down each time the slate refreshes, which happened about ten times in the first two seconds.
+- "Both on a roll" one-liners were thrown away on every opening and looked up again, so those cards grew a second or two in. They stay now.
+- Darts, golf and F1 cards, the "watching too" line and the notification bells are drawn from the last visit first, then updated.
+- The app opens from the copy already on your phone. A new version downloads quietly and takes over when you leave Slate and come back, or the next time you open it. Settings has Update now if you want it right away.
+
 ## 4.53.9 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 - Likely soccer lineups (DJ: "Santos is suspended, so this obviously isn't a predicted lineup"): in the Premier League, anyone suspended, out or 25% or less to play is left out, and whoever has started in that position lately comes in, marked "In". The note says who replaces whom: for Brighton v Man Utd, Zirkzee comes in for Santos and Tielemans moves back into midfield. Someone due back by match day isn't left out.

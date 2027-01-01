@@ -45,7 +45,7 @@ self.addEventListener("fetch", function (e) {
   if (req.mode === "navigate" && !/^\/(index\.html)?$/.test(url.pathname)) return;
   if (req.mode === "navigate") {
     if (url.searchParams.has("v")) {                                                   // the update check asked for this build
-      e.respondWith(fresh(req, "./").catch(function () { return caches.match("./"); }));
+      e.respondWith(keptBuild().then(function (b) { return b && b === url.searchParams.get("v") ? caches.match("./") : null; }).then(function (hit) { return hit || fresh(req, "./"); }).catch(function () { return caches.match("./"); }));
       return;
     }
     var kept = caches.match("./");

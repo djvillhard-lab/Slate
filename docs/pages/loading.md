@@ -39,6 +39,17 @@ DJ: "Opening the box score from the mavericks game does a little glitchy flick b
 - Before the data is in, the "Loading the box score" card takes the box score's id, a screen tall, so there is a place to land.
 - Checked on MIA at DAL plus NHL, Premier League and a bowl game.
 
+## The first seconds after opening (4.53.10, Jan 1, 2027)
+DJ: "When slate opens, it still feels like the app isn't ready immediately. It's loading, glitching, logos/flags aren't ready". Filmed on a slow connection with pictures delayed too:
+28 jumps in the first 3 seconds before, 0 after (Classic and Glass, folded, open, iPhone); logos 0.3 s after the cards before, in the same frame after.
+- **sw.js never runs inside the iPhone app** (WKWebView needs `WKAppBoundDomains` in Info.plist; Slate has none). So nothing sw.js keeps, logos or the page, is kept in the app. Don't count on it there.
+- Pictures: `PICS` / `slate-pics` (045-team-logos.js) keeps the slate's logos and flags as data (48, 30 days), ready before the first draw. `picHarvest` hands loaded pictures to the redrawn cards. New slate pictures: `picTake(u)`, else `picNew(u)` with `picSrc(u)`.
+- The wobble: the slate redraws about ten times in two seconds, and `slHold` measured cards before `--lgh` was set, so each card glided 3px and back. `sideNow` sets it during the draw.
+- One-liners: the clean-up of old saved lines also matched today's "Both on a roll" lines.
+- `keptGet` / `keptPut` (045): golf, F1 and darts cards and "watching too" from the last visit; asked again right away. A darts score over 5 minutes old is not shown from the copy.
+- The page: `/` is sent with `stale-while-revalidate` (one day, `_headers`), which WebKit honors for the page itself (read in its source, not seen on a phone). shell.html downloads a new version quietly (`have`) and moves to it in `swap`: on leaving the app from today's slate, or after 20 untouched seconds. So an open can be one version behind until then; Update now still goes straight to the new one.
+- Left: Marquee's buttons settle 17px sideways once at about 0.5 s when its font arrives (seen on a slow connection).
+
 ## The hammer on the iPhone app's own opening screen
 DJ said yes on Dec 30, "with the next build". It is one commit on branch `claude/project-thread-4cp5im` ("DJ: iPhone app: the hammer shows while Slate is opening", only `ios/` files). Whoever makes the next iPhone build DJ approves: cherry-pick it. Never merge it to main before that.
 

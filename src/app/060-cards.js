@@ -71,7 +71,7 @@
   function statusSide(g, mode, noVid) {
     var side = el("span", "g-side"), st = status(g), sc = state.showScores ? scoreOf(g) : null;
     // your slate: the bell sits just left of the time or clock while this game will notify you
-    if (mode === "lineup" && !g.custom && liveCtl(g) && notifyAny(g)) {
+    if (mode === "lineup" && !g.custom && (liveCtl(g) || NATIVE && state.isOwner && state.notifySeen) && notifyAny(g)) {
       var bw = el("span", "s-row"); bw.appendChild(cardBell(g)); side.appendChild(bw); side = bw;
     }
     if (st.kind === "live") side.appendChild(el("span", "s-live", sc && sc.detail ? sc.detail : "Live"));

@@ -176,7 +176,7 @@
     if (!vhEl) return;
     document.addEventListener("scroll", vhPlace, true); window.addEventListener("resize", vhPlace);
   }
-  var renderLineupVh = renderLineup; renderLineup = function () { renderLineupVh.apply(this, arguments); try { setTimeout(vhMaybe, 400); } catch (e) {} };
+  var renderLineupVh = renderLineup; renderLineup = function () { renderLineupVh.apply(this, arguments); try { if (vhEl) vhPlace(); setTimeout(vhMaybe, 400); } catch (e) {} };  // 4.53.10: a redraw keeps the room under the bubble; the games jumped up and back
   var renderVh = render; render = function () { var out = renderVh.apply(this, arguments); try { if (vhEl) setTimeout(vhPlace, 50); else if (!vhSeen()) setTimeout(vhMaybe, 400); dsFitSoon(); } catch (e) {} return out; };
   // 3.251.4 (DJ, Dec 15: "Feels like the word series could fit here"): Marquee puts the channel and clock on
   // the league line's own row, at the right, and the league line was simply capped at about half the card, so an event
