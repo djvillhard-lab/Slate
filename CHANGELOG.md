@@ -6,6 +6,17 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.43.0 (Dec 31, 2026)
+TestFlight: 4.41.1, no new build (web only)
+
+What's new: Slate's analysis is about what just happened, in football, basketball and hockey (DJ: "oftentimes analysis is not related to recent plays").
+- Most lines now explain the latest plays: the drive, run or goal, who was behind it and what it changed. A wider look at the game comes now and then, at a break or in a long lull, never right after a score.
+- A line that took too long, when something bigger has happened since, is dropped.
+- Every line names the team it's about, and a player always comes with his team (DJ: "isn't obvious what team it's referring to").
+- The card carries Slate's hammer. No team logos or colors, apart from a light touch of the drive's color in football.
+- In football, a line about the next drive waits for that drive to start and sits with it.
+- A touchdown run followed by a two-point pass no longer counts as a pass in the analysis.
+
 ## 4.42.5 (Dec 31, 2026)
 TestFlight: 4.41.1, no new build (web only)
 - World Darts cards open the quick look wherever you tap, names and flags included (DJ: "When trying to open short match preview for darts, it's opening player pages"). Player pages open from the two names inside the quick look, and from the full matchup, the bracket and the rankings.

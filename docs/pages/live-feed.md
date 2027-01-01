@@ -564,3 +564,12 @@ DJ: "Can you attempt to add clips to live feed plays for big plays, game winners
 - Fix: `.fd-bug::before` covers the gap in `--bg` and moves with the bar (60 points taller than the gap, for the folded pull-down). The bar is now `overflow: visible` at every width; before, over 500 wide it clipped `.fd-newpill` and the Since you left pill. The pinned field's -34px shadow fills the rounded corners where it meets the bar.
 - The bar stays below the clock (not moved up beside it): moving it is a layout change and DJ hasn't asked for it.
 - Check: `shots.py feed:<team> --league <LG> --sizes tall --safe-top 82` (`--safe-top` is new: the status bar height the page is told).
+
+## 4.43.0: analysis about the latest plays, team in the words (DJ, Dec 31)
+- Why lines wandered: in any stoppage (most of them come right after a score) the instructions said to step back and look at either team. So a Baylor touchdown got a line on a Missouri receiver.
+- `worker/read-now.js`: `nowFacts` works out the last plays' players and teams, adds "Just now, ..." facts (the drive, the scorer's share, what the score did to the lead, the last 2:30 of basketball, the shots before a goal) and removes facts on anyone else. `F.wide` allows a wider look: breaks between periods, or a stoppage or long lull when none of the last three lines was wide, never after a score or takeaway. The second read also answers `recent`; a line that isn't is turned away unless wide (saved as `w`).
+- `outOfDate`: ESPN is read again once the line is written; a score, a turnover, 3 snaps, 6 points, a goal or the end of a period since then drops it.
+- Team: `teamsIn` and `wrongTeam` turn away a line that names no team, or puts a player with the other team. Positions in basketball and hockey are turned away (not in the facts). Saved as `t` (away, home, both).
+- Card (154): Slate's hammer. DJ: no team logos or colors, only a light drive color inside a football drive; a line about the other team gets none. A line on a drive's last play stays there when it's about that team, else waits for the next drive and sits under it.
+- Halftime lines stay right above the Halftime card (4.41.3).
+- Full replays: about 60 cents a football game, 27 basketball, 32 hockey (were 51 to 54, 25, 25). College football 13 shown in 23 tries over 110 plays, NBA 10 of 15 and NHL 11 of 20.

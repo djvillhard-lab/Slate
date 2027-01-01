@@ -25,12 +25,13 @@
   var RD_KIND = { watch: "\ud83d\udc40 Watch for", fun: "\ud83d\udca1 Fun fact", stat: "\ud83d\udcca By the numbers", flow: "\ud83d\udd04 How it\u2019s going", near: "\ud83c\udfaf Within reach", vs: "\ud83d\udcc5 Earlier meeting", form: "\ud83d\udcc8 Coming in" };
   function rdDraw(body, g) {
     var R = RD[g.id], sum = FD.id === g.id ? FD.sum : null, list = body.querySelector(".fd-list"); if (!R || !sum || !list || !R.reads.length || FX.stepOn(g) || FD.scOnly || !rdOn(g)) return;
-    var foot = BX_SPORT[g.league] === "football", ds = (sum.drives || {}).previous || [], cur = (sum.drives || {}).current, ord = [], at = {}, endOf = {};
+    var foot = BX_SPORT[g.league] === "football", ds = (sum.drives || {}).previous || [], cur = (sum.drives || {}).current, ord = [], at = {}, endOf = {}, sdOf = {}, wait = {}, typ = {}, dsd = {}; ((((sum.header || {}).competitions || [])[0] || {}).competitors || []).forEach(function (c) { sdOf[String((c.team || {}).id || c.id)] = c.homeAway; });
     if (cur && !ds.some(function (d) { return d.id === cur.id; })) ds = ds.concat([cur]);
-    // every play on the page in order, and which ones end a drive: a line written on a drive's last play is about the next drive
-    if (foot) ds.forEach(function (d) { var ps = d.plays || []; ps.forEach(function (p, k) { var id = String(p.id || p.sequenceNumber); if (at[id] == null) { at[id] = ord.length; ord.push(id); } if (k === ps.length - 1 && d !== ds[ds.length - 1]) endOf[id] = 1; }); });
+    // every play on the page in order, and which ones end a drive. A line written on a drive's last play stays on that play when it is about that team or both (4.43.0); about the other team, it is for the next
+    // drive: it goes above this one's heading, and waits until the next one has begun (DJ liked it there, Dec 31, 2026)
+    if (foot) ds.forEach(function (d) { var ps = d.plays || []; ps.forEach(function (p, k) { var id = String(p.id || p.sequenceNumber); if (at[id] == null) { at[id] = ord.length; ord.push(id); typ[id] = (p.type || {}).text; dsd[id] = sdOf[String((d.team || {}).id || "")] || ""; } if (k === ps.length - 1) { var sd = sdOf[String((d.team || {}).id || "")]; if (d !== ds[ds.length - 1]) endOf[id] = sd || 1; else if (d.displayResult) wait[id] = sd; } }); });
     else (sum.plays || []).forEach(function (p) { var id = hpPid(p); if (id && at[id] == null) { at[id] = ord.length; ord.push(id); } });
-    var seen = R.reads.filter(function (x) { return at[x.pid] != null; });
+    var seen = R.reads.filter(function (x) { return at[x.pid] != null && !(wait[x.pid] && /^(away|home)$/.test(x.t) && x.t !== wait[x.pid] && !/^End /i.test(typ[x.pid] || "")); });
     if (!seen.length) return;
     var cards = {}, kids = Array.prototype.slice.call(list.children);
     kids.forEach(function (c) { var id = c.getAttribute("data-id"); if (id && at[id] != null) cards[id] = c; });
@@ -41,14 +42,18 @@
       while (k >= low && !cards[ord[k]]) k--;   // a sub, or a play that shares another play's box: the play before it
       var to = cards[ord[k]]; if (!to) return;
       // 4.41.3: the halftime card already stands above its drive's heading, so its line stays on it. It used to climb over the whole next drive and sit at the top
-      if (endOf[it.p] && !to.classList.contains("fd-qend")) while (to.previousElementSibling && !/(^| )(fd-bar|fd-dlrow)( |$)/.test(to.previousElementSibling.className)) { var was = to; to = to.previousElementSibling; if (/(^| )fd-drive( |$)/.test(was.className)) { to = was; break; } }
+      if (endOf[it.p] && it.x.t && it.x.t !== "both" && it.x.t !== endOf[it.p] && !to.classList.contains("fd-qend")) while (to.previousElementSibling && !/(^| )(fd-bar|fd-dlrow)( |$)/.test(to.previousElementSibling.className)) { var was = to; to = to.previousElementSibling; if (/(^| )fd-drive( |$)/.test(was.className)) { to = was; break; } }
       // two on the same play: the newer one sits above
       while (to.previousElementSibling && to.previousElementSibling.classList.contains("rd")) to = to.previousElementSibling;
-      list.insertBefore(rdCard(it.x), to);
+      // inside a football drive, a light touch of that drive's color (DJ); none on the halftime card or in the other sports
+      var sd = dsd[it.p]; if (to.classList.contains("fd-qend")) sd = ""; else if (endOf[it.p] && it.x.t !== endOf[it.p] && /^(away|home)$/.test(it.x.t)) sd = it.x.t;
+      if (/^(away|home)$/.test(it.x.t) && it.x.t !== sd) sd = "";   // about the other team: that drive's color would mislead
+      list.insertBefore(rdCard(it.x, sd ? fdTint(g, sd) : ""), to);
     });
   }
-  function rdCard(x) {
-    var c = el("div", "rd"), h = el("p", "rd-h"); c.setAttribute("data-id", "rd-" + x.pid);
-    h.appendChild(icon("sparkle")); h.appendChild(el("b", null, "Slate\u2019s analysis")); if (RD_KIND[x.k]) h.appendChild(el("span", "rd-k", RD_KIND[x.k])); c.appendChild(h);
+  // 4.43.0 (DJ): Slate's hammer on every card, never a team's logo or color, but for the light drive color in football. The words name the team
+  function rdCard(x, tint) {
+    var c = el("div", "rd"), h = el("p", "rd-h"); c.setAttribute("data-id", "rd-" + x.pid); if (tint) { c.classList.add("rd-dr"); c.style.setProperty("--rd1", tint); }
+    var hm = $("brand-l").cloneNode(true); hm.removeAttribute("id"); hm.removeAttribute("class"); h.appendChild(hm); h.appendChild(el("b", null, "Slate\u2019s analysis")); if (RD_KIND[x.k]) h.appendChild(el("span", "rd-k", RD_KIND[x.k])); c.appendChild(h);
     c.appendChild(el("p", "rd-t", x.text)); return c;
   }

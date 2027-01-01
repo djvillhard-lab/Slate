@@ -1,8 +1,10 @@
 /* 3.314.0, 3.316.0: Slate's analysis, its own card among the plays of a live football or basketball feed (154-slates-read.js) */
-.rd { padding: 8px 12px 9px; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--hair)); border-left: 3px solid var(--accent); border-radius: 10px; background: color-mix(in srgb, var(--accent) 8%, var(--card)); color: var(--ink); }
+.rd { padding: 8px 12px 9px; border: 1px solid var(--hair); border-left: 3px solid var(--hair); border-radius: 10px; background: var(--card); color: var(--ink); }
 .rd p { margin: 0; }
 .rd .rd-h { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); }
-.rd-h svg { width: 13px; height: 13px; color: var(--accent); }
+.rd-h svg { width: 20px; height: 20px; flex: none; color: var(--accent); }
 .rd-h b { font-weight: 800; color: var(--head); }
 .rd .rd-t { margin-top: 3px; font-size: 15px; font-weight: 700; line-height: 1.35; }
 .rd-k { margin-left: auto; flex: none; white-space: nowrap; font-weight: 700; }
+/* 4.43.0 (DJ): a quiet card with Slate's hammer; inside a football drive, a light touch of that drive's color */
+.rd.rd-dr { border-color: color-mix(in srgb, var(--rd1) 22%, var(--hair)); border-left-color: color-mix(in srgb, var(--rd1) 60%, var(--hair)); background: color-mix(in srgb, var(--rd1) 5%, var(--card)); }
