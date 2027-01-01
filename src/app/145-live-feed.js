@@ -989,7 +989,7 @@
   var FD_SPOTS = {}, FD_WD_AT = {};
   function fdTags(allPlays, sum, g, sideOf) {
     fdNorm(allPlays); FD_SPOTS = fdSpotMap(allPlays);
-    var out = {}, wpBy = {}, prevWp = null, pa = 0, ph = 0;
+    var out = {}, wpBy = {}, prevWp = null, pa = 0, ph = 0, ix = null;
     (sum.winprobability || []).forEach(function (w) { if (w && w.playId != null && w.homeWinPercentage != null) wpBy[String(w.playId)] = w.homeWinPercentage; });
     allPlays.forEach(function (pl) {
       var pid = String(pl.id || pl.sequenceNumber || ""), ty = String((pl.type || {}).text || ""), tx = String(pl.text || ""), y = Number(pl.statYardage) || 0;
@@ -1001,6 +1001,10 @@
       pa = aS; ph = hS;
       var isPen = /penalty/i.test(ty) || /PENALTY on/.test(tx), noPlay = /no play/i.test(tx) || /^penalty$/i.test(ty);
       if ((/^Rush|Rushing Touchdown/i.test(ty) && y >= 20) || (/Pass Reception|Passing Touchdown/i.test(ty) && y >= 25)) add(2, "Big play", "hot");
+      // 4.62.1 (DJ: "Yes, on punter throws only"): a punter throwing on 4th down. The NFL's text says "(Punt formation)"; college's doesn't, so there the ball must be too far
+      // out for a field goal (the punter often holds on those). Runs and sacks get no tag
+      var fk = sd === 4 && !noPlay && /([A-Z][a-z]{0,2})\.\s?([A-Z][A-Za-z'\-]+)(?: (?:Jr|Sr|II|III|IV|V)\b\.?)? pass\b/.exec(tx.split(/\(Original Play:/i)[0]);
+      if (fk && (g.league === "nfl" ? /\(Punt formation\)/i.test(tx) : Number(S.yardsToEndzone) >= 45)) { ix = ix || fdIndex(sum); var fp = fdFind(ix, fk[1], fk[2], offT); if (fp && fdPos(fp, g.league) === "P") add(0, "Fake punt", "hot"); }
       var firstDown = sd && E.down === 1 && endT && endT === offT && !/Touchdown|Field Goal|Punt|Kickoff/i.test(ty);
       if (sd >= 3 && /Rush|Pass|Sack|Scramble|Touchdown/i.test(ty) && !noPlay) {
         if (firstDown || /Passing Touchdown|Rushing Touchdown/i.test(ty)) add(3, "Converted on " + ordN(sd), "good");

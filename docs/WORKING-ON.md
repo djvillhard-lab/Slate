@@ -7,4 +7,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
 | DJ | Darts: player photos | 167-darts.js, 166-golf-leagues.js (tglBadge), worker/photos.js, 098-events.css, docs/pages/events.md | 2027-01-01 18:08 |
-| DJ | Live feed: fake punt tag | 145-live-feed.js (fdTags only), docs/pages/live-feed.md | 2027-01-01 18:15 |

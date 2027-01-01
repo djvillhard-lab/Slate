@@ -6,6 +6,13 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.62.1 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+Live feed: a "Fake punt" tag when the punter throws on 4th down (DJ: "Yes, on punter throws only").
+- NFL: ESPN's play text says when a team lined up to punt, so the tag goes by that. College text doesn't, so the ball has to be 45 yards or more from the end zone, too far out for a field goal, since the punter often holds on those.
+- Fake punt runs get no tag. A rare botched snap where the punter throws could still get one.
+
 ## 4.62.0 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 

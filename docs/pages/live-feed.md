@@ -652,3 +652,9 @@ DJ: "Can you attempt to add clips to live feed plays for big plays, game winners
 - Hockey: whistles at the same clock share one line, the most important first. About 48 stoppages a game.
 - Team timeouts stay red boxes (DJ's 3.81.3 choice), and the two-minute warning and period ends stay boxes. Baseball has none of its own: inning breaks were already there.
 - Checked on NHL, NFL and a live college football game, three designs, xs and xl; basketball and soccer on ESPN's data in a test page, not on a full screen.
+
+- Slate's analysis (worker) still reads ESPN's own text.
+
+## 4.62.1: "Fake punt" tag (DJ, Jan 1, 2027: "Yes, on punter throws only")
+- `fdTags` (145): 4th down, a pass, and the passer's ESPN position is P (`fdPos`, so it shows once the roster is in). NFL also needs "(Punt formation)" in the text; college needs 45+ yards to the end zone (closer could be a fake or botched field goal, where the punter holds). No tag on runs, sacks or no-plays.
+- 200 finals: 4 tags, all real fake punts (3 NFL, 1 college), plus Iowa at Notre Dame.

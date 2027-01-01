@@ -508,7 +508,7 @@
   // one emoji in front of each play tag (3.52.4, DJ's request, like News): never inside the play text
   function fdTagText(t) {
     t = String(t || "");
-    var e = /takes the lead|lead change/i.test(t) ? "🔄" : /ties it|tie game/i.test(t) ? "🤝" : /big play/i.test(t) ? "🔥" : /-0 run$/i.test(t) ? "🔥"
+    var e = /^fake punt/i.test(t) ? "🎭" : /takes the lead|lead change/i.test(t) ? "🔄" : /ties it|tie game/i.test(t) ? "🤝" : /big play/i.test(t) ? "🔥" : /-0 run$/i.test(t) ? "🔥"
       : /^converted/i.test(t) ? "✅" : /^stopped/i.test(t) ? "🛑" : /^1st down/i.test(t) ? "⛓️" : /^\+\d+%/.test(t) ? "📈" : /^flag/i.test(t) ? "🚩"
       : /red zone/i.test(t) ? "🚨" : /two-minute|clutch/i.test(t) ? "⏱️" : /and-one/i.test(t) ? "💪" : /buzzer/i.test(t) ? "🚨" : /^(on fire|heating up)|straight makes$/i.test(t) ? "🔥" : /^ice cold|straight misses$/i.test(t) ? "🧊" : /^fouled out/i.test(t) ? "🚪" : /^foul trouble/i.test(t) ? "⚠️" : "";
     if (e === "🚩" && /^flag: /i.test(t)) t = t.replace(/^flag: /i, "");  // the flag says it (Dec 2026, DJ: the tag was too long)
