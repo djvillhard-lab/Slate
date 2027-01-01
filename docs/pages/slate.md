@@ -2,6 +2,8 @@
 Last updated: Nov 17, 2026, 3.77.0
 
 ## Done
+- 4.47.2 (DJ, Jan 1: "On finished slate, would still like to see the start time for each of the games"): `slDoneList` puts `.sl-st` ("11:00 AM · ") in front of
+  Final in the card's right column, not a heading row, so cards keep their height. It is small and narrow on purpose: wider, it pushed long team names to abbreviations. Golf tournaments have none.
 - 4.46.0 (DJ, Dec 31: "Find a better way to display when all games are completed. Too much unused space here"): when every game and golf event is over
   (and past the 10-minute hold), or on a past day, `allDone` in `renderLineup` draws `slDoneList`: one run of cards in start order, no time headings, no
   Finished fold. "Finished" (`.sl-done-t`) goes inside the buttons' row. League sort keeps its league headings, without times. Box score shares

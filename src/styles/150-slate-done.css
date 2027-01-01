@@ -20,3 +20,8 @@ html[data-design="glass"] #lineup-body .sl-sort-row.has-t:not(#_):not(#_):not(#_
 /* the unfolded Duo's wide last card (097-panes.css) has its lines in a third column beside the teams: the button goes there too */
 html.in-pane.pn-full:not([data-design="glass"]):not([data-design="marquee"]) #lineup-body:not(.sl2) .sl-done .g.has-box:last-child:nth-child(odd):not(:has(> .tray)) > .hl-rows:has(> .hl-mu:first-child):not(#_):not(#_):not(#_):not(#_):not(#_) { grid-row: 1 / span 2 !important; align-self: start; }
 html.in-pane.pn-full:not([data-design="glass"]):not([data-design="marquee"]) #lineup-body:not(.sl2) .sl-done .g.has-box:last-child:nth-child(odd):not(:has(> .tray)):has(> .hl-rows > .hl-mu:first-child) > .g-box:not(#_):not(#_):not(#_):not(#_) { grid-row: 1 !important; grid-column: 3 !important; }
+/* 4.47.2: the start time in front of Final, on one line */
+#lineup-body .sl-done .s-final:has(> .sl-st) { white-space: nowrap; }
+#lineup-body .sl-done .sl-st { font-weight: 600; white-space: pre; }
+/* narrow and a step smaller, so the line is no wider than Highlights under it and team names keep their room */
+html:not([data-design="marquee"]) #lineup-body:not(.sl2) .sl-done .sl-st:not(#_):not(#_):not(#_):not(#_) { font-size: .86em !important; font-stretch: 66% !important; }

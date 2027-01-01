@@ -22,7 +22,12 @@
   // 4.46.0: every game is over: no start times and no folds, one run of cards (styles/150-slate-done.css)
   function slDoneList(list) {
     var wrap = el("div", "tgroups sl-done"), sec = el("section", "tgroup"), box = el("div", "tg-games");
-    list.forEach(function (g) { box.appendChild(g.evx ? evGameCard(g.evx) : gameRow(g, "lineup")); });
+    list.forEach(function (g) {
+      var r = g.evx ? evGameCard(g.evx) : gameRow(g, "lineup"), f = r.querySelector(".g-side .s-final"), t = timeText(g.start);
+      // 4.47.2 (DJ: "would still like to see the start time for each of the games"): in front of Final, so the card is no taller
+      if (f && t !== "TBD" && (!g.evx || g.evx.match)) f.insertBefore(el("span", "sl-st", t + " \u00b7 "), f.firstChild);
+      box.appendChild(r);
+    });
     sec.appendChild(box); wrap.appendChild(sec); return wrap;
   }
   function timeGroups(list0, kx) {
