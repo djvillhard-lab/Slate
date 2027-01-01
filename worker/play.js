@@ -142,9 +142,19 @@ async function trim(env, doc, day, now, keeps, was) {
   return !!picked;
 }
 
+const CUT = { day: "2027-01-01", ev: "401910236" };
+
 // the day's list: made the first time a phone asks after the morning write-up, then only ever added to
-export async function daySlate(env, day, now, { getDoc, putDoc }) {
+export async function daySlate(env, day, now, { getDoc, putDoc, patchDoc }) {
   const path = "newsdeep/play-day-" + day, doc = (await getDoc(env, path)) || { v: 1, day, at: "", games: [] };
+  // DJ, Jan 1, 2027 (picked "Take it off now" on a card): Magic at Pistons comes off that day's six, and the picks on it with it
+  if (day === CUT.day && doc.cut !== CUT.ev && patchDoc) {
+    if (doc.games.some((g) => g.ev === CUT.ev)) { doc.games = doc.games.filter((g) => g.ev !== CUT.ev); await putDoc(env, path, doc); }
+    try {
+      const p = NEW + weekKey(now), ps = ((await readDocs(env, byPath([p])))[p] || {}).picks || {}, ks = Object.keys(ps).filter((k) => String((ps[k] || {}).ev) === CUT.ev);
+      const x = ks.length ? await patchDoc(env, p, "picks", null, ks) : { ok: true }; if (x.ok) { doc.cut = CUT.ev; await putDoc(env, path, doc); }
+    } catch {}   // the next ask tries again
+  }
   let muNew = false;
   if (!doc.mu) {
     const u = await unitedGame(day);
@@ -331,14 +341,7 @@ export async function playRoute(req, env, { json, whoIs, getDoc, putDoc, patchDo
   try { await moveOld(env, now, putDoc); } catch (e) { if (p.action !== "slate") return json({ error: "Picks are being moved. Try again in a minute.", why: String((e && e.message) || e).slice(0, 80) }, 503); }
 
   // the day's list of games, the same for everyone
-  if (p.action === "slate") { const doc = await daySlate(env, dayOf(now), now, { getDoc, putDoc }); 
-    // a list over five that couldn't come back down: for the test account only, how many people picked each game (no names, no sides), to see why
-    const o = { ok: true, n: doc.games.length };
-    if (test && o.n > DAY_MAX) {
-      const p = NEW + weekKey(now); try { const ps = Object.values(((await readDocs(env, byPath([p])))[p] || {}).picks || {}); o.picked = doc.games.map((g) => [g.ev, new Set(ps.filter((x) => x && x.ev === g.ev).map((x) => x.u)).size]); } catch (e) { o.why = String((e && e.message) || e).slice(0, 40); }
-    }
-    return json(o);
-  }
+  if (p.action === "slate") { const doc = await daySlate(env, dayOf(now), now, { getDoc, putDoc, patchDoc });  return json({ ok: true, n: doc.games.length }); }
 
   // what this person may see of a week: themselves and their friends (3.329.0)
   if (p.action === "board") {
