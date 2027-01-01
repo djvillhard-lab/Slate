@@ -17,7 +17,7 @@
     var o = (gp.open || []).filter(function (x) { return !ps[x.day] && (x.day > t || (x.day === t && gp.lock && gp.lock.day === t && gp.lock.at > Date.now())); }); 
     // every open day has a pick: the row stays, read, with what was chosen and the way to change it (DJ, Jan 1: "Game of the day selection not in my alerts")
     if (!o.length) {
-      var ks = Object.keys(ps).filter(function (k) { return k > t; }).sort();
+      var ks = Object.keys(ps).filter(function (k) { return k > t || (k === t && gp.lock && gp.lock.day === t && gp.lock.at > Date.now()); }).sort();
       return { done: true, t: ks.length ? "Your Game of the day picks" : "Choose the Game of the day", s: ks.length ? ks.map(function (k) { var n = gpDayName(k); return (/^To/.test(n) ? n : fmtDate(k, { weekday: "long" })) + ": " + ps[k].name; }).join("\n") + "\nTap to change one." : "Tap to see the next few days.", go: function () { gpOpen(ks[0]); } };
     }
     var w = o.filter(function (x) { return x.was; })[0], d = (w || o[0]).day, nm = gpDayName(d);
@@ -25,37 +25,18 @@
       s: w ? "Your pick for " + (/^To/.test(nm) ? nm.toLowerCase() : nm) + ", " + w.was.name + ", moved or was postponed." + (o.length > 1 ? " " + o.length + " days to choose." : "") : o.length === 1 ? "Keep Slate's choice or make your own." : "For " + o.map(function (x) { var n = gpDayName(x.day); return /^To/.test(n) ? n.toLowerCase() : fmtDate(x.day, { weekday: "long" }); }).join(", ").replace(/, ([^,]*)$/, " and $1") + ".",
       go: function () { gpOpen(d); } };
   }
-  // asked with the slate and the bell's list, at most every 30 minutes; a failed ask waits a minute
+  // asked whenever the bell is drawn (bellPaint), at most every 30 minutes; a failed ask waits a minute
   function gpLoad() {
     if (!gp || !isAdmin() || !slatePass() || gp.asking || Date.now() - (gp.at || 0) < (gp.open ? 1800000 : 60000)) return; gp.asking = true;
     gpAsk({ action: "picks" }, function (err, j) { gp.asking = false; gp.at = Date.now(); if (err) return; gp.open = j.open || []; gpKeep(j.picks); });
-  }
-  // the way back in once a choice is saved (DJ, Dec 29: "Let me makes today's top game picks again"; on a card he picked reopening the
-  // choice from the slate): a row under the games, not a banner, so it never holds up another one. It shows what he chose for
-  // today (until that game starts) and tomorrow. Kept on the phone, so it's there at once; checked with the server once a visit.
-  function gpMine() {
-    if (!isAdmin() || !slatePass() || smOn()) return null;
-    var b = el("button", "gp-mine"); b.type = "button"; b.id = "gotd-mine"; gpMineFill(b);
-    b.addEventListener("click", function () { gpOpen(b.gpDay); });
-    gpLoad();
-    return b;
   }
   function gpSaved() { try { return JSON.parse(localStorage.getItem("slate-gotd-mine") || "{}") || {}; } catch (e) { return {}; } }
   function gpKeep(ps) {
     var o = {}; Object.keys(ps || {}).forEach(function (k) { if (k >= todayInHome()) o[k] = { id: ps[k].id, name: ps[k].name }; });
     try { localStorage.setItem("slate-gotd-mine", JSON.stringify(o)); } catch (e) {}
-    if ($("gotd-mine")) gpMineFill($("gotd-mine"));
     bellPaint();
   }
-  function gpMineFill(b) {
-    var ps = gpSaved(), t = todayInHome(), tm = shiftDate(t, 1), sp = el("span"), tp = ps[t], g = tp && state.date === t ? games().filter(function (x) { return x.id === tp.id; })[0] : null;
-    var on = !!tp && !(g && Date.parse(g.start) <= Date.now()); b.gpDay = on ? t : tm; b.textContent = "";
-    sp.appendChild(el("b", null, "Your Game of the day"));
-    if (on) sp.appendChild(el("em", null, "Today: " + tp.name));
-    sp.appendChild(el("em", null, "Tomorrow: " + (ps[tm] ? ps[tm].name : "not picked yet")));
-    b.appendChild(icon("star")); b.appendChild(sp); b.appendChild(el("i", null, on || ps[tm] ? "Change" : "Pick"));
-  }
-  window.addEventListener("storage", function (e) { if (e.key !== "slate-gotd-mine") return; if ($("gotd-mine")) gpMineFill($("gotd-mine")); bellPaint(); });  // the open Duo's other page
+  window.addEventListener("storage", function (e) { if (e.key !== "slate-gotd-mine") return; bellPaint(); });  // the open Duo's other page
   function gpAsk(body, done) {
     body.pass = slatePass();
     fetch("/api/gotd", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })

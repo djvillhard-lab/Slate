@@ -35,11 +35,3 @@ html:has(#sheet-gotd.open), html:has(#sheet-gotd.open) body { overflow: hidden !
 .gp-why:empty { display: none; }
 .gp-no { min-width: 24px; padding: 2px 4px; border-radius: 4px; background: var(--raise); color: var(--ink); font-size: 13px; font-weight: 800; text-align: center; }
 .gp-ord { margin: 0 0 8px; }
-/* his choice, under the slate's games */
-.gp-mine { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; margin: 16px 0 8px; padding: 8px 12px; border: 1px solid var(--hair); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; text-align: left; }
-.gp-mine svg { width: 20px; height: 20px; flex: none; color: var(--accent); }
-.gp-mine > span { flex: 1; min-width: 0; display: grid; gap: 2px; }
-.gp-mine b { font-size: 15px; font-weight: 800; }
-.gp-mine em { font-style: normal; font-size: 13px; line-height: 1.35; color: var(--muted); }
-.gp-mine > i { flex: none; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--lg-edge); background: var(--lg-fill); box-shadow: var(--lg-hi); font-style: normal; font-size: 13px; font-weight: 700; }
-html[data-design="marquee"] .gp-mine > i { border-radius: 0; }

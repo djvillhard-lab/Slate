@@ -41,7 +41,7 @@
     return n <= 0 ? "Today" : n === 1 ? "Yesterday" : fmtDate(a, n < 7 ? { weekday: "short" } : { month: "short", day: "numeric" });
   }
   // the picks reminder, asked for when the slate draws (that is when its banner used to be made): the same rules as the banner
-  function bellPicks() { bpLoad(); gpLoad(); var c = dvNudge(true); BELL.pk = c ? c.querySelector("em").textContent : ""; }
+  function bellPicks() { bpLoad(); var c = dvNudge(true); BELL.pk = c ? c.querySelector("em").textContent : ""; }
   function bellItems() {
     var st = BELL.st || bellLoad(), now = Date.now(), old = now - BELL_DAYS * 86400000, out = [], dirty = false;
     function add(k, ic, t, s, o) {
@@ -89,7 +89,7 @@
   }
   // the lit bell and its count, on both headers' bells; and the open list, only when what it holds changed
   function bellPaint() {
-    var bs = [$("btn-bell"), $("l-btn-bell")]; if (!bellOn()) return;
+    var bs = [$("btn-bell"), $("l-btn-bell")]; if (!bellOn()) return; gpLoad();
     var its = bellItems(), un = its.filter(function (o) { return !BELL.st.seen[o.k]; }), n = un.length;
     if (BELL.open && !BELL.notes && bellSig(its) !== BELL.sig) bellFill();
     bs.forEach(function (b) { if (!b) return; b.classList.toggle("bl-new", n > 0); b.dataset.n = n > 9 ? "9+" : n || ""; b.setAttribute("aria-label", "Notifications" + (n ? ", " + n + " unread" : "")); });

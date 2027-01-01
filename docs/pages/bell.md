@@ -15,7 +15,7 @@ styles at the end of `styles/110-header-buttons.css`. Beside Search on every pag
 - Choose the Game of the day (4.77.0, DJ: "Make choose game of that day something for me in my alerts"): admin only (`gpBell`, 239-gotd-pick.js). One row while any day open in the
   picker has no pick, naming the days; a tap opens the picker on the first. It took the place of the slate banner and has no end date. It lights again only for a newly open day, or when a chosen
   game moves or is postponed (`gotdOpen` in `worker/gotd.js`, from `slates/moved`). Today counts until its Game of the day starts.
-  With every open day picked the row stays, read, and lists the picks (4.78.1, DJ: "Game of the day selection not in my alerts": all three days were already picked, so the empty list looked broken).
+  With every open day picked the row stays, read, and lists the picks (4.78.1, DJ: "Game of the day selection not in my alerts": all three days were already picked, so the empty list looked broken). It is always in the list, and the only way in besides Settings (4.78.2, DJ: "make permanent in my alerts"). `bellPaint` asks for the picks.
 - New iPhone version: stays until updated, even if its banner was closed (`#app-upd` `data-up`). Keeps its banner.
 - App tour: until taken.
 - Release notes (called "What's new in Slate" until 4.57.2): one row, always there (DJ: "Make what's new just one alert and selecting opens the release notes"). It opens the sheet's second

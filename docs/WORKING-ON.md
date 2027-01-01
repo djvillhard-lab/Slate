@@ -6,4 +6,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
-| DJ | Slate: Game of the day row out, bell only | 170-slate-page.js, 231-bell.js, 239-gotd-pick.js, styles/143-gotd-pick.css, docs/pages/bell.md, discover.md | 2027-01-01 22:42 |
