@@ -6,7 +6,6 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
-| DJ | Slate cards (Feed button over text) | src/styles/050-ux-review.css | 2027-01-01 01:30 |
 | DJ | Box scores (tables) | src/app/110-box-score.js, one line in 145-live-feed.js, src/styles/121, 122 | 2027-01-01 01:36 |
 | DJ | Game videos: condensed games until highlights | scripts/videos.py, worker/index.js (/api/videos), 144-game-video.js, 206-league-page.js, 207-story-clips.js | 2027-01-01 01:40 |
 | DJ | World Darts: one-liners | src/app/167-darts.js, 166-golf-leagues.js, worker/darts.js, scripts/darts_local.mjs | 2027-01-01 01:42 |

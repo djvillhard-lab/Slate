@@ -316,6 +316,9 @@ DJ: "Need to ensure college rankings are updated as AP poll comes out."
 
 ## Watching too (3.255.0, DJ Dec 16, 2026: Olivia's idea, on by default)
 - **3.330.1 (DJ, Dec 29: "All are users, there can be friends in the app")**: accepted friends only, through `friendsOf` in worker/friends.js; the family list is gone here. DJ chose not to make the old family friends automatically: they add each other. 4+ names = two and a count; the line is then a button that opens to all (`CW.open`). A new or removed friend is asked about at once (`cwFriends`, called by 174-friends.js). The Settings row needs a friend (`slate-cw-friends`). Check: `--cw-demo --cw-all --cw-names "A,B,C,D"`. The older lines below that say "family" are history.
+- 4.36.1 (DJ, Dec 31: "Feed button slightly covering text here"): in Classic, a live card's last `.g-cw` line is at least 26px tall
+  (050-ux-review.css), so the 32px Feed button beside it stays under the full-width one-liner row above (3.298.1). Glass and
+  Marquee already pad that row. Checked at the smallest, normal and largest text.
 - A `.g-lu .g-cw` line on upcoming and live slate cards: "👀 Drew is watching too". Client `172-cowatch.js` (`cwNode`, called from `gameRow` in 150-game-row.js); server `worker/cowatch.js`, POST `/api/cowatch {pass, date, off?}`.
 - Source: `alertsets/<day>.people[].slate` (the alert job's list of everyone's slate games; only its `people` field is read). Family = DJ + registry people not `via: "app"`, never `tester`. Opt-out list `users/cowatch {off: {id: time}}`; off hides you both ways.
 - Asked when the slate draws for today, at most every 10 minutes, no timer. Settings row `#cw-row` (My slate > While you watch) uses the Show-scores switch look (`data-pref="cowatch"`, `#cw-seg` in 070-ux-review-3.css), hidden for people outside the family.
