@@ -399,7 +399,7 @@ DJ picked all nine ideas from the Live feed ideas page (https://claude.ai/artifa
   batches (put back on close or a new visit). Bar shows the newest row's face and frozen line.
 - 3.276.0 Step-through (`fxCut`, `fxStepUi`): renderFeed draws from ESPN's summary cut to the first n plays (drives or plays, win probability,
   header score and status; hockey/baseball team stats emptied). `.fx-stepping` hides chips, box score, stat lines, timer, watch link,
-  Explain. `slate-feed-step` keeps n per game. Entry: "From the start" in the Delay row (live) or "Step through" in the bar (finished).
+  Explain. `slate-feed-step` keeps n per game. Entry: "Step through" in the bar (finished games only; "From the start" in the live Delay row was removed in 4.44.0).
   Not soccer (commentary isn't a clean play list). Controls are fixed on document.body; `fxLeave` (called when leaving the page) removes them.
   4.0.9: `renderTop` calls `fxLeave` on every other page. It used to rely on renderFeed noticing you had left, but `render()` skips hidden pages
   (3.95.1), so the buttons stayed on the slate. Anything new the feed puts on document.body goes in `fxLeave`.
@@ -578,3 +578,8 @@ DJ: "Can you attempt to add clips to live feed plays for big plays, game winners
 - Causes: (1) the swipe faded everything, banner included, so the plays behind it showed through (older than 4.42.4); (2) with the page at the top, the first ESPN update redrew the page mid-slide and the banner jumped; (3) in the folded Duo's Focus view the bar's right padding changed when pinned (`fd-pin`), so the score stepped sideways; (4) a game still loading had no banner; (5) 4.42.4's cover moved with the bar, a dark block in Glass.
 - Fixes: `solid()` in `280-ios-bridge.js` and the `*Ls`/`*Rs` keyframes in `040-components.css` (slide, no fade, for `.fd-bug`, `.fd-top`, `.fd-field`); `fdSlideIn` sets `FD.scrollAt` so updates wait 0.7s; `fdWaitBug` draws the banner from the scoreboard while plays load (no score when delayed or hidden); the cover is `#view-feed::before`, fixed to the screen.
 - Check: `shots.py feed:<team> --sizes tall --safe-top 82 --steps scripts/steps/feed-swipe.js`, seven shots through one swipe. Needs two live games in the row (My slate or the league), or the page just springs back.
+
+## 4.44.0: − and + in the Delay row (DJ, Dec 31)
+- DJ: "Remove from the start for live feed delay, and add in its place a plus minus button for adding or removing 5 seconds from the delay".
+- `fdDelayRow`: Off, the slider, then `.fd-dlpm` (−, the delay, +). Each tap goes through `fdDelayPick`, so the row stays open and the feed never steps backwards: more delay holds the page until the game catches up, less shows what is now old enough. − is off at 0, + at 90. Every sport, soccer too.
+- Step-through has no way in on a live game now, only on finished ones.

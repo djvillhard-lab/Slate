@@ -68,9 +68,9 @@
     if (nx != null && state.view === "feed") FD.dt = setTimeout(function () { var g2 = feedGame(); if (g2 && g2.id === g.id && state.view === "feed" && fdRelease(g2)) renderFeed(true); }, Math.max(250, nx + d - now + 30));
     return changed;
   }
-  // the control, on the right of the "Last play" line: minus, the delay, plus
   // The delay control (3.69.3, DJ). A "Delay" pill on the "Last play" line opens and closes a slider under it: 0 to 90 seconds in steps of 5, with Off beside it.
   // Closed, the pill shows the delay ("Delay 30s") and an × next to it turns it off in one tap. History: + and − (3.69.0) were too fiddly; always-showing chips (3.69.2) couldn't be hidden.
+  // 4.44.0 (DJ): − and + are back beside the slider, 5 seconds a tap, around the delay's own number (they took "From the start"'s place).
   function fdKeepY(fn) { var sc = isDuo ? $("pane-r") : null, y = sc ? sc.scrollTop : (window.scrollY || 0); fn(); if (sc) sc.scrollTop = y; else window.scrollTo(0, y); }
   function fdDelayPick(g, v, close) { fdSetDelay(g.id, v); fdRelease(g); if (close) FD.dlOpen = null; fdKeepY(renderFeed); }
   function fdDelayCtl(g) {
@@ -92,7 +92,10 @@
     r.addEventListener("change", function () { fdDelayPick(g, +r.value || 0, false); });  /* the slider stays open; the pill closes it */
     /* sliding sideways here must not swipe to the next game or go Back */
     ["touchstart", "touchmove"].forEach(function (n) { w.addEventListener(n, function (e) { e.stopPropagation(); }, { passive: true }); });
-    w.appendChild(off); w.appendChild(r); w.appendChild(v);
+    var pm = el("span", "fd-dlpm"), step = function (by, sign, say) { var b = el("button", "fd-dlc fd-dls", sign); b.type = "button"; b.setAttribute("aria-label", say); b.disabled = by < 0 ? d <= 0 : d >= 90;
+      b.addEventListener("click", function () { fdDelayPick(g, fdDelay(g.id) + by, false); }); return b; };
+    pm.appendChild(step(-5, "\u2212", "5 seconds less delay")); pm.appendChild(v); pm.appendChild(step(5, "+", "5 seconds more delay"));
+    w.appendChild(off); w.appendChild(r); w.appendChild(pm);
     return w;
   }
   function feedPoll(now) {

@@ -44,7 +44,11 @@
 .fx-stepping .fd-strip, .fx-stepping .fd-bxb, .fx-stepping .fd-box, .fx-stepping .fd-ld, .fx-stepping .sc-stats, .fx-stepping .fd-pn > i, .fx-stepping .fd-ago, .fx-stepping .fd-dlw, .fx-stepping .fd-mw, .fx-stepping .xc-row, .fx-stepping .fd-newpill { display: none !important; }
 .fx-steprow { display: flex; align-items: center; gap: 8px; margin: 2px 0 10px; font-size: 13px; font-weight: 700; color: var(--muted); }
 .fx-steprow span { flex: 1; min-width: 0; }
-.fx-stepd { margin-left: auto; white-space: nowrap; }
+/* 4.44.0: the Delay row's − and +, 5 seconds a tap, with the delay between them */
+.fd-dlpm { flex: none; display: flex; align-items: center; gap: 4px; }
+.fd-dlpm .fd-dls { min-width: 44px; padding: 0; font-size: 20px; line-height: 1; touch-action: manipulation; }
+.fd-dlpm .fd-dls:disabled { opacity: .35; }
+.fd-dlpm .fd-dlv { min-width: 2.4em; text-align: center; }
 .fx-stepc { position: fixed; z-index: 60; right: calc(16px + var(--strip-w, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 92px); display: flex; align-items: center; gap: 8px; }
 .fx-stepc button { font: inherit; font-weight: 850; border: 1px solid var(--line); box-shadow: 0 8px 22px rgba(0,0,0,.4); -webkit-tap-highlight-color: transparent; }
 .fx-stepp { width: 52px; height: 52px; border-radius: 50%; background: var(--raise); color: var(--ink); font-size: 26px !important; line-height: 1; }

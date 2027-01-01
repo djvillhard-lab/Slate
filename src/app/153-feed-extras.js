@@ -187,11 +187,10 @@
   function fxLeave() { var n = document.querySelector(".fx-nudge"); if (n) n.remove(); var rp = document.querySelector(".fx-rxpick"); if (rp) rp.remove(); fxStepOff(); }
   function fxStepUi(body, g) {
     var list = body.querySelector(".fd-list"), v = $("view-feed");
-    if (!FX.stepOn(g)) {  // the way in: a button in the Delay row while live, and in the button row once the game is over
+    if (!FX.stepOn(g)) {  // the way in: a button in the button row once the game is over (the live one, "From the start" in the Delay row, went in 4.44.0, DJ)
       if (FX.step && FX.step.gid !== g.id) FX.step = null; fxStepOff(); if (!fxStepOk(g) || !list) return;
       var mk = function () { var b = el("button", "fd-scf fx-stepb", "Step through"); b.type = "button"; b.setAttribute("aria-label", "Step through this game from the start, one play at a time, without spoilers"); b.addEventListener("click", function (e) { e.stopPropagation(); fxStepStart(g); }); return b; };
-      var row = body.querySelector(".fd-dlrow"); if (row) { var b1 = mk(); b1.textContent = "From the start"; b1.classList.add("fx-stepd"); row.appendChild(b1); }
-      else if (status(g).kind === "over") { var bar = list.querySelector(".fd-bar"); if (bar) bar.appendChild(mk()); }
+      if (status(g).kind === "over") { var bar = list.querySelector(".fd-bar"); if (bar) bar.appendChild(mk()); }
       return;
     }
     if (v) v.classList.add("fx-stepping");

@@ -6,4 +6,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
-| DJ | Live feed: delay row (plus and minus) | `145-live-feed.js` (fdDelayRow), `153-feed-extras.js` (fxStepUi), `styles/134-feed-extras.css` | 2027-01-01 03:22 |
