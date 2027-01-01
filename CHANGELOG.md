@@ -6,6 +6,11 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.53.8 (Jan 1, 2027)
+TestFlight: 4.3.1 (77), no new build (web only)
+- Soccer matchups (DJ: "Need to show table position somewhere here"): How they compare starts with each team's table position, "3rd" and "15th", in every league with a table.
+- A soccer match opened from a team's schedule shows each team's record and table position in the top card, like a match opened from the day's list ("10-4-4 · 3rd").
+
 ## 4.53.7 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 

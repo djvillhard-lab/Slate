@@ -6,6 +6,7 @@
     if (!g) { if (!isDuo) { state.view = "lineup"; setTimeout(render, 0); return; } body.appendChild(el("div", "notice", "Pick a game on your slate to read its full preview here.")); return; }
     var pv = (state.previews || {})[g.id] || null, lg = (state.previewLeagues || {})[g.league] || {}, L = info(g);
 
+    pdFillTop(g);   // soccer opened from a schedule: its record and table place
     // the matchup
     var hd = el("div", "gv-head");
     var ln = leagueLine(g, true); hd.appendChild(ln);

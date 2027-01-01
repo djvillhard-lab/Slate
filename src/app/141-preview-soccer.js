@@ -118,6 +118,22 @@
     card.appendChild(el("p", "pv-at", "From the Premier League's official player list."));
     return pvFold("news", "Team news", [nOut ? nOut + " out" : "", nDoubt ? nDoubt + " doubtful" : ""].filter(Boolean).join(" · ") || "Nobody out", card);
   }
+  // a team's place in the league table, "3rd": the slate's own, else ESPN's table in the match summary; "" in a cup or before a season's first match
+  function pdPlace(g, d, sd) {
+    var m = /^\d+(st|nd|rd|th)\b/.exec(String(g[sd + "Standing"] || "")), s = d && d.stand[sd];
+    return m ? m[0] : s && +s.rank > 0 && +s.gp > 0 ? ordinal(s.rank) : "";
+  }
+  // a match opened from a team's schedule has no record or place of its own (137-past-game.js): before kickoff the top card
+  // takes ESPN's, like a match on the day's list ("10-4-4 · 3rd")
+  function pdFillTop(g) {
+    if (!g.rg || BX_SPORT[g.league] !== "soccer" || status(g).kind !== "upcoming") return;
+    var d = (PD.cache[g.id] || {}).data; if (!d) return;
+    ["away", "home"].forEach(function (sd) {
+      var s = d.stand[sd], p = pdPlace(g, d, sd); if (!s || !(+s.gp > 0)) return;
+      if (!g[sd + "Record"] && s.w != null && s.l != null) g[sd + "Record"] = s.w + "-" + (s.t || "0") + "-" + s.l;
+      if (!g[sd + "Standing"] && p) g[sd + "Standing"] = p;
+    });
+  }
   // both teams side by side. League numbers from the table; goals only before kickoff (after it ESPN sends this match's)
   function pdCompare(g, d, full) {
     var so = sideOrder(g), tc = pdColors(g), box = gvCard(null, "pd"), top = el("div", "pd-top"), any = false;
@@ -136,6 +152,9 @@
       r.appendChild(bar); r.appendChild(el("b", "r" + (better === "a" ? " lo" : ""), b)); box.appendChild(r);
     };
     var S = d.stand[so[0]] || {}, T = d.stand[so[1]] || {}, st = function (k, low, label) { var a = d.stats[so[0]][k], b = d.stats[so[1]][k]; if (a && b) row(label, a.v, b.v, low); };
+    // DJ (Jan 1): "Need to show table position somewhere here"
+    var pl = so.map(function (sd) { return pdPlace(g, d, sd); });
+    if (pl[0] && pl[1]) { var pr = el("div", "pg-st"); pr.appendChild(el("span", "c", "Table position")); pr.appendChild(el("b", parseInt(pl[0], 10) > parseInt(pl[1], 10) ? "lo" : null, pl[0])); pr.appendChild(el("div")); pr.appendChild(el("b", "r" + (parseInt(pl[0], 10) < parseInt(pl[1], 10) ? " lo" : ""), pl[1])); box.appendChild(pr); any = true; }
     row("Points", S.pts, T.pts);
     if (status(g).kind !== "live" && !d.fin) { st("totalGoals", 0, "Goals scored"); st("goalsConceded", 1, "Goals conceded"); }
     // the scorers only while no preview is written: with one, they're in Players to watch
