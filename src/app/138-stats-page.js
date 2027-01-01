@@ -18,7 +18,7 @@
       ".ls-r.on:not(#_) { background: color-mix(in srgb, var(--accent-fill) 16%, transparent); }" +
       ".ls-r .rk { text-align: center; font-size: 13px; font-weight: 800; color: var(--muted); }" +
       ".ls-r .fc { display: grid; justify-items: center; }" +
-      ".ls-r .rk-fw { width: 40px; height: 40px; } .ls-r .rk-face > img { width: 56px; }" +  // the picture fills its circle, centered (4.53.12)
+      ".ls-r .rk-fw { width: 40px; height: 40px; } .ls-r .rk-face > img { width: 56px; }" +  // the picture fills its circle, centered (4.54.1)
       ".ls-r .nm { min-width: 0; display: grid; } .ls-r .nm b { font-size: 15px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; } .ls-r .nm small { font-size: 12px; color: var(--muted); }" +
       ".ls-r .vl { font-size: 20px; font-weight: 800; font-stretch: 66%; padding-right: 2px; }" +
       ".ls-more:not(#_) { display: block; width: 100%; min-height: 44px; padding: 0; border: 0; border-top: 1px solid var(--hair); border-radius: 0; background: none; box-shadow: none; color: var(--accent); font: inherit; font-size: 13px; font-weight: 800; text-align: center; }";
