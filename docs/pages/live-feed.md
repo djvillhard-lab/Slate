@@ -627,3 +627,7 @@ DJ: "Can you attempt to add clips to live feed plays for big plays, game winners
 - Watch out: ESPN's summary swaps season leaders for today's once a game starts, so a preview line or preview leaders read after kickoff are spoilers (`pvShowText`, `pdBlock`).
 - A delay counts for the day it was set (`slate-feed-delay-day`).
 - Open: headlines and clips aren't filtered. Not tested on a real iPhone.
+
+## 4.61.4: the filter never hides new plays quietly (DJ, Jan 1, 2027)
+- DJ's "latest plays aren't showing" was Scoring left on. `157-feed-filter.js`: `FD.scOnly` turns off when the app comes back, and `.ff-note` above the plays turns it off while on (Scoring, Big plays, Key events).
+- No "Delayed" label anywhere: DJ read it as the game being delayed. He wants the normal score, as it stood the delay ago.

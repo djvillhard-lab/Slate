@@ -175,7 +175,7 @@
       if (sport) teamSec();
       if (gfxOk(g)) section("gfx", "Game flow", gfxSub(g), function (box) { gfxFill(g, box); });   // 3.108.0
     } else if (kind === "live") {
-      var held = scHeld(g.id); if (held) section("box", "Box score", "Delayed", function (box) { var hc = gvCard(null, "gv-box"); hc.appendChild(holdNote(g)); box.appendChild(hc); });
+      var held = scHeld(g.id); if (held) section("box", "Box score", null, function (box) { var hc = gvCard(null, "gv-box"); hc.appendChild(holdNote(g)); box.appendChild(hc); });
       if (sport && !held) section("box", sport === "soccer" ? "Top performers, lineups and match summary" : "Top performers and players", "Live", function (box) {
         // the game's top individual performances first, then every player
         var tp = live ? boxStars(g, b) : null; if (tp) box.appendChild(tp);

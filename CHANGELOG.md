@@ -6,6 +6,12 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.61.4 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+- Games with a delay no longer say "Delayed" (DJ: "Looks like the game itself is delayed"). They say Live, with the score still held back. Next: the real score, shown on your delay.
+- Live feed (DJ: "Left the app came back and the latest plays aren't showing"): the Scoring filter was still on and hid the newer plays. Coming back to the app now shows every play again, in every sport, and while a filter is on a line above the plays says so, with "Show all plays".
+
 ## 4.61.3 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 

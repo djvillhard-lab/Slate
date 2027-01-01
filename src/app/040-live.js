@@ -23,10 +23,10 @@
   var LIVE_PRE = {};  // games ESPN still lists as pre-game, by id: when it was last seen that way
   function scReal(id) { if (LIVE_DATE === state.date && LIVE[id]) return LIVE[id]; return state.scores && state.scores[id]; }
   // DJ (Jan 1, 2027: "nothing is spoiled before the delay time set", then "Hide it inside Slate only"): while a live game has a delay in the Live feed
-  // (fdDelay, 145-live-feed.js), every other page gets this in place of its score: on now, "Delayed", no score, clock, leaders or ball. The final is held
+  // (fdDelay, 145-live-feed.js), every other page gets this in place of its score: on now, no score, clock, leaders or ball. The final is held
   // for the delay too. What goes to the Lock Screen, the Board and the widget reads scReal (laState0): those stay live, DJ's pick.
   function scoreRaw(id) { return scHeld(id) ? SC_HOLD : scReal(id); }
-  var SC_HOLD = { state: "in", detail: "Delayed", hold: true }, SC_FIN = {}, scHoldT = null;
+  var SC_HOLD = { state: "in", detail: "Live", hold: true }, SC_FIN = {}, scHoldT = null;
   function scHeld(id) {
     var d = id ? fdDelay(id) : 0; if (!d) return false;
     var s = scReal(id) || {}, now = Date.now(); if (s.state === "in") { delete SC_FIN[id]; return true; }

@@ -151,7 +151,7 @@
     if (!past && opn.length > 8 && (op.team || {}).abbreviation) opn = op.team.abbreviation;  // keeps the tile's next-game line to one line
     var vs = (me.homeAway === "home" ? "vs " : "@ ") + opn;
     var sv = function (x) { return x.score && typeof x.score === "object" ? x.score.displayValue : x.score; };
-    if (past && scHeldEv("", e)) return { k: "T", t: "Delayed " + vs };  // behind a delay (040-live.js)
+    if (past && scHeldEv("", e)) return { k: "T", t: "On now " + vs };  // behind a delay (040-live.js)
     if (past) { var w = me.winner ? "W" : op.winner ? "L" : "T"; return { k: w, t: state.showScores ? w + " " + sv(me) + "-" + sv(op) + " " + vs : "Final " + vs }; }
     var d = new Date(e.date), today = new Date(), days = Math.round((new Date(d.toDateString()) - new Date(today.toDateString())) / 864e5);
     var when = days === 0 ? "Today" : days === 1 ? "Tmrw" : days < 7 && days > 0 ? d.toLocaleDateString("en-US", { weekday: "short" }) : d.toLocaleDateString("en-US", { month: "short", day: "numeric" });

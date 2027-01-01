@@ -162,7 +162,7 @@
       }
       r.appendChild(el("span", "gr", txt));
     } else if (st === "in") {
-      r.appendChild(el("span", "gr live", scHeldEv("", e) ? "Delayed" : "Live" + (state.showScores ? " · " + ((home.team || {}).abbreviation || "") + " " + sv(home) + "-" + sv(away) + " " + ((away.team || {}).abbreviation || "") : "")));
+      r.appendChild(el("span", "gr live", "Live" + (!scHeldEv("", e) && state.showScores ? " · " + ((home.team || {}).abbreviation || "") + " " + sv(home) + "-" + sv(away) + " " + ((away.team || {}).abbreviation || "") : "")));
     } else {
       var tv = []; (c.broadcasts || []).forEach(function (b) { var n = (b.media || {}).shortName || ((b.names || [])[0]); if (n && tv.indexOf(n) === -1) tv.push(n); });
       var detail = ((c.status || {}).type || {}).detail || "";
