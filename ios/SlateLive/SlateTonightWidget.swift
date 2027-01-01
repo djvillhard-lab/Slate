@@ -1,8 +1,8 @@
 import SwiftUI
 import WidgetKit
 
-// 3.112.0, the Tonight's slate widget (home screen, small and medium; 3.113.0 adds large, up to eight): the next three games on today's slate that
-// haven't finished, each with its start time and channel, or the score and clock while it's on. It reads the slate
+// 3.112.0, the Tonight's slate widget (home screen, small and medium; 3.113.0 adds large, up to eight): the next three games on today's slate,
+// then finished ones, each with its start time and channel, or the score and clock while it's on. It reads the slate
 // the app saved the last time Slate was open (SlateTonight). A score older than 20 minutes isn't shown (the game just
 // says Live), and a game that started more than four hours ago counts as over. Tap a game (medium) for its matchup.
 struct SlateTonightWidget: Widget {
@@ -28,41 +28,51 @@ struct TonightProvider: TimelineProvider {
         completion(TonightEntry(date: Date(), data: SlateTonight.load()))
     }
 
-    // a fresh look every 15 minutes for the next six hours, so games move from "7:30 PM" to Live to gone as the
-    // evening goes, even with Slate closed; Slate redraws it whenever the slate changes
+    // a fresh look every 15 minutes for the next six hours, so games move from "7:30 PM" to Live as the evening goes,
+    // even with Slate closed; Slate redraws it whenever the slate changes. Scores of games that are on come from ESPN
+    // first (DJ, Dec 31: the widgets stay full, so a game that ended with Slate closed needs its final score), and iOS is
+    // asked for another look 20 minutes later while a game is on, or 20 minutes into the next one.
     func getTimeline(in context: Context, completion: @escaping (Timeline<TonightEntry>) -> Void) {
-        let data = SlateTonight.load(), now = Date()
-        var dates = (0..<24).map { now.addingTimeInterval(Double($0) * 900) }
-        for g in data?.games ?? [] { if let t = g.t, t > now.timeIntervalSince1970, t < now.timeIntervalSince1970 + 6 * 3600 { dates.append(Date(timeIntervalSince1970: t)) } }
-        let entries = Set(dates).sorted().map { TonightEntry(date: $0, data: data) }
-        completion(Timeline(entries: entries, policy: .atEnd))
+        Task {
+            let data = await SlateTonight.refreshed(), now = Date(), n = now.timeIntervalSince1970
+            let starts = (data?.games ?? []).filter { $0.s == "pre" }.compactMap { $0.t }.filter { $0 > n && $0 < n + 6 * 3600 }
+            let dates = (0..<24).map { now.addingTimeInterval(Double($0) * 900) } + starts.map { Date(timeIntervalSince1970: $0) }
+            let entries = Set(dates).sorted().map { TonightEntry(date: $0, data: data) }
+            let on = data?.games.contains { SlateTonight.unfinished($0, n) } ?? false
+            let again = on ? now.addingTimeInterval(20 * 60) : starts.min().map { Date(timeIntervalSince1970: $0 + 20 * 60) }
+            let policy: TimelineReloadPolicy = again.map { TimelineReloadPolicy.after($0) } ?? .atEnd
+            completion(Timeline(entries: entries, policy: policy))
+        }
     }
 }
 
 enum TonightLook {
     // the next games at this moment: live ones (and finals from the last 30 minutes, 3.113.0) first, then by start
-    // time; older finals and long-started games left out
+    // time. Then the other finals, newest first, so the widget stays full (DJ, Dec 31). A game that started more than
+    // four hours ago and has no recent score is left out: nobody can say whether it's over.
     static func next(_ d: SlateTonight?, at now: Date, count: Int = 3) -> [SlateBoardGame] {
         guard let d, now.timeIntervalSince1970 - d.at < 20 * 3600 else { return [] }
         let n = now.timeIntervalSince1970
         let left = d.games.filter { g in
             if g.s == "post" { return recentFinal(g, now) }
-            if let t = g.t, t > 0, n - t > 4 * 3600 { return false }
+            if let t = g.t, t > 0, n - t > 4 * 3600 { return g.s == "in" && fresh(d, now) }
             return true
         }
-        return left.sorted { p, q in
+        let done = d.games.filter { $0.s == "post" && !recentFinal($0, now) }.sorted { ($0.t ?? 0) > ($1.t ?? 0) }
+        return (left.sorted { p, q in
             let lp = started(p, now), lq = started(q, now)
             if lp != lq { return lp }
             // 3.120.0 (DJ): several live at once: the one higher on your slate (your teams, the best games) first
             if lp, (p.r ?? 99) != (q.r ?? 99) { return (p.r ?? 99) < (q.r ?? 99) }
             return (p.t ?? 0) < (q.t ?? 0)
-        }.prefix(count).map { $0 }
+        } + done).prefix(count).map { $0 }
     }
 
-    // DJ (3.113.0): a finished game stays 30 minutes after it ends, like the live notifications
+    // a game that ended in the last 30 minutes keeps its place by the live ones
     static func recentFinal(_ g: SlateBoardGame, _ now: Date) -> Bool {
         guard g.s == "post", let e = g.e, e > 0 else { return false }
-        return now.timeIntervalSince1970 - e < 30 * 60
+        let ago = now.timeIntervalSince1970 - e   // below zero: the page's way of keeping it on apps before this one
+        return ago > -60 && ago < 30 * 60
     }
 
     static func started(_ g: SlateBoardGame, _ now: Date) -> Bool {
@@ -73,6 +83,13 @@ enum TonightLook {
     static func fresh(_ d: SlateTonight?, _ now: Date) -> Bool {
         guard let d else { return false }
         return now.timeIntervalSince1970 - d.at < 20 * 60
+    }
+
+    // the next morning (from 5 AM), with the new day's slate not loaded yet: last night's finals under their own name
+    static func title(_ d: SlateTonight?, _ now: Date) -> String {
+        guard let d, !d.date.isEmpty, Calendar.current.component(.hour, from: now) >= 5 else { return "TONIGHT'S SLATE" }
+        let c = Calendar.current.dateComponents([.year, .month, .day], from: now)
+        return d.date < String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0) ? "LAST SLATE" : "TONIGHT'S SLATE"
     }
 
     // a game for the large size's tile: the score while it's recent; a game that has started without a recent score
@@ -108,7 +125,7 @@ struct TonightView: View {
             HStack(spacing: 5) {
                 SlateMark(size: 15)   // 3.113.0 (DJ): the Slate axe-hammer by the title
                     .widgetAccentable()   // 3.128.0: takes the Home Screen's tint in the tinted style
-                Text("TONIGHT'S SLATE")
+                Text(TonightLook.title(entry.data, entry.date))
                     .font(SlateLook.bold(11))
                     .foregroundStyle(SlateLook.muted)
                     .lineLimit(1)
@@ -131,14 +148,16 @@ struct TonightView: View {
                 // 3.113.0 (DJ): the large size in the live notifications' new look, 8 games in 2 columns of 4: each team
                 // a slanted pill of its color with its logo and score, the clock or start time under them
                 // DJ: no empty space under it, so the rows share the widget's whole height. Up to four games
-                // take the full width, one to a row, and grow with the room; five to eight sit two to a row.
-                let cols = list.count > 4 ? 2 : 1
+                // take the full width, one to a row, and grow with the room; five to eight sit two to a row, and with
+                // five or seven the first one has a row to itself.
+                let cols = list.count > 4 ? 2 : 1, alone = cols == 2 && list.count % 2 == 1
                 VStack(spacing: 10) {
                     ForEach(0..<((list.count + cols - 1) / cols), id: \.self) { r in
                         HStack(spacing: 10) {
-                            ForEach(0..<cols, id: \.self) { c in
-                                let i = r * cols + c
-                                if i < list.count { tile(list[i], fresh, TileLook.large(list.count)) } else { Color.clear }
+                            if alone && r == 0 {
+                                tile(list[0], fresh, TileLook.large(4))
+                            } else {
+                                ForEach(0..<cols, id: \.self) { c in tile(list[r * cols + c - (alone ? 1 : 0)], fresh, TileLook.large(list.count)) }
                             }
                         }
                         .frame(maxHeight: .infinity)
@@ -151,15 +170,23 @@ struct TonightView: View {
                     ForEach(list, id: \.id) { g in tile(g, fresh, TileLook.medium(list.count)) }
                 }
                 .frame(maxHeight: .infinity)
-            } else {
-                ForEach(list, id: \.id) { g in
-                    if small {
-                        TonightSmallRow(g: g, now: entry.date, fresh: fresh)
-                    } else {
-                        Link(destination: SlateLook.gameURL(g.id)) { TonightRow(g: g, now: entry.date, fresh: fresh) }
+            } else if small && list.count < 3 {
+                // the small size with one or two games: the same tiles (a tap anywhere opens the slate)
+                VStack(spacing: 6) {
+                    ForEach(list, id: \.id) { g in
+                        TonightTile(g: TonightLook.tile(g, now: entry.date, fresh: fresh), fill: true, look: list.count == 1 ? TileLook.medium(2) : TileLook())
                     }
                 }
-                Spacer(minLength: 0)
+                .frame(maxHeight: .infinity)
+            } else {
+                // three rows share the height
+                ForEach(list, id: \.id) { g in
+                    if small {
+                        TonightSmallRow(g: g, now: entry.date, fresh: fresh).frame(maxHeight: .infinity)
+                    } else {
+                        Link(destination: SlateLook.gameURL(g.id)) { TonightRow(g: g, now: entry.date, fresh: fresh) }.frame(maxHeight: .infinity)
+                    }
+                }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

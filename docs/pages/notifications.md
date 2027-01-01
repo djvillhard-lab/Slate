@@ -113,6 +113,11 @@ Code: `worker/alerts.js` (minute cron: alerts, live notifications, scoreboard), 
 - Web half (laSlateWidget): older finals fill up the twelve games sent. Apps up to 4.41.1 drop a final 30 minutes after
   `e` and put finals before coming games, so only once nothing is still to come do finals get `e` = start + a day and
   `r` = 100 and up (after the live games).
+- iPhone half (on a branch until DJ's yes): TonightLook.next adds the other finals, newest first, after live and coming
+  games. The widget reads ESPN's scoreboards itself (SlateTonight.refreshed, the Watch's `u` links, every 20 minutes at
+  most while a game is on), so a game that ends with Slate closed shows its final. Large with five or seven games gives
+  the first a full row; small with one or two games uses the tiles. From 5 AM an old slate is headed "LAST SLATE".
+- Limits: after 20 hours without opening Slate the widget is empty; iOS decides how often it really refreshes.
 
 ## Home Screen widget with few games, and scores over 99 (4.28.2, Dec 31, 2026; DJ said yes to the build)
 - DJ's screenshot (unfolded Duo, 365 x 386 pt large widget): one final in the top left corner, both scores cut to "1…".
