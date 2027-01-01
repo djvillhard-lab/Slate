@@ -28,14 +28,17 @@ function sameClub(a, b) {
   return wa.length > 3 && wa === wb;  // "Wolverhampton Wanderers" and "Wolverhampton", "Brighton and Hove Albion" and "Brighton"
 }
 
+// 4.57.0 (DJ: "Add headshots for darts players"): team=PDC darts asks for darts players. There's no club to check, so only a darts player with
+// exactly this name counts, and only when there's one of them
+const DARTS = "PDC darts";
 async function lookup(name, team) {
   const r = await fetch("https://www.thesportsdb.com/api/v1/json/" + KEY + "/searchplayers.php?p=" + encodeURIComponent(name));
   const body = await r.text();
   if (!r.ok) return { wait: true, status: r.status, body: body.slice(0, 200) };
   let d = null; try { d = JSON.parse(body); } catch (e) { return { wait: true, status: r.status, body: body.slice(0, 200) }; }
-  const all = ((d && d.player) || []).filter((p) => /soccer/i.test(p.strSport || ""));
+  const darts = team === DARTS, all = ((d && d.player) || []).filter((p) => (darts ? /^darts$/i : /soccer/i).test(p.strSport || ""));
   const exact = all.filter((p) => norm(p.strPlayer) === norm(name));
-  const hit = all.filter((p) => sameClub(p.strTeam, team) || sameClub(p.strTeam2, team))[0] || (exact.length === 1 ? exact[0] : null);
+  const hit = darts ? (exact.length === 1 ? exact[0] : null) : all.filter((p) => sameClub(p.strTeam, team) || sameClub(p.strTeam2, team))[0] || (exact.length === 1 ? exact[0] : null);
   const src = hit && (hit.strCutout || hit.strThumb || "");
   return { url: src ? src + "/small" : "", who: hit ? hit.strPlayer + " (" + hit.strTeam + ")" : "", seen: all.length };
 }
