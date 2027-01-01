@@ -8,17 +8,27 @@ html.fd-cmp[data-view="feed"] header.top { display: none !important; }
 html.fd-cmp[data-view="feed"] main.wrap { padding-top: calc(env(safe-area-inset-top, 0px) + 6px) !important; }
 html.fd-cmp[data-view="feed"] #feed-body > .fd-strip { display: none !important; }
 html.fd-cmp[data-view="feed"] #feed-body { --fd-top: calc(env(safe-area-inset-top, 0px) + 6px); }  /* must equal the padding-top above: at 4 the pinned score bar slid up 2 points as a scroll began (DJ, Dec 24) */
-html.fd-cmp[data-view="feed"] #feed-body > .fd-bug { display: flex; align-items: center; gap: 8px; height: 50px; box-sizing: border-box; padding: 0 12px; margin: 0; overflow: hidden; border-radius: 8px 8px 0 0 !important; border-bottom: 0; background: var(--card); box-shadow: 0 -14px 0 var(--bg); }
+html.fd-cmp[data-view="feed"] #feed-body > .fd-bug { display: flex; align-items: center; gap: 8px; height: 50px; box-sizing: border-box; padding: 0 12px; margin: 0; overflow: hidden; border-radius: 8px 8px 0 0 !important; border-bottom: 0; background: var(--card); box-shadow: 2px -14px 0 var(--bg), -2px -14px 0 var(--bg), 2px 0 0 var(--bg), -2px 0 0 var(--bg); }
 html.fd-cmp[data-view="feed"] #feed-body > .fd-bug > * { margin: 0; flex: none; }
 html.fd-cmp[data-view="feed"] #feed-body > .fd-bug { justify-content: center; }  /* 3.232.6 (DJ: "too pushed to the left"): the score sits in the middle; football's down and distance still goes right (margin-left: auto) */
 html.fd-cmp[data-view="feed"] #feed-body > .fd-bug > .fd-tm > b, html.fd-cmp[data-view="feed"] #feed-body > .fd-bug .fd-mw { display: none; }
 html.fd-cmp[data-view="feed"] #feed-body > .fd-bug > .fd-sc { font-size: 30px; line-height: 1; min-width: 0; }
 html.fd-cmp[data-view="feed"] #feed-body > .fd-bug > .fd-mid { padding: 0 6px; font-size: 19px; }  /* Dec 2026 (DJ: "Make the score and clock slightly larger while in this view"): score 24 to 30, clock 16 to 19, bar 42 to 50 tall */
 html.fd-cmp[data-view="feed"] #feed-body > .fd-bug > .fd-sit { margin-left: auto; min-width: 0; flex: 0 1 auto; }
-html.fd-cmp[data-view="feed"] #feed-body > .fd-field:not(.hp-top) { position: -webkit-sticky; position: sticky; top: calc(var(--fd-top) + 49px); z-index: 3; margin-top: -1px; padding: 4px 10px 5px; border-radius: 0 0 8px 8px !important; border-top: 0; box-shadow: 0 10px 14px -8px var(--bg); }
+html.fd-cmp[data-view="feed"] #feed-body > .fd-field:not(.hp-top) { position: -webkit-sticky; position: sticky; top: calc(var(--fd-top) + 49px); z-index: 3; margin-top: -1px; padding: 4px 10px 5px; border-radius: 0 0 8px 8px !important; border-top: 0; box-shadow: 2px -34px 0 var(--bg), -2px -34px 0 var(--bg), 2px 0 0 var(--bg), -2px 0 0 var(--bg), 0 10px 14px -8px var(--bg); }
 html.fd-cmp[data-view="feed"] #feed-body > .fd-field > .fd-wp { display: none; }
 /* basketball and the other sports: the card of top players and win probability above the plays is on the full feed */
 html.fd-cmp[data-view="feed"] #feed-body > .fd-field.hp-top { display: none !important; }
+
+/* 4.42.4 (DJ, unfolded and upright: "Scrolling ... is awkward with the score banner"): the bar pins below the phone's clock
+   and Wi-Fi (about 88 points down on the upright open Duo), and the plays showed again in the gap above it. This strip
+   covers that gap in the page's color and moves with the bar. It is 60 points taller than the gap so the folded Duo's
+   pull-down (145-live-feed.js, up to 56) stays covered too. The bar can't clip what hangs off it: the strip above, and
+   the "new plays" and "Since you left" pills below, which were cut off on screens wider than 500.
+   The field's own -34px shadow fills the round corners where the two meet (up to 16 points in Glass);
+   the 2px side shadows on both hide the outline ring of a scoring card passing under. */
+html.fd-cmp[data-view="feed"] #feed-body > .fd-bug { overflow: visible; z-index: 4; }
+html.fd-cmp[data-view="feed"] #feed-body > .fd-bug::before { content: ""; position: absolute; left: -34px; right: -16px; bottom: calc(100% + 1px); height: calc(var(--fd-top) + 60px); background: var(--bg); pointer-events: none; }
 
 /* (3.171.0 put the other live games beside the score as a row; DJ, a few minutes later: "Never mind on the other live
    game selection from collapsed view. I like the current version." Removed in 3.171.2. Swiping the page sideways still
@@ -56,7 +66,7 @@ html[data-native].side-col:not(.duo).fd-cmp[data-view="feed"] #feed-body > .fd-b
 html[data-native].side-col:not(.duo).fd-cmp[data-view="feed"] #feed-body > .fd-bug > .fd-sit { top: calc(100% + 13px); }
 /* 3.172.2 (DJ: "Top two graphics overlapping slightly"): the field is narrower than the score line here, so the two are
    no longer one joined box. Each is its own rounded card with a 6-point gap. */
-html[data-native].side-col:not(.duo).fd-cmp[data-view="feed"] #feed-body > .fd-field:not(.hp-top) { margin-right: calc(var(--strip-w, 0px) / var(--z, 1)); margin-top: 6px; top: calc(var(--fd-top) + 56px); border-top: 1px solid var(--hair); border-radius: 8px !important; box-shadow: 0 -7px 0 var(--bg), 0 10px 14px -8px var(--bg); }
+html[data-native].side-col:not(.duo).fd-cmp[data-view="feed"] #feed-body > .fd-field:not(.hp-top) { margin-right: calc(var(--strip-w, 0px) / var(--z, 1)); margin-top: 6px; top: calc(var(--fd-top) + 56px); border-top: 1px solid var(--hair); border-radius: 8px !important; box-shadow: 2px -34px 0 var(--bg), -2px -34px 0 var(--bg), 2px 0 0 var(--bg), -2px 0 0 var(--bg), 0 10px 14px -8px var(--bg); }
 html[data-native].side-col:not(.duo).fd-cmp[data-view="feed"] #feed-body > .fd-bug { border-bottom: 1px solid var(--hair); border-radius: 8px !important; }
 html[data-native].side-col:not(.duo).fd-cmp[data-view="feed"] #feed-body .fd-list > .fd-bar { padding-right: calc(var(--strip-w, 0px) / var(--z, 1)); }
 /* that line now has less room, so "Last play 1:01 ago" takes two short lines and the buttons sit closer: all four stay on one line */

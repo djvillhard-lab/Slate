@@ -14,6 +14,7 @@ Options: --text xs|s|m|l|xl|auto (the Text size setting, for this run only), --l
 upcoming games), --full (the whole page, not just the first screen), --wait seconds,
 --espn-swap "a=>b,c=>d" (change ESPN request URLs, e.g. "dates=202611=>dates=202511" to show last season's games),
 --init "js" (run before the page loads, e.g. "localStorage.setItem('slate-welcome','1')" opens the welcome a new person gets), --eval "js" (run in the page just before each screenshot, e.g. to tap something; what it returns is printed), --name label (added to the file names),
+--safe-top 82 (the status bar height the page is told: 82 on the upright open Duo, 59 on an iPhone; without it 0),
 --simple [l|xl|xxl] (Simple mode on for this run, at that text size; tap its buttons with --eval),
 --old-app (an iPhone app build from before Three pages: shows the Classic menu; without it the app hands the bottom of the screen to the page), --app 3.226.0 (the iPhone app version the page is told; 3.226.0+ draws its own small clock on the folded Duo),
 --pane left|right (open Duo: which side the page, game, filters and --click go to; default right; --eval runs on the whole screen),
@@ -114,6 +115,7 @@ def main():
     oldapp = False
     appver = "3.0"
     rsz = None
+    safetop = 0
     pageclk = False
     two = False
     safari = False  # --safari: the website in Safari on an iPhone (no app shell), with a pretend TestFlight link for invites
@@ -160,6 +162,7 @@ def main():
         if a == "--eval": ev = args[i + 1]; i += 2; continue
         if a == "--resize": rsz = [int(x) for x in args[i + 1].lower().split("x")]; i += 2; continue  # --resize 951x669: after load, change the window (folding or opening the Duo)
         if a == "--init": inits.append(args[i + 1]); i += 2; continue
+        if a == "--safe-top": safetop = int(args[i + 1]); i += 2; continue  # the phone's status bar height in points, as env(safe-area-inset-top): 82 on the upright open Duo, 59 on an iPhone
         if a == "--name": name = args[i + 1]; i += 2; continue
         if a == "--video": video = True; i += 1; continue  # record the run as a video (the Slate video, 3.259.0); prints where it is and when --eval started
         if a == "--cw-all": cwall = True; i += 1; continue
@@ -359,6 +362,7 @@ def main():
             ua = {"user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1"} if safari else {}
             ctx = browser.new_context(viewport={"width": S["w"], "height": S["h"]}, service_workers="block", device_scale_factor=2, has_touch=True, is_mobile=True, timezone_id="America/Chicago", **ua)
             page = ctx.new_page()
+            if safetop: ctx.new_cdp_session(page).send("Emulation.setSafeAreaInsetsOverride", {"insets": {"top": safetop}})
             errors = []
             page.on("pageerror", lambda e: errors.append(str(e)))
             # the page goes out with the site's own headers (_headers), so anything its script rule (CSP) blocks shows up here
@@ -446,15 +450,15 @@ def main():
                         page.evaluate("(d => { const b = document.getElementById('day-%s'), t = new Date(Date.now() + d * 864e5).toLocaleDateString('en-US', {month: 'short', day: 'numeric', timeZone: 'America/Chicago'}); if (b && !new RegExp(t + '\\\\b').test((b.parentElement || b).innerText)) b.click(); })(%d)" % (("prev", -1) if tomorrow == "prev" else ("next", 1))); page.wait_for_timeout(3000)  # one-page phones: the slate's own arrow already moved the day
                     if league:  # --league: look under that league's tab (the ALL tab starts with leagues collapsed)
                         page.evaluate("(T => { const b = [...document.querySelectorAll('#strip button')].find(x => x.innerText.trim().toLowerCase() === T.toLowerCase()); if (b) b.click(); })(%s)" % json.dumps(league)); page.wait_for_timeout(1500)
-                    hit = page.evaluate("""(T => { const r = [...document.querySelectorAll('#games-body .g')].find(x => x.innerText.indexOf(T) !== -1);
+                    hit = page.evaluate("""(T => { const r = [...document.querySelectorAll('#games-body .g')].find(x => x.textContent.toLowerCase().indexOf(T.toLowerCase()) !== -1);
                         if (!r) return false; (r.querySelector('.g-main') || r).click(); return true; })(%s)""" % json.dumps(team))
                     if not hit:  # not under the page's current filter (e.g. Your teams): look again under ALL
                         page.evaluate("(() => { const b = [...document.querySelectorAll('#strip button')].find(x => x.innerText.trim() === 'ALL'); if (b) b.click(); })()"); page.wait_for_timeout(1500)
-                        hit = page.evaluate("""(T => { const r = [...document.querySelectorAll('#games-body .g')].find(x => x.innerText.indexOf(T) !== -1);
+                        hit = page.evaluate("""(T => { const r = [...document.querySelectorAll('#games-body .g')].find(x => x.textContent.toLowerCase().indexOf(T.toLowerCase()) !== -1);
                             if (!r) return false; (r.querySelector('.g-main') || r).click(); return true; })(%s)""" % json.dumps(team))
                     if not hit:  # leagues on ALL start collapsed (3.100.x): open them all and look once more
                         page.evaluate("document.querySelectorAll('#games-body [aria-expanded=false]').forEach(b => b.click())"); page.wait_for_timeout(1500)
-                        hit = page.evaluate("""(T => { const r = [...document.querySelectorAll('#games-body .g')].find(x => x.innerText.indexOf(T) !== -1);
+                        hit = page.evaluate("""(T => { const r = [...document.querySelectorAll('#games-body .g')].find(x => x.textContent.toLowerCase().indexOf(T.toLowerCase()) !== -1);
                             if (!r) return false; (r.querySelector('.g-main') || r).click(); return true; })(%s)""" % json.dumps(team))
                     if not hit: print(f"  {size}: no game with '{team}' on All games ({page.evaluate('document.querySelectorAll(\'#games-body .g\').length')} games, {page.url})"); continue
                     page.wait_for_timeout(2000)

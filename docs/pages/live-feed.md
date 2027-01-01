@@ -558,3 +558,9 @@ DJ: "Can you attempt to add clips to live feed plays for big plays, game winners
 - Checked on 64 finished football games against ESPN's scoring list: 40 plays were off, now 0; last play equals the final in all of them, and in 82 basketball and 90 hockey games.
 - NHL shootout (period 5, not the playoffs): ESPN's plays carry the shootout count. They now keep the game's score, and `pl.so` ({ a, h }, counted from the goals) shows on the play as "Shootout: BUF 1  FLA 0".
 - `fdRead`: "broken up by", "QB hurried by" and the like come out of a pass before names are read, and a pass is never meant for the other team. 67 of 3,871 passes named a defender before, 0 now. A target ESPN names without a stat line this game shows by name, with no line.
+
+## 4.42.4: Focus view, plays showing above the score banner (DJ, Dec 31, upright open Duo)
+- Cause: in Focus view `.fd-bug` pins at the safe area + 6 (88 points down on the upright open Duo) with nothing over the gap above it, so cards came out again above the banner, behind iOS's clock. All in `108-feed-compact.css`.
+- Fix: `.fd-bug::before` covers the gap in `--bg` and moves with the bar (60 points taller than the gap, for the folded pull-down). The bar is now `overflow: visible` at every width; before, over 500 wide it clipped `.fd-newpill` and the Since you left pill. The pinned field's -34px shadow fills the rounded corners where it meets the bar.
+- The bar stays below the clock (not moved up beside it): moving it is a layout change and DJ hasn't asked for it.
+- Check: `shots.py feed:<team> --league <LG> --sizes tall --safe-top 82` (`--safe-top` is new: the status bar height the page is told).

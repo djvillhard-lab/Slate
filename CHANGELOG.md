@@ -6,6 +6,13 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.42.4 (Dec 31, 2026)
+TestFlight: 4.41.1, no new build (web only)
+
+What's new: the Live feed's score banner scrolls cleanly in Focus view (DJ: "Scrolling on vertical unfolded is awkward with the score banner").
+- With the Duo open and upright, plays slid under the score and then showed again above it, behind the clock. Now they disappear under the banner and stay hidden. Every sport, and the same on iPhone and the folded Duo.
+- The "new plays" button under the score was cut off in Focus view on the open Duo. It shows now.
+
 ## 4.42.3 (Dec 31, 2026)
 TestFlight: 4.41.1, no new build (web only)
 
