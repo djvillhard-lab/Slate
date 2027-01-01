@@ -8,3 +8,5 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 |---|---|---|---|
 | DJ | Live feed: swiping between games | 145-live-feed.js, docs/pages/live-feed.md | 2027-01-01 03:27 |
 | DJ | shared: 280-ios-bridge.js (swipe only) | 280-ios-bridge.js | 2027-01-01 03:27 |
+| DJ | Settings: remove Open screen layout, then Invite someone | body.html (Settings), 230-settings.js, 232-welcome.js, 085-welcome.css, docs/pages/settings.md, docs/pages/welcome.md | 2027-01-01 03:32 |
+| DJ | shared: 290-layout.js, 288-panes.js (crease buttons only) | 290-layout.js, 288-panes.js, 020-base.css, 070-ux-review-3.css | 2027-01-01 03:32 |
