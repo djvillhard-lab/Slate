@@ -6,6 +6,13 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.53.11 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+- All games (DJ: "This should say no live games somewhere"): when nothing is on, today's page says "No live games" beside All and Completed, where Live shows once a game starts.
+- The game count under "Today" now includes darts, golf and F1, so it matches the count on All (it said 46 when All said 50).
+- Unfolded Duo: with every league folded, the two columns button lines up with the edge of its column.
+
 ## 4.53.10 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 - Opening Slate is smoother (DJ: "it still feels like the app isn't ready immediately").

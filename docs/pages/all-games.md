@@ -206,3 +206,8 @@ Code: `src/app/160-all-games.js`, the card in `150-game-row.js`, styles in `src/
 
 ## 4.12.4 (Dec 29, 2026): small cards name Box Office's top player
 - A finished game's small two-column card uses `boRows` (143-quick-final.js) and keeps the answer on the phone (`slate-ags`, `bo: 1`). With only the scoreboard's points leader to go on, it reads the game's box score once, when the card is on screen (`agSeen`), the same ESPN read the full card makes. Soccer keeps its goal scorer.
+
+## 4.53.11 (Jan 1, 2027): "No live games"
+- DJ: "This should say no live games somewhere". `.ag-nolive` in the top row, quiet words (not a button), only on today and not while searching; Live takes over when a game starts. When the row is tight it goes on two lines before the switch gives way.
+- `agDaySub` counts events (darts, golf, F1) like All does, so the two numbers match.
+- Open Duo, one page, every league folded: the row tops the left column, so it dropped the 84-point clock clearance. Limit: two pages side by side at XL text, the switch still scrolls a few pixels.

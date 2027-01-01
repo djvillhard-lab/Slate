@@ -6,6 +6,7 @@
 #games-body .ag-top { display: flex; align-items: center; gap: 12px; margin: 0 0 6px; min-height: 44px; }
 #games-body .ag-top .ag-st { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; display: flex; }
 #games-body .ag-top > .ag2-btn:first-child { margin-left: auto; }   /* no Live/Completed switch yet: the grid button keeps its place on the right */
+#games-body .ag-top .ag-nolive { color: var(--muted); font-size: 13px; font-weight: 600; line-height: 1.15; flex: 0 1000 auto; min-width: min-content; }   /* where Live goes when something is on; when tight (big text, open Duo) it takes two lines before the switch gives way */
 #games-body .ag-top .ag-st::-webkit-scrollbar { display: none; }
 #games-body .ag-top .ag2-btn { margin-left: auto; flex: none; padding: 0 10px; }
 #games-body .ag-top .ag2-btn span { display: none; }
@@ -72,3 +73,7 @@ html.side-col #games-body .ag-top .substrip.ag-st, html #games-body .ag-top .sub
 /* 3.229.1: one-line league rows; red dot after the name while a game is on */
 #games-body .sec.ag-sec .sec-t { flex-direction: row; align-items: center; gap: 8px; }
 #games-body .sec.ag-sec .sec-t .ag-lgdot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--live); }
+
+/* Open Duo, one page, every league folded: the list is in two columns (097-panes.css) and this row tops the LEFT one, far
+   from iOS's clock, so it doesn't keep the 84-point clearance (123-header-clock.css) that squeezed it */
+html.in-pane.pn-full #games-body:has(> .sec-tg):not(:has(> .sec-tg:not(.shut))) .ag-top:not(#_):not(#_):not(#_) { padding-right: 0; }
