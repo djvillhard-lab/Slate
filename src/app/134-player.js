@@ -12,8 +12,8 @@
     ".plr-bio { margin: 2px 0 0; font-size: 13px; color: var(--dim); }" +
     ".plr-tiles { display: grid; grid-template-columns: repeat(var(--n, 4), 1fr); gap: 8px; }" +
     ".plr-tile { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 4px; text-align: center; min-width: 0; }" +
-    ".plr-tile b { display: block; font: 800 20px var(--font); font-stretch: 112%; }" +
-    ".plr-tile span { display: block; font-size: 12px; color: var(--muted); font-weight: 700; }" +
+    ".plr-tile b { display: block; font: 800 20px var(--font); font-stretch: 78%; }" +
+    ".plr-tile span { display: block; font-size: 12px; color: var(--muted); font-weight: 700; font-stretch: 68%; }" +
     ".plr-tile i { display: block; font-style: normal; font-size: 12px; color: var(--dim); }" +
     ".plr-h { margin: 4px 0 0; font: 800 15px var(--font); font-stretch: 112%; }" +
     ".plr-h span { font-weight: 700; color: var(--dim); font-size: 13px; margin-left: 6px; }" +
@@ -36,6 +36,7 @@
     // 3.117.0: Follow sits top right of the sheet, beside the name; accent fill = following (DESIGN.md: accent = selected)
     ".plr-head.has-fol { grid-template-columns: 72px 1fr auto; }" +
     ".plr-fol { align-self: start; min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); font: 800 15px var(--font); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }" +
+    ".plr-cmp { margin-left: auto; } .plr-bar:has(.plr-cmp) { gap: 8px; } .plr-cmp:has(+ .plr-fol[aria-pressed=true]) svg { display: none; }" +  // "Following" is wider: the icon makes room
     ".plr-fol svg { width: 18px; height: 18px; flex: none; }" +
     ".plr-fol[aria-pressed=true] { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }" +
     ".plr-more { min-height: 44px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); font: 800 15px var(--font); width: 100%; }" +
@@ -174,6 +175,10 @@
     xb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
     xb.addEventListener("click", plrClose);
     var bar = el("div", "plr-bar"); bar.appendChild(xb); sh.appendChild(bar);
+    if (lsLeagues().indexOf(P.lg) !== -1) {  // 4.58.0 (DJ: yes to a Compare button here): Compare players with him already picked
+      var cmb = el("button", "plr-fol plr-cmp"); cmb.type = "button"; cmb.innerHTML = CMP_ICON; cmb.appendChild(document.createTextNode("Compare")); cmb.setAttribute("aria-label", "Compare " + (a.displayName || P.name || "this player") + " with another player");
+      cmb.addEventListener("click", function () { compareWith({ id: P.id, lg: P.lg, name: a.displayName || P.name || "This player" }); }); bar.appendChild(cmb);
+    }
     // who he is
     var head = el("div", "plr-head"), face = el("div", "plr-face"), nm = a.displayName || P.name || "Player";
     var ini = nm.split(" "); face.textContent = ((ini[0] || "")[0] || "") + ((ini.length > 1 ? ini[ini.length - 1] : "")[0] || "");

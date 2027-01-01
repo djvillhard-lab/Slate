@@ -37,7 +37,13 @@
   }
   function cmpOpen() { var bd = $("sheet-cmp"); return !!bd && bd.classList.contains("open"); }
   function cmpClose() { var bd = $("sheet-cmp"); if (bd) bd.classList.remove("open"); if ($("cmp-in")) $("cmp-in").blur(); }
-  function cmpBack() { if (!cmpOpen()) return false; cmpClose(); return true; }
+  function cmpBack() { if (!cmpOpen()) return false; var p = CMP.from; cmpClose(); CMP.from = null; if (p) openPlayer(p); return true; }   // opened from a player's page: back to it
+  // from a player's page (4.58.0): he's the first pick. Already over Compare (his picture there was tapped): just back to it
+  function compareWith(p) {
+    plrClose(); if (cmpOpen()) return;
+    CMP.a = CMP.b = null; CMP.want = p; cmpShow(p.lg); CMP.from = p;
+  }
+  function cmpWanted(d) { var w = CMP.want; if (!w || !d) return; CMP.want = null; CMP.a = d.rows.filter(function (r) { return r.id === String(w.id); })[0] || null; CMP.miss = CMP.a ? "" : w.name; }
   function cmpLoad(lg) {
     var c = CMP.c[lg];
     if (c && (c.busy || Date.now() - c.at < (c.d ? 3600000 : 30000))) return c;
@@ -113,13 +119,14 @@
     bd.addEventListener("click", function (e) { if (e.target === bd) cmpClose(); });
     document.body.appendChild(bd); return bd;
   }
-  function cmpLeague(k) { if (CMP.lg !== k) { CMP.lg = k; CMP.a = CMP.b = null; } CMP.q = ""; CMP.more = 0; }
-  function openCompare() {
-    var bd = cmpSheet(); cmpLeague(LS.lg || sdgDefaultLg()); bd.classList.add("open"); cmpDraw(); $("cmp-sc").scrollTop = 0;
+  function cmpLeague(k) { if (CMP.lg !== k) { CMP.lg = k; CMP.a = CMP.b = null; CMP.miss = ""; } CMP.q = ""; CMP.more = 0; }
+  function openCompare() { CMP.want = null; cmpShow(LS.lg || sdgDefaultLg()); }
+  function cmpShow(lg) {
+    var bd = cmpSheet(); document.body.appendChild(bd); cmpLeague(lg); CMP.from = null; CMP.miss = ""; bd.classList.add("open"); cmpDraw();   // last in the page, so it covers an open search $("cmp-sc").scrollTop = 0;
     var on = $("cmp-lgs").querySelector("[aria-pressed=true]"); if (on) $("cmp-lgs").scrollLeft = on.offsetLeft - 60;
   }
   function cmpPick(r) {
-    if (!CMP.a) CMP.a = r; else CMP.b = r;
+    if (!CMP.a) CMP.a = r; else CMP.b = r; CMP.miss = "";
     CMP.q = ""; CMP.more = 0; $("cmp-in").blur(); cmpDraw(); $("cmp-sc").scrollTop = 0;
   }
   function cmpSub(r) { return [r.pos, r.t].filter(Boolean).join(" · "); }
@@ -149,10 +156,11 @@
     var lgs = $("cmp-lgs"), ks = lsLeagues(), c = cmpLoad(CMP.lg), d = c.d, top = $("cmp-top"), inp = $("cmp-in");
     if (lgs.childNodes.length !== ks.length) { lgs.textContent = ""; ks.forEach(function (k) {
       var L = LEAGUES[k], b = el("button", "cmp-lg", L.college ? L.tag : L.name); b.type = "button"; b.setAttribute("data-k", k);
-      b.addEventListener("click", function () { cmpLeague(k); cmpDraw(); }); lgs.appendChild(b);
+      b.addEventListener("click", function () { CMP.want = null; cmpLeague(k); cmpDraw(); }); lgs.appendChild(b);
     }); }
     Array.prototype.forEach.call(lgs.childNodes, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-k") === CMP.lg ? "true" : "false"); });
-    top.textContent = "";
+    top.textContent = ""; cmpWanted(d);
+    if (CMP.miss) top.appendChild(el("p", "find-note", CMP.miss + " has no season numbers to compare" + (LEAGUES[CMP.lg].college ? ", or little playing time." : ".")));
     var two = el("div", "cmp-two"); two.appendChild(cmpSlot("a")); two.appendChild(cmpSlot("b")); top.appendChild(two);
     if (d && CMP.a && CMP.b) cmpTable(top, d);
     inp.placeholder = CMP.a && CMP.b ? "Swap in another player" : "Search players"; inp.setAttribute("aria-label", inp.placeholder); if (inp.value !== CMP.q) inp.value = CMP.q;

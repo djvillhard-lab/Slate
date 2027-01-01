@@ -16,6 +16,10 @@ Code: `src/app/134-player.js` (its styles are in the same file, `PLR_CSS`, so no
   (`.plr-bar`) with Follow on the right, so both stay in reach while the sheet scrolls. Follow moved out of the
   name row into that bar (the name now gets the full width). The Close button at the bottom stays.
 
+## Compare button (4.58.0, DJ, Jan 1 2027)
+- In the top bar beside Follow, for the leagues Compare covers (`lsLeagues`). `compareWith` (139-compare.js) opens Compare with him picked; Back returns to his
+  page, Close goes to whatever was under it. Opened from Compare itself, the button just goes back to it. Its icon goes away beside "Following" so the row fits.
+
 ## Open
 - Not a full page: it's a sheet, so it has no Back history and no menu entry (a new view would need the Duo strip
   and an iPhone build).

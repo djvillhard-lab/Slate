@@ -43,5 +43,5 @@ DJ: "Button at top, select league, and search for player names. Also include lis
 - Check: `python3 scripts/cmpstats.py --sizes`, `scripts/shots.py stats`.
 
 ## Open
-- Compare isn't on the player page yet, and compares two players, this season only.
+- Compares two players, this season only. Player pages open it with that player picked (4.58.0, docs/pages/players.md).
 - Champions League team stats are goals only. No golf.

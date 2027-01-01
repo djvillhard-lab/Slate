@@ -6,6 +6,13 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.58.0 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+- Player pages have a Compare button at the top, next to Follow (DJ: "Yes, add it"). It opens Compare players with that player already picked, so you only choose the second one. Back returns to the player's page.
+- It's there in the 15 leagues Compare covers, so not for national teams, the Europa League or the FA Cup.
+- Player pages: the season numbers fit their boxes at the largest text size ("4,543" and "Touchdowns" ran over the edge).
+
 ## 4.57.2 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 
