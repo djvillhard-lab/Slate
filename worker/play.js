@@ -331,7 +331,14 @@ export async function playRoute(req, env, { json, whoIs, getDoc, putDoc, patchDo
   try { await moveOld(env, now, putDoc); } catch (e) { if (p.action !== "slate") return json({ error: "Picks are being moved. Try again in a minute.", why: String((e && e.message) || e).slice(0, 80) }, 503); }
 
   // the day's list of games, the same for everyone
-  if (p.action === "slate") { const doc = await daySlate(env, dayOf(now), now, { getDoc, putDoc }); return json({ ok: true, n: doc.games.length }); }
+  if (p.action === "slate") { const doc = await daySlate(env, dayOf(now), now, { getDoc, putDoc }); 
+    // a list over five that couldn't come back down: for the test account only, how many people picked each game (no names, no sides), to see why
+    const o = { ok: true, n: doc.games.length };
+    if (test && o.n > DAY_MAX) {
+      const p = NEW + weekKey(now); try { const ps = Object.values(((await readDocs(env, byPath([p])))[p] || {}).picks || {}); o.picked = doc.games.map((g) => [g.ev, new Set(ps.filter((x) => x && x.ev === g.ev).map((x) => x.u)).size]); } catch (e) { o.why = String((e && e.message) || e).slice(0, 40); }
+    }
+    return json(o);
+  }
 
   // what this person may see of a week: themselves and their friends (3.329.0)
   if (p.action === "board") {
