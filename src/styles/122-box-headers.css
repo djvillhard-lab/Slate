@@ -26,13 +26,24 @@
 .bxp-sc .bxp + .bxp:not(.bxp-hd) { border-top: 0 !important; }
 /* the header row: STARTERS / BENCH, then the stat names, with a line above and below */
 .bxp-sc .bxp.bxp-hd { border-top: 1px solid var(--hair) !important; border-bottom: 1px solid var(--hair) !important; }
-.bxp-sc .bxp-hd .bxp-nm { min-height: 34px; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.bxp-sc .bxp-hd .bxp-nm { min-height: 32px; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .bxp-sc .bxp-hd .bxp-c > i { font-size: 12px; }
 .bxp-sc > .bxp-hd:first-child { margin-top: 4px; }
 /* 3.313.2: football's tables have few columns, so a wide box score gives the names more room. One table per group at every width:
    never two players per row (DJ turned that down on the Live feed in 3.291.0 and on the matchup page in 3.313.2). */
+@container bxpl (min-width: 400px) { .bxp-fb .bxp-sc .bxp-nm { width: 160px !important; } }
+@container bxpl (max-width: 360px) { .bxp-fb .bxp-sc .bxp-cells { gap: 6px !important; padding: 0 2px 0 8px !important; } }
 @container bxpl (min-width: 540px) { .bxp-fb .bxp-sc .bxp-nm { width: 170px !important; } }
-.bxp-fb .bxp-sc .bxp-cells { gap: 10px; padding-right: 4px !important; }
+.bxp-fb .bxp-sc .bxp-cells { gap: 8px; padding-right: 4px !important; }
+/* 4.38.1 (DJ: "Feels like still not utilizing the space here efficiently for box score"): the stats spread over the whole width instead of
+   bunching on the left. Every column of a table grows by the same amount, so header and rows stay lined up, and football's five-stat
+   tables line up with each other. The group's name sits in the header row (bxRows), not on a line of its own. */
+.bxp-sc .bxp-r, .bxp-sc .bxp-cells { flex: 1 0 auto; }
+.bxp-sc .bxp-cells > .bxp-c { flex: 1 0 0; }
+.bxt + .bxp-list .bxp.bxp-hd:first-child { border-top: 0 !important; }  /* the team's own line is right above */
+.bxp-list + .bxp-list { margin-top: 8px; }
+.bx-pl .bxt-cells { gap: 10px; }
+.bxt-cells.bxt-fits { justify-content: space-between; padding-right: 0; -webkit-mask-image: none; mask-image: none; }
 
 /* 3.313.0: season stats, a player who has left the team: an asterisk by his name and a line under the table */
 .bxp-sc .bxp-nm .bxp-ast { flex: none; margin-left: -3px; font-size: 14px; font-weight: 800; color: var(--ink); }

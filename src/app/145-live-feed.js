@@ -557,7 +557,7 @@
   function fdBoxShine(root, sport) {
     Array.prototype.forEach.call(root.querySelectorAll(".bxp-list"), function (grp) {
       var rows = Array.prototype.slice.call(grp.querySelectorAll(".bxp")); if (rows.length < 2) return;
-      var hdr = grp.previousElementSibling, gname = hdr && hdr.classList.contains("bxp-grp") ? hdr.textContent : "", pit = /pitch/i.test(gname), defn = /defen|goal/i.test(gname);
+      var gname = grp.getAttribute("data-grp") || "", pit = /pitch/i.test(gname), defn = /defen|goal/i.test(gname);
       var val = function (c) { var b = c.querySelector("b"), t = b && b.firstChild ? String(b.firstChild.nodeValue || "") : ""; var m = /^(-?\d+(?:\.\d+)?)(?:[-\/]\d+)?$/.exec(t.trim()); return m ? parseFloat(m[1]) : null; };
       var lab = function (c) { var i = c.querySelector("i"); return i ? i.textContent.trim() : ""; };
       var best = {}, hits = rows.map(function () { return []; });

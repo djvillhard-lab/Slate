@@ -309,7 +309,7 @@
   var BX_COMPACT = {
     bball: { "": { cols: ["MIN", "PTS", "REB", "AST", "FG", "3PT", "FT", "STL", "BLK", "TO", "+/-"], sort: ["PTS", "REB", "AST"], n: 6 } },
     hockey: { forwards: { cols: ["G", "A", "+/-", "S", "TOI"], sort: ["G", "A", "S"], n: 4 }, defenses: { cols: ["G", "A", "S", "TOI"], sort: ["G", "A", "S"], n: 2 }, goalies: { cols: ["SA", "SV", "SV%"], sort: ["SA"], n: 2 } },
-    football: { passing: { cols: ["C/ATT", "YDS", "TD", "INT"], sort: ["YDS"], n: 1 }, rushing: { cols: ["CAR", "YDS", "TD"], sort: ["YDS"], n: 2 }, receiving: { cols: ["REC", "YDS", "TD"], sort: ["YDS"], n: 3 }, kicking: { cols: ["FG", "LONG", "XP", "PTS"], sort: ["PTS"], n: 2 } },  /* kicking: 3.291.3, DJ: "Kicker not included in football box score" */
+    football: { passing: { cols: ["C/ATT", "YDS", "AVG", "TD", "INT"], sort: ["YDS"], n: 1 }, rushing: { cols: ["CAR", "YDS", "AVG", "TD", "LONG"], sort: ["YDS"], n: 2 }, receiving: { cols: ["REC", "YDS", "AVG", "TD", "TGTS", "LONG"], max: 5, sort: ["YDS"], n: 3 }, kicking: { cols: ["FG", "LONG", "XP", "PTS"], sort: ["PTS"], n: 2 } },  /* kicking: 3.291.3, DJ: "Kicker not included in football box score" */
     baseball: { batting: { cols: ["AB", "R", "H", "RBI"], sort: ["H", "RBI", "R"], n: 4 }, pitching: { cols: ["IP", "H", "ER", "K"], sort: ["IP", "K"], n: 2 } },
     soccer: { lineup: { cols: ["G", "A", "SH"], sort: ["G", "A", "SH"], n: 5 } }
   };
@@ -348,6 +348,7 @@
     var spec = (BX_COMPACT[sport] || {})[gr.k], cols = gr.cols || [];
     if (!spec) return gr;
     var keep = spec.cols.filter(function (c) { return cols.indexOf(c) !== -1; }), si = spec.sort.map(function (c) { return cols.indexOf(c); }).filter(function (i) { return i !== -1; });
+    if (spec.max) keep = keep.slice(0, spec.max);  // receiving: targets where ESPN has them (NFL), the longest catch where it does not (college)
     var played = gr.rows.filter(function (r) { return !("dnp" in r); }).slice().sort(function (a, b) { for (var k = 0; k < si.length; k++) { var d = bxNum(b.s[si[k]]) - bxNum(a.s[si[k]]); if (d) return d; } return 0; });  // everyone who played (3.40.1)
     return { k: gr.k, cols: keep, rows: played.map(function (r) { var c = Object.assign({}, r); c.s = keep.map(function (k) { return r.s[cols.indexOf(k)]; }); return c; }) };
   }
@@ -404,7 +405,7 @@
       var c = el("span", "bxp-c"), n = el("b", null, v), pc = bxPct(sport, cols[i], v);
       if (pc) n.appendChild(el("small", "bxp-pct", pc));
       if (i === plusCol) { var x = parseFloat(v); if (x > 0) n.className = "up"; else if (x < 0) n.className = "down"; }
-      if (widths && widths[i]) c.style.width = widths[i] / 10 + "rem";
+      if (widths && widths[i]) c.style.minWidth = widths[i] / 10 + "rem";
       c.appendChild(n); c.appendChild(el("i", null, cols[i])); row.appendChild(c);
     });
     return row;
@@ -427,7 +428,7 @@
     } else {
       // short labels, so every sport's team row reads like basketball's (FG, REB, AST)
       var SHORT = { totalYards: "Yards", netPassingYards: "Pass yds", rushingYards: "Rush yds", firstDowns: "1st downs", thirdDownEff: "3rd down", turnovers: "TO", possessionTime: "Possession",
-        shotsTotal: "Shots", powerPlayGoals: "PP goals", powerPlayOpportunities: "PP chances", faceoffPercent: "Faceoff %", hits: "Hits", blockedShots: "Blocks",
+        shotsTotal: "Shots", powerPlayGoals: "PP goals", powerPlayOpportunities: "PP chances", faceoffPercent: "Faceoff %", powerPlayPct: "PP %", penaltyKillPct: "PK %", hits: "Hits", blockedShots: "Blocks",
         possessionPct: "Possession", totalShots: "Shots", shotsOnTarget: "On target", wonCorners: "Corners", foulsCommitted: "Fouls", saves: "Saves" };
       (BX_KEY_STATS[sport] || []).forEach(function (k) { if (m[k] && cells.length < 7) cells.push([/possession/i.test(m[k][1]) && !/%/.test(m[k][2]) && !/:/.test(m[k][2]) ? m[k][2] + "%" : m[k][2], SHORT[k] || m[k][1], ""]); });
       if (!cells.length) (t.stats || []).slice(0, 6).forEach(function (s) { cells.push([s[2], s[1], ""]); });
@@ -439,6 +440,7 @@
     var row = el("div", "bxp-cells bxt-cells");
     cells.forEach(function (c) { var x = el("span", "bxp-c"); x.appendChild(el("b", null, String(c[0]))); x.appendChild(el("i", null, c[1])); if (c[2]) x.appendChild(el("em", null, c[2])); row.appendChild(x); });
     right.appendChild(row); card.appendChild(right);
+    requestAnimationFrame(function () { row.classList.toggle("bxt-fits", row.scrollWidth <= row.clientWidth + 1); });  // no fade on the last number when they all fit
     return card;
   }
   // players without a line: while the game is on, nobody is listed (a bench player isn't "coach's decision" yet);
@@ -455,7 +457,17 @@
     p.appendChild(document.createTextNode(l.map(function (i) { var bits = [i.why, i.s].filter(Boolean); return i.n + (bits.length ? " (" + bits.join(", ") + ")" : ""); }).join(", ")));
     return p;
   }
-  function bxRows(g, gr, sport, live, team, cut) {
+  // 4.38.1: a name too long for its column goes by its first initial ("Matthew Klopfenstein" → "M. Klopfenstein") instead of being cut off;
+  // if even that is too long, his jersey number gives up its room
+  function bxShortNames(sc) {
+    var cut = function () { return Array.prototype.filter.call(sc.querySelectorAll(".bxp-n"), function (n) { return n.clientWidth && n.scrollWidth > n.clientWidth; }); }, long = cut();
+    long.forEach(function (n) {
+      var m = /^([^\s.])[^\s.]*\s+(.+)$/.exec(n.textContent); if (!m) return;
+      n.setAttribute("aria-label", n.textContent); n.textContent = m[1] + ". " + m[2];
+    });
+    if (long.length) cut().forEach(function (n) { var p = n.parentNode.querySelector(".bxp-p"); if (p) { p.style.display = "none"; n.parentNode.style.paddingRight = "2px"; } });
+  }
+  function bxRows(g, gr, sport, live, team, cut, title) {
     var cols = gr.cols || [], idx = bxOrder(sport, gr), plus = cols.indexOf("+/-");
     var played = gr.rows.filter(function (r) { return !("dnp" in r); }), out = gr.rows.filter(function (r) { return "dnp" in r; });
     // after the final, a long list shows its first few (basketball: the starters) with a button for the rest
@@ -472,14 +484,15 @@
     // 3.313.2 (DJ: "Confusing stat layout here"): one table per group at every width. Small football groups used to flow two players per row.
     if (sport === "football") wrap.classList.add("bxp-fb");
     var split = sport === "bball" && gr.k !== "game" && played.some(function (r) { return r.st; }) && played.some(function (r) { return !r.st; });
-    var parts = split ? [["Starters", played.filter(function (r) { return r.st; })], ["Bench", played.filter(function (r) { return !r.st; })]] : [[null, played]];
+    if (title) wrap.setAttribute("data-grp", title);
+    var parts = split ? [["Starters", played.filter(function (r) { return r.st; })], ["Bench", played.filter(function (r) { return !r.st; })]] : [[title || null, played]];  // 4.38.1: the group's name (Passing, Rushing) shares the row with its stat names
     // 3.238.0 (DJ: "Box scores should have column headers for the stats rather than showing pts or ast under every players stats"): one row of
     // stat names at the top of each group (and of Starters and Bench), in the same column widths, so it scrolls sideways with the rows.
     // Each cell still carries its label in a hidden <i> (the Live feed's highlights read it); 122-box-headers.css hides it on player rows.
     function hdRow(label) {
       var hr = el("div", "bxp bxp-hd"), fw = el("span", "bxp-fw"), ph = el("span", "bxp-face"); ph.setAttribute("aria-hidden", "true"); fw.appendChild(ph); hr.appendChild(fw);
       var rt = el("div", "bxp-r"); rt.appendChild(el("div", "bxp-nm", label || ""));  /* 3.243.1: STARTERS / BENCH sit in the name column, like ESPN */
-      var cr = el("div", "bxp-cells"); idx.forEach(function (i) { var c = el("span", "bxp-c"); if (widths[i]) c.style.width = widths[i] / 10 + "rem"; c.appendChild(el("i", null, cols[i])); cr.appendChild(c); });
+      var cr = el("div", "bxp-cells"); idx.forEach(function (i) { var c = el("span", "bxp-c"); if (widths[i]) c.style.minWidth = widths[i] / 10 + "rem"; c.appendChild(el("i", null, cols[i])); cr.appendChild(c); });
       rt.appendChild(cr); hr.appendChild(rt); return hr;
     }
     parts.forEach(function (pt) {
@@ -503,7 +516,10 @@
     if (played.length) { wrap.appendChild(sc);
       // Dec 2026 (DJ: FG cut off at the right edge): a fade at the right edge says the table scrolls on; it goes once the last column is in view
       var edge = function () { sc.classList.toggle("bxp-more", sc.scrollWidth - sc.clientWidth - sc.scrollLeft > 4); };
-      sc.addEventListener("scroll", edge, { passive: true }); requestAnimationFrame(edge); setTimeout(edge, 250); }
+      sc.addEventListener("scroll", edge, { passive: true });
+      var fit = function () { bxShortNames(sc); edge(); };
+      requestAnimationFrame(fit); setTimeout(fit, 250); }
+    if (!played.length && title) wrap.appendChild(el("b", "bxp-grp", title));
     if (!played.length) wrap.appendChild(el("p", "bx-dnp", live ? "Nobody has played yet." : "No stats."));
     if (cut && (folded || state.bxAll[allKey])) {
       var mb = el("button", "bx-more", folded ? "Show all " + nAll + " players" : "Show fewer"); mb.type = "button";
@@ -547,8 +563,7 @@
       if (mainG.length && hidN && !state.bxAll[moreKey]) groups = mainG; else if (!mainG.length) hidN = 0;
     }
     groups.forEach(function (gr) {
-      if (groups.length > 1) wrap.appendChild(el("b", "bxp-grp", BX_GROUP[gr.k] || gr.k));
-      wrap.appendChild(bxRows(g, compact ? bxCompactGroup(sport, gr) : gr, sport, b.state === "in", t, 0));  // everyone who played, starters and the whole bench, in the quick look and the full box score alike (3.40.1)  // one look for every sport, quick look and full box score alike
+      wrap.appendChild(bxRows(g, compact ? bxCompactGroup(sport, gr) : gr, sport, b.state === "in", t, 0, groups.length > 1 ? BX_GROUP[gr.k] || gr.k : ""));  // everyone who played, starters and the whole bench, in the quick look and the full box score alike (3.40.1)  // one look for every sport, quick look and full box score alike
     });
     if (hidN) {
       var mo = el("button", "bx-more", state.bxAll[moreKey] ? "Hide defense and special teams" : "Show defense and special teams"); mo.type = "button";

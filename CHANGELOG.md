@@ -6,6 +6,16 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.38.1 (Dec 31, 2026)
+TestFlight: 4.28.2, no new build (web only)
+
+What's new: box scores use the whole screen (DJ: "Feels like still not utilizing the space here efficiently for box score").
+- The stats spread across the full width instead of bunching on the left. Every box score, every sport: the Live feed, the matchup page and finished games.
+- Passing, Rushing and the rest sit on the same row as their stat names, so each table is a line shorter and more players fit on the screen.
+- Football in the Live feed shows more: average yards for passing, rushing and receiving, the longest run, and targets (NFL) or the longest catch (college).
+- Long names use the first initial ("M. Klopfenstein") instead of being cut off.
+- The team's totals spread across the full width too when they all fit.
+
 ## 4.38.0 (Dec 31, 2026)
 TestFlight: 4.28.2, no new build (web only)
 

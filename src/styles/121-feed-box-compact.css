@@ -8,7 +8,7 @@
 #view-feed.fd-bxon #feed-body .fd-box .bx-tabs2 button { min-height: 44px; font-size: 15px; }
 #view-feed.fd-bxon #feed-body .fd-box .bxt { display: block; padding: 2px 0 6px; }
 #view-feed.fd-bxon #feed-body .fd-box .bxt > .badge, #view-feed.fd-bxon #feed-body .fd-box .bxt-nm { display: none; }
-#view-feed.fd-bxon #feed-body .fd-box .bxt-cells { gap: 12px; }
+#view-feed.fd-bxon #feed-body .fd-box .bxt-cells { gap: 10px; }
 #view-feed.fd-bxon #feed-body .fd-box .bxt-cells .bxp-c b { font-size: 15px; }
 #view-feed.fd-bxon #feed-body .fd-box .bxt-cells .bxp-c em { font-size: 11px; line-height: 1.1; }
 /* player rows: same columns, less air */

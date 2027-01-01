@@ -250,6 +250,14 @@ DJ, on Man Utd v Nottm Forest: "Rework the premier league full matchup preview f
 - Open: other leagues have no injury source. Meetings and tape checked on EPL only.
 - 3.309.1: the first live rewrite still got two sums wrong (what a win or draw does, a tally of the meetings). `stakes.js` now does the sums (`ifWin`, `ifDraw`), the prompt bars its own arithmetic and tallies, and the official team sheet goes in the facts (`lineups`) once it's out. The fact check no longer drops a true "unbeaten in their last five".
 
+## Box score tables: stats fill the width (4.38.1, Dec 31, 2026)
+- DJ, on Baylor-Missouri on the folded Duo: "Feels like still not utilizing the space here efficiently for box score". Every box score, every sport (`bxRows`, `122-box-headers.css`).
+- Columns spread over the whole width (`flex: 1 0 0` with a rem `min-width` from `bxRows`); football's five-stat tables nearly line up with each other.
+- The group's name (Passing) is in the header row's name column, not on its own line. `fdBoxShine` reads it from `data-grp` on `.bxp-list`.
+- Live feed football shows five stats a group: AVG for all, INT (passing), LONG (rushing), TGTS or LONG (receiving: targets where ESPN has them).
+- Names never cut off: `bxShortNames` uses the first initial when a name doesn't fit, then drops the jersey number.
+- Rows stay 40 points tall: the name is a tap target and 40 is DESIGN.md's floor.
+
 ## Box score tables: one table per group (3.313.2, Dec 27, 2026)
 DJ, on a live Raiders game on the upright open Duo: "Confusing stat layout here". Rushing was split into two tables side by side, cut off on the right.
 - The two-players-per-row layout for small football groups (`.bxp-few`, 3.170.2) and its second header (`.bxp-hd2`) are gone everywhere. The Live feed had already dropped it in 3.291.0. Don't bring it back.
