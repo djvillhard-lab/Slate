@@ -439,7 +439,7 @@ export async function readRoute(env, me, p, x) {   // x: { json, ctx, getDoc, pu
   if ((Number(day.usd) || 0) >= (Number(env.CLAUDE_DAY_USD) || 15) || ((day.by || {}).read || 0) >= RD_DAY) return done({ paused: true });
   if (tune) {
     const F = await facts(); if (!F) return done();
-    if (p.dry) return x.json({ ok: true, moment, facts: F.facts });
+    if (p.dry) return x.json({ ok: true, moment, facts: F.facts, core: G.core ? G.core.length : G.coreNo || 0 });
     const w = await readWrite(x.ask, F, moment, reads); if (w.spent.output_tokens) x.ctx.waitUntil(x.logUsage(env, "read", w.spent).catch(() => {}));
     return x.json(Object.assign({ ok: true, moment, facts: F.facts }, w));
   }

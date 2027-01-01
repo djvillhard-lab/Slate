@@ -51,7 +51,7 @@ export function coreOf(items, G) {
   return E.length >= 60 && E.some((e) => e.ty === "pass") ? E : null;
 }
 export async function soccerMore(G, path, ev) {
-  const B = `https://sports.core.api.espn.com/v2/sports/soccer/leagues/${path.split("/")[1]}/events/${ev}/competitions/${ev}/plays?limit=1000&page=`, get = (n) => fetch(B + n, { cf: { cacheTtl: 5 } }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const B = `https://sports.core.api.espn.com/v2/sports/soccer/leagues/${path.split("/")[1]}/events/${ev}/competitions/${ev}/plays?limit=1000&page=`, get = (n) => fetch(B + n, { cf: { cacheTtl: 5 } }).then((r) => (r.ok ? r.json() : ((G.coreNo = "status " + r.status), null))).catch((e) => ((G.coreNo = String(e).slice(0, 120)), null));
   const a = await get(1); if (!a || !a.items) return; const b = Number(a.pageCount) > 1 ? await get(2) : { items: [] }; if (b && b.items) G.core = coreOf(a.items.concat(b.items), G);
 }
 
