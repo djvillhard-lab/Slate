@@ -46,7 +46,8 @@
     var today = todayInHome(), out = null;
     [today, shiftDate(today, -1)].some(function (day) {
       var d = lpDoc("standouts/" + day), rows = [];
-      lgs.forEach(function (lg) { if (!RK_KIND[lg]) return; ((d && d.leagues && d.leagues[lg]) || []).forEach(function (r) { if (day !== today || !scHeldPair(lg, r.team, r.opp)) rows.push({ r: r, lg: lg }); }); });  // not players in a game behind a delay (040-live.js)
+      lgs.forEach(function (lg) { if (!RK_KIND[lg]) return; ((d && d.leagues && d.leagues[lg]) || []).forEach(function (r) { if (day !== today || !scHeldPair(lg, r.team, r.opp)) rows.push({ r: r, lg: lg }); }); });
+      if (day === today) { var hr = 0; lgs.forEach(function (lg) { if (RK_KIND[lg]) dhRows(lg).forEach(function (r) { hr = 1; rows.push({ r: r, lg: lg }); }); }); if (hr) rows.sort(function (a, b) { return (Number(b.r.score) || 0) - (Number(a.r.score) || 0); }); }  // a game on a delay: its players as they stood then (043-delay.js)
       if (!rows.length) return false;
       if (lgs.length > 1) rows.sort(function (a, b) { return (Number(b.r.gs) || Number(b.r.score) || 0) - (Number(a.r.gs) || Number(a.r.score) || 0); });
       out = { day: day, rows: rows }; return true;
@@ -76,7 +77,7 @@
     var base = typeof bxBase === "function" ? bxBase(lg) : ""; if (!base) return null;
     fetch("https://site.api.espn.com/apis/site/v2/sports/" + base + "/scoreboard?dates=" + day.replace(/-/g, "")).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; }).then(function (d) {
       var out = []; ((d && d.events) || []).forEach(function (e) {
-        var cp = (e.competitions || [])[0] || {}, st = ((e.status || {}).type || {}).state; if (st !== "post" || scHeldEv(lg, e)) return;
+        e = dhEv(lg, e); var cp = (e.competitions || [])[0] || {}, st = ((e.status || {}).type || {}).state; if (st !== "post") return;
         var a = null, h = null; (cp.competitors || []).forEach(function (x) { var t = x.team || {}, o = { name: t.displayName || t.name || "", short: t.shortDisplayName || t.name || "", abbr: t.abbreviation || "", color: t.color || "", score: x.score, win: !!x.winner, rank: ((x.curatedRank || {}).current || 99) }; if (x.homeAway === "home") h = o; else a = o; });
         if (a && h) out.push({ id: (lg + "-" + a.abbr + "-" + h.abbr).toLowerCase().replace(/[^a-z0-9-]/g, ""), lg: lg, a: a, h: h, conf: !!cp.conferenceCompetition });
       });

@@ -132,7 +132,7 @@
       // live with a score but no line yet: the game's standout so far, from the scoreboard
       var ll = kind === "live" ? liveLeadLine(g) : "";
       if (ll) { var lk = hlLine(g, ll, teamOfText(g, ll), "hl hl-live"); if (lk) hlTeamInk(g, lk); return lk; }
-      var pv0 = PV[g.id]; if (kind === "live" && pv0 && !pv0.busy && !scHeld(g.id) && Date.now() - pv0.at > 30 * 60000) agSeen(row, function () { pvNeed(g); });  // an old preview (3.71.3: last week's rank) gets redone
+      var pv0 = PV[g.id]; if (kind === "live" && pv0 && !pv0.busy && Date.now() - pv0.at > 30 * 60000) agSeen(row, function () { pvNeed(g); });  // an old preview (3.71.3: last week's rank) gets redone
       return kind === "live" && pvShowText(g) ? hlLine(g, pvShowText(g), PV[g.id].tm, "hl hl-pre") : null;
     }
     if (kind === "upcoming") {

@@ -175,7 +175,7 @@
   // ---- where a bet stands: s is pre, live, won, lost, push or void; m is the margin for the live line ----
   // Counting numbers only go up, so an over that has passed its line is won (and an under lost) before the final.
   function mybResult(b) {
-    if (scHeld(b.gid)) return { s: "live", hold: true };  // behind a delay (040-live.js): how the bet is going would give the score away
+    if ((scoreRaw(b.gid) || {}).hold) return { s: "live", hold: true };  // on a delay, and nothing is old enough to show yet (043-delay.js)
     if (b.res && b.res.fin) return b.res;
     var g = mybGame(b), sc = scoreRaw(b.gid) || {}, kind = status(g).kind, out = null;
     if (b.kind !== "prop") {

@@ -627,13 +627,13 @@ DJ: "Can you attempt to add clips to live feed plays for big plays, game winners
 - `fdTrue` (145): in ESPN's quick touchdown text ("..., for a TD (X KICK) (X PAT MISSED)") only the result that fits the points stays, and "N. Bennett" becomes "N.Bennett" so the card reads the names.
 - Lines from before this release have no `s`. Hand fixes go in `FIXED` (read.js).
 
-## 4.61.3: a game behind a delay is hidden on every other page (DJ, Jan 1, 2027)
-- DJ picked "Hide it inside Slate only": alerts, the Board, the Lock Screen and the widget stay live on purpose (the server doesn't know the delay; `laState0` reads `scReal`).
-- `scHeld(id)` (040-live.js) is the one test. `scoreRaw` answers `{state:"in", detail:"Delayed", hold:true}` for a held game, so `scoreOf` is null and every card follows. A final is held for the delay + `FD_LAG` (45 s), then `liveRender`. New code that needs the real score anyway reads `scReal`, and says why.
-- Pages that read ESPN themselves ask `scHeldPair(lg, teamA, teamB)` or `scHeldEv(lg, event)`: Explore's scoreboard (203), league pages (206), brackets (133), CFP and live tables (135), Box Office (120, 122), team schedules (130), search answers (237). **A new page that draws a live score, leader or stat from ESPN must ask too.**
-- Watch out: ESPN's summary swaps season leaders for today's once a game starts, so a preview line or preview leaders read after kickoff are spoilers (`pvShowText`, `pdBlock`).
-- A delay counts for the day it was set (`slate-feed-delay-day`).
-- Open: headlines and clips aren't filtered. Not tested on a real iPhone.
+## 4.61.8: a game on a delay shows as it stood the delay ago, on every page (DJ, Jan 1, 2027; replaces 4.61.3, which hid it)
+- All in `043-delay.js`. `scHeld(id)`: is the real score still ahead of what may show. `scoreRaw` then answers `dhScore`: the scoreboard as first seen at least the delay ago, or the held summary when that's further along; `SC_HOLD` (live, no score) until something is old enough.
+- `rkFetch` passes every ESPN answer through `dhIn`: a summary becomes `dhSum` (the same catch-up by play time as the feed, `fdCatchUp`, then `dhClean`), a scoreboard's events become `dhEv`. So `bx.live[id].sum/data/hl` are already held. **A page that fetches ESPN any other way must pass its events through `dhEv(lg, e)`.**
+- The feed keeps its own queue (`fdTake`); `feedPoll` also hands each answer to `dhSum`. `dhSet` keeps what's on screen when a delay is turned on.
+- Alerts, Board, Lock Screen, widget: live on purpose (DJ picked "Hide it inside Slate only"); `laState0` reads `scReal`. Headlines and clips aren't held.
+- Right after opening, box score numbers wait one delay (ESPN only has today's newest numbers); the score, clock and plays show at once.
+- Checked with a replay of Iowa at Notre Dame (33 s or more behind at every change with a 30 s delay, also leaving and coming back) and a simulated final. Not on a real iPhone. A delay counts for the day it was set.
 
 ## 4.61.4: the filter never hides new plays quietly (DJ, Jan 1, 2027)
 - DJ's "latest plays aren't showing" was Scoring left on. `157-feed-filter.js`: `FD.scOnly` turns off when the app comes back, and `.ff-note` above the plays turns it off while on (Scoring, Big plays, Key events).

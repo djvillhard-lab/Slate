@@ -22,37 +22,10 @@
   function pairText(g, f, j) { var o = sideOrder(g); j = j == null ? sep(g) : homeFirst(g) && / at | @ /.test(j) ? " vs " : j; return f(o[0]) + j + f(o[1]); }
   var LIVE_PRE = {};  // games ESPN still lists as pre-game, by id: when it was last seen that way
   function scReal(id) { if (LIVE_DATE === state.date && LIVE[id]) return LIVE[id]; return state.scores && state.scores[id]; }
-  // DJ (Jan 1, 2027: "nothing is spoiled before the delay time set", then "Hide it inside Slate only"): while a live game has a delay in the Live feed
-  // (fdDelay, 145-live-feed.js), every other page gets this in place of its score: on now, no score, clock, leaders or ball. The final is held
-  // for the delay too. What goes to the Lock Screen, the Board and the widget reads scReal (laState0): those stay live, DJ's pick.
-  function scoreRaw(id) { return scHeld(id) ? SC_HOLD : scReal(id); }
-  var SC_HOLD = { state: "in", detail: "Live", hold: true }, SC_FIN = {}, scHoldT = null;
-  function scHeld(id) {
-    var d = id ? fdDelay(id) : 0; if (!d) return false;
-    var s = scReal(id) || {}, now = Date.now(); if (s.state === "in") { delete SC_FIN[id]; return true; }
-    if (s.state !== "post") return (((bx.live[id] || {}).data) || {}).state === "in";
-    if (state.date < todayInHome()) return false;
-    var end = Date.parse(s.end || "") || 0; if (!SC_FIN[id]) SC_FIN[id] = end && end < now ? end : now;
-    var left = SC_FIN[id] + d * 1000 + FD_LAG - now; if (left <= 0) return false;
-    if (!scHoldT) scHoldT = setTimeout(function () { scHoldT = null; liveRender(); }, left + 200);
-    return true;
-  }
-  // the same question for pages that read ESPN themselves (Explore, brackets, Box Office): is this league's game between these two held?
-  // By full name or abbreviation, in either order (no league = any of them)
-  function scHeldPair(lg, a, b) {
-    var m = fdDelayMap(), ids = Object.keys(m); if (!ids.length) return false;
-    var nz = function (x) { return String(x || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }, A = nz(a), B = nz(b); if (!A || !B) return false;
-    return games().some(function (g) {
-      if (lg && g.league !== lg || !m[g.id]) return false; var is = function (x, sd) { return x === nz(g[sd]) || x === nz(abbr(g, sd)) || x === nz(g[sd + "Abbr"]); };
-      return (is(A, "away") && is(B, "home") || is(A, "home") && is(B, "away")) && scHeld(g.id);
-    });
-  }
-  function scHeldEv(lg, e) { var c = (((e || {}).competitions || [])[0] || {}).competitors || [], n = function (k) { return ((c[k] || {}).team || {}).displayName; }; return scHeldPair(lg, n(0), n(1)); }
-  // what stands where a held game's numbers would be (quick look, matchup)
-  function holdNote(g) {
-    var w = el("div", "pv-gate"); w.appendChild(el("span", null, "You set a " + fdDelay(g.id) + "-second delay, so the score and stats stay hidden here. The Live feed shows them on your delay."));
-    return w;
-  }
+  // a game with a delay in the Live feed shows as it stood the delay ago on every page (043-delay.js). What goes to the Lock Screen, the Board and the
+  // widget reads scReal (laState0): those stay live, DJ's pick (Jan 1, 2027)
+  function scoreRaw(id) { return scHeld(id) ? dhScore(id) : scReal(id); }
+  var SC_HOLD = { state: "in", detail: "Live", hold: true };  // on now, and nothing is old enough to show yet
   var ESPN_URLS = {
     nfl: ["football/nfl"], ncaaf: ["football/college-football&groups=80&limit=500", "football/college-football&groups=81&limit=500"],
     nba: ["basketball/nba"], wnba: ["basketball/wnba"], ncaam: ["basketball/mens-college-basketball&groups=50&limit=500"],

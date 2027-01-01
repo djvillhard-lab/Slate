@@ -57,13 +57,13 @@
   }
   function fdDelay(id) { var v = Number(fdDelayMap()[id]) || 0; return Math.max(0, Math.min(90, v)); }
   function fdSetDelay(id, secs) {
-    var m = fdDelays(); secs = Math.max(0, Math.min(90, Math.round(secs / 5) * 5)); if (secs) m[id] = secs; else delete m[id];
+    var m = fdDelays(), was = fdDelay(id); secs = Math.max(0, Math.min(90, Math.round(secs / 5) * 5)); if (secs) m[id] = secs; else delete m[id];
     var live = {}; games().forEach(function (x) { live[x.id] = 1; }); Object.keys(m).forEach(function (k) { if (!live[k]) delete m[k]; });  // only today's games are kept
     try { var on = {}; Object.keys(m).forEach(function (k) { on[k] = state.date; }); localStorage.setItem("slate-feed-delay-day", JSON.stringify(on)); localStorage.setItem("slate-feed-delay", JSON.stringify(m)); } catch (e) {}
-    nl.sbAt = {};  // Explore's own scores: read again at the next look, so they hide or come back too
+    dhSet(id, was); nl.sbAt = {};  // the other pages (043-delay.js); Explore's own scores are read again at the next look
     setTimeout(liveRender, 0);  // the slate beside the feed on an unfolded Duo
   }
-  window.addEventListener("storage", function (e) { if (e.key === "slate-feed-delay") { nl.sbAt = {}; liveRender(); } });  // set in the other page of an unfolded Duo
+  window.addEventListener("storage", function (e) { if (e.key === "slate-feed-delay") { var o = {}; try { o = JSON.parse(e.oldValue || "{}") || {}; } catch (x) {} games().forEach(function (g) { dhSet(g.id, o[g.id]); }); nl.sbAt = {}; liveRender(); } });  // set in the other page of an unfolded Duo
   function fdTake(g, sum) {
     FD.bufs = FD.bufs || {}; var B = FD.bufs[g.id] || (FD.bufs[g.id] = []), sg = fdSig(sum), now = Date.now(), L = fdLastAt(sum);
     FD.look = FD.look || {}; var heard = FD.look[g.id] || 0, away = heard && now - heard > 12000 ? heard : 0; FD.look[g.id] = now;  // away: when this page last heard from ESPN, if that's a while ago
@@ -180,7 +180,7 @@
       return Promise.all([fdGet(bxSummaryUrl(g.league, ev)), status(g).kind === "live" ? fastPull(g.league, ev, cur.rawN && FAST_N[ev] ? Math.min(cur.rawN, FAST_N[ev]) : cur.rawN || FAST_N[ev] || 0, !(sp === "bball" || sp === "hockey" || sp === "football")) : null]).then(function (r) { if (r[0]) cur.rawN = fdPlayCount(r[0]); if (r[0] && r[1]) { try { fastMerge(sp, r[0], r[1]); } catch (e) {} } try { fdTrue(r[0]); } catch (e) {} return r[0]; }); }).then(function (sum) {
       if (run !== FD.run) return; FD.busy = false; if (state.feedId !== g.id) return feedPoll();
       var changed = true;
-      if (sum) { FD.err = 0; FD.at = Date.now(); cur.sum = sum; cur.sumAt = Date.now(); changed = fdTake(g, sum); try { if (BX_SPORT[g.league] === "hockey" && status(g).kind === "live") hkIceAsk(g, sum); } catch (e) {} try { rdAsk(g, cur.ev, cur.rawN); } catch (e) {} /* 3.314.0: Slate's analysis */ }
+      if (sum) { FD.err = 0; FD.at = Date.now(); cur.sum = dhSum(g, sum) || cur.sum; cur.sumAt = Date.now(); changed = fdTake(g, sum); try { if (BX_SPORT[g.league] === "hockey" && status(g).kind === "live") hkIceAsk(g, sum); } catch (e) {} try { rdAsk(g, cur.ev, cur.rawN); } catch (e) {} /* 3.314.0: Slate's analysis */ }
       else FD.err = (FD.err || 0) + 1;
       if (state.view === "feed" && changed) renderFeed(true);  // nothing new: leave the page alone
       var st = ((((sum || {}).header || {}).competitions || [])[0] || {}).status || {}, k = (st.type || {}).state, det = String((st.type || {}).shortDetail || st.type && st.type.detail || "");
@@ -771,7 +771,7 @@
       var v = scoreRaw(x.id) || {}, c1 = bx.live[x.id], fs = c1 && c1.sum && Date.now() - (c1.sumAt || 0) < 120000 ? fdSumScore(x.id, c1.sum) : null;
       if (fs) v = { a: fs.a, h: fs.h, detail: v.detail };  // the same held score as the page below
       if (fdDelay(x.id)) { var dsum = on && FD.id === x.id ? FD.sum : (FD.last || {})[x.id], dfs = dsum ? fdSumScore(x.id, dsum) : null, dst = dsum ? ((((dsum.header || {}).competitions || [])[0] || {}).status || {}).type || {} : {};
-        v = dfs ? { a: dfs.a, h: dfs.h, detail: dst.shortDetail || dst.detail || "Live" } : { detail: "Live" }; }  // 3.69.0: no score ahead of the delay
+        v = dfs ? { a: dfs.a, h: dfs.h, detail: dst.shortDetail || dst.detail || "Live" } : v.hold ? { detail: "Live" } : v; }  // 3.69.0: no score ahead of the delay
       var show = boxShown(x) && v.a != null && !isNaN(v.a);
       sideOrder(x).forEach(function (sd) { var r = el("span", "fd-cr"); if (fdRk(x, sd)) r.appendChild(el("em", "fd-rk", String(fdRk(x, sd)))); r.appendChild(el("b", null, abbr(x, sd))); if (show) r.appendChild(el("span", null, String(sd === "away" ? v.a : v.h))); b.appendChild(r); });  // soccer: home first (3.130.5)
       var qd = String(v.detail || "").replace(/^(\d{1,2}:\d{2}(?:\.\d)?)\s*-\s*(.+)$/, "$2 $1");  /* 3.77.4 (DJ): the quarter reads first, "4th 8:39", same as the score bar */

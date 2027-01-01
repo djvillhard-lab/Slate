@@ -79,7 +79,7 @@
     });
     return c;
   }
-  function brkState(e) { var s = ((((e.competitions || [])[0] || {}).status || {}).type || {}).state || ""; return s === "post" && scHeldEv("", e) ? "in" : s; }  // a final waits for its delay (040-live.js)
+  function brkState(e) { return ((((e.competitions || [])[0] || {}).status || {}).type || {}).state || ""; }
   function brkTbd(t) { return !t || /^TBD/i.test(t.displayName || t.name || ""); }
   // series (one per pairing per round) built from the games, with the seeds from the standings
   function brkBuild(lg, events, groups) {
@@ -90,6 +90,7 @@
     });
     var series = [];
     events.forEach(function (e) {
+      e = dhEv(lg, e);  // on your delay (043-delay.js)
       var slug = String((e.season || {}).slug || ""), rd = cfg.round(slug), typ = String((e.season || {}).type || slug);
       var cs = ((e.competitions || [])[0] || {}).competitors || [], real = cs.filter(function (x) { return !brkTbd(x.team); });
       var ids = real.map(function (x) { return String(x.team.id); });
@@ -162,7 +163,7 @@
       }
       r.appendChild(el("span", "gr", txt));
     } else if (st === "in") {
-      r.appendChild(el("span", "gr live", "Live" + (!scHeldEv("", e) && state.showScores ? " · " + ((home.team || {}).abbreviation || "") + " " + sv(home) + "-" + sv(away) + " " + ((away.team || {}).abbreviation || "") : "")));
+      r.appendChild(el("span", "gr live", "Live" + (state.showScores && sv(home) !== "" ? " · " + ((home.team || {}).abbreviation || "") + " " + sv(home) + "-" + sv(away) + " " + ((away.team || {}).abbreviation || "") : "")));
     } else {
       var tv = []; (c.broadcasts || []).forEach(function (b) { var n = (b.media || {}).shortName || ((b.names || [])[0]); if (n && tv.indexOf(n) === -1) tv.push(n); });
       var detail = ((c.status || {}).type || {}).detail || "";

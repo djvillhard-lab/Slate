@@ -503,7 +503,6 @@
   // other live games, and football at halftime: how the two teams compare (hlVs, ESPN's box score)
   // finished: how it went ("5 lead changes", 152-watch-back.js), else how the two teams compared
   function hlTopText(g, row, lazy) {
-    if (scHeld(g.id)) return "";  // behind a delay (040-live.js)
     var k = status(g).kind, v = scoreRaw(g.id) || {}, m = k === "live" && BX_SPORT[g.league] === "football" && v.pos && /^(\S+) ball(?:, (.*))?$/.exec(String(v.sit || ""));
     if (m) return abbr(g, v.pos) + " ball" + (m[2] ? " · " + m[2].replace(/ \(red zone\)$/, " · red zone") : "");
     return k === "over" && wwbText(g, row, lazy) || ((bx.live[g.id] || {}).hl || k === "over" && HLC[g.id] || {}).mu || "";
@@ -617,11 +616,10 @@
     HL_GCHK[g.id] = 1; return true;
   }
   function hlNode(g) {
-    if (scHeld(g.id)) return null;  // behind a delay (040-live.js)
     hlWatch();
     // lines come from the app's own rules (free); a closing line Claude wrote earlier is kept for that game
     var cur = bx.live[g.id], h = cur && cur.hl, sv0 = ((HL.doc || {}).games || {})[g.id];
-    if (sv0 && sv0.final && sv0.text && !hlScorey(sv0.text) && !hlStaleWin(g, sv0.text)) return hlLine(g, sv0.text, "");
+    if (sv0 && sv0.final && sv0.text && !scHeld(g.id) && !hlScorey(sv0.text) && !hlStaleWin(g, sv0.text)) return hlLine(g, sv0.text, "");
     if (h && h.text && !hlStaleWin(g, h.text)) { pvShare(); return hlLine(g, h.text, h.tm); }
     var kc = HLC[g.id];
     if (kc && kc.t && (hlStaleWin(g, kc.t) || hlShortGoals(g, kc.t))) { delete HLC[g.id]; try { localStorage.setItem("slate-hlc", JSON.stringify(HLC)); } catch (e) {} if (cur) cur.hl = null; bxNeed(g); return null; }
@@ -1262,7 +1260,7 @@
     return got;
   }
   function pvNode(g) {
-    var p = PV[g.id]; if (p && p.text) pvShare(); if (scHeld(g.id)) return p && p.text && pvShowText(g) ? hlLine(g, pvShowText(g), p.tm, "hl hl-pre hl-one") : null;
+    var p = PV[g.id]; if (p && p.text) pvShare();
     if (!p || (!p.busy && Date.now() - p.at > 30 * 60000)) pvNeed(g);
     else if (p.text && !p.busy && pvRecOff(g, p.recs) && Date.now() - p.at > 60000) pvNeed(g);   // a record just changed: build the line again now
     if (!p || !p.text) return null;
@@ -1280,7 +1278,6 @@
   // A line that is only the two names with their records counts as the plain records line too, wherever it came from.
   function pvShowText(g) {
     var p = PV[g.id]; if (!p || !p.text || p.fb) return "";
-    if (scHeld(g.id) && !(p.at < Date.parse(g.start))) return "";  // behind a delay (040-live.js): a line written after kickoff can carry today's stats
     var nm = pvNames(g), bare = String(p.text).replace(/\s*\(\d+-\d+(?:-\d+)?\)/g, "");
     if (pvBlandHead(p.text, nm) || pvBlandHead(bare, nm) || pvRecOff(g, p.recs)) return "";
     var cl = String(p.text).split("; "); return cl.length > 1 && pvBlandHead(cl[0], nm) ? cl.slice(1).join("; ") : p.text;   // a saved line's bland headline

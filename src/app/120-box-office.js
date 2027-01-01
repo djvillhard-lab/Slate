@@ -119,7 +119,7 @@
     if (!RK_BUSY[url]) { RK_BUSY[url] = rkFetch0(url); RK_BUSY[url].then(end, end); }
     return RK_BUSY[url];
   }
-  function rkFetch0(url) { return fetch(url, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; }).then(function (j) { return /\/summary\?event=/.test(url) ? bxStarterQB(bxGoneLeaders(j), url) : j; }); }  // 3.248.3: pregame leaders the team has released are dropped; 3.249.0: football's passing leader is the likely starting QB
+  function rkFetch0(url) { return fetch(url, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; }).then(function (j) { return /\/summary\?event=/.test(url) ? bxStarterQB(bxGoneLeaders(j), url) : j; }).then(function (j) { return dhIn(url, j); }); }  // 3.248.3: pregame leaders the team has released are dropped; 3.249.0: football's passing leader is the likely starting QB
   function rkEtDay(iso, add) { return shiftDate(iso, add).replace(/-/g, ""); }
   function rkPollL(lg, force) {
     if (!window.SLATE_SELF || document.hidden) return;
@@ -136,7 +136,7 @@
         (((e.competitions || [])[0] || {}).competitors || []).forEach(function (c) { var tm = c.team || {}; if (tm.logo && tm.displayName) logoNote(tm.displayName, tm.logo, tm.color, tm.alternateColor); mmLogoNote(lg, tm); }); }); });
       var doc = rk.docDate === day ? rk.doc : null, savedFinal = {}, saved = [];
       if (doc && doc.events && doc.events[lg] && doc.leagues && doc.leagues[lg]) {
-        doc.events[lg].forEach(function (id) { savedFinal[id] = 1; });
+        doc.events[lg].forEach(function (id) { if (!evs[id] || ((evs[id].status || {}).type || {}).state === "post") savedFinal[id] = 1; });  /* not one that's still on, on your delay */
         saved = doc.leagues[lg].filter(function (r) { return r.ev && savedFinal[r.ev] && evs[r.ev]; });
       }
       var need = Object.keys(evs).filter(function (id) { return !savedFinal[id]; });
@@ -172,7 +172,7 @@
   function rkData(lgx) {
     var lg = lgx, live = rk.live[rk.date + "|" + lg];
     var open = function (rows) { return rk.date !== state.date || !Object.keys(fdDelayMap()).length ? rows : (rows || []).filter(function (r) { return !scHeldPair(lg, r.team, r.opp); }); };  // players in a game behind a delay wait (040-live.js)
-    if (window.SLATE_SELF && live) return { rows: open(live.rows), games: live.games, live: live.live, at: live.at, src: "live" };
+    if (window.SLATE_SELF && live) return { rows: live.rows, games: live.games, live: live.live, at: live.at, src: "live" };
     var d = rk.docDate === rk.date ? rk.doc : null;
     if (d && d.leagues && d.leagues[lg]) return { rows: open(d.leagues[lg]), games: (d.games || {})[lg], live: (d.live || {})[lg] || 0, at: new Date(d.updatedAt).getTime(), src: "saved" };
     return null;
@@ -562,7 +562,6 @@
       if (!checked && !mm.wait[wk]) { mm.wait[wk] = Date.now(); setTimeout(function () { if (state.view === "moments") keepScroll(renderMoments); }, 15100); }
       var stillLoading = !rk.loaded || (!checked && (rk.busyK[lkey] || Date.now() - (mm.wait[wk] || 0) < 15000));
       if (!rows.length && mmPowerOn(mm.lg) && dk && dk.rows.length) { body.appendChild(el("div", "notice", gcBoard(day, mm.lg) ? "No players from the power conferences yet today. Tap All for everyone." : "Loading…")); return; }
-      if (!rows.length && games().some(function (g) { return g.league === mm.lg && day === state.date && scHeld(g.id); })) { body.appendChild(el("div", "notice", "You set a delay on a live " + nm0 + " game, so its top performers stay hidden here.")); return; }
       if (!rows.length) { body.appendChild(el("div", "notice", stillLoading ? "Loading…" : "No " + nm0 + " games have started yet today. Top performers show up here live once they do.")); return; }
       var topT = rows.slice(0, 20);
       body.appendChild(mmSec("Top performers", gamesLine(day, mm.lg, dk.live) || "Top " + topT.length));

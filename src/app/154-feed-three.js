@@ -37,7 +37,7 @@
     ls.textContent = "";
     if (!live.length) ls.appendChild(el("p", "board-none", "No live games on your slate right now."));
     live.forEach(function (g) {
-      var id = String(g.id), on = picks.indexOf(id) !== -1, o = sideOrder(g), stt = fdDelay(g.id) ? "Live" : boardStatus(g).replace(/\s{2,}/, " \u00B7 ").replace(/(\d{1,2}:\d{2}(?:\.\d)?)\s*-\s*(.+)$/, "$2 $1");  // "85-97 · 4th 7:32", as in the row; no score ahead of the delay
+      var id = String(g.id), on = picks.indexOf(id) !== -1, o = sideOrder(g), stt = boardStatus(g).replace(/\s{2,}/, " \u00B7 ").replace(/(\d{1,2}:\d{2}(?:\.\d)?)\s*-\s*(.+)$/, "$2 $1");  // "85-97 · 4th 7:32", as in the row; no score ahead of the delay
       var r = el("button", "board-row" + (on ? " on" : "")), ck = el("span", "board-ck"), tm = el("span", "board-tm"); r.type = "button"; if (on) ck.appendChild(icon("check")); r.appendChild(ck);
       tm.appendChild(badgeFor(abbr(g, o[0]), g[o[0]], g[o[0] + "Color"], g[o[0] + "Alt"])); tm.appendChild(el("span", "board-at", sep(g).trim())); tm.appendChild(badgeFor(abbr(g, o[1]), g[o[1]], g[o[1] + "Color"], g[o[1] + "Alt"])); r.appendChild(tm);
       r.appendChild(el("span", "board-st live", stt));

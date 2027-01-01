@@ -214,16 +214,16 @@
   function cfpNote(e) { return ((((e.competitions || [])[0] || {}).notes || [])[0] || {}).headline || ""; }
   function cfpRound(e) { var n = cfpNote(e); return /First Round/i.test(n) ? 0 : /Quarterfinal/i.test(n) ? 1 : /Semifinal/i.test(n) ? 2 : /Championship/i.test(n) ? 3 : -1; }
   function cfpSides(e) {
-    var held = scHeldEv("ncaaf", e);  // behind a delay (040-live.js)
     var cs = ((e.competitions || [])[0] || {}).competitors || [];
     return cs.map(function (x) {
       var t = x.team || {}, id = String(t.id || ""), tbd = brkTbd(t) || /^-/.test(id);
       return { id: id, tbd: tbd, name: t.displayName || "", short: t.shortDisplayName || t.location || "", abbr: t.abbreviation || "", logo: ((t.logos || [])[0] || {}).href || t.logo || "",
-        seed: CFP.seeds && CFP.seeds[id] || 0, score: held ? "" : x.score && typeof x.score === "object" ? x.score.displayValue : x.score, win: !held && !!x.winner, home: x.homeAway === "home" };
+        seed: CFP.seeds && CFP.seeds[id] || 0, score: x.score && typeof x.score === "object" ? x.score.displayValue : x.score, win: !!x.winner, home: x.homeAway === "home" };
     }).sort(function (a, b) { return (a.tbd ? 99 : a.seed || 50) - (b.tbd ? 99 : b.seed || 50); });
   }
   function cfpBowl(e) { var m = cfpNote(e).match(/at the (.+)$/); return m ? m[1].replace(/ Presented by.*$/i, "").replace(/^(Vrbo|Goodyear|Chick-fil-A|Capital One|Allstate) /, "") : ""; }
   function cfpBox(e, slots) {
+    if (e) e = dhEv("ncaaf", e);  // on your delay (043-delay.js)
     // slots: the seeds this game is for, used for "Winner 8/9" while ESPN still lists a team as TBD
     var my = myTeamList().filter(function (t) { return t.lg === "ncaaf"; });
     var mine = function (s) { return my.some(function (m) { return teamMatch(s.name, m.name, "ncaaf") || teamMatch(s.short, m.name, "ncaaf"); }); };
@@ -312,9 +312,9 @@
     var on = {}, gp = {}, n = 0;
     groups.forEach(function (gr) { gr.rows.forEach(function (r) { gp[r.id] = parseInt(r.st.gamesPlayed, 10) || 0; }); });
     ((SLV[lg] || {}).evs || []).forEach(function (e) {
-      var st = brkState(e); if (st !== "in" && st !== "post" || /playoff|knockout|round|final|cup|qualif/i.test((e.season || {}).slug || "")) return;
+      e = dhEv(lg, e); var st = brkState(e); if (st !== "in" && st !== "post" || /playoff|knockout|round|final|cup|qualif/i.test((e.season || {}).slug || "")) return;
       var comp = (e.competitions || [])[0] || {}, cs = comp.competitors || []; if (cs.length !== 2) return;
-      if (scHeldEv(lg, e)) return;  // behind a delay (040-live.js)
+      if (cs[0].score === "") return;  // on a delay, and nothing is old enough to show yet
       if (st === "post" && !(((comp.status || {}).type || {}).completed)) return;  // postponed or abandoned: no result
       var sc = cs.map(function (x) { return parseInt(x.score && typeof x.score === "object" ? x.score.value : x.score, 10) || 0; });
       cs.forEach(function (x, i) {

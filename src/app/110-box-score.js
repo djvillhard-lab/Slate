@@ -1,9 +1,9 @@
   // ---- where a game's box comes from ----
   var bx = { live: {}, sb: {} };
   function boxFor(g) {
-    if (scHeld(g.id)) return null;  // behind a delay (040-live.js)
     var c = bx.live[g.id];
     if (window.SLATE_SELF && c && c.data) return c.data;
+    if (scHeld(g.id)) return null;  // the saved box is ahead of the delay
     var d = (state.box || {})[g.id];
     return d && Array.isArray(d.teams) && d.teams.length === 2 ? d : null;
   }
@@ -715,7 +715,6 @@
   }
   function trayBlock0(g) {
     var kind = status(g).kind, started = kind === "live" || kind === "over", b = boxFor(g);
-    if (scHeld(g.id)) { var hb = el("div", "pv bx"), ho = oddsStrip(g, null); if (ho) hb.appendChild(ho); hb.appendChild(holdNote(g)); return hb; }
     if (started) bxNeed(g);
     if (!BX_SPORT[g.league] || !boxLive(b)) {
       if (!started) bxNeed(g);

@@ -39,7 +39,6 @@
       PL.busy[day] = false; if (!pairs) { if (!PL.day[day]) PL.day[day] = { rows: [], res: [], n: 0, live: 0, at: Date.now(), failed: true }; mmRerender(); return; }
       var rows = [], res = [], live = 0, open = 0;
       pairs.forEach(function (p) {
-        if (scHeldEv("epl", p[0])) { open++; return; }  // behind a delay (040-live.js): left out until it catches up
         var r = plResult(p[0], p[1]); res.push(r);
         if (r.state === "in") live++; if (r.state !== "post") open++;
         if (p[1]) rows = rows.concat(plRows(p[0], p[1], r));
