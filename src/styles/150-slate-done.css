@@ -1,0 +1,22 @@
+/* 4.46.0 (DJ, Dec 31, 2026: "Find a better way to display when all games are completed. Too much unused space here"):
+   every game on the slate is over (slDoneList, 170-slate-page.js). "Finished" shares the buttons' line and the cards run on. */
+#lineup-body .sl-sort-row.has-t { align-items: center; margin: 2px 0 8px !important; }
+#lineup-body .sl-done-t { flex: 1 1 0; min-width: 0; margin: 0; font-size: 15px; font-weight: 800; color: var(--head); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#lineup-body .sl-done { margin-top: 0; }
+html #lineup-body .sl-done > .tgroup:not(#_):not(#_) { grid-template-columns: minmax(0, 1fr) !important; }
+/* Box score shares the line about both teams ("4 lead changes") instead of needing one of its own at the bottom.
+   A card without that line, or with its quick look open, keeps the usual corner. Marquee has its own poster card. */
+html:not([data-design="marquee"]) #lineup-body:not(.sl2) .sl-done .g.has-box:not(:has(> .tray)):has(> .hl-rows > .hl-mu:first-child) > :is(.g-main, .g-side) { grid-row: 1 !important; }
+html:not([data-design="marquee"]) #lineup-body:not(.sl2) .sl-done .g.has-box:not(:has(> .tray)) > .hl-rows:has(> .hl-mu:first-child):not(#_):not(#_):not(#_):not(#_) { grid-row: 2 !important; }
+html:not([data-design="marquee"]) #lineup-body:not(.sl2) .sl-done .g.has-box:not(:has(> .tray)) > .hl-rows > .hl-mu:first-child:not(#_):not(#_):not(#_):not(#_) { display: flex !important; align-items: center; min-height: 40px; padding-right: calc(var(--bxw) + 4px) !important; }
+html:not([data-design="marquee"]) #lineup-body:not(.sl2) .sl-done .g.has-box:not(:has(> .tray)) > .hl-rows:has(> .hl-mu:first-child) > .hl-row:last-child:not(:first-child)::after { content: none !important; }
+html:not([data-design="marquee"]) #lineup-body:not(.sl2) .sl-done .g.has-box:not(:has(> .tray)):has(> .hl-rows > .hl-mu:first-child) > .g-box:not(#_):not(#_):not(#_) { position: relative !important; inset: auto !important; grid-row: 2 !important; grid-column: 1 / -1 !important; justify-self: end; align-self: start; z-index: 1; margin: 12px 0 0 !important; }
+/* glass: its divider is above that line, so the button sits under the divider too */
+html[data-design="glass"] #lineup-body:not(.sl2) .sl-done .g.has-box:not(:has(> .tray)):has(> .hl-rows > .hl-mu:first-child) > .g-box:not(#_):not(#_):not(#_):not(#_) { margin-top: 23px !important; }
+html[data-design="glass"] #lineup-body:not(.sl2) .sl-done .g.has-box:not(:has(> .tray)) > .hl-rows > .hl-mu:first-child:not(#_):not(#_):not(#_):not(#_) { min-height: 34px; }
+html[data-design="glass"] #lineup-body .sl-sort-row.has-t:not(#_):not(#_):not(#_):not(#_) { margin-bottom: 10px !important; }
+/* nothing left to stand out from: the logos keep their full color */
+#lineup-body .sl-done .g.panel.over .tm :is(.ab, .badge) { filter: none; }
+/* the unfolded Duo's wide last card (097-panes.css) has its lines in a third column beside the teams: the button goes there too */
+html.in-pane.pn-full:not([data-design="glass"]):not([data-design="marquee"]) #lineup-body:not(.sl2) .sl-done .g.has-box:last-child:nth-child(odd):not(:has(> .tray)) > .hl-rows:has(> .hl-mu:first-child):not(#_):not(#_):not(#_):not(#_):not(#_) { grid-row: 1 / span 2 !important; align-self: start; }
+html.in-pane.pn-full:not([data-design="glass"]):not([data-design="marquee"]) #lineup-body:not(.sl2) .sl-done .g.has-box:last-child:nth-child(odd):not(:has(> .tray)):has(> .hl-rows > .hl-mu:first-child) > .g-box:not(#_):not(#_):not(#_):not(#_) { grid-row: 1 !important; grid-column: 3 !important; }

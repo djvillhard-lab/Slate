@@ -2,6 +2,11 @@
 Last updated: Nov 17, 2026, 3.77.0
 
 ## Done
+- 4.46.0 (DJ, Dec 31: "Find a better way to display when all games are completed. Too much unused space here"): when every game and golf event is over
+  (and past the 10-minute hold), or on a past day, `allDone` in `renderLineup` draws `slDoneList`: one run of cards in start order, no time headings, no
+  Finished fold. "Finished" (`.sl-done-t`) goes inside the buttons' row. League sort keeps its league headings, without times. Box score shares
+  the `.hl-mu` line (`styles/150-slate-done.css`; Marquee, two columns and cards without that line keep the corner). On the unfolded Duo in Classic the wide
+  last card has its lines in a third column, so its button goes there. While any game is live or to come, the Finished group is unchanged.
 - 4.20.0 to 4.20.4 (DJ, Dec 30): LeBron's birthday banner and popup, that day only. DJ wanted it for everyone (Simple mode too), ahead of every
   other banner, up until its ✕ was tapped. Taken out Dec 31 on his yes; the code and how to bring it back: `docs/retired/birthday.js`.
 - 4.0.8 (DJ, Dec 29: "Do both", raise the size limit for now and clear out unused code, then lower it again): app-wide cleanup, limit back at

@@ -6,6 +6,14 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.46.0 (Dec 31, 2026)
+TestFlight: 4.41.1, no new build (web only)
+
+What's new: a tighter slate once every game is over (DJ: "Find a better way to display when all games are completed. Too much unused space here").
+- Finished sits on the same line as Friends, Suggestions and View. The start times are gone and the cards run one after another, so you see more games before you scroll. Team logos are back to full color.
+- Box score sits beside the line about both teams ("4 lead changes") instead of taking a line of its own at the bottom. Marquee keeps its button where it was.
+- Past days look the same way. While a game is still on or to come, nothing changes.
+
 ## 4.45.2 (Dec 31, 2026)
 TestFlight: 4.41.1, no new build (web only)
 - Explore no longer goes blank after you open Born today (DJ: "expanded players birthdays and got this blank page"). ESPN has no photo of one of today's birthday players, and the missing photo stopped the page partway through its next update.

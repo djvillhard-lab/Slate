@@ -19,6 +19,12 @@
     });
     return out;
   }
+  // 4.46.0: every game is over: no start times and no folds, one run of cards (styles/150-slate-done.css)
+  function slDoneList(list) {
+    var wrap = el("div", "tgroups sl-done"), sec = el("section", "tgroup"), box = el("div", "tg-games");
+    list.forEach(function (g) { box.appendChild(g.evx ? evGameCard(g.evx) : gameRow(g, "lineup")); });
+    sec.appendChild(box); wrap.appendChild(sec); return wrap;
+  }
   function timeGroups(list0, kx) {
     var groups = [], idx = {};
     list0.forEach(function (g) { var t = timeText(g.start); if (!(t in idx)) { idx[t] = groups.length; groups.push({ t: t, list: [] }); } groups[idx[t]].list.push(g); });
@@ -292,14 +298,18 @@
       if (n) body.appendChild(n);
       if (evb0) body.appendChild(evb0);
     } else {
+    // 4.46.0 (DJ: "Find a better way to display when all games are completed. Too much unused space here"): once every game on
+    // the slate is over (past days too), "Finished" sits on the buttons' own line and the cards follow, with no start times
+    var evAll = state.slateSort === "league" || state.slOrderEdit ? [] : evSlateItems(state.date);
+    var allDone = !state.slOrderEdit && lg.every(function (g) { return status(g).kind === "over" && !finHeld(g); }) && evAll.every(function (it) { return evDayKind(it.evx) === "over"; });
     // today, sorted by time: finished games move to a "Finished" group at the bottom, so live and upcoming games lead the page.
     // Sorted by league they stay in their league, at the bottom of its list (DJ, Dec 11, 3.226.4)
     // 3.310.1 (DJ, Dec 27): either way, only 10 minutes after the game ended (finHeld, 040-live.js); until then it keeps its spot
-    var finDone = state.date === todayInHome() && !state.slOrderEdit && state.slateSort !== "league" ? lg.filter(function (g) { return status(g).kind === "over" && !finHeld(g); }) : [];
+    var finDone = !allDone && state.date === todayInHome() && !state.slOrderEdit && state.slateSort !== "league" ? lg.filter(function (g) { return status(g).kind === "over" && !finHeld(g); }) : [];
     if (finDone.length) lg = lg.filter(function (g) { return finDone.indexOf(g) === -1; });
     // golf at its first tee time among the games when the slate is sorted by time (3.215.0); done for the day = Finished
-    var evIt = state.slateSort === "league" || state.slOrderEdit ? [] : evSlateItems(state.date);
-    var evDone = state.date === todayInHome() && !liveOnly() ? evIt.filter(function (it) { return evDayKind(it.evx) === "over"; }) : [];
+    var evIt = evAll;
+    var evDone = !allDone && state.date === todayInHome() && !liveOnly() ? evIt.filter(function (it) { return evDayKind(it.evx) === "over"; }) : [];
     if (!lg.length && evIt.length === evDone.length) {}
     else if (state.slateSort === "league") {
       if (state.slOrderEdit) body.appendChild(slOrderBox(lg));
@@ -316,11 +326,15 @@
         if (!shut) {
           var gOn = state.date === todayInHome() ? gp.list.filter(function (g) { return status(g).kind !== "over" || finHeld(g); }) : gp.list;
           var gFin = gp.list.filter(function (g) { return gOn.indexOf(g) === -1; }).sort(function (a, b) { return String(a.start).localeCompare(String(b.start)); });
-          if (gOn.length) sec.appendChild(timeGroups(gOn));
-          if (gFin.length) sec.appendChild(timeGroups(gFin, "|fin"));
+          if (allDone) sec.appendChild(slDoneList(gp.list.slice().sort(function (a, b) { return String(a.start).localeCompare(String(b.start)); })));
+          else if (gOn.length) sec.appendChild(timeGroups(gOn));
+          if (gFin.length && !allDone) sec.appendChild(timeGroups(gFin, "|fin"));
         }
         body.appendChild(sec);
       });
+    } else if (allDone) {
+      if (lo) { lo.classList.add("has-t"); lo.insertBefore(el("h2", "sl-done-t", "Finished"), lo.firstChild); }
+      body.appendChild(slDoneList(tgMix(lg, evIt, true)));
     } else body.appendChild(timeGroups(tgMix(lg, evIt.filter(function (it) { return !(liveOnly() && state.date === todayInHome()) || evDayKind(it.evx) === "live"; }), false)));
     var evb = evSlateBlock(evIt); if (evb) body.appendChild(evb);  // golf and F1, under the games and above Finished (3.116.0); golf with a tee time is in the list above (3.215.0)
     if (finDone.length || evDone.length) {
