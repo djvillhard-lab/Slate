@@ -7,3 +7,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
 | DJ | Player pages: Compare button | `134-player.js`, `139-compare.js`, `docs/pages/players.md`, `docs/pages/stats.md` | 2027-01-01 16:40 |
+| DJ | The bell: release notes, no alert for new people | 231-bell.js, 232-welcome.js, docs/pages/bell.md | 2027-01-01 16:41 |
