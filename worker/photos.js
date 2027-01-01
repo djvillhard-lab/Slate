@@ -28,7 +28,7 @@ function sameClub(a, b) {
   return wa.length > 3 && wa === wb;  // "Wolverhampton Wanderers" and "Wolverhampton", "Brighton and Hove Albion" and "Brighton"
 }
 
-// 4.57.0 (DJ: "Add headshots for darts players"): team=PDC darts asks for darts players. There's no club to check, so only a darts player with
+// 4.63.0 (DJ: "Add headshots for darts players"): team=PDC darts asks for darts players. There's no club to check, so only a darts player with
 // exactly this name counts, and only when there's one of them
 const DARTS = "PDC darts";
 async function lookup(name, team) {

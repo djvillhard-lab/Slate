@@ -71,11 +71,12 @@
     var b = badgeFor(s.abbr, "custom", s.color, s.alt);
     if (/^https:\/\/a\.espncdn\.com\//.test(s.logo)) {
       var u = s.logo.replace("https://a.espncdn.com/", "https://a.espncdn.com/combiner/i?img=/") + "&w=96&h=96", im = picTake(u);
-      if (im) { im.onload = im.onerror = null; im.className = "badge-logo"; b.classList.add("lg"); b.appendChild(im); return b; }
+      if (im) { im.onload = im.onerror = null; im.className = "badge-logo"; b.classList.add("lg"); b.appendChild(im); if (s.face) dartsPic(b, s.face, s.color); return b; }
       im = picNew(u); im.className = "badge-logo";
       im.addEventListener("load", function () { b.classList.add("lg"); }); im.addEventListener("error", function () { im.remove(); });
       im.src = picSrc(u); b.appendChild(im);
     }
+    if (s.face) dartsPic(b, s.face, s.color);
     return b;
   }
   // a TGL match drawn as a game card (the same parts as gameRow, so every design and the two-column view size it like a game)

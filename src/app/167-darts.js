@@ -26,11 +26,27 @@
     });
   }
   function dartsLast(n) { return / or |^Winner/.test(n) ? n : n.split(" ").slice(1).join(" ").replace(/^Lok /, ""); }
+  // ---- the players' photos (4.63.0, DJ: "Add headshots for darts players"): TheSportsDB's, through worker/photos.js, the way soccer's work
+  // (090-box-data.js). Found by exact name among darts players only; the flag stays in the corner, and fills the spot when there's no photo
+  var DP_CLUB = "PDC darts", DP_FIT = {}, dpT = null;
+  function dartsPic(b, n, color, big) { b.classList.add("dt-hs"); b.dataset.dface = n; if (color) b.style.setProperty("--dfc", color); if (big) b.dataset.big = "1"; dartsPicPut(b); if (!(n in (socPhotos[DP_CLUB] || {})) && !dpT) dpT = setTimeout(function () { dpT = null; dartsPics(); }, 60); }
+  function dartsPicPut(b) {
+    var src = (socPhotos[DP_CLUB] || {})[b.dataset.dface]; if (!src || b.querySelector(".soc-ph")) return;
+    var box = el("span", "soc-ph"), im = el("img"), fit = function (f) { if (f) { im.className = "face"; im.style.width = im.style.height = (100 / f.s) + "%"; im.style.left = (-100 * f.x / f.s) + "%"; im.style.top = (-100 * f.y / f.s) + "%"; } b.classList.add("pic"); };
+    im.alt = ""; if (src in DP_FIT) fit(DP_FIT[src]);   // seen already: in place at once, so a redraw doesn't flash the flag
+    else im.onload = function () { fit(DP_FIT[src] = socFace(im)); };
+    im.onerror = function () { box.remove(); b.classList.remove("pic"); };
+    im.src = b.dataset.big ? src.replace(/%2Fsmall$/, "%2Fmedium") : src; box.appendChild(im); b.appendChild(box);
+  }
+  function dartsPics() {
+    var all = document.querySelectorAll("[data-dface]"), want = []; Array.prototype.forEach.call(all, function (b) { dartsPicPut(b); if (want.indexOf(b.dataset.dface) === -1) want.push(b.dataset.dface); });
+    socPhotoGet(DP_CLUB, want, "darts", dartsPics, dartsPics);
+  }
   function evDarts(day) {
     return DARTS.ms.filter(function (m) { return evDay(m.t) === day; }).map(function (m) {
       var sides = m.p.map(function (p, i) {
         var o = m.p[1 - i], c = DARTS_INK[p.c] || "#5B6470"; if (i && p.c === o.c) c = "#1D3C8F";
-        return { id: p.n, name: p.n, short: p.n, abbr: p.c ? dartsLast(p.n).replace(/^van /, "").slice(0, 3).toUpperCase() : "?", color: c, alt: "#FFFFFF",
+        return { id: p.n, name: p.n, face: p.c ? p.n : "", short: p.n, abbr: p.c ? dartsLast(p.n).replace(/^van /, "").slice(0, 3).toUpperCase() : "?", color: c, alt: "#FFFFFF",
           flags: p.c ? null : dartsCould(m, i).map(function (q) { return q.c; }).filter(function (c, j, a) { return a.indexOf(c) === j; }), logo: p.c ? "https://a.espncdn.com/i/teamlogos/countries/500/" + p.c + ".png" : "", score: m.sc ? String(m.sc[i]) : "", win: m.over && m.sc[i] > m.sc[1 - i], rec: "", seed: p.r };   // 4.47.0 (DJ: "Include world rankings by players"): the number by a name is the world ranking, as in Slate's other sports; a seed is only ever written out
       });
       return { id: "ev-darts-" + m.id, sport: "darts", match: true, tour: "PDC", name: m.p[0].n + " vs " + m.p[1].n, kind: dartsKind(m), detail: "", start: m.t, startsToday: true, nets: ["ESPN+"], link: "",
@@ -265,7 +281,7 @@
     }
     else if (x.kind === "upcoming") { var wk = sec("Who it could be"); dartsLine(x, false).forEach(function (t) { wk.appendChild(el("p", "dt-f", (t[0] ? (t[2] || dartsLast(t[0].name)) + ": " : "") + t[1])); }); wk.appendChild(dartsMaybe(x)); }
     dartsBracket(sec("Bracket"));
-    body.appendChild(el("p", "sdg-src", "A number with a name is the world ranking. Live scores, meetings and rankings from Bzzoiro. Average is points per three darts." + dartsOddsAt(m)));
+    body.appendChild(el("p", "sdg-src", "A number with a name is the world ranking. Live scores, meetings and rankings from Bzzoiro. Player photos from TheSportsDB. Average is points per three darts." + dartsOddsAt(m)));
     return true;
   }
   // your players (DJ, Dec 31: "would like to be able to favorite players and see their matches on my slate"): a starred player's
@@ -346,7 +362,7 @@
     var on = evIsFav("darts", n), fb = el("button", "plr-fol"); fb.type = "button"; fb.setAttribute("aria-pressed", on ? "true" : "false"); fb.appendChild(icon(on ? "star" : "star-o")); fb.appendChild(document.createTextNode(on ? "Your player" : "Star"));
     fb.addEventListener("click", function () { dartsStar(n); render(); dartsPlDraw(); }); bar.appendChild(fb); sh.appendChild(bar);
     var head = el("div", "plr-head"), face = el("div", "plr-face dpl-face"), hm = el("div"), h = el("h3", null, n); h.id = "plr-title";
-    if (cc) { var im = el("img"); im.alt = ""; im.src = "https://a.espncdn.com/i/teamlogos/countries/500/" + cc + ".png"; face.appendChild(im); } else face.appendChild(svgIcon(RL_DARTS, false));
+    if (cc) { var im = el("img"); im.alt = ""; im.src = "https://a.espncdn.com/i/teamlogos/countries/500/" + cc + ".png"; face.appendChild(im); } else face.appendChild(svgIcon(RL_DARTS, false)); dartsPic(face, n, "", true);
     hm.appendChild(h); if (d.nick) hm.appendChild(el("p", "plr-sub", "\u201c" + d.nick + "\u201d"));
     if (rk) hm.appendChild(el("p", "plr-bio", "No. " + rk.r + " in the world")); head.appendChild(face); head.appendChild(hm); sh.appendChild(head);
     // this year's World Championship: Slate's own list (with live scores) from the third round, the page's for the rounds before
@@ -371,7 +387,7 @@
     if (c.busy && !c.d) sh.appendChild(el("p", "plr-msg", "Loading the profile…"));
     else if (!c.d) sh.appendChild(el("p", "plr-msg", "The profile didn't load. Close this and open it again in a minute."));
     else if (d.none) sh.appendChild(el("p", "plr-msg", "Wikipedia has no profile for this player."));
-    if (d.page) { var src = el("p", "sdg-src", "Profile from "), a = el("a", null, "Wikipedia"); a.href = "https://en.wikipedia.org/wiki/" + encodeURIComponent(d.page.replace(/ /g, "_")); a.target = "_blank"; a.rel = "noopener"; src.appendChild(a); src.appendChild(document.createTextNode(". The average is points scored per three darts.")); sh.appendChild(src); }
+    if (d.page) { var src = el("p", "sdg-src", "Profile from "), a = el("a", null, "Wikipedia"); a.href = "https://en.wikipedia.org/wiki/" + encodeURIComponent(d.page.replace(/ /g, "_")); a.target = "_blank"; a.rel = "noopener"; src.appendChild(a); src.appendChild(document.createTextNode(". Photo from TheSportsDB. The average is points scored per three darts.")); sh.appendChild(src); }
     var top = (bd.firstChild || {}).scrollTop || 0; bd.textContent = ""; bd.appendChild(sh); if (late) sh.scrollTop = top;
   }
 

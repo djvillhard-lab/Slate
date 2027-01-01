@@ -203,3 +203,10 @@ html.iphone.bigtext .ev-tgl .nmw > .ev-fs { display: none; }   /* the biggest te
 /* when a live darts score was last read (4.53.7) */
 .hl.hl-rows .hl-row.hl-mu.dt-up, .dt-when.dt-up { font-style: normal; font-size: 13px; font-weight: 700; color: var(--muted); }
 .hl.hl-rows .hl-row.hl-mu.dt-up:has(+ .hl-mu) { border-bottom: 0; padding-bottom: 0; margin-bottom: 2px; }
+/* darts players' photos (4.63.0): the face in a circle, the flag small in its corner */
+.dt-hs { position: relative; } .badge.dt-hs.pic { overflow: visible; }
+.badge.dt-hs > .soc-ph { inset: auto; left: 50%; top: 50%; width: 27px; height: 27px; transform: translate(-50%, -50%); background: color-mix(in srgb, var(--dfc, var(--raise)) 60%, var(--card)); } .dt-hs.pic > .soc-ph { opacity: 1; }
+.badge.dt-hs.pic > .badge-logo:not(#_):not(#_):not(#_):not(#_):not(#_) { z-index: 1; left: auto; right: 0; top: auto; bottom: -3px; width: 15px; height: 10px !important; margin: 0 !important; object-fit: cover; border-radius: 2px; box-shadow: 0 0 0 1px var(--card); }
+.gv-poster .badge.dt-hs > .soc-ph { width: 84px; height: 84px; } .gv-poster .badge.dt-hs.pic > .badge-logo:not(#_):not(#_):not(#_):not(#_):not(#_) { width: 30px; height: 20px !important; right: 2px; bottom: 0; }
+.dpl-face.dt-hs.pic { overflow: visible; } .dpl-face.dt-hs > .soc-ph { border-radius: 8px; background: var(--raise); } .dpl-face.dt-hs.pic > img { position: absolute; z-index: 1; right: -4px; bottom: -4px; width: 26px; height: 18px; object-fit: cover; border-radius: 3px; box-shadow: 0 0 0 1px var(--card); } .dpl-face .soc-ph img { object-fit: cover; }
+html[data-design="glass"] .tm .badge.dt-hs > .soc-ph { width: 32px; height: 32px; } html[data-design="marquee"] .tm .badge.dt-hs > .soc-ph { width: 36px; height: 36px; } html .gv-poster .tm > .badge.dt-hs > .soc-ph { width: 84px; height: 84px; }
