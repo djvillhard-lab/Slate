@@ -312,7 +312,7 @@ def main():
         if re.search(r"v=(all|player)", route.request.url):  # a player's page (4.36.0): the live site's own answer, so its facts are real
             q = route.request.url.split("?", 1)[1]; route.fulfill(body=urllib.request.urlopen(urllib.request.Request("https://slate.djvillhard.workers.dev/api/darts?" + q, headers={"user-agent": "slate-shots"}), timeout=20).read(), content_type="application/json"); return
         import subprocess
-        route.fulfill(body=subprocess.run(["node", os.path.join(ROOT, "scripts", "darts_local.mjs"), "rank" if "v=rank" in route.request.url else dartsdemo], capture_output=True, text=True, timeout=20).stdout, content_type="application/json")
+        route.fulfill(body=subprocess.run(["node", os.path.join(ROOT, "scripts", "darts_local.mjs"), "rank" if "v=rank" in route.request.url else dartsdemo], input=urllib.request.urlopen(urllib.request.Request("https://slate.djvillhard.workers.dev/api/darts?v=all", headers={"user-agent": "slate-shots"}), timeout=20).read().decode(), capture_output=True, text=True, timeout=20).stdout, content_type="application/json")
     wire_cache = {}
     def wire_local(route):
         lg = route.request.url.split("lg=", 1)[-1]  # "nba", or "nba&only=inj"

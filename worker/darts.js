@@ -217,6 +217,41 @@ export function playerBox(html) {
   const g = (re) => { const k = Object.keys(by).find((x) => re.test(x)); return k ? by[k] : ""; };
   return { nick: g(/^nickname/).replace(/[“”"]/g, ""), born: g(/^born/), home: g(/^home ?town/), since: g(/since/), hand: g(/laterality/), darts: g(/^darts$/), music: g(/walk-on/), best: best.slice(0, 14) };
 }
+// ---- what the card's one-liners are made from (4.37.0) ----
+// World Championships before this one, from each player's Wikipedia page (checked Dec 31, 2026): w = titles, was = an earlier quarter-final.
+// An empty entry = never past the last 16 before. Next year: everyone who reaches the quarter-finals
+const BEFORE = { littler: { w: [2025, 2026] }, humphries: { w: [2024] }, anderson: { w: [2015, 2016] }, cross: { w: [2018] }, joyce: { was: 2019 }, soutar: {}, smith: {}, gilding: {} }, YEAR = 2027;
+// p.t = the titles; p.f = this year's run before the match: n matches, l sets lost, av best average and against whom, top = the best of
+// anyone still in, up = the highest seed they beat, solo = the only unseeded player left. From the page; the last good answer's when it can't be read
+export function addFacts(ms, text, base) {
+  const all = allMatches(text), id = {}, seed = {}, same = (a, b) => fold(a) === fold(b);
+  Object.entries(PLAYERS).forEach(([k, p]) => { id[fold(p[0])] = k; seed[fold(p[0])] = p[2] || 0; });
+  const late = ms.filter((m) => /^(qf|sf|f)$/.test(m.rd));
+  const run = (n, m) => {
+    const o = m.p.find((p) => !same(p.n, n)).n, here = all.find((x) => x.p.some((y) => same(y, n)) && x.p.some((y) => same(y, o))), past = all.filter((x) => x.no && x.p.some((y) => same(y, n)) && (!here || x.no < here.no));
+    const f = { n: past.length, l: 0 };
+    past.forEach((x) => {
+      const i = same(x.p[0], n) ? 0 : 1, v = x.p[1 - i], s = seed[fold(v)] || 0, me = seed[fold(n)] || 99; f.l += x.sc[1 - i];
+      if (x.avg && (!f.av || x.avg[i] > f.av[0])) f.av = [x.avg[i], v];
+      if (s && s < me && (!f.up || s < f.up[0])) f.up = [s, v];
+    });
+    return f;
+  };
+  // a round counts only with every earlier match on the page (four before a quarter-final)
+  const need = { qf: 4, sf: 5, f: 6 };
+  late.forEach((m) => m.p.forEach((p) => {
+    if (!p.c) return; const t = BEFORE[id[fold(p.n)]]; if (t) p.t = Object.assign({ now: YEAR }, t);
+    if (m.p[0].c && m.p[1].c && all.length) { const f = run(p.n, m); if (f.n === need[m.rd]) p.f = f; }
+    if (!p.f && base) { const b = base.find((x) => x.id === m.id), q = b && b.p.find((x) => x.n === p.n); if (q && q.f) p.f = q.f; }
+  }));
+  ["qf", "sf", "f"].forEach((rd) => {
+    const ps = late.filter((m) => m.rd === rd).flatMap((m) => m.p); if (!ps.length || ps.some((p) => !p.f)) return;
+    const hi = Math.max(...ps.map((p) => (p.f.av ? p.f.av[0] : 0))), un = ps.filter((p) => !p.s);
+    ps.forEach((p) => { delete p.f.top; delete p.f.solo; if (p.f.av && p.f.av[0] === hi) p.f.top = 1; if (un.length === 1 && un[0] === p && ps.length > 2) p.f.solo = 1; });
+  });
+  return ms;
+}
+
 async function playerFacts(n) {
   let why = "";
   for (const page of [n, n + " (darts player)"]) {
@@ -249,14 +284,14 @@ export async function dartsRoute(url, ctx, h, env) {
     else { const last = await c.match(good); out = last ? await last.json() : { ms: [], why: why || "nothing found" }; }
     ctx.waitUntil(c.put(key, stamp(h.json(out), !ok ? 60 : v === "all" ? 600 : 86400))); return stamp(h.json(out), 60);
   }
-  const rank = v === "rank", id = rank ? "rank1" : "v7";
+  const rank = v === "rank", id = rank ? "rank1" : "v8";
   const cache = caches.default, key = new Request("https://slate.cache/darts/" + id), good = new Request("https://slate.cache/darts/good-" + id);
   const kept = await cache.match(key); if (kept) return kept;
   const w = await wiki(rank ? "PDC Order of Merit" : PAGE, rank ? "text" : "wikitext"), now = Date.now();
   let out = null, why = w.why;
   if (w.text) {
     if (rank) { out = rankList(w.text); if (!out) why = "no table"; }
-    else { const ms = dartsList(w.text); out = { ms, live: true, read: ms.filter((m) => m.seen).length, field: fieldList(w.text) }; }
+    else { const ms = addFacts(dartsList(w.text), w.text); out = { ms, live: true, read: ms.filter((m) => m.seen).length, field: fieldList(w.text) }; }
     if (out) out.at = new Date().toISOString();
   }
   const fresh = !!out;
@@ -269,7 +304,7 @@ export async function dartsRoute(url, ctx, h, env) {
   // live scores on top of the page's (4.35.0); a problem there leaves the page's own answer as it was
   if (!rank && h.get && now > Date.parse("2027-01-01T12:00:00Z")) try {
     const x = await liveRead(env, h, w.text, out.ms, on, now);
-    if (x) { out.ms = dartsList(w.text, x.by, out.ms); if (x.any) out.live = true; if (x.at) out.scoresAt = x.at; }
+    if (x) { out.ms = addFacts(dartsList(w.text, x.by, out.ms), w.text, out.ms); if (x.any) out.live = true; if (x.at) out.scoresAt = x.at; }
   } catch (e) { out.lwhy = "live read failed"; }
   ctx.waitUntil(cache.put(key, stamp(h.json(out), !fresh || on ? 60 : rank ? 21600 : 600)));
   return stamp(h.json(out), 30);

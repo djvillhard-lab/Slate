@@ -35,17 +35,69 @@
         rows: [], sides: sides, post: /^(qf|sf|f)$/.test(m.rd), m: m, find: "world darts championship " + DARTS_RD[m.rd][0] };
     });
   }
-  // its line: both averages once the page has them, else the round's length and, for a later match, what it follows
+  // ---- its one-liners (4.37.0, DJ, Dec 31: "Can you create real one liners for PDC matches?"): a line for each player, like every other card ----
+  // before: titles, a first quarter-final, a seed they knocked out, sets lost, their best average (p.f and p.t from worker/darts.js).
+  // live: the legs, then what the score means. over: how it was won and both averages. Every one is counted from the results, never written by hand
+  var DARTS_NUM = ["no", "one", "two", "three", "four", "five", "six", "seven"];
+  function dartsNum(n) { return DARTS_NUM[n] || String(n); }
+  function dartsPast(m, i) {
+    var p = m.p[i], f = p.f || {}, o = [], t = p.t, rd = { qf: "quarter-final", sf: "semi-final", f: "final" }[m.rd];
+    if (f.solo) o.push("The only unseeded player left");
+    if (t && t.w) o.push((t.w.length > 1 && t.w[t.w.length - 1] - t.w[0] === t.w.length - 1 && t.now - t.w[t.w.length - 1] === 1 ? "Won the last " + dartsNum(t.w.length) + " world titles" : "World champion in " + t.w.join(" and ")));
+    else if (t && rd) o.push(t.was && m.rd === "qf" ? "Also reached the quarter-finals in " + t.was : "First Worlds " + rd);
+    if (f.up && f.up[0] <= 16) o.push("Beat No. " + f.up[0] + " seed " + dartsLast(f.up[1]));
+    if (f.av && f.top) o.push(f.av[0].toFixed(2) + " average vs " + dartsLast(f.av[1]) + ", the best by anyone left");
+    if (f.n > 2 && f.l <= 1) o.push((f.l ? "Lost one set" : "Hasn't lost a set") + " in " + dartsNum(f.n) + " matches");
+    if (f.av && !f.top) o.push((f.av[0] >= 100 ? "" : "Best average so far: ") + f.av[0].toFixed(2) + (f.av[0] >= 100 ? " average" : "") + " vs " + dartsLast(f.av[1]));
+    return o;
+  }
+  function dartsRows(x, n) { return x.sides.map(function (s, i) { return [s, dartsPast(x.m, i).slice(0, n).join(" · ")]; }).filter(function (r) { return r[1]; }); }
+  function dartsWon(m, w) {
+    var l = 1 - w, sc = m.sc, sets = m.sets, t = m.p[w].t, o = "", a = 0, b = 0, down = null, run = 0;
+    if (sets) {
+      sets.forEach(function (s) { if (s[w] > s[l]) { a++; run++; } else { b++; run = 0; } if (b - a > 0 && (!down || b - a >= down[0] - down[1])) down = [b, a]; });
+      var last = sets[sets.length - 1];
+      if (down && down[0] - down[1] > 1) o = "Came from " + down.join("-") + " down";
+      else if (sc[l] === m.need - 1) o = "Won the deciding set " + last[w] + "-" + last[l];
+      else if (sc[l] && run > 2) o = "Won the last " + dartsNum(run) + " sets";
+    } else if (sc[l] === m.need - 1) o = "Won the deciding set";
+    if (!o && !sc[l]) o = "Won every set";
+    if (m.rd === "f") { var k = t && t.w ? t.w.length + 1 : 1; return (k === 1 ? "World champion for the first time" : "World champion for the " + (["", "", "second", "third", "fourth"][k] || k + "th") + " time") + (o ? " · " + o : ""); }
+    if (t && !t.w && (m.rd === "qf" || m.rd === "sf")) return "Into a first Worlds " + (m.rd === "qf" ? "semi-final" : "final") + (o ? " · " + o : "");
+    return o || { qf: "Into the semi-finals", sf: "Into the final" }[m.rd] || "";
+  }
   function dartsLine(x, scored) {
-    if (scored && x.kind === "live" && x.m.legs) return [[null, "Set " + (x.m.sc[0] + x.m.sc[1] + 1) + ", legs " + x.m.legs.join("-") + (DARTS.sat ? ", as of " + timeText(DARTS.sat) : "")]];  // 4.35.0
-    var m = x.m, n = function (i) { return dartsLast(m.p[i].n); }, b = x.kind === "upcoming" && m.after && DARTS.ms.filter(function (z) { return z.id === m.after; })[0];
-    if (scored && m.avg) return [[null, "3-dart average: " + n(0) + " " + m.avg[0].toFixed(2) + ", " + n(1) + " " + m.avg[1].toFixed(2)]];
-    if (x.kind === "over" && !m.sc) return [[null, "The result isn't in yet"]];
-    return [[null, "First to " + m.need + " sets" + (b ? ". Starts after " + (b.p[0].c && b.p[1].c ? b.p.map(function (p) { return dartsLast(p.n); }).join(" vs ") : "the first match") : "")]];
+    var m = x.m, n = function (i) { return dartsLast(m.p[i].n); }, both = m.p[0].c && m.p[1].c, rows;
+    if (scored && x.kind === "live") {
+      var top = m.legs ? [[null, "Set " + (m.sc[0] + m.sc[1] + 1) + ", legs " + m.legs.join("-") + (DARTS.sat ? ", as of " + timeText(DARTS.sat) : "")]] : [], k = m.need - 1, to = m.rd === "f" ? "the title" : m.rd === "sf" ? "the final" : m.rd === "qf" ? "the semi-finals" : "the next round", say = "";
+      if (m.sc[0] === k && m.sc[1] === k) say = "This set decides it";
+      else if (m.sc[0] === k || m.sc[1] === k) say = n(m.sc[0] === k ? 0 : 1) + " is one set from " + to;
+      else [0, 1].forEach(function (i) { var f = m.p[i].f; if (!say && f && f.n > 2 && f.l < 3 && m.sc[1 - i] > f.l) say = n(i) + " has dropped " + dartsNum(m.sc[1 - i]) + " sets, after losing " + (f.l ? "only " + dartsNum(f.l) : "none") + " in the first " + dartsNum(f.n) + " matches"; });
+      return top.concat(say ? [[null, say]] : dartsRows(x, 1));
+    }
+    if (x.kind === "over") {
+      if (!m.sc) return [[null, "The result isn't in yet"]];
+      if (scored) {
+        var w = m.sc[0] > m.sc[1] ? 0 : 1, av = m.avg, won = dartsWon(m, w);
+        rows = x.sides.map(function (s, i) {
+          var a = av ? av[i].toFixed(2) + " average" + (i !== w && av[i] > av[w] ? ", higher than " + n(w) + "'s" : "") : "";
+          return [s, [i === w ? won : m.rd !== "f" && (m.p[i].t || {}).w ? "The " + m.p[i].t.w.slice(-1)[0] + " world champion is out" : "", a].filter(Boolean).join(" · ")];
+        }).filter(function (r) { return r[1]; });
+        if (rows.length) return rows;
+      }
+    }
+    rows = both ? dartsRows(x, 2) : [];
+    return rows.length ? rows : [[null, dartsPlan(m)]];
+  }
+  // the match's length and, for a later match, what it follows: in the quick look, and on a card whose players aren't known yet
+  function dartsPlan(m) {
+    var b = m.after && DARTS.ms.filter(function (z) { return z.id === m.after; })[0];
+    return "First to " + m.need + " sets" + (b && !b.over ? ". Starts after " + (b.p[0].c && b.p[1].c ? b.p.map(function (p) { return dartsLast(p.n); }).join(" vs ") : "the first match") : "");
   }
   // the quick look: each set's legs, then the bracket (from the quarter-finals) or the round's other matches
   function dartsBody(tray, x, scored) {
     var m = x.m;
+    if (x.kind !== "over") tray.appendChild(el("p", "ev-none", dartsPlan(m) + "."));
     if (scored && m.sets) {
       tray.appendChild(el("div", "ev-of", "Legs won in each set"));
       var t = el("div", "tgl-h"); t.style.setProperty("--n", String(m.sets.length)); t.setAttribute("role", "table");

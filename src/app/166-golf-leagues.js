@@ -98,8 +98,8 @@
     if (mode === "games") row.appendChild(evAddBtn(x));
     var ln = tglLine(x, scored), pr = { away: x.sides[0].name, home: x.sides[1].name, awayColor: x.sides[0].color, homeColor: x.sides[1].color, awayAlt: x.sides[0].alt, homeAlt: x.sides[1].alt };
     if (ln.length) { var hl = el("p", "hl hl-rows"); ln.forEach(function (t) {
-      var r = el("span", "hl-row" + (t[0] ? "" : " hl-mu")); if (t[0]) { r.appendChild(el("b", "hl-tm", t[0].abbr + ": ")); r.dataset.side = t[0] === x.sides[0] ? "away" : "home"; }
-      r.appendChild(document.createTextNode(t[1])); hl.appendChild(r); }); hlTeamInkRows(pr, hl); row.appendChild(hl); }
+      var r = el("span", "hl-row" + (t[0] ? "" : " hl-mu")); if (t[0]) { r.appendChild(el("b", "hl-tm", (x.m ? dartsLast(t[0].name) : t[0].abbr) + ": ")); r.dataset.side = t[0] === x.sides[0] ? "away" : "home"; }
+      r.appendChild(document.createTextNode(t[1])); hl.appendChild(r); }); hlTeamInkRows(pr, hl); hlDots(hl); row.appendChild(hl); }
     teamStripe(row, pr, ["away", "home"]);
     if (open) row.appendChild(tglTray(x, mode, scored));
     var flip = function (e) { if (e.target.closest && e.target.closest(".net, .tray")) return; state.openId = open ? null : x.id; redraw(); };

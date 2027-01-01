@@ -176,3 +176,4 @@ html.iphone.bigtext .ev-tgl .nmw > .ev-fs { display: none; }   /* the biggest te
 .dpl-face img { object-fit: contain; } .dpl-face svg { width: 40px; height: 40px; }
 .dpl-t td:first-child { white-space: normal; } .dpl-t small { display: block; font-size: 12px; color: var(--dim); font-weight: 700; }
 .dpl-f { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 8px 12px; margin: 0; font-size: 14px; } .dpl-f dt { color: var(--muted); font-weight: 700; } .dpl-f dd { margin: 0; }
+.g.panel.ev-tgl:not(.over) > .hl.hl-rows { opacity: 1; } .g.panel.ev-tgl:not(.over) > .hl .hl-row:not(.hl-mu) { font-weight: 700; }   /* 4.37.0: as bright as every other card before its game */

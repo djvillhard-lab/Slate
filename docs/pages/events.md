@@ -143,3 +143,5 @@ day's `lineup.added` with the games; `computeSlate` skips `ev-` ids (they aren't
 - 4.36.0: a darts player's page (`dartsPlayer` in 167-darts.js, in the shared player sheet of 134-player.js), opened by `dartsTap` on names and flags. `/api/darts?v=all` = every match this year
   (the match number gives the round), `?v=player&n=<name>` = the facts box from their Wikipedia page, tried as "<name>" then "<name> (darts player)". Not on it: 180s and checkout rates (no free source).
   The name chips in Slate rules still star a player; they don't open the page.
+- 4.37.0: one-liners (`dartsLine`, `dartsPast`, `dartsWon` in 167-darts.js). Facts are counted from the page's results by `addFacts` in worker/darts.js: p.f (this year's run before the match; only when every earlier
+  match is on the page) and p.t (earlier World Championships, hand-kept in `BEFORE` from each player's Wikipedia page for the eight quarter-finalists). Next year: a new `BEFORE` and `YEAR`.

@@ -6,6 +6,15 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.37.0 (Dec 31, 2026)
+TestFlight: 4.28.2, no new build (web only)
+
+What's new: real one-liners on World Darts matches (DJ: "Can you create real one liners for PDC matches ?").
+- Before a match, each player gets a line: world titles, a first quarter-final at the Worlds, the top seed they knocked out, how few sets they've lost, or their best average so far.
+- During a match: the legs in the set being played, and what the score means, like "Humphries is one set from the semi-finals".
+- After a match: how it was won, like "Came from 3-1 down" or "Won the deciding set 3-0", and both players' averages.
+- "First to 5 sets" and which match it follows moved to the quick look.
+
 ## 4.36.1 (Dec 31, 2026)
 TestFlight: 4.28.2, no new build (web only)
 
@@ -122,7 +131,6 @@ What's new: the PDC World Darts Championship is in Slate (DJ: "I want to add it 
 ## 4.28.4 (Dec 31, 2026)
 TestFlight: 4.28.2, no new build (web only)
 - Daily games on Today's Slate (DJ: "I want to replace immaculate grid and missing XI games"): C'mon Ump! replaces Immaculate Grid, and Career Path replaces Missing 11. In C'mon Ump! you're the umpire, calling every pitch of one inning. In Career Path you name a soccer player from his clubs, shown one at a time.
-
 
 ## 4.28.3 (Dec 31, 2026)
 TestFlight: 4.28.2, no new build (web only)
