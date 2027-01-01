@@ -146,6 +146,18 @@
       status: Object.assign({}, comp.status || {}, { displayClock: ck, type: { state: "in", completed: false, name: "STATUS_IN_PROGRESS", shortDetail: ck, detail: ck } }) });
     return Object.assign({}, sum, { commentary: kept, keyEvents: (sum.keyEvents || []).filter(function (k) { return ids[String(k.id)]; }), header: Object.assign({}, sum.header, { competitions: [c2] }) });
   }
+  // DJ (Jan 1, 2027): "Delays could come in already optimized if delay is long enough for it". A football play that the delay lets through comes with the words and
+  // yards ESPN has for it by now, not its first rough version. Which plays show, the score and the clock still follow the delay. Anything that happened
+  // after the play (a replay review, the extra point, points changing) is not taken early: it waits its turn.
+  function fdFresh(g, sum, last) {
+    var dr = sum.drives; if (BX_SPORT[g.league] !== "football" || !dr || !last || last === sum || !last.drives) return sum;
+    var by = {}, n = 0, LATE = /review|challeng|REVERSED|CALL |kick attempt|extra point|TWO-POINT|(?:pass|rush|run) attempt|Injury Update/gi, late = function (t) { return (String(t || "").match(LATE) || []).length; }, ds = function (x) { return (x.previous || []).concat(x.current ? [x.current] : []); };
+    ds(last.drives).forEach(function (x) { (x.plays || []).forEach(function (p) { if (p.id) by[p.id] = p; }); });
+    var one = function (x) { if (!x || !x.plays) return x; var hit = false, ps = x.plays.map(function (p) {
+      var q = by[p.id]; if (!q || !q.text || (q.text === p.text && q.statYardage === p.statYardage) || q.awayScore !== p.awayScore || q.homeScore !== p.homeScore || !q.scoringPlay !== !p.scoringPlay || late(q.text) > late(p.text)) return p;
+      hit = true; n++; return Object.assign({}, p, { text: q.text, statYardage: q.statYardage, type: q.type || p.type, end: q.end || p.end, isTurnover: q.isTurnover }); }); return hit ? Object.assign({}, x, { plays: ps }) : x; };
+    var out = Object.assign({}, sum, { drives: Object.assign({}, dr, { previous: (dr.previous || []).map(one), current: one(dr.current) }) }); return n ? out : sum;
+  }
   // puts the newest update that is old enough on the page; true when what's shown changed. It never steps backwards: after the delay
   // is turned up, the page holds where it is until the game catches up
   function fdRelease(g) {
@@ -154,8 +166,8 @@
     B.forEach(function (e) { if (e.t <= now - d) pick = e; });
     if (!pick && !d && !(FD.id === g.id && FD.sum)) pick = B[0] || null;  // the first look at a game shows what ESPN has now. Never with a delay on: that gave away a touchdown when the app came back (DJ, Jan 1)
     if (pick) B.splice(0, B.indexOf(pick));
-    var changed = false;
-    if (pick && (FD.id !== g.id || FD.sig !== pick.sig || !FD.sum)) { FD.sum = pick.sum; FD.sig = pick.sig; FD.id = g.id; FD.last[g.id] = pick.sum; changed = true; }
+    var changed = false, nw = pick && d ? fdFresh(g, pick.sum, B[B.length - 1].sum) : null, sg = pick ? pick.sig + (nw && nw !== pick.sum ? "|" + fdMark(nw) : "") : "";
+    if (pick && (FD.id !== g.id || FD.sig !== sg || !FD.sum)) { FD.sum = nw || pick.sum; FD.sig = sg; FD.id = g.id; FD.last[g.id] = FD.sum; changed = true; }
     var nx = null; B.forEach(function (e) { if (e !== pick && e.t > now - d && (nx == null || e.t < nx)) nx = e.t; });
     if (nx != null && state.view === "feed") FD.dt = setTimeout(function () { var g2 = feedGame(); if (g2 && g2.id === g.id && state.view === "feed" && fdRelease(g2)) renderFeed(true); }, Math.max(250, nx + d - now + 30));
     return changed;
@@ -367,37 +379,6 @@
   // ESPN's play text, cleaned up (3.36.8): one short line per part, in plain sentence case. "B.Purdy pass short right to
   // C.McCaffrey for 66 yards, TOUCHDOWN. TWO-POINT CONVERSION ATTEMPT. ... ATTEMPT SUCCEEDS.PENALTY on DAL-J.Porter, ..."
   // becomes "Purdy pass short right to McCaffrey, 66 yds" and "2-pt good: Purdy to McCaffrey". Penalties are left to the Flag tag.
-  function fdLines(raw, title) {
-    var t = fdPre(raw).replace(/\s+/g, " ").replace(/\bSt\. (?=[A-Z])/g, "St\u0001").trim(); if (!t) return [];  /* "A.St. Brown" is one name, not the end of a sentence */
-    var nm = function (x) { return String(x || "").replace(/\b[A-Z][a-z]{0,2}\.(?=[A-Z])/g, ""); };  // "B.Purdy" -> "Purdy"
-    var low = function (x) { return String(x).replace(/\b[A-Z][A-Z'\-]{3,}\b/g, function (w) { return w.toLowerCase(); }); };  // TOUCHDOWN -> touchdown (team abbreviations stay)
-    var cap = function (x) { x = x.trim(); return x.charAt(0).toUpperCase() + x.slice(1); };
-    var out = [], m, NM = "[A-Z][a-z]{0,2}\\.[A-Za-z'\\-]+";
-    t = t.replace(new RegExp(",?\\s*Center-" + NM + ",\\s*Holder-" + NM + "\\.?", "gi"), "").replace(/(\d+) yards? field goal/gi, "$1-yard field goal");
-    // the two-point try, the extra point and penalties come off the end first
-    var two = /TWO-POINT CONVERSION ATTEMPT\.?\s*(.*?)(ATTEMPT (?:SUCCEEDS|FAILS))\.?/i.exec(t);
-    if (two) { var tw = two[1].replace(/\.$/, ""), how = (m = /([A-Z][a-z]{0,2}\.[A-Za-z'\-]+) pass to ([A-Z][a-z]{0,2}\.[A-Za-z'\-]+)/.exec(tw)) ? nm(m[1]) + " to " + nm(m[2]) : (m = /([A-Z][a-z]{0,2}\.[A-Za-z'\-]+) (?:rush|left|right|up)/.exec(tw)) ? nm(m[1]) + " run" : "";
-      t = t.replace(two[0], " "); var twoLine = "2-pt " + (/SUCCEEDS/i.test(two[2]) ? "good" : "no good") + (how ? ": " + how : ""); }
-    var xp = /([A-Z][a-z]{0,2}\.[A-Za-z'\-]+) extra point is (GOOD|NO GOOD|BLOCKED)[^.]*\.?/i.exec(t), xpLine = "";
-    if (xp) { t = t.replace(xp[0], " "); xpLine = "Extra point " + xp[2].toLowerCase() + " (" + nm(xp[1]) + ")"; }
-    t = t.replace(new RegExp("PENALTY on [A-Z]{2,4}(?:-" + NM + ")?,.*?(?:enforced (?:at [A-Z]{2,4} \\d+|between downs)|declined|offsetting|(?=PENALTY)|$)(?:\\s*-\\s*No Play)?\\.?", "gi"), " ");
-    t = t.replace(/\[[^\]]*\]/g, "").replace(/\((?:[A-Z][a-z]{0,2}\.[A-Za-z'\-]+(?:[;,]\s*)?)+\)/g, "");  // tacklers, in brackets or parentheses
-    // the rest, a sentence at a time
-    t.split(/\.\s+(?=[A-Z])|\.(?=[A-Z]{2})/).forEach(function (seg) {
-      seg = seg.replace(/\s+,/g, ",").replace(/\s{2,}/g, " ").replace(/[\s.,]+$/, "").trim(); if (!seg || /^-?\s*No Play$/i.test(seg)) return;
-      seg = seg.replace(/ for (-?\d+) yards?,? TOUCHDOWN/i, ", $1 yds, touchdown").replace(/ for (-?\d+) yards?/i, ", $1 yds").replace(/ (\d+) yards?/g, " $1 yds");
-      seg = seg.replace(/\s*FUMBLES,?\s*(?:\([^)]*\))?,?\s*/i, ", fumble, ").replace(/^, /, "").replace(/recovered by ([A-Z]{2,4})-([A-Z][a-z]{0,2}\.[A-Za-z'\-]+)/i, function (_, tm, p) { return "recovered by " + tm + " (" + nm(p) + ")"; });
-      seg = seg.replace(/\b([A-Z]{2,4})-([A-Z][a-z]{0,2}\.[A-Za-z'\-]+)/g, "$2 ($1)");  // "DET-T.Ratledge was injured" -> "Ratledge (DET) was injured"
-      seg = cap(low(nm(seg)));
-      // "Gibbs left tackle, 1 yds" read like a position (DJ): the direction of a run is said as one, and one yard is "1 yd"
-      seg = seg.replace(/^(\S+(?: \S+)?) (left|right) (tackle|guard|end)\b/, function (_, who, sd2, gap) { return who + (/scrambles$/.test(who) ? " " : " runs ") + (gap === "end" ? "around " : gap === "guard" ? "behind " : "off ") + sd2 + " " + gap; }).replace(/^(\S+(?: \S+)?) up the middle\b/, function (_, who) { return who + (/scrambles$/.test(who) ? "" : " runs") + " up the middle"; }).replace(/(^|[^\d])(-?1) yds\b/g, "$1$2 yd");
-      seg = seg.replace(/\u0001/g, ". ").replace(/,? Center-[A-Za-z.'\-]+/g, "");
-      if (seg && seg !== title) out.push(seg);
-    });
-    if (out.length && /No Play/i.test(String(raw))) out[0] = "No play: " + out[0];  // wiped out by a penalty
-    if (xpLine) out.push(xpLine); if (two) out.push(twoLine);
-    return out;
-  }
   // a play's title in plain words, its players (up to two) and which box-score line each one leads with
   function fdRead(pl, ix) {
     var ty = String((pl.type || {}).text || ""), tx = fdJoin(ix, fdClean(pl.text)), y = Number(pl.statYardage) || 0, offTid = String(((pl.start || {}).team || {}).id || "");
@@ -564,13 +545,10 @@
     var tg = tags[String(pl.id || pl.sequenceNumber || "")]; if (tg && sty && sty.ban) tg = tg.filter(function (x) { return x.t !== "Big play"; }); if (tg && tg.length) { var tw = el("div", "fd-tags"); tg.forEach(function (x) { tw.appendChild(el("span", "fd-tag" + (x.c ? " " + x.c : ""), fdTagText(x.t))); }); card.appendChild(tw); }
     card.appendChild(fdTitle(rd.title));
     if (sty && sty.tr) card.appendChild(fdTracer(g, sty.tr));
-    var lines = fdLines(fdClean(pl.text), rd.title), sw = ""; try { sw = fdWords(pl, FD_SPOTS); } catch (e) { sw = ""; }
-    // ESPN's line shows first on a play that has just arrived; Slate's own sentence takes its place 3 seconds later. Older plays show Slate's sentence right away.
-    var wcT = pl.wallclock ? Date.parse(pl.wallclock) : 0;  // only a play that really just happened waits; older plays uncovered by a filter or "Show more" read in Slate's words at once
-    if (sw && isNew && !FD_WD_AT[pid] && (!wcT || Date.now() - wcT < 120000)) FD_WD_AT[pid] = Date.now();
-    var swLeft = sw && FD_WD_AT[pid] ? 3000 - (Date.now() - FD_WD_AT[pid]) : 0, pxT = sw && (swLeft <= 0 || !lines.length) ? sw : lines.join(" · ");
-    if (pxT) { var px = el("div", "fd-px"), pxp = el("p", null, pxT); px.appendChild(pxp); card.appendChild(px);
-      if (sw && pxT !== sw) { pxp.style.transition = "opacity .25s ease"; setTimeout(function () { pxp.style.opacity = "0"; setTimeout(function () { pxp.textContent = sw; pxp.style.opacity = "1"; }, 260); }, swLeft); } }  /* 3.177.0 (DJ: "too many lines of text on each play"): the extra point, the fumble and the rest follow on the same line */
+    // Slate's sentence is made on the phone the moment the play lands, so it shows at once: no ESPN line first, nothing to swap, no card that jumps (DJ, Jan 1, 2027: "Still want to focus on speed")
+    var sw = ""; try { sw = fdWords(pl, FD_SPOTS); } catch (e) { sw = ""; }
+    if (!sw) sw = fdTidy(pl.text);
+    if (sw && sw.replace(/\.$/, "") !== rd.title) { var px = el("div", "fd-px"); px.appendChild(el("p", null, sw)); card.appendChild(px); }
     // 3.177.0 (DJ: compact them slightly): what the play meant and the fun line share one line. The fun line still comes in 3 seconds later, at the end.
     if (sty && sty.lines.length) card.appendChild(el("p", "fd-story", sty.lines.join(" · ")));
     var plw = el("div", "fd-pls"); rd.ps.forEach(function (o) { var psd = sideOf[o.P.tid] || "away", row = el("div", "fd-pl"); row.appendChild(fdJersey(g, psd, o.P)); var nmw = el("span", "fd-pn"); nmw.appendChild(el("b", null, fdShort(o.P))); var pos = fdPos(o.P, g.league); if (pos) nmw.appendChild(el("em", "fd-pos", pos)); var lnx = then && then(pid, o.P, o.k) || fdFzLine(pid, String(o.P.id || o.P.name || ""), fdLine(o.P, o.k)); if (lnx) nmw.appendChild(el("i", null, lnx)); row.appendChild(nmw); plw.appendChild(row); }); if (plw.firstChild) card.appendChild(plw);
@@ -771,6 +749,20 @@
   // A score never goes down, so the longest run of plays that agree is kept and the odd ones take the score before them. On the newest plays, more than a
   // conversion's points with no scoring play beside them wait until three plays agree. In a shootout ESPN's plays count the shootout, not the game:
   // they keep the game's score, and the count goes to pl.so ({ a, h }), counted from the goals. Done once per update (sum.trueN)
+  // ESPN re-posted a touchdown with a new id and only its extra point in the score: 0-1 instead of 0-7, and every play after it was 6 short until a field
+  // goal 10 minutes later put the 6 back (DJ, Iowa at Notre Dame, Jan 1, 2027). A touchdown worth 1 or 2 points gets its 6, and so does every play after it,
+  // up to the one where ESPN's own score makes up the 6. Once ESPN puts the touchdown itself right there is nothing to add. r6 is what ESPN sent, so going over the same plays again never adds twice.
+  function fdSix(P) {
+    ["awayScore", "homeScore"].forEach(function (k, i) {
+      var o = i ? "awayScore" : "homeScore", a = 0, b = 0, add = 0;
+      P.forEach(function (p) {
+        var R = p.r6 || (p.r6 = { awayScore: p.awayScore, homeScore: p.homeScore }), v = Number(R[k]) || 0, w = Number(R[o]) || 0, d = v - a, e = w - b, td = /touchdown/i.test((p.type || {}).text + " " + (p.scoringType || {}).name); a = v; b = w;
+        if (td && p.scoringPlay && (d === 1 || d === 2) && e <= 0) add += 6;
+        else if (add && d >= 6 && (e > 0 || !p.scoringPlay || d > (td ? 8 : 5))) add -= 6;
+        if (add) p[k] = v + add;
+      });
+    });
+  }
   function fdTrue(sum) {
     if (!sum) return sum; var dr = sum.drives || {}, ds = (dr.previous || []).concat(dr.current ? [dr.current] : []), foot = ds.length > 0, seen = {}, P = [], head = ((sum.header || {}).competitions || [])[0] || {};
     (foot ? [].concat.apply([], ds.map(function (d) { return d.plays || []; })) : sum.plays || []).forEach(function (p) { var id = p && (p.id || p.sequenceNumber); if (!id || p.awayScore == null || p.homeScore == null) return; if (seen[id]) { seen[id].push(p); return; } seen[id] = [p]; P.push(p); });
@@ -781,6 +773,7 @@
     if (hockey && reg) { var so = P.filter(function (p) { return per(p) > 4; }), gm = P.filter(function (p) { return per(p) <= 4; }), end = gm[gm.length - 1], c = { away: 0, home: 0 };
       if (so.length && end) { so.forEach(function (p) { var t = String((p.team || {}).id || ""), k = (head.competitors || []).filter(function (x) { return String((x.team || {}).id || "") === t; })[0]; if (k && /^goal$/i.test((p.type || {}).text || "")) c[k.homeAway]++; p.so = { a: c.away, h: c.home }; p.awayScore = end.awayScore; p.homeScore = end.homeScore; }); P = gm; } }
     var was = P.map(function (p) { return [p.awayScore, p.homeScore]; });
+    if (foot) fdSix(P);
     ["awayScore", "homeScore"].forEach(function (k) {
       var v = P.map(function (p) { return Number(p[k]) || 0; }); if (!v.some(function (n, i) { return i && n < v[i - 1]; })) return;
       var len = [], from = [], e = 0, i, j, b, ok = {}, last = 0; for (i = 0; i < v.length; i++) { b = -1; for (j = i - 1; j >= 0; j--) if (v[j] <= v[i] && (b < 0 || len[j] > len[b])) b = j; from[i] = b; len[i] = b < 0 ? 1 : len[b] + 1; if (len[i] >= len[e]) e = i; }
@@ -795,6 +788,7 @@
       if (all.length > 1) { var fit = all.filter(function (x) { return /miss|fail|block|no good/i.test(x) === (pts <= 6); }).pop(); t = t.replace(rx, "") + (fit || ""); }
       t = t.replace(/\b([A-Z][a-z]{0,2})\. (?=[A-Z])/g, "$1."); seen[p.id || p.sequenceNumber].forEach(function (q) { q.text = t; }); });   // "N. Bennett" -> "N.Bennett", the way every other play writes a name
     P.forEach(function (p, i) { if (was[i][0] !== p.awayScore || was[i][1] !== p.homeScore) seen[p.id || p.sequenceNumber].forEach(function (q) { q.awayScore = p.awayScore; q.homeScore = p.homeScore; }); });
+    if (foot) (sum.scoringPlays || []).forEach(function (q) { var p = (seen[q.id] || [])[0]; if (p) { q.awayScore = p.awayScore; q.homeScore = p.homeScore; } });
     return sum;
   }
   function fdSumScore(id, sum) {
@@ -858,10 +852,7 @@
     return bug;
   }
   // play tags (3.35.0), all from ESPN's play data: the most important first, three at most so a row stays readable
-  // Slate's own wording for a football play (DJ, Nov 28: ESPN's sentence first so the play is never held up, then "edited and made slate
-  // specific", clear, informative and fun). Built only from what ESPN's sentence says: who, where, how far, who made the stop. Nothing is
-  // guessed, so a sentence this can't read fully (a flag, a fumble, an older format) returns "" and the card keeps ESPN's cleaned-up line.
-  // College games send "#13 A.Simmons pass complete short left to #0 N.Montgomery caught at OKLA09, for 13 yards to the OKLA00 TOUCHDOWN".
+  // college play text has its own team codes (OKLA09); fdWords (144-play-words.js) needs the scoreboard's, voted from where each play ended
   function fdSpotMap(allPlays) {
     var votes = {}, map = {};
     allPlays.forEach(function (pl) { if (pl.isTurnover) return; var E = pl.end || {}, pm = /^([A-Z&]{1,6}) (\d{1,2})$/.exec(String(E.possessionText || "")), all = String(pl.text || "").match(/to the [A-Za-z&]{1,8} ?\d{1,2}\b/g);
@@ -870,166 +861,12 @@
     Object.keys(votes).forEach(function (k) { var best = "", n = 0; Object.keys(votes[k]).forEach(function (a) { if (votes[k][a] > n) { n = votes[k][a]; best = a; } }); map[k] = best; });
     return map;
   }
-  function fdWordsPick(pid, list) { var h = 0; String(pid).split("").forEach(function (c) { h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return list[h % list.length]; }
-  // The NFL's play sentences ("(Shotgun) J.Goff pass short right to A.St. Brown to DET 45 for 8 yards (T.Diggs).") in Slate's words (DJ, Nov 30:
-  // "nfl plays should get same treatment"). Same rules as the college version: only what the sentence says, and "" for anything not read in full.
-  function fdWordsNfl(pl) {
-    var pid = String(pl.id || pl.sequenceNumber || ""), t = fdClean(pl.text).replace(/\s+/g, " ").replace(/\bWAS (?=\d)/g, "WSH ").replace(/\bSt\. (?=[A-Z])/g, "St\u0001");
-    if (!t || /PENALTY|Penalty on|FUMBLES|MUFFS|Lateral|BLOCKED|TWO-POINT|REVERSED|Aborted|didn't try|onside|kneels|spiked|safety/i.test(t)) return "";
-    t = t.replace(/,? (?:Center|Holder)-[A-Z][a-z]{0,2}\.[A-Za-z'\-]+/g, "").replace(/\s*The (?:touchback|ball spot) was assisted by replay\.?/gi, "").replace(/\s*[A-Z]{2,4}-[A-Z][a-z]{0,2}\.[^.]*? was injured during the play\.?/g, "").trim();
-    var N = "[A-Z][a-z]{0,2}\\.((?:St\u0001)?[A-Z][A-Za-z'\\-]*(?: [A-Z][a-z]+)?)", SP = "((?:[A-Z]{2,4} )?-?\\d{1,2})", HOW = "(to|pushed out of bounds at|ran out of bounds at|pushed ob at|ran ob at)", GAIN = "(-?\\d+) yards?|no gain";
-    var nm = function (x) { return String(x || "").replace(/\u0001/g, ". ").trim(); };
-    var spot = function (s) { s = String(s || "").trim(); return /^50$/.test(s) ? "midfield" : s; };
-    var toThe = function (s) { s = spot(s); return s === "midfield" ? " to midfield" : " to the " + s; };
-    var atThe = function (s) { s = spot(s); return s === "midfield" ? " at midfield" : " at the " + s; };
-    var yd = function (n) { n = Math.abs(Number(n)); return n + (n === 1 ? " yard" : " yards"); };
-    var pick = function (list) { return fdWordsPick(pid, list); }, art = function (n) { return /^(8|11|18|8\d)$/.test(String(n)) ? "an" : "a"; };
-    var inEz = function (s) { return /-\d|(^| )0$/.test(String(s || "")); };
-    var S = pl.start || {}, E = pl.end || {}, td = /TOUCHDOWN/.test(t);
-    var first = !td && !pl.isTurnover && Number(S.down) > 0 && Number(E.down) === 1 && String((E.team || {}).id || "") === String((S.team || {}).id || "x");
-    var people = function (x) { var out = []; String(x || "").replace(new RegExp(N, "g"), function (_, n) { out.push(nm(n)); return _; }); return out; };
-    var stop = function (tk) { if (!tk.length) return ""; return tk.length === 1 ? " " + tk[0] + pick([" makes the tackle.", " makes the stop.", " brings him down."]) : " " + tk[0] + " and " + tk[1] + pick([" make the stop.", " bring him down.", " combine on the tackle."]); };
-    var tail = function (how, tk) { return (how && how !== "to" ? (/^pushed/.test(how) && tk.length ? " " + tk[0] + " pushes him out of bounds." : " Out of bounds.") : stop(tk)) + (first ? pick([" First down.", " Moves the chains.", " Fresh set of downs."]) : ""); };
-    var pat = function () { var k = new RegExp(N + " extra point is (GOOD|No Good|Blocked)", "i").exec(t); if (k) return /^good$/i.test(k[2]) ? " " + nm(k[1]) + " adds the extra point." : " " + nm(k[1]) + "'s extra point is " + (/block/i.test(k[2]) ? "blocked." : "no good.");
-      return fdPatEspn(pl); };
-    var side = function (depth, dir) { return depth === "deep" ? (dir === "middle" ? "deep over the middle" : "deep down the " + dir + " side") : (dir === "middle" ? "over the short middle" : "short to the " + dir); };
-    var m;
-    // a completed pass, or a touchdown pass
-    if ((m = new RegExp("^" + N + " pass (short|deep) (left|right|middle) to " + N + " for (\\d+) yards?, TOUCHDOWN").exec(t)))
-      return nm(m[1]) + " " + pick(["finds", "hits", "connects with", "throws to"]) + " " + nm(m[4]) + " " + side(m[2], m[3]) + " for " + art(m[5]) + " " + m[5] + "-yard touchdown." + pat();
-    if ((m = new RegExp("^" + N + " pass (short|deep) (left|right|middle) to " + N + " " + HOW + " " + SP + " for (?:" + GAIN + ")(?: \\(([^)]*)\\))?(?: \\[[^\\]]*\\])?\\.?$").exec(t))) {
-      var head = nm(m[1]) + " " + pick(["finds", "hits", "connects with", "throws to"]) + " " + nm(m[4]) + " " + side(m[2], m[3]), y = m[7] == null ? 0 : Number(m[7]), tk = people(m[8]);
-      return head + (y > 0 ? " for " + yd(y) + toThe(m[6]) + "." : y < 0 ? ", but it loses " + yd(y) + toThe(m[6]).replace(/^ to/, ", back to") + "." : " for no gain" + atThe(m[6]) + ".") + tail(m[5], tk);
-    }
-    if ((m = new RegExp("^" + N + " pass incomplete (short|deep) (left|right|middle)(?: to " + N + ")?(?: \\(([^)]*)\\))?(?: \\[([^\\]]*)\\])?\\.?$").exec(t))) {
-      var bu = people(m[5]), hu = people(m[6]);
-      return nm(m[1]) + "'s " + (m[2] === "deep" ? "deep ball" : "short throw") + (!m[3] ? "" : m[3] === "middle" ? " over the middle" : m[2] === "deep" ? " down the " + m[3] + " side" : " to the " + m[3]) + (m[4] ? " for " + nm(m[4]) : "") + pick([" falls incomplete.", " is incomplete.", " hits the turf."]) + (bu.length ? " " + bu[0] + pick([" breaks it up.", " gets a hand on it."]) : "") + (hu.length ? " " + hu[0] + " hurried the throw." : "");
-    }
-    // a run: "left end", "right tackle", "left guard", "up the middle", and a quarterback's scramble
-    var WAY = "(?:(left|right) (end|tackle|guard)|up the (middle))", way = function (a, b, c) { return c ? "up the middle" : b === "end" ? "around the " + a + " end" : b === "tackle" ? "off " + a + " tackle" : "behind the " + a + " guard"; };
-    if ((m = new RegExp("^" + N + "( scrambles)? " + WAY + " for (\\d+) yards?, TOUCHDOWN").exec(t)))
-      return nm(m[1]) + (m[2] ? " scrambles " : pick([" runs it in ", " takes it in ", " scores "])) + way(m[3], m[4], m[5]) + (m[2] ? " and scores" : "") + " from " + yd(m[6]) + " out. Touchdown." + pat();
-    if ((m = new RegExp("^" + N + "( scrambles)? " + WAY + " " + HOW + " " + SP + " for (?:" + GAIN + ")(?: \\(([^)]*)\\))?(?: \\[[^\\]]*\\])?\\.?$").exec(t))) {
-      var rb = nm(m[1]), w = way(m[3], m[4], m[5]), y2 = m[8] == null ? 0 : Number(m[8]), tk2 = people(m[9]);
-      if (y2 < 0) return rb + (m[2] ? " scrambles " + w + " and loses " + yd(y2) : pick([" is dropped for a loss of ", " is stopped behind the line, a loss of "]) + Math.abs(y2) + " on a run " + w) + toThe(m[7]).replace(/^ to/, ", back to") + "." + tail(m[6], tk2);
-      if (!y2) return rb + (m[2] ? " scrambles " + w + " for no gain." : pick([" is stopped for no gain ", " gets nothing "]) + w + ".") + tail(m[6], tk2);
-      return rb + (m[2] ? " scrambles " : y2 >= 15 ? pick([" breaks loose ", " breaks free "]) : pick([" runs ", " carries it ", " takes it "])) + w + " for " + yd(y2) + toThe(m[7]) + "." + tail(m[6], tk2);
-    }
-    if ((m = new RegExp("^" + N + " sacked (?:ob |out of bounds )?at " + SP + " for (-?\\d+) yards?(?: \\(([^)]*)\\))?(?: \\[[^\\]]*\\])?\\.?$").exec(t))) {
-      var q = nm(m[1]), ls = Math.abs(Number(m[3])), tk3 = people(m[4]), at = atThe(m[2]);
-      if (!ls) return tk3.length ? tk3[0] + " sacks " + q + at + " for no loss." : "";
-      return tk3.length === 1 ? tk3[0] + pick([" sacks ", " gets to ", " brings down "]) + q + " for a loss of " + ls + at + "." : tk3.length ? tk3[0] + " and " + tk3[1] + " share the sack of " + q + ", a loss of " + ls + at + "." : q + " is sacked for a loss of " + ls + at + ".";
-    }
-    if ((m = new RegExp("^" + N + " pass (short|deep) (left|right|middle)(?: intended for " + N + ")? INTERCEPTED by " + N + "(?: \\[[^\\]]*\\])?(?: \\([^)]*\\))? at " + SP + "\\.\\s*(.*)$").exec(t))) {
-      var df = nm(m[5]), s5 = df + pick([" intercepts ", " picks off "]) + nm(m[1]) + (inEz(m[6]) ? " in the end zone" : atThe(m[6])) + (m[4] ? ", on a throw meant for " + nm(m[4]) : ""), rest = m[7];
-      var r5 = new RegExp("^" + N + " " + HOW + " " + SP + " for (?:" + GAIN + ")(?: \\(([^)]*)\\))?(?: \\[[^\\]]*\\])?\\.?$").exec(rest), t5 = new RegExp("^" + N + " for (\\d+) yards?, TOUCHDOWN").exec(rest);
-      if (t5) return s5 + ". He takes it back " + yd(t5[2]) + " for a touchdown." + pat();
-      if (/^Touchback\.?$/i.test(rest)) return s5 + ". Touchback.";
-      if (r5) return s5 + "." + (r5[4] != null && Number(r5[4]) > 0 ? " He returns it " + yd(r5[4]) + toThe(r5[3]) + "." : "");
-      return rest ? "" : s5 + ".";
-    }
-    if ((m = new RegExp("^" + N + " punts (\\d+) yards to (?:" + SP + "|(end zone))(, Touchback|, fair catch by " + N + "|, downed by [A-Z]{2,4}(?:-" + N + ")?|, out of bounds)?\\.?\\s*(.*)$").exec(t))) {
-      var s6 = nm(m[1]) + " punts " + yd(m[2]) + (m[4] ? " into the end zone" : toThe(m[3])) + ".", ex = m[5] || "", rest6 = m[8];
-      if (/Touchback/.test(ex)) s6 += " Touchback."; else if (/fair catch/.test(ex)) s6 += " Fair catch by " + nm(m[6]) + "."; else if (/downed/.test(ex)) s6 += " Downed there" + (m[7] ? " by " + nm(m[7]) : "") + "."; else if (/out of bounds/.test(ex)) s6 += " Out of bounds.";
-      if (!rest6) return s6;
-      var r6 = new RegExp("^" + N + " " + HOW + " " + SP + " for (?:" + GAIN + ")(?: \\(([^)]*)\\))?(?: \\[[^\\]]*\\])?\\.?$").exec(rest6), t6 = new RegExp("^" + N + " for (\\d+) yards?, TOUCHDOWN").exec(rest6);
-      if (t6) return s6 + " " + nm(t6[1]) + " takes it back " + yd(t6[2]) + " for a touchdown." + pat();
-      if (!r6) return "";
-      return s6 + " " + nm(r6[1]) + (r6[4] != null && Number(r6[4]) > 0 ? " returns it " + yd(r6[4]) + toThe(r6[3]) + "." : r6[4] != null ? " loses " + yd(r6[4]) + " on the return." : " is stopped right there.") + (r6[2] !== "to" ? " Out of bounds." : stop(people(r6[5])));
-    }
-    if ((m = new RegExp("^" + N + " kicks (\\d+) yards from " + SP + " to (?:landing zone to )?(?:" + SP + "|(end zone))(, Touchback(?: to the " + SP + ")?)?\\.?\\s*(.*)$").exec(t))) {
-      var kk = nm(m[1]), rest7 = m[8];
-      if (m[6]) return rest7 ? "" : kk + pick(["'s kickoff is a touchback.", " kicks it deep for a touchback."]);
-      var r7 = new RegExp("^" + N + " " + HOW + " " + SP + " for (?:" + GAIN + ")(?: \\(([^)]*)\\))?(?: \\[[^\\]]*\\])?\\.?$").exec(rest7), t7 = new RegExp("^" + N + " for (\\d+) yards?, TOUCHDOWN").exec(rest7);
-      if (t7) return nm(t7[1]) + " takes " + kk + "'s kickoff back " + yd(t7[2]) + " for a touchdown." + pat();
-      if (!r7 || r7[4] == null) return "";
-      return kk + " kicks off " + yd(m[2]) + (m[5] || inEz(m[4]) ? " into the end zone" : toThe(m[4])) + ". " + nm(r7[1]) + " returns it " + yd(r7[4]) + toThe(r7[3]) + "." + (r7[2] !== "to" ? " Out of bounds." : stop(people(r7[5])));
-    }
-    if ((m = new RegExp("^" + N + " (\\d+) yard field goal is (GOOD|No Good)(?:, (Wide Right|Wide Left|Short|Hit (?:Right|Left) Upright|Hit Crossbar))?\\.?$").exec(t))) {
-      if (m[3] === "GOOD") return nm(m[1]) + pick([" is good from " + m[2] + " yards.", " knocks it through from " + m[2] + " yards.", "'s " + m[2] + "-yard field goal is good."]);
-      var why = m[4] ? (/^Wide/.test(m[4]) ? ", " + m[4].toLowerCase() : m[4] === "Short" ? ", short" : ", off the " + m[4].replace(/^Hit /, "").toLowerCase()) : "";
-      return nm(m[1]) + pick([" misses from " + m[2] + " yards", "'s " + m[2] + "-yard try is no good"]) + why + ".";
-    }
-    return "";
-  }
   // what happened after a touchdown (DJ, Dec 19: a Boise State touchdown card never said the two-point try failed). The play text is read first;
   // when its wording isn't one we know, ESPN's own pointAfterAttempt on the play says which try it was and whether it counted (value 0 = no points).
-  function fdPatTwo(who, pass, ok) { return who ? " " + who + (pass ? "'s two-point pass " : "'s two-point run ") + (ok ? "is good." : "fails.") : (ok ? " The two-point try is good." : " The two-point try fails."); }
   function fdPatEspn(pl) { var a = (pl && pl.pointAfterAttempt) || {}, tx = String(a.text || ""), ok = Number(a.value) > 0; if (!tx) return "";
-    if (/two|2pt|2-pt/i.test(tx)) return fdPatTwo("", false, ok);
+    if (/two|2pt|2-pt/i.test(tx)) return ok ? " The two-point try is good." : " The two-point try fails.";
     if (/extra|pat|kick/i.test(tx)) return ok ? " The extra point is good." : /block/i.test(tx) ? " The extra point is blocked." : " The extra point is no good.";
     return ""; }
-  function fdWords(pl, map) {
-    var raw = String(pl.text || "").replace(/\s+/g, " ").trim(), pid = String(pl.id || pl.sequenceNumber || "");
-    if (!/#\d+ [A-Z]/.test(raw)) { try { return fdWordsNfl(pl); } catch (e) { return ""; } }
-    if (!/#\d+ [A-Z]/.test(raw) || /PENALTY|NO PLAY|fumble|muffed|nullified|lateral|recovered|blocked|declined/i.test(raw)) return "";
-    var t = raw.replace(/^\(\d{1,2}:\d\d\)\s*/, "").replace(/^(?:No Huddle-Shotgun|No Huddle|Shotgun)\s+/i, "").replace(/\.?\s*#\d+ [^#]*? injured on the play/gi, "").replace(/\s*Timeout [A-Za-z&.' ]+, clock \d\d:\d\d/g, "").replace(/, ((?:Jr|Sr)\.?|II|III|IV)(?=[ ,;)]|$)/g, " $1");
-    var P = "#\\d+ (?:[A-Z][a-z]{0,2}\\.)?([A-Z][A-Za-z'\\-. ]*?)", SP = "([A-Za-z&]{1,8}) ?(\\d{1,2})";
-    var nm = function (x) { return String(x || "").trim().replace(/\s+(Jr|Sr)\.?$/, "").replace(/\s+(II|III|IV|V)$/, ""); };
-    var spot = function (tok, n) { n = Number(n); if (n === 50) return "midfield"; var a = map[String(tok).toUpperCase()]; return a ? a + " " + n : ""; };
-    var toThe = function (tok, n) { var s = spot(tok, n); return s ? (s === "midfield" ? " to midfield" : " to the " + s) : ""; };
-    var atThe = function (tok, n) { var s = spot(tok, n); return s ? (s === "midfield" ? " at midfield" : " at the " + s) : ""; };
-    var yd = function (n) { n = Number(n); return n + (n === 1 ? " yard" : " yards"); };
-    var pick = function (list) { return fdWordsPick(pid, list); };
-    var td = /TOUCHDOWN/.test(t), first = /1ST DOWN/i.test(t), oob = /, out of bounds/i.test(t);
-    // who made the stop: the last "(#7 D.Brooks; #8 J.Shaw)" that isn't the holder and snapper of a kick
-    var tk = [], tm0 = t.match(/\((#\d+ [^()]*)\)/g) || []; tm0.forEach(function (x) { if (/^\(H:/.test(x)) return; tk = []; x.replace(new RegExp(P + "(?=[;,)]|$)", "g"), function (_, n) { tk.push(nm(n)); return _; }); });
-    var stop = function (him) { if (!tk.length) return ""; return tk.length === 1 ? " " + tk[0] + pick([" makes the tackle.", " makes the stop.", " brings " + him + " down."]) : " " + tk[0] + " and " + tk[1] + pick([" make the stop.", " bring " + him + " down.", " combine on the tackle."]); };
-    var pat = function () { var k = new RegExp(P + " kick attempt (good|failed|no good|blocked)", "i").exec(t); if (k) return /good/i.test(k[2]) && !/no good/i.test(k[2]) ? " " + nm(k[1]) + " adds the extra point." : " " + nm(k[1]) + "'s extra point is " + (/block/i.test(k[2]) ? "blocked." : "no good.");
-      var two = new RegExp(P + " (pass|rush|run) attempt (good|succeeds|successful|failed|fails|no good)", "i").exec(t); if (two) return fdPatTwo(nm(two[1]), /pass/i.test(two[2]), /^(good|succeeds|successful)$/i.test(two[3]));
-      return fdPatEspn(pl); };
-    var tail = function (him) { return (oob ? " Out of bounds." : stop(him)) + (first && !td ? pick([" First down.", " Moves the chains.", " Fresh set of downs."]) : ""); };
-    var side = function (depth, dir) { if (!dir) return depth; dir = dir.toLowerCase(); return depth === "deep" ? (dir === "middle" ? "deep over the middle" : "deep down the " + dir + " side") : (dir === "middle" ? "over the short middle" : "short to the " + dir); };
-    var m;
-    if ((m = new RegExp("^" + P + " pass complete (short|deep)(?: (left|right|middle))? to " + P + "(?: caught at " + SP + ")?,* for (\\d+) yards?( loss)? to the " + SP).exec(t))) {
-      var qb = nm(m[1]), wr = nm(m[4]), y = Number(m[7]), loss = !!m[8], where = side(m[2], m[3]);
-      var head = qb + " " + pick(["finds", "hits", "connects with", "throws to"]) + " " + wr + " " + where;
-      if (td) return head + (Number(m[6]) === 0 ? " in the end zone." : atThe(m[5], m[6]) + ", and " + wr + pick([" takes it in.", " gets into the end zone.", " does the rest."])) + " " + (/^(8|11|18|8\d)$/.test(String(y)) ? "An " : "A ") + y + "-yard touchdown." + pat();
-      if (loss) return head + ", but it loses " + yd(y) + toThe(m[9], m[10]) + "." + tail("him");
-      if (!y) return head + " for no gain." + tail("him");
-      return head + " for " + yd(y) + toThe(m[9], m[10]) + "." + tail("him");
-    }
-    if ((m = new RegExp("^" + P + " pass incomplete (short|deep)(?: (left|right|middle))?(?: to " + P + ")?(?= thrown| broken| QB|,|$)").exec(t))) {
-      var q2 = nm(m[1]), w2 = m[4] ? nm(m[4]) : "", bu = new RegExp("broken up by " + P + "(?= QB|,|$)").exec(t), hu = new RegExp("QB hurried by " + P + "(?=,| broken|$)").exec(t);
-      return q2 + "'s " + (m[2] === "deep" ? "deep ball" : "short throw") + (!m[3] ? "" : m[3] === "middle" ? " over the middle" : m[2] === "deep" ? " down the " + m[3] + " side" : " to the " + m[3]) + (w2 ? " for " + w2 : "") + pick([" falls incomplete.", " is incomplete.", " hits the turf."]) + (bu ? " " + nm(bu[1]) + pick([" breaks it up.", " gets a hand on it."]) : "") + (hu ? " " + nm(hu[1]) + " hurried the throw." : "");
-    }
-    if ((m = new RegExp("^" + P + " pass incomplete, Spike").exec(t))) return nm(m[1]) + " spikes it to stop the clock.";
-    if ((m = new RegExp("^Kneel down by " + P + " at ").exec(t))) return nm(m[1]) + " takes a knee.";
-    if ((m = new RegExp("^" + P + " rush (left|right|middle) for (\\d+) yards?(?: (gain|loss))? to the " + SP).exec(t))) {
-      var rb = nm(m[1]), y3 = Number(m[3]), way = m[2] === "middle" ? "up the middle" : "to the " + m[2];
-      if (td) return rb + pick([" runs it in ", " takes it in ", " scores "]) + way + " from " + yd(y3) + " out. Touchdown." + pat();
-      if (m[4] === "loss" && y3) return rb + pick([" is dropped for a loss of ", " is stopped behind the line, a loss of "]) + y3 + " on a run " + way + toThe(m[5], m[6]).replace(/^ to/, ", back to") + "." + tail("him");
-      if (!y3) return rb + pick([" is stopped for no gain ", " gets nothing "]) + way + "." + tail("him");
-      return rb + (y3 >= 15 ? pick([" breaks loose ", " breaks free "]) : pick([" runs ", " carries it ", " takes it "])) + way + " for " + yd(y3) + toThe(m[5], m[6]) + "." + tail("him");
-    }
-    if ((m = new RegExp("^" + P + " sacked for loss of (\\d+) yards? to the " + SP).exec(t))) {
-      var q4 = nm(m[1]), ls = Number(m[2]), at4 = atThe(m[3], m[4]);
-      return tk.length === 1 ? tk[0] + pick([" sacks ", " gets to ", " brings down "]) + q4 + " for a loss of " + ls + at4 + "." : tk.length ? tk[0] + " and " + tk[1] + " share the sack of " + q4 + ", a loss of " + ls + at4 + "." : q4 + " is sacked for a loss of " + ls + at4 + ".";
-    }
-    if ((m = new RegExp("^" + P + " pass intercepted by " + P + " at " + SP).exec(t))) {
-      var q5 = nm(m[1]), df = nm(m[2]), rt = new RegExp(P + " return (\\d+) yards? to the " + SP).exec(t), bu5 = new RegExp("broken up by " + P + "(?= QB| #|,|$)").exec(t), hu5 = new RegExp("QB hurried by " + P + "(?= #|,| broken|$)").exec(t);
-      var s5 = df + pick([" intercepts ", " picks off "]) + q5 + (Number(m[4]) === 0 ? " in the end zone" : atThe(m[3], m[4]));
-      if (rt && Number(rt[2]) > 0) s5 += td ? " and takes it back " + yd(rt[2]) + " for a touchdown." + pat() : " and returns it " + yd(rt[2]) + toThe(rt[3], rt[4]) + ".";
-      else s5 += /Touchback/i.test(t) ? " for a touchback." : ".";
-      return s5 + (bu5 && nm(bu5[1]) !== df ? " " + nm(bu5[1]) + " got a hand on the pass." : "") + (hu5 ? " " + nm(hu5[1]) + " hurried the throw." : "");
-    }
-    if ((m = new RegExp("^" + P + " punt (\\d+) yards? to the " + SP).exec(t))) {
-      var s6 = nm(m[1]) + " punts " + yd(m[2]) + (Number(m[4]) === 0 ? " into the end zone" : toThe(m[3], m[4])) + ".", fc = new RegExp("fair catch by " + P + " at").exec(t), r6 = new RegExp(P + " return (-?\\d+) yards? to the " + SP).exec(t);
-      if (td) return "";
-      if (fc) s6 += " Fair catch by " + nm(fc[1]) + "."; else if (r6) s6 += " " + nm(r6[1]) + (Number(r6[2]) > 0 ? " returns it " + yd(r6[2]) + toThe(r6[3], r6[4]) + "." : " is stopped right there.") + stop("him"); else if (/Touchback/i.test(t)) s6 += " Touchback."; else if (oob) s6 += " Out of bounds."; else if (/downed/i.test(t)) s6 += " Downed there.";
-      return s6;
-    }
-    if ((m = new RegExp("^" + P + " kickoff (\\d+) yards? to the " + SP).exec(t))) {
-      var kk = nm(m[1]), r7 = new RegExp(P + " return (-?\\d+) yards? to the " + SP).exec(t), fc7 = new RegExp("fair catch by " + P + " at").exec(t);
-      if (/Touchback/i.test(t)) return kk + pick(["'s kickoff is a touchback.", " kicks it deep for a touchback."]);
-      if (td && r7) return r7 ? nm(r7[1]) + " takes " + kk + "'s kickoff back " + yd(r7[2]) + " for a touchdown." + pat() : "";
-      var s7 = kk + " kicks off " + yd(m[2]) + (Number(m[4]) === 0 ? " to the goal line" : toThe(m[3], m[4])) + ".";
-      if (fc7) s7 += " Fair catch by " + nm(fc7[1]) + "."; else if (r7) s7 += " " + nm(r7[1]) + " returns it " + yd(r7[2]) + toThe(r7[3], r7[4]) + "." + (oob ? " Out of bounds." : stop("him"));
-      return s7;
-    }
-    if ((m = new RegExp("^" + P + " field goal attempt from (\\d+) yards? (GOOD|NO GOOD)").exec(t))) return m[3] === "GOOD" ? nm(m[1]) + pick([" is good from " + m[2] + " yards.", " knocks it through from " + m[2] + " yards.", "'s " + m[2] + "-yard field goal is good."]) : nm(m[1]) + pick([" misses from " + m[2] + " yards.", "'s " + m[2] + "-yard try is no good."]);
-    return "";
-  }
   // ESPN sometimes files a touchdown under the plain play type for a while ("Pass Reception" with scoringType touchdown): DJ saw a touchdown
   // pass tagged "Stopped on 3rd". The type is put right once, here, so the headline, the tags and the story all read it as a touchdown.
   function fdNorm(allPlays) {
@@ -1038,7 +875,7 @@
     allPlays.forEach(function (pl) { var ty = String((pl.type || {}).text || ""); if (!pl.type || /Touchdown/i.test(ty) || String((pl.scoringType || {}).name || "").toLowerCase() !== "touchdown") return;
       pl.type.text = /^Pass Reception$/i.test(ty) ? "Passing Touchdown" : /^Rush$/i.test(ty) ? "Rushing Touchdown" : ty + " Touchdown"; });
   }
-  var FD_SPOTS = {}, FD_WD_AT = {};
+  var FD_SPOTS = {};
   function fdTags(allPlays, sum, g, sideOf) {
     fdNorm(allPlays); FD_SPOTS = fdSpotMap(allPlays);
     var out = {}, wpBy = {}, prevWp = null, pa = 0, ph = 0, ix = null;

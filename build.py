@@ -36,12 +36,12 @@ def one(text):  # a file's text without its final newline (the marker's own line
     return text[:-1] if text.endswith("\n") else text
 
 
-RECENT = 3  # release notes built into the page (3.254.5: was 40, ~23 KB); Settings > Release history loads the rest from /CHANGELOG.md when opened
+RECENT = 1  # release notes built into the page (3.254.5: was 40, ~23 KB; 4.67.0: was 3, to stay under the size budget); Settings > Release history loads the rest from /CHANGELOG.md when opened
 
 
-def recent(log):  # the changelog's opening lines and its newest entries (the whole file was 14% of the page, on every load)
+def recent(log):  # the changelog's newest entries (the whole file was 14% of the page, on every load)
     parts = re.split(r"(?m)^(?=## )", log)
-    return "".join(parts[:RECENT + 1])
+    return "".join(parts[1:RECENT + 1])  # not the opening lines: no page shows them
 
 
 PLAIN = False  # --plain: the app's code as written

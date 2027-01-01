@@ -2,6 +2,16 @@
 Last updated: Nov 16, 2026, 3.52.4 (checked by the basketball feed thread)
 Code: `src/app/145-live-feed.js` (shared page, football) and `src/app/146-live-feed-hoops.js` (basketball: `hpFeed` draws everything under the switcher; `feedBox` draws the box score for both sports), styles under "Live feed" in `src/styles/040-components.css`. Football and basketball.
 
+## 4.67.0: complete play sentences, a delay with corrections in (DJ, Jan 1, 2027)
+- `144-play-words.js` replaced `fdWords`/`fdWordsNfl`: it reads ESPN's text left to right, one rule per piece. A piece no rule knows means no sentence, and the card shows `fdTidy` (ESPN's own text, tidied). Never make a rule that skips text quietly.
+- Run `node scripts/plays_check.js <folder of ESPN summaries>` after any change there (`--show`, `--samples`). It compares names, yards, spots and results both ways without knowing the rules. 201 finals: 31,437 of 31,518 plays get a sentence, 0 mismatches; 81 odd ones show `fdTidy` (rules for the rarest wordings were left out for size).
+- Only the newest release note is built in now (`RECENT` in build.py); Settings loads the rest.
+- Left out on purpose: jersey numbers and the clock.
+- The sentence is made on the phone at once, so the 3-second swap from ESPN's line is gone (DJ was fine with a swap for speed; there is nothing to wait for).
+- `fdFresh` (145): with a delay on, a released football play takes the newest text, yards and end spot already collected. Not taken early: anything with a review, extra point or changed points.
+- `fdSix` (called by `fdTrue`): a touchdown worth 1 or 2 points in ESPN's play scores gets its 6, until ESPN's own score makes it up. Everything that reads play scores (banners, tags, story lines, win chance, scoring lists) gets the right ones. No change on 200 finals; `r6` keeps ESPN's number so a second pass never adds twice.
+- Other sports show ESPN's own sentence as it comes, so nothing is reworded there.
+
 ## 4.66.1: one button order in every sport (DJ, Jan 1, 2027)
 - DJ: "Make scoring button more accessible. Swap with box score. Make consistent across sports." Order: Box score (Lineup), Drives or Stats, Scoring (Big plays in basketball), Delay. `ffOrder` in `157-feed-filter.js` sorts the finished row, so a sport's own file just adds its buttons.
 - `fdScoringBtn` (146) is every sport's filter button. Soccer's and hockey's Key events is now Scoring: "Goals", or "Goals + key events" / "Goals + penalties" (`FD.scGoals`). Finished games there still open on all key events.
@@ -406,7 +416,6 @@ Also 3.81.3: `fdList` no longer pins the on-screen game first once a filter was 
 - 3.221.6 (same check, 3rd quarter): the `.fd-chip.on` in `.fd-top` repeated the score bar with the scoreboard's lagging clock; hidden in
   `097-panes.css`, and the strip goes away (bar spans the row) when no other chip is left. Field, win probability and Scoring filter were right.
 
-
 ## 3.232.5 (Dec 12): Box score open = box score first
 - DJ (folded Duo): "When I hit box score from this view, I want to see basically the whole box score without having to scroll very far."
 - `fdBxMode` in `145-live-feed.js` puts `fd-bxon` on `#view-feed` while the box score is open in the one-column feed (not the unfolded sideways
@@ -486,7 +495,6 @@ DJ picked all nine ideas from the Live feed ideas page (https://claude.ai/artifa
 - 3.291.1 Full-screen takeover off in every sport (DJ: "I no longer want the full screen popup with the tv graphics live"); fxTakeover removed in 3.293.1 (last in git at 3.293.0).
 - 3.291.3 Football box score adds Kicking (DJ: "Kicker not included in football box score"): BX_COMPACT.football.kicking FG/LONG/XP/PTS, top 2 by PTS, and FB_MAIN includes kicking so the full box shows it before the More button.
 - Open: none of the nine were seen on a phone yet; the nudge and takeover were checked by forcing them on in a local build.
-
 
 - 3.314.1 (DJ, Dec 27: "Move end of quarter summary outside of the current drive"): football end-of-period cards (`qEnd`, ESPN type End Period / End of ...) are drawn with no drive heading over them (`.fd-qend`). `head()` in renderFeed adds the heading just before a drive's first real play, and again ("Earlier in this drive") under a quarter break that split the drive.
 

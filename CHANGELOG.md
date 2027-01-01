@@ -6,6 +6,19 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.67.0 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+Football Live feed: every play's sentence now carries everything ESPN sent (DJ: "I like the regular text for plays but they need to be accurate and include all info received from espn play").
+- Added: shotgun and no huddle, catch spots, every tackler, holders and snappers, injuries and replay reviews.
+- Penalties, fumbles and blocked kicks read as sentences too.
+- Checked on 31,518 plays in 201 finished games. The few oddly written ones show ESPN's own text, tidied.
+- Fixed: a college touchdown taken away by replay could still read as a touchdown.
+- Left out: jersey numbers and the clock.
+- No more 3-second swap from ESPN's line.
+- With a delay on, plays come in with ESPN's corrections already made.
+- Fixed: Iowa at Notre Dame cards read "IOWA 0 ND 1" after the first touchdown. ESPN posted it with only the extra point counted, so every score was 6 short until the second quarter. Slate now adds the missing 6, and stops when ESPN fixes it.
+
 ## 4.66.1 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 

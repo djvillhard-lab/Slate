@@ -119,7 +119,7 @@
     if (!RK_BUSY[url]) { RK_BUSY[url] = rkFetch0(url); RK_BUSY[url].then(end, end); }
     return RK_BUSY[url];
   }
-  function rkFetch0(url) { return fetch(url, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; }).then(function (j) { return /\/summary\?event=/.test(url) ? bxStarterQB(bxGoneLeaders(fdBoxTd(j)), url) : j; }).then(function (j) { return dhIn(url, j); }); }  // 3.248.3: pregame leaders the team has released are dropped; 3.249.0: football's passing leader is the likely starting QB
+  function rkFetch0(url) { return fetch(url, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; }).then(function (j) { return /\/summary\?event=/.test(url) ? bxStarterQB(bxGoneLeaders(fdTrue(fdBoxTd(j))), url) : j; }).then(function (j) { return dhIn(url, j); }); }  // 3.248.3: pregame leaders the team has released are dropped; 3.249.0: football's passing leader is the likely starting QB
   function rkEtDay(iso, add) { return shiftDate(iso, add).replace(/-/g, ""); }
   function rkPollL(lg, force) {
     if (!window.SLATE_SELF || document.hidden) return;
