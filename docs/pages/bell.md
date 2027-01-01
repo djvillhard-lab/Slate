@@ -12,7 +12,7 @@ styles at the end of `styles/110-header-buttons.css`. Beside Search on every pag
 - Friend requests (Accept / No thanks) and new friends. Requests keep their banner too.
 - Make today's picks: same rules as the old banner (`dvNudge`), except that closing the banner doesn't hide it here (4.52.3). It appears once the day's list is out, about 6 AM Central; leaves once a pick is made or every game has started.
 - Yesterday's best plays: from when the set is out until the next one (`bpBell`, 294-best-plays.js). Everyone since Jan 1, 2027. Tapping opens the plays, or the ranking once you've ranked, which also marks it read.
-- Choose the Game of the day (4.77.0, DJ: "Make choose game of that day something for me in my alerts"): admin only (`gpBell`, 239-gotd-pick.js). One row while any day open in the
+- Game of the Day Picks (DJ's name for it, the same in every state, in the picker and in Settings; 4.77.0, DJ: "Make choose game of that day something for me in my alerts"): admin only (`gpBell`, 239-gotd-pick.js). One row while any day open in the
   picker has no pick, naming the days; a tap opens the picker on the first. It took the place of the slate banner and has no end date. It lights again only for a newly open day, or when a chosen
   game moves or is postponed (`gotdOpen` in `worker/gotd.js`, from `slates/moved`). Today counts until its Game of the day starts.
   With every open day picked the row stays, read, and lists the picks (4.78.1, DJ: "Game of the day selection not in my alerts": all three days were already picked, so the empty list looked broken). It is always in the list, and the only way in besides Settings (4.78.2, DJ: "make permanent in my alerts"). `bellPaint` asks for the picks.

@@ -954,7 +954,7 @@
       row("Try the new user setup", "See sign-up and the welcome exactly as a new person does, starting blank. Nothing is saved and your slate doesn't change.", "Try it", function () {
         if (window.slatePreviewSignup) window.slatePreviewSignup(function (nm) { wlStart(true, true, nm); }); else wlStart(true, true, "");
       });
-      row("Game of the day", "Pick it yourself for today and the next few days. Slate learns from what you choose.", "Pick", gpOpen);
+      row(GP_NAME, "Pick it yourself for today and the next few days. Slate learns from what you choose.", "Pick", gpOpen);
       var pb = el("div", "acct-people"); pb.id = "acct-people"; wrap.appendChild(pb);
     }
     slot.appendChild(wrap);

@@ -3,8 +3,8 @@
   // Hoping my edits or selections will help you going forward." Admin only, here and on the server (worker/gotd.js). The sheet lists
   // Slate's own pick and strong alternatives for today and the next three days (scripts/gotd.py), or every game that day. What he
   // picks, what Slate would have picked and his reason are kept. The bell asks while a day has no pick (gpBell),
-  // and Settings > Account > Game of the day always opens the sheet.
-  var GP_TAGS = ["More at stake", "Better teams", "Rivalry", "Bigger names", "Star players", "Bigger sport", "One of my teams"];  // the same list as worker/gotd.js
+  // and Settings > Account > Game of the Day Picks always opens the sheet.
+  var GP_NAME = "Game of the Day Picks", GP_TAGS = ["More at stake", "Better teams", "Rivalry", "Bigger names", "Star players", "Bigger sport", "One of my teams"];  // the same list as worker/gotd.js
   var gp = { d: null, day: "", id: "", tags: {}, note: "", all: false, q: "", busy: false, err: "" };
   // the alert in the bell (4.77.0, DJ, Jan 1, 2027: "Make choose game of that day something for me in my alerts"), in place of the banner that
   // used to sit on the slate: one row while a day that can be picked has no pick, however many days. Only an admin is ever asked for.
@@ -18,11 +18,11 @@
     // every open day has a pick: the row stays, read, with what was chosen and the way to change it (DJ, Jan 1: "Game of the day selection not in my alerts")
     if (!o.length) {
       var ks = Object.keys(ps).filter(function (k) { return k > t || (k === t && gp.lock && gp.lock.day === t && gp.lock.at > Date.now()); }).sort();
-      return { done: true, t: ks.length ? "Your Game of the day picks" : "Choose the Game of the day", s: ks.length ? ks.map(function (k) { var n = gpDayName(k); return (/^To/.test(n) ? n : fmtDate(k, { weekday: "long" })) + ": " + ps[k].name; }).join("\n") + "\nTap to change one." : "Tap to see the next few days.", go: function () { gpOpen(ks[0]); } };
+      return { done: true, t: GP_NAME, s: ks.length ? ks.map(function (k) { var n = gpDayName(k); return (/^To/.test(n) ? n : fmtDate(k, { weekday: "long" })) + ": " + ps[k].name; }).join("\n") + "\nTap to change one." : "Tap to see the next few days.", go: function () { gpOpen(ks[0]); } };
     }
     var w = o.filter(function (x) { return x.was; })[0], d = (w || o[0]).day, nm = gpDayName(d);
-    return { tokens: o.map(function (x) { return x.day + (x.was ? ":" + x.was.id : ""); }), t: o.length === 1 ? "Choose " + (/^To/.test(nm) ? nm.toLowerCase() : fmtDate(d, { weekday: "long" })) + "'s Game of the day" : "Choose the Game of the day",
-      s: w ? "Your pick for " + (/^To/.test(nm) ? nm.toLowerCase() : nm) + ", " + w.was.name + ", moved or was postponed." + (o.length > 1 ? " " + o.length + " days to choose." : "") : o.length === 1 ? "Keep Slate's choice or make your own." : "For " + o.map(function (x) { var n = gpDayName(x.day); return /^To/.test(n) ? n.toLowerCase() : fmtDate(x.day, { weekday: "long" }); }).join(", ").replace(/, ([^,]*)$/, " and $1") + ".",
+    return { tokens: o.map(function (x) { return x.day + (x.was ? ":" + x.was.id : ""); }), t: GP_NAME,
+      s: w ? "Your pick for " + (/^To/.test(nm) ? nm.toLowerCase() : nm) + ", " + w.was.name + ", moved or was postponed." + (o.length > 1 ? " " + o.length + " days to choose." : "") : o.length === 1 ? "Choose " + (/^To/.test(nm) ? nm.toLowerCase() : fmtDate(d, { weekday: "long" })) + "'s game, or keep Slate's." : "To choose: " + o.map(function (x) { var n = gpDayName(x.day); return /^To/.test(n) ? n.toLowerCase() : fmtDate(x.day, { weekday: "long" }); }).join(", ").replace(/, ([^,]*)$/, " and $1") + ".",
       go: function () { gpOpen(d); } };
   }
   // asked whenever the bell is drawn (bellPaint), at most every 30 minutes; a failed ask waits a minute
@@ -113,7 +113,7 @@
     var bd = $("sheet-gotd");
     if (!bd) {
       bd = el("div", "sheet-backdrop"); bd.id = "sheet-gotd"; bd.setAttribute("role", "dialog"); bd.setAttribute("aria-modal", "true"); bd.setAttribute("aria-labelledby", "gp-title");
-      var sh = el("div", "sheet ssg-sheet"), h = el("div", "ssg-head"), t = el("h3", null, "Game of the day"), x = el("button", "ssg-x", "Close"), ds = el("div", "frd-chips gp-days"); t.id = "gp-title"; x.type = "button"; ds.setAttribute("role", "tablist");
+      var sh = el("div", "sheet ssg-sheet"), h = el("div", "ssg-head"), t = el("h3", null, GP_NAME), x = el("button", "ssg-x", "Close"), ds = el("div", "frd-chips gp-days"); t.id = "gp-title"; x.type = "button"; ds.setAttribute("role", "tablist");
       x.addEventListener("click", gpClose); bd.addEventListener("click", function (e) { if (e.target === bd) gpClose(); }); document.addEventListener("keydown", function (e) { if (e.key === "Escape") gpClose(); });
       h.appendChild(t); h.appendChild(x); sh.appendChild(h); sh.appendChild(ds); sh.appendChild(el("div", "ssg-list gp-list")); sh.appendChild(el("div", "gp-foot")); bd.appendChild(sh); document.body.appendChild(bd);
     }
