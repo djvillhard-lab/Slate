@@ -6,3 +6,4 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
+| DJ | shared: build.py (smaller download, shorter names) | `build.py`, `scripts/shorten.js` (new), `scripts/terser.min.js` (new), `styles/040-components.css` (unused rules) | 2027-01-01 19:29 |
