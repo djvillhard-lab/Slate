@@ -15,13 +15,13 @@ styles at the end of `styles/110-header-buttons.css`. Beside Search on every pag
 - New iPhone version: stays until updated, even if its banner was closed (`#app-upd` `data-up`). Keeps its banner.
 - App tour: until taken.
 - Release notes (called "What's new in Slate" until 4.57.2): one row, always there (DJ: "Make what's new just one alert and selecting opens the release notes"). It opens the sheet's second
-  page, Release notes: the `BELL_NEWS` lines by day, in plain words, with a link to the full history in Settings. A new line makes the row unread again.
+  page, Release notes: the `BELL_NEWS` lines by day, in plain words, with a link to the full history in Settings. It never alerts: no light, count or ring for anyone (4.60.1, DJ: "Release notes is alerting me. Don't do that for me or any users"). Its second line names the latest entry.
 - Notes from DJ: a row each.
 - Settings is a gear at the top of the list (DJ), Send feedback a link at the bottom.
 Score alerts are left out on purpose, so games don't bury messages. DJ's own Game of the day pick is still a banner (only he sees it).
 
 **Adding to What's new:** one line in `BELL_NEWS`, newest first, for a new feature everyone can use. Not fixes: on Dec 31 there
-were dozens of releases, and a bell that is always lit gets ignored. A note from DJ: same list with `dj: 1`; he asks for it in chat.
+were dozens of releases. An entry doesn't light the bell. A note from DJ: same list with `dj: 1`; he asks for it in chat.
 
 **When something is unread** (4.57.1, DJ: "make it more obvious with a ring animation, lighting up"): the bell fills with the accent, glows and
 shows the number (9+ at most). It rings once (`bellRing`) when Slate opens, when a new message comes in, and on coming back after 15 minutes; never on a
@@ -29,7 +29,7 @@ loop, and with Reduce Motion it only lights up. Both pages of the open Duo ring.
 
 **How it works:** tapping a message reads it, Mark all read reads the rest, and the bell goes dark when nothing is unread (DJ: "Ensure users can
 read their alerts and remove the red dot icon"). Opening the list alone reads nothing. The Friends button's dot goes with its ask. What was read is kept on the phone (`slate-bell`), so a second phone shows
-its own dot. Messages leave after 30 days. Only the best plays are fetched for it (at most every 10 minutes). Someone new gets the release notes row already read, so no light, count or ring (4.57.2, DJ: "don't alert new users of it"; `bellCaughtUp`, called when setup closes). The first entry after they join is their first alert.
+its own dot. Messages leave after 30 days. Only the best plays are fetched for it (at most every 10 minutes).
 No bell (Classic menu, old app builds, Simple mode, not logged in): the gear and the old banners, as before.
 
 **Check it:** `shots.py lineup --readonly --frd-demo --app 4.41.1 --page-clock --eval "document.querySelector('#btn-bell').click()"`.
