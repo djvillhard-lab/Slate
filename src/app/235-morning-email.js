@@ -46,45 +46,6 @@
   function meLoad() {
     if (!slatePass()) { meDraw(); return; }
     meCall({ action: "get" }).then(function (j) { meInfo.loaded = true; meInfo.p = j.prefs; meDraw(); }, function () { meInfo.loaded = true; meDraw(); });
-    if (state.isOwner) meCall({ action: "family" }).then(function (j) { meFamily(j.people || []); }, function () {});
-  }
-  // DJ only (3.67.2): turn the morning email on for Drew or Doug. It's saved in their own settings, so what they change in
-  // their Settings wins from then on.
-  function meFamily(list) {
-    var box = $("me-fam"); if (!box) { box = el("div"); box.id = "me-fam"; $("me-set").appendChild(box); }
-    box.textContent = ""; if (!list.length) return;
-    var hd = el("div", "optrow col"); var hw = el("div"); hw.appendChild(el("b", null, "Family")); hw.appendChild(el("span", null, "Turn it on for someone else. It goes in their own Settings, so they can change it.")); hd.appendChild(hw); box.appendChild(hd);
-    list.forEach(function (u) {
-      var save = function (patch, msg) {
-        patch.action = "save"; patch.for = u.id; if (!u.tz) patch.tz = "America/Chicago";
-        meCall(patch).then(function (j) { var q = j.prefs || {}; u.on = q.on; u.email = q.email; u.pending = q.pending; u.time = q.time; u.tz = q.tz; u.err = q.err; u.sentAt = q.sentAt; draw(); if (patch.email && q.pending) toast(u.name + " needs to confirm: Slate sent them an email"); else if (msg) toast(msg); }, function (e) { draw(); toast(e.message); });
-      };
-      var row = el("div", "optrow"), tx = el("div"), nm = el("b", null, u.name), st = el("span"); tx.appendChild(nm); tx.appendChild(st); row.appendChild(tx);
-      var sw = el("button", "switch"); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-label", "Morning email for " + u.name); sw.appendChild(el("span", "knob")); row.appendChild(sw);
-      var er = el("div", "optrow col"), inp = el("input", "field"); inp.type = "email"; inp.setAttribute("inputmode", "email"); inp.setAttribute("autocapitalize", "off"); inp.spellcheck = false;
-      inp.placeholder = u.name + "'s email"; inp.setAttribute("aria-label", u.name + "'s email address"); inp.style.cssText = "width:100%;box-sizing:border-box;margin-top:0"; er.appendChild(inp);
-      var tr = el("div", "optrow"), tl = el("div"); tl.appendChild(el("b", null, "Arrives at")); tr.appendChild(tl);
-      var sel = el("select", "sel"); sel.setAttribute("aria-label", u.name + "'s email time");
-      for (var m = 4 * 60; m <= 12 * 60; m += 30) { var v = ("0" + Math.floor(m / 60)).slice(-2) + ":" + ("0" + m % 60).slice(-2), o = el("option", "", meClock(v)); o.value = v; sel.appendChild(o); }
-      tr.appendChild(sel);
-      function draw() {
-        sw.setAttribute("aria-checked", u.on ? "true" : "false");
-        if (document.activeElement !== inp) inp.value = u.email || "";
-        sel.value = u.time || "06:00";
-        // 3.174.2: a send that keeps failing shows here, so DJ sees it the same day (Nov 19-26, 2026 went unnoticed)
-        var last = u.sentAt ? ". Last sent " + new Date(u.sentAt).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" }) : "";
-        st.textContent = u.pending ? "Waiting for " + u.name + " to confirm " + u.email : u.on && u.err ? "On, but the last one didn't send: " + u.err + last : u.on ? "On: every day at " + meClock(u.time || "06:00") + (u.tz ? ", " + meTzName(u.tz) : "") : "Off";
-      }
-      sw.addEventListener("click", function () {
-        var on = sw.getAttribute("aria-checked") !== "true", em = inp.value.trim();
-        if (on && !em) { toast("Add " + u.name + "'s email address first."); inp.focus(); return; }
-        var patch = { on: on, time: sel.value }; if (em !== (u.email || "")) patch.email = em;
-        save(patch, on ? "Morning email on for " + u.name : "Morning email off for " + u.name);
-      });
-      inp.addEventListener("change", function () { var em = inp.value.trim(); if (em !== (u.email || "")) save({ email: em }, em ? "Saved " + u.name + "'s email" : "Morning email off for " + u.name); });
-      sel.addEventListener("change", function () { save({ time: sel.value }, u.name + "'s arrives at " + meClock(sel.value)); });
-      box.appendChild(row); box.appendChild(er); box.appendChild(tr); draw();
-    });
   }
   (function () {
     var sel = $("me-time"); if (!sel) return;
@@ -108,20 +69,6 @@
       meCall({ action: "test", look: meLook() }).then(function () { b.textContent = "Send"; b.disabled = false; toast("On its way. It takes a minute or two while Slate writes yesterday's recaps."); },
         function (e) { b.textContent = "Send"; b.disabled = false; toast(e.message); });
     });
-    // DJ's set-up link for someone else (3.62.1): #mail-for=<id>&email=<address>&at=06:00. It's kept for this tab until
-    // a passcode is in (the log-in page may come first), then saved once on the server under that person's own settings.
-    try {
-      var mh = /[#&]mail-for=([a-z0-9-]{2,40})&email=([^&]+)&at=(\d\d:\d\d)/.exec(location.hash);
-      if (mh) { sessionStorage.setItem("slate-mail-for", JSON.stringify({ id: mh[1], email: decodeURIComponent(mh[2]), at: mh[3] })); history.replaceState(null, "", location.pathname + location.search); }
-    } catch (e) {}
-    var mfTries = 0, mfT = setInterval(function () {
-      var job = null; try { job = JSON.parse(sessionStorage.getItem("slate-mail-for") || "null"); } catch (e) {}
-      if (!job || ++mfTries > 300) { clearInterval(mfT); return; }
-      if (!slatePass()) return;
-      clearInterval(mfT); try { sessionStorage.removeItem("slate-mail-for"); } catch (e) {}
-      meCall({ action: "save", for: job.id, email: job.email, on: true, time: job.at, tz: "America/Chicago" })
-        .then(function (j) { toast("Morning email is on for " + (j.prefs && j.prefs.email ? j.prefs.email : job.id) + " at " + meClock(job.at)); }, function (e) { toast(e.message); });
-    }, 2000);
     // load when Settings opens
     var view = $("view-settings"), seen = false;
     var check = function () { if (view.hidden) { seen = false; return; } if (!seen) { seen = true; meLoad(); } };

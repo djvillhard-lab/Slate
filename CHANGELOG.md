@@ -6,6 +6,14 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.44.1 (Dec 31, 2026)
+TestFlight: 4.41.1, no new build (web only)
+
+What's new: Settings no longer has controls for other people's morning emails (DJ: "Remove all the 'send email to other user' stuff in settings").
+- Settings > Alerts and email: the Family list is gone, with everyone's switch, address and time. Your own morning email stays.
+- The old set-up link for someone else is gone too, and Slate's server now refuses to change another person's email.
+- Anyone already getting a morning email still gets it, and changes it in their own Settings.
+
 ## 4.44.0 (Dec 31, 2026)
 TestFlight: 4.41.1, no new build (web only)
 

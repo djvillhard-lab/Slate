@@ -22,10 +22,12 @@ Each person can get their own slate by email every morning (3.55.0). Asked by DJ
 
 ## 3.67.1
 - Subject: "Today's Slate, Mon, Nov 17: <first game> and N more" (DJ).
-- DJ-only set-up for someone else: `/api/morning-email` takes `for: <registry id>` (get and save only, DJ's passcode). The app reads a link `#mail-for=<id>&email=<address>&at=06:00`, keeps it for the tab until a passcode is in, then saves it once. It lands in that person's own settings (Doug = `dad`, set up for 6:00 AM Central on Nov 17).
 
-## 3.67.2
-- DJ's Family list in Settings → Morning email (`state.isOwner` only): `/api/morning-email` action `family` (DJ only) lists everyone in users/registry but DJ and `tester`, with their on/time/address; saves go through `save` with `for`. The set-up link (#mail-for=) still works but needs the passcode in Safari, so the Family list is the way.
+## 4.44.1: nobody sets up someone else's email (DJ, Dec 31, 2026)
+- DJ: "Remove all the 'send email to other user' stuff in settings". Gone: his Family list (3.67.2), the `#mail-for=` set-up link (3.62.1), the server's `family` action and saving with `for`.
+- The server still refuses a `for` that isn't your own id: a phone on an older page would otherwise save that address as DJ's own.
+- Emails already on keep going: each person's settings live under their own id in `mail/schedule`, and they change them in their own Settings.
+- A failing send no longer shows on DJ's page. The person sees it in their Settings; Claude checks with the `status` action below.
 
 ## Open
 - Ideas: The Athletic newsletters under the slate, Claude preview lines when already written (free), links into the iPhone app instead of Safari.
@@ -60,7 +62,6 @@ The Morning email controls moved from the Settings main page to their own sub-pa
 ## 3.174.2: emails stopped Nov 20-26 (fixed Nov 26)
 - Cause: `worker/slate-kit.js` was stale. Slate rules for golf and F1 (3.119.1, Nov 19) made `normRules` read `EV_RULES`, which the kit didn't copy, so `buildEmail` threw "EV_RULES is not defined" for anyone with those rules (Drew, Dad). Three fails a day, then `last` was set and nothing more. Test account and DJ (no sports rules) still worked, so it went unnoticed.
 - Fix: `email_kit.py` copies `EV_RULES` and `homeFirst`, and now runs the new kit in Node with every rule option on every league before writing it; a kit that throws is never written. `build.py` runs `email_kit.py` on every build, so the copy can't go stale again.
-- DJ's Family list shows "On, but the last one didn't send: <reason>. Last sent <day>".
 - Claude can check everyone's state without addresses: POST `/api/morning-email` `{action: "status", key: <feedback reader key>}` (on, time, last, sentAt, err, note, fails, whether the address unseals, whether they're in today's alertsets).
 - 3.175.1: the email, confirm and expired-link pages say Settings > Alerts and email (Settings reorganized in 3.175.0).
 - 3.177.2 (Nov 27): Drew's 8 AM email (53 games) died mid-build in the shared minute cron with no error saved (`sending` stuck, no `stage`), while the same build took 0.7 s and 64 fetches through /api. The morning email now runs alone on a second cron, `*/2 * * * *` (wrangler.jsonc; index.js scheduled() branches on event.cron). `stage` in the doc records when a build finished; `status` with `build: <id>` builds without sending and counts fetches.

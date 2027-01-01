@@ -575,23 +575,9 @@ export async function morningStatus(env, p) {
 // ---------- Settings: POST /api/morning-email// ---------- Settings: POST /api/morning-email {pass, action: "get" | "save" | "test" | "preview", ...} ----------
 const EMAIL = /^[^\s@<>()"',;:]{1,64}@[A-Za-z0-9.-]{1,180}\.[A-Za-z]{2,24}$/;
 export async function morningApi(env, me, p) {
-  // DJ's Family list (3.67.2): everyone else's morning email, to turn it on for them
-  if (p.action === "family") {
-    if (me.id !== "dj") return { error: "Only DJ can see this." };
-    const docs = await getDocs(env, ["users/registry", DOC]), reg = (docs["users/registry"] || {}).users || {}, ppl = ((docs[DOC] || {}).people) || {};
-    const list = Object.values(reg).filter((u) => u && u.id && u.id !== "dj" && u.id !== "tester").sort((a, b) => String(a.name || a.id).localeCompare(String(b.name || b.id)));
-    const out = [];
-    for (const u of list) { const x = ppl[u.id] || {}; out.push({ id: u.id, name: u.name || u.id, on: !!x.on, time: x.time || "06:00", email: (await pendingEmail(env, x)) || await unseal(env, x.email), pending: !!(await pendingEmail(env, x)), tz: x.tz || "", err: x.err || "", sentAt: x.sentAt || "" }); }
-    return { ok: true, people: out };
-  }
-  // DJ can set it up for someone else in the family ({for: "<their id>"}); they see it and change it in their own Settings
-  if (p.for !== undefined && p.for !== me.id) {
-    if (me.id !== "dj") return { error: "Only DJ can set this up for someone else." };
-    if (!["get", "save"].includes(p.action)) return { error: "bad request" };
-    const reg = (await getDocs(env, ["users/registry"]))["users/registry"] || {}, u = Object.values(reg.users || {}).find((x) => x && x.id === String(p.for));
-    if (!u) return { error: "No one with that id." };
-    me = { id: u.id, name: u.name || u.id }; delete p.look;  // their email is drawn in their own look, once they save from their phone
-  }
+  // everyone sets only their own email (DJ, Dec 31, 2026). A phone still on an older page may send "for": refuse it, so
+  // someone else's address is never saved as your own.
+  if (p.for !== undefined && p.for !== me.id) return { error: "Each person sets their own morning email in their Settings." };
   const doc = (await getDocs(env, [DOC]))[DOC] || {}, cur = (doc.people || {})[me.id] || {};
   const view = async (x) => ({ on: !!x.on, time: x.time || "07:00", tz: x.tz || "", lines: !!x.lines, email: (await pendingEmail(env, x)) || await unseal(env, x.email), pending: !!(await pendingEmail(env, x)), last: x.last || "",
     sentAt: x.sentAt || "", err: x.err || "", note: x.note || "", ready: gmailReady(env), testing: !!(x.testAt && Date.now() - Date.parse(x.testAt) < 15 * 60000) });
