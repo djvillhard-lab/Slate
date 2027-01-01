@@ -133,11 +133,11 @@
             if (fg[1] >= 9 && fg[0] / fg[1] <= 0.2) add("cold|" + id + "|" + Math.floor(fg[1] / 3), 24 + fg[1], -1, nm + " is " + fg.join("-") + " from the field", { player: nm, team: t.abbr, line: pts + " pts, " + fg.join("-") + " FG" });
           } else if (sport === "football") {
             var yds = hlNum(s2.YDS), td = hlNum(s2.TD);
-            if (tFor && yds > 0 && /^(passing|rushing|receiving)$/.test(gname)) { var tdT = td ? " and " + (td === 1 ? "a TD" : td + " TD") : "";
+            if (tFor && yds > 0 && /^(passing|rushing|receiving)$/.test(gname)) { var tdK = gname === "rushing" ? " rush TD" : gname === "receiving" ? " rec TD" : " TD", tdT = td ? " and " + (td === 1 ? "a" : td) + tdK : "";
               best(tkey, gname === "passing" ? yds * 0.5 + td * 20 - hlNum(s2.INT) * 10 : yds + td * 20, nm + (done ? " had " : " has ") + yds + " " + gname + " yds" + tdT + tFor, id); }
             if (gname === "passing" && (yds >= 275 || td >= 3)) add("pass|" + id + "|" + Math.floor(yds / 50) + td, yds / 8 + td * 8, 1, nm + " " + yds + " passing yds, " + td + " TD", { player: nm, line: (s2["C/ATT"] || "") + ", " + yds + " yds, " + td + " TD, " + (s2.INT || 0) + " INT" });
             if (gname === "passing" && hlNum(s2.INT) >= 3) add("int|" + id + "|" + s2.INT, 40, -1, nm + " has thrown " + s2.INT + " interceptions", { player: nm, line: s2.INT + " INT" });
-            if ((gname === "rushing" || gname === "receiving") && (yds >= 125 || td >= 2)) add(gname + "|" + id + "|" + Math.floor(yds / 25) + td, yds / 5 + td * 8, 1, nm + " " + yds + " " + (gname === "rushing" ? "rushing" : "receiving") + " yds" + (td ? ", " + td + " TD" : ""), { player: nm, line: yds + " yds, " + td + " TD" });
+            if ((gname === "rushing" || gname === "receiving") && (yds >= 125 || td >= 2)) add(gname + "|" + id + "|" + Math.floor(yds / 25) + td, yds / 5 + td * 8, 1, nm + " " + yds + " " + (gname === "rushing" ? "rushing" : "receiving") + " yds" + (td ? ", " + td + (gname === "rushing" ? " rush TD" : " rec TD") : ""), { player: nm, line: yds + " yds, " + td + (gname === "rushing" ? " rush TD" : " rec TD") });
           } else if (sport === "baseball") {
             if (tFor && (gname || String(grp.type || "").toLowerCase()) === "batting") { var hh = hlNum(s2.H), ab = hlNum(s2.AB), hr = hlNum(s2.HR), rbi = hlNum(s2.RBI);
               if (hh >= 1) best(tkey, hh * 10 + hr * 25 + rbi * 8, nm + (done ? " went " : " is ") + hh + "-for-" + ab + (hr ? ", " + (hr === 1 ? "a HR" : hr + " HR") : "") + (rbi ? ", " + rbi + " RBI" : "") + tFor, id); }
@@ -169,7 +169,7 @@
         var x = (l.leaders || [])[0] || {}, n = (x.athlete || {}).displayName, d = String(x.displayValue || ""), v = hlNum(d), m = /^(passing|rushing|receiving)Yards$/.exec(l.name || ""); if (!n) return;
         if (sport === "bball" && l.name === "points" && v > 0 && v <= T.score) { var f = /(\d+)\/(\d+) FG/.exec(x.summary || ""); best(i, v, n + " had " + v + " pts" + (f ? " (" + f[1] + "-" + f[2] + " FG)" : "") + " for " + T.abbr); }
         if (sport === "football" && m) { var y = hlNum((/(\d+) YDS/.exec(d) || [])[1]), td = hlNum((/(\d+) TD/.exec(d) || [])[1]);
-          if (y > 0) best(i, (m[1] === "passing" ? y * 0.5 : y) + td * 20, n + " had " + y + " " + m[1] + " yds" + (td ? " and " + (td === 1 ? "a TD" : td + " TD") : "") + " for " + T.abbr); }
+          if (y > 0) best(i, (m[1] === "passing" ? y * 0.5 : y) + td * 20, n + " had " + y + " " + m[1] + " yds" + (td ? " and " + (td === 1 ? "a" : td) + (m[1] === "rushing" ? " rush TD" : m[1] === "receiving" ? " rec TD" : " TD") : "") + " for " + T.abbr); }
       });
     });
     // hockey: who scored, multi-point nights, the shots and the power play (no score or clock in the line)
@@ -581,7 +581,7 @@
     var pcomp = function (x) { var m = /^([A-Z][^;]*?) (?:had|has) (\d[^;]*)$/.exec(x) || /^([A-Z][^;]*?) averages ([\d.]+ (?:points|rebounds|assists)(?: and [\d.]+ (?:rebounds|assists))?)$/.exec(x); if (!m) return x;
       // 3.292.0: "averages 17.8 points and 8.7 rebounds" reads "17.8 ppg, 8.7 rpg"
       var st = m[2].replace(/ points\b/, " ppg").replace(/ rebounds$/, " rpg").replace(/ assists$/, " apg").replace(/\bpassing yds\b/g, "pass yds").replace(/\brushing yds\b/g, "rush yds").replace(/\breceiving yds\b/g, "rec yds")
-        .replace(/\b(\d+) TD passes\b/g, "$1 pass TD").replace(/\ba TD\b/g, "1 TD").replace(/,? and /g, ", ");
+        .replace(/\b(\d+) TD passes\b/g, "$1 pass TD").replace(/\ba ((?:rush |rec )?TD)\b/g, "1 $1").replace(/,? and /g, ", ");
       return m[1] + " " + st; };
     // 3.298.1 (DJ: "Would like one liners to stick to one line as much as possible"): in a team's row a player goes by his last name
     // ("GTWN: Iwuchukwu 15 pts, 5 reb (4-8 FG)", "UTSA: QB McCown 2,735 pass yds…"); the row's label already says whose he is

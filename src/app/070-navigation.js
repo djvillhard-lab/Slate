@@ -194,7 +194,7 @@
             } else if (sport === "football") {
               var Y = ci(grp, "YDS"), TD = ci(grp, "TD"), k = String(grp.k || "").toLowerCase(); if (Y < 0) return;
               var kind = k.indexOf("pass") === 0 ? "pass" : k.indexOf("rush") === 0 ? "rush" : k.indexOf("rec") === 0 ? "rec" : ""; if (!kind) return;
-              sc2 = n(r, Y) / (kind === "pass" ? 2.5 : 1) + n(r, TD) * 20; line = v(r, Y) + " " + kind + " yds" + (n(r, TD) ? ", " + v(r, TD) + " TD" : "");
+              sc2 = n(r, Y) / (kind === "pass" ? 2.5 : 1) + n(r, TD) * 20; line = v(r, Y) + " " + kind + " yds" + (n(r, TD) ? ", " + v(r, TD) + (kind === "pass" ? " TD" : " " + kind + " TD") : "");
             } else if (sport === "baseball") {
               var H = ci(grp, "H"), RBI = ci(grp, "RBI"), HR = ci(grp, "HR"), IP = ci(grp, "IP"), ER = ci(grp, "ER"), K = ci(grp, "K");
               if (IP >= 0) { sc2 = n(r, IP) * 1.2 + n(r, K) * 0.5 - n(r, ER); line = v(r, IP) + " IP, " + v(r, ER) + " ER, " + v(r, K) + " K"; }

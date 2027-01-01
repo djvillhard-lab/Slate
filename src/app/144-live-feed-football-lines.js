@@ -106,3 +106,25 @@
       });
     });
   }
+  // 4.63.1 (DJ: "Fix the count and label TDs"): ESPN's box score can leave out a touchdown its own plays have (Carr to Flanagan, Jan 1, 2027: 1 rec, 3 yds, 0 TD).
+  // Done once to each summary as it arrives, so the table, top performers, ratings and highlights all read the same number. Counted fresh each time and only ever
+  // raised to what the plays add up to: once ESPN has it, nothing is added. The box score must already have the play itself (his throws, carries or catches match),
+  // and every touchdown counted for him must be one ESPN scored as a touchdown.
+  function fdBoxTd(sum) {
+    try {
+      var dr = (sum || {}).drives, teams = ((sum || {}).boxscore || {}).players; if (!dr || !teams || !teams.length) return sum;
+      var seen = {}, all = []; (dr.previous || []).concat(dr.current ? [dr.current] : []).forEach(function (d) { ((d || {}).plays || []).forEach(function (p) { var id = String(p.id || p.sequenceNumber || ""); if (id && !seen[id]) { seen[id] = 1; all.push(p); } }); });
+      if (!all.some(function (p) { return p.scoringPlay && /(Pass|Rush)ing Touchdown/i.test((p.type || {}).text || ""); })) return sum;
+      var head = ((sum.header || {}).competitions || [])[0] || {}, live = (((head.status || {}).type) || {}).state !== "post", T = fdThen(all, fdIndex(sum), live, ((sum.header || {}).league || {}).slug === "college-football"), n = all.length;
+      teams.forEach(function (t) { (t.statistics || []).forEach(function (gr) {
+        var c = gr.name, k = { passing: "att", rushing: "car", receiving: "rec" }[c], L = gr.labels || [], iT = L.indexOf("TD"), iN = L.indexOf({ passing: "C/ATT", rushing: "CAR", receiving: "REC" }[c]), up = 0; if (!k || iT < 0 || iN < 0) return;
+        (gr.athletes || []).forEach(function (r) {
+          var s = r.stats || [], id = String((r.athlete || {}).id || ""), cnt = parseFloat(String(s[iN]).split("/").pop()), box = parseFloat(s[iT]) || 0, x = null;
+          for (var b = 0; b <= (live ? 8 : 0) && b < n && !x; b++) { var y = ((T.at[String(all[n - 1 - b].id || all[n - 1 - b].sequenceNumber)] || {})[id] || {})[c]; if (y && y[k] === cnt) x = y; }  // live: the box score may trail the newest plays
+          if (x && x.td > box && x.sure === x.td) { s[iT] = String(x.td); up += x.td - box; }
+        });
+        if (up && (gr.totals || [])[iT] != null) gr.totals[iT] = String((parseFloat(gr.totals[iT]) || 0) + up);
+      }); });
+    } catch (e) {}
+    return sum;
+  }

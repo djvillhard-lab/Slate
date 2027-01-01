@@ -6,6 +6,13 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.63.1 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+Football touchdowns (DJ: "Fix the count and label TDs").
+- Box score: a touchdown ESPN's box score leaves out now counts when ESPN's own plays have it. Notre Dame's first one against Iowa was missing: Cooper Flanagan has 1 receiving touchdown and CJ Carr 2 passing. Top performers, ratings and highlights use the same count. Once ESPN adds it, nothing is counted twice.
+- One-line stats say "rush TD" or "rec TD". A passer's line still says "TD" or "TD pass". The small All games cards keep "126 rush, 2 TD", where there's no room for more.
+
 ## 4.63.0 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 

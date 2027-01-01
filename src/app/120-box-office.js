@@ -48,12 +48,12 @@
   function rkFootball(gr) {
     var sc = 0, parts = [], p = gr.passing, r = gr.rushing, w = gr.receiving, d = gr.defensive, it = gr.interceptions, add = function (v, t) { sc += v; parts.push([v, t]); };
     if (p) { var ca = String(p["C/ATT"] || "0/0"), y = rkNum(p.YDS), td = rkNum(p.TD), i = rkNum(p.INT), v1 = 0.04 * y + 4 * td - 2 * i; if (y >= 100 || td) add(v1, rkF(y) + " pass yds · " + rkF(td) + " TD" + (i ? " · " + rkF(i) + " INT" : "") + " · " + ca + " cmp" + (rkNum(p.RTG) ? " · " + p.RTG + " RTG" : "")); else sc += v1; }
-    if (r) { var ry = rkNum(r.YDS), rt = rkNum(r.TD), rc = rkNum(r.CAR), v2 = 0.1 * ry + 6 * rt; if (ry >= 40 || rt) add(v2, rkF(ry) + " rush yds" + (rt ? " · " + rkF(rt) + " TD" : "") + (rc ? " · " + rkF(rc) + " car" : "") + (rc >= 5 ? " · " + (ry / rc).toFixed(1) + " ypc" : "")); else sc += v2; }
-    if (w) { var n = rkNum(w.REC), wy = rkNum(w.YDS), wt = rkNum(w.TD), tg = rkNum(w.TGTS), lo = rkNum(w.LONG), v3 = 0.5 * n + 0.1 * wy + 6 * wt; if (wy >= 40 || wt) add(v3, rkF(wy) + " rec yds" + (wt ? " · " + rkF(wt) + " TD" : "") + " · " + rkF(n) + " rec" + (tg ? " · " + rkF(tg) + " tgt" : "") + (lo ? " · " + rkF(lo) + " long" : "")); else sc += v3; }
+    if (r) { var ry = rkNum(r.YDS), rt = rkNum(r.TD), rc = rkNum(r.CAR), v2 = 0.1 * ry + 6 * rt; if (ry >= 40 || rt) add(v2, rkF(ry) + " rush yds" + (rt ? " · " + rkF(rt) + " rush TD" : "") + (rc ? " · " + rkF(rc) + " car" : "") + (rc >= 5 ? " · " + (ry / rc).toFixed(1) + " ypc" : "")); else sc += v2; }
+    if (w) { var n = rkNum(w.REC), wy = rkNum(w.YDS), wt = rkNum(w.TD), tg = rkNum(w.TGTS), lo = rkNum(w.LONG), v3 = 0.5 * n + 0.1 * wy + 6 * wt; if (wy >= 40 || wt) add(v3, rkF(wy) + " rec yds" + (wt ? " · " + rkF(wt) + " rec TD" : "") + " · " + rkF(n) + " rec" + (tg ? " · " + rkF(tg) + " tgt" : "") + (lo ? " · " + rkF(lo) + " long" : "")); else sc += v3; }
     if (d) { var tk = rkNum(d.TOT), sk = rkNum(d.SACKS), tfl = rkNum(d.TFL), pd = rkNum(d.PD), qh = rkNum(d["QB HTS"]), v4 = 0.3 * tk + 2 * sk; if (sk || tk >= 8) add(v4, rkF(tk) + " TKL" + (sk ? " · " + rkF(sk) + " sacks" : "") + (tfl ? " · " + rkF(tfl) + " TFL" : "") + (qh ? " · " + rkF(qh) + " QB hits" : "") + (pd ? " · " + rkF(pd) + " PD" : "")); else sc += v4; }
     if (it) { var ni = rkNum(it.INT); if (ni) add(3 * ni, rkF(ni) + " INT"); }
     parts.sort(function (a, b) { return b[0] - a[0]; });
-    // more than one of passing, rushing and receiving: each TD says which kind ("2 rec TD · 1 rush TD", 3.43.4)
+    // rushing and receiving touchdowns always say which (DJ, Jan 1, 2027); a passing one does when he did more than throw ("2 pass TD · 1 rush TD", 3.43.4)
     var yp = parts.filter(function (x) { return / (pass|rush|rec) yds/.test(x[1]); });
     if (yp.length > 1) yp.forEach(function (x) { var k = / (pass|rush|rec) yds/.exec(x[1])[1]; x[1] = x[1].replace(/^([^·]+· \d+) TD/, "$1 " + k + " TD"); });
     // the headline numbers first: each part's yards (and TD), biggest part first, then the details
@@ -119,7 +119,7 @@
     if (!RK_BUSY[url]) { RK_BUSY[url] = rkFetch0(url); RK_BUSY[url].then(end, end); }
     return RK_BUSY[url];
   }
-  function rkFetch0(url) { return fetch(url, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; }).then(function (j) { return /\/summary\?event=/.test(url) ? bxStarterQB(bxGoneLeaders(j), url) : j; }).then(function (j) { return dhIn(url, j); }); }  // 3.248.3: pregame leaders the team has released are dropped; 3.249.0: football's passing leader is the likely starting QB
+  function rkFetch0(url) { return fetch(url, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; }).then(function (j) { return /\/summary\?event=/.test(url) ? bxStarterQB(bxGoneLeaders(fdBoxTd(j)), url) : j; }).then(function (j) { return dhIn(url, j); }); }  // 3.248.3: pregame leaders the team has released are dropped; 3.249.0: football's passing leader is the likely starting QB
   function rkEtDay(iso, add) { return shiftDate(iso, add).replace(/-/g, ""); }
   function rkPollL(lg, force) {
     if (!window.SLATE_SELF || document.hidden) return;

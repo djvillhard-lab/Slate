@@ -87,7 +87,7 @@
       if (!((v.a || 0) + (v.h || 0))) { var yd = function (L) { return Number((/(\d+) YDS/.exec(L.d) || [])[1]) || L.v || 0; }, per = {};
         ld.forEach(function (L) { if (!/^(passing|rushing|receiving)Yards$/.test(L.c) || !L.t || !yd(L)) return; var w = yd(L) * (L.c === "passingYards" ? 0.5 : 1); if (!per[L.t] || w > per[L.t].w) per[L.t] = { L: L, w: w, y: yd(L) }; });
         return Object.keys(per).map(function (t) { var x = per[t]; return t + ": " + (x.L.full || x.L.n) + " " + x.y + (x.L.c === "passingYards" ? " passing" : x.L.c === "rushingYards" ? " rushing" : " receiving") + " yds"; }).join("; "); }
-      return cand && cand.y ? (cand.L.full || cand.L.n) + " " + cand.y + (cand.L.c === "passingYards" ? " passing" : cand.L.c === "rushingYards" ? " rushing" : " receiving") + " yds" + (cand.td ? ", " + cand.td + " TD" : "") : "";
+      return cand && cand.y ? (cand.L.full || cand.L.n) + " " + cand.y + (cand.L.c === "passingYards" ? " passing" : cand.L.c === "rushingYards" ? " rushing" : " receiving") + " yds" + (cand.td ? ", " + cand.td + (cand.L.c === "rushingYards" ? " rush TD" : cand.L.c === "receivingYards" ? " rec TD" : " TD") : "") : "";
     }
     // hockey and soccer: never "Own Goal scored" (3.60.2): an own goal is no one's standout
     if (sp === "hockey" || sp === "soccer") { ld = ld.filter(function (L) { return (L.full || L.n) && !/own goal/i.test(L.full || L.n); }); var gl = top(/^goals$/); return gl && Number(gl.v || gl.d) > 0 ? (gl.full || gl.n) + (Number(gl.v || gl.d) > 1 ? " has " + (gl.v || gl.d) + " goals" : " scored") : ""; }

@@ -228,14 +228,14 @@
     if (p.ry >= 30 || (p.ry && !p.py && p.ry >= p.cy)) bits.push(p.ry + " rush yds");
     if (p.cy >= 30 || (p.cy && !p.py && p.cy > p.ry)) bits.push(p.cy + " rec yds");
     bits = bits.slice(0, 2);
-    if (td) bits.push(p.ptd && (p.rtd || p.ctd) ? td + " total TDs" : p.ptd ? (p.ptd === 1 ? "1 TD pass" : p.ptd + " TD passes") : (td === 1 ? "1 TD" : td + " TDs"));
+    if (td) bits.push(p.ptd && (p.rtd || p.ctd) ? td + " total TDs" : p.ptd ? (p.ptd === 1 ? "1 TD pass" : p.ptd + " TD passes") : td + (p.rtd && p.ctd ? " TDs" : p.rtd ? " rush TD" : " rec TD"));
     if (p.int >= 2) bits.push(p.int + " INT");
     return bits.join(" · ");
   }
   function qlFbShort(p) {
     if (p.bo) return p.bo.slice(0, 2).join(", ");
     var td = p.ptd + p.rtd + p.ctd, y = [[p.py, " pass yds"], [p.ry, " rush yds"], [p.cy, " rec yds"]].sort(function (a, c) { return c[0] - a[0]; })[0];
-    return y[0] + y[1] + (td ? ", " + (td === 1 ? "1 TD" : td + " TDs") : "");
+    return y[0] + y[1] + (td ? ", " + td + ([p.ptd, p.rtd, p.ctd].filter(Boolean).length > 1 ? " TDs" : p.rtd ? " rush TD" : p.ctd ? " rec TD" : td === 1 ? " TD" : " TDs") : "");
   }
   // soccer: who scored and when, under each team's side, then possession, shots and shots on target
   var QL_SOC = [["possessionPct", "Possession", "%"], ["totalShots", "Shots"], ["shotsOnTarget", "On target"]];

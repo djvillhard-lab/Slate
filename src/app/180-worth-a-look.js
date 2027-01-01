@@ -180,7 +180,7 @@
         if (pts >= big) pick((follow ? 85 : 60) + (pts - big), "Big night", n + " has " + pts + " points" + (p <= (coll ? 1 : 3) ? " and there's still time left" : "")); }
       if (sport === "football") { var yds = num(/(\d+) YDS/), td = num(/(\d+) TD/);
         if (L.c === "passingYards" && (yds >= 300 || td >= 4)) pick((follow ? 80 : 55) + td * 2, "Big night", n + " " + yds + " passing yds, " + td + " TD");
-        if ((L.c === "rushingYards" || L.c === "receivingYards") && (yds >= 130 || td >= 3)) pick((follow ? 80 : 55) + td * 2, "Big night", n + " " + yds + (L.c === "rushingYards" ? " rushing" : " receiving") + " yds" + (td ? ", " + td + " TD" : "")); }
+        if ((L.c === "rushingYards" || L.c === "receivingYards") && (yds >= 130 || td >= 3)) pick((follow ? 80 : 55) + td * 2, "Big night", n + " " + yds + (L.c === "rushingYards" ? " rushing" : " receiving") + " yds" + (td ? ", " + td + (L.c === "rushingYards" ? " rush TD" : " rec TD") : "")); }
       if (sport === "hockey" && L.c === "goals" && (L.v || Number(L.d)) >= 2) { var gl2 = L.v || Number(L.d); pick((follow ? 82 : 58) + gl2 * 4, "Big night", n + (gl2 >= 3 ? " has a hat trick" : " has two goals, hat trick watch")); }
     });
     return best;

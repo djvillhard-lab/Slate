@@ -658,3 +658,9 @@ DJ: "Can you attempt to add clips to live feed plays for big plays, game winners
 ## 4.62.1: "Fake punt" tag (DJ, Jan 1, 2027: "Yes, on punter throws only")
 - `fdTags` (145): 4th down, a pass, and the passer's ESPN position is P (`fdPos`, so it shows once the roster is in). NFL also needs "(Punt formation)" in the text; college needs 45+ yards to the end zone (closer could be a fake or botched field goal, where the punter holds). No tag on runs, sacks or no-plays.
 - 200 finals: 4 tags, all real fake punts (3 NFL, 1 college), plus Iowa at Notre Dame.
+
+## 4.63.1: touchdowns ESPN's box score leaves out (DJ, Jan 1, 2027: "Fix the count and label TDs")
+- `fdBoxTd` (144) runs on every summary as it arrives (`rkFetch0` in 120, `fdGet` in 145), so the table, top performers, Box Office ratings and highlights agree, and a delayed game holds the corrected numbers like any others. It raises a player's TD (and the team total) to what the plays add up to, never lowers it. The box score must already have the play (attempts, carries or catches match) and ESPN must have scored every counted TD as a touchdown.
+- 200 finals: nothing changed; with every TD wiped, 1,130 of 1,203 came back and none went over. Iowa at Notre Dame: Carr 1 to 2, Flanagan 0 to 1.
+- One-line stats say "rush TD" / "rec TD" (`fdLine`, `rkFootball`, `liveLeadLine`, highlights, quick look). Small All games cards don't (no room).
+- Open: lines from ESPN's scoreboard leaders (a live card before its box score is read) and Slate's analysis still use ESPN's count.

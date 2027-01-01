@@ -30,7 +30,7 @@
   // Straight from the phone to ESPN's public feed (nothing of ours in between), only while this page is open and on screen.
   function fdGet(url) {
     var ac = typeof AbortController === "function" ? new AbortController() : null, t = ac ? setTimeout(function () { ac.abort(); }, 7000) : null;  // a stuck request never holds up the next
-    return fetch(url, ac ? { cache: "no-store", signal: ac.signal } : { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { clearTimeout(t); return j; }, function () { clearTimeout(t); return null; }).then(function (j) { return bxStarterQB(bxGoneLeaders(j), url); });
+    return fetch(url, ac ? { cache: "no-store", signal: ac.signal } : { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { clearTimeout(t); return j; }, function () { clearTimeout(t); return null; }).then(function (j) { return bxStarterQB(bxGoneLeaders(fdBoxTd(j)), url); });
   }
   function fdSig(sum) {  // what's on screen: the newest play, the clock, the score and the win probability
     var comp = ((sum.header || {}).competitions || [])[0] || {}, st = comp.status || {}, dr = sum.drives || {}, cur = dr.current || (dr.previous || [])[(dr.previous || []).length - 1] || {}, pl = (cur.plays || [])[(cur.plays || []).length - 1] || {};
@@ -309,11 +309,11 @@
   function fdLine(P, first) {
     var s = P.st, n = function (v) { return parseFloat(v) || 0; }, part = {}, yd = function (x) { return x.YDS != null ? ", " + x.YDS + " yds" : ""; };
     if (s.passing && n(String(s.passing["C/ATT"]).split("/")[1])) { var p = s.passing; part.passing = p["C/ATT"] + yd(p) + (n(p.TD) ? ", " + p.TD + " TD" : "") + (n(p.INT) ? ", " + p.INT + " INT" : ""); }
-    if (s.rushing && n(s.rushing.CAR)) { var r = s.rushing; part.rushing = r.CAR + " car" + yd(r) + (n(r.TD) ? ", " + r.TD + " TD" : ""); }
+    if (s.rushing && n(s.rushing.CAR)) { var r = s.rushing; part.rushing = r.CAR + " car" + yd(r) + (n(r.TD) ? ", " + r.TD + " rush TD" : ""); }
     // 3.68.10 (DJ: receivers on incompletions showed no stats): a receiver with targets and no catch yet reads "0 rec, 2 tgt"; when the
     // play is a pass to him, his targets are added to his catches and yards
     if (s.receiving && (n(s.receiving.REC) || n(s.receiving.TGTS))) { var c = s.receiving, tg = c.TGTS != null && n(c.TGTS) ? ", " + n(c.TGTS) + " tgt" : "";
-      part.receiving = n(c.REC) ? c.REC + " rec" + yd(c) + (n(c.TD) ? ", " + c.TD + " TD" : "") + (first === "receiving" ? tg : "") : "0 rec" + tg; }
+      part.receiving = n(c.REC) ? c.REC + " rec" + yd(c) + (n(c.TD) ? ", " + c.TD + " rec TD" : "") + (first === "receiving" ? tg : "") : "0 rec" + tg; }
     if (s.defensive && (n(s.defensive.TOT) || n(s.defensive.SACKS))) { var d = s.defensive; part.defensive = (d.TOT != null ? n(d.TOT) + " tkl" + (n(d.SACKS) ? ", " : "") : "") + (n(d.SACKS) ? d.SACKS + " sk" : ""); }
     if (s.interceptions && n(s.interceptions.INT)) part.interceptions = s.interceptions.INT + " INT";
     if (s.kicking && s.kicking.FG) part.kicking = "FG " + s.kicking.FG + (s.kicking.XP ? ", XP " + s.kicking.XP : "");
