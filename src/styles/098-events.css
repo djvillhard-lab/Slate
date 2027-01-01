@@ -188,7 +188,7 @@ html.iphone.bigtext .ev-tgl .nmw > .ev-fs { display: none; }   /* the biggest te
 .dt-nb { white-space: nowrap; } .dt-wc { gap: 4px; } .dt-wc h3 { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.15; font-stretch: 112%; color: var(--ink); } .dt-wc p { margin: 0; font-size: 15px; font-weight: 800; color: var(--ink); } .dt-wc > span { font-size: 13px; font-weight: 700; color: var(--muted); }
 .dt-dh { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; } .dt-dh b { font-size: 17px; font-weight: 800; color: var(--ink); } .dt-dh span { font-size: 13px; font-weight: 700; color: var(--muted); }
 .dt-res { align-self: flex-start; min-height: 44px; margin-bottom: -8px; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; } .dt-day .dt-rl { padding: 6px 0; border-top: 1px solid var(--hair); font-size: 14px; }
-.dv-lgrow.dt-jump { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 8px 0 0; padding: 0; } .dt-jump .dv-lgc { justify-content: center; padding: 0 4px; } .dt-to { scroll-margin-top: calc(var(--dv-top, 0px) + 112px); }
+ 
 .dt-day p, .dt-prep p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink); }
 .dt-prep h4 { margin: 0 0 4px; font-size: 17px; font-weight: 800; line-height: 1.25; color: var(--ink); }
 .dt-clips { display: grid; gap: 8px; margin-top: 10px; } .dt-clips.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }

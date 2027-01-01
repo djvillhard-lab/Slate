@@ -1,6 +1,6 @@
   // ---------- Explore's darts page (4.48.0, DJ, Dec 31: "Build a world darts page for explore and add a recap of the world championship
   // so far that I can prep with before matches tomorrow, include clips where possible as I recap") ----------
-  // 4.51.0 (DJ): the World Championship is a headed section, so another event can sit beside it later; the recap is a timeline, a day at a time;
+  // 4.51.0 (DJ): the World Championship is a headed section, so another event can sit beside it later; the recap is a timeline, a day at a time; no jump buttons (4.51.1, DJ);
   // a world ranking in running text goes in parentheses after the name, "Stephen Bunting (15)".
   // The recap's words and videos come from worker/darts-recap.js (/api/darts?v=recap); every ranking, average and result is read
   // from the same answers as the cards. Opened from the league row (dvLgBar, 204-discover.js) as the "darts" league
@@ -14,7 +14,7 @@
     b.setAttribute("aria-label", "Play: " + v[1]); b.addEventListener("click", function (e) { e.stopPropagation(); lpPlay({ v: { v: v[0], ch: "PDC", k: v[3] || k }, t: v[1], lg: "darts" }); });
     return b;
   }
-  function dartsClips(box, vs) { if (!vs.length) return; var g = el("div", "dt-clips" + (vs.length > 1 ? " two" : "")); vs.forEach(function (v) { g.appendChild(dartsClip(v)); }); box.appendChild(g); }
+  function dartsClips(box, vs) { vs = vs.filter(function (v) { return Array.isArray(v) && v[2] > 0; }); if (!vs.length) return; var g = el("div", "dt-clips" + (vs.length > 1 ? " two" : "")); vs.forEach(function (v) { g.appendChild(dartsClip(v)); }); box.appendChild(g); }
   // a name with its world ranking, tapped for the player's page; sc = a score after it
   function dartsNm(y, sc) { var s = el("span", null, y.o + (y.r ? " (" + y.r + ")" : "")); if (sc) s.appendChild(el("span", "dt-nb", " " + sc)); return dartsTap(s, y.o); }
   // text from the recap: [Name] becomes the name with its ranking, and a score never breaks in two at the end of a line
@@ -41,20 +41,19 @@
     return k;
   }
   function dartsPage(wrap) {
-    dartsNeed(DARTS_DAYS[1]); dartsAll(); dartsGet(DREC, "recap", function (d) { DREC.d = d; });
+    dartsNeed(DARTS_DAYS[1]); dartsAll(); dartsGet(DREC, "recap&b=" + SLATE_VERSION, function (d) { if (d.days && d.days[0] && d.days[0].d) DREC.d = d; });   // the version in the address: a phone that kept the last release's recap read its videos a letter at a time (4.51.1)
     var today = todayInHome(), R = DREC.d, ms = DARTS.ms, rk = {}, left = ms.filter(function (m) { return dartsKind(m) !== "over"; }), day = left.length ? evDay(left[0].t) : "", xs = day ? evDarts(day) : [];
     DPL.all.ms.forEach(function (m) { if (m.r) m.p.forEach(function (n, i) { rk[n] = m.r[i]; }); });
     var when = day === today ? "today" : day === shiftDate(today, 1) ? "tomorrow" : day ? "on " + fmtDate(day, { weekday: "long" }) : "", fin = ms.filter(function (m) { return m.id === "f1" && m.over && m.sc; })[0];
     var rn = xs.length ? DARTS_RD[xs[0].m.rd][xs.length > 1 ? 1 : 0] : "", on = xs.filter(function (x) { return x.kind === "live"; }).length, nx = xs.filter(function (x) { return x.kind === "upcoming"; })[0];
     var hd = el("div", "dv-lgh"), lo = el("span", "sec-logo dt-lo"); lo.appendChild(svgIcon(RL_DARTS, false)); hd.appendChild(lo); hd.appendChild(el("h2", null, "Darts")); wrap.appendChild(hd);
     // the World Championship's own header
-    var wc = dvCard("dt-wc"), jump = el("div", "dv-lgrow end dt-jump"); wc.appendChild(el("h3", null, "World Championship"));
+    var wc = dvCard("dt-wc"); wc.appendChild(el("h3", null, "World Championship"));
     wc.appendChild(el("p", null, xs.length ? rn + " " + when + (on ? ", on now" : nx ? ", " + (nx === xs[0] ? "first" : "next") + " at " + timeText(nx.start) : "") : fin && state.showScores ? fin.p[fin.sc[0] > fin.sc[1] ? 0 : 1].n + " is the world champion" : ms.length ? "This year's tournament is over" : "Loading the matches…"));
-    wc.appendChild(el("span", null, "PDC · Dec 11 to " + fmtDate(DARTS_DAYS[1], { month: "short", day: "numeric" }) + " · Alexandra Palace, London")); wc.appendChild(jump); wc.appendChild(el("span", null, "A number after a name is the world ranking, like Luke Littler (1).")); wrap.appendChild(wc);
-    var sec = function (short, t, sub) { dvSec(wrap, t, sub); var h = wrap.lastChild; h.classList.add("dt-to"); var b = el("button", "csp-c dv-lgc"); b.type = "button"; b.appendChild(el("span", null, short)); b.addEventListener("click", function () { h.scrollIntoView({ block: "start", behavior: "smooth" }); }); jump.appendChild(b); };
+    wc.appendChild(el("span", null, "PDC · Dec 11 to " + fmtDate(DARTS_DAYS[1], { month: "short", day: "numeric" }) + " · Alexandra Palace, London")); wc.appendChild(el("span", null, "A number after a name is the world ranking, like Luke Littler (1).")); wrap.appendChild(wc);
     // 1. the next day's matches, each with what to watch and how both got here
     if (xs.length) {
-      sec("Matches", when === "today" ? "Today's matches" : when === "tomorrow" ? "Tomorrow's matches" : fmtDate(day, { weekday: "long" }) + "'s matches", rn);
+      dvSec(wrap, when === "today" ? "Today's matches" : when === "tomorrow" ? "Tomorrow's matches" : fmtDate(day, { weekday: "long" }) + "'s matches", rn);
       xs.forEach(function (x) {
         wrap.appendChild(tglCard(x, "explore"));
         var n = R && R.m && R.m[x.m.id], rs = x.kind === "upcoming" && x.m.p[0].c && x.m.p[1].c ? x.m.p.map(function (p) { return dartsRoad(p, x.m.rd); }).filter(Boolean) : []; if (x.kind !== "upcoming" || !n && !rs.length) return;
@@ -72,11 +71,11 @@
     }
     // 3. the tournament day by day, from the start
     if (R && R.days) {
-      sec("Recap", "Day by day", "Through " + fmtDate(R.through, { month: "short", day: "numeric" }));
+      dvSec(wrap, "Day by day", "Through " + fmtDate(R.through, { month: "short", day: "numeric" }));
       var lc = dvCard("dt-day"); lc.appendChild(dartsP(R.lead, rk)); wrap.appendChild(lc);
       R.days.forEach(function (d) { wrap.appendChild(dartsDay(d, rk)); });
     } else wrap.appendChild(el("p", "pv-none", DREC.busy || !DREC.at ? "Loading the recap…" : "The recap didn't load. Check the connection and open this page again."));
     // 4. the bracket
-    sec("Bracket", "Bracket", ""); var bk = el("div", "dt-bk"); dartsBracket(bk); wrap.appendChild(bk);
+    dvSec(wrap, "Bracket", ""); var bk = el("div", "dt-bk"); dartsBracket(bk); wrap.appendChild(bk);
     wrap.appendChild(el("p", "sdg-src", "Videos from the PDC. Average is points per three darts. World rankings from Bzzoiro, with this tournament counted so far."));
   }
