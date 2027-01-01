@@ -6,6 +6,13 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.61.0 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+- Compare players (DJ: "Not enough stats, not valuable, and these qbs are live against each other right now too"): about 15 to 30 numbers a matchup instead of 4, for every league and position. Quarterbacks get passer rating, QBR, completion %, yards a pass, touchdown and interception rates, first downs, sacks and rushing, in college too.
+- Each player's league rank sits under the number, and both names stay in view as you scroll with how many stats each one wins.
+- If either player's game is on, their numbers from that game are at the top and update every 20 seconds.
+
 ## 4.60.2 (Jan 1, 2027)
 
 TestFlight: 4.52.0, no new build (web only)

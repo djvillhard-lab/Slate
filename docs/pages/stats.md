@@ -42,6 +42,19 @@ DJ: "Button at top, select league, and search for player names. Also include lis
 - Between seasons (`lgstats.js`): MLB's leaders answer 500 with no year in January, so last year is asked for; MLS's list is empty, so it's made from `compare/mls`.
 - Check: `python3 scripts/cmpstats.py --sizes`, `scripts/shots.py stats`.
 
+### Fuller numbers and live games (4.61.0, DJ, Jan 1 2027)
+DJ: "These stat comparisons are not good. Not enough stats, not valuable, and these qbs are live against each other right now too".
+- Columns, rank rules and the live box's stats all live in `scripts/cmpstats.py` and travel in the file (`sec.c`, `one`, `live`), so adding a stat needs no page change.
+  Bump `V` there after changing columns: every league refreshes on the next runs.
+- Two sources: the league file has what's ranked; a picked player's full numbers come from ESPN's core API (`cmpOne`, 20 to 30 KB each, kept 20 minutes).
+  Where both have a number they match: 3,583 checked in 14 leagues Jan 1, one off (ESPN's double-doubles for one women's player).
+- College football: leaders lists only pick who; each player's own file (about 2,300, 18 seconds, every 12 hours) has the numbers.
+- Ranks (`cmpRank`) are counted from our own rows, never ESPN's. Rates need enough tries (14 passes, 6.25 carries, 1.875 catches, 1 inning a team game...), averages 70% of games. Past 100th isn't shown.
+- Live (`cmpLive`): today's game for either player, from the summary every 20 seconds, only while the sheet is open, the page is visible and the game is live. Final: "Today's game".
+- Soccer reads season type 0 (all combined), which is what squad pages count; type 1 leaves out MLS playoffs.
+- Left out as wrong at the source: ESPN's goalkeeper save % (Raya 36% with 36 saves and 16 against), attempts in the box, MLB opponents' average.
+- A defender's section shows only when one of the two is a defender.
+
 ## Open
 - Compares two players, this season only. Player pages open it with that player picked (4.58.0, docs/pages/players.md).
 - Champions League team stats are goals only. No golf.

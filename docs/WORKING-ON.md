@@ -7,4 +7,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
 | DJ | Live feed | 145-live-feed.js, 041-espn-fast.js, 146-live-feed-hoops.js, 153-feed-extras.js | 2027-01-01 17:29 |
-| DJ | Stats: Compare players, fuller numbers and live games | 139-compare.js, scripts/cmpstats.py, scripts/leaders_local.mjs, docs/pages/stats.md | 2027-01-01 17:40 |
