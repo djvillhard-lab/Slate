@@ -6,6 +6,13 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.65.5 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+- Live feed, football (DJ: "not just clips for scoring plays"): sacks, fourth-down stops, fake punts, muffed punts, onside kicks and one-handed catches now get their Clip button when ESPN posts one. Interceptions get theirs even when ESPN takes an hour or more.
+- More touchdowns and field goals get theirs too, when ESPN's title says it another way ("finds pay dirt", "to pad the lead").
+- Basketball: a basket plus the foul gets its clip when the free throw is missed or listed a few seconds later.
+- Same rule as before: a clip only goes on a play when it's clearly that play.
+
 ## 4.65.4 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 

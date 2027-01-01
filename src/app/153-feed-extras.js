@@ -422,6 +422,14 @@
     if (/\b(INT|interception|intercepts?|picks? off|picked(?: off)?|pick-six)\b/i.test(h)) return { k: "to", re: /intercept/i, type: 1 };
     if (/\bfumbles?\b|\bstrip[- ]sack/i.test(h)) return { k: "to", re: /fumble recovery \(opponent\)|fumble return|recovered by|RECOVERED/ };
     if (/\b\d{2,3}-yard (?:\w+ )?(gain|reception|run|catch|rush|completion|pass|strike|bomb)\b/i.test(h) && !/\b(TD|touchdown|FG|field goal|punt|kick)\b/i.test(h)) return { k: "gain", re: /reception|rush|pass|run/i, type: 1 };
+    // DJ (Jan 1: "not just clips for scoring plays"): sacks, stops on downs, muffed punts, onside kicks, fakes and one-handed catches.
+    // one: it must be the only such play of the game so far, because ESPN can take over an hour with these
+    if (/\bfor the sack\b|\bsacks [A-Z]/.test(h)) return { k: "sack", re: /\bsacked\b/, one: 1 };
+    if (/\bmuffed (?:punt|kick)/i.test(h)) return { k: "muff", re: /\bmuffed by\b/i };
+    if (/\bonside kick\b/i.test(h)) return { k: "side", re: /\bonside\b/i };
+    if (/\bfake (?:punt|FG|field goal)\b/i.test(h)) return { k: "fake", re: /./ };
+    if (/\bover on downs\b|\bturnover on downs\b|\bstuff(?:s|ed)\b.*\b(?:4th|fourth)[- ]down/i.test(h)) return { k: "downs", re: /TURNOVER ON DOWNS/i };
+    if (/\bone-handed (?:catch|grab)\b/i.test(h) && !/\bbid\b|out of bounds|attempt/i.test(h)) return { k: "catch", re: /reception|passing touchdown/i, type: 1, one: 1 };
     return null;
   }
   var FX_SETUP = /^(.+?)\s+(?:to )?(?:sets? up|setting up|leads? to|leading to)\b/i;
@@ -434,10 +442,10 @@
     var hk = h.replace(/\b(Ole|Southern) Miss\b/gi, "$1");
     var bg = fxFootKind(hk);  // 4.11.0: takeaways, blocked and missed kicks, safeties and long gains get theirs too
     if (!bg && /highlights|recap|postgame|press conference|interview|injur|carted|reacts|mic'd|breaks down|attempt|doink|\bmiss(?:es|ed|ing)?\b|no good|\bblock|scoreless|leads to|sets? up|setting up|\bden(y|ies)|\bstop|overturn|nullif|called back|\bTDs\b|touchdowns/i.test(hk)) return null;
-    var fg = /\b(FG|field goal)\b/i.test(h), td = !fg && /\b(TD|touchdown|scores|end zone|to the house|pick-six)\b/i.test(h);
-    if (!bg && !fg && !td && !/\b(first score|on the board|extends?\b.*\blead|ahead|go-ahead|takes? the lead|ties? (the )?game|game-winner|walk-off)\b/i.test(h)) return null;
+    var fg = /\b(FG|field goal)\b/i.test(h), td = !fg && /\b(TD|touchdown|scores|end zone|to the house|pick-six|pay ?dirt|punch(?:es|ed) it in|(?:crosses|across|over) (?:the )?(?:goal line|plane)|finds the corner)\b/i.test(h);
+    if (!bg && !fg && !td && !/\b(first score|on the board|extends?\b.*\blead|ahead|go-ahead|takes? the lead|ties? (the )?game|game-winner|walk-off|to (?:pad|increase) .*\blead|to pull .*\bcloser|to tie the score|gives? .*\blead)\b/i.test(h)) return null;
     var pub = Date.parse(v.originalPublishDate || "") || 0; if (!pub) return null;
-    var esc = function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }, yd = /\b(\d{1,3})-y(?:ar)?d/i.exec(h);
+    var esc = function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }, yd = /\b([1-9]\d{0,2})-y(?:ar)?d/i.exec(h);  // ESPN's "0-yard" means it didn't know
     var ro = fxRoster(sum, "").map(function (a) { return { f: fxPlain(a.f), l: fxPlain(a.l) }; });
     var teams = ((((sum.header || {}).competitions || [])[0] || {}).competitors || []).map(function (c) { var t = c.team || {}; return { id: String(t.id || ""), n: fxPlain(t.name), all: [t.name, t.location, t.nickname, t.shortDisplayName, t.abbreviation].map(fxPlain).filter(Boolean) }; }).filter(function (t) { return t.id && t.n; });
     var named = function (s) {  // one test per last name in the title; "Josh Allen" picks one of two Allens, a bare "Johnson" either
@@ -451,37 +459,51 @@
     };
     if (bg) {
       var wh = named(h), un = "(?:" + [].concat.apply([], teams.map(function (t) { return t.all; })).map(esc).join("|") + ")";
+      if (bg.one && !wh.length) return null;
+      var stop = bg.k === "downs" && !wh.length ? teams.filter(function (t) { return new RegExp("^(?:" + t.all.map(esc).join("|") + ") (?:stuffs|stops)\\b", "i").test(h); })[0] : null;  // "Notre Dame stuffs BYU": BYU had the ball
       // no player in the title: it has to open with one of the two teams and name nobody Slate can't place
       if (!wh.length && (!new RegExp("^(safety! )?" + un + "\\b", "i").test(h) || /[A-Z][a-z.']+ [A-Z][a-z]/.test(h.replace(new RegExp(un, "g"), "_").replace(/^\w+! /, "").replace(/\bHail Mary\b/, "")))) return null;
-      var bh = [], bs = {}, by = /\b(\d{1,3})-y(?:ar)?d/i.exec(h);
+      var bh = [], bs = {}, old = [], ever = bg.one || (bg.k === "to" && !td) || bg.k === "blk", by = /\b(\d{1,3})-y(?:ar)?d/i.exec(h);
       fxPlays(sum).forEach(function (p) {
-        var wc = p.wallclock ? Date.parse(p.wallclock) : 0; if (!wc || wc > pub - 120000 || pub - wc > (wh.length ? 2700000 : 1500000)) return;
+        var wc = p.wallclock ? Date.parse(p.wallclock) : 0; if (!wc || wc > pub - (wh.length && ever ? 0 : 120000)) return; var late = pub - wc > (wh.length || bg.k === "fake" ? 2700000 : 1500000); if (late && !(wh.length && ever)) return;
         var ty = String((p.type || {}).text || ""), tx = fxPlain(p.text), a = ty + " " + tx; if (/^penalty/i.test(ty) || /no play|nullified/i.test(a) || !bg.re.test(bg.type ? ty : a) || (td && !p.scoringPlay) || !wh.every(function (re) { return re.test(tx); })) return;
         if (bg.k === "gain" && Math.abs(Math.abs(+p.statYardage || 0) - +by[1]) > 1) return;
         if (bg.k === "miss" && by && !new RegExp("\\b" + by[1] + " ya?r?ds?").test(tx)) return;
-        if (!bs[tx + p.wallclock]) { bs[tx + p.wallclock] = 1; bh.push(p); }
+        if (bg.k === "fake" && (+((p.start || {}).down) !== 4 || /punt|kick|field goal|timeout/i.test(ty))) return;  // a fake is the one fourth down that wasn't kicked
+        if (bg.k === "sack" && by && Math.abs(Math.abs(+p.statYardage || 0) - +by[1]) > 1) return;
+        if (stop && String(((p.start || {}).team || {}).id || "") === stop.id) return;
+        if (!bs[tx + p.wallclock]) { bs[tx + p.wallclock] = 1; (late && !bg.one ? old : bh).push(p); }
       });
+      if (!bh.length) bh = old;  // a named player's only pick or block of the game, however long the clip took
       if (bh.length === 1) return bh[0]; if (bg.k !== "to" || !td) return null;
     }
     // "scores his second TD": that player's second, counted from the plays, not as a passer
     var od = /\bhis (?:(second|2nd)|(third|3rd)|(fourth|4th)) (?:rushing |receiving )?(?:TD|touchdown)\b/i.exec(h), nth = od ? (od[1] ? 2 : od[2] ? 3 : 4) : 0;
-    var fits = function (res, team) {
+    var fits = function (res, team, any) {
       var hit = [], seen = {};
       fxPlays(sum).forEach(function (p) {
-        var wc = p.wallclock ? Date.parse(p.wallclock) : 0; if (!p.scoringPlay || !wc || wc > pub) return;
+        var wc = p.wallclock ? Date.parse(p.wallclock) : 0; if (!p.scoringPlay || !wc || (wc > pub && !any)) return;
         var tx = fxPlain(p.text).replace(/(TOUCHDOWN|field goal is GOOD|field goal attempt from \d+ yards GOOD)[\s\S]*$/, "$1").replace(/\([^()]*\b(kick|conversion)\b[^()]*\)/i, ""), isFg = /field goal/i.test(String((p.type || {}).text || "") + tx);  // not the extra point's kicker or the holder
         if ((fg && !isFg) || (td && isFg) || !res.every(function (re) { return re.test(tx); })) return;
         if (team && String(((p.start || {}).team || {}).id || "") !== team) return;
-        var y = (tx.match(/\b\d+ (?:yards?|yds?)\b/gi) || []).slice(-1).map(parseInt)[0]; if (yd && y && Math.abs(+yd[1] - y) > 1) return;  // the 7-yard run ESPN's title calls 8
+        var y = (tx.match(/\b\d+ (?:yards?|yds?)\b/gi) || []).slice(-1).map(parseInt)[0]; if (yd && y && Math.abs(+yd[1] - y) > 1) return; if (any && !y) return;  // the 7-yard run ESPN's title calls 8
         var k = tx + "|" + p.wallclock; if (!seen[k]) { seen[k] = 1; hit.push({ p: p, wc: wc }); }  // ESPN lists some college plays twice
       });
       if (nth && res.length === 1) { var mine = hit.sort(function (a, b) { return a.wc - b.wc; }).filter(function (x) { var tx = fxPlain(x.p.text), m = res[0].exec(tx); return m && !/^( pass|[^,()]{0,14} pass (complete|short|deep))/.test(tx.slice(m.index + m[0].length)) && !/pass from $/.test(tx.slice(0, m.index)); }), x = mine[nth - 1]; return mine.length === nth && pub - x.wc <= 2700000 ? x.p : null; }
-      if (hit.length > 1 || team) hit = hit.filter(function (x) { return pub - x.wc <= 2700000; });
+      if (!hit.length && !any && yd && res.length) return fits(res, team, 1);  // ESPN re-stamps some plays later than their own clip: the right player and distance, and the only one
+      if (!any && (hit.length > 1 || team)) hit = hit.filter(function (x) { return pub - x.wc <= 2700000; });
       return hit.length === 1 ? hit[0].p : null;
     };
     var who = named(h);
     if (who.length) { var p = fits(who, ""); if (p) return p; var cl = /\b(?:after|as)\s+(.*\b(?:scores|scoring|TD|touchdown)\b.*)$/i.exec(h), w2 = cl ? named(cl[1]) : []; return w2.length && w2.length < who.length ? fits(w2, "") : null; }
     var tm = fg ? teams.filter(function (t) { return new RegExp("^" + esc(t.n) + "\\b").test(h); }) : [];
+    if (td && !/\b(?:returns?|returned|pick|INT|interception|fumbles?|scoop|defens\w+|block\w*|strip|house|safety|special teams|punt|kickoff|before|after|fans|coach|trade|both|each|answers?|sacks?)\b/i.test(h) && (yd || !/\b(?:hook|lateral|trick\w*|flea)\b/i.test(h))) {
+      // 4.65.5: "Iowa cuts into Notre Dame's lead with a TD": opens with the team that scored (the longest name that fits, so Iowa State isn't
+      // Iowa), names no player, and it's that team's only touchdown in the 45 minutes before
+      var op = []; teams.forEach(function (t) { t.all.forEach(function (x) { if (new RegExp("^" + esc(x) + " [a-z]").test(h)) op.push({ t: t, n: x.length }); }); }); op.sort(function (a, b) { return b.n - a.n; });
+      var all = [].concat.apply([], teams.map(function (t) { return t.all; })).sort(function (a, b) { return b.length - a.length; }).map(esc).join("|");
+      if (op.length && !/[A-Z][a-z.']+ [A-Z][a-z]/.test(h.replace(new RegExp(all, "g"), "_"))) return fits([], op[0].t.id);
+    }
     return tm.length === 1 ? fits([], tm[0].id) : null;
   }
   // 4.11.0 (DJ: "add clips to live feed plays for big plays, game winners, and such"): basketball. fxClipMatch above reads only titles
@@ -490,12 +512,12 @@
   // the players it names (nicknames too: Wemby, SGA) did what it says, and exactly one play in the time before the clip fits.
   var FX_NICK = [["Steph Curry", "Stephen Curry"], ["Wemby", "Victor Wembanyama"], ["SGA", "Shai Gilgeous-Alexander"], ["KAT", "Karl-Anthony Towns"]];
   function fxHoopActs(sum) {
-    var ps = sum.plays || [], out = [], ahead = 0, key = function (p) { return (p.period || {}).number + "|" + (p.clock || {}).displayValue; };
+    var ps = sum.plays || [], out = [], ahead = 0, near = function (q, p) { var d = hpSecs((p.clock || {}).displayValue) - hpSecs((q.clock || {}).displayValue); return (q.period || {}).number === (p.period || {}).number && d >= 0 && d <= 4; };  // ESPN can put the free throw a few seconds after the basket
     ps.forEach(function (p, i) {
       var tx = fxPlain(p.text).replace(/\s+/g, " "), ty = String((p.type || {}).text || ""), a = tx + " " + ty, wc = Date.parse(p.wallclock || "") || 0, m, o = null, d = Math.sign((Number(p.awayScore) || 0) - (Number(p.homeScore) || 0)), up = d && d !== ahead; ahead = d; if (!wc) return;
       if (p.shootingPlay && p.scoringPlay && !/free ?throw/i.test(a) && (m = /^(.+?) makes /.exec(tx))) {
         o = { who: m[1], kind: "make", lead: !!up, by: (/\(([^()]+) assists?\)/i.exec(tx) || [])[1] || "", dunk: /dunk/i.test(a), lob: /alley ?oop/i.test(a), put: /putback|\btip/i.test(a), three: Number(p.scoreValue) === 3 || /three point/i.test(a) };
-        for (var k = i + 1; k < ps.length && k < i + 10 && key(ps[k]) === key(p); k++) { var q = fxPlain(ps[k].text) + " " + String((ps[k].type || {}).text || ""); if (/free throw.*1 of 1/i.test(q) && q.indexOf(o.who + " ") === 0) o.and1 = true; }
+        for (var k = i + 1; k < ps.length && k < i + 10 && near(ps[k], p); k++) { var q = fxPlain(ps[k].text) + " " + String((ps[k].type || {}).text || ""); if (/free throw.*1 of 1/i.test(q) && !/technical|flagrant/i.test(q) && q.indexOf(o.who + " ") === 0) o.and1 = true; }
       } else if ((m = /^(.+?) blocks (.+?) ?'s? /.exec(tx)) || (m = /^(.+?) Block\.$/.exec(tx))) o = { who: m[1], by: m[2] || "", kind: "block" };
       else if ((m = /\(([^()]+) steals?\)/.exec(tx)) || (m = /^(.+?) Steal\.$/.exec(tx))) o = { who: m[1], by: "", kind: "steal" };
       if (o) { o.p = p; o.wc = wc; out.push(o); }

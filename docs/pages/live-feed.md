@@ -685,3 +685,13 @@ DJ: "Can you attempt to add clips to live feed plays for big plays, game winners
 - `fdYards` (144, from `fdTrue`): on a run, catch or sack, the yards in ESPN's text replace `statYardage` when they differ. 200 finals: 78 plays differ (77 college, nearly all sacks with 0 or a split half); the ball's start and end spots side with the text every time. Flags (unless declined), fumbles, laterals and reversed plays keep ESPN's number. If the play's end spot is off by the same mistake, the next down and spot follow (4th & 8 at ND 28 became 4th & 6 at ND 30, what ESPN settled on).
 - `fdMark` also counts yards, spot and down, so a correction redraws the page.
 - `fdJoin` (145): the box score's multi-word last names are joined in the text before names are read ("R.Vander Zee" to "R.VanderZee"). Exact names only. 201 games: 31 cards fixed, no others changed.
+
+## 4.65.5 Clips on every kind of play (Jan 1, 2027)
+DJ: "Add the Gilbert clip to its play in the feed, so not just clips for scoring plays." His answer on clips like Gilbert's: on the catch, not the touchdown it led to. All in `153-feed-extras.js`.
+- `fxFootKind` new kinds: `sack`, `muff`, `side` (onside), `fake` (the only fourth down in 45 minutes that wasn't kicked), `downs` (ESPN's "TURNOVER ON DOWNS"), `catch` (one-handed). `one` = the only such play by that player in the game so far. A named player's interception or block may be any age when it's his only one: ESPN's own clips of them took up to 100 minutes.
+- Scores: more title wordings; "0-yard" in a title means ESPN didn't know; when nothing fits by time, the right player and distance can match a play ESPN stamped later than its own clip.
+- A title that opens with the team and names no player ("Iowa cuts into Notre Dame's lead with a TD") goes on that team's only touchdown in 45 minutes. Trick-play wording needs the distance too: a hook and lateral title had landed on a 1-yard run.
+- ESPN swaps clips during a game: Phillips' 9-yard touchdown clip came down and came back under that title.
+- Basketball and-1s: the free throw can be missed, and up to 4 seconds off the basket's clock.
+- Measured on ESPN's single-play clips: college football 4,052 to 4,136 of 4,618, men's college 62 to 64 of 90, NBA 171 of 231, women's college 72 to 71 of 117 (one that had been a guess between two and-1s), NHL 211 of 272 (goals also come from NHL.com). Every new match was read against its play.
+- Left without a tag on purpose: two plays fit (two dunks by one player minutes apart, hockey saves, "nice shot"), no player named ("QB gets smothered"), interviews, crowds and ejections. NFL: 1 single-play ESPN clip in 32 games.
