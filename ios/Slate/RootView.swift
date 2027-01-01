@@ -17,16 +17,7 @@ struct RootView: View {
             .onAppear { model.refreshStrip() }
     }
 
-    // Slate Labs: the Duo's own sidebar while the page asks for it and iOS has a side column; otherwise the plain screen
-    @ViewBuilder private var shell: some View {
-        if #available(iOS 27.1, *), model.sideOn, let spec = model.sideSpec {
-            SideShell(model: model, spec: spec)
-        } else {
-            plain
-        }
-    }
-
-    private var plain: some View {
+    private var shell: some View {
         NavigationStack {
             ZStack {
                 Color.slateBackground(model.look).ignoresSafeArea()
