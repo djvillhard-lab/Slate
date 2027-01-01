@@ -6,6 +6,13 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.53.6 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+- Make Picks (DJ: "Perfect night should be every single pick correct, for a bigger bonus"): a perfect night now means every pick you make in a day is right, winners, spreads and over/unders, with at least 5 picks. It pays +15, up from +5. A push isn't a right pick.
+- The old rule is now called a Winners sweep: 3 or more Who wins picks in a day, all right, still +5. A day pays one bonus, so a perfect night pays +15, not both.
+- It starts with today's picks. Nobody's earlier points change, and bonuses from before today now show as Winners sweeps.
+
 ## 4.53.5 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 

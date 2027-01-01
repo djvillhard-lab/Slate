@@ -30,7 +30,16 @@ const SOCCER = (lg) => /^soccer\//.test(PATHS[lg] || "");
 // a right winner pays 2 (big favorite), 3 (small favorite or toss-up), 4 (small underdog) or 5 (big underdog, or a draw);
 // the spread and the total pay 3; most points wins. Games that started before PLAY_NEW were priced on the old scale
 // (5 favorite, 10 underdog/spread/total, 25 perfect night) and are read through playOld, here and on the phone (dvWorth).
-export const PLAY_PTS = { win: 3, cov: 3, ou: 3, live: 3, night: 5 }, DAY_MAX = 5, NIGHT_MIN = 3, PLAY_NEW = "2026-12-06T09:00:00Z";
+export const PLAY_PTS = { win: 3, cov: 3, ou: 3, live: 3, sweep: 5, night: 15 }, DAY_MAX = 5, SWEEP_MIN = 3, NIGHT_MIN = 5, PLAY_NEW = "2026-12-06T09:00:00Z";
+// DJ, Jan 1, 2027: "Perfect night should be every single pick correct, for a bigger bonus than what it currently is. For the current rule, that should
+// still be a boost, but not called perfect night". One bonus a day at most, by the Central day d (n, ok: winners picked and right; all, right: every pick):
+// night = NIGHT_MIN or more picks of any kind, all right, from NIGHT_FROM on; sweep = SWEEP_MIN or more winners, all right (the old perfect night, same +5).
+// Earlier days keep the points they had. dvBonus in 204-discover.js is the same rule.
+export const NIGHT_FROM = "2027-01-01";
+export function dayBonus(day, d) {
+  if (day >= NIGHT_FROM && d.all >= NIGHT_MIN && d.right === d.all) return "night";
+  return d.n >= SWEEP_MIN && d.ok === d.n ? "sweep" : "";
+}
 export function playWorth(p) {
   if (p.st && p.st < PLAY_NEW) { if (p.k !== "win") return 3; return p.s === "d" ? 5 : Number(p.w) <= 5 ? 2 : 4; }
   return (p.k === "win" ? Number(p.w) : 0) || PLAY_PTS[p.k] || 0;
@@ -81,18 +90,19 @@ export function pickRight(p, res) {
   if (a === h) return p.s === "d" ? true : SOCCER(p.lg) ? false : null;
   return (a > h ? "a" : "h") === p.s;
 }
-// everyone's week: points, right and wrong by kind, and perfect nights (NIGHT_MIN or more winners in a day, all of them right)
+// everyone's week: points, right and wrong by kind, and each day's bonus (dayBonus)
 export function scoreWeek(doc) {
   const by = {}, res = (doc && doc.res) || {}, all = Object.values((doc && doc.picks) || {}), locks = {};
   // a lock counts when it was set before its game started: every pick that person has on that game pays double
   all.forEach((x) => { if (x && x.k === "lock" && x.ev && x.u && !(x.st && Date.parse(x.at) >= Date.parse(x.st))) locks[x.u + "|" + x.ev] = 1; });
   all.forEach((p) => {
     if (!p || !p.ev || !p.u || p.k === "lock") return;
-    const u = by[p.u] || (by[p.u] = { n: p.n || p.u, pts: 0, r: 0, w: 0, win: [0, 0], cov: [0, 0], ou: [0, 0], nights: 0, days: {} }), ok = pickRight(p, res), k = p.k === "live" ? "win" : p.k;
+    const u = by[p.u] || (by[p.u] = { n: p.n || p.u, pts: 0, r: 0, w: 0, win: [0, 0], cov: [0, 0], ou: [0, 0], nights: 0, sweeps: 0, days: {} }), ok = pickRight(p, res), k = p.k === "live" ? "win" : p.k;
     if (ok === true) { u.pts += playWorth(p) * (locks[p.u + "|" + p.ev] ? 2 : 1); u.r++; if (u[k]) u[k][0]++; } else if (ok === false) { u.w++; if (u[k]) u[k][1]++; }
-    if (p.k === "win") { const dk = dayOf(Date.parse(p.st || p.at) || 0), d = u.days[dk] || (u.days[dk] = { n: 0, ok: 0 }); d.n++; if (ok === true) d.ok++; }
+    const dk = dayOf(Date.parse(p.st || p.at) || 0), d = u.days[dk] || (u.days[dk] = { n: 0, ok: 0, all: 0, right: 0 });
+    d.all++; if (ok === true) d.right++; if (p.k === "win") { d.n++; if (ok === true) d.ok++; }
   });
-  Object.values(by).forEach((u) => { Object.values(u.days).forEach((d) => { if (d.n >= NIGHT_MIN && d.ok === d.n) { u.nights++; u.pts += PLAY_PTS.night; } }); delete u.days; });
+  Object.values(by).forEach((u) => { Object.entries(u.days).forEach(([day, d]) => { const b = dayBonus(day, d); if (b) { u[b + "s"]++; u.pts += PLAY_PTS[b]; } }); delete u.days; });
   return by;
 }
 

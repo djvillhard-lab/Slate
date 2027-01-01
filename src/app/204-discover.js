@@ -17,7 +17,7 @@
   // 3.219.0 (DJ chose "Points by the line", the Bochner Pool scale): a right winner pays 2 to 5 by the line (big favorite 2,
   // small favorite 3, small underdog 4, big underdog or a draw 5), the spread and the total 3. Games that started before
   // DV_NEW were priced on the old scale and are read through it (dvWorth). The same as playWorth in worker/play.js.
-  var DV_PTS = { win: 3, cov: 3, ou: 3, live: 3, night: 5 }, DV_NIGHT = 3, DV_NEW = "2026-12-06T09:00:00Z";
+  var DV_PTS = { win: 3, cov: 3, ou: 3, live: 3, sweep: 5, night: 15 }, DV_SWEEP = 3, DV_NIGHT = 5, DV_NIGHT_FROM = "2027-01-01", DV_NEW = "2026-12-06T09:00:00Z";
   function dvPay(v, start, draw) { if (start && String(start) < DV_NEW) return draw ? 5 : Number(v) <= 5 ? 2 : 4; return Number(v) || (draw ? 5 : DV_PTS.win); }
   // 3.203.0 (DJ, after trying it: "make live for everyone, replace the current news page"): Discover is the page for everyone.
   // (3.202.0 kept it behind a switch only DJ saw; the old News page's code is gone since 3.312.3.)
@@ -146,16 +146,22 @@
     return out;
   }
   function dvDayOf(iso) { try { return dvCt().format(new Date(iso)); } catch (e) { return String(iso).slice(0, 10); } }
-  // everyone's week: points, picks right and wrong by kind, picks still open, and any perfect night (DV_NIGHT or more winners
-  // in a day, all right). The same sums as scoreWeek in worker/play.js, which keeps each finished week in newsdeep/play-stats.
+  // everyone's week: points, picks right and wrong by kind, picks still open, and each day's bonus
+  // (dvBonus). The same sums as scoreWeek in worker/play.js, which keeps each finished week in newsdeep/play-stats.
+  // 4.53.6 (DJ: "Perfect night should be every single pick correct, for a bigger bonus"): one bonus a day at most. "night": DV_NIGHT or more picks of any
+  // kind, all right. "sweep": DV_SWEEP or more winners, all right, which was the perfect night until Jan 1, 2027. dayBonus in worker/play.js is the same rule.
+  function dvBonus(day, d) { return day >= DV_NIGHT_FROM && d.all >= DV_NIGHT && d.right === d.all ? "night" : d.n >= DV_SWEEP && d.ok === d.n ? "sweep" : ""; }
+  // a finished week's kept totals: before the split every bonus was stored as nights, and all of them were today's sweep
+  function dvKept(r) { var old = r.sweeps == null; return { nights: old ? 0 : r.nights || 0, sweeps: old ? r.nights || 0 : r.sweeps }; }
   function dvScore(doc) {
     var by = {}, res = (doc && doc.res) || {}, locks = dvLocks(doc);
     dvPicks(doc).forEach(function (p) {
-      var u = by[p.u] || (by[p.u] = { u: p.u, n: p.n || p.u, pts: 0, right: 0, wrong: 0, open: 0, nights: 0, win: [0, 0], cov: [0, 0], ou: [0, 0], days: {} }), ok = dvRight(p, res), k = p.k === "live" ? "win" : p.k;
+      var u = by[p.u] || (by[p.u] = { u: p.u, n: p.n || p.u, pts: 0, right: 0, wrong: 0, open: 0, nights: 0, sweeps: 0, win: [0, 0], cov: [0, 0], ou: [0, 0], days: {} }), ok = dvRight(p, res), k = p.k === "live" ? "win" : p.k;
       if (ok === true) { u.pts += dvWorth(p, locks); u.right++; if (u[k]) u[k][0]++; } else if (ok === false) { u.wrong++; if (u[k]) u[k][1]++; } else if (!res[p.ev]) u.open++;
-      if (p.k === "win") { var dk = dvDayOf(p.st || p.at), d = u.days[dk] || (u.days[dk] = { n: 0, ok: 0 }); d.n++; if (ok === true) d.ok++; }
+      var dk = dvDayOf(p.st || p.at), d = u.days[dk] || (u.days[dk] = { n: 0, ok: 0, all: 0, right: 0 });
+      d.all++; if (ok === true) d.right++; if (p.k === "win") { d.n++; if (ok === true) d.ok++; }
     });
-    Object.keys(by).forEach(function (k) { var u = by[k]; Object.keys(u.days).forEach(function (d) { var x = u.days[d]; if (x.n >= DV_NIGHT && x.ok === x.n) { u.nights++; u.pts += DV_PTS.night; } }); });
+    Object.keys(by).forEach(function (k) { var u = by[k]; Object.keys(u.days).forEach(function (d) { var b = dvBonus(d, u.days[d]); if (b) { u[b + "s"]++; u.pts += DV_PTS[b]; } }); });
     return dvSort(Object.keys(by).map(function (k) { return by[k]; }));
   }
   // 3.211.0-3.218.0 ranked by percent right with a minimum (DV_MIN, now unused); 3.219.0 went back to points, on the line.
@@ -173,8 +179,8 @@
   // every week so far added up: finished weeks from the kept totals, this week as it stands
   function dvAllTime(rows) {
     var st = dvStatDoc(), cur = dvWeek(Date.now()), by = {};
-    var add = function (id, r, wk) { var u = by[id] || (by[id] = { u: id, n: r.n || id, pts: 0, right: 0, wrong: 0, open: 0, nights: 0, win: [0, 0], cov: [0, 0], ou: [0, 0], weeks: 0, best: 0, done: 0, won: 0 }); u.n = r.n || u.n; u.pts += r.pts || 0; u.right += r.right || 0; u.wrong += r.wrong || 0; u.open += r.open || 0; u.nights += r.nights || 0; ["win", "cov", "ou"].forEach(function (k) { if (r[k]) { u[k][0] += r[k][0] || 0; u[k][1] += r[k][1] || 0; } }); u.weeks++; if ((r.pts || 0) > u.best) u.best = r.pts || 0; };
-    Object.keys((st && st.w) || {}).forEach(function (wk) { if (wk === cur) return; var w = st.w[wk] || {}; var tb = Math.max.apply(null, [1].concat(Object.keys(w).map(function (id) { return (w[id] || {}).pts || 0; }))); Object.keys(w).forEach(function (id) { var r = w[id] || {}; add(id, { n: r.n, pts: r.pts, right: r.r, wrong: r.w, nights: r.nights, win: r.win, cov: r.cov, ou: r.ou }, wk); if (Object.keys(w).length > 1) { by[id].done++; if (r.pts === tb) by[id].won++; } }); });
+    var add = function (id, r, wk) { var u = by[id] || (by[id] = { u: id, n: r.n || id, pts: 0, right: 0, wrong: 0, open: 0, nights: 0, sweeps: 0, win: [0, 0], cov: [0, 0], ou: [0, 0], weeks: 0, best: 0, done: 0, won: 0 }); u.n = r.n || u.n; u.pts += r.pts || 0; u.right += r.right || 0; u.wrong += r.wrong || 0; u.open += r.open || 0; u.nights += r.nights || 0; u.sweeps += r.sweeps || 0; ["win", "cov", "ou"].forEach(function (k) { if (r[k]) { u[k][0] += r[k][0] || 0; u[k][1] += r[k][1] || 0; } }); u.weeks++; if ((r.pts || 0) > u.best) u.best = r.pts || 0; };
+    Object.keys((st && st.w) || {}).forEach(function (wk) { if (wk === cur) return; var w = st.w[wk] || {}; var tb = Math.max.apply(null, [1].concat(Object.keys(w).map(function (id) { return (w[id] || {}).pts || 0; }))); Object.keys(w).forEach(function (id) { var r = w[id] || {}, kb = dvKept(r); add(id, { n: r.n, pts: r.pts, right: r.r, wrong: r.w, nights: kb.nights, sweeps: kb.sweeps, win: r.win, cov: r.cov, ou: r.ou }, wk); if (Object.keys(w).length > 1) { by[id].done++; if (r.pts === tb) by[id].won++; } }); });
     rows.forEach(function (r) { add(r.u, r, cur); });
     return dvSort(Object.keys(by).map(function (k) { return by[k]; }));
   }
@@ -570,7 +576,7 @@
     var c = dvCard(), h = el("div", "dv-h"); h.appendChild(el("span", "dv-lg", own ? "YOU" : String(r.n).slice(0, 3))); var nm = el("span", "dv-hn"); nm.appendChild(el("b", null, own ? "Your record" : r.n + "'s record")); nm.appendChild(el("em", null, "All time")); h.appendChild(nm); h.appendChild(dvKind("Stats", "gold")); c.appendChild(h);
     var g = el("div", "dv-me3"), cell = function (big, small) { var d = el("div"); d.appendChild(el("b", null, big)); d.appendChild(el("span", null, small)); g.appendChild(d); };
     cell(String(r.pts), "Points"); cell(r.right + "-" + r.wrong, "Right-wrong"); cell(dvPctTx(r), "Picks right"); c.appendChild(g);
-    [["Winners", dvRec(r.win)], ["Against the spread", dvRec(r.cov)], ["Over/under", dvRec(r.ou)], ["Perfect nights", String(r.nights)], ["Best week", r.best + " points"], ["Weeks won", r.done ? r.won + " of " + r.done + " finished" : "-"]].forEach(function (x) { var d = el("div", "dv-rs"); var n = el("span", "nm"); n.appendChild(el("b", null, x[0])); d.appendChild(n); d.appendChild(el("strong", "dv-sv", x[1])); c.appendChild(d); });
+    [["Winners", dvRec(r.win)], ["Against the spread", dvRec(r.cov)], ["Over/under", dvRec(r.ou)], ["Perfect nights", String(r.nights)], ["Winners sweeps", String(r.sweeps)], ["Best week", r.best + " points"], ["Weeks won", r.done ? r.won + " of " + r.done + " finished" : "-"]].forEach(function (x) { var d = el("div", "dv-rs"); var n = el("span", "nm"); n.appendChild(el("b", null, x[0])); d.appendChild(n); d.appendChild(el("strong", "dv-sv", x[1])); c.appendChild(d); });
     return c;
   }
   // the leaderboard. pick (Today only): tapping a person opens their By week. who: the person whose results are on screen, lit;
@@ -600,7 +606,7 @@
   // one finished week's board from the kept totals (this week's is scored from its picks)
   function dvWeekRows(wk, rows) {
     if (wk === dvWeek(Date.now())) return rows; var st = dvStatDoc(), w = (st && st.w && st.w[wk]) || {};
-    return dvSort(Object.keys(w).map(function (id) { var r = w[id] || {}; return { u: id, n: r.n || id, pts: r.pts || 0, right: r.r || 0, wrong: r.w || 0, nights: r.nights || 0 }; }));
+    return dvSort(Object.keys(w).map(function (id) { var r = w[id] || {}; return { u: id, n: r.n || id, pts: r.pts || 0, right: r.r || 0, wrong: r.w || 0, nights: dvKept(r).nights }; }));
   }
   function dvCells(list) { var g = el("div", "dv-me3"); list.forEach(function (x) { var d = el("div"); d.appendChild(el("b", null, x[0])); d.appendChild(el("span", null, x[1])); g.appendChild(d); }); return g; }
   function dvWhoHead(title, sub, own, name) { var h = el("div", "dv-h"); h.appendChild(el("span", "dv-lg", own ? "YOU" : String(name).slice(0, 3))); var nm = el("span", "dv-hn"); nm.appendChild(el("b", null, title)); nm.appendChild(el("em", null, sub)); h.appendChild(nm); return h; }
@@ -673,7 +679,7 @@
     // 3.333.0 (Drew's feedback, Dec 29: "I would like a better picture way to look back at my old picks and see how they did"):
     // a card a day, newest first, always open: each game with both logos and the final score, then each pick as a green or red
     // chip with what it paid. Two or more leagues in the week get a league row on top (dv.blg); it only hides games, so a
-    // day's record and points then count the games shown, and a perfect night shows on All only.
+    // day's record and points then count the games shown, and a day's bonus shows on All only.
     var lgs = []; done.forEach(function (p) { if (lgs.indexOf(p.lg) < 0) lgs.push(p.lg); });
     var blg = lgs.indexOf(dv.blg) >= 0 ? dv.blg : "";
     if (lgs.length > 1) {
@@ -683,7 +689,7 @@
     }
     var days = {}; done.forEach(function (p) { if (blg && p.lg !== blg) return; var dk = dvDayOf(p.st || p.at); (days[dk] = days[dk] || []).push(p); });
     Object.keys(days).sort().reverse().forEach(function (dk) {
-      var list = days[dk], wn = 0, wok = 0, ok = 0, no = 0, sum = 0, ms = el("span", "dv-mks"), body = el("div", "dv-pdb"), ev = "", tile = null, chips = null; ms.setAttribute("aria-hidden", "true");
+      var list = days[dk], wn = 0, wok = 0, an = 0, ok = 0, no = 0, sum = 0, ms = el("span", "dv-mks"), body = el("div", "dv-pdb"), ev = "", tile = null, chips = null; ms.setAttribute("aria-hidden", "true");
       list.forEach(function (p) {
         var rt = dvRight(p, res), r = res[p.ev], lk = !!locks[p.u + "|" + p.ev], pts = rt === true ? dvWorth(p, locks) : 0; sum += pts; if (rt === true) ok++; else if (rt === false) no++;
         if (p.k === "win" && rt === true) wok++;
@@ -693,8 +699,8 @@
         cp.appendChild(el("b", null, dvPickWhat(p))); cp.appendChild(el("em", null, rt === true ? "+" + pts : rt === null ? (p.k !== "live" && p.st && Date.parse(p.at) >= Date.parse(p.st) ? "too late" : "push") : "0"));
         cp.setAttribute("aria-label", dvPickWhat(p) + ", " + (rt === true ? "right, " + pts + " points" : rt === false ? "wrong" : "no points")); chips.appendChild(cp);
       });
-      all.forEach(function (p) { if (p.k === "win" && dvDayOf(p.st || p.at) === dk) wn++; });
-      var pn = !blg && wn >= DV_NIGHT && wok === wn; if (pn) { sum += DV_PTS.night; var pnc = el("div", "dv-pg pn"); pnc.appendChild(el("b", null, "\u2605 Perfect night")); pnc.appendChild(el("span", null, wok + " of " + wn + " winners right")); pnc.appendChild(el("em", null, "+" + DV_PTS.night)); body.appendChild(pnc); }
+      all.forEach(function (p) { if (dvDayOf(p.st || p.at) === dk) { an++; if (p.k === "win") wn++; } });
+      var bn = blg ? "" : dvBonus(dk, { n: wn, ok: wok, all: an, right: ok }), pn = bn === "night"; if (bn) { sum += DV_PTS[bn]; var pnc = el("div", "dv-pg pn"); pnc.appendChild(el("b", null, pn ? "\u2605 Perfect night" : "Winners sweep")); pnc.appendChild(el("span", null, pn ? "All " + an + " picks right" : "All " + wn + " winners right")); pnc.appendChild(el("em", null, "+" + DV_PTS[bn])); body.appendChild(pnc); }
       var day = el("div", "dv-pd"), h = el("div", "dv-pdh"), nm = el("span", "nm");
       nm.appendChild(el("b", null, fmtDate(dk, { weekday: "short", month: "short", day: "numeric" }))); nm.appendChild(ms); h.appendChild(nm);
       h.appendChild(el("span", "rc", ok + "-" + no + (pn ? " \u2605" : ""))); var pt = el("strong", null, String(sum)); pt.appendChild(el("small", null, "pts")); h.appendChild(pt);
@@ -712,7 +718,7 @@
   function dvRules() {
     var c = dvCard(), h = el("div", "dv-h"); h.appendChild(el("span", "dv-lg", "ALL")); var nm = el("span", "dv-hn"); nm.appendChild(el("b", null, "How it works")); h.appendChild(nm); h.appendChild(dvKind("Rules", "gold")); c.appendChild(h);
     c.appendChild(el("p", "dv-tx", "Points by the line, the scale the Bochner Pool uses: a right pick on an underdog pays more than one on a favorite, using ESPN's line when the game goes on the list. Most points wins the board. A wrong or skipped pick scores 0."));
-    [["+2", "Who wins: a big favorite"], ["+3", "Who wins: a small favorite or a toss-up"], ["+4", "Who wins: a small underdog"], ["+5", "Who wins: a big underdog, or a draw in soccer"], ["+3", "Against the spread. A push scores nothing"], ["+3", "Over or under the total"], ["x2", "Your lock: one game a day where every pick's points count double"], ["+" + DV_PTS.night, "A perfect night: " + DV_NIGHT + " or more winners picked in one day, all right"]].forEach(function (x) { var d = el("div", "dv-rs"); d.appendChild(el("span", "dv-pts", x[0])); var n = el("span", "nm"); n.appendChild(el("b", null, x[1])); d.appendChild(n); c.appendChild(d); });
+    [["+2", "Who wins: a big favorite"], ["+3", "Who wins: a small favorite or a toss-up"], ["+4", "Who wins: a small underdog"], ["+5", "Who wins: a big underdog, or a draw in soccer"], ["+3", "Against the spread. A push scores nothing"], ["+3", "Over or under the total"], ["x2", "Your lock: one game a day where every pick's points count double"], ["+" + DV_PTS.night, "Perfect night: every pick you make in a day is right, with at least " + DV_NIGHT + " picks"], ["+" + DV_PTS.sweep, "Winners sweep: every Who wins pick in a day is right, with at least " + DV_SWEEP + ". A perfect night pays its bonus instead"]].forEach(function (x) { var d = el("div", "dv-rs"); d.appendChild(el("span", "dv-pts", x[0])); var n = el("span", "nm"); n.appendChild(el("b", null, x[1])); d.appendChild(n); c.appendChild(d); });
     c.appendChild(el("p", "dv-tx mu", "Each team's button shows what it pays. A big favorite or underdog is one the line has at more than about -165 or +140, close to a 3-point spread in the NFL. Everyone gets the same games each day, up to five of the day's best, with College Football Playoff games first. A pick or the lock can be changed until the game starts. Other people's picks on a game show once it is final. The weekly board starts over every Monday, and every week counts toward the all-time board. Games before Dec 6 were scored on the old scale and count on this one."));
     return c;
   }
@@ -805,14 +811,14 @@
       }
       return o;
     });
-    // that day's picks alone, scored like a week: points, right and wrong, a perfect night
+    // that day's picks alone, scored like a week: points, right and wrong, the day's bonus
     var pk = {}; Object.keys((doc && doc.picks) || {}).forEach(function (k) { var x = doc.picks[k]; if (x && x.u === me && (x.k === "lock" ? x.day === day : dvDayOf(x.st || x.at) === day)) pk[k] = x; });
     var r = dvScore({ picks: pk, res: res })[0], lk = dvListed(dvLockEv()), wait = L === undefined || (slatePass() && doc === undefined);
     var c = dvCard("me hero"), h = el("div", "dv-h"), nm = el("span", "dv-hn"); h.appendChild(el("span", "dv-play", "PLAY")); nm.appendChild(el("b", null, yes ? "Yesterday's picks" : "Past picks")); nm.appendChild(el("em", null, fmtDate(day, { weekday: "long", month: "short", day: "numeric" }))); h.appendChild(nm); c.appendChild(h); c.appendChild(dvDayNav());
     c.appendChild(el("h2", "dv-hero", wait ? "Loading\u2026" : !gs.length ? "No games that day" : !r ? "You didn't make picks" : !(r.right + r.wrong) && r.open ? "Waiting on finals" : r.right + " right, " + r.wrong + " wrong"));
     if (list.length) c.appendChild(dvPgrid(list, doc));
     if (r) {
-      var bits = []; if (r.nights) bits.push("\u2605 Perfect night, +" + DV_PTS.night + "."); if (lk) bits.push("Your lock: " + dvVs(lk) + ", double points."); if (r.open) bits.push(r.open + (r.open === 1 ? " pick" : " picks") + " still to be decided.");
+      var bits = []; if (r.nights) bits.push("\u2605 Perfect night, +" + DV_PTS.night + "."); else if (r.sweeps) bits.push("Winners sweep, +" + DV_PTS.sweep + "."); if (lk) bits.push("Your lock: " + dvVs(lk) + ", double points."); if (r.open) bits.push(r.open + (r.open === 1 ? " pick" : " picks") + " still to be decided.");
       if (bits.length) c.appendChild(el("p", "dv-tx", bits.join(" ")));
       c.appendChild(dvCells([[String(r.pts), "Points"], [r.right + "-" + r.wrong, "Right-wrong"], [dvPctTx(r), "Picks right"]]));
     }
