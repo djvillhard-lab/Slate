@@ -362,7 +362,7 @@ ${(F.past || []).map((x) => "- " + x).join("\n") || "- none yet"}`;
 // only names the game): sees if there is a moment worth a line, and if so writes one for everyone.
 // Saved in live/read-<ESPN event> { reads: { <play id>: { poss, pid, text, k: what kind of line (KINDS), at, quiet } }, lock }.
 // DJ's exception to "Claude only on a tap" (Dec 27, 2026), for this feature alone. Stopped by RD_GAME, RD_DAY and the daily Claude budget.
-export const RD_OPEN = { football: true, basketball: true, hockey: true, soccer: false };   // who gets it: true = everyone (football, DJ, Dec 27, 2026: "Add the analysis for all users"; basketball and hockey, DJ, Dec 29), false = only the admin (DJ) and the test account
+export const RD_OPEN = { football: true, basketball: true, hockey: true, soccer: true };   // who gets it: true = everyone (football, DJ, Dec 27, 2026: "Add the analysis for all users"; basketball and hockey, DJ, Dec 29; soccer, DJ, Jan 1, 2027), false = only the admin (DJ) and the test account
 const LOCK_MS = 60000, wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const parsed = (b) => { try { return JSON.parse((b.content || []).filter((x) => x.type === "text").map((x) => x.text).join("")); } catch (e) { return null; } };
 

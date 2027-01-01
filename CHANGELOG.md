@@ -6,6 +6,15 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.78.0 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+Soccer Live feed: Slate's analysis is here, the same card football, basketball and hockey have.
+- A few lines a match, about 12 minutes apart: who has taken over and since when, which side a team attacks down, who is running the match or hardly in it, what a red card or a substitution changed, and chances that don't match the score.
+- Also after a goal (once there's been time for a video review), at halftime and in a long delay.
+- It only uses what had happened by the play it sits on, so your delay covers it.
+- Fixed: a substitution could show twice in the feed for a moment.
+
 ## 4.77.2 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 

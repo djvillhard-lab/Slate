@@ -806,3 +806,13 @@ DJ: "Add the Gilbert clip to its play in the feed, so not just clips for scoring
 - "Nth TD pass today" takes its count from `fdThen`, like the player's line.
 - `fdBoxTd` (144) runs after `fdTrue` now, and takes the touchdown off the box score of the players in a called-back play when ESPN still has it there.
 - Alerts (`worker/alerts.js`) not changed: football has no touchdown alert. The Lock Screen scores and the close-finish and overtime alerts use ESPN's score, so they can be wrong until ESPN corrects it.
+
+## 4.78.0: Slate's analysis for soccer (DJ, Jan 1, 2027: "Add slate analysis to soccer")
+- `worker/read-soccer.js`, same shared parts as the other sports. Every soccer league Slate has; the app asks with `soccer/all`, and the match's own league is used for season numbers.
+- Pace: 3 lines a half, 1 in each part of extra time, 12 minutes apart; sooner (3 min) after a goal or red card, 7 min in a spell of pressure; plus halftime and a long delay. Nothing once it's settled (3 up from 80'). 105 finals: 7.2 moments a match. 8 full replays: 5 to 7 lines, 12 to 19 cents, about 16.
+- A goal waits 80 s for a video review, and nothing is written while the commentary and the score bar disagree. A line that mentions goals or the score is dropped if that play's score changes.
+- **ESPN answers Slate's server with 403 for the full feed**, so the phone sends what it already has: server says `core: 1` when a line is due, `rdCore` (154) posts rows of numbers only (about 80 KB), `coreOf` checks them (known players, shots within 3 of the commentary) and cuts at the commentary's newest play. No rows: the line uses the commentary alone. `RD_TY` and `CORE_TY` must stay the same list.
+- With the app closed, the alert pass writes commentary-only lines, and only once no phone has asked for about 4 minutes.
+- Limit: ESPN's commentary trails by 1 to 4 minutes, so a line lands that far back in the feed.
+- Turned away in tuning: "had the ball near goal 32 times" (they're plays, not spells), "pressure paid off", "had a hand in". Territory lines never run twice in a row.
+- Tuning: POST /api/read with `at`, `prev` and `core` (rows) on a finished match.

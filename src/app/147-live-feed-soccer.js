@@ -182,7 +182,9 @@
     if (!pre) try { var tp = sctEl(g, sum, comp, { live: live, over: over, ht: ht }); if (tp) top.appendChild(tp); } catch (e) {}  // Who's on top (152-soccer-top.js)
     if (top.firstChild) body.appendChild(top);
     // the events, oldest first, with the score as it stood after each one (from ESPN's own "Goal! A 1, B 0." line; counted when it isn't there)
-    var evs = scOneFoul((sum.commentary || []).filter(function (c) { return c && (c.text || c.play); }).map(scFill)), fromKey = false;
+    var evs = scOneFoul((sum.commentary || []).filter(function (c) { return c && (c.text || c.play); }).map(scFill)), fromKey = false, subs = {};
+    // the same change can be listed twice for a moment, as the sentence takes over from the full feed's copy (Nmecha for Bogle, Leeds v Everton): one card
+    evs = evs.filter(function (c) { var p = c.play || {}, k = /^substitution/i.test((p.type || {}).text || "") && (p.participants || []).length > 1 ? p.participants.map(function (a) { return (a.athlete || {}).displayName; }).join("|") : ""; return !k || !subs[k] && (subs[k] = 1); });
     if (!pre) scCoreOnce(g, sum);
     if (!evs.some(function (c) { return c.play; }) && (sum.keyEvents || []).length) { fromKey = true; evs = (sum.keyEvents || []).map(function (k, i) { return { sequence: i, time: k.clock || {}, text: k.text || "", play: k }; }); }
     var run = { away: 0, home: 0 }, rows = [], goalsC = [];

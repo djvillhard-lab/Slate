@@ -579,6 +579,7 @@ export default {
     // /api/read/run: the alert pass asking for a game someone had open in the last half hour (3.321.0); only from this worker
     if ((url.pathname === "/api/read" || url.pathname === "/api/read/run") && req.method === "POST") {
       const keep = url.pathname === "/api/read/run"; if (keep && (!env.SUPABASE_SECRET || req.headers.get("x-slate-run") !== slateKey(env))) return json({ error: "no" }, 403);
+      if (Number(req.headers.get("content-length")) > 300000) return json({ error: "too big" }, 413);   // soccer's full feed is about 80 KB
       let p; try { p = await req.json(); } catch { return json({ error: "bad request" }, 400); }
       if (!apiKey(env) || !env.SUPABASE_SECRET) return json({ error: "not set up" }, 503);
       const me = keep ? { id: "", admin: true } : await whoIs(env, p && p.pass); if (!me) return json({ error: "Wrong passcode" }, 403);

@@ -33,8 +33,8 @@ notes in docs/pages/security.md and docs/pages/data-use.md). Budgets sit a littl
 - Admin actions check `me.admin === true`.
 - Anything that calls Claude: only on a tap (DJ's rule), behind a passcode, counted with `logUsage`, and stopped by
   both caps before the call: the person's 10 a day (`me.cap`) and everyone's daily budget (`CLAUDE_DAY_USD`).
-  One exception (DJ, Dec 27, 2026): Slate's analysis writes without a tap, only for a football, basketball or hockey game whose Live feed someone has
-  open or had open in the last 30 minutes (DJ, Dec 29), once for everyone, two lines a drive or three a quarter at most plus one in a long stoppage, 90 tries a game and 400 a day, inside the daily budget (`worker/read.js`).
+  One exception (DJ, Dec 27, 2026): Slate's analysis writes without a tap, only for a football, basketball, hockey or soccer (DJ, Jan 1, 2027) game whose Live feed someone has
+  open or had open in the last 30 minutes (DJ, Dec 29), once for everyone, two lines a drive, three a quarter or three a soccer half at most plus one in a long stoppage, 90 tries a game and 400 a day, inside the daily budget (`worker/read.js`).
   A second one (DJ, Dec 31, 2026: "Explore page at end of day should write a day recap"): one recap a day, after the last game, three tries at
   most, no web searches, inside the daily budget (`worker/dayrecap.js`).
   A third one (DJ, Dec 31, 2026, "Build both parts" on a card): the college starting quarterback check, on game days, 12 games a day and two

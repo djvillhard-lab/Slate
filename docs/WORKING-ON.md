@@ -6,4 +6,3 @@ remove it in the same push that ships the work. A line older than 24 hours is ab
 
 | Who asked | Page or area | Files | Started (UTC) |
 |---|---|---|---|
-| DJ | Live feed (Slate's analysis for soccer) | worker/read.js, read-now.js, read-fun.js, read-past.js, new read-soccer.js, 154-slates-read.js | 2027-01-01 21:26 |
