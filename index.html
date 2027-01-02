@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<!-- Built by build.py from src/. Don't edit this file: edit src/, then run python3 build.py (sha acb94313b283) -->
+<!-- Built by build.py from src/. Don't edit this file: edit src/, then run python3 build.py (sha b4a7c4bc138a) -->
 <html lang="en" data-look="dark">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-kLasNc05K711sdyv4zFVPtMrOZuAvbgkE9xoS/0MtmQ=' 'sha256-rN1DBFf/TLMdR7RC0ZWlMbL63OldXn1PiGblSbVnFgs=' 'sha256-bvJqo5YysqU535Mh2ibQtqFVaI+Nog8jZdNCZT8dW1Q=' 'sha256-ZZ+6HK2tNqE3oyDmLfzkzZxhS8LsU6dtRUAcpGPg6/w=' 'sha256-WsmwAQQdjUos0qpXeuGgILnGV5tRw6ECouPFsxg/z8g=' 'sha256-pKfPxEg12ygoUPnO7dY4Uj25pnxvSJaYpINpwzsSdqk=' 'sha256-EmT+DNd0aav8fY/eXkVJsvmZwclIjcrd2iSBULmin0s=' 'sha256-ZJ5JxGESzvy82ztzxh8bEH8jGEn7Ko9joZwUlZCx7rQ=' 'sha256-mugpkW4nX7yLlgbyNftcDNPA12y8bpi+zbH1B8nBBIg='">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-kLasNc05K711sdyv4zFVPtMrOZuAvbgkE9xoS/0MtmQ=' 'sha256-rN1DBFf/TLMdR7RC0ZWlMbL63OldXn1PiGblSbVnFgs=' 'sha256-gNfTKlRCgJPaQ5++1r0kzibh0svYdqBZI5+yBmvMrkM=' 'sha256-TxAkHYop2v5oFh7s77eGLlHEwYO3XZTcaXViLAD42DE=' 'sha256-WsmwAQQdjUos0qpXeuGgILnGV5tRw6ECouPFsxg/z8g=' 'sha256-pKfPxEg12ygoUPnO7dY4Uj25pnxvSJaYpINpwzsSdqk=' 'sha256-EmT+DNd0aav8fY/eXkVJsvmZwclIjcrd2iSBULmin0s=' 'sha256-ZJ5JxGESzvy82ztzxh8bEH8jGEn7Ko9joZwUlZCx7rQ=' 'sha256-OEYIujYLmZc/WbVHdYCp3Nfx2Oh0IvT0xFKpa3+3SKY='">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#121821">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -105,8 +105,8 @@ var known=(function(){try{return localStorage.getItem("slate-user");}catch(e){re
 if(!w||!w.wrong)return;forgetInApp();try{localStorage.removeItem("slate-pass");localStorage.removeItem("slate-user");}catch(e){}try{sessionStorage.setItem("slate-gate-msg","That passcode didn't work. Check it and try again.");}catch(e){}location.reload();});if(!known)ready=Promise.race([check,new Promise(function(res){setTimeout(res,6000);})]);}else{try{localStorage.removeItem("slate-user");}catch(e){}}
 var db={doc:doc,collection:function(c){return{doc:function(id){return doc(c+"/"+id);}};}};var user={id:function(){return Promise.resolve("dj");},isOwner:function(){return Promise.resolve(!!pass());}};window.claude={use:function(k){return ready.then(function(){return k==="db"?db:k==="user"?user:null;});}};})();
 </script>
-<script>window.SLATE_CHANGES = "## 4.80.2 (Jan 2, 2027)\nTestFlight: 4.52.0, no new build (web only)\n\n- Best plays of the day (DJ: \"allow me to approve for everyone today\"): Friday's ten wait for DJ's approval too, or noon Central. Anyone who already ranked them keeps them, and likes and rankings are saved.\n\n";</script>
-<script>window.SLATE_BUILD = "20270102092527";
+<script>window.SLATE_CHANGES = "## 4.81.0 (Jan 2, 2027)\nTestFlight: 4.52.0, no new build (web only)\n- Game of the Day Picks: filter each day by league (DJ: \"allow me to filter each day by league keeping the same rankings\"). Tap a league under the days to see all its games, still in Slate's order and with the same numbers. The league stays on when you switch days, if that day has it.\n- Unfolded Duo: the reasons and Save now sit beside the games instead of squeezing them to a sliver.\n\n";</script>
+<script>window.SLATE_BUILD = "20270102093231";
 window.SLATE_PANE = (function () { try { var m = /[?&]pane=([ab])\b/.exec(location.search); return m && window.parent !== window ? m[1] : ""; } catch (e) { return ""; } })();
 (function () {
   var last = 0;
@@ -218,7 +218,7 @@ html[data-design="marquee"]{--mq-d:"Slate Big Shoulders","Archivo",sans-serif;--
 .scn{position:fixed;inset:0;z-index:10;overflow:hidden;pointer-events:none;contain:strict}.scn i,.scn-card{display:block;position:absolute}html:not([data-view="lineup"]) :is(.scn,.scn-bar),html.wl-on :is(.scn,.scn-bar){visibility:hidden}html.panes>body>:is(.scn,.scn-bar){display:none}html[data-scene] #snow,html[data-scene] .snowcap{display:none}.scn.play{z-index:13;pointer-events:auto;touch-action:none}.scn.gone{opacity:0;transition:opacity .45s ease-in;pointer-events:none}html[data-scene="play"] .scn-bar{visibility:hidden}.scn-hole{box-shadow:0 0 0 200vmax rgba(3,6,14,.84),0 0 34px 4px rgba(226,236,255,.5),inset 0 0 0 1.5px rgba(240,245,255,.75);animation:scnFade .45s ease-out both}.scn-hole.none{left:50%;top:-9px;width:1px;height:1px}.scn-cap{position:absolute;left:16px;right:16px;text-align:center;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.9);animation:scnCap .5s ease-out 1.35s both}.scn-cap b{display:block;font-size:2.8rem;line-height:1.1;font-weight:800;font-stretch:112%}.scn-cap b + span{margin-top:4px}.scn-cap span{display:block;font-size:1.5rem;line-height:1.3;font-weight:700;color:#d5def0}@keyframes scnCap{from{opacity:0;transform:translateY(10px)}}.scn-ray{inset:0;background:conic-gradient(from var(--a) at var(--x) var(--y),rgba(var(--c),0) 0deg,rgba(var(--c),.45) 13deg,rgba(var(--c),.8) 24deg,rgba(var(--c),.45) 35deg,rgba(var(--c),0) 48deg);-webkit-mask-image:radial-gradient(circle 95vmax at var(--x) var(--y),#000 0,rgba(0,0,0,.5) 34%,transparent 88%);mask-image:radial-gradient(circle 95vmax at var(--x) var(--y),#000 0,rgba(0,0,0,.5) 34%,transparent 88%)}.scn .scn-ray.beam{--c:224,234,255;animation:scnRay 1.6s linear var(--at) both}@keyframes scnRay{0%{opacity:0}6%{opacity:.2}11%{opacity:.03}24%{opacity:.05}28%{opacity:.3}34%{opacity:.1}70%,100%{opacity:.4}}.scn-bank{position:absolute;width:0;height:0;transform:scale(var(--k)) rotate(var(--tilt));animation:scnBank .5s ease-out both}@keyframes scnBank{from{opacity:0;translate:0 -46px}}.scn-rack{position:absolute;left:-62px;top:-31px;width:124px;box-sizing:border-box;padding:5px;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;background:#0a0e17;border:1px solid #2b3447;border-radius:4px}.scn .scn-lamp{position:static;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff 38%,#dbe7ff 62%,#9db4df);box-shadow:0 0 7px 2px rgba(214,228,255,.75);animation:scnLamp 1s linear both}@keyframes scnLamp{0%{opacity:.1;filter:sepia(1)}6%{opacity:.9}11%{opacity:.12}30%{opacity:.2}34%{opacity:.75}40%{opacity:.3}55%{opacity:.6;filter:sepia(.7)}100%{opacity:1;filter:none}}.scn-halo{left:-170px;top:-170px;width:340px;height:340px;background:radial-gradient(circle,rgba(232,240,255,.75),rgba(190,210,255,.25) 32%,rgba(190,210,255,0) 68%);animation:scnHalo 1.7s linear var(--at) both}@keyframes scnHalo{0%{opacity:0}8%{opacity:.5}14%{opacity:.08}34%{opacity:.15}38%{opacity:.55}46%{opacity:.25}100%{opacity:1}}.scn-pole{left:-3px;top:-260px;width:6px;height:240px;background:linear-gradient(90deg,#1b2334,#39445b,#1b2334)}.scn-dust{left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:0;animation:scnDust 3.6s ease-in-out var(--at) both}@keyframes scnDust{0%{opacity:0}25%,60%{opacity:var(--o)}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}.scn-intro .scn-hole{box-shadow:0 0 0 200vmax rgba(4,5,12,.88),-14px 0 34px rgba(var(--scn-l),.5),14px 0 34px rgba(var(--scn-r),.5),inset 0 0 0 1.5px rgba(240,245,255,.75)}.scn-intro .scn-cap{animation-delay:1.7s}.scn-spot{top:-46px;width:300px;height:118vh;margin-left:-150px;transform-origin:50% 0;mix-blend-mode:screen;background:linear-gradient(rgba(var(--c),.85),rgba(var(--c),.3) 45%,rgba(var(--c),0) 88%);clip-path:polygon(48% 0,52% 0,100% 100%,0 100%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 38% 62%,transparent);mask-image:linear-gradient(90deg,transparent,#000 38% 62%,transparent);animation:scnSpot 5.2s ease-in-out .15s both}@keyframes scnSpot{0%{opacity:0;transform:rotate(var(--b))}5%{opacity:.7}14%{transform:rotate(var(--d))}25%{opacity:.75;transform:rotate(var(--a))}30%{opacity:1}45%,100%{opacity:.42;transform:rotate(var(--a))}}.scn-crest{position:absolute;width:88px;height:88px;margin:-44px 0 0 -44px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#2a3347,#0b0f1a 75%);border:3px solid rgb(var(--c));box-shadow:0 0 22px rgba(var(--c),.7),inset 0 0 14px rgba(var(--c),.35);animation:scnCrest .75s cubic-bezier(.6,0,.9,.5) .7s both,scnHit .5s ease-out 1.45s}.scn-crest img{width:60px;height:60px;object-fit:contain}.scn-crest b{font-size:2.4rem;font-weight:800;color:#fff}@keyframes scnCrest{0%{opacity:0;transform:translateX(var(--in)) scale(1.5)}20%{opacity:1}100%{transform:none}}@keyframes scnHit{0%{transform:none}30%{transform:translateX(calc(var(--hit) * -1)) scale(1.1)}100%{transform:none}}.scn-hit{width:320px;height:320px;margin:-160px 0 0 -160px;border-radius:50%;background:radial-gradient(circle,#fff,rgba(255,255,255,.55) 16%,rgba(255,255,255,0) 62%);opacity:0;animation:scnBoom .55s ease-out 1.42s both}@keyframes scnBoom{0%{opacity:0;transform:scale(.2)}18%{opacity:.95}100%{opacity:0;transform:scale(1.5)}}.scn-spark{width:4px;height:4px;border-radius:50%;background:rgb(var(--c));box-shadow:0 0 6px 1px rgba(var(--c),.8);opacity:0;animation:scnSpark 1.15s linear both}@keyframes scnSpark{0%{opacity:0;transform:none}4%{opacity:1}45%{opacity:1;transform:translate(var(--dx),var(--dy));animation-timing-function:ease-in}100%{opacity:0;transform:translate(calc(var(--dx) * 1.5),calc(var(--dy) + 150px)) scale(.4)}}.scn-phone{width:2.5px;height:2.5px;border-radius:50%;background:#dfe9ff;box-shadow:0 0 5px rgba(214,228,255,.8);animation:scnPhone 1.8s ease-in-out infinite alternate both}@keyframes scnPhone{from{opacity:0}to{opacity:.55}}.scn-floor{left:0;right:0;bottom:0;overflow:hidden;perspective:260px;perspective-origin:50% 0;animation:scnFade .8s ease-out .3s both;-webkit-mask-image:linear-gradient(transparent,#000 45%);mask-image:linear-gradient(transparent,#000 45%)}.scn-floor>i{left:-60%;right:-60%;top:0;height:200%;transform-origin:50% 0;transform:rotateX(58deg);background:radial-gradient(9% 15% at 45% 9%,rgba(var(--scn-l),.6),transparent),radial-gradient(9% 15% at 55% 9%,rgba(var(--scn-r),.6),transparent),linear-gradient(rgba(4,5,12,.25),rgba(4,5,12,.85) 40%),repeating-linear-gradient(90deg,#7a4c24 0 1px,#5d3817 1px 15px,#2a1607 15px 16px,#6b421d 16px 31px,#2a1607 31px 32px,#523013 32px 47px,#2a1607 47px 48px)}.scn-clash .scn-hole{box-shadow:0 0 0 200vmax rgba(4,6,10,.88),-14px 0 34px rgba(var(--scn-l),.5),14px 0 34px rgba(var(--scn-r),.5),inset 0 0 0 1.5px rgba(240,245,255,.75)}.scn-clash .scn-cap{animation-delay:1.7s}.scn-helm{position:absolute;width:118px;height:100px;margin:-52px 0 0 -59px;filter:drop-shadow(0 0 1px rgba(255,255,255,.55)) drop-shadow(0 0 14px rgba(var(--c),.6));animation:scnCharge 1.35s linear .1s both,scnButt .7s ease-out 1.45s}.scn-helm svg{display:block;width:100%;height:100%;overflow:visible}.scn-helm.flip svg{transform:scaleX(-1)}.scn-decal{position:absolute;left:25%;top:30%;width:38px;height:38px;display:grid;place-items:center;filter:drop-shadow(.8px 0 0 #fff) drop-shadow(-.8px 0 0 #fff) drop-shadow(0 .8px 0 #fff) drop-shadow(0 -.8px 0 #fff)}.scn-helm.flip .scn-decal{left:auto;right:25%}.scn-decal img{width:38px;height:38px;object-fit:contain}.scn-decal b{font-size:1.6rem;font-weight:800;color:#111}@keyframes scnCharge{0%{opacity:0;transform:translateX(var(--in))}28%{opacity:1;transform:translateX(calc(var(--in) * .38));animation-timing-function:ease-in-out}62%{transform:translateX(calc(var(--in) * .46));animation-timing-function:cubic-bezier(.7,0,1,.6)}100%{transform:none}}@keyframes scnButt{0%{transform:none}12%{transform:translateX(var(--hit)) scale(1.06,.97)}40%{transform:translateX(calc(var(--hit) * -1.9)) rotate(calc(var(--hit) * -.35 / 1px * 1deg))}70%{transform:translateX(calc(var(--hit) * .3))}100%{transform:none}}.scn-smoke{width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;background:radial-gradient(circle,rgba(var(--c),.34),rgba(var(--c),.12) 45%,rgba(var(--c),0) 70%);opacity:0;animation:scnSmoke 3.6s ease-out both}@keyframes scnSmoke{0%{opacity:0;transform:translateY(40px) scale(.35)}25%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-60px) scale(1.5)}}.scn-floor.turf>i{background:radial-gradient(9% 15% at 45% 9%,rgba(var(--scn-l),.5),transparent),radial-gradient(9% 15% at 55% 9%,rgba(var(--scn-r),.5),transparent),linear-gradient(rgba(4,6,10,.05),rgba(4,6,10,.72) 55%),repeating-linear-gradient(rgba(255,255,255,.4) 0 4px,transparent 4px 90px),repeating-linear-gradient(#154a29 0 90px,#1a5932 90px 180px)}.scn-cap.tight b{font-size:1.375rem}.scn-year .scn-hole{box-shadow:0 0 0 200vmax rgba(3,5,14,.9),-14px 0 34px rgba(var(--scn-l),.45),14px 0 34px rgba(var(--scn-r),.45),inset 0 0 0 1.5px rgba(255,226,170,.8)}.scn-deep{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(rgba(5,11,28,0),rgba(5,11,28,.85) 50px);animation:scnFade .8s ease-out both}.scn-sea{position:absolute;left:0;width:100%;opacity:.45}.scn-sky{position:absolute;top:0;left:0;width:100%;animation:scnFade 5.2s linear both;animation-name:scnSky}@keyframes scnSky{0%{opacity:.999}100%{opacity:1}}.scn-year .scn-crest{width:76px;height:76px;margin:-38px 0 0 -38px;animation:scnPop .6s cubic-bezier(.2,1.5,.4,1) both}.scn-year .scn-crest img{width:52px;height:52px}@keyframes scnPop{from{opacity:0;transform:scale(.2)}}b.scn-year{position:absolute;transform:translate(-50%,-50%);line-height:1;font-weight:900;font-stretch:80%;background:linear-gradient(#fff7dc 20%,#ffd36b 55%,#d9922e);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(255,190,80,.75)) drop-shadow(0 1px 1px rgba(0,0,0,.6));animation:scnYearIn .7s ease-out 1.45s both}@keyframes scnYearIn{0%{opacity:0;transform:translate(-50%,-50%) scale(1.7);filter:brightness(3) blur(6px)}60%{opacity:1}100%{transform:translate(-50%,-50%)}}@keyframes scnFade{from{opacity:0}}#lineup-body .scn-tag:not(#_):not(#_){left:50%;bottom:calc(100% - 12px);transform:translateX(-50%);z-index:4;display:inline-flex!important;align-items:center;gap:4px;height:24px;padding:0 10px 0 7px;border-radius:999px!important;white-space:nowrap;background:#eef3ff;border:0;box-shadow:0 0 12px rgba(226,236,255,.45);color:#0c1220;font-size:1.2rem;font-weight:800}#lineup-body .scn-tag.plain:not(#_):not(#_){padding:0 10px}#lineup-body .scn-tag svg{width:12px;height:12px}#lineup-body .scn-tag::after{content:"";position:absolute;inset:-10px 0}html #lineup-body .g.panel:has(>.scn-tag):not(#_):not(#_):not(#_){overflow:visible!important}#lineup-body.sl2 .scn-tag:not(#_):not(#_){bottom:calc(100% - 7px)}html[data-design="marquee"] #lineup-body:not(#_) .scn-tag:not(#_):not(#_){bottom:calc(100% - 1px)}.scn-bar{position:fixed;z-index:11;left:12px;right:12px;bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 68px);max-width:440px;margin:0 auto;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;border-radius:24px;background:color-mix(in srgb,var(--card) 95%,transparent);border:1px solid var(--lg-edge);box-shadow:var(--lg-hi),0 6px 20px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}.scn-bar-t{flex:1;min-width:0;font-size:1.2rem;line-height:1.3;color:var(--muted)}.scn-bar-t b{display:block;font-size:1.3rem;font-weight:800;color:var(--ink)}.scn-bar-b{position:relative;flex:none;height:32px;padding:0 12px;border-radius:999px;background:var(--lg-fill);border:1px solid var(--lg-edge);box-shadow:var(--lg-hi);color:var(--ink);font-size:1.3rem;font-weight:800}.scn-bar-b::after{content:"";position:absolute;inset:-6px 0}.scn-set{margin-top:16px;padding-top:16px;border-top:1px solid var(--hair)}.scn-set>b{font-size:1.6rem;font-weight:800}.scn-set>.hint{margin:4px 0 0}.scn-set>.labs-r{margin-top:12px}.scn-set-n{display:inline-flex;align-items:center;gap:10px;font-size:1.5rem;font-weight:700}.scn-set-n svg{width:20px;height:20px;color:var(--muted)}
 .rd{padding:8px 12px 9px;border:1px solid var(--hair);border-left:3px solid var(--hair);border-radius:10px;background:var(--card);color:var(--ink)}.rd p{margin:0}.rd .rd-h{display:flex;align-items:center;gap:5px;font-size:1.2rem;color:var(--muted)}.rd-h svg{width:20px;height:20px;flex:none;color:var(--accent)}.rd-h b{font-weight:800;color:var(--head)}.rd .rd-t{margin-top:3px;font-size:1.5rem;font-weight:700;line-height:1.35}.rd-k{margin-left:auto;flex:none;white-space:nowrap;font-weight:700}.rd.rd-dr{border-color:color-mix(in srgb,var(--rd1) 22%,var(--hair));border-left-color:color-mix(in srgb,var(--rd1) 60%,var(--hair));background:color-mix(in srgb,var(--rd1) 5%,var(--card))}
 .fd-play.hk-goal{display:flow-root}.hk-rink{float:right;clear:right;width:84px;height:auto;margin:6px 0 2px 10px;overflow:visible}.hk-rink.hk-far{width:104px}.hk-ice{fill:color-mix(in srgb,var(--ink) 5%,transparent);stroke:color-mix(in srgb,var(--ink) 34%,transparent);stroke-width:1.4}.hk-red,.hk-blue{fill:none;stroke:color-mix(in srgb,#D9414B 60%,transparent);stroke-width:1.3}.hk-blue{stroke:color-mix(in srgb,#4C8DF5 75%,transparent);stroke-width:2}.hk-thin{stroke-width:1;opacity:.55}.hk-puck{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-dasharray:3 3.4}.hk-net{fill:color-mix(in srgb,var(--ink) 70%,transparent)}.hk-dot{stroke:var(--card);stroke-width:1.2}.hk-far .hk-ice,.hk-far .hk-red{stroke-width:2.6}.hk-far .hk-blue,.hk-far .hk-puck{stroke-width:3.6}.hk-far .hk-puck{stroke-dasharray:5 7}
-#sheet-gotd{overscroll-behavior:contain}#sheet-gotd .ssg-sheet{display:flex;flex-direction:column;gap:8px;overflow:hidden;max-height:min(92%,92dvh)}html body #sheet-gotd .sheet.ssg-sheet{padding-right:16px!important;padding-left:16px!important}html:has(#sheet-gotd.open),html:has(#sheet-gotd.open) body{overflow:hidden!important}.gp-days{flex:none}.gp-days:empty,.gp-foot:empty{display:none}.gp-list{min-height:120px!important}.gp-rows{display:grid;gap:8px}.gp-row{display:grid;gap:4px;width:100%;padding:12px;border:1px solid var(--hair);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;text-align:left}.gp-row[aria-checked="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--card))}.gp-row:disabled{opacity:.5}.gp-top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:1.2rem;color:var(--muted)}.gp-lg{font-weight:800;color:var(--head)}.gp-tag{padding:2px 8px;border-radius:4px;background:var(--raise);color:var(--ink);font-weight:800}.gp-tag.you{background:var(--accent-fill);color:var(--on-accent)}.gp-when{margin-left:auto}.gp-team{display:flex;align-items:center;gap:8px;min-width:0;font-size:1.6rem}.gp-team b{font-weight:800;min-width:0;overflow-wrap:anywhere}.gp-team i{margin-left:auto;font-style:normal;font-size:1.3rem;color:var(--muted)}.gp-why{font-size:1.3rem;line-height:1.35;color:var(--muted)}.gp-more{display:block;width:100%;min-height:44px;border:0;background:none;color:var(--accent);font:inherit;font-size:1.5rem;font-weight:800}.gp-foot{flex:none;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding-top:8px;border-top:1px solid var(--hair)}.gp-msg{margin:0;font-size:1.3rem;line-height:1.35;color:var(--muted)}.gp-msg.bad{color:var(--live)}.gp-tags{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:6px 0;margin:-6px 0}.gp-tags::-webkit-scrollbar{display:none}.gp-chip{position:relative;flex:none;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--lg-edge);background:var(--lg-fill);box-shadow:var(--lg-hi);color:var(--ink);font:inherit;font-size:1.3rem;font-weight:700;white-space:nowrap}.gp-chip::after{content:"";position:absolute;inset:-6px 0}.gp-chip[aria-checked="true"]{background:var(--accent-fill);border-color:var(--accent-fill);color:var(--on-accent)}.gp-in{width:100%;min-width:0;min-height:44px;box-sizing:border-box;padding:0 12px;margin:0;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:1.6rem}.gp-list .gp-in{margin-bottom:8px}.gp-save{width:100%;min-height:48px;border:0;border-radius:8px;background:var(--accent-fill);color:var(--on-accent);font:inherit;font-size:1.6rem;font-weight:800}.gp-save:disabled{opacity:.5}.gp-why:empty{display:none}.gp-no{min-width:24px;padding:2px 4px;border-radius:4px;background:var(--raise);color:var(--ink);font-size:1.3rem;font-weight:800;text-align:center}.gp-ord{margin:0 0 8px}
+#sheet-gotd{overscroll-behavior:contain}#sheet-gotd .ssg-sheet{display:flex;flex-direction:column;gap:8px;overflow:hidden;max-height:min(92%,92dvh)}html body #sheet-gotd .sheet.ssg-sheet{padding-right:16px!important;padding-left:16px!important}html:has(#sheet-gotd.open),html:has(#sheet-gotd.open) body{overflow:hidden!important}.gp-days{flex:none}.gp-days:empty,.gp-foot:empty{display:none}.gp-list{min-height:120px!important}.gp-rows{display:grid;gap:8px}.gp-row{display:grid;gap:4px;width:100%;padding:12px;border:1px solid var(--hair);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;text-align:left}.gp-row[aria-checked="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--card))}.gp-row:disabled{opacity:.5}.gp-top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:1.2rem;color:var(--muted)}.gp-lg{font-weight:800;color:var(--head)}.gp-tag{padding:2px 8px;border-radius:4px;background:var(--raise);color:var(--ink);font-weight:800}.gp-tag.you{background:var(--accent-fill);color:var(--on-accent)}.gp-when{margin-left:auto}.gp-team{display:flex;align-items:center;gap:8px;min-width:0;font-size:1.6rem}.gp-team b{font-weight:800;min-width:0;overflow-wrap:anywhere}.gp-team i{margin-left:auto;font-style:normal;font-size:1.3rem;color:var(--muted)}.gp-why{font-size:1.3rem;line-height:1.35;color:var(--muted)}.gp-more{display:block;width:100%;min-height:44px;border:0;background:none;color:var(--accent);font:inherit;font-size:1.5rem;font-weight:800}.gp-foot{flex:none;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding-top:8px;border-top:1px solid var(--hair)}.gp-msg{margin:0;font-size:1.3rem;line-height:1.35;color:var(--muted)}.gp-msg.bad{color:var(--live)}.gp-tags{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:6px 0;margin:-6px 0}.gp-tags::-webkit-scrollbar{display:none}.gp-chip{position:relative;flex:none;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--lg-edge);background:var(--lg-fill);box-shadow:var(--lg-hi);color:var(--ink);font:inherit;font-size:1.3rem;font-weight:700;white-space:nowrap}.gp-chip::after{content:"";position:absolute;inset:-6px 0}.gp-chip[aria-checked="true"]{background:var(--accent-fill);border-color:var(--accent-fill);color:var(--on-accent)}.gp-in{width:100%;min-width:0;min-height:44px;box-sizing:border-box;padding:0 12px;margin:0;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:1.6rem}.gp-list .gp-in{margin-bottom:8px}.gp-save{width:100%;min-height:48px;border:0;border-radius:8px;background:var(--accent-fill);color:var(--on-accent);font:inherit;font-size:1.6rem;font-weight:800}.gp-save:disabled{opacity:.5}.gp-why:empty{display:none}.gp-no{min-width:24px;padding:2px 4px;border-radius:4px;background:var(--raise);color:var(--ink);font-size:1.3rem;font-weight:800;text-align:center}.gp-ord{margin:0 0 8px}.gp-lgs{margin:-6px 0 4px}.gp-lgs .gp-chip{min-width:44px}@media (max-height:600px) and (min-width:600px){#sheet-gotd .ssg-sheet{display:grid;grid-template-columns:minmax(0,1fr) 224px;grid-template-rows:auto auto minmax(0,1fr);gap:8px 12px}#sheet-gotd .ssg-head,.gp-days,.gp-list{grid-column:1 / -1;min-width:0}.gp-list{grid-row:3}.gp-list:has(+ .gp-foot:not(:empty)){grid-column:1}.gp-foot{grid-column:2;grid-row:3;align-self:end;padding-top:0;border-top:0;min-width:0;max-height:100%;overflow-y:auto}}
 body{-webkit-user-select:none;user-select:none}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}html:not(.lp-held) :is(.dv-tx,.dv-big,.dv-tile h3,.dv-tile h4,.dv-cl p,.dv-runi b,.dv-runi p,.dv-tpr p,.pv-sum,.pv-inj,.pv-hl,.pw-note,.gv-p,.pd p,.sl-p,.rd-t,.rd-c,.ask-card p,.plr-bio){-webkit-user-select:text;user-select:text}.g.panel *,.dv-card.tap *,.fd-list .fd-play *{-webkit-user-select:none!important;user-select:none!important}
 html[data-design] :is(#lineup-body,#games-body) .g-side span.net:not(#_):not(#_):not(#_):not(#_){background:none!important;border-color:transparent!important;padding-left:0!important;padding-right:0!important;color:var(--muted)!important}html[data-design="marquee"] :is(#lineup-body,#games-body) .g.panel.has-box:not(#_):not(#_):not(#_):not(#_):not(:has(>p:not(.ag2s))):not(:has(>.myb-bar)):not(:has(>.tray)):not(:has(>.ag2s)){padding-bottom:46px!important}
 .g.panel{--sd-t:0px;--sd-b:0px}.g.panel.tagged{--sd-t:12px;--sd-b:12px}.g.panel:has(>.g-main>.g-lg){--sd-t:var(--lgh,22px);--sd-b:0px}html[data-design="glass"] .g.panel.tagged{--sd-t:22px;--sd-b:22px}html[data-design="glass"] .wal-item .g.panel.tagged{--sd-t:0px;--sd-b:0px}html[data-design="glass"] .g.panel.g:has(>.g-main>.g-lg){--sd-t:var(--lgh,28px);--sd-b:0px}#games-body.ag2 .g.panel:not(:has(>.tray)),#lineup-body.sl2 .tg-games>.g.panel:not(:has(>.tray)){--sd-t:0px;--sd-b:0px}html .g.panel:not(.ev-g)>.g-side{margin-top:0;padding-top:var(--sd-t);padding-bottom:var(--sd-b)}html[data-design="glass"] :is(#lineup-body,#games-body) .g.panel:not(.gpick):not(.ev-g)>.g-side:not(#_):not(#_):not(#_):not(#_):not(#_){padding:var(--sd-t) 0 var(--sd-b)!important;align-content:center!important}html[data-design="glass"] :is(#lineup-body:not(.sl2),#games-body:not(.ag2)) .g.panel.gpick:not(.ev-g):not(#_):not(#_):not(#_):not(#_){grid-template-columns:minmax(0,1fr) minmax(66px,auto) 32px!important;column-gap:7px!important}html[data-design="glass"] :is(#lineup-body:not(.sl2),#games-body:not(.ag2)) .g.panel.gpick:not(.ev-g)>.g-side:not(#_):not(#_):not(#_):not(#_):not(#_){padding:var(--sd-t) 0 var(--sd-b)!important;margin-left:-16px!important;align-content:center!important}html[data-design="glass"] :is(#lineup-body:not(.sl2),#games-body:not(.ag2)) .g.panel.gpick:not(.ev-g)>.add:not(#_):not(#_):not(#_):not(#_){position:static!important;grid-column:3!important;grid-row:1!important;align-self:center;margin:calc(var(--sd-t) - var(--sd-b)) 0 0!important}html[data-design="glass"] :is(#lineup-body:not(.sl2),#games-body:not(.ag2)) .g.panel.gpick:not(.ev-g)>.ctag:not(#_):not(#_):not(#_):not(#_):not(#_){right:14px!important}html[data-design="glass"] #games-body:not(.ag2) .g.panel.gpick:not(.ev-g):not(.over):not(:has(.s-live))>.g-side:not(#_):not(#_):not(#_):not(#_):not(#_){width:auto!important;margin-left:0!important}html[data-design="glass"] #games-body:not(.ag2) .g.panel.gpick:not(.ev-g):not(.over):not(:has(.s-live)) .tm:not(#_):not(#_):not(#_):not(#_):not(#_){grid-template-columns:36px minmax(0,1fr) auto!important}html .g.panel.gpick:not(.ev-g)>.add{margin-top:calc(var(--sd-t) - var(--sd-b))}
@@ -702,7 +702,7 @@ html.cu-on,html.cu-on body{overflow:hidden}.cu{position:fixed;inset:0;z-index:89
 <script>
 (function () {
 "use strict"
-var SLATE_VERSION = "4.80.2"
+var SLATE_VERSION = "4.81.0"
 var e="America/Chicago"
 var r=["St. Louis Blues","St. Louis Cardinals","Manchester United","St. Louis City SC"]
 var i={nfl:{tag:"NFL",name:"NFL",hrs:3.5},nba:{tag:"NBA",name:"NBA",hrs:2.5},nhl:{tag:"NHL",name:"NHL",hrs:2.75},mlb:{tag:"MLB",name:"MLB",hrs:3},mls:{tag:"MLS",name:"MLS",hrs:2},epl:{tag:"EPL",name:"Premier League",hrs:2},ucl:{tag:"UCL",name:"Champions League",hrs:2},uel:{tag:"UEL",name:"Europa League",hrs:2},facup:{tag:"FA",name:"FA Cup",hrs:2},laliga:{tag:"LIGA",name:"La Liga",hrs:2},seriea:{tag:"SA",name:"Serie A",hrs:2},bundesliga:{tag:"BUN",name:"Bundesliga",hrs:2},ligue1:{tag:"L1",name:"Ligue 1",hrs:2},intl:{tag:"INTL",name:"International",hrs:2},ncaaf:{tag:"CFB",name:"College Football",hrs:3.5,college:true},ncaam:{tag:"CBB",name:"College Hoops",hrs:2.25,college:true},ncaaw:{tag:"WCBB",name:"Women's Hoops",hrs:2.25,college:true},wnba:{tag:"WNBA",name:"WNBA",hrs:2.25}}
@@ -25172,7 +25172,7 @@ dsFitSoon()
 return e}}window.addEventListener("resize",dsFitSoon)
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(dsFitSoon)
 var ef="Game of the Day Picks",nf=["More at stake","Better teams","Rivalry","Bigger names","Star players","Bigger sport","One of my teams"]
-var af={d:null,day:"",id:"",tags:{},note:"",all:false,q:"",busy:false,err:""}
+var af={d:null,day:"",id:"",tags:{},note:"",all:false,q:"",lg:"",busy:false,err:""}
 function gpBell(){if(!af||!isAdmin()||!slatePass())return null
 var e=todayInHome(),r=gpSaved()
 if(O.date===e&&O.slate){var i=(O.slate.gotd||{}).id,o=i&&games().filter(function(e){return e.id===i})[0]
@@ -25197,6 +25197,7 @@ fetch("/api/gotd",{method:"POST",headers:{"content-type":"application/json"},bod
 return r&&r.id||""}function gpCur(){return gpPicked(af.day)||af.day===af.d.today&&af.d.now&&af.d.now.id||""}function gpSlate(){var e=af.day===af.d.today&&af.d.now
 return e&&e.id&&(e.by==="dj"?(e.slate||{}).id:e.id)||af.d.days[af.day].slate}function gpStarted(e){return!!e&&Date.parse(e.start)<=Date.now()}function gpLocked(){return af.day===af.d.today&&!!(af.d.now&&af.d.now.id)&&gpStarted(gpFind(af.d.now.id))}function gpGo(e){var r=af.d.picks[e]||{}
 af.day=e
+if(!gpGames().some(function(e){return e.league===af.lg}))af.lg=""
 af.all=false
 af.q=""
 af.err=""
@@ -25226,51 +25227,72 @@ r.appendChild(el("span","gp-why",gotdOcc(e,e.why)||[e.why==="pick"||/^(post|play
 r.addEventListener("click",function(){af.id=e.id
 af.err=""
 gpFill()})
-return r}function gpFill(e){var r=$("sheet-gotd")
+return r}function gpLeagues(e,r){var i={}
+e.forEach(function(e){i[e.league]=1})
+var l=o.filter(function(e){return i[e]})
+if(l.length<2)return null
+var s=el("div","gp-tags gp-lgs")
+s.setAttribute("role","radiogroup")
+s.setAttribute("aria-label","League");[""].concat(l).forEach(function(e){var r=el("button","gp-chip",e?info({league:e}).tag:"All")
+r.type="button"
+r.setAttribute("role","radio")
+r.setAttribute("aria-checked",af.lg===e?"true":"false")
+if(e)r.setAttribute("aria-label",info({league:e}).name)
+r.addEventListener("click",function(){af.lg=e
+af.all=false
+af.q=""
+gpFill(true)})
+s.appendChild(r)})
+requestAnimationFrame(function(){s.scrollLeft=r
+var e=s.querySelector("[aria-checked=true]"),i=e.offsetLeft-s.offsetLeft
+if(i<s.scrollLeft||i+e.offsetWidth>s.scrollLeft+s.clientWidth)s.scrollLeft=i-40})
+return s}function gpFill(e){var r=$("sheet-gotd")
 if(!r)return
-var i=r.querySelector(".gp-days"),o=r.querySelector(".gp-list"),l=r.querySelector(".gp-foot"),s=e?0:o.scrollTop
+var i=r.querySelector(".gp-days"),o=r.querySelector(".gp-list"),l=r.querySelector(".gp-foot"),s=e?0:o.scrollTop,u=(o.querySelector(".gp-lgs")||{}).scrollLeft||0
 i.textContent=""
 o.textContent=""
 l.textContent=""
 if(!af.d){o.appendChild(el("p","ssg-empty",af.err||"Loading the games…"))
-return}var u=Object.keys(af.d.days).sort()
-if(!u.length){o.appendChild(el("p","ssg-empty","The next days' games aren't ready yet. Try again in about 10 minutes."))
-return}u.forEach(function(e){var r=el("button","frd-chip",gpDayName(e)+(gpPicked(e)?" ✓":""))
+return}var p=Object.keys(af.d.days).sort()
+if(!p.length){o.appendChild(el("p","ssg-empty","The next days' games aren't ready yet. Try again in about 10 minutes."))
+return}p.forEach(function(e){var r=el("button","frd-chip",gpDayName(e)+(gpPicked(e)?" ✓":""))
 r.type="button"
 r.setAttribute("role","tab")
 r.setAttribute("aria-selected",e===af.day?"true":"false")
 r.addEventListener("click",function(){gpGo(e)})
 i.appendChild(r)})
-var p=af.d.days[af.day],h=gpGames(),m=gpLocked(),b=gpCur(),w=gpFind(af.id)
-if(m)o.appendChild(el("p","gp-msg","Today's Game of the day has started, so it stays."))
-var k=p.top.slice();[b,af.id].forEach(function(e){if(e&&k.indexOf(e)===-1&&gpFind(e))k.unshift(e)})
-var C=!af.all&&p.top.some(function(e,r){return h[r]&&h[r].id!==e})
-o.appendChild(el("p","gp-msg gp-ord","Numbered in Slate's order, biggest game first: playoffs, then the best NFL and ranked college games, then the rest. The point spread favors closer games."+(C?" At most three games a league here, so some numbers are skipped.":"")))
-var E=el("div","gp-rows")
-E.setAttribute("role","radiogroup")
-E.setAttribute("aria-label","Games")
-var draw=function(){E.textContent=""
-var e=af.q.trim().toLowerCase(),r=af.all?h.filter(function(r){return!e||(r.away+" "+r.home+" "+info(r).tag+" "+info(r).name).toLowerCase().indexOf(e)!==-1}):h.filter(function(e){return k.indexOf(e.id)!==-1})
-r.forEach(function(e){E.appendChild(gpRow(e))})
-if(!r.length)E.appendChild(el("p","gp-msg","No game matches that."))}
-if(af.all){var L=el("input","gp-in")
-L.type="search"
-L.placeholder="Find a team or league"
-L.setAttribute("aria-label","Find a team or league")
-L.value=af.q
-L.addEventListener("input",function(){af.q=L.value
+var h=af.d.days[af.day],m=gpGames(),b=gpLocked(),w=gpCur(),k=gpFind(af.id)
+var C=gpLeagues(m,u),E=af.lg?m.filter(function(e){return e.league===af.lg}):m
+if(C)o.appendChild(C)
+if(b)o.appendChild(el("p","gp-msg","Today's Game of the day has started, so it stays."))
+var L=h.top.slice();[w,af.id].forEach(function(e){if(e&&L.indexOf(e)===-1&&gpFind(e))L.unshift(e)})
+var T=!af.all&&!af.lg&&h.top.some(function(e,r){return m[r]&&m[r].id!==e})
+o.appendChild(el("p","gp-msg gp-ord",af.lg?"Still in Slate's order, biggest game first. Each number is the game's place among all the day's games.":"Numbered in Slate's order, biggest game first: playoffs, then the best NFL and ranked college games, then the rest. The point spread favors closer games."+(T?" At most three games a league here, so some numbers are skipped.":"")))
+var A=el("div","gp-rows")
+A.setAttribute("role","radiogroup")
+A.setAttribute("aria-label","Games")
+var draw=function(){A.textContent=""
+var e=af.q.trim().toLowerCase(),r=af.all||af.lg?E.filter(function(r){return!e||(r.away+" "+r.home+" "+info(r).tag+" "+info(r).name).toLowerCase().indexOf(e)!==-1}):m.filter(function(e){return L.indexOf(e.id)!==-1})
+r.forEach(function(e){A.appendChild(gpRow(e))})
+if(!r.length)A.appendChild(el("p","gp-msg","No game matches that."))}
+if(af.all||af.lg&&E.length>12){var O=el("input","gp-in"),F=af.lg?"Find a team":"Find a team or league"
+O.type="search"
+O.placeholder=F
+O.setAttribute("aria-label",F)
+O.value=af.q
+O.addEventListener("input",function(){af.q=O.value
 draw()})
-o.appendChild(L)}draw()
-o.appendChild(E)
-if(!m&&h.length>k.length){var T=el("button","gp-more",af.all?"Show fewer":"Show all "+h.length+" games")
-T.type="button"
-T.addEventListener("click",function(){af.all=!af.all
+o.appendChild(O)}draw()
+o.appendChild(A)
+if(!b&&!af.lg&&m.length>L.length){var B=el("button","gp-more",af.all?"Show fewer":"Show all "+m.length+" games")
+B.type="button"
+B.addEventListener("click",function(){af.all=!af.all
 af.q=""
 gpFill()})
-o.appendChild(T)}o.scrollTop=s
-if(!w||m&&gpPicked(af.day)!==w.id)return
+o.appendChild(B)}o.scrollTop=s
+if(!k||af.lg&&k.league!==af.lg||b&&gpPicked(af.day)!==k.id)return
 l.appendChild(el("p","gp-msg","Why this one? Optional, and only you see it."))
-var A=el("div","gp-tags")
+var I=el("div","gp-tags")
 nf.forEach(function(e){var r=el("button","gp-chip",e)
 r.type="button"
 r.setAttribute("aria-checked",af.tags[e]?"true":"false")
@@ -25278,22 +25300,22 @@ r.setAttribute("role","checkbox")
 r.addEventListener("click",function(){if(af.tags[e])delete af.tags[e]
 else af.tags[e]=1
 r.setAttribute("aria-checked",af.tags[e]?"true":"false")})
-A.appendChild(r)})
-l.appendChild(A)
-var O=el("input","gp-in")
-O.type="text"
-O.maxLength=200
-O.placeholder="Anything else Slate should know"
-O.setAttribute("aria-label","Anything else Slate should know")
-O.value=af.note
-O.addEventListener("input",function(){af.note=O.value})
-l.appendChild(O)
+I.appendChild(r)})
+l.appendChild(I)
+var j=el("input","gp-in")
+j.type="text"
+j.maxLength=200
+j.placeholder="Anything else Slate should know"
+j.setAttribute("aria-label","Anything else Slate should know")
+j.value=af.note
+j.addEventListener("input",function(){af.note=j.value})
+l.appendChild(j)
 if(af.err)l.appendChild(el("p","gp-msg bad",af.err))
-var F=el("button","gp-save",af.busy?"Saving…":gpPicked(af.day)===w.id?"Save":gpSlate()===w.id?"Keep Slate's pick":"Make it the Game of the day")
-F.type="button"
-F.disabled=af.busy
-F.addEventListener("click",gpSave)
-l.appendChild(F)}function gpSave(){if(af.busy)return
+var G=el("button","gp-save",af.busy?"Saving…":gpPicked(af.day)===k.id?"Save":gpSlate()===k.id?"Keep Slate's pick":"Make it the Game of the day")
+G.type="button"
+G.disabled=af.busy
+G.addEventListener("click",gpSave)
+l.appendChild(G)}function gpSave(){if(af.busy)return
 var e=af.day,r=gpFind(af.id)
 if(!r)return
 af.busy=true
@@ -25328,6 +25350,7 @@ i.appendChild(el("div","ssg-list gp-list"))
 i.appendChild(el("div","gp-foot"))
 r.appendChild(i)
 document.body.appendChild(r)}af.d=null
+af.lg=""
 af.err=""
 gpFill(true)
 r.classList.add("open")

@@ -35,3 +35,13 @@ html:has(#sheet-gotd.open), html:has(#sheet-gotd.open) body { overflow: hidden !
 .gp-why:empty { display: none; }
 .gp-no { min-width: 24px; padding: 2px 4px; border-radius: 4px; background: var(--raise); color: var(--ink); font-size: 13px; font-weight: 800; text-align: center; }
 .gp-ord { margin: 0 0 8px; }
+.gp-lgs { margin: -6px 0 4px; }
+.gp-lgs .gp-chip { min-width: 44px; }
+/* unfolded Duo: too short for the games above the reasons and Save, so they sit beside the games, on the right thumb's side */
+@media (max-height: 600px) and (min-width: 600px) {
+  #sheet-gotd .ssg-sheet { display: grid; grid-template-columns: minmax(0, 1fr) 224px; grid-template-rows: auto auto minmax(0, 1fr); gap: 8px 12px; }
+  #sheet-gotd .ssg-head, .gp-days, .gp-list { grid-column: 1 / -1; min-width: 0; }
+  .gp-list { grid-row: 3; }
+  .gp-list:has(+ .gp-foot:not(:empty)) { grid-column: 1; }
+  .gp-foot { grid-column: 2; grid-row: 3; align-self: end; padding-top: 0; border-top: 0; min-width: 0; max-height: 100%; overflow-y: auto; }
+}

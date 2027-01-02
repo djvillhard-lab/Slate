@@ -5,7 +5,7 @@
   // picks, what Slate would have picked and his reason are kept. The bell asks while a day has no pick (gpBell),
   // and Settings > Account > Game of the Day Picks always opens the sheet.
   var GP_NAME = "Game of the Day Picks", GP_TAGS = ["More at stake", "Better teams", "Rivalry", "Bigger names", "Star players", "Bigger sport", "One of my teams"];  // the same list as worker/gotd.js
-  var gp = { d: null, day: "", id: "", tags: {}, note: "", all: false, q: "", busy: false, err: "" };
+  var gp = { d: null, day: "", id: "", tags: {}, note: "", all: false, q: "", lg: "", busy: false, err: "" };
   // the alert in the bell (4.77.0, DJ, Jan 1, 2027: "Make choose game of that day something for me in my alerts"), in place of the banner that
   // used to sit on the slate: one row while a day that can be picked has no pick, however many days. Only an admin is ever asked for.
   // gp.open comes from the server: [{day, was?}], was = the game that was chosen, when it moved or was postponed (worker/gotd.js).
@@ -52,7 +52,7 @@
   function gpSlate() { var n = gp.day === gp.d.today && gp.d.now; return (n && n.id && (n.by === "dj" ? (n.slate || {}).id : n.id)) || gp.d.days[gp.day].slate; }
   function gpStarted(g) { return !!g && Date.parse(g.start) <= Date.now(); }
   function gpLocked() { return gp.day === gp.d.today && !!(gp.d.now && gp.d.now.id) && gpStarted(gpFind(gp.d.now.id)); }
-  function gpGo(day) { var p = gp.d.picks[day] || {}; gp.day = day; gp.all = false; gp.q = ""; gp.err = ""; gp.id = p.id || ""; gp.tags = {}; (p.tags || []).forEach(function (t) { gp.tags[t] = 1; }); gp.note = p.note || ""; gpFill(true); }
+  function gpGo(day) { var p = gp.d.picks[day] || {}; gp.day = day; if (!gpGames().some(function (g) { return g.league === gp.lg; })) gp.lg = ""; gp.all = false; gp.q = ""; gp.err = ""; gp.id = p.id || ""; gp.tags = {}; (p.tags || []).forEach(function (t) { gp.tags[t] = 1; }); gp.note = p.note || ""; gpFill(true); }
   function gpDayName(d) { var w = dayLabel(d); return w === "today" || w === "tomorrow" ? w.charAt(0).toUpperCase() + w.slice(1) : fmtDate(d, { weekday: "short", month: "short", day: "numeric" }); }
   function gpRow(g) {
     var r = el("button", "gp-row"), on = gp.id === g.id, o = gp.d.days[gp.day], top = el("span", "gp-top"), lk = gpStarted(g) && !on; r.type = "button";
@@ -72,27 +72,38 @@
     r.addEventListener("click", function () { gp.id = g.id; gp.err = ""; gpFill(); });
     return r;
   }
+  // DJ (Jan 2, 2027): "allow me to filter each day by league keeping the same rankings": All, then the day's leagues. One league shows all its
+  // games, still in Slate's order and with their numbers from the whole day. It stays on for the next day when that day has the league
+  function gpLeagues(gs, was) {
+    var has = {}; gs.forEach(function (g) { has[g.league] = 1; }); var ls = ORDER.filter(function (k) { return has[k]; }); if (ls.length < 2) return null;
+    var w = el("div", "gp-tags gp-lgs"); w.setAttribute("role", "radiogroup"); w.setAttribute("aria-label", "League");
+    [""].concat(ls).forEach(function (k) { var b = el("button", "gp-chip", k ? info({ league: k }).tag : "All"); b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", gp.lg === k ? "true" : "false"); if (k) b.setAttribute("aria-label", info({ league: k }).name);
+      b.addEventListener("click", function () { gp.lg = k; gp.all = false; gp.q = ""; gpFill(true); }); w.appendChild(b); });
+    requestAnimationFrame(function () { w.scrollLeft = was; var on = w.querySelector("[aria-checked=true]"), a = on.offsetLeft - w.offsetLeft; if (a < w.scrollLeft || a + on.offsetWidth > w.scrollLeft + w.clientWidth) w.scrollLeft = a - 40; });
+    return w;
+  }
   function gpFill(fresh) {
-    var bd = $("sheet-gotd"); if (!bd) return; var days = bd.querySelector(".gp-days"), list = bd.querySelector(".gp-list"), ft = bd.querySelector(".gp-foot"), y = fresh ? 0 : list.scrollTop;
+    var bd = $("sheet-gotd"); if (!bd) return; var days = bd.querySelector(".gp-days"), list = bd.querySelector(".gp-list"), ft = bd.querySelector(".gp-foot"), y = fresh ? 0 : list.scrollTop, lx = (list.querySelector(".gp-lgs") || {}).scrollLeft || 0;
     days.textContent = ""; list.textContent = ""; ft.textContent = "";
     if (!gp.d) { list.appendChild(el("p", "ssg-empty", gp.err || "Loading the games…")); return; }
     var ks = Object.keys(gp.d.days).sort();
     if (!ks.length) { list.appendChild(el("p", "ssg-empty", "The next days' games aren't ready yet. Try again in about 10 minutes.")); return; }
     ks.forEach(function (d) { var b = el("button", "frd-chip", gpDayName(d) + (gpPicked(d) ? " \u2713" : "")); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", d === gp.day ? "true" : "false"); b.addEventListener("click", function () { gpGo(d); }); days.appendChild(b); });
     var o = gp.d.days[gp.day], gs = gpGames(), lk = gpLocked(), cur = gpCur(), g = gpFind(gp.id);
+    var lc = gpLeagues(gs, lx), of = gp.lg ? gs.filter(function (x) { return x.league === gp.lg; }) : gs; if (lc) list.appendChild(lc);
     if (lk) list.appendChild(el("p", "gp-msg", "Today's Game of the day has started, so it stays."));
     var ids = o.top.slice(); [cur, gp.id].forEach(function (id) { if (id && ids.indexOf(id) === -1 && gpFind(id)) ids.unshift(id); });
     // the short list takes three games a league, so a number can be missing from it
-    var gap = !gp.all && o.top.some(function (id, i) { return gs[i] && gs[i].id !== id; });
-    list.appendChild(el("p", "gp-msg gp-ord", "Numbered in Slate's order, biggest game first: playoffs, then the best NFL and ranked college games, then the rest. The point spread favors closer games." + (gap ? " At most three games a league here, so some numbers are skipped." : "")));
+    var gap = !gp.all && !gp.lg && o.top.some(function (id, i) { return gs[i] && gs[i].id !== id; });
+    list.appendChild(el("p", "gp-msg gp-ord", gp.lg ? "Still in Slate's order, biggest game first. Each number is the game's place among all the day's games." : "Numbered in Slate's order, biggest game first: playoffs, then the best NFL and ranked college games, then the rest. The point spread favors closer games." + (gap ? " At most three games a league here, so some numbers are skipped." : "")));
     var rows = el("div", "gp-rows"); rows.setAttribute("role", "radiogroup"); rows.setAttribute("aria-label", "Games");
-    var draw = function () { rows.textContent = ""; var q = gp.q.trim().toLowerCase(), sh = gp.all ? gs.filter(function (x) { return !q || (x.away + " " + x.home + " " + info(x).tag + " " + info(x).name).toLowerCase().indexOf(q) !== -1; }) : gs.filter(function (x) { return ids.indexOf(x.id) !== -1; });
+    var draw = function () { rows.textContent = ""; var q = gp.q.trim().toLowerCase(), sh = gp.all || gp.lg ? of.filter(function (x) { return !q || (x.away + " " + x.home + " " + info(x).tag + " " + info(x).name).toLowerCase().indexOf(q) !== -1; }) : gs.filter(function (x) { return ids.indexOf(x.id) !== -1; });
       sh.forEach(function (x) { rows.appendChild(gpRow(x)); }); if (!sh.length) rows.appendChild(el("p", "gp-msg", "No game matches that.")); };
-    if (gp.all) { var q = el("input", "gp-in"); q.type = "search"; q.placeholder = "Find a team or league"; q.setAttribute("aria-label", "Find a team or league"); q.value = gp.q; q.addEventListener("input", function () { gp.q = q.value; draw(); }); list.appendChild(q); }
+    if (gp.all || (gp.lg && of.length > 12)) { var q = el("input", "gp-in"), fl = gp.lg ? "Find a team" : "Find a team or league"; q.type = "search"; q.placeholder = fl; q.setAttribute("aria-label", fl); q.value = gp.q; q.addEventListener("input", function () { gp.q = q.value; draw(); }); list.appendChild(q); }
     draw(); list.appendChild(rows);
-    if (!lk && gs.length > ids.length) { var m = el("button", "gp-more", gp.all ? "Show fewer" : "Show all " + gs.length + " games"); m.type = "button"; m.addEventListener("click", function () { gp.all = !gp.all; gp.q = ""; gpFill(); }); list.appendChild(m); }
+    if (!lk && !gp.lg && gs.length > ids.length) { var m = el("button", "gp-more", gp.all ? "Show fewer" : "Show all " + gs.length + " games"); m.type = "button"; m.addEventListener("click", function () { gp.all = !gp.all; gp.q = ""; gpFill(); }); list.appendChild(m); }
     list.scrollTop = y;
-    if (!g || (lk && gpPicked(gp.day) !== g.id)) return;
+    if (!g || (gp.lg && g.league !== gp.lg) || (lk && gpPicked(gp.day) !== g.id)) return;
     // why this one: optional, and only DJ and Slate see it
     ft.appendChild(el("p", "gp-msg", "Why this one? Optional, and only you see it."));
     var ch = el("div", "gp-tags"); GP_TAGS.forEach(function (t) { var b = el("button", "gp-chip", t); b.type = "button"; b.setAttribute("aria-checked", gp.tags[t] ? "true" : "false"); b.setAttribute("role", "checkbox");
@@ -119,7 +130,7 @@
       x.addEventListener("click", gpClose); bd.addEventListener("click", function (e) { if (e.target === bd) gpClose(); }); document.addEventListener("keydown", function (e) { if (e.key === "Escape") gpClose(); });
       h.appendChild(t); h.appendChild(x); sh.appendChild(h); sh.appendChild(ds); sh.appendChild(el("div", "ssg-list gp-list")); sh.appendChild(el("div", "gp-foot")); bd.appendChild(sh); document.body.appendChild(bd);
     }
-    gp.d = null; gp.err = ""; gpFill(true); bd.classList.add("open");
+    gp.d = null; gp.lg = ""; gp.err = ""; gpFill(true); bd.classList.add("open");
     gpAsk({ action: "list" }, function (err, j) {
       if (err) { gp.err = err; gpFill(); return; }
       gp.d = j; gp.open = j.open || []; gp.at = Date.now(); gpKeep(j.picks); var ks = Object.keys(j.days).sort(), want = typeof day === "string" ? day : ks.filter(function (d) { return d > j.today && !gpPicked(d); })[0];
