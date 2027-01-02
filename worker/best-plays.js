@@ -10,8 +10,8 @@ export const RANK_MAX = 5;
 // DJ, Jan 2, 2027: "Remind me each day to view the clips and after I approve in app, it will release for all users. Allow me to select ones I
 // want you to swap too". From FROM's plays on, only an admin gets a new set until he approves it (plays/<day>.ok = when). Swapping takes the
 // next of the day's spare plays and remembers what went (out), so it can't come back. Everyone else keeps the set before until then.
-// AUTO: the Central hour a set goes out by itself when nobody approved it; 0 = never.
-export const FROM = "2027-01-02", AUTO = 0, LEAST = 5;
+// AUTO: the Central hour a set goes out by itself when nobody approved it, swaps included; 0 = never. DJ, Jan 2: "release them at noon actually. Even if I haven't approved".
+export const FROM = "2027-01-02", AUTO = 12, LEAST = 5;
 const ctHour = (ms) => Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", hour: "2-digit", hourCycle: "h23" }).format(new Date(ms)));
 export const isOut = (day, doc, now) => day < FROM || !!(doc && doc.ok) || (!!AUTO && (day0(now) > next(day) || (day0(now) === next(day) && ctHour(now) >= AUTO)));
 const next = (day) => back(day, -1);
@@ -96,5 +96,5 @@ export async function playsRemind(env, getDoc, rpc, now = Date.now()) {
   const h = ctHour(now), day = back(day0(now), 1); if (h < 8 || h > 12 || day < FROM) return;
   const doc = await getDoc(env, "plays/" + day); if (!doc || !(doc.plays || []).length || doc.ok || doc.told || isOut(day, doc, now)) return;
   const w = await rpc(env, "mirror_doc", { p_path: "plays/" + day, p_data: { told: new Date(now).toISOString() }, p_merge: true }); if (!w.ok) return;   // noted first: one reminder a day, never two
-  await tellDJ(env, getDoc, { title: "Yesterday's best plays need your OK", body: doc.plays.length + " plays to check. Open the bell in Slate. Nobody else sees them until you approve.", tag: "plays-ok", thread: "plays" });
+  await tellDJ(env, getDoc, { title: "Yesterday's best plays need your OK", body: doc.plays.length + " plays to check. Open the bell in Slate. Everyone gets them when you approve, or at noon.", tag: "plays-ok", thread: "plays" });
 }

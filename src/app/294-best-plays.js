@@ -40,7 +40,7 @@
   function bpBell() {
     if (!bpOn() || !bpPlays().length) return null;
     var P = bpPlays(), m = bpMem(), left = P.filter(function (p) { return m.seen.indexOf(p.id) === -1; }).length, done = BP.d.mine.length > 0, rv = BP.d.review, top = done && (bpOrder()[0] || bpPlay(BP.d.mine[0]));
-    if (rv) return { day: BP.d.day, key: "plays-ok:" + BP.d.day, t: "Approve " + (bpYest() ? "yesterday's" : bpDay(BP.d.day) + "'s") + " best plays", s: left ? (left === P.length ? P.length + " plays to check. " : left + " left to check. ") + "Only you have them until you approve." : "You've seen them all. Swap any you don't want, then approve.", go: function () { bpOpen(left ? "play" : "rev"); } };
+    if (rv) return { day: BP.d.day, key: "plays-ok:" + BP.d.day, t: "Approve " + (bpYest() ? "yesterday's" : bpDay(BP.d.day) + "'s") + " best plays", s: left ? (left === P.length ? P.length + " plays to check. " : left + " left to check. ") + "Everyone gets them when you approve, or at noon." : "You've seen them all. Swap any you don't want, then approve.", go: function () { bpOpen(left ? "play" : "rev"); } };
     return { day: BP.d.day, key: "plays:" + BP.d.day + (BP.d.v > 1 ? "." + BP.d.v : ""), done: done, t: (bpYest() ? "Yesterday's best plays" : "Best plays, " + bpDay(BP.d.day)) + (done ? "" : " are ready"),
       s: top ? (BP.d.all.n > 1 ? "No. 1 so far: " : "Your No. 1: ") + top.h : left === P.length ? P.length + " plays to watch, then pick your top five." : left ? left + " of " + P.length + " left to watch." : "You've seen them all. Pick your top five.",
       go: function () { bpOpen(done ? "res" : left ? "play" : "rank"); } };
@@ -116,7 +116,7 @@
   function bpSwap(id) { var m = bpMem(), k = m.sw.indexOf(id); if (k !== -1) m.sw.splice(k, 1); else m.sw.push(id); bpKeep(m); }
   function bpRev() {
     BP.st.classList.add("list"); var w = el("div", "cu-tx"), rows = [], P = bpPlays(), seen = bpMem().seen; BP.hd.appendChild(el("h2", null, "Approve the plays")); BP.st.appendChild(w);
-    w.appendChild(el("p", null, "Tap any play you want swapped out. Tap a picture to watch it. Nobody else sees these until you approve."));
+    w.appendChild(el("p", null, "Tap any play you want swapped out. Tap a picture to watch it. Everyone gets them when you approve, or at noon Central."));
     var on = function () { var s = bpMem().sw; return P.filter(function (p) { return s.indexOf(p.id) !== -1; }).map(function (p) { return p.id; }); };
     var send = function (body, then) { if (BP.saving) return; BP.saving = true; go.disabled = true; go.textContent = "Saving\u2026"; body.day = BP.d.day; body.has = P.map(function (p) { return p.id; });
       bpPost(body, function (j, err) { BP.saving = false; if (!j) { toast(err || "Couldn't save that. Try again."); if (BP.on && BP.mode === "rev") mark(); return; } BP.d.plays = j.plays; BP.d.review = j.review; then(j); if (BP.on) bpDraw(); }); };
