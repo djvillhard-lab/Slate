@@ -125,7 +125,7 @@
     bpPost({ action: "mark", day: BP.d.day, id: p.id, to: to }, function (j, err) {
       if (swap) BP.saving = false; if (BP.d.review !== R) return;
       if (!j) { if (!swap) R.cuts[p.id] = was; toast(err || "Couldn't save that. Try again."); if (BP.on && (swap || BP.mode === "rev")) bpDraw(); return; }
-      if (swap) { R.left = j.left; var P = bpPlays(), k = P.indexOf(p); if (j.add) { P.splice(k, 1, j.add); BP.nw = (BP.nw || []).concat(j.add.id); } else P.splice(k, 1); if (BP.on) bpDraw(); }
+      if (swap) { R.left = j.left; var P = bpPlays(), k = P.indexOf(p); if (j.add) { P.splice(k, 1, j.add); BP.nw = (BP.nw || []).concat(j.add.id); } else { P.splice(k, 1); if (BP.i >= P.length) { BP.from = ""; BP.mode = "rev"; } } if (BP.on) bpDraw(); }
     });
     if (!swap && then) then();
   }
@@ -138,6 +138,20 @@
     b("Cut", "cut"); b("Swap", "swap").disabled = !R.left; b("Keep", "keep", "bp-next");
     BP.v.poster = p.th || ""; BP.v.src = p.mp4; if (!document.hidden) bpGo();
   }
+  // big plays from the night's headlines that aren't among his (DJ, Jan 2, 2027, "Build the headline check"; worker/plays-missed.js). One with a
+  // clip can join the rest, and opens to be decided like them
+  function bpMissed(w) {
+    var M = BP.d.review.missed; if (!M) return; var L = M.items.filter(function (x) { return !x.clip || !bpPlay(x.clip.id); }); w.appendChild(el("h3", "bp-h", "Headline check"));
+    if (!L.length) { w.appendChild(el("p", "bp-ok", M.items.length ? "The plays it found are in your list now." : "Nothing big is missing, from " + M.n + " headlines.")); return; }
+    w.appendChild(el("p", "bp-ok", "In the headlines, but not in your plays:"));
+    L.forEach(function (x) {
+      var r = el("div", "bp-row bp-ms"), t = el("div", "bp-t"); t.appendChild(el("b", null, x.t)); t.appendChild(el("small", null, x.src + ": " + x.title));
+      if (!x.clip) t.appendChild(el("small", "bp-tell", "ESPN has no clip of it that Slate could find."));
+      r.appendChild(t); if (x.clip) { var b = bpBtn("Watch", function () { if (BP.saving) return; BP.saving = true; b.textContent = "Adding\u2026";
+        bpPost({ action: "mark", day: BP.d.day, id: x.clip.id, to: "add" }, function (j, err) { BP.saving = false; if (!j) { toast(err || "Couldn't add that. Try again."); if (BP.on) bpDraw(); return; } bpPlays().push(j.add); BP.nw = (BP.nw || []).concat(j.add.id); if (BP.on) { BP.y = BP.st.scrollTop; BP.from = "rev"; BP.i = bpPlays().length - 1; BP.mode = "play"; bpDraw(); } }); }); r.appendChild(b); }
+      w.appendChild(r);
+    });
+  }
   function bpRev() {
     BP.st.classList.add("list"); var R = BP.d.review, w = el("div", "cu-tx"), I = bpIn(), O = bpPlays().filter(function (p) { return bpCut(p.id) === 2; }), over = I.length - R.top, ok = over <= 0 && I.length >= R.least; BP.hd.appendChild(el("h2", null, over > 0 ? "Cut " + over + " more" : "Ready to approve")); BP.st.appendChild(w);
     w.appendChild(el("p", null, "Tap a play to cut it or bring it back. Tap a picture to watch or swap it. At noon Central, the best " + R.top + " you haven't cut go out."));
@@ -148,7 +162,7 @@
     }, "bp-next"); go.disabled = !ok;
     var add = function (p) { var cut = bpCut(p.id) === 2, n = el("span", "bp-n", cut ? "" : "\u2713"), r = bpRow(p, function () { BP.y = BP.st.scrollTop; bpMark(p, cut ? "keep" : "cut", bpDraw); }, [(BP.nw || []).indexOf(p.id) !== -1 && "New", !bpCut(p.id) && "Not decided yet"].filter(Boolean).join(" \u00b7 "));
       r.classList.add(cut ? "out" : "on"); var t = r.querySelector(".bp-t"); t.setAttribute("aria-pressed", cut ? "false" : "true"); t.appendChild(n); w.appendChild(r); };
-    w.appendChild(el("h3", "bp-h", "Going out: " + I.length)); I.forEach(add); if (O.length) { w.appendChild(el("h3", "bp-h", "Cut: " + O.length)); O.forEach(add); }
+    bpMissed(w); w.appendChild(el("h3", "bp-h", "Going out: " + I.length)); I.forEach(add); if (O.length) { w.appendChild(el("h3", "bp-h", "Cut: " + O.length)); O.forEach(add); }
     BP.ft.appendChild(el("span", "bp-gap")); BP.ft.appendChild(go);
   }
   function bpRank() {

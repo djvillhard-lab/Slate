@@ -62,3 +62,5 @@ html.duo-split[data-native]:not(.duo):not(.open-duo) .cu:not(#_) { --cut: 92px; 
 .bp .cu-b.bp-j { flex: 1 1 0; min-height: 50px; font-size: min(17px, 4.4vw); } .bp-j[aria-pressed="true"]::before { content: "\2713  "; }
 .bp-nav { display: flex; gap: 6px; margin-top: 14px; }
 .bp .cu-v video { touch-action: pan-y; }
+.bp-ms { align-items: center; } .bp .cu-tx .bp-ok { margin: 0 0 8px; }
+.bp .bp-row.bp-ms .cu-b { border: 1px solid var(--lg-edge); background: var(--lg-fill); padding: 0 16px; font-weight: 800; text-align: center; }

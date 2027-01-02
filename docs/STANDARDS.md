@@ -41,6 +41,8 @@ notes in docs/pages/security.md and docs/pages/data-use.md). Budgets sit a littl
   looks a game at most (one more try if a look fails), 4 searches a look, inside the daily budget (`worker/qbcheck.js`).
   A fourth one (DJ, Jan 1, 2027, "Use it, with game stories" on a card): Claude picks the ten best plays of the day, once a day, two tries at
   most, no web searches, inside the daily budget (`worker/plays-pick.js`). The fixed rules' list goes out when it can't.
+  A fifth one (DJ, Jan 2, 2027, "Build the headline check" on a card): each morning Claude reads the night's headlines for big plays missing from that list, for DJ
+  only. Once a day, two tries at most, no web searches, inside the daily budget (`worker/plays-missed.js`).
   One write-up is shared by everyone who asks within its window (`SHARE_MIN`). No uncounted Claude calls.
 - Job triggers (`/api/alerts/run`, `/api/morning-email/run`) accept only the worker's own secret header.
 - A new address that needs no login must be read only, check every input against a pattern, cache its answer at

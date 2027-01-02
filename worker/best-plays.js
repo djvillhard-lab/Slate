@@ -17,14 +17,16 @@ export const FROM = "2027-01-01", AUTO = 12, LEAST = 5, TOP = 10, SHOW = 15;
 const best = (doc) => [...(doc.plays || [])].sort((x, y) => (x.no || 99) - (y.no || 99)).concat((doc.spare || []).filter((x) => !(doc.plays || []).some((y) => y.id === x.id)));
 const cutOf = (doc, x) => (doc.cuts || {})[x.id] || 0, swaps = (doc) => best(doc).filter((x) => cutOf(doc, x) === 3).length;
 // the plays in front of DJ: the first 15 and one more for each swapped away; how many are left to swap in; and the set everyone gets
-export const shown = (doc) => best(doc).slice(0, SHOW + swaps(doc)).filter((x) => cutOf(doc, x) !== 3);
+// plays DJ took from the headline check (plays-missed.js) join at the end: extra = { id: clip }
+const extras = (doc) => Object.values(doc.extra || {}).filter((x) => x && x.id && !best(doc).slice(0, SHOW + swaps(doc)).some((y) => y.id === x.id));
+export const shown = (doc) => best(doc).slice(0, SHOW + swaps(doc)).concat(extras(doc)).filter((x) => cutOf(doc, x) !== 3);
 const spares = (doc) => Math.max(0, best(doc).length - SHOW - swaps(doc));
 export function setOf(doc) {
-  if (!doc || (doc.ok && !doc.final) || !(doc.spare || []).length) return (doc && doc.plays) || [];
-  const all = best(doc), on = doc.final ? all.filter((x) => doc.final.indexOf(x.id) !== -1) : shown(doc).filter((x) => cutOf(doc, x) !== 2).sort((x, y) => (cutOf(doc, y) === 1) - (cutOf(doc, x) === 1)).slice(0, TOP);
+  if (!doc || (doc.ok && !doc.final) || (!(doc.spare || []).length && !doc.final && !doc.cuts && !doc.extra)) return (doc && doc.plays) || [];
+  const all = best(doc).filter((x) => !(doc.extra || {})[x.id]).concat(Object.values(doc.extra || {})), on = doc.final ? all.filter((x) => doc.final.indexOf(x.id) !== -1) : shown(doc).filter((x) => cutOf(doc, x) !== 2).sort((x, y) => (cutOf(doc, y) === 1) - (cutOf(doc, x) === 1)).slice(0, TOP);
   return on.sort((x, y) => String(x.at).localeCompare(String(y.at)));
 }
-const ctHour = (ms) => Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", hour: "2-digit", hourCycle: "h23" }).format(new Date(ms)));
+export const ctHour = (ms) => Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", hour: "2-digit", hourCycle: "h23" }).format(new Date(ms)));
 export const isOut = (day, doc, now) => day < FROM || !!(doc && doc.ok) || (!!AUTO && (day0(now) > next(day) || (day0(now) === next(day) && ctHour(now) >= AUTO)));
 // Jan 1's set was already out when DJ asked to approve it too ("Add the new clips feature for me as admin for today"). Until he does, whoever ranked it
 // keeps it, a phone that has it open can still save, and the rest get no set rather than the one before, so the likes on their phones stay
@@ -37,6 +39,7 @@ const since = (day, ranks) => Object.fromEntries(Object.entries(ranks || {}).fil
 const DB = "https://xpkzcdaawaqiqgwkkwst.supabase.co/rest/v1/docs?select=path,data&";
 const day0 = (ms) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ms));
 const back = (day, n) => { const d = new Date(day + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); };
+export const yesterday = (now) => back(day0(now), 1);
 async function read(env, paths) {
   const r = await fetch(DB + "path=in.(" + paths.map((p) => encodeURIComponent('"' + p + '"')).join(",") + ")", { headers: { apikey: env.SUPABASE_SECRET, Authorization: "Bearer " + env.SUPABASE_SECRET } });
   if (!r.ok) throw new Error("read " + r.status);
@@ -80,6 +83,11 @@ export async function bestPlaysRoute(req, env, { json, whoIs, rpc, patchDoc }, n
       const last = { ok: new Date(now).toISOString(), final: keep }, w = await rpc(env, "mirror_doc", { p_path: "plays/" + day, p_data: last, p_merge: true }); if (!w.ok) return json({ error: "Couldn't save that. Try again." }, 502);
       return json({ ok: true, day, plays: setOf(Object.assign({}, doc, last)), mine: [] });
     }
+    if (p.to === "add") {   // a clip from the headline check: in with the rest, still to be decided
+      const m = await read(env, ["plays/missed-" + day]).catch(() => ({})), it = ((m["plays/missed-" + day] || {}).items || []).find((x) => x.clip && x.clip.id === String(p.id)); if (!it) return json({ error: "That clip isn't there anymore" }, 409);
+      const w = await patchDoc(env, "plays/" + day, "extra", { [it.clip.id]: it.clip }); if (!w.ok) return json({ error: "Couldn't save that. Try again." }, 502);
+      return json({ ok: true, day, add: it.clip, left: spares(doc) });
+    }
     const id = String(p.id || ""), to = ["", "keep", "cut", "swap"].indexOf(p.to); if (to < 1 || !has(id)) return json({ error: "The plays changed on another device. Close Slate and open it again." }, 409);
     if (to === 3 && !spares(doc)) return json({ error: "Slate has no more good plays from that day. Cut it instead." }, 409);
     const w = await patchDoc(env, "plays/" + day, "cuts", { [id]: to }); if (!w.ok) return json({ error: "Couldn't save that. Try again." }, 502);
@@ -104,6 +112,7 @@ export async function bestPlaysRoute(req, env, { json, whoIs, rpc, patchDoc }, n
     const names = friendsOf(d["users/registry"], d["users/owner"], d["users/friends"], me.id);
     out.all = tally(ranks, ids); out.friends = Object.keys(ranks).filter((id) => id !== me.id && names[id] && onList(id).length).map((id) => ({ n: names[id], r: onList(id) }));
   }
+  if (out.review && p.action === "get") { const m = (await read(env, ["plays/missed-" + day]).catch(() => ({})))["plays/missed-" + day]; if (m && m.done === "ok") out.review.missed = { n: m.n, items: m.items || [] }; }
   return json(out);
 }
 

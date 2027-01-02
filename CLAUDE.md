@@ -14,7 +14,7 @@ Live at https://slate.djvillhard.workers.dev (Cloudflare Workers, deploys every 
 | Teams and team pages | `130-teams.js` |
 | Box Office and Moments | `120-box-office.js` |
 | News | `200-news.js` |
-| Best plays of the day (opens from the bell) | `294-best-plays.js` (`worker/best-plays.js`, `worker/plays-pick.js`, `scripts/bestplays.py`, `docs/pages/best-plays.md`) |
+| Best plays of the day (opens from the bell) | `294-best-plays.js` (`worker/best-plays.js`, `worker/plays-pick.js`, `worker/plays-missed.js`, `scripts/bestplays.py`, `docs/pages/best-plays.md`) |
 | Channel links on cards and the Watch sheet | `watchLink` / `openWatch` in `010-core.js`, `013-channels.js`, `216-espn-game.js` (`docs/pages/channels.md`) |
 | Notifications | `220-notifications.js` |
 | The bell and its list (messages, what's new) | `231-bell.js` (`docs/pages/bell.md`) |
@@ -67,7 +67,7 @@ Elsewhere: `worker/` (API, cron, alerts), `scripts/` (tick.py, score/odds jobs, 
 If a change would break one, stop and tell DJ.
 - **Secrets:** no key, token, passcode or hash in code, commits, workflow inputs or logs.
 - **Server:** anything beyond public sports data checks the passcode (`whoIs`); people touch only their own `u/<id>/`; admin actions check `me.admin`.
-- **Claude costs money:** it runs only on a tap (exceptions: the News write-up, the day recap, the best plays of the day, the college starting QB check and Slate's analysis in the Live feed, `docs/STANDARDS.md`), is counted (`logUsage`), and is stopped by the 10-a-day cap (for everyone but DJ) and the daily budget before the call. Nothing else that costs money. Free ESPN data needs no limits.
+- **Claude costs money:** it runs only on a tap (exceptions: the News write-up, the day recap, the best plays of the day and its headline check, the college starting QB check and Slate's analysis in the Live feed, `docs/STANDARDS.md`), is counted (`logUsage`), and is stopped by the 10-a-day cap (for everyone but DJ) and the daily budget before the call. Nothing else that costs money. Free ESPN data needs no limits.
 - **Database:** row level security on every table; the public key reads only shared game data; read only needed fields, batched, never in a loop or blind on a timer.
 - **Page:** outside text goes in as text (`el`, `textContent`), never `innerHTML`; data links are https.
 - **iPhone bridge:** accept messages only from Slate's own address; validate every message.
