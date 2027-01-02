@@ -44,6 +44,7 @@ export async function bestPlaysRoute(req, env, { json, whoIs, rpc, patchDoc }, n
   if (p.action === "rank") {
     if (p.day !== day) return json({ error: "A new set of plays is out. Open it again to rank them." }, 409);
     const r = Array.isArray(p.r) ? p.r.map(String) : [];
+    if (r.some((id) => !ids[id])) return json({ error: "One of these plays was replaced. Close Slate and open it again." }, 409);
     if (!r.length || r.length > RANK_MAX || r.some((id) => !ids[id]) || new Set(r).size !== r.length) return json({ error: "That ranking couldn't be read" }, 400);
     const mine = { n: String(me.name || me.id).split(" ")[0].slice(0, 20), r, at: new Date(now).toISOString() };
     if (!d[path]) { const w = await rpc(env, "mirror_doc", { p_path: path, p_data: { v: 1, day, ranks: {} }, p_merge: true }); if (!w.ok) return json({ error: "Couldn't save your ranking. Try again." }, 502); }   // merge: never clears a ranking saved a moment ago

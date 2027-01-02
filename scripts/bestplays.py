@@ -19,6 +19,7 @@ TOP, LEAST = 10, 5          # plays in a series; fewer than LEAST good ones = no
 PER_LEAGUE = 4              # no limit for one game or one player (DJ, Jan 1, 2027: "Remove two from one game and one play from one player")
 WAIT = 45 * 60             # how long Claude gets before the rules' list goes out instead
 TRY = []   # past days to have picked once, to check the picking
+SWAP = {"2027-01-01": {"50941359": "50940441"}}   # one clip for another in a list that is out, at DJ's word: {day: {out: in}}. Other plays keep their likes and rankings
 REMAKE = {"2026-12-31": 3}  # lists made again on purpose, {day: its version}. DJ asked for this one while only he could see it (3: the new picker's ten)
 BIG = {"nfl": 4, "nba": 3, "ncaaf": 3, "nhl": 3, "mlb": 3, "epl": 4, "ucl": 4, "intl": 3, "wnba": 2, "mls": 2, "uel": 2, "facup": 2,
        "laliga": 2, "seriea": 2, "bundesliga": 2, "ligue1": 1, "ncaam": 1, "ncaaw": 1}
@@ -39,7 +40,9 @@ WORDS = [
 WORDS = [(re.compile(p, re.I), n) for p, n in WORDS]
 # not plays to celebrate, or not plays at all
 NEVER = re.compile(r"highlights|recaps?\b|interview|injur|carted|ejected|eject|brawl|fight|scuffle|scrum|vicious|penalt(?:y|ies) after|unsportsmanlike|reacts?\b|postgame|pregame|warm-?ups|mic'?d|celebrat|"
-                   r"drops \d+ points|\d+ points in|arrives|tribute|honou?r|disastrous|own goal|missed|misses", re.I)
+                   r"drops \d+ points|\d+ points in|arrives|tribute|honou?r|disastrous|own goal|missed|misses|"
+                   # a play that did not come off (DJ, Jan 2, 2027: "a wemby missed lob attempt. Not a good highlight")
+                   r"\bfail(?:s|ed)?\b|unsuccessful|whiff|botch|blooper|air-?ball|air ball|bricks?\b|\bflubs?\b|comes up (?:short|empty)|can'?t (?:finish|convert|connect)|(?:just )?short on", re.I)
 KIND = [("dunk", r"dunk|slam|jam\b|flush|alley-oop"), ("block", r"swat|block|stuff|rejects"), ("three", r"\b3\b|3-point|triple|\btrey\b|\bthree\b|downtown|long distance"), ("save", r"save|robs|denies"),
         ("pick", r"intercept|pick[- ]six"), ("td", r"\bTDs?\b|touchdown|end zone|to the house|pay dirt"), ("goal", r"goal|scores|lamp|nets")]
 SPORT = {"nfl": "fb", "ncaaf": "fb", "nhl": "hk", "nba": "bb", "wnba": "bb", "ncaam": "bb", "ncaaw": "bb"}
@@ -224,8 +227,19 @@ def hand_over(key, day, plays, n, more, at, sb_put):
                                "backup": doc_of(day, plays if len(plays) >= LEAST else [], n, at)})
     sb_put("plays/auto", {"key": key, "at": at, "tries": 0, "next": 0, "done": ""}); print("best plays: handed over", key, len(cands), "of", n)
 
+def swap(day, sb_fields, sb_put):
+    path, src = f"plays/{day}", f"plays/in-{day}"; d = sb_fields([path], ["v", "day", "at", "n", "by", "usage", "drop", "swap", "plays"]).get(path) or {}
+    todo = {a: b for a, b in SWAP[day].items() if any(x["id"] == a for x in d.get("plays") or [])}
+    if not todo: return
+    new = {x["id"]: {k: v for k, v in x.items() if k not in ("pid", "ds")} for x in (sb_fields([src], ["cands"]).get(src) or {}).get("cands") or []}
+    todo = {a: b for a, b in todo.items() if b in new and not any(x["id"] == b for x in d["plays"])}
+    if not todo: return print("best plays: nothing to swap in", day)
+    d["plays"] = sorted([new[todo[x["id"]]] if x["id"] in todo else x for x in d["plays"]], key=lambda x: x["at"]); d["swap"] = {**(d.get("swap") or {}), **todo}
+    sb_put(path, d); print("best plays: swapped", day, todo)
+
 def run(now, sb_fields, sb_put, T):
     ct = now.astimezone(T.CT); day = (ct.date() - datetime.timedelta(days=1)).isoformat()
+    if day in SWAP: swap(day, sb_fields, sb_put)
     if ct.hour >= 15: return
     got = sb_fields([f"plays/{day}", "plays/auto"], ["v", "key", "at", "done"]); was, auto = got.get(f"plays/{day}"), got.get("plays/auto") or {}
     if was and was.get("v") == REMAKE.get(day, 1): return trial(now, auto, sb_fields, sb_put, T)

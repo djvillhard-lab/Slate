@@ -36,6 +36,7 @@ How to choose:
 - ESPN's titles are often automatic and hide great plays: "lights the lamp", "nets goal", "gets up for the beautiful slam", "connects with". Read each story for plays it describes as special (one-handed, spinning, tipped, last seconds, breakaway) and find that play's clip by player, kind of play, period and score. Only when you are sure it is the same play.
 - An automatic title with nothing in the story or the play-by-play to back it up is an ordinary play. Words like "powerful", "beautiful" and "big-time" in those titles mean nothing.
 - Ignore how big the league is when the play is special; a college buzzer beater beats an ordinary NFL touchdown. There is no limit per game, team or player.
+- Never pick a play that didn't work: a miss, a failed dunk or lob, a turnover with nothing special from the defense, a blooper. Every pick has to end in success for the player it shows.
 - Never pick two clips of the same play. Never pick fights, ejections, injuries, penalties, celebrations, interviews or a player's whole night.
 - Mix kinds of plays when two are equally good.
 
