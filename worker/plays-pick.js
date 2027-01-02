@@ -4,7 +4,7 @@
 //   here: one small read every 10 minutes from midnight to 3 PM Central; one pick a day, two tries, never past the daily budget (index.js)
 //   the answer is saved as plays/<key>, the same shape the rules' list has, plus "say" where a story tells what ESPN's title leaves out
 // done "failed" or 45 minutes without an answer: bestplays.py sends out the rules' list instead. Notes: docs/pages/best-plays.md.
-const TRIES = 2, TOP = 10, SPARE = 6, LEAST = 5,   // spares: the next best, for when DJ swaps one out (best-plays.js)
+const TRIES = 2, TOP = 10, SPARE = 12, LEAST = 5,   // spares: the next best. DJ starts with 15 plays, and the rest stand by for swaps (best-plays.js)
   TILL = 15;
 const AUTO = "plays/auto", flat = (s) => String(s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[‐-―]/g, "-").replace(/\s+/g, " ").trim().toLowerCase();
 const ctHour = (ms) => Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", hour: "2-digit", hourCycle: "h23" }).format(new Date(ms)));

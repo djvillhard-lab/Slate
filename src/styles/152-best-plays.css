@@ -57,4 +57,8 @@ html.duo-split[data-native]:not(.duo):not(.open-duo) .cu:not(#_) { --cut: 92px; 
 .bp-pl { position: absolute; right: 6px; bottom: 6px; width: 24px; height: 24px; border-radius: 99px; background: rgba(0, 0, 0, .62); } .bp-pl::after { content: ""; position: absolute; inset: 7px 6px 7px 8px; background: #fff; clip-path: polygon(0 0, 100% 50%, 0 100%); }
 .bp-t .bp-n { grid-row: 1 / span 4; } .bp-tell { font-weight: 700; } .bp-t small.bp-tell { color: var(--ink); } .bp-t small.bp-pts { color: var(--accent); font-weight: 700; }
 .bp-h { margin: 16px 0 6px; font-size: 15px; font-weight: 800; }
-.bp-row.out .bp-t b { text-decoration: line-through; } .bp .cu-tx .bp-sw { margin-top: 14px; } .bp-sw[aria-pressed="true"] { color: var(--accent); }
+.bp-row.out .bp-t b { text-decoration: line-through; color: var(--muted); }
+/* DJ's choices under each clip: three wide buttons, Keep nearest the right thumb */
+.bp .cu-b.bp-j { flex: 1 1 0; min-height: 50px; font-size: min(17px, 4.4vw); } .bp-j[aria-pressed="true"]::before { content: "\2713  "; }
+.bp-nav { display: flex; gap: 6px; margin-top: 14px; }
+.bp .cu-v video { touch-action: pan-y; }

@@ -6,6 +6,13 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.82.0 (Jan 2, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+- Best plays of the day (DJ: "easier for me to swipe through each and make a decision for each one. Include 15 total clips and I'll cut 5 and/or ask for swaps"): DJ's review starts with 15 clips. Keep, Cut or Swap under each one, and the next comes up by itself. A swap brings its replacement up in the same spot.
+- Each choice is saved as he makes it. At noon Central, the best ten he hasn't cut go out, the ones he kept first.
+- For everyone: swiping to the next play works on the picture too, above the video's own controls.
+
 ## 4.81.0 (Jan 2, 2027)
 TestFlight: 4.52.0, no new build (web only)
 - Game of the Day Picks: filter each day by league (DJ: "allow me to filter each day by league keeping the same rankings"). Tap a league under the days to see all its games, still in Slate's order and with the same numbers. The league stays on when you switch days, if that day has it.

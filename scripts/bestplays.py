@@ -15,7 +15,7 @@ worker/best-plays.js serves it. Notes: docs/pages/best-plays.md.
 """
 import concurrent.futures as cf, datetime, html, json, re, sys, unicodedata
 
-SPARE = 6                   # good plays kept ready, for when DJ swaps one out before it goes to everyone (worker/best-plays.js)
+SPARE = 12                  # the next best: DJ starts with 15 plays and cuts to ten, and the rest stand by for swaps (worker/best-plays.js)
 TOP, LEAST = 10, 5          # plays in a series; fewer than LEAST good ones = no series that day
 PER_LEAGUE = 4              # no limit for one game or one player (DJ, Jan 1, 2027: "Remove two from one game and one play from one player")
 WAIT = 45 * 60             # how long Claude gets before the rules' list goes out instead
@@ -222,7 +222,8 @@ def choose(day, games, T):
 OWN = ("n", "k", "who", "pid", "ds")   # for choosing only, never saved with the series
 def doc_of(day, plays, n, at, spare=None):
     own = lambda xs: [{k: v for k, v in x.items() if k not in OWN} for x in xs or []]
-    return {"v": REMAKE.get(day, 1), "day": day, "at": at, "n": n, "plays": own(plays), "spare": own(spare)}
+    r = {x["id"]: i + 1 for i, x in enumerate(sorted(plays, key=lambda x: -x.get("n", 0)))}
+    return {"v": REMAKE.get(day, 1), "day": day, "at": at, "n": n, "plays": [{**x, "no": r[x["id"]]} for x in own(plays)], "spare": own(spare)}
 
 def hand_over(key, day, plays, n, more, at, sb_put):
     """what worker/plays-pick.js needs to ask Claude: the clips and the stories, and the rules' own list in case Claude can't answer"""
@@ -242,12 +243,13 @@ def swap(day, sb_fields, sb_put):
     sb_put(path, d); print("best plays: swapped", day, todo)
 
 # Jan 1's set was saved before sets had spares: these are its stand-ins, read off the day's list by hand
-SPARES = {"2027-01-01": ["50939226", "50942345", "50939076", "50942760", "50941260", "50941906"]}
+SPARES = {"2027-01-01": ["50939226", "50942345", "50939076", "50942760", "50941260", "50941906", "50941530", "50940324", "50942482", "50941724", "50942222", "50942806", "50941649"]}
 def spares(day, sb_fields, sb_put):
-    path, src = f"plays/{day}", f"plays/in-{day}"; d = sb_fields([path], ["day", "spare"]).get(path) or {}
-    if not d.get("day") or d.get("spare") is not None: return
+    path, src = f"plays/{day}", f"plays/in-{day}"; d = sb_fields([path], ["day", "plays", "spare", "out", "ok"]).get(path) or {}
+    gone = {x["id"] for k in ("plays", "spare", "out") for x in d.get(k) or []}; add = [i for i in SPARES[day] if i not in gone]
+    if not d.get("day") or d.get("ok") or not add: return
     c = {x["id"]: {k: v for k, v in x.items() if k not in ("pid", "ds")} for x in (sb_fields([src], ["cands"]).get(src) or {}).get("cands") or []}
-    s = [c[i] for i in SPARES[day] if i in c]; sb_put(path, {"spare": s}, True); print("best plays: spares for", day, len(s))
+    s = (d.get("spare") or []) + [c[i] for i in add if i in c]; sb_put(path, {"spare": s}, True); print("best plays: spares for", day, len(s))
 
 def run(now, sb_fields, sb_put, T):
     ct = now.astimezone(T.CT); day = (ct.date() - datetime.timedelta(days=1)).isoformat()
