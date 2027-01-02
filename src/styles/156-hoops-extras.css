@@ -1,0 +1,7 @@
+/* Basketball's Live feed additions (Jan 1, 2027): the Runs list (157-feed-runs.js). See the shot uses See the play's styles (149). */
+.hr { padding: 10px 12px; margin-bottom: 8px; }
+.hr .fd-boxh { margin: 0; }
+.hr-top { padding: 8px 0 6px; }
+html .hr-row:not(#_) { width: 100%; min-height: 44px; margin: 0; padding: 7px 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hr-row + .hr-row { border-top: 1px solid var(--hair) !important; }
+.hr-row .fd-res { white-space: nowrap; }

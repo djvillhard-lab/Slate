@@ -13,6 +13,7 @@
   // The release notes behind the list's one Release notes row, and notes from DJ (a row each). Newest first, one line each, only what someone using Slate would want to know: new features, not
   // fixes, and nothing only DJ can see. A note from DJ gets dj: 1. ids are never reused.
   var BELL_NEWS = [
+    { id: "hoopfeed", d: "2027-01-01", t: "See the shot, and Runs", s: "In a basketball Live feed, big baskets can show you the spot on the court, and Runs lists every stretch that swung the game." },
     { id: "socread", d: "2027-01-01", t: "Slate\u2019s analysis for soccer", s: "Live soccer feeds now get a few lines a match on who\u2019s on top, who\u2019s running it and what changed." },
     { id: "seegoal", d: "2027-01-01", t: "See the goal", s: "Goals in the soccer Live feed can show you the passes that led to them, drawn on the pitch." },
     { id: "bigplays", d: "2027-01-01", t: "Big plays in the Live feed", s: "In a football game, tap Scoring, then Scores + big plays to add long gains and turnovers." },

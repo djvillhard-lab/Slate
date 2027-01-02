@@ -290,6 +290,9 @@
         else if (B.k === "stop" && bsd) st.ban = { sd: bsd, word: bw.k === "blk" ? "Late block" : "Late steal" };
         else if (B.k === "miss" && psd0) st.ban = { sd: psd0, word: B.win ? "Misses for the win" : "Misses for the tie" };
       }
+      // football's steps (4.42.1), for basketball: a basket that ties it or takes the lead in the last 2 minutes or overtime stands out most (td), the
+      // moments that built the game (a run, a big lead, a hot quarter) are a thin strip (big), everything else sits between (sc)
+      if (st.ban) st.ban.lv = sc && l0 !== l1 && l1 !== (sc === "away" ? "home" : "away") && (per > reg || per === reg && hpSecs((pl.clock || {}).displayValue) <= 120) ? "td" : /^(run|up|cut|hot)$/.test((TG.big[pid] || {}).k) ? "big" : "sc";
       // what came just before, for the next basket: an offensive rebound (second chance) or a turnover (points off it)
       var ty0 = String((pl.type || {}).text || ""), psd = sideOf[String((pl.team || {}).id || "")] || "";
       if (/offensive.*rebound/i.test(ty0 + " " + tx) && psd) EV = { k: "oreb", sd: psd, t: t }; else if (rd && rd.kind === "turn" && /^(to|tofoul|stl)$/.test(rd.k) && psd) EV = { k: "to", sd: psd, t: t }; else if (shot || isFT || /rebound|timeout|foul/i.test(ty0)) { if (!(isFT && EV && EV.k === "oreb")) EV = null; }
@@ -302,7 +305,7 @@
   function hpFeed(body, g, sum, anchor, aTop, sc) {
     var comp = ((sum.header || {}).competitions || [])[0] || {}, cst = comp.status || {}, st = cst.type || {}, sideOf = {}, scoreOf = {}, recOf = {}, lines = {};
     (comp.competitors || []).forEach(function (k) { var id = String((k.team || {}).id || ""), sd = k.homeAway === "home" ? "home" : "away"; sideOf[id] = sd; scoreOf[sd] = k.score; recOf[sd] = ((k.record || [])[0] || {}).summary || ""; lines[sd] = (k.linescores || []).map(function (l) { return l.displayValue != null ? l.displayValue : l.value; }); });
-    var plays = hpOrder((sum.plays || []).filter(function (p) { return p && (p.id || p.sequenceNumber); })), ix = hpIndex(sum), over = st.state === "post", lg = g.league;
+    var plays = hwFold(hpOrder((sum.plays || []).filter(function (p) { return p && (p.id || p.sequenceNumber); }))), ix = hpIndex(sum), over = st.state === "post", lg = g.league;
     var TG = hpTags(plays, sum, g, sideOf, ix), story = {}; try { story = hpStory(plays, g, sideOf, ix, TG); } catch (e) { story = {}; }
     var tags = TG.tags, per = Number(cst.period) || 0, det = String(st.shortDetail || st.detail || "");
     var brk = /half|end of/i.test(det);
@@ -346,13 +349,14 @@
     var rebOf = {}, rebSkip = {}, lastFoul = {}, isReb = function (p) { return /rebound/i.test(String((p.type || {}).text || "")); };
     plays.forEach(function (p, i) { var pv = plays[i - 1], ty0 = String((p.type || {}).text || "");
       if (/foul/i.test(ty0) && !/technical/i.test(ty0)) { var fa = String((((p.participants || [])[0] || {}).athlete || {}).id || ""); if (fa) lastFoul[fa] = hpPid(p); }
+      if (pv && /turnover/i.test(ty0) && /offensive foul|charge/i.test(ty0 + " " + p.text) && /foul/i.test(String((pv.type || {}).text || "")) && (p.clock || {}).displayValue === (pv.clock || {}).displayValue && (((p.participants || [])[0] || {}).athlete || {}).id === (((pv.participants || [])[0] || {}).athlete || {}).id) rebSkip[hpPid(pv)] = 1;  // ESPN lists an offensive foul twice, as the foul and as the turnover: one box
       if (!pv || !isReb(p) || ((p.period || {}).number) !== ((pv.period || {}).number)) return;
       var missed = !pv.scoringPlay && (pv.shootingPlay || hpFT(pv)); if (!missed) return;
       // the dead-ball "team rebound" ESPN logs between two free throws isn't a play: left out
       var Tp = tripOf[hpPid(pv)]; if (Tp && Tp.length > 1 && hpPid(Tp[Tp.length - 1]) !== hpPid(pv)) { if (!(p.participants || []).length) rebSkip[hpPid(p)] = 1; return; }
       rebOf[hpPid(pv)] = p; rebSkip[hpPid(p)] = 1; });
     var foulLimit = lg === "nba" || lg === "wnba" ? 6 : 5;
-    var then = hpThen(hpOrder((sum.allPlays || sum.plays || []).filter(function (p) { return p && (p.id || p.sequenceNumber); })), ix, lg, !over);
+    var then = hpThen(hwFold(hpOrder((sum.allPlays || sum.plays || []).filter(function (p) { return p && (p.id || p.sequenceNumber); }))), ix, lg, !over);
     var plRow = function (P, k, sdF, lab, fzPid) { var psd = sideOf[P.tid] || sdF || "away", row = el("div", "fd-pl"); row.appendChild(hpJersey(g, psd, P)); var nmw = el("span", "fd-pn"); nmw.appendChild(el("b", null, fdShort(P))); nmw.appendChild(el("em", "fd-pos", lab || P.pos || abbr(g, psd))); var lnx = then(fzPid, P, k) || fdFzLine(fzPid, String(P.id || P.name || ""), hpLine(P, k)); if (lnx) nmw.appendChild(el("i", null, lnx)); row.appendChild(nmw); return row; };
     var byP = {}, order = []; plays.forEach(function (p) { var n = Number((p.period || {}).number) || 0; if (!byP[n]) { byP[n] = []; order.push(n); } byP[n].push(p); });
     fdFzStart(g);
@@ -371,7 +375,8 @@
           var tm2 = [], tseen = {}; T.forEach(function (x) { (tags[hpPid(x)] || []).forEach(function (y) { if (!tseen[y.t]) { tseen[y.t] = 1; tm2.push(y); } }); }); var runs = tm2.filter(function (y) { return /-0 run$/.test(y.t); }); if (runs.length > 1) tm2 = tm2.filter(function (y) { return !/-0 run$/.test(y.t) || y === runs[runs.length - 1]; });  // one run tag per trip: the latest
           tg = tm2.length ? tm2.slice(0, 3) : null;
         }
-        if (rd.minor === "Sub" || rebSkip[pid]) continue;  // subs are left out; a rebound that follows a miss is on the miss's box
+        if (rd.minor === "Sub" || rebSkip[pid] || /^no violation/i.test(String((pl.type || {}).text || ""))) continue;  // subs are left out; a rebound that follows a miss is on the miss's box
+        try { hwFix(rd, pl, ix, T, plays); } catch (e) {}  if (rd.say) raw = rd.say;  // the play in a full sentence (144-hoops-words.js)
         // 3.146.0 Big plays (football's Scoring, for basketball); only the moments hpTags marks big (its rules: 3.326.0)
         if (bigOnly && !(TG.big[pid] || (T && T.some(function (x) { return TG.big[hpPid(x)]; })))) continue;
         if (bigOnly) nBig++;
@@ -384,8 +389,8 @@
         var sty = story[pid] || null; if (T && T.length > 1) { sty = { lines: [], ban: null }; T.forEach(function (x) { var s0 = story[hpPid(x)]; if (!s0) return; if (s0.ban) sty.ban = s0.ban; s0.lines.forEach(function (l) { if (/has scored .* last \d+$/.test(l)) sty.lines = sty.lines.filter(function (o) { return !/has scored .* last \d+$/.test(o); }); if (sty.lines.indexOf(l) < 0) sty.lines.push(l); }); }); }
         if (sty && sty.tag) tg = (tg || []).concat([sty.tag]).slice(0, 3);
         if (sty && sty.ban && tg) { tg = tg.filter(function (x) { return !/Lead change|Tie game|-0 run$|Buzzer-beater/.test(x.t) && !(sty.ban.word === "Big swing" && /^\+\d+% /.test(x.t)); }); if (!tg.length) tg = null; }
-        var c2 = el("div", "fd-play hp-play" + (rd.kind ? " fd-k-" + rd.kind : "") + (isNew ? " fd-new" : "") + (sty && sty.ban ? " fd-moment" : "")); c2.setAttribute("data-id", pid);
-        if (sty && sty.ban) c2.appendChild(fdBanner(g, sty.ban));
+        var c2 = el("div", "fd-play hp-play" + (rd.kind ? " fd-k-" + rd.kind : "") + (isNew ? " fd-new" : "") + (sty && sty.ban ? " fd-moment" + (sty.ban.lv ? " fd-lv-" + sty.ban.lv : "") : "")); c2.setAttribute("data-id", pid);
+        if (sty && sty.ban) { c2.appendChild(fdBanner(g, sty.ban)); c2.style.setProperty("--fd-lv", fdTint(g, sty.ban.sd)); }
         if (sd2 && rd.kind !== "to" && rd.kind !== "end") { var tnt = fdTint(g, sd2); c2.style.setProperty("--hp-team", tnt); c2.style.setProperty("--fd-team", tnt); }  /* --fd-team: a made basket takes its team's color, like every other sport (DJ, Jan 1, 2027) */
         var ph = el("div", "fd-ph"); ph.appendChild(el("span", null, hpPerName(lg, pn) + " " + ck + (sd2 ? " · " + abbr(g, sd2) : "")));
         /* 3.161.1 (DJ: "the game score is somewhat repetitive"): a banner that already shows the score ("Takes the lead, 70-68") leaves it off the line under it */
@@ -407,6 +412,7 @@
     if (bigOnly && plays.length && !nBig) list.appendChild(el("p", "pv-none", over ? "No big plays in this one." : "No big plays yet."));
     fdAgo(list, sum, st.state === "in", g);
     if (plays.length) { var fb = list.querySelector(".fd-bar"); if (!fb) { fb = el("div", "fd-bar"); fb.appendChild(el("p", "fd-ago", "")); list.insertBefore(fb, list.firstChild); }
+      try { hrHook(list, g, plays, sideOf, ix, !over, function (id) { var t = tripOf[id]; return t ? hpPid(t[t.length - 1]) : id; }); } catch (e) {}
       fb.appendChild(fdScoringBtn("Big plays"));  // ffOrder (157-feed-filter.js) puts the row in order
       fdLdHook(list, g, sum); }
     body.appendChild(list);

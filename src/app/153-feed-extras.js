@@ -896,5 +896,6 @@
     try { fxMood(body, g); } catch (e) {}
     try { fxClips(body, g, sum); } catch (e) {}
     try { fsDraw(body, g, sum); } catch (e) {}  // small lines for stoppages (159-feed-stops.js)
+    try { shtCards(body, g, sum); } catch (e) {}  // See the shot on basketball's threes and big baskets (156-see-the-shot.js)
     try { stpCards(body, g, sum); } catch (e) {}  // See the play on touchdowns (156-see-the-play.js)
   }

@@ -40,3 +40,5 @@ Shipped in Web 4.45.0 (Dec 31, 2026). Code: `src/app/156-see-the-play.js`, `src/
 - Checked on 64 games: of 374 gains of 20+, 371 can be drawn. A flag that changed the yards gets no button.
 - NFL interceptions (Web 4.68.0, `stpPick`): the text gives the side, the pick spot and the return. `cy` = pick spot, `e` = where the return ended (yards from the defense's goal line, 100 = pick six), `int` marks them. ESPN's own end spot must agree with the text or there is no button; live penalties, fumbles and laterals get none. Ribbon and face use the intercepting team's color (`c.run`), win chance and the score it led to are that team's (same half, next drive only). A return up the middle is drawn bending right so it clears the passer. 48 of 55 in the saved games draw; the other 7 had live penalties or were overturned.
 - Not done: college interceptions (no side in the text) and fumbles (texts vary a lot).
+
+Basketball's version, See the shot (4.79.0), is `156-see-the-shot.js`; it uses this file's helpers and styles. Notes in live-feed.md, 4.79.0.

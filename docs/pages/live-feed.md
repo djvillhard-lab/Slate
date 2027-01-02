@@ -820,3 +820,13 @@ DJ: "Add the Gilbert clip to its play in the feed, so not just clips for scoring
 - Limit: ESPN's commentary trails by 1 to 4 minutes, so a line lands that far back in the feed.
 - Turned away in tuning: "had the ball near goal 32 times" (they're plays, not spells), "pressure paid off", "had a hand in". Territory lines never run twice in a row.
 - Tuning: POST /api/read with `at`, `prev` and `core` (rows) on a finished match.
+
+## 4.79.0: basketball gets football's additions (DJ, Jan 1, 2027: "let's do the same but for what fits with basketball")
+- `144-hoops-words.js`: `hwFix` writes the sentence from ESPN's type, text and shot spot; `hwFold` puts college's separate Steal and Block Shot plays on the turnover or miss (in the NBA's wording, so `hpThen`, `hpTags` and `hpStory` read both the same). College types every turnover "Lost Ball Turnover": only its text says the kind.
+- Run `node scripts/hoops_check.js <folder of summaries> [--samples] [--runs]` after any change. 88 games (40 NBA, 24 men's, 24 women's): 17,415 shots, trips and turnovers, 0 mismatches, 1,113 steals and blocks folded, none left over.
+- ESPN's shot spot: x 0 to 50 across, basket at 25, y feet out from it; every shot in those games has one, and it agrees with the distance in the text. x under 25 is the shooter's left, facing the basket: checked against game stories naming a corner or wing (6 NBA shots, 1 college, all agree).
+- `156-see-the-shot.js`: made threes and baskets with a banner. ESPN gives no pass spot, so no pass is drawn. Facts count only plays up to that one, from the feed's own summary, so a delay and Step through hold.
+- `157-feed-runs.js`: 8 straight points, or 10 more than the other team inside 5 minutes while it scores 4 or fewer. 1 to 7 a game. Shares Drives' open/closed memory.
+- Banner steps (`st.ban.lv` in `hpStory`, the looks are football's from 4.42.1, `fd-lv-*` in 134): td = ties or takes the lead in the last 2:00 or overtime; big = run, up 20, comeback to 3, hot quarter; sc = the rest.
+- Not brought over: the Scoring switch (nearly every play scores), a field on every card. Already there: clips, stoppage lines, win chance chart, folding recaps, Slate's analysis. A shot chart was removed in 3.38.1, so this draws one basket at a time.
+- Checked in Chromium on live NBA games and finals (folded, unfolded, iPhone; three designs; xl text). The WNBA is out of season, so it is untested there. The td look was seen by forcing it on a card. Not on a real iPhone.

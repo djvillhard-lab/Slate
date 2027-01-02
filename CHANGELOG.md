@@ -6,6 +6,18 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.79.0 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+Basketball Live feed: what football got over the past few days, where it fits basketball (DJ: "let's do the same but for what fits with basketball"). NBA, WNBA and college.
+- Every basket has a full sentence: the kind of shot, where it came from and who set it up, like "Jared McCain hits a three from the right wing, set up by Isaiah Hartenstein". ESPN often says only "makes two point shot".
+- Free throws say whose foul led to them, turnovers say what happened, and a miss says what kind of shot it was.
+- See the shot: a button on every made three and every big basket opens a court with the spot it came from. Under it: the win chance before and after, the shooter's numbers from that spot, and how often the passer has found the shooter.
+- Runs: a new button beside Box score, basketball's version of Drives. Every run of the game by quarter, who scored in it and what it did to the score, with lead changes, ties and the biggest lead on top. Tap a run to go to the play that finished it.
+- Big plays come in steps, like football's: a basket that ties it or takes the lead in the last 2 minutes or overtime stands out most, and a run or a big lead is a thin strip.
+- College: a steal or a block is one box with both players. It used to take two or three. Late steals and blocks now count as big plays there too.
+- An offensive foul is one box in the NBA, not two, and college turnovers name the right kind.
+
 ## 4.78.7 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 - Live feed, basketball (DJ: "too much green when the jazz play should be purple"): a made basket's box, outline and headline are in the color of the team that scored, so a Jazz three is purple. Before, they used your accent color for both teams.
