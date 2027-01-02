@@ -686,7 +686,12 @@
   function fdBxMode(on) {  /* 3.232.6: the class now only tightens the box itself, nothing above it */ var vf = document.getElementById("view-feed"); if (vf) vf.classList.toggle("fd-bxon", !!on); }
   function fdLdHook(list, g, sum) {
     fdBxMode(false);
-    var bx = null; try { bx = feedBox(g, sum); } catch (e) { bx = null; } if (!bx) return;
+    var bx = null; try { bx = feedBox(g, sum); } catch (e) { bx = null; }
+    // 4.79.1 (DJ: "Missing box score on basketball live feed ... Wasn't showing at first"): opening a game with a delay set, there's no box score old enough to
+    // show yet, and the button was left out until there was. It's there from the start now; opened early, it says when the numbers come.
+    if (!bx && sum.held) { var has = null; try { has = feedBox(g, Object.assign({}, sum, { boxWas: null })); } catch (e) {} if (has) { bx = el("div", "fd-box"); bx.setAttribute("data-id", "box");
+      bx.appendChild(el("h3", "fd-boxh", BX_SPORT[g.league] === "soccer" ? "Lineup" : "Box score")); bx.appendChild(el("p", "pv-none", (BX_SPORT[g.league] === "soccer" ? "The lineup" : "The box score") + " shows within " + fdDelay(g.id) + " seconds, to match your delay.")); } }
+    if (!bx) return;
     var fb = list.querySelector(".fd-bar"); if (!fb) { fb = el("div", "fd-bar"); fb.appendChild(el("p", "fd-ago", "")); list.insertBefore(fb, list.firstChild); }
     var on = fdBoxOpen(), lb = el("button", "fd-scf fd-ldb fd-bxb" + (on ? " on" : ""), BX_SPORT[g.league] === "soccer" ? "Lineup" : "Box score");  /* DJ, Dec 2: in soccer it opens the lineups, so it says so */ lb.type = "button"; lb.setAttribute("aria-expanded", on ? "true" : "false");
     lb.addEventListener("click", function () { try { localStorage.setItem("slate-feed-box", on ? "0" : "1"); if (!on) localStorage.setItem("slate-feed-drives", "0"); } catch (e) {} fdKeepY(renderFeed); });

@@ -830,3 +830,7 @@ DJ: "Add the Gilbert clip to its play in the feed, so not just clips for scoring
 - Banner steps (`st.ban.lv` in `hpStory`, the looks are football's from 4.42.1, `fd-lv-*` in 134): td = ties or takes the lead in the last 2:00 or overtime; big = run, up 20, comeback to 3, hot quarter; sc = the rest.
 - Not brought over: the Scoring switch (nearly every play scores), a field on every card. Already there: clips, stoppage lines, win chance chart, folding recaps, Slate's analysis. A shot chart was removed in 3.38.1, so this draws one basket at a time.
 - Checked in Chromium on live NBA games and finals (folded, unfolded, iPhone; three designs; xl text). The WNBA is out of season, so it is untested there. The td look was seen by forcing it on a card. Not on a real iPhone.
+
+## 4.79.1 (Jan 1, 2027): Box score button from the start
+- DJ: "Missing box score on basketball live feed", back seconds later. Cause: first time in a game with a delay, `fdCatchUp` makes cuts with `boxWas: { boxscore: {} }`, so `feedBox` was null and `fdLdHook` drew no button until ESPN's answer was as old as the delay. Now a `held` game whose real box exists gets the button, and the open box says "The box score shows within N seconds, to match your delay." No number from the newer box is shown.
+- Same gap, left as is: the Stats button (soccer, hockey, baseball) also waits for the delay the first time.

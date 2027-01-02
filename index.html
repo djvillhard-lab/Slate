@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<!-- Built by build.py from src/. Don't edit this file: edit src/, then run python3 build.py (sha 39668f3a70c3) -->
+<!-- Built by build.py from src/. Don't edit this file: edit src/, then run python3 build.py (sha 709e6ef21e50) -->
 <html lang="en" data-look="dark">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-kLasNc05K711sdyv4zFVPtMrOZuAvbgkE9xoS/0MtmQ=' 'sha256-rN1DBFf/TLMdR7RC0ZWlMbL63OldXn1PiGblSbVnFgs=' 'sha256-arWKFCjuEm21sy9WS74SHcIAHm6AjeEbe95kahXPU+o=' 'sha256-EUx2/JWieSevk2j8QRLdnQ6z2DH0BvRZWORJSgTfwPU=' 'sha256-WsmwAQQdjUos0qpXeuGgILnGV5tRw6ECouPFsxg/z8g=' 'sha256-pKfPxEg12ygoUPnO7dY4Uj25pnxvSJaYpINpwzsSdqk=' 'sha256-EmT+DNd0aav8fY/eXkVJsvmZwclIjcrd2iSBULmin0s=' 'sha256-ZJ5JxGESzvy82ztzxh8bEH8jGEn7Ko9joZwUlZCx7rQ=' 'sha256-AbuFnEVuDn6/R9CAjOtRHtxlNd2vGHZv/d9+0HFWzEg='">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-kLasNc05K711sdyv4zFVPtMrOZuAvbgkE9xoS/0MtmQ=' 'sha256-rN1DBFf/TLMdR7RC0ZWlMbL63OldXn1PiGblSbVnFgs=' 'sha256-p3fPRC5cAOq4fSAL4Uyy0gkuQwOY9ZDBnyhWux2TO1Q=' 'sha256-yzzwrX0PHXaMnOC6AD5YZO5P0EMD8U5hz4XXp49KJqE=' 'sha256-WsmwAQQdjUos0qpXeuGgILnGV5tRw6ECouPFsxg/z8g=' 'sha256-pKfPxEg12ygoUPnO7dY4Uj25pnxvSJaYpINpwzsSdqk=' 'sha256-EmT+DNd0aav8fY/eXkVJsvmZwclIjcrd2iSBULmin0s=' 'sha256-ZJ5JxGESzvy82ztzxh8bEH8jGEn7Ko9joZwUlZCx7rQ=' 'sha256-qNNjDr8D/gegOHFyU5SlWFftsrZEsrNN/ivYZqyZilc='">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#121821">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -105,8 +105,8 @@ var known=(function(){try{return localStorage.getItem("slate-user");}catch(e){re
 if(!w||!w.wrong)return;forgetInApp();try{localStorage.removeItem("slate-pass");localStorage.removeItem("slate-user");}catch(e){}try{sessionStorage.setItem("slate-gate-msg","That passcode didn't work. Check it and try again.");}catch(e){}location.reload();});if(!known)ready=Promise.race([check,new Promise(function(res){setTimeout(res,6000);})]);}else{try{localStorage.removeItem("slate-user");}catch(e){}}
 var db={doc:doc,collection:function(c){return{doc:function(id){return doc(c+"/"+id);}};}};var user={id:function(){return Promise.resolve("dj");},isOwner:function(){return Promise.resolve(!!pass());}};window.claude={use:function(k){return ready.then(function(){return k==="db"?db:k==="user"?user:null;});}};})();
 </script>
-<script>window.SLATE_CHANGES = "## 4.79.0 (Jan 1, 2027)\nTestFlight: 4.52.0, no new build (web only)\n\nBasketball Live feed: what football got over the past few days, where it fits basketball (DJ: \"let's do the same but for what fits with basketball\"). NBA, WNBA and college.\n- Every basket has a full sentence: the kind of shot, where it came from and who set it up, like \"Jared McCain hits a three from the right wing, set up by Isaiah Hartenstein\". ESPN often says only \"makes two point shot\".\n- Free throws say whose foul led to them, turnovers say what happened, and a miss says what kind of shot it was.\n- See the shot: a button on every made three and every big basket opens a court with the spot it came from. Under it: the win chance before and after, the shooter's numbers from that spot, and how often the passer has found the shooter.\n- Runs: a new button beside Box score, basketball's version of Drives. Every run of the game by quarter, who scored in it and what it did to the score, with lead changes, ties and the biggest lead on top. Tap a run to go to the play that finished it.\n- Big plays come in steps, like football's: a basket that ties it or takes the lead in the last 2 minutes or overtime stands out most, and a run or a big lead is a thin strip.\n- College: a steal or a block is one box with both players. It used to take two or three. Late steals and blocks now count as big plays there too.\n- An offensive foul is one box in the NBA, not two, and college turnovers name the right kind.\n\n";</script>
-<script>window.SLATE_BUILD = "20270101205550";
+<script>window.SLATE_CHANGES = "## 4.79.1 (Jan 1, 2027)\nTestFlight: 4.52.0, no new build (web only)\n- Live feed, every sport (DJ: \"Missing box score on basketball live feed ... Wasn't showing at first\"): with a delay set, the Box score button (Lineup in soccer) is there as soon as you open a game. Before, it stayed away until the delay had passed. Tap it in those first seconds and it says when the numbers come; they still wait for your delay.\n\n";</script>
+<script>window.SLATE_BUILD = "20270101224316";
 window.SLATE_PANE = (function () { try { var m = /[?&]pane=([ab])\b/.exec(location.search); return m && window.parent !== window ? m[1] : ""; } catch (e) { return ""; } })();
 (function () {
   var last = 0;
@@ -702,7 +702,7 @@ html.cu-on,html.cu-on body{overflow:hidden}.cu{position:fixed;inset:0;z-index:89
 <script>
 (function () {
 "use strict"
-var SLATE_VERSION = "4.79.0"
+var SLATE_VERSION = "4.79.1"
 var e="America/Chicago"
 var r=["St. Louis Blues","St. Louis Cardinals","Manchester United","St. Louis City SC"]
 var i={nfl:{tag:"NFL",name:"NFL",hrs:3.5},nba:{tag:"NBA",name:"NBA",hrs:2.5},nhl:{tag:"NHL",name:"NHL",hrs:2.75},mlb:{tag:"MLB",name:"MLB",hrs:3},mls:{tag:"MLS",name:"MLS",hrs:2},epl:{tag:"EPL",name:"Premier League",hrs:2},ucl:{tag:"UCL",name:"Champions League",hrs:2},uel:{tag:"UEL",name:"Europa League",hrs:2},facup:{tag:"FA",name:"FA Cup",hrs:2},laliga:{tag:"LIGA",name:"La Liga",hrs:2},seriea:{tag:"SA",name:"Serie A",hrs:2},bundesliga:{tag:"BUN",name:"Bundesliga",hrs:2},ligue1:{tag:"L1",name:"Ligue 1",hrs:2},intl:{tag:"INTL",name:"International",hrs:2},ncaaf:{tag:"CFB",name:"College Football",hrs:3.5,college:true},ncaam:{tag:"CBB",name:"College Hoops",hrs:2.25,college:true},ncaaw:{tag:"WCBB",name:"Women's Hoops",hrs:2.25,college:true},wnba:{tag:"WNBA",name:"WNBA",hrs:2.25}}
@@ -10690,20 +10690,24 @@ var j=e.querySelector(".fd-dlrow")||s
 e.insertBefore(h,j.nextSibling)}function fdBxMode(e){var r=document.getElementById("view-feed")
 if(r)r.classList.toggle("fd-bxon",!!e)}function fdLdHook(e,r,i){fdBxMode(false)
 var o=null
-try{o=feedBox(r,i)}catch(e){o=null}if(!o)return
-var l=e.querySelector(".fd-bar")
-if(!l){l=el("div","fd-bar")
-l.appendChild(el("p","fd-ago",""))
-e.insertBefore(l,e.firstChild)}var s=fdBoxOpen(),u=el("button","fd-scf fd-ldb fd-bxb"+(s?" on":""),jn[r.league]==="soccer"?"Lineup":"Box score")
-u.type="button"
-u.setAttribute("aria-expanded",s?"true":"false")
-u.addEventListener("click",function(){try{localStorage.setItem("slate-feed-box",s?"0":"1")
-if(!s)localStorage.setItem("slate-feed-drives","0")}catch(e){}fdKeepY(renderFeed)})
-l.insertBefore(u,l.querySelector(".fd-dlw"))
-if(s){fdBxMode(!fdWide())
-var p=e.querySelector(".fd-dlrow")||l,h=p.nextSibling
-while(h&&h.classList&&h.classList.contains("sc-stats"))h=h.nextSibling
-e.insertBefore(o,h)}}var So=/^(MIN|TO|PF|F|\+\/-|PIM|#P|PC|P|PC-ST|ERA|AVG|OBP|SLG|OPS|FC|YC|RC|OF|LOB|BB|K|ER|R|H|HR|INT|SACKS|SCK|LOST|FUM|GA|TOI|PN|GV|FL|OG|QBR|RTG|LONG|LNG|AB|GP|GS)$/i
+try{o=feedBox(r,i)}catch(e){o=null}if(!o&&i.held){var l=null
+try{l=feedBox(r,Object.assign({},i,{boxWas:null}))}catch(e){}if(l){o=el("div","fd-box")
+o.setAttribute("data-id","box")
+o.appendChild(el("h3","fd-boxh",jn[r.league]==="soccer"?"Lineup":"Box score"))
+o.appendChild(el("p","pv-none",(jn[r.league]==="soccer"?"The lineup":"The box score")+" shows within "+fdDelay(r.id)+" seconds, to match your delay."))}}if(!o)return
+var s=e.querySelector(".fd-bar")
+if(!s){s=el("div","fd-bar")
+s.appendChild(el("p","fd-ago",""))
+e.insertBefore(s,e.firstChild)}var u=fdBoxOpen(),p=el("button","fd-scf fd-ldb fd-bxb"+(u?" on":""),jn[r.league]==="soccer"?"Lineup":"Box score")
+p.type="button"
+p.setAttribute("aria-expanded",u?"true":"false")
+p.addEventListener("click",function(){try{localStorage.setItem("slate-feed-box",u?"0":"1")
+if(!u)localStorage.setItem("slate-feed-drives","0")}catch(e){}fdKeepY(renderFeed)})
+s.insertBefore(p,s.querySelector(".fd-dlw"))
+if(u){fdBxMode(!fdWide())
+var h=e.querySelector(".fd-dlrow")||s,m=h.nextSibling
+while(m&&m.classList&&m.classList.contains("sc-stats"))m=m.nextSibling
+e.insertBefore(o,m)}}var So=/^(MIN|TO|PF|F|\+\/-|PIM|#P|PC|P|PC-ST|ERA|AVG|OBP|SLG|OPS|FC|YC|RC|OF|LOB|BB|K|ER|R|H|HR|INT|SACKS|SCK|LOST|FUM|GA|TOI|PN|GV|FL|OG|QBR|RTG|LONG|LNG|AB|GP|GS)$/i
 function fdBoxShine(e,r){Array.prototype.forEach.call(e.querySelectorAll(".bxp-list"),function(e){var i=Array.prototype.slice.call(e.querySelectorAll(".bxp"))
 if(i.length<2)return
 var o=e.getAttribute("data-grp")||"",l=/pitch/i.test(o),s=/defen|goal/i.test(o)
