@@ -243,6 +243,7 @@
           if (stOf.away.totalPasses != null && stOf.home.totalPasses != null && stOf.away.accuratePasses != null && stOf.home.accuratePasses != null) { var x2 = el("div", "sc-sr"); x2.appendChild(el("b", null, stOf[SL].accuratePasses + "/" + stOf[SL].totalPasses)); x2.appendChild(el("span", null, "Passes completed")); x2.appendChild(el("b", null, stOf[SR].accuratePasses + "/" + stOf[SR].totalPasses)); card2.appendChild(x2); }
           try { var sm = scmEl(g, rows); if (sm) card2.appendChild(sm); } catch (e) {}  // the shot map (152-soccer-shots.js)
           var aft = list.querySelector(".fd-dlrow") || fb; list.insertBefore(card2, aft.nextSibling); } }
+      else fdStWait(list, g, sum, fb, after);
       if (!fromKey && rows.length) fb.appendChild(fdScoringBtn()); }
     if (fb) fdLdHook(list, g, sum);  // 3.162.0: the Box score button (it took the Leaders button's place)
     body.appendChild(list);

@@ -833,4 +833,5 @@ DJ: "Add the Gilbert clip to its play in the feed, so not just clips for scoring
 
 ## 4.79.1 (Jan 1, 2027): Box score button from the start
 - DJ: "Missing box score on basketball live feed", back seconds later. Cause: first time in a game with a delay, `fdCatchUp` makes cuts with `boxWas: { boxscore: {} }`, so `feedBox` was null and `fdLdHook` drew no button until ESPN's answer was as old as the delay. Now a `held` game whose real box exists gets the button, and the open box says "The box score shows within N seconds, to match your delay." No number from the newer box is shown.
-- Same gap, left as is: the Stats button (soccer, hockey, baseball) also waits for the delay the first time.
+- 4.79.2 (DJ said yes on a card): the Stats button in soccer, hockey and baseball too. `fdCatchUp` sets `stWait` when ESPN has team stats but none are old enough; `fdStWait` draws the button and the waiting line.
+- 4.79.2: `fxCut` (catching up, Step through) put hockey's play clock, which counts up, in the score bar; it now goes through `hkLeft`.

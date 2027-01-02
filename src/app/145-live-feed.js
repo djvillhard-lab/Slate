@@ -119,7 +119,7 @@
         var c1 = ((c.header || {}).competitions || [])[0] || {}, c0 = ((sum.header || {}).competitions || [])[0] || {}, s1 = c1.status || {}, t1 = s1.type || {}; if (!t1.shortDetail) s1 = Object.assign({}, s1, { type: Object.assign({}, t1, { shortDetail: dhDetail(g.league, s1), detail: dhDetail(g.league, s1) }) });
         c = Object.assign({}, sum, { scUp: null, header: Object.assign({}, sum.header, { competitions: [Object.assign({}, c0, { status: s1 })] }) });  // scUp: soccer's slim lines stop at the last card
       } else {  // the numbers that don't come from the plays stay as they were when you left, until the delay lets the new ones through
-        var bs = sum.boxscore || {}, old = was || {}; c.held = true; c.boxWas = old.boxWas || (was ? was : { boxscore: {} }); c.leaders = old.leaders || []; c.videos = old.videos || []; c.boxscore = Object.assign({}, bs, { teams: (old.boxscore || {}).teams || [] });
+        var bs = sum.boxscore || {}, old = was || {}; c.held = true; c.boxWas = old.boxWas || (was ? was : { boxscore: {} }); c.leaders = old.leaders || []; c.videos = old.videos || []; c.boxscore = Object.assign({}, bs, { teams: (old.boxscore || {}).teams || [] }); c.stWait = !c.boxscore.teams.length && (bs.teams || []).filter(function (t) { return (t.statistics || []).length; }).length > 1;
       }
       FD.keyAt = FD.keyAt || {}; (FD.keyAt[g.id] = FD.keyAt[g.id] || {})[fdLastAt(c).key] = a.t;
       B.push({ t: a.t, sum: c, sig: "cut" + a.n + "|" + fdSig(c) });
@@ -684,6 +684,13 @@
   // box score is open (not the unfolded sideways split, where it sits beside the plays), #view-feed gets fd-bxon and 121-feed-box-compact.css
   // slims the score bar, hides the win-probability/field cards and tightens the team switch, totals and player rows.
   function fdBxMode(on) {  /* 3.232.6: the class now only tightens the box itself, nothing above it */ var vf = document.getElementById("view-feed"); if (vf) vf.classList.toggle("fd-bxon", !!on); }
+  // 4.79.2 (DJ: "Yes, fix it too"): the same for soccer's, hockey's and baseball's Stats button, when ESPN has team stats but none are old enough for the delay yet
+  function fdStWait(list, g, sum, fb, after) {
+    if (!sum.held || !sum.stWait) return;
+    var on = scStatsOpen(), b = el("button", "fd-scf fd-ldb" + (on ? " on" : ""), "Stats"); b.type = "button"; b.setAttribute("aria-expanded", on ? "true" : "false");
+    b.addEventListener("click", function () { try { localStorage.setItem("slate-feed-stats", on ? "0" : "1"); } catch (e) {} fdKeepY(renderFeed); }); fb.insertBefore(b, after.nextSibling);
+    if (on) { var c = el("div", "fd-field sc-stats"), aft = list.querySelector(".fd-dlrow") || fb; c.appendChild(el("p", "pv-none", "Stats show within " + fdDelay(g.id) + " seconds, to match your delay.")); list.insertBefore(c, aft.nextSibling); }
+  }
   function fdLdHook(list, g, sum) {
     fdBxMode(false);
     var bx = null; try { bx = feedBox(g, sum); } catch (e) { bx = null; }

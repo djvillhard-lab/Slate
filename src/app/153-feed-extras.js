@@ -144,7 +144,7 @@
     var ok = {}; kept.forEach(function (p) { ok[String(p.id)] = 1; }); o.winprobability = (sum.winprobability || []).filter(function (w) { return ok[String(w.playId)]; });
     var comp = ((sum.header || {}).competitions || [])[0] || {}, a = last ? Number(last.awayScore) || 0 : 0, h = last ? Number(last.homeScore) || 0 : 0;
     var c2 = Object.assign({}, comp, { competitors: (comp.competitors || []).map(function (k) { return Object.assign({}, k, { score: String(k.homeAway === "home" ? h : a), linescores: [], hits: undefined, errors: undefined, winner: false }); }),
-      status: Object.assign({}, comp.status || {}, { period: last ? fxPer(last) : 1, displayClock: last ? ((last.clock || {}).displayValue || "") : "", type: { state: "in", completed: false, name: "STATUS_IN_PROGRESS", shortDetail: "", detail: "" } }), details: [] });
+      status: Object.assign({}, comp.status || {}, { period: last ? fxPer(last) : 1, displayClock: last ? (sp === "hockey" ? hkLeft((last.clock || {}).displayValue, fxPer(last), Number(((sum.header || {}).season || {}).type) === 3) : (last.clock || {}).displayValue || "") : ""  /* 4.79.2: hockey plays count up, the score bar counts down */, type: { state: "in", completed: false, name: "STATUS_IN_PROGRESS", shortDetail: "", detail: "" } }), details: [] });
     delete c2.status.featuredAthletes;
     if (sp === "hockey" || sp === "baseball") o.boxscore = Object.assign({}, sum.boxscore, { teams: ((sum.boxscore || {}).teams || []).map(function (t) { return Object.assign({}, t, { statistics: [] }); }) });  // the shots bar and team totals would give the game away
     o.header = Object.assign({}, sum.header, { competitions: [c2] }); o.leaders = []; o.videos = [];
