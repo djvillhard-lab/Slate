@@ -6,19 +6,6 @@ html:has(#sheet-gotd.open), html:has(#sheet-gotd.open) body { overflow: hidden !
 .gp-days { flex: none; }
 .gp-days:empty, .gp-foot:empty { display: none; }
 .gp-list { min-height: 120px !important; }
-.gp-rows { display: grid; gap: 8px; }
-.gp-row { display: grid; gap: 4px; width: 100%; padding: 12px; border: 1px solid var(--hair); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; text-align: left; }
-.gp-row[aria-checked="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--card)); }
-.gp-row:disabled { opacity: .5; }
-.gp-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 12px; color: var(--muted); }
-.gp-lg { font-weight: 800; color: var(--head); }
-.gp-tag { padding: 2px 8px; border-radius: 4px; background: var(--raise); color: var(--ink); font-weight: 800; }
-.gp-tag.you { background: var(--accent-fill); color: var(--on-accent); }
-.gp-when { margin-left: auto; }
-.gp-team { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 16px; }
-.gp-team b { font-weight: 800; min-width: 0; overflow-wrap: anywhere; }
-.gp-team i { margin-left: auto; font-style: normal; font-size: 13px; color: var(--muted); }
-.gp-why { font-size: 13px; line-height: 1.35; color: var(--muted); }
 .gp-more { display: block; width: 100%; min-height: 44px; border: 0; background: none; color: var(--accent); font: inherit; font-size: 15px; font-weight: 800; }
 .gp-foot { flex: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding-top: 8px; border-top: 1px solid var(--hair); }
 .gp-msg { margin: 0; font-size: 13px; line-height: 1.35; color: var(--muted); }
@@ -30,18 +17,21 @@ html:has(#sheet-gotd.open), html:has(#sheet-gotd.open) body { overflow: hidden !
 .gp-chip[aria-checked="true"] { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
 .gp-in { width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 0 12px; margin: 0; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; }
 .gp-list .gp-in { margin-bottom: 8px; }
-.gp-save { width: 100%; min-height: 48px; border: 0; border-radius: 8px; background: var(--accent-fill); color: var(--on-accent); font: inherit; font-size: 16px; font-weight: 800; }
 .gp-save:disabled { opacity: .5; }
-.gp-why:empty { display: none; }
-.gp-no { min-width: 24px; padding: 2px 4px; border-radius: 4px; background: var(--raise); color: var(--ink); font-size: 13px; font-weight: 800; text-align: center; }
-.gp-ord { margin: 0 0 8px; }
 .gp-lgs { margin: -6px 0 4px; }
 .gp-lgs .gp-chip { min-width: 44px; }
-/* unfolded Duo: too short for the games above the reasons and Save, so they sit beside the games, on the right thumb's side */
-@media (max-height: 600px) and (min-width: 600px) {
-  #sheet-gotd .ssg-sheet { display: grid; grid-template-columns: minmax(0, 1fr) 224px; grid-template-rows: auto auto minmax(0, 1fr); gap: 8px 12px; }
-  #sheet-gotd .ssg-head, .gp-days, .gp-list { grid-column: 1 / -1; min-width: 0; }
-  .gp-list { grid-row: 3; }
-  .gp-list:has(+ .gp-foot:not(:empty)) { grid-column: 1; }
-  .gp-foot { grid-column: 2; grid-row: 3; align-self: end; padding-top: 0; border-top: 0; min-width: 0; max-height: 100%; overflow-y: auto; }
-}
+/* 4.82.0: the slate's cards, two across when there's room, and one line for the reason and Save */
+.gp-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 8px; }
+.gp-rows .gp-row { margin: 0; min-width: 0; cursor: pointer; }
+.gp-rows .gp-row[aria-checked="true"] { outline: 2px solid var(--accent); outline-offset: -2px; background: color-mix(in srgb, var(--accent) 12%, var(--card)); }
+.gp-rows .gp-row.off { opacity: .5; cursor: default; }
+.gp-row .gp-why { grid-column: 1 / -1; margin: 4px 0 0; font-size: 13px; line-height: 1.3; color: var(--muted); }
+.gp-row .gp-no { flex: none; min-width: 20px; margin-right: 6px; padding: 1px 4px; border-radius: 4px; background: var(--raise); color: var(--ink); font-size: 12px; font-weight: 800; text-align: center; }
+.gp-row .ctag.gp-tag { color: var(--head); font-weight: 800; }
+.gp-row .ctag.gp-tag.you { background: var(--accent-fill); color: var(--on-accent); }
+.gp-ord { margin: 8px 0 0; text-align: center; }
+.gp-rs { position: relative; float: right; margin-left: 8px; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 800; }
+.gp-rs::after { content: ""; position: absolute; inset: -14px -12px; }
+.gp-bar { display: flex; gap: 8px; }
+.gp-rsn { flex: none; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; }
+.gp-save { flex: 1; min-width: 0; min-height: 44px; border: 0; border-radius: 8px; background: var(--accent-fill); color: var(--on-accent); font: inherit; font-size: 15px; font-weight: 800; }

@@ -6,6 +6,12 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.83.1 (Jan 2, 2027)
+TestFlight: 4.52.0, no new build (web only)
+- Game of the Day Picks: the games are now the slate's own matchup cards, with the line on why each one is big under the teams (DJ: "Can't see enough matchups at once. And would like to see the matchup cards as shown on slate page, plus the reasoning line").
+- More games fit: three on the folded Duo where one did, four on an iPhone, and two across on the unfolded Duo. The intro is one short line under the games, and your reason opens only when you tap Add a reason or Edit reason.
+- On a day you've already picked, Save stays away until you change something. Choosing another game no longer carries over the last game's reason.
+
 ## 4.83.0 (Jan 2, 2027)
 TestFlight: 4.52.0, no new build (web only)
 
