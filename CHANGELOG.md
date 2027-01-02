@@ -6,6 +6,13 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.80.0 (Jan 2, 2027)
+TestFlight: 4.52.0, no new build (web only)
+
+- Best plays of the day (DJ: "Remind me each day to view the clips and after I approve in app, it will release for all users"): from Saturday's plays on, DJ sees the day's ten first. Everyone else gets them once he approves, and keeps the set before until then.
+- DJ can mark any play to swap out. Slate keeps up to six more good plays ready each day, so the next best comes in right away.
+- A reminder goes to DJ's phone at about 8 AM Central if the plays aren't approved yet, and the bell says so until they are.
+
 ## 4.79.5 (Jan 2, 2027)
 TestFlight: 4.52.0, no new build (web only)
 

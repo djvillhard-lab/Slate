@@ -42,7 +42,7 @@ import { wireDue, wireSoon, WIRE_AUTO, SOC, soccerWord } from "./newswire.js";  
 import { qbSoon, qbDue, qbGame, depthCollege } from "./qbcheck.js";  // college starting QBs and who is out, from the news (4.33.0)
 import { recapSoon, recapDue, recapPrompt, checkRecap } from "./dayrecap.js";  // the day recap on Explore (4.26.0)
 import { playsSoon, pickPlays } from "./plays-pick.js";  // Claude picks them, once a day (4.54.0)
-import { bestPlaysRoute } from "./best-plays.js";  // yesterday's best plays and everyone's rankings (4.49.0)
+import { bestPlaysRoute, playsRemind } from "./best-plays.js";  // yesterday's best plays and everyone's rankings (4.49.0)
 
 const SB = "https://xpkzcdaawaqiqgwkkwst.supabase.co";
 const PUB = "sb_publishable_G7sLoJ7ihWxKivYsmkxRJw_CgomPngZ";
@@ -348,6 +348,7 @@ export default {
     if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() % 10 === 9) ctx.waitUntil(runDayRecap(env).catch((e) => console.log("day recap error", String(e))));
     if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() % 10 === 1) ctx.waitUntil(runQBCheck(env).catch((e) => console.log("qb check error", String(e))));
     if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() % 10 === 7) ctx.waitUntil(playsSoon(env, getDoc).then((y) => y && env.SUMMARY.create({ params: { kind: "bestplays", at: new Date().toISOString() } })).catch((e) => console.log("best plays error", String(e))));
+    if (new Date(event.scheduledTime || Date.now()).getUTCMinutes() === 7) ctx.waitUntil(playsRemind(env, getDoc, rpc).catch((e) => console.log("best plays reminder error", String(e))));   // DJ's daily look at the plays
     if (env.GH_TOKEN && new Date(event.scheduledTime || Date.now()).getUTCMinutes() % 10 === 3) ctx.waitUntil(startTick(env).catch((e) => console.log("tick error", String(e))));
   },
   async fetch(req, env, ctx) {

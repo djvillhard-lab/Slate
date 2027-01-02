@@ -23,8 +23,8 @@
     bpPost({ action: "get" }, function (j) { BP.busy = false; BP.at = Date.now(); if (!j || BP.on) return; BP.d = j; bellPaint(); });
   }
   // what this phone remembers of a series: the plays seen, the ones liked, and a ranking not saved yet
-  function bpMem() { try { var x = JSON.parse(localStorage.getItem("slate-bp") || "null"); if (x && BP.d && x.day === BP.d.day && (x.fresh || "") === (BP.d.fresh || "")) return { seen: x.seen || [], fav: x.fav || [], pick: x.pick || [] }; } catch (e) {} return { seen: [], fav: [], pick: [] }; }
-  function bpKeep(m) { try { localStorage.setItem("slate-bp", JSON.stringify({ day: BP.d.day, fresh: BP.d.fresh || "", seen: m.seen, fav: m.fav, pick: m.pick })); } catch (e) {} }
+  function bpMem() { try { var x = JSON.parse(localStorage.getItem("slate-bp") || "null"); if (x && BP.d && x.day === BP.d.day && (x.fresh || "") === (BP.d.fresh || "")) return { seen: x.seen || [], fav: x.fav || [], pick: x.pick || [], sw: x.sw || [] }; } catch (e) {} return { seen: [], fav: [], pick: [], sw: [] }; }
+  function bpKeep(m) { try { localStorage.setItem("slate-bp", JSON.stringify({ day: BP.d.day, fresh: BP.d.fresh || "", seen: m.seen, fav: m.fav, pick: m.pick, sw: m.sw })); } catch (e) {} }
   function bpPlays() { return (BP.d && BP.d.plays) || []; }
   function bpPlay(id) { return bpPlays().filter(function (p) { return p.id === id; })[0]; }
   function bpYest() { return BP.d.day === shiftDate(todayInHome(), -1); }
@@ -39,7 +39,8 @@
   // It is the only way in: DJ had the card taken off Explore (Jan 1, 2027)
   function bpBell() {
     if (!bpOn() || !bpPlays().length) return null;
-    var P = bpPlays(), m = bpMem(), left = P.filter(function (p) { return m.seen.indexOf(p.id) === -1; }).length, done = BP.d.mine.length > 0, top = done && (bpOrder()[0] || bpPlay(BP.d.mine[0]));
+    var P = bpPlays(), m = bpMem(), left = P.filter(function (p) { return m.seen.indexOf(p.id) === -1; }).length, done = BP.d.mine.length > 0, rv = BP.d.review, top = done && (bpOrder()[0] || bpPlay(BP.d.mine[0]));
+    if (rv) return { day: BP.d.day, key: "plays-ok:" + BP.d.day, t: "Approve " + (bpYest() ? "yesterday's" : bpDay(BP.d.day) + "'s") + " best plays", s: left ? (left === P.length ? P.length + " plays to check. " : left + " left to check. ") + "Only you have them until you approve." : "You've seen them all. Swap any you don't want, then approve.", go: function () { bpOpen(left ? "play" : "rev"); } };
     return { day: BP.d.day, key: "plays:" + BP.d.day + (BP.d.v > 1 ? "." + BP.d.v : ""), done: done, t: (bpYest() ? "Yesterday's best plays" : "Best plays, " + bpDay(BP.d.day)) + (done ? "" : " are ready"),
       s: top ? (BP.d.all.n > 1 ? "No. 1 so far: " : "Your No. 1: ") + top.h : left === P.length ? P.length + " plays to watch, then pick your top five." : left ? left + " of " + P.length + " left to watch." : "You've seen them all. Pick your top five.",
       go: function () { bpOpen(done ? "res" : left ? "play" : "rank"); } };
@@ -75,7 +76,7 @@
   function bpGo() {
     bpAudio(); var p = BP.v.play(); if (p && p.catch) p.catch(function (e) { if (!BP.on || !e || e.name !== "NotAllowedError" || BP.v.muted) return; BP.held = true; BP.v.muted = true; BP.v.play().catch(function () {}); });
   }
-  function bpStep(d) { if (BP.from) { BP.mode = BP.from; return bpDraw(); } var n = BP.i + d; if (n < 0) { BP.v.currentTime = 0; return bpGo(); } if (n >= bpPlays().length) { BP.mode = BP.d.mine.length ? "res" : "rank"; return bpDraw(); } BP.i = n; bpDraw(); }
+  function bpStep(d) { if (BP.from) { BP.mode = BP.from; return bpDraw(); } var n = BP.i + d; if (n < 0) { BP.v.currentTime = 0; return bpGo(); } if (n >= bpPlays().length) { BP.mode = BP.d.review ? "rev" : BP.d.mine.length ? "res" : "rank"; return bpDraw(); } BP.i = n; bpDraw(); }
   function bpTouch(b) {
     var d = null; ["touchstart", "touchmove", "touchend", "touchcancel"].forEach(function (k) { b.addEventListener(k, function (e) { e.stopPropagation(); }, { passive: true }); });   // never a page swipe
     // the video is the phone's normal player, so nothing here takes its touches; beside it, a swipe changes plays and a swipe down closes
@@ -86,7 +87,7 @@
   function bpBtn(t, fn, cls) { var x = el("button", "cu-b" + (cls ? " " + cls : ""), t); x.type = "button"; x.addEventListener("click", fn); return x; }
   function bpDraw() {
     if (BP.mode !== "play") BP.from = ""; BP.v.pause(); [BP.st, BP.bars, BP.hd, BP.ft].forEach(function (x) { x.textContent = ""; }); BP.st.className = "cu-st";
-    if (BP.mode === "play") bpClip(); else { if (BP.mode === "rank") bpRank(); else bpRes(); BP.st.scrollTop = BP.y; BP.y = 0; }
+    if (BP.mode === "play") bpClip(); else { if (BP.mode === "rev") bpRev(); else if (BP.mode === "rank") bpRank(); else bpRes(); BP.st.scrollTop = BP.y; BP.y = 0; }
   }
   function bpClip() {
     var P = bpPlays(), p = P[BP.i], g = bpG(p), m = bpMem(), S = BP.st, tx = el("div", "cu-tx"), at = p.sa !== undefined;
@@ -96,9 +97,10 @@
     S.classList.add("clip"); var f = el("div", "cu-v"), no = el("p", "cu-no", "This clip won't play here."); no.hidden = true; f.appendChild(BP.v); f.appendChild(no); S.appendChild(f);
     tx.appendChild(el("p", "cu-k", "Play " + (BP.i + 1) + " of " + P.length + (at ? " \u00b7 " + p.when : ""))); tx.appendChild(el("h2", null, p.h)); if (p.say || p.why) tx.appendChild(el("p", "bp-why", (p.say || p.why).replace(/(\d)-(\d)/g, "$1\u2011$2")));
     var fin = el("p", "bp-fin"); cuSides(g).forEach(function (sd, i) { var t = sd === "away" ? p.a : p.h_; if (i) fin.appendChild(el("i", null, "\u00b7")); fin.appendChild(cuBadge(g, sd)); fin.appendChild(el("b", null, t.s + " " + t.p)); }); fin.appendChild(el("span", null, p.fin)); tx.appendChild(fin); S.appendChild(tx);
+    if (BP.d.review) { var sw = bpBtn("", function () { bpSwap(p.id); sws(); }, "bp-sw"), sws = function () { var on = bpMem().sw.indexOf(p.id) !== -1; sw.textContent = on ? "\u2713 Swapping this one out" : "Swap this one out"; sw.setAttribute("aria-pressed", on ? "true" : "false"); }; sws(); tx.appendChild(sw); }
     var pv = bpBtn("Previous", function () { bpStep(-1); }); pv.disabled = !BP.i;
     var h = bpBtn("", function () { var q = bpMem(), k = q.fav.indexOf(p.id); if (k !== -1) q.fav.splice(k, 1); else q.fav.push(p.id); bpKeep(q); heart(); }, "bp-heart"), heart = function () { var on = bpMem().fav.indexOf(p.id) !== -1; h.textContent = on ? "\u2665 Liked" : "\u2661 Like"; h.setAttribute("aria-pressed", on ? "true" : "false"); }; heart(); BP.ft.appendChild(h); BP.ft.appendChild(el("span", "bp-gap")); if (!BP.from) BP.ft.appendChild(pv);
-    BP.ft.appendChild(bpBtn(BP.from ? "Back to list" : BP.i === P.length - 1 ? (BP.d.mine.length ? "Ranking" : "Pick top 5") : "Next", function () { bpStep(1); }, "bp-next"));
+    BP.ft.appendChild(bpBtn(BP.from ? "Back to list" : BP.i === P.length - 1 ? (BP.d.review ? "Approve" : BP.d.mine.length ? "Ranking" : "Pick top 5") : "Next", function () { bpStep(1); }, "bp-next"));
     BP.v.poster = p.th || ""; BP.v.src = p.mp4; if (!document.hidden) bpGo();
   }
   // one play in a list: its picture (tap to watch it again, then back here), the headline, and enough about the moment to remember it by
@@ -108,6 +110,24 @@
     w.addEventListener("click", function () { BP.y = BP.st.scrollTop; BP.from = BP.mode; BP.i = bpPlays().indexOf(p); BP.mode = "play"; bpDraw(); });
     t.appendChild(el("b", null, p.h)); var tell = [p.say || p.why, p.when].filter(Boolean).join(" \u00b7 "); if (tell) t.appendChild(el("small", "bp-tell", tell.replace(/(\d)-(\d)/g, "$1\u2011$2"))); t.appendChild(el("small", null, (LEAGUES[p.lg] || {}).tag + " \u00b7 " + sd.join(", "))); if (label) t.appendChild(el("small", "bp-pts", label));
     if (tap) { t.type = "button"; t.addEventListener("click", tap); } r.appendChild(w); r.appendChild(t); return r;
+  }
+  // DJ's look at a new set before anyone else has it (Jan 2, 2027: "after I approve in app, it will release for all users. Allow me to select
+  // ones I want you to swap too"): only an admin is ever sent BP.d.review. Marked plays are swapped for the day's next best (worker/best-plays.js)
+  function bpSwap(id) { var m = bpMem(), k = m.sw.indexOf(id); if (k !== -1) m.sw.splice(k, 1); else m.sw.push(id); bpKeep(m); }
+  function bpRev() {
+    BP.st.classList.add("list"); var w = el("div", "cu-tx"), rows = [], P = bpPlays(), seen = bpMem().seen; BP.hd.appendChild(el("h2", null, "Approve the plays")); BP.st.appendChild(w);
+    w.appendChild(el("p", null, "Tap any play you want swapped out. Tap a picture to watch it. Nobody else sees these until you approve."));
+    var on = function () { var s = bpMem().sw; return P.filter(function (p) { return s.indexOf(p.id) !== -1; }).map(function (p) { return p.id; }); };
+    var send = function (body, then) { if (BP.saving) return; BP.saving = true; go.disabled = true; go.textContent = "Saving\u2026"; body.day = BP.d.day; body.has = P.map(function (p) { return p.id; });
+      bpPost(body, function (j, err) { BP.saving = false; if (!j) { toast(err || "Couldn't save that. Try again."); if (BP.on && BP.mode === "rev") mark(); return; } BP.d.plays = j.plays; BP.d.review = j.review; then(j); if (BP.on) bpDraw(); }); };
+    var go = bpBtn("", function () {
+      var o = on(); if (!o.length) return send({ action: "approve" }, function () { toast("Approved. Everyone has them now."); BP.mode = bpMem().seen.length ? "rank" : "play"; });
+      send({ action: "swap", out: o }, function (j) { var m = bpMem(); m.sw = []; bpKeep(m); BP.nw = (BP.nw || []).concat(j.new); BP.y = 0;
+        toast(j.short ? "Slate had only " + j.new.length + " more good " + (j.new.length === 1 ? "play" : "plays") + ", so there are " + j.plays.length + " now." : j.new.length === 1 ? "Swapped. The new play is marked." : "Swapped. The new plays are marked."); });
+    }, "bp-next");
+    var mark = function () { var o = on(); rows.forEach(function (x) { var k = o.indexOf(x.p.id) !== -1; x.r.classList.toggle("on", k); x.r.classList.toggle("out", k); x.n.textContent = k ? "\u21c4" : ""; x.r.querySelector(".bp-t").setAttribute("aria-pressed", k ? "true" : "false"); }); go.disabled = false; go.textContent = o.length ? "Swap " + o.length + (o.length === 1 ? " play" : " plays") : "Approve for everyone"; };
+    P.forEach(function (p) { var n = el("span", "bp-n"), r = bpRow(p, function () { bpSwap(p.id); mark(); }, [(BP.nw || []).indexOf(p.id) !== -1 && "New", seen.indexOf(p.id) === -1 && "Not watched yet"].filter(Boolean).join(" \u00b7 ")); r.querySelector(".bp-t").appendChild(n); rows.push({ p: p, n: n, r: r }); w.appendChild(r); });
+    BP.ft.appendChild(el("span", "bp-gap")); BP.ft.appendChild(go); mark();
   }
   function bpRank() {
     BP.st.classList.add("list"); var w = el("div", "cu-tx"); BP.hd.appendChild(el("h2", null, "Pick your top plays")); w.appendChild(el("p", null, "Tap your No. 1 first, then up to four more. Tap a picture to watch it again.")); BP.st.appendChild(w);

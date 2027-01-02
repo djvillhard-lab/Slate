@@ -15,6 +15,7 @@ worker/best-plays.js serves it. Notes: docs/pages/best-plays.md.
 """
 import concurrent.futures as cf, datetime, html, json, re, sys, unicodedata
 
+SPARE = 6                   # good plays kept ready, for when DJ swaps one out before it goes to everyone (worker/best-plays.js)
 TOP, LEAST = 10, 5          # plays in a series; fewer than LEAST good ones = no series that day
 PER_LEAGUE = 4              # no limit for one game or one player (DJ, Jan 1, 2027: "Remove two from one game and one play from one player")
 WAIT = 45 * 60             # how long Claude gets before the rules' list goes out instead
@@ -214,17 +215,20 @@ def choose(day, games, T):
         late = re.search(r"Overtime|(?:4th quarter|2nd half), (?:[0-2]:\d\d|[\d.]+ seconds) left", x.get("when", "")) and x.get("sa") is not None and abs(x["sa"] - x["sh"]) <= 8
         return bool(late or any(SPECIAL.search(y) or not STOCK.search(y) for y in t))
     good = [x for x in cands if worth(x)]
-    return pick([x for x in near if x["n"] >= 4]), n, {"cands": good, "games": {k[1]: sums[k][1] for k in {(x["lg"], x["ev"]) for x in good}}}   # under 4 is an ordinary play: a shorter series beats a filler
+    ok = [x for x in near if x["n"] >= 4]; ten = pick(ok)   # under 4 is an ordinary play: a shorter series beats a filler
+    spare = sorted(pick([x for x in ok if x["id"] not in {y["id"] for y in ten} and not any(same(x, y) for y in ten)]), key=lambda x: -x["n"])[:SPARE]
+    return ten, n, {"spare": spare, "cands": good, "games": {k[1]: sums[k][1] for k in {(x["lg"], x["ev"]) for x in good}}}
 
 OWN = ("n", "k", "who", "pid", "ds")   # for choosing only, never saved with the series
-def doc_of(day, plays, n, at):
-    return {"v": REMAKE.get(day, 1), "day": day, "at": at, "n": n, "plays": [{k: v for k, v in x.items() if k not in OWN} for x in plays]}
+def doc_of(day, plays, n, at, spare=None):
+    own = lambda xs: [{k: v for k, v in x.items() if k not in OWN} for x in xs or []]
+    return {"v": REMAKE.get(day, 1), "day": day, "at": at, "n": n, "plays": own(plays), "spare": own(spare)}
 
 def hand_over(key, day, plays, n, more, at, sb_put):
     """what worker/plays-pick.js needs to ask Claude: the clips and the stories, and the rules' own list in case Claude can't answer"""
     cands = sorted(more["cands"], key=lambda x: (x["lg"], x["start"] or "", x["ev"], x["at"]))
     sb_put(f"plays/in-{key}", {"v": 1, "day": day, "at": at, "n": n, "games": more["games"], "cands": [{k: v for k, v in x.items() if k not in ("n", "k", "who")} for x in cands],
-                               "backup": doc_of(day, plays if len(plays) >= LEAST else [], n, at)})
+                               "backup": doc_of(day, plays if len(plays) >= LEAST else [], n, at, more.get("spare"))})
     sb_put("plays/auto", {"key": key, "at": at, "tries": 0, "next": 0, "done": ""}); print("best plays: handed over", key, len(cands), "of", n)
 
 def swap(day, sb_fields, sb_put):

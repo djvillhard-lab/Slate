@@ -4,7 +4,8 @@
 //   here: one small read every 10 minutes from midnight to 3 PM Central; one pick a day, two tries, never past the daily budget (index.js)
 //   the answer is saved as plays/<key>, the same shape the rules' list has, plus "say" where a story tells what ESPN's title leaves out
 // done "failed" or 45 minutes without an answer: bestplays.py sends out the rules' list instead. Notes: docs/pages/best-plays.md.
-const TRIES = 2, TOP = 10, LEAST = 5, TILL = 15;
+const TRIES = 2, TOP = 10, SPARE = 6, LEAST = 5,   // spares: the next best, for when DJ swaps one out (best-plays.js)
+  TILL = 15;
 const AUTO = "plays/auto", flat = (s) => String(s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[‐-―]/g, "-").replace(/\s+/g, " ").trim().toLowerCase();
 const ctHour = (ms) => Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", hour: "2-digit", hourCycle: "h23" }).format(new Date(ms)));
 const waits = (a, now) => !!(a && a.key && !a.done && (a.tries || 0) < TRIES && now >= (Number(a.next) || 0));
@@ -40,7 +41,7 @@ How to choose:
 - Never pick two clips of the same play. Never pick fights, ejections, injuries, penalties, celebrations, interviews or a player's whole night.
 - Mix kinds of plays when two are equally good.
 
-Answer with ${TOP} plays, best first (fewer, but at least ${LEAST}, when the day doesn't have ${TOP} good ones). For each:
+Answer with the day's best plays, best first: the first ${TOP} are the show, then up to ${SPARE} more good ones to stand in if an editor drops one. Fewer, but at least ${LEAST}, when the day doesn't have that many good ones. For each:
 - "n": the clip's number.
 - "say": only when the title leaves out what made the play special and the story or second title says it: one plain line of at most 14 words that tells it, using only facts from there ("A one-handed grab that put Ole Miss ahead"). Otherwise an empty string.
   The words must be about this very play: the same player the title names, never another play from the same story.
@@ -71,10 +72,13 @@ export function checkPicks(ans, doc) {
       const bad = say.length > 110 ? "too long" : q.split(" ").length < 4 || !(flat(doc.games[c.ev]).includes(q) || flat(ds).includes(q)) ? "not in the story" : names.find((w) => w && !src.includes(w)) || offPlay(say, q, c, names, doc.games[c.ev]);
       if (bad) drop.push("line left out (" + bad + "): " + say); else p.say = say;
     }
-    plays.push(p); if (plays.length === TOP) break;
+    plays.push(p); if (plays.length === TOP + SPARE) break;
   }
   return { plays, drop };
 }
+
+// is this rules' pick another clip of a play Claude already has?
+function twin(p, plays, doc) { const pid = (x) => { const c = doc.cands.find((y) => y.id === x.id) || {}; return c.pid ? c.ev + "|" + c.pid : ""; }, k = pid(p); return !!k && plays.some((x) => pid(x) === k); }
 
 // h = { getDoc, putDoc, claudeStream, logUsage, model, over: is today's budget spent? }
 export async function pickPlays(env, step, h) {
@@ -99,8 +103,9 @@ export async function pickPlays(env, step, h) {
       if (out.drop.length) console.log("best plays left out", JSON.stringify(out.drop).slice(0, 1500));
       if (out.plays.length < LEAST) throw new Error("only " + out.plays.length + " plays");
       if (was && was.v === v && (was.plays || []).length) return false;   // the rules' list went out meanwhile: a list people may have ranked never changes
-      out.plays = out.plays.map((p, i) => Object.assign(p, { no: i + 1 })).sort((x, y) => String(x.at).localeCompare(String(y.at)));   // watched in the order they happened; no = where Claude had it
-      const r = await h.putDoc(env, "plays/" + a.key, { v, day: doc.day, at: new Date().toISOString(), n: doc.n, by: "claude", usage: { in: res.usage.input_tokens, out: res.usage.output_tokens }, drop: out.drop.slice(0, 10), plays: out.plays });
+      const has = new Set(out.plays.map((p) => p.id)), all = out.plays.map((p, i) => Object.assign(p, { no: i + 1 })), spare = all.slice(TOP).concat(((doc.backup || {}).plays || []).filter((p) => !has.has(p.id) && !twin(p, out.plays, doc))).slice(0, SPARE);
+      out.plays = all.slice(0, TOP).sort((x, y) => String(x.at).localeCompare(String(y.at)));   // watched in the order they happened; no = where Claude had it
+      const r = await h.putDoc(env, "plays/" + a.key, { v, day: doc.day, at: new Date().toISOString(), n: doc.n, by: "claude", usage: { in: res.usage.input_tokens, out: res.usage.output_tokens }, drop: out.drop.slice(0, 10), plays: out.plays, spare });
       if (r && r.ok === false) throw new Error("save " + r.status); return true;
     });
     await mark(a.key, { done: "picked", error: "" });

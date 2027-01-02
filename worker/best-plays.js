@@ -1,4 +1,5 @@
 import { friendsOf } from "./friends.js";
+import { tellDJ } from "./signup.js";
 // Best plays of the day (DJ, Dec 31, 2026: "Slate builds a series of the best plays from the previous day, users watch them all and rank
 // their favorites"). The plays are picked by scripts/bestplays.py and saved once to plays/<day>, so everyone ranks the same list.
 //   users/plays-<day>   { v, day, ranks: { "<user>": { n: first name, r: [play ids, the favorite first], at } } }   (test account: users/plays-test-<day>)
@@ -6,6 +7,14 @@ import { friendsOf } from "./friends.js";
 // only, and nothing about other people's rankings goes out until you have saved your own.
 // Open to everyone who is logged in since DJ's yes on Jan 1, 2027 ("Make top 10 clips available to all users").
 export const RANK_MAX = 5;
+// DJ, Jan 2, 2027: "Remind me each day to view the clips and after I approve in app, it will release for all users. Allow me to select ones I
+// want you to swap too". From FROM's plays on, only an admin gets a new set until he approves it (plays/<day>.ok = when). Swapping takes the
+// next of the day's spare plays and remembers what went (out), so it can't come back. Everyone else keeps the set before until then.
+// AUTO: the Central hour a set goes out by itself when nobody approved it; 0 = never.
+export const FROM = "2027-01-02", AUTO = 0, LEAST = 5;
+const ctHour = (ms) => Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", hour: "2-digit", hourCycle: "h23" }).format(new Date(ms)));
+export const isOut = (day, doc, now) => day < FROM || !!(doc && doc.ok) || (!!AUTO && (day0(now) > next(day) || (day0(now) === next(day) && ctHour(now) >= AUTO)));
+const next = (day) => back(day, -1);
 // a person's start over on one day's plays: { day: { user: when } }. Their ranking saved before then no longer counts, and their phone forgets
 // what it had watched and liked (bpMem). DJ asked for his on Jan 1, 2027
 const FRESH = { "2026-12-31": { dj: "2027-01-01T16:45:00.000Z" } };
@@ -37,11 +46,32 @@ export async function bestPlaysRoute(req, env, { json, whoIs, rpc, patchDoc }, n
   const pre = "users/plays-" + (me.id === "tester" ? "test-" : ""), days = [1, 2].map((n) => back(day0(now), n));
   let d; try { d = await read(env, [...days.map((x) => "plays/" + x), ...days.map((x) => pre + x), "users/registry", "users/owner", "users/friends"]); } catch { return json({ error: "Couldn't read the plays. Try again." }, 502); }
   // the newest series, yesterday's or (before it is built, or after a day with too few plays) the one before
-  const has = (x) => (((d["plays/" + x] || {}).plays) || []).length > 0, day = days.find(has);
+  const has = (x) => (((d["plays/" + x] || {}).plays) || []).length > 0 && (me.admin || isOut(x, d["plays/" + x], now)), day = days.find(has);
   if (!day) return json({ ok: true, day: "" });
   const doc = d["plays/" + day], ids = idsOf(doc), path = pre + day, ranks = since(day, (d[path] || {}).ranks), fresh = (FRESH[day] || {})[me.id];
 
+  // DJ's look at a new set before anyone else has it
+  const waiting = !isOut(day, doc, now);
+  if (p.action === "swap" || p.action === "approve") {
+    if (!me.admin) return json({ error: "Only the admin can do that" }, 403);
+    if (p.day !== day) return json({ error: "A new set of plays is ready. Close Slate and open it again." }, 409);
+    if (!waiting) return json({ error: "This set is already out to everyone." }, 409);
+    const nowIso = new Date(now).toISOString(), set = Object.assign({}, doc);
+    if (Array.isArray(p.has) && (p.has.length !== doc.plays.length || p.has.some((id) => !ids[id]))) return json({ error: "The plays changed on another device. Close Slate and open it again." }, 409);   // never approve a list he hasn't seen
+    let fresh = [], short = 0;
+    if (p.action === "approve") set.ok = nowIso;
+    else {
+      const go = [...new Set((Array.isArray(p.out) ? p.out : []).map(String))].filter((id) => ids[id]); if (!go.length) return json({ error: "Pick a play to swap" }, 400);
+      const spare = (doc.spare || []).filter((x) => !ids[x.id]), put = spare.slice(0, go.length); short = go.length - put.length;
+      if (doc.plays.length - short < LEAST) return json({ error: "Slate has no more good plays from that day, and a set needs at least " + LEAST + "." }, 409);
+      fresh = put.map((x) => x.id); set.plays = doc.plays.filter((x) => go.indexOf(x.id) === -1).concat(put).sort((x, y) => String(x.at).localeCompare(String(y.at)));
+      set.spare = spare.slice(put.length); set.out = (doc.out || []).concat(doc.plays.filter((x) => go.indexOf(x.id) !== -1).map((x) => ({ id: x.id, h: x.h })));
+    }
+    const w = await rpc(env, "mirror_doc", { p_path: "plays/" + day, p_data: set, p_merge: false }); if (!w.ok) return json({ error: "Couldn't save that. Try again." }, 502);
+    return json({ ok: true, day, plays: set.plays, new: fresh, short, review: set.ok ? undefined : { left: set.spare.length } });
+  }
   if (p.action === "rank") {
+    if (waiting) return json({ error: "Approve this set first" }, 409);
     if (p.day !== day) return json({ error: "A new set of plays is out. Open it again to rank them." }, 409);
     const r = Array.isArray(p.r) ? p.r.map(String) : [];
     if (r.some((id) => !ids[id])) return json({ error: "One of these plays was replaced. Close Slate and open it again." }, 409);
@@ -53,10 +83,18 @@ export async function bestPlaysRoute(req, env, { json, whoIs, rpc, patchDoc }, n
   } else if (p.action !== "get") return json({ error: "bad request" }, 400);
 
   const onList = (u) => ((ranks[u] || {}).r || []).filter((id) => ids[id]);   // a list remade with new rules can lose a ranked play
-  const out = { ok: true, day, v: doc.v, plays: p.action === "get" ? doc.plays : undefined, mine: onList(me.id), fresh: p.action === "get" ? fresh : undefined };
+  const out = { ok: true, day, v: doc.v, plays: p.action === "get" ? doc.plays : undefined, mine: onList(me.id), review: waiting ? { left: (doc.spare || []).length } : undefined, fresh: p.action === "get" ? fresh : undefined };
   if (out.mine.length) {
     const names = friendsOf(d["users/registry"], d["users/owner"], d["users/friends"], me.id);
     out.all = tally(ranks, ids); out.friends = Object.keys(ranks).filter((id) => id !== me.id && names[id] && onList(id).length).map((id) => ({ n: names[id], r: onList(id) }));
   }
   return json(out);
+}
+
+// the daily reminder on DJ's phones: once, from 8 AM Central, when yesterday's set is there and not approved yet (asked hourly until noon)
+export async function playsRemind(env, getDoc, rpc, now = Date.now()) {
+  const h = ctHour(now), day = back(day0(now), 1); if (h < 8 || h > 12 || day < FROM) return;
+  const doc = await getDoc(env, "plays/" + day); if (!doc || !(doc.plays || []).length || doc.ok || doc.told || isOut(day, doc, now)) return;
+  const w = await rpc(env, "mirror_doc", { p_path: "plays/" + day, p_data: { told: new Date(now).toISOString() }, p_merge: true }); if (!w.ok) return;   // noted first: one reminder a day, never two
+  await tellDJ(env, getDoc, { title: "Yesterday's best plays need your OK", body: doc.plays.length + " plays to check. Open the bell in Slate. Nobody else sees them until you approve.", tag: "plays-ok", thread: "plays" });
 }
