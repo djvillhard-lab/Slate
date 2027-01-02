@@ -96,7 +96,7 @@
     if (!slatePass()) return null;
     if (!b.busy && now - b.at > (wk === dvWeek(now) ? 5 : 30) * 60000) {
       b.busy = true; b.at = now;
-      dvPost({ action: "board", wk: wk }, function (err, j) { b.busy = false; if (err || !j || !j.doc) { b.at = Date.now() - (wk === dvWeek(now) ? 4.5 : 29.5) * 60000; b.err = 1; if (!nw.docs[p] && state.view === "news") keepScroll(renderNews); return; } b.err = 0; nw.docs[p] = j.doc; nw.docs[dvPath("stats")] = j.stats; if (state.view === "news") keepScroll(renderNews); });
+      dvPost({ action: "board", wk: wk }, function (err, j) { b.busy = false; if (err || !j || !j.doc) { b.at = Date.now() - (wk === dvWeek(now) ? 4.5 : 29.5) * 60000; b.err = 1; if (!nw.docs[p] && state.view === "news") keepScroll(renderNews); return; } b.err = 0; nw.docs[p] = j.doc; nw.docs[dvPath("stats")] = j.stats; if (state.view === "news") keepScroll(renderNews); if (bellOn()) { bellPicks(); bellPaint(); } });   // the bell's Make Picks alert waits for these
     }
     return nw.docs[p];
   }
@@ -209,13 +209,16 @@
   // ----- the picks banner on Today's Slate (DJ, Dec 29: "If a user hasn't made their picks for the day yet, add a banner") -----
   // Up while a game on today's list is still to start and none of today's games has a pick from you. Tapping it, closing it
   // or making a pick ends it until tomorrow (the day is remembered on this phone). It waits for the saved picks to load, so
-  // it never flashes for someone who already picked, and asks the server for the day's list at most once a visit.
+  // it never flashes for someone who already picked. The day's list is made the first time a phone asks (daySlate, worker/play.js), so with no
+  // list yet it asks at each draw, at most every 10 minutes (dvList); with one, once a day. Until 4.79.4 it asked once per app open, so a phone left open overnight got no list.
+  // Only picks made today count: a game that moved here from another day brings its old pick along (the Rose Bowl, Jan 2, 2027).
   // all: for the bell's list, where closing the old banner doesn't count (4.52.3)
   function dvNudge(all) {
     var day = dvDay(), seen = day; try { seen = localStorage.getItem("slate-picks-hid"); } catch (e) {}
     if ((seen === day && !all) || !slatePass() || smOn() || tour.open || (dvDoc(), nw.docs[dvPath(dvWeek(Date.now()))]) === undefined) return null;
-    var gs = dv.ask.list ? (nw.docs["newsdeep/play-day-" + day] || {}).games || [] : dvList(), n = gs.filter(function (g) { return Date.parse(g.start) > Date.now(); }).length;
-    if (!n || gs.some(function (g) { return dvMine(g.ev, "win") || dvMine(g.ev, "cov") || dvMine(g.ev, "ou"); })) return null;
+    var gs = (nw.docs["newsdeep/play-day-" + day] || {}).games || []; if (!gs.length || dv.ask.nd !== day) { dv.ask.nd = day; gs = dvList(); }
+    var wk = dvDoc(), made = function (g, k) { var s = dvMine(g.ev, k), x = ((wk && wk.picks) || {})[dvMe() + "|" + g.ev + "|" + k]; return !!s && (!x || !x.at || dvDayOf(x.at) === day || x.s !== s); }, n = gs.filter(function (g) { return Date.parse(g.start) > Date.now(); }).length;
+    if (!n || gs.some(function (g) { return made(g, "win") || made(g, "cov") || made(g, "ou"); })) return null;
     var c = el("div", "app-upd"), go = el("button", "au-go"), sp = el("span"), x = el("button", "au-x", "\u2715"); c.id = "picks-card";
     var off = function () { try { localStorage.setItem("slate-picks-hid", day); } catch (e) {} c.remove(); };
     go.type = x.type = "button"; go.appendChild(icon("bell")); sp.appendChild(el("b", null, "Make today's picks")); sp.appendChild(el("em", null, n + (n === 1 ? " game" : " games") + " still open. Tap to pick.")); go.appendChild(sp);

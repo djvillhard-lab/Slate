@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<!-- Built by build.py from src/. Don't edit this file: edit src/, then run python3 build.py (sha ee1da8d8dd24) -->
+<!-- Built by build.py from src/. Don't edit this file: edit src/, then run python3 build.py (sha 823e374037cf) -->
 <html lang="en" data-look="dark">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-kLasNc05K711sdyv4zFVPtMrOZuAvbgkE9xoS/0MtmQ=' 'sha256-rN1DBFf/TLMdR7RC0ZWlMbL63OldXn1PiGblSbVnFgs=' 'sha256-QYnSJxBpMCCyNsApgBpyVOkw0BCghB/Rb9/BTuu/os4=' 'sha256-XUEGI6qiab5lKRtkcG+6r1IaMfuBqN4hvwfatfYeJY0=' 'sha256-WsmwAQQdjUos0qpXeuGgILnGV5tRw6ECouPFsxg/z8g=' 'sha256-pKfPxEg12ygoUPnO7dY4Uj25pnxvSJaYpINpwzsSdqk=' 'sha256-EmT+DNd0aav8fY/eXkVJsvmZwclIjcrd2iSBULmin0s=' 'sha256-ZJ5JxGESzvy82ztzxh8bEH8jGEn7Ko9joZwUlZCx7rQ=' 'sha256-CrKN2J3DuTvyqEzJY8xCQ9gC5tG1ZObggLOehjKz9bU='">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-kLasNc05K711sdyv4zFVPtMrOZuAvbgkE9xoS/0MtmQ=' 'sha256-rN1DBFf/TLMdR7RC0ZWlMbL63OldXn1PiGblSbVnFgs=' 'sha256-QgC6MXSNxMrEq54AerDSNUiksN/OSup9k1GrEutxp3w=' 'sha256-bVjBP+R2jR4Niz7qepwtIi5D3RJLol5EmD4zKC04r5o=' 'sha256-WsmwAQQdjUos0qpXeuGgILnGV5tRw6ECouPFsxg/z8g=' 'sha256-pKfPxEg12ygoUPnO7dY4Uj25pnxvSJaYpINpwzsSdqk=' 'sha256-EmT+DNd0aav8fY/eXkVJsvmZwclIjcrd2iSBULmin0s=' 'sha256-ZJ5JxGESzvy82ztzxh8bEH8jGEn7Ko9joZwUlZCx7rQ=' 'sha256-3FUTnomVTOlnO+VZy2jwch6XcSMJjq07j8FzzDEu6o8='">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#121821">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -105,8 +105,8 @@ var known=(function(){try{return localStorage.getItem("slate-user");}catch(e){re
 if(!w||!w.wrong)return;forgetInApp();try{localStorage.removeItem("slate-pass");localStorage.removeItem("slate-user");}catch(e){}try{sessionStorage.setItem("slate-gate-msg","That passcode didn't work. Check it and try again.");}catch(e){}location.reload();});if(!known)ready=Promise.race([check,new Promise(function(res){setTimeout(res,6000);})]);}else{try{localStorage.removeItem("slate-user");}catch(e){}}
 var db={doc:doc,collection:function(c){return{doc:function(id){return doc(c+"/"+id);}};}};var user={id:function(){return Promise.resolve("dj");},isOwner:function(){return Promise.resolve(!!pass());}};window.claude={use:function(k){return ready.then(function(){return k==="db"?db:k==="user"?user:null;});}};})();
 </script>
-<script>window.SLATE_CHANGES = "## 4.79.3 (Jan 2, 2027)\nTestFlight: 4.52.0, no new build (web only)\n- Make Picks (DJ: \"Manchester United game was too early\"): today's list has Aston Villa at Bournemouth, 11:30 AM Central on NBC, in place of Manchester United at Brighton, which started at 6:30 AM. Picks already made on the United game still count.\n\n";</script>
-<script>window.SLATE_BUILD = "20270102065403";
+<script>window.SLATE_CHANGES = "## 4.79.4 (Jan 2, 2027)\nTestFlight: 4.52.0, no new build (web only)\n\n- Notifications: the Make Picks alert shows every morning again (DJ: \"I don't have a make picks alert this morning\"). It stayed hidden when you had picked a game that then moved to today, like the Rose Bowl, and when Slate was left open overnight.\n\n";</script>
+<script>window.SLATE_BUILD = "20270102065625";
 window.SLATE_PANE = (function () { try { var m = /[?&]pane=([ab])\b/.exec(location.search); return m && window.parent !== window ? m[1] : ""; } catch (e) { return ""; } })();
 (function () {
   var last = 0;
@@ -702,7 +702,7 @@ html.cu-on,html.cu-on body{overflow:hidden}.cu{position:fixed;inset:0;z-index:89
 <script>
 (function () {
 "use strict"
-var SLATE_VERSION = "4.79.3"
+var SLATE_VERSION = "4.79.4"
 var e="America/Chicago"
 var r=["St. Louis Blues","St. Louis Cardinals","Manchester United","St. Louis City SC"]
 var i={nfl:{tag:"NFL",name:"NFL",hrs:3.5},nba:{tag:"NBA",name:"NBA",hrs:2.5},nhl:{tag:"NHL",name:"NHL",hrs:2.75},mlb:{tag:"MLB",name:"MLB",hrs:3},mls:{tag:"MLS",name:"MLS",hrs:2},epl:{tag:"EPL",name:"Premier League",hrs:2},ucl:{tag:"UCL",name:"Champions League",hrs:2},uel:{tag:"UEL",name:"Europa League",hrs:2},facup:{tag:"FA",name:"FA Cup",hrs:2},laliga:{tag:"LIGA",name:"La Liga",hrs:2},seriea:{tag:"SA",name:"Serie A",hrs:2},bundesliga:{tag:"BUN",name:"Bundesliga",hrs:2},ligue1:{tag:"L1",name:"Ligue 1",hrs:2},intl:{tag:"INTL",name:"International",hrs:2},ncaaf:{tag:"CFB",name:"College Football",hrs:3.5,college:true},ncaam:{tag:"CBB",name:"College Hoops",hrs:2.25,college:true},ncaaw:{tag:"WCBB",name:"Women's Hoops",hrs:2.25,college:true},wnba:{tag:"WNBA",name:"WNBA",hrs:2.25}}
@@ -20277,7 +20277,9 @@ if(!Yd.docs[r]&&O.view==="news")keepScroll(renderNews)
 return}i.err=0
 Yd.docs[r]=s.doc
 Yd.docs[dvPath("stats")]=s.stats
-if(O.view==="news")keepScroll(renderNews)})}return Yd.docs[r]}function dvPicks(e){var r=[],i=e&&e.picks||{}
+if(O.view==="news")keepScroll(renderNews)
+if(bellOn()){bellPicks()
+bellPaint()}})}return Yd.docs[r]}function dvPicks(e){var r=[],i=e&&e.picks||{}
 Object.keys(i).forEach(function(e){if(i[e]&&i[e].ev&&i[e].k!=="lock")r.push(i[e])})
 return r}function dvLocks(e){var r={},i=e&&e.picks||{}
 Object.keys(i).forEach(function(e){var o=i[e]
@@ -20375,27 +20377,30 @@ for(var i=0;i<r.length;i++)if(r[i].ev===String(e))return r[i]
 return null}function dvMine(e,r){var i=dvMe()+"|"+e+"|"+r,o=dvDoc(),l=o&&o.picks&&o.picks[i]
 return lu.mine[i]!==void 0?lu.mine[i]:l?l.s:""}function dvNudge(e){var r=dvDay(),i=r
 try{i=localStorage.getItem("slate-picks-hid")}catch(e){}if(i===r&&!e||!slatePass()||smOn()||xc.open||(dvDoc(),Yd.docs[dvPath(dvWeek(Date.now()))])===void 0)return null
-var o=lu.ask.list?(Yd.docs["newsdeep/play-day-"+r]||{}).games||[]:dvList(),l=o.filter(function(e){return Date.parse(e.start)>Date.now()}).length
-if(!l||o.some(function(e){return dvMine(e.ev,"win")||dvMine(e.ev,"cov")||dvMine(e.ev,"ou")}))return null
-var s=el("div","app-upd"),u=el("button","au-go"),p=el("span"),h=el("button","au-x","✕")
-s.id="picks-card"
-var off=function(){try{localStorage.setItem("slate-picks-hid",r)}catch(e){}s.remove()}
-u.type=h.type="button"
-u.appendChild(icon("bell"))
-p.appendChild(el("b",null,"Make today's picks"))
-p.appendChild(el("em",null,l+(l===1?" game":" games")+" still open. Tap to pick."))
-u.appendChild(p)
-u.addEventListener("click",function(){off()
+var o=(Yd.docs["newsdeep/play-day-"+r]||{}).games||[]
+if(!o.length||lu.ask.nd!==r){lu.ask.nd=r
+o=dvList()}var l=dvDoc(),made=function(e,i){var o=dvMine(e.ev,i),s=(l&&l.picks||{})[dvMe()+"|"+e.ev+"|"+i]
+return!!o&&(!s||!s.at||dvDayOf(s.at)===r||s.s!==o)},s=o.filter(function(e){return Date.parse(e.start)>Date.now()}).length
+if(!s||o.some(function(e){return made(e,"win")||made(e,"cov")||made(e,"ou")}))return null
+var u=el("div","app-upd"),p=el("button","au-go"),h=el("span"),m=el("button","au-x","✕")
+u.id="picks-card"
+var off=function(){try{localStorage.setItem("slate-picks-hid",r)}catch(e){}u.remove()}
+p.type=m.type="button"
+p.appendChild(icon("bell"))
+h.appendChild(el("b",null,"Make today's picks"))
+h.appendChild(el("em",null,s+(s===1?" game":" games")+" still open. Tap to pick."))
+p.appendChild(h)
+p.addEventListener("click",function(){off()
 lu.pv="today"
 lu.pd=""
 Xd.story=null
 tourExplore("play")
 tourGo("news")})
-h.setAttribute("aria-label","Hide until tomorrow")
-h.addEventListener("click",off)
-s.appendChild(u)
-s.appendChild(h)
-return s}window.addEventListener("storage",function(e){if(e.key==="slate-picks-hid"&&$("picks-card"))$("picks-card").remove()})
+m.setAttribute("aria-label","Hide until tomorrow")
+m.addEventListener("click",off)
+u.appendChild(p)
+u.appendChild(m)
+return u}window.addEventListener("storage",function(e){if(e.key==="slate-picks-hid"&&$("picks-card"))$("picks-card").remove()})
 function dvPost(e,r){e.pass=slatePass()
 fetch("/api/play",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(e)}).then(function(e){return e.json().then(function(r){return[e.status,r]},function(){return[e.status,{}]})}).then(function(e){r(e[0]<300&&e[1]&&e[1].ok?null:e[1]&&e[1].error||"Couldn't save that pick. Try again.",e[1])},function(){r("Couldn't reach Slate's server. Try again.")})}function dvPick(e,r,i){if(!slatePass()){toast("Log in to make picks")
 return}var o=dvMe()+"|"+e.ev+"|"+r,l=lu.mine[o]
