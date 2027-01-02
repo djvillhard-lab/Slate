@@ -146,3 +146,7 @@ html.fd-cmp[data-view="feed"] #feed-body .fd-field > .fd-wp + .fx-wpc { display:
 .fd-dq { display: flex; align-items: center; gap: 8px; padding: 6px 0 2px; font-size: 11px; font-weight: 800; color: var(--muted); }
 .fd-dq::after, .fd-dq.half::before { content: ""; flex: 1; height: 1px; background: var(--line-strong, var(--line)); }
 .fd-dq + .fd-dq { padding-top: 0; }
+
+/* 4.78.7 (DJ: "too much green when the jazz play should be purple"): a play's tags (Lead change, a run) take the team's color, not the accent */
+.fd-play[style*="--fd-team"] .fd-tag.hot { background: color-mix(in srgb, var(--fd-team) 22%, transparent); }
+.fd-play[style*="--fd-team"] .fd-tag.good { background: color-mix(in srgb, var(--fd-team) 14%, transparent); color: var(--fd-team); }

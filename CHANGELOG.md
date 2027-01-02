@@ -6,6 +6,11 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.78.7 (Jan 1, 2027)
+TestFlight: 4.52.0, no new build (web only)
+- Live feed, basketball (DJ: "too much green when the jazz play should be purple"): a made basket's box, outline and headline are in the color of the team that scored, so a Jazz three is purple. Before, they used your accent color for both teams.
+- Every sport: tags on a play, like Lead change or an 8-0 run, are in that team's color too.
+
 ## 4.78.6 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 - Explore (DJ: "Game of the day should be tag on the right top corner. And playoff line or event line should show for all of these games"): the Game of the day tag sits at the right end of the card's top row. Same spot on Live now, the big games and Make Picks.

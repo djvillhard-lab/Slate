@@ -386,7 +386,7 @@
         if (sty && sty.ban && tg) { tg = tg.filter(function (x) { return !/Lead change|Tie game|-0 run$|Buzzer-beater/.test(x.t) && !(sty.ban.word === "Big swing" && /^\+\d+% /.test(x.t)); }); if (!tg.length) tg = null; }
         var c2 = el("div", "fd-play hp-play" + (rd.kind ? " fd-k-" + rd.kind : "") + (isNew ? " fd-new" : "") + (sty && sty.ban ? " fd-moment" : "")); c2.setAttribute("data-id", pid);
         if (sty && sty.ban) c2.appendChild(fdBanner(g, sty.ban));
-        if (sd2 && rd.kind !== "to" && rd.kind !== "end") c2.style.setProperty("--hp-team", fdTint(g, sd2));
+        if (sd2 && rd.kind !== "to" && rd.kind !== "end") { var tnt = fdTint(g, sd2); c2.style.setProperty("--hp-team", tnt); c2.style.setProperty("--fd-team", tnt); }  /* --fd-team: a made basket takes its team's color, like every other sport (DJ, Jan 1, 2027) */
         var ph = el("div", "fd-ph"); ph.appendChild(el("span", null, hpPerName(lg, pn) + " " + ck + (sd2 ? " · " + abbr(g, sd2) : "")));
         /* 3.161.1 (DJ: "the game score is somewhat repetitive"): a banner that already shows the score ("Takes the lead, 70-68") leaves it off the line under it */
         if (!(sty && sty.ban && /^\d+-\d+$/.test(String(sty.ban.big || "")))) ph.appendChild(el("span", "fd-psc", abbr(g, "away") + " " + (pl.awayScore != null ? pl.awayScore : "") + "  " + abbr(g, "home") + " " + (pl.homeScore != null ? pl.homeScore : ""))); c2.appendChild(ph);

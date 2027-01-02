@@ -2,6 +2,10 @@
 Last updated: Nov 16, 2026, 3.52.4 (checked by the basketball feed thread)
 Code: `src/app/145-live-feed.js` (shared page, football) and `src/app/146-live-feed-hoops.js` (basketball: `hpFeed` draws everything under the switcher; `feedBox` draws the box score for both sports), styles under "Live feed" in `src/styles/040-components.css`. Football and basketball.
 
+## 4.78.7: basketball scores in the team's color (DJ, Jan 1, 2027)
+- Basketball cards set `--fd-team` beside `--hp-team`, so `.fd-k-score` gets the same team tint, outline and headline as the other sports. They were the accent for both teams (DJ's accent is green, so a Jazz three looked like a Celtics one).
+- `.hot` and `.good` tags on a card with `--fd-team` use it (134-feed-extras.css). Cards with no team keep the accent.
+
 ## 4.67.1: cards on defensive and return scores (DJ, Jan 1, 2027)
 - `--fd-team` follows the banner's team when there is one (`sty.ban.sd`), so the title, tint and edge can't differ from it.
 - `fdBack` reads who ran it back and how far from the play text. Checked on 200 finals: 301 interceptions, all named on the right team. The college text has "#33 " before the name, which the old rule missed.
