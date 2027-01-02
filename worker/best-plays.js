@@ -11,9 +11,12 @@ export const RANK_MAX = 5;
 // want you to swap too". From FROM's plays on, only an admin gets a new set until he approves it (plays/<day>.ok = when). Swapping takes the
 // next of the day's spare plays and remembers what went (out), so it can't come back. Everyone else keeps the set before until then.
 // AUTO: the Central hour a set goes out by itself when nobody approved it, swaps included; 0 = never. DJ, Jan 2: "release them at noon actually. Even if I haven't approved".
-export const FROM = "2027-01-02", AUTO = 12, LEAST = 5;
+export const FROM = "2027-01-01", AUTO = 12, LEAST = 5;
 const ctHour = (ms) => Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", hour: "2-digit", hourCycle: "h23" }).format(new Date(ms)));
 export const isOut = (day, doc, now) => day < FROM || !!(doc && doc.ok) || (!!AUTO && (day0(now) > next(day) || (day0(now) === next(day) && ctHour(now) >= AUTO)));
+// Jan 1's set was already out when DJ asked to approve it too ("Add the new clips feature for me as admin for today"). Until he does, whoever ranked it
+// keeps it, a phone that has it open can still save, and the rest get no set rather than the one before, so the likes on their phones stay
+const HELD = "2027-01-01";
 const next = (day) => back(day, -1);
 // a person's start over on one day's plays: { day: { user: when } }. Their ranking saved before then no longer counts, and their phone forgets
 // what it had watched and liked (bpMem). DJ asked for his on Jan 1, 2027
@@ -46,7 +49,7 @@ export async function bestPlaysRoute(req, env, { json, whoIs, rpc, patchDoc }, n
   const pre = "users/plays-" + (me.id === "tester" ? "test-" : ""), days = [1, 2].map((n) => back(day0(now), n));
   let d; try { d = await read(env, [...days.map((x) => "plays/" + x), ...days.map((x) => pre + x), "users/registry", "users/owner", "users/friends"]); } catch { return json({ error: "Couldn't read the plays. Try again." }, 502); }
   // the newest series, yesterday's or (before it is built, or after a day with too few plays) the one before
-  const has = (x) => (((d["plays/" + x] || {}).plays) || []).length > 0 && (me.admin || isOut(x, d["plays/" + x], now)), day = days.find(has);
+  const has = (x) => (((d["plays/" + x] || {}).plays) || []).length > 0 && (me.admin || isOut(x, d["plays/" + x], now) || (x === HELD && (((d[pre + x] || {}).ranks || {})[me.id] || (p.action === "rank" && p.day === x)))), day = days[0] === HELD && !has(HELD) && d["plays/" + HELD] ? "" : days.find(has);
   if (!day) return json({ ok: true, day: "" });
   const doc = d["plays/" + day], ids = idsOf(doc), path = pre + day, ranks = since(day, (d[path] || {}).ranks), fresh = (FRESH[day] || {})[me.id];
 
@@ -71,7 +74,7 @@ export async function bestPlaysRoute(req, env, { json, whoIs, rpc, patchDoc }, n
     return json({ ok: true, day, plays: set.plays, new: fresh, short, review: set.ok ? undefined : { left: set.spare.length } });
   }
   if (p.action === "rank") {
-    if (waiting) return json({ error: "Approve this set first" }, 409);
+    if (waiting && me.admin) return json({ error: "Approve this set first" }, 409);
     if (p.day !== day) return json({ error: "A new set of plays is out. Open it again to rank them." }, 409);
     const r = Array.isArray(p.r) ? p.r.map(String) : [];
     if (r.some((id) => !ids[id])) return json({ error: "One of these plays was replaced. Close Slate and open it again." }, 409);
@@ -83,7 +86,7 @@ export async function bestPlaysRoute(req, env, { json, whoIs, rpc, patchDoc }, n
   } else if (p.action !== "get") return json({ error: "bad request" }, 400);
 
   const onList = (u) => ((ranks[u] || {}).r || []).filter((id) => ids[id]);   // a list remade with new rules can lose a ranked play
-  const out = { ok: true, day, v: doc.v, plays: p.action === "get" ? doc.plays : undefined, mine: onList(me.id), review: waiting ? { left: (doc.spare || []).length } : undefined, fresh: p.action === "get" ? fresh : undefined };
+  const out = { ok: true, day, v: doc.v, plays: p.action === "get" ? doc.plays : undefined, mine: onList(me.id), review: waiting && me.admin ? { left: (doc.spare || []).length } : undefined, fresh: p.action === "get" ? fresh : undefined };
   if (out.mine.length) {
     const names = friendsOf(d["users/registry"], d["users/owner"], d["users/friends"], me.id);
     out.all = tally(ranks, ids); out.friends = Object.keys(ranks).filter((id) => id !== me.id && names[id] && onList(id).length).map((id) => ({ n: names[id], r: onList(id) }));

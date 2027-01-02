@@ -241,9 +241,18 @@ def swap(day, sb_fields, sb_put):
     d["plays"] = sorted([new[todo[x["id"]]] if x["id"] in todo else x for x in d["plays"]], key=lambda x: x["at"]); d["swap"] = {**(d.get("swap") or {}), **todo}
     sb_put(path, d); print("best plays: swapped", day, todo)
 
+# Jan 1's set was saved before sets had spares: these are its stand-ins, read off the day's list by hand
+SPARES = {"2027-01-01": ["50939226", "50942345", "50939076", "50942760", "50941260", "50941906"]}
+def spares(day, sb_fields, sb_put):
+    path, src = f"plays/{day}", f"plays/in-{day}"; d = sb_fields([path], ["day", "spare"]).get(path) or {}
+    if not d.get("day") or d.get("spare") is not None: return
+    c = {x["id"]: {k: v for k, v in x.items() if k not in ("pid", "ds")} for x in (sb_fields([src], ["cands"]).get(src) or {}).get("cands") or []}
+    s = [c[i] for i in SPARES[day] if i in c]; sb_put(path, {"spare": s}, True); print("best plays: spares for", day, len(s))
+
 def run(now, sb_fields, sb_put, T):
     ct = now.astimezone(T.CT); day = (ct.date() - datetime.timedelta(days=1)).isoformat()
     if day in SWAP: swap(day, sb_fields, sb_put)
+    if day in SPARES: spares(day, sb_fields, sb_put)
     if ct.hour >= 15: return
     got = sb_fields([f"plays/{day}", "plays/auto"], ["v", "key", "at", "done"]); was, auto = got.get(f"plays/{day}"), got.get("plays/auto") or {}
     if was and was.get("v") == REMAKE.get(day, 1): return trial(now, auto, sb_fields, sb_put, T)
