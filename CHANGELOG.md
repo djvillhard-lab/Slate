@@ -6,6 +6,10 @@ Version 4 starts on Dec 29, 2026, as DJ invites new people. Only the number chan
 From 2.0.0 on, every change gets a new number: fixes and tweaks bump the last number (2.0.1), new features the middle one (2.1.0).
 From 3.0.0 on, each release also says which iPhone app build in TestFlight goes with it, shown there as "3.0 (build)". Releases that only change the web app keep the build before them: the app loads the new page by itself.
 
+## 4.79.3 (Jan 2, 2027)
+TestFlight: 4.52.0, no new build (web only)
+- Make Picks (DJ: "Manchester United game was too early"): today's list has Aston Villa at Bournemouth, 11:30 AM Central on NBC, in place of Manchester United at Brighton, which started at 6:30 AM. Picks already made on the United game still count.
+
 ## 4.79.2 (Jan 1, 2027)
 TestFlight: 4.52.0, no new build (web only)
 - Live feed, soccer, hockey and baseball (DJ: "Yes, fix it too"): with a delay set, the Stats button is there as soon as you open a game, like Box score since 4.79.1. Tap it in those first seconds and it says when the numbers come; they still wait for your delay.

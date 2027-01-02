@@ -322,3 +322,9 @@ DJ: "Sports center just showed a 2026 sports recap video. Can you find it or som
 DJ: "Game of the day should be tag on the right top corner. And playoff line or event line should show for all of these games here on explore".
 - `dvDayTop`: league, the write-up's label and the Game of the day tag in one row, then the event line (`.dv-mev`, `noteShort` of the game's own `note`). The label is dropped when the event line or league already says it. No event in ESPN's note: no line (the Game of the day then keeps its reason, like "Ranked matchup").
 - The tag ends its row everywhere on Explore (`.dv-gotd`), with the reason at the start of that row on the other cards.
+
+## Early United game swapped out of Make Picks (4.79.3, Jan 2, 2027)
+DJ: "Manchester United game was too early and users won't pick it as part of today's pick em games. Replace it with the later premier league game".
+- `SWAP` in `worker/play.js`: United at Brighton (6:30 AM Central) off, Villa at Bournemouth (11:30 AM, NBC) on, for Jan 2 only. It replaced Jan 1's one-time `CUT`, which was done. To swap another day's game, change `SWAP`; a full list isn't asked for again by phones, so send `{action: "slate"}` once after the deploy.
+- Picks already made on the United game stay and still count. `doc.mu` stays set, so the United rule doesn't put the game back.
+- Open: whether early United games should be skipped on other days. The always-on rule is unchanged until DJ says.

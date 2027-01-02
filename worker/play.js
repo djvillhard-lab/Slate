@@ -170,18 +170,21 @@ async function moveGames(env, doc, day, moves, now, getDoc) {
   return { skip, changed };
 }
 
-const CUT = { day: "2027-01-01", ev: "401910236" };
+// DJ, Jan 2, 2027: "Manchester United game was too early and users won't pick it ... Replace it with the later premier league game". United at Brighton
+// (6:30 AM Central) made way for Villa at Bournemouth (11:30), that day only. Picks already made on the old game are left alone and still count.
+const SWAP = { day: "2027-01-02", off: "401878728", on: "401878729", lg: "epl", tv: ["NBC", "Peacock"] };
 
 // the day's list: made the first time a phone asks after the morning write-up, then only ever added to
 export async function daySlate(env, day, now, { getDoc, putDoc, patchDoc }) {
   const path = "newsdeep/play-day-" + day, doc = (await getDoc(env, path)) || { v: 1, day, at: "", games: [] };
-  // DJ, Jan 1, 2027 (picked "Take it off now" on a card): Magic at Pistons comes off that day's six, and the picks on it with it
-  if (day === CUT.day && doc.cut !== CUT.ev && patchDoc) {
-    if (doc.games.some((g) => g.ev === CUT.ev)) { doc.games = doc.games.filter((g) => g.ev !== CUT.ev); await putDoc(env, path, doc); }
-    try {
-      const p = NEW + weekKey(now), ps = ((await readDocs(env, byPath([p])))[p] || {}).picks || {}, ks = Object.keys(ps).filter((k) => String((ps[k] || {}).ev) === CUT.ev);
-      const x = ks.length ? await patchDoc(env, p, "picks", null, ks) : { ok: true }; if (x.ok) { doc.cut = CUT.ev; await putDoc(env, path, doc); }
-    } catch {}   // the next ask tries again
+  const old = day === SWAP.day ? doc.games.find((g) => g.ev === SWAP.off) : null;
+  if (old && !doc.games.some((g) => g.ev === SWAP.on)) {
+    const e = await espnGame(SWAP.lg, SWAP.on);   // couldn't be read, or already started: the list stays as it is
+    if (e && e.state === "pre" && Date.parse(e.start) > now) {
+      const g = { ev: SWAP.on, lg: SWAP.lg, away: e.an, home: e.hn, aa: e.aa, ha: e.ha, ac: e.ac, hc: e.hc, ak: 0, hk: 0, ar: "", hr: "", start: e.start, tv: SWAP.tv, soc: 1 };
+      if (e.line.tot) g.tot = e.line.tot; if (e.line.wa) { g.wa = e.line.wa; g.wh = e.line.wh; if (e.line.wd) g.wd = e.line.wd; } if (g.tot && g.wa) g.lined = 1;
+      doc.games = doc.games.filter((x) => x !== old).concat(g).sort((x, y) => Date.parse(x.start) - Date.parse(y.start)); await putDoc(env, path, doc);
+    }
   }
   let muNew = false;
   if (!doc.mu) {
